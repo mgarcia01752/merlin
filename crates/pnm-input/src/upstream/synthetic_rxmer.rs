@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 //! Offline CCAP-OSSI I18 synthetic output, never a field-measurement claim.
+mod design;
 use super::{bounded_json, rxmer_format::*, ApiError, ApiResult, RxmerCapture};
 use crate::{
     common::rxmer::{quantize, MISSING_VALUE},
@@ -93,6 +94,7 @@ pub struct SyntheticRxmerCapture {
     request: SyntheticRxmerRequest,
     capture: RxmerCapture,
     conversion: ExportSummary,
+    design: Option<Box<design::Record>>,
 }
 
 fn invalid(field: &'static str) -> ApiError {
@@ -219,6 +221,7 @@ impl SyntheticRxmerCapture {
             request: request.clone(),
             capture: RxmerCapture::from_pnm(&bytes)?,
             conversion,
+            design: None,
         })
     }
 
@@ -257,23 +260,24 @@ impl SyntheticRxmerCapture {
     /// # Errors
     /// Returns shared serialization/resource errors without modifying the artifact.
     pub fn to_json(&self) -> ApiResult<String> {
-        bounded_json(
-            &serde_json::json!({
-                "format": ARTIFACT_FORMAT,
-                "schema_version": ARTIFACT_SCHEMA_VERSION,
-                "origin": "synthetic",
-                "normative_source": NORMATIVE_SOURCE,
-                "numeric_encoding": "explicit-most-significant-octet-first-profile",
-                "measurement_performed": false,
-                "request": self.request,
-                "header": self.capture.header(),
-                "raw_readings": self.capture.raw_readings(),
-                "readings_db": self.capture.readings_db(),
-                "binary_sha256": self.capture.original_sha256(),
-                "binary_byte_count": self.capture.original_bytes().len(),
-                "conversion": self.conversion,
-            }),
-            MAX_ARTIFACT_BYTES,
-        )
+        let mut artifact = serde_json::json!({
+            "format": ARTIFACT_FORMAT,
+            "schema_version": ARTIFACT_SCHEMA_VERSION,
+            "origin": "synthetic",
+            "normative_source": NORMATIVE_SOURCE,
+            "numeric_encoding": "explicit-most-significant-octet-first-profile",
+            "measurement_performed": false,
+            "request": self.request,
+            "header": self.capture.header(),
+            "raw_readings": self.capture.raw_readings(),
+            "readings_db": self.capture.readings_db(),
+            "binary_sha256": self.capture.original_sha256(),
+            "binary_byte_count": self.capture.original_bytes().len(),
+            "conversion": self.conversion,
+        });
+        if let Some(design) = &self.design {
+            artifact["design"] = serde_json::to_value(design)?;
+        }
+        bounded_json(&artifact, MAX_ARTIFACT_BYTES)
     }
 }

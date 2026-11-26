@@ -37,6 +37,39 @@ impl PySyntheticRxmerCapture {
             .map_err(error)
     }
 
+    /// Designs one upstream synthetic file through the shared Rust effect owner.
+    ///
+    /// Args:
+    ///     request: Bounded version-1 upstream design envelope JSON.
+    /// Returns:
+    ///     Immutable binary/provenance, preserving missing physical carriers.
+    /// Raises:
+    ///     ApiError: Shared input, effect, conversion and resource failures.
+    #[staticmethod]
+    fn design_from_json(py: Python<'_>, request: &str) -> PyResult<Self> {
+        py.detach(|| SyntheticRxmerCapture::design_from_json(request))
+            .map(Self)
+            .map_err(error)
+    }
+
+    /// Materializes exported values into a new validated synthetic configuration.
+    ///
+    /// Args:
+    ///     document: Existing upstream configuration, retained unchanged.
+    /// Returns:
+    ///     A new idle document with one explicit synthetic RxMER target.
+    /// Raises:
+    ///     ApiError: Grid, coverage or admitted channel-combination failures.
+    fn apply_to_configuration(
+        &self,
+        py: Python<'_>,
+        document: &super::document::PyDocument,
+    ) -> PyResult<super::document::PyDocument> {
+        py.detach(|| self.0.apply_to_configuration(&document.0))
+            .map(super::document::PyDocument)
+            .map_err(error)
+    }
+
     /// Copies standard-format binary bytes into an independently owned value.
     ///
     /// Returns:

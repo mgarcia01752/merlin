@@ -3623,6 +3623,28 @@ validation are complete; the user guide includes the current dark capture.
   cases, both example pairs, Clippy, formatting and traceability passed.
   [Executed evidence](features/upstream-synthetic-rxmer/test-results.json).
 
+<a id="task-us-rxmer-design-api-01"></a>
+- [x] **US-RXMER-DESIGN-API-01** Add upstream synthetic effect-design API.
+  Requirements: [REQ-US-RXMER-DESIGN-01](../requirements.md#req-us-rxmer-design-01).
+  Dependencies: [US-RXMER-SYN-01](#task-us-rxmer-syn-01).
+  Architecture: [PNM owner](../architecture.md#unified-pnm-and-capture-admission).
+  Acceptance: unchanged generator outputs, independent numerical/missing/grid
+  vectors, bounded immutable design artifacts, installed native Rust/Python parity
+  and affected downstream regressions. Evidence: 131 complete input cases, five
+  focused Designer cases, 29 facade cases, six downstream Designer cases and
+  eight installed native cases pass; Clippy, formatting, exact API inventories
+  and traceability pass. [Design/evidence](features/upstream-synthetic-rxmer/designer.md).
+
+<a id="task-us-rxmer-design-01"></a>
+- [ ] **US-RXMER-DESIGN-01** Add the native upstream RxMER Designer and README view.
+  Requirements: [REQ-US-RXMER-DESIGN-01](../requirements.md#req-us-rxmer-design-01).
+  Dependencies: [US-RXMER-DESIGN-API-01](#task-us-rxmer-design-api-01), [UIU-US-01](#task-uiu-us-01).
+  Architecture: [PNM owner](../architecture.md#unified-pnm-and-capture-admission).
+  Acceptance: asynchronous bounded preview/export, exact source/provenance pair,
+  cancellation and rejection preservation, no-clobber native output, compiled
+  navigation and actual dark/light/narrow review; no PLC controls or shading.
+  [Owners and validation](features/upstream-synthetic-rxmer/designer.md).
+
 ## Domain limit ownership
 
 <a id="task-style-domain-01"></a>

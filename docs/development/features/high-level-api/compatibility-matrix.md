@@ -164,6 +164,14 @@ the current directional/common class count to 116.
 | --- | --- | --- | --- |
 | [REQ-US-RXMER-SYN-01](../../../requirements.md#req-us-rxmer-syn-01), `pnm-input::upstream` | `SyntheticRxmerCapture::generate(&SyntheticRxmerRequest) -> ApiResult<Self>`; `from_json(&str) -> ApiResult<Self>`; `capture(&self) -> &RxmerCapture`; `to_json(&self) -> ApiResult<String>`; `MAX_SYNTHETIC_RXMER_REQUEST_BYTES: usize` | `merlin.upstream.SyntheticRxmerCapture.from_json(request: str)`; `original_bytes() -> bytes`; `to_json() -> str`; `SyntheticRxmerCapture.MAX_REQUEST_BYTES: int` | Rust owns bounds, conversion, errors and generation. Python JSON maps the typed Rust request, returns owned binary instead of a borrow and performs no science. Neither starts a session. [US-RXMER-SYN-01 design/evidence](../upstream-synthetic-rxmer/design.md), literal Rust vectors and independent installed-wheel/example parity. |
 
+The [upstream Designer extension](../upstream-synthetic-rxmer/designer.md) adds
+`SyntheticRxmerCapture::design(&SyntheticRxmerRequest, &RxmerRecipe)`,
+`design_from_json(&str)` and `apply_to_configuration(&ConfigurationDocument)`.
+Native Python mirrors the JSON constructor and immutable configuration operation.
+These use upstream grids and CMTS file metadata without PLC; the shared effect
+kernel and existing downstream contracts remain unchanged. Exact operation rows
+and independently executed acceptance remain in the operation matrix.
+
 <a id="namespace-proposal-for-review"></a>
 ## Selected namespace implementation
 

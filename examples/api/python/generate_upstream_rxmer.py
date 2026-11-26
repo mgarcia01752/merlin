@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
+#
 # Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: Apache-2.0
+#
 """Generate synthetic CMTS RxMER through native Rust; Python only performs I/O."""
 import argparse
 import os
@@ -23,6 +25,7 @@ def main():
         overwrite input or an existing destination.
     """
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--design", action="store_true", help="Read a versioned upstream Designer request")
     parser.add_argument("request", type=Path)
     parser.add_argument("output", type=Path)
     arguments = parser.parse_args()
@@ -30,7 +33,8 @@ def main():
         request = source.read(SyntheticRxmerCapture.MAX_REQUEST_BYTES + 1)
     if len(request) > SyntheticRxmerCapture.MAX_REQUEST_BYTES:
         raise ValueError("Synthetic RxMER request exceeds the input byte limit")
-    generated = SyntheticRxmerCapture.from_json(request.decode("utf-8"))
+    constructor = SyntheticRxmerCapture.design_from_json if arguments.design else SyntheticRxmerCapture.from_json
+    generated = constructor(request.decode("utf-8"))
     binary = generated.original_bytes()
     provenance = generated.to_json()
 

@@ -24,11 +24,17 @@ const SIDECAR_NAME: &str = "synthetic-cmts-rxmer.bin.merlin.json";
 /// no success is reported and the original request remains unchanged.
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut arguments = std::env::args_os().skip(1);
-    let request_path = PathBuf::from(
+    let first = arguments
+        .next()
+        .ok_or("Expected [--design] REQUEST_JSON OUTPUT_DIRECTORY")?;
+    let design = first == "--design";
+    let request_path = PathBuf::from(if design {
         arguments
             .next()
-            .ok_or("Expected REQUEST_JSON OUTPUT_DIRECTORY")?,
-    );
+            .ok_or("Expected REQUEST_JSON OUTPUT_DIRECTORY")?
+    } else {
+        first
+    });
     let output = PathBuf::from(
         arguments
             .next()
@@ -41,7 +47,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     fs::File::open(request_path)?
         .take(MAX_SYNTHETIC_RXMER_REQUEST_BYTES as u64 + 1)
         .read_to_string(&mut request)?;
-    let generated = SyntheticRxmerCapture::from_json(&request)?;
+    let generated = if design {
+        SyntheticRxmerCapture::design_from_json(&request)?
+    } else {
+        SyntheticRxmerCapture::from_json(&request)?
+    };
     let provenance = generated.to_json()?;
 
     // Exclusive directory creation preserves every existing destination, including

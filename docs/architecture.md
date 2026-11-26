@@ -559,7 +559,11 @@ adds bounded, explicitly synthetic CCAP-OSSI files under the existing `pnm-input
 owner. Its Rust request/artifact and native Python adapter retain provenance;
 generation does not associate observations or start simulation. Shared quarter-dB
 conversion is independent of direction-specific file headers. RAVEN's future
-parser and an upstream Qt Designer are separate follow-ups.
+parser remains separate. The authorized [upstream Designer extension](development/features/upstream-synthetic-rxmer/designer.md)
+reuses the generic Rust effect kernel through the PNM owner, preserves explicit
+synthetic provenance, and adds a separate native file-design window without PLC
+controls or a new PHY dependency. Its API and Qt tasks retain independent
+acceptance gates under [REQ-US-RXMER-DESIGN-01](requirements.md#req-us-rxmer-design-01).
 Its acceptance is [REQ-US-RXMER-SYN-01](requirements.md#req-us-rxmer-syn-01)
 through [US-RXMER-SYN-01](development/checklist.md#task-us-rxmer-syn-01).
 

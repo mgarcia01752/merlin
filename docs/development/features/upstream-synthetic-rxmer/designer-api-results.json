@@ -1,0 +1,225 @@
+{
+  "scope": "Executed upstream RxMER design API acceptance on Linux x86_64 / CPython 3.10; Qt acceptance is separate.",
+  "runs": [
+    {
+      "command": [
+        "scripts/cargo-local.sh",
+        "test",
+        "-p",
+        "pnm-input",
+        "--test",
+        "upstream_rxmer_design",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "passed": 5,
+      "cases": [
+        {
+          "test_file": "crates/pnm-input/tests/upstream_rxmer_design.rs",
+          "qualified_test_case": "bad_versions_effects_grids_scopes_and_limits_reject_without_mutation"
+        },
+        {
+          "test_file": "crates/pnm-input/tests/upstream_rxmer_design.rs",
+          "qualified_test_case": "literal_tilt_ripple_and_notch_use_actual_upstream_frequency_grid"
+        },
+        {
+          "test_file": "crates/pnm-input/tests/upstream_rxmer_design.rs",
+          "qualified_test_case": "original_precision_precedes_wire_rounding_and_recipe_keeps_provenance"
+        },
+        {
+          "test_file": "crates/pnm-input/tests/upstream_rxmer_design.rs",
+          "qualified_test_case": "seeded_offsets_preserve_gaps_and_repeat_for_both_spacings"
+        },
+        {
+          "test_file": "crates/pnm-input/tests/upstream_rxmer_design.rs",
+          "qualified_test_case": "applying_design_preserves_source_and_validates_coverage_and_directional_combinations"
+        }
+      ]
+    },
+    {
+      "command": [
+        "python3",
+        "docs/development/local/upstream-rxmer-designer/native.py"
+      ],
+      "exit_code": 0,
+      "passed": 8,
+      "cases": [
+        {
+          "test_file": "bindings/python/tests/test_upstream_rxmer_design.py",
+          "qualified_test_case": "UpstreamRxmerDesignTests.test_installed_design_matches_separate_rust_and_owns_provenance"
+        },
+        {
+          "test_file": "bindings/python/tests/test_upstream_rxmer_design.py",
+          "qualified_test_case": "UpstreamRxmerDesignTests.test_literal_tilt_missing_values_and_shared_invalid_errors"
+        },
+        {
+          "test_file": "bindings/python/tests/test_upstream_rxmer_design.py",
+          "qualified_test_case": "UpstreamRxmerDesignTests.test_apply_materializes_native_configuration_without_changing_source"
+        },
+        {
+          "test_file": "bindings/python/tests/test_upstream_synthetic_rxmer.py",
+          "qualified_test_case": "SyntheticRxmerTests.test_installed_native_matches_independent_rust_outputs_and_owns_results"
+        },
+        {
+          "test_file": "bindings/python/tests/test_upstream_synthetic_rxmer.py",
+          "qualified_test_case": "SyntheticRxmerTests.test_literal_scaling_missing_values_and_conversion_policy"
+        },
+        {
+          "test_file": "bindings/python/tests/test_upstream_synthetic_rxmer.py",
+          "qualified_test_case": "SyntheticRxmerTests.test_invalid_metadata_and_resource_errors_remain_structured"
+        },
+        {
+          "test_file": "bindings/python/tests/test_upstream_rxmer_capture.py",
+          "qualified_test_case": "RxmerCaptureTests.test_native_actual_rust_process_parity_metadata_readings_and_lifetimes"
+        },
+        {
+          "test_file": "bindings/python/tests/test_upstream_rxmer_capture.py",
+          "qualified_test_case": "RxmerCaptureTests.test_native_unknown_metadata_and_structured_rejections"
+        }
+      ]
+    }
+  ],
+  "regressions": {
+    "complete_pnm_input": {
+      "passed": 131,
+      "ignored": 1,
+      "elapsed_seconds": 236.093
+    },
+    "facade_namespace_and_native_input": {
+      "passed": 29
+    },
+    "existing_downstream_designer": {
+      "passed": 6
+    },
+    "installed_native": {
+      "passed": 8,
+      "reference": "Separate optimized Rust generator outputs for both original and designed 25/50 kHz requests, plus existing literal decoder example."
+    }
+  },
+  "limits": "One synthetic file per design; existing request/grid/wire bounds. No field interoperability, Qt, installed desktop or hosted publication claim.",
+  "checks": [
+    {
+      "command": [
+        "scripts/cargo-local.sh",
+        "test",
+        "-p",
+        "pnm-input",
+        "--test",
+        "upstream_rxmer_design",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 5.829641098971479
+    },
+    {
+      "command": [
+        "scripts/cargo-local.sh",
+        "test",
+        "-p",
+        "pnm-input",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 236.09301298402715
+    },
+    {
+      "command": [
+        "scripts/cargo-local.sh",
+        "test",
+        "-p",
+        "merlin",
+        "--features",
+        "native-input",
+        "--test",
+        "native_inputs",
+        "--test",
+        "namespaces",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 5.621672479028348
+    },
+    {
+      "command": [
+        "scripts/cargo-local.sh",
+        "test",
+        "-p",
+        "docsis-ofdm-fec",
+        "--test",
+        "rxmer_designer",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 1.5032953720074147
+    },
+    {
+      "command": [
+        "python3",
+        "docs/development/local/upstream-rxmer-designer/native.py"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 24.165188816026784
+    },
+    {
+      "command": [
+        "scripts/cargo-local.sh",
+        "clippy",
+        "-p",
+        "pnm-input",
+        "-p",
+        "merlin",
+        "--all-targets",
+        "--features",
+        "merlin/native-input",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 6.143196821969468
+    },
+    {
+      "command": [
+        "scripts/cargo-local.sh",
+        "clippy",
+        "--manifest-path",
+        "bindings/python/Cargo.toml",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 9.518853395013139
+    },
+    {
+      "command": [
+        "scripts/cargo-local.sh",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 1.3625219690147787
+    },
+    {
+      "command": [
+        "local/api-python-build/bin/python",
+        "tools/python/build_wheel.py",
+        "--out",
+        "local/python-wheels-upstream-designer"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 45.98705204296857
+    }
+  ],
+  "installed_wheel_sha256": "772aea890a714f5f4f4367dd1fca3b1c8d0d690f5b230b7344b8594d16d5c294",
+  "api_inventory": {
+    "rust_operations": 640,
+    "native_operations": 610,
+    "result": "Fresh rustdoc and installed native metadata match all operation rows."
+  }
+}

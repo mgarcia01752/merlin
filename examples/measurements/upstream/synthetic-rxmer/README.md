@@ -24,4 +24,11 @@ The outputs support offline parser development, including a future RAVEN parser.
 They supplement the separately authored [literal decoder vectors](../rxmer/)
 and do not establish field interoperability or execute a measured experiment.
 
+The [25 kHz design](design-us-25khz.json) and
+[50 kHz design](design-us-50khz.json) add deterministic variation, tilt, ripple
+and a synthetic notch to those same baselines. Use the generator examples with
+`--design`; both languages call Rust and refuse existing output directories.
+The resulting sidecar retains the baseline and recipe. These upstream designs
+use the CMTS file structure and contain no PLC roles or shading.
+
 Copyright 2026 MERLIN contributors. SPDX-License-Identifier: Apache-2.0.

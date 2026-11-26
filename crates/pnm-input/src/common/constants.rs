@@ -4,6 +4,9 @@
  */
 //! Saved document versions and bounded input policies. These are not PHY limits.
 
+/// SI conversion for physical upstream grids; independent of file/byte budgets.
+pub(crate) const HERTZ_PER_KILOHERTZ: u32 = 1_000;
+
 /// Original downstream saved-workbench format, without explicit profile selection.
 pub const WORKBENCH_SCHEMA_V1: u32 = 1;
 /// Downstream format adding explicit profile selection; all other semantics persist.

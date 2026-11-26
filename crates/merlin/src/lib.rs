@@ -35,6 +35,10 @@ pub mod upstream {
             RxmerHeader, SyntheticRxmerCapture, UcdBurst, UcdCapture, UcdHeader, UcdTlv,
             MAX_SYNTHETIC_RXMER_REQUEST_BYTES,
         };
+        pub use pnm_input::{
+            CaptureScope, Notch, RandomVariation, Ripple, RippleSpacing, RxmerRecipe, Tilt,
+            ValueEdit,
+        };
     }
 }
 

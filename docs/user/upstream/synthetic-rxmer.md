@@ -93,6 +93,43 @@ pins the source and distinguishes this adapter profile from unspecified
 wire-convention assumptions.
 
 A future RAVEN parser can consume these standard files as synthetic fixtures.
-RAVEN changes and a Qt Designer are separate follow-ups. The generated examples
+The [upstream Designer extension](../../development/features/upstream-synthetic-rxmer/designer.md)
+adds native editing separately from the original generator acceptance. The generated examples
 are not field interoperability evidence and do not replace independent parser
 test vectors.
+
+## Designed CMTS RxMER
+
+The Basic Rust API adds `SyntheticRxmerCapture::design(&request, &recipe)` and
+`design_from_json(&str)`. The Basic Python API mirrors
+`SyntheticRxmerCapture.design_from_json(request)`. Both use the same Rust effect
+kernel for seeded variation, signed tilt, ripple, notch and exact value edits.
+Upstream uses its physical OFDMA grid; there is no PLC region or PLC control.
+
+The version-1 `merlin.upstream.rxmer-design` envelope contains `request` (the
+existing explicit metadata/baseline) and `recipe`. See
+[25 kHz](../../../examples/measurements/upstream/synthetic-rxmer/design-us-25khz.json)
+and [50 kHz](../../../examples/measurements/upstream/synthetic-rxmer/design-us-50khz.json)
+examples. Effects apply to the original requested values before quarter-dB
+conversion. Each operation starts from the baseline, preserves gaps and records
+the baseline/recipe alongside the generated binary's conversion summary.
+
+Use the same examples with `--design`, choosing a new output directory:
+
+```bash
+scripts/cargo-local.sh run --release -p pnm-input --example generate_upstream_rxmer --locked -- \
+  --design examples/measurements/upstream/synthetic-rxmer/design-us-25khz.json \
+  local/designed-rxmer-rust
+
+python examples/api/python/generate_upstream_rxmer.py --design \
+  examples/measurements/upstream/synthetic-rxmer/design-us-25khz.json \
+  local/designed-rxmer-python
+```
+
+`apply_to_configuration(document)` returns a new validated **synthetic** upstream
+configuration using the actual exported readings and retaining other settings.
+The grid must match and every scheduled carrier must have a value; existing
+channel/Pre-Eq admission restrictions remain. The original document is unchanged,
+and no simulation starts. This does not associate a measured capture. Saved
+configuration JSON retains the materialized readings; retain the exported
+sidecar separately for the original editing recipe and synthetic file metadata.
