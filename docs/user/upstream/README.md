@@ -16,7 +16,7 @@ The independent upstream Rust engine has local synthetic backend acceptance:
 - [Retained resource metadata](../api/retained-resources.md).
 - [Recovery and decoder views](recovery.md).
 - [Measurement admission](measurements.md).
-- [Synthetic CMTS RxMER generator](synthetic-rxmer.md).
+- [Synthetic CMTS RxMER generator and Designer](synthetic-rxmer.md).
 - [Directional CLI](cli.md).
 
 Native PNM capture-backed runs, the public Rust facade,

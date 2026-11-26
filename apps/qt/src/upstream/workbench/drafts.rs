@@ -92,6 +92,15 @@ impl Draft {
             .ok_or("Load a source configuration before applying edits.")?
             .clone();
         fields::merge(&mut document, &self.fields, changes)?;
+        if self.section == "rxmerDesigner" {
+            return PreparedSession::from_edited_document(
+                document,
+                simulation.options().clone(),
+                simulation.receiver_observation_policy(),
+                budget,
+            )
+            .map_err(|error| format!("{error:?}"));
+        }
         PreparedSession::from_document(document, super::observation_policy::instruments()?, budget)
             .map_err(|error| format!("{error:?}"))
     }
@@ -118,7 +127,19 @@ impl Model {
                 .controller
                 .as_ref()
                 .is_some_and(UpstreamController::has_measured_input);
-        let fields = if measured {
+        let fields = if section == "rxmerDesigner" {
+            let mut fields = if self.current() {
+                self.controller
+                    .as_ref()
+                    .ok_or("Upstream source is unavailable.")?
+                    .inspect(|simulation| fields::designer_template(Some(simulation)))
+                    .map_err(|error| format!("{error:?}"))??
+            } else {
+                fields::designer_template(None)?
+            };
+            fields.presentation["options"]["read_only"] = measured.into();
+            fields
+        } else if measured {
             fields::Fields {
                 bindings: Vec::new(),
                 presentation: json!({"section":section,"options":{"fields":[],"read_only":true},
@@ -368,6 +389,7 @@ fn section_tag(section: &str) -> Option<&'static str> {
         "receiver",
         "channel",
         "preEqualization",
+        "rxmerDesigner",
     ]
     .into_iter()
     .find(|candidate| *candidate == section)

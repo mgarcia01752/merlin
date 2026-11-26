@@ -3,7 +3,10 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 //! Pure upstream draft descriptors and typed edits over the public source document.
-use super::constants::{MAX_DECIMAL_TEXT_CHARACTERS, MAX_DRAFT_CHOICES, MAX_DRAFT_FIELDS};
+use super::constants::{
+    MAX_DECIMAL_TEXT_CHARACTERS, MAX_DESIGN_METADATA_CHARACTERS, MAX_DRAFT_CHOICES,
+    MAX_DRAFT_FIELDS,
+};
 use merlin::upstream::{ChannelConfig, ConfigurationDocument, Simulation};
 use serde_json::{json, Map, Value};
 use std::collections::BTreeSet;
@@ -17,6 +20,7 @@ const SECTIONS: &[&str] = &[
     "receiver",
     "channel",
     "preEqualization",
+    "rxmerDesigner",
 ];
 const FLAT_ESTIMATOR: &str = "frame_flat_ls";
 const LINEAR_ESTIMATOR: &str = "frame_pilot_linear";
@@ -42,6 +46,7 @@ pub(super) enum Binding {
     Channel(ChannelField),
     NoiseSeed(usize),
     PreEqInitialId,
+    RxmerDesign,
 }
 
 /// Existing selected-preset channel scalars, with their original public widths.
@@ -124,6 +129,9 @@ struct Builder {
 pub(super) fn build(simulation: &Simulation, section: &str) -> Result<Fields, String> {
     if !SECTIONS.contains(&section) {
         return Err("Unknown upstream configuration section.".into());
+    }
+    if section == "rxmerDesigner" {
+        return designer_template(Some(simulation));
     }
     let document = simulation
         .document()
@@ -630,6 +638,7 @@ impl Binding {
             Self::Receiver(_) => "receiver",
             Self::Channel(_) | Self::NoiseSeed(_) => "channel",
             Self::PreEqInitialId => "preEqualization",
+            Self::RxmerDesign => "rxmerDesigner",
         }
     }
 }
@@ -666,7 +675,7 @@ fn check_value(descriptor: &Value, value: &Value) -> Result<(), String> {
         if !has_choice(descriptor, text) {
             return Err("Draft choice is not in the supplied inventory.".into());
         }
-    } else if matches!(kind, "integer" | "decimal") {
+    } else if matches!(kind, "integer" | "decimal" | "text") {
         let maximum = descriptor
             .get("max_length")
             .and_then(Value::as_u64)
@@ -804,8 +813,69 @@ fn apply(
                 .ok_or("No explicit synthetic Pre-Eq plan is loaded.")?
                 .initial_id = unsigned(value)?
         }
+        Binding::RxmerDesign => {
+            let request = value
+                .as_str()
+                .ok_or("Expected an upstream design request.")?;
+            let generated =
+                merlin::upstream::inputs::SyntheticRxmerCapture::design_from_json(request)
+                    .map_err(|error| error.to_string())?;
+            *document = generated
+                .apply_to_configuration(document)
+                .map_err(|error| error.to_string())?;
+        }
     }
     Ok(())
+}
+
+/// Supplies explicit example metadata, using accepted public grid/exclusions when present.
+/// # Arguments
+/// * `simulation` - Optional accepted upstream owner; no source or channel is run.
+/// # Returns
+/// One bounded changed-only request field for the direction-specific Designer.
+/// All template values are editable synthetic inputs, never measured metadata.
+/// # Errors
+/// Invalid compiled fixture or inconsistent accepted inventory metadata.
+pub(super) fn designer_template(simulation: Option<&Simulation>) -> Result<Fields, String> {
+    const EXAMPLE: &str = include_str!(
+        "../../../../../../examples/measurements/upstream/synthetic-rxmer/design-us-25khz.json"
+    );
+    let mut design: Value = serde_json::from_str(EXAMPLE).map_err(|error| error.to_string())?;
+    design["recipe"] = json!({});
+    if let Some(simulation) = simulation {
+        if let (Some(document), Some(configuration)) =
+            (simulation.document(), simulation.configuration())
+        {
+            let preset = document
+                .presets
+                .iter()
+                .find(|preset| preset.id == document.selected_preset)
+                .ok_or("The accepted upstream preset is unavailable.")?;
+            let grid = &configuration.us_configuration;
+            design["request"]["subcarrier_zero_hz"] = preset.channel.subcarrier_zero_hz.into();
+            design["request"]["subcarrier_spacing_khz"] =
+                preset.channel.subcarrier_spacing_khz.into();
+            design["request"]["cm_mac"] = json!(preset.assignment.cm_mac);
+            design["request"]["first_active_subcarrier"] = json!(0);
+            design["request"]["values"]["count"] = grid.waveform().numerology().fft_len().into();
+            design["request"]["values"]["missing_subcarriers"] = json!(grid.excluded());
+        }
+    }
+    let mut builder = Builder::default();
+    builder.add(Binding::RxmerDesign, "design_request", "CMTS RxMER design request",
+        design.to_string().into(), json!({"kind":"text","max_length":merlin::upstream::inputs::MAX_SYNTHETIC_RXMER_REQUEST_BYTES}))?;
+    Ok(Fields {
+        bindings: builder.bindings,
+        presentation: json!({"section":"rxmerDesigner",
+        "options":{"fields":builder.descriptors,"carrier_spacings_khz":[
+            f64::from(merlin::upstream::Numerology::Khz25.spacing_hz()) / crate::shared::presentation::constants::HERTZ_PER_KILOHERTZ,
+            f64::from(merlin::upstream::Numerology::Khz50.spacing_hz()) / crate::shared::presentation::constants::HERTZ_PER_KILOHERTZ],"designer_limits":{
+            "scalar_characters":MAX_DECIMAL_TEXT_CHARACTERS,
+            "metadata_characters":MAX_DESIGN_METADATA_CHARACTERS,
+            "request_bytes":merlin::upstream::inputs::MAX_SYNTHETIC_RXMER_REQUEST_BYTES,
+            "output_name_characters":super::super::MAX_DESIGN_OUTPUT_NAME_CHARACTERS}},"values":builder.values,
+        "summary":"Synthetic CMTS RxMER. Apply uses a compatible synthetic configuration; Save keeps the binary and provenance together."}),
+    })
 }
 
 #[cfg(test)]

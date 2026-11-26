@@ -14,6 +14,8 @@ pub(super) const MAX_DRAFT_FIELDS: usize = 8192;
 pub(super) const MAX_DRAFT_CHOICES: usize = 8192;
 /// Decimal editing capacity, independent of identity text and scientific limits.
 pub(super) const MAX_DECIMAL_TEXT_CHARACTERS: usize = 128;
+/// Designer identity text transport capacity; scientific byte domains remain native.
+pub(super) const MAX_DESIGN_METADATA_CHARACTERS: usize = 1024;
 /// Zero is unissued; process-wide draft identities begin at this nonzero value.
 pub(super) const FIRST_DRAFT_ID: u64 = 1;
 /// One actual immutable draft Arc pointee, shared through worker completion.

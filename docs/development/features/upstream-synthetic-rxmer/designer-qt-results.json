@@ -1,0 +1,277 @@
+{
+  "scope": "US-RXMER-DESIGN-01 local Qt acceptance; source API acceptance remains separate in designer-api-results.json. No hosted or publication claim.",
+  "platform": "Ubuntu 22.04 x86_64, Rust 1.85.1, Qt 6.8.3, installed native CPython 3.10",
+  "runs": [
+    {
+      "command": [
+        "env",
+        "MERLIN_RXMER_DESIGN_QT_SAVED=/home/dev01/Projects/merlin/docs/development/local/upstream-rxmer-designer/qt-produced.merlin.json",
+        "scripts/cargo-local.sh",
+        "test",
+        "--manifest-path",
+        "apps/qt/Cargo.toml",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 806.8160579380346,
+      "label": "qt-us-designer-acceptance",
+      "scope": "Complete Qt crate before the Designer-only runtime-preservation correction.",
+      "passed": 653,
+      "ignored": 1
+    },
+    {
+      "command": [
+        "env",
+        "MERLIN_RXMER_DESIGN_QT_SAVED=/home/dev01/Projects/merlin/docs/development/local/upstream-rxmer-designer/qt-preserved.merlin.json",
+        "scripts/cargo-local.sh",
+        "test",
+        "--manifest-path",
+        "apps/qt/Cargo.toml",
+        "--locked",
+        "upstream::workbench::captures::designer"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 376.10081087896833,
+      "label": "qt-us-designer-runtime-preservation",
+      "scope": "Final functional code: actual worker, rollback, export, runtime preservation, Apply, Save and Rust replay.",
+      "passed": 4,
+      "ignored": 0
+    },
+    {
+      "command": [
+        "scripts/cargo-local.sh",
+        "clippy",
+        "--manifest-path",
+        "apps/qt/Cargo.toml",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 271.7195287659997,
+      "label": "qt-us-designer-final-clippy",
+      "scope": "All Qt targets; subsequent source edit is rustdoc only."
+    },
+    {
+      "command": [
+        "python3",
+        "tools/validation/qt_api_boundary.py",
+        "--final"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.547706171986647,
+      "label": "qt-us-designer-final-boundary",
+      "scope": "Final public API dependency boundary with --final."
+    },
+    {
+      "command": [
+        "scripts/cargo-local.sh",
+        "fmt",
+        "--manifest-path",
+        "apps/qt/Cargo.toml",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 2.329319437034428,
+      "label": "qt-us-designer-format-check",
+      "scope": "Qt workspace formatting."
+    },
+    {
+      "command": [
+        "env",
+        "CARGO_BUILD_JOBS=4",
+        "scripts/qt-desktop.sh",
+        "build"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 322.43694782297825,
+      "label": "qt-us-designer-final-build",
+      "scope": "Optimized native executable used for all final screenshots and interactions."
+    },
+    {
+      "command": [
+        "env",
+        "CARGO_BUILD_JOBS=4",
+        "scripts/qt-desktop.sh",
+        "build"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 38.36909543100046,
+      "label": "qt-us-designer-handoff-build",
+      "scope": "Additional optimized handoff build after a rustdoc-only review; no behavior change."
+    }
+  ],
+  "focused_native_cases": [
+    "upstream::workbench::captures::designer::tests::actual_design_preview_preserves_science_and_has_shared_axes_without_plc",
+    "upstream::workbench::captures::designer::tests::actual_designer_apply_uses_the_correlated_public_configuration_and_runs",
+    "upstream::workbench::captures::designer::tests::actual_export_keeps_exact_pair_and_refuses_an_existing_directory",
+    "upstream::workbench::captures::designer::tests::invalid_cancelled_and_stale_designs_keep_the_prior_preview_and_release_charges"
+  ],
+  "qml_runs": [
+    {
+      "command": "qmltestrunner -input apps/qt/tests -o <ignored-log>,txt",
+      "environment": {
+        "QT_QPA_PLATFORM": "offscreen",
+        "QT_QUICK_BACKEND": "software",
+        "Qt": "6.8.3"
+      },
+      "passed": 453,
+      "failed": 0,
+      "scope": "Complete QML tree before final cold-initialization/legend refinement.",
+      "cases": "Complete existing tree; overlapping focused run is recorded separately."
+    },
+    {
+      "command": "qmltestrunner -input apps/qt/tests/upstream/tst_upstream_rxmer_designer.qml -o <ignored-log>,txt",
+      "environment": {
+        "QT_QPA_PLATFORM": "offscreen",
+        "QT_QUICK_BACKEND": "software",
+        "Qt": "6.8.3"
+      },
+      "passed": 11,
+      "failed": 0,
+      "scope": "Final Designer tests, including cold creation, both themes, 640 \u00d7 480 layout, pointer/keyboard edits, Full Span dispatch and rejection.",
+      "cases": [
+        "qmltestrunner::UpstreamRxmerDesignerPresentation::initTestCase()",
+        "qmltestrunner::UpstreamRxmerDesignerPresentation::test_cancel_never_calls_simulation_stop()",
+        "qmltestrunner::UpstreamRxmerDesignerPresentation::test_dark_light_narrow_layout(dark)",
+        "qmltestrunner::UpstreamRxmerDesignerPresentation::test_dark_light_narrow_layout(light)",
+        "qmltestrunner::UpstreamRxmerDesignerPresentation::test_effects_are_serialized_and_do_not_compute_qml_samples()",
+        "qmltestrunner::UpstreamRxmerDesignerPresentation::test_keyboard_edit_invalidates_old_preview_and_blank_stays_invalid()",
+        "qmltestrunner::UpstreamRxmerDesignerPresentation::test_persistent_dialog_created_before_a_draft_restores_effect_presets()",
+        "qmltestrunner::UpstreamRxmerDesignerPresentation::test_physical_cmts_request_and_no_plc_actions()",
+        "qmltestrunner::UpstreamRxmerDesignerPresentation::test_preview_then_apply_uses_exact_token_and_changed_values()",
+        "qmltestrunner::UpstreamRxmerDesignerPresentation::test_rejected_presentation_cannot_apply_an_old_request()",
+        "qmltestrunner::UpstreamRxmerDesignerPresentation::cleanupTestCase()"
+      ]
+    }
+  ],
+  "overlapping_runs": "Counts are separate executions, not additive unique-test totals. Final functional follow-ups rerun affected cases; later review changes no production behavior.",
+  "native": {
+    "executable": "apps/qt/target/release/merlin-qt",
+    "actual_supported_client_size": [
+      1210,
+      736
+    ],
+    "narrower_layout": "640 \u00d7 480 responsive layout is checked in QML; the native shell enforces its supported minimum instead of accepting a requested 780px resize.",
+    "observations": [
+      "Real upstream RxMER block \u2192 RxMER Designer navigation.",
+      "All four effects enabled; public backend preview, exact physical gaps and no PLC bands.",
+      "Real pointer drag zoom; Full Span action covered by QML and existing shared plot contract.",
+      "CMTS advanced identities, grid, metadata and range controls.",
+      "Native directory chooser exported one new binary/sidecar pair; both match installed public API.",
+      "Apply \u2192 Start reached Upstream Completed with all upstream blocks green.",
+      "Global theme changed through native Settings; light and dark fields/footer/plot verified.",
+      "Actual scrollbar drag reached advanced metadata and original missing-index list while footer remained visible."
+    ],
+    "artifact_sha256": {
+      "native-final-applied-run.png": "2dd682fe32f3e080ddb42391fa83a7230aa88fe9aaaf6dd6779d896b70384035",
+      "native-final-designer-dark.png": "50622e913cc2138b4ff87e47cd700a0c6e6e020cd48d2b698f837be0d1598aa2",
+      "native-final-designer-light.png": "3afd34a6eec9272d92f091ccfa0902b85e8647f01b677d53c66561e7f0f026a9",
+      "native-final-designer-narrow.png": "3afd34a6eec9272d92f091ccfa0902b85e8647f01b677d53c66561e7f0f026a9",
+      "native-final-light-metadata-scrolled.png": "bfb7a68c26b67804837201b236b0aba0f104cce538b0ea751c7e786b68c28f1a",
+      "native-final-light-metadata.png": "d0ad3b6d2dc70197a83d3243eab860b6ad56af2528a109bca619657bf1abb866",
+      "native-final-metadata.png": "8dff149872eb1ceac22fe44f9537edfa8265a5385d29c938663b7332a1a9e653",
+      "native-final-open.png": "6e52c99ca0c9b79b863f1464a1f24222d587b3f269b27f50b2c8aa86444defc9",
+      "native-final-picker.png": "b88fb743e480a14365433c454a10f8523126ce1006c0f1c0989118b5f4f23420",
+      "native-final-preview.png": "737985fed40ae9da7932a64fd83681e1e39ad8e7928aa8e22c0fa1e512535a96",
+      "native-final-saved.png": "96daf6141cfbbf92a3096395a013fa851de63634c9bf33e67f6aa62649dcf91b",
+      "native-final-settings.png": "04b922678f9622377f8b6d2d0bf8ed865adf56aa0352edef4711c96f9a882aef",
+      "native-final-zoom.png": "bd172bdb3e159aeea4b00292d67981a803b23388a1ad64de6b121fb40b79f00a"
+    },
+    "readme_image_sha256": "50622e913cc2138b4ff87e47cd700a0c6e6e020cd48d2b698f837be0d1598aa2",
+    "export_check": {
+      "passed": true,
+      "native_save_binary_matches_public_api": true,
+      "sidecar_matches_public_api": true,
+      "outputs": {
+        "synthetic-cmts-rxmer.bin": "d44d5553e515410a496de171cb516238c655003d04266f33b412cae5e0269e80",
+        "synthetic-cmts-rxmer.bin.merlin.json": "646a409a87d8a09ce65c507d29054dd4b81ea8e138cf315693a6c4ad564132ac"
+      }
+    },
+    "optimized_handoff_sha256": "d6dcb414c44215e2a12cdf554a59d5d8cffc2a5b95505a0af097248f450c8a67"
+  },
+  "qt_saved_workbench_installed_python": {
+    "passed": true,
+    "project": "docs/development/local/upstream-rxmer-designer/qt-preserved.merlin.json",
+    "expected": {
+      "bit_errors": 0,
+      "compared_source_bits": 1976,
+      "status": "Completed"
+    },
+    "actual": {
+      "bit_errors": 0,
+      "compared_source_bits": 1976,
+      "status": "Completed"
+    },
+    "elapsed_seconds": 0.9460205440409482,
+    "project_sha256": "5723198c53b225229414aec5c6e4dde3e170c8d8848b2e521a6f52b9c4dc01c0",
+    "command": "installed/bin/python: Project.from_bytes(actual_qt_saved_bytes).upstream_simulation().run(); compare status, compared_source_bits and bit_errors with independently executed Rust result"
+  },
+  "issues_resolved": [
+    "Initial QML fixture self-binding corrected; failed logs remain ignored and are not reported as passes.",
+    "Global QML cache filename collision resolved by uniquely naming UpstreamRxmerDesignerDialog.qml.",
+    "Cold persistent dialog restored named input defaults after native limits arrive; final QML regression passes.",
+    "Designer Apply preserves saved runtime/receiver overrides; final actual curated-workbench test passes.",
+    "Native test driver selected hidden helper window; mapped-window selection fixed automation only. GTK folder selection started from Home instead of Recent."
+  ],
+  "not_rerun": [
+    {
+      "suite": "Complete workspace/FEC/CLI and new Python wheel build",
+      "reason": "Qt consumption changes no scientific algorithms, shared schemas or public API beyond the separately accepted prerequisite. Reuse its installed wheel and complete input/facade/downstream-effect/native evidence."
+    },
+    {
+      "suite": "Other operating systems, installers, hosted CI and publication",
+      "reason": "Local focused implementation; no package/workflow change or push/publication authorization."
+    }
+  ],
+  "source_sha256": {
+    "apps/qt/build.rs": "71fe89a317679c70b31fac2824f85a0480b7d13cb22c2a8ef552e179f9c2d3cb",
+    "apps/qt/qml/shell/directions/DirectionShellHost.qml": "977f3232f1bfd7de6b85ad51ad10aec2aa1503486812f706780a805545e69120",
+    "apps/qt/qml/upstream/RxmerDialog.qml": "cb7ccc83822aa576049ca2bfbefec0dc794988cef89b8610b4fe0d039d6e1caa",
+    "apps/qt/qml/upstream/UpstreamDetailDialog.qml": "6cf5d5b6590e22ce3f5e9a160e50b6d13a506640fd00a81e668d9b6a8914c604",
+    "apps/qt/qml/upstream/UpstreamRxmerDesignerDialog.qml": "342bd470c3dd321d2c285b565a9c72fbc10afbf9cb3e426d82ffd5eb826c5e7c",
+    "apps/qt/qml/upstream/UpstreamWorkbench.qml": "7600135f01df50c34cc4da47d7de54c60160ddfe07a0b5fceed29affa2598d27",
+    "apps/qt/src/bridge/upstream_session.rs": "d57a2936b4195e9331f485284412f7eee35d63b7dc488902c2885d20243ac48e",
+    "apps/qt/src/platform/native_file_picker.rs": "89d3ac2ebac6c0066eb3ad8317fbc0e1f6641d59074245d595d872312ec9c8e6",
+    "apps/qt/src/upstream/session.rs": "8ed043a071f5d9bc0640dc051f8cf64d4128af18cb442d97c982ee9c4aaab8c1",
+    "apps/qt/src/upstream/workbench/captures.rs": "b166109c0c78a4484ca715a599c4bb539d823731e9543c6515e625bdb47c573e",
+    "apps/qt/src/upstream/workbench/captures/constants.rs": "3a1e6b85f4fd0675a86c1e1db9aed51d7bce44d12659b2d893d85da92bec2991",
+    "apps/qt/src/upstream/workbench/captures/designer.rs": "977a56f46b3a448295eeaa61ce033b4821794c9a378f647325813cfc5608ebf9",
+    "apps/qt/src/upstream/workbench/captures/designer/tests.rs": "c955a815c1fe591de5079d86107f2e490bb6cc8decee0e3b72417d3b643e8120",
+    "apps/qt/src/upstream/workbench/captures/plot.rs": "d55d72f5d9085f4d741a89fcb6aeced8c0532343d32e219c7418fdfaa00c0701",
+    "apps/qt/src/upstream/workbench/drafts.rs": "a38c0c7d6cffefbea69d25b7d2b7208601fd1d1cf4d228ec9734bd7a932b8b36",
+    "apps/qt/src/upstream/workbench/drafts/constants.rs": "aedb93d2fe610f20dcca838610774e751cb9ed738ff4b4864972985d54402895",
+    "apps/qt/src/upstream/workbench/drafts/fields.rs": "68621ed592334dcf4421c1c4e73dd38d48ab254f4b2baf7bad417e68f2b7cad0",
+    "apps/qt/src/upstream/workbench/mod.rs": "764118a284c8fed17c362c20d11ce64d197aa61fbb475603fdc1055a2edad0f1",
+    "apps/qt/src/upstream/workbench/preparation.rs": "9664491b0fc70ecb5669ff5c531a7fee354ff283ee9b1f2ec897086b05917ead",
+    "apps/qt/src/upstream/workbench/preparation/capture.rs": "6ae2f02fd4114f7ce5ba119a8596747f9da64d480c33f3c97831d1415199882c",
+    "apps/qt/src/upstream/workbench/presentation.rs": "1c14dab4ddb3640e3f17c7273c5c1e7ffeff7fb328bf05ed47ac8f061c6b914d",
+    "apps/qt/src/upstream/workbench/project.rs": "a38b54410d1b6852bcc72dd1bc6b79c5dc594333773527a977eee4b5b625a5cf",
+    "apps/qt/tests/upstream/tst_upstream_rxmer_designer.qml": "b92ee5b78f245154e320c6e5687dac3573934babac4a44179603b480114d535a"
+  },
+  "documentation_checks": [
+    {
+      "command": "python3 tools/validation/feature_documentation.py",
+      "passed": true,
+      "markdown_links": 11213,
+      "canonical_requirement_ids": 520,
+      "scope": "Final feature, evidence, checked task and user/development navigation links."
+    },
+    {
+      "command": "python3 tools/validation/integration_traceability.py",
+      "passed": true
+    },
+    {
+      "command": "python3 tools/python/update_integration_doc.py --check",
+      "passed": true
+    },
+    {
+      "command": "git diff --check",
+      "passed": true
+    }
+  ]
+}

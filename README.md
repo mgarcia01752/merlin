@@ -82,7 +82,7 @@ Select either native workspace image to view it full size. See the
 
 ## Signal analyzers and RxMER Designer
 
-Native downstream UI captures. Select an image to open its guide.
+Native workbench captures. Select an image to open its guide.
 
 | Spectrum Analyzer | QAM Analyzer |
 | :---: | :---: |
@@ -90,11 +90,14 @@ Native downstream UI captures. Select an image to open its guide.
 | **Channel Response / Echo** | **RxMER** |
 | [<img src="docs/images/workbench/receiver-response-dark.png" alt="Pilot-estimated channel impulse response" width="520">](docs/user/receiver-workbench.md#channel-response-and-echo) | [<img src="docs/images/workbench/rxmer-single-dark.png" alt="Loaded RxMER capture with PLC region and playback controls" width="520">](docs/user/channel-measurements.md#rxmer-captures) |
 
-<h3 align="center">RxMER Designer</h3>
+<h3 align="center">RxMER Designers</h3>
 
-<p align="center">
-  <a href="docs/user/measurement-inputs/rxmer-designer.md"><img src="docs/images/workbench/rxmer-designer-dark.png" alt="RxMER Designer with seeded random variation, frequency effects and PLC shading" width="700"></a>
-</p>
+| Downstream | Upstream (CMTS) |
+| :---: | :---: |
+| [<img src="docs/images/workbench/rxmer-designer-dark.png" alt="Downstream RxMER Designer with frequency effects and PLC shading" width="430">](docs/user/measurement-inputs/rxmer-designer.md) | [<img src="docs/images/workbench/upstream-rxmer-designer-dark.png" alt="Upstream CMTS RxMER Designer using the OFDMA physical carrier grid without PLC" width="430">](docs/user/upstream/synthetic-rxmer.md#upstream-rxmer-designer) |
+
+Both provide synthetic RxMER editing and before/after previews. Upstream uses
+CMTS metadata and 25/50 kHz physical grids, with no PLC controls or shading.
 
 ## Measurements and demos
 

@@ -48,6 +48,9 @@ QtObject {
         if (sameCaptureView(upstreamState.capture_view, upstream.capture_view)) {
             upstream.capture_view = upstreamState.capture_view
         }
+        if (sameCaptureView(upstreamState.rxmer_designer_view, upstream.rxmer_designer_view)) {
+            upstream.rxmer_designer_view = upstreamState.rxmer_designer_view
+        }
         const status = upstream.error || (upstream.execution_view ? upstream.execution_view.status
             : upstream.preparing ? "Preparing upstream work"
             : upstream.busy ? (upstream.progress ? "Upstream simulation " + upstream.progress.status : "Upstream simulation active")
@@ -74,6 +77,7 @@ QtObject {
         const left = previous.view, right = next.view
         if (!Array.isArray(left.metadata_rows) || !Array.isArray(right.metadata_rows)
                 || left.error !== right.error || !!left.plot !== !!right.plot
+                || left.request !== right.request || left.saved_directory !== right.saved_directory
                 || JSON.stringify(left.metadata_rows) !== JSON.stringify(right.metadata_rows)
                 || JSON.stringify(left.page) !== JSON.stringify(right.page)) {
             return false
@@ -89,6 +93,36 @@ QtObject {
         poll()
         feedback(error)
         return error.length === 0
+    }
+
+    /** Dispatch the original synthetic design; all effects/validation stay native. */
+    function previewRxmerDesign(request) {
+        const error = upstreamBackend.preview_rxmer_design(request) || ""
+        poll()
+        feedback(error)
+        return !error
+    }
+
+    /** Request a generated-source viewport with exact original record offsets. */
+    function plotRxmerDesign(first, count) {
+        const error = upstreamBackend.plot_rxmer_design(first, count) || ""
+        poll()
+        feedback(error)
+        return !error
+    }
+
+    /** Save the actual preview pair through the native directory chooser. */
+    function saveRxmerDesign(name) {
+        const error = upstreamBackend.save_rxmer_design(name) || ""
+        poll()
+        feedback(error)
+        return !error
+    }
+
+    /** Cancel only Designer publication; this never targets either simulation. */
+    function cancelRxmerDesign() {
+        upstreamBackend.cancel_rxmer_design()
+        poll()
     }
 
     /**

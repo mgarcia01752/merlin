@@ -3636,14 +3636,19 @@ validation are complete; the user guide includes the current dark capture.
   and traceability pass. [Design/evidence](features/upstream-synthetic-rxmer/designer.md).
 
 <a id="task-us-rxmer-design-01"></a>
-- [ ] **US-RXMER-DESIGN-01** Add the native upstream RxMER Designer and README view.
+- [x] **US-RXMER-DESIGN-01** Add the native upstream RxMER Designer and README view.
   Requirements: [REQ-US-RXMER-DESIGN-01](../requirements.md#req-us-rxmer-design-01).
   Dependencies: [US-RXMER-DESIGN-API-01](#task-us-rxmer-design-api-01), [UIU-US-01](#task-uiu-us-01).
   Architecture: [PNM owner](../architecture.md#unified-pnm-and-capture-admission).
   Acceptance: asynchronous bounded preview/export, exact source/provenance pair,
   cancellation and rejection preservation, no-clobber native output, compiled
   navigation and actual dark/light/narrow review; no PLC controls or shading.
-  [Owners and validation](features/upstream-synthetic-rxmer/designer.md).
+  Evidence: 653 complete Qt cases (one existing ignored), then four final
+  runtime-preservation/worker cases; 453 complete QML cases, then 11 final
+  Designer cases. Native preview/zoom/metadata, both themes, scrollbar, exclusive
+  directory export and Apply/Start pass. Actual Qt-saved Rust/installed-Python
+  replay agrees (1,976 bits, zero errors). Formatting, Clippy, boundary and
+  traceability pass. [Owners and validation](features/upstream-synthetic-rxmer/designer.md).
 
 ## Domain limit ownership
 

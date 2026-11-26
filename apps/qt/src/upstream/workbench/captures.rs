@@ -4,12 +4,14 @@
  */
 //! Independent source inspection over public native capture owners, never association.
 mod constants;
+pub(super) mod designer;
 mod inspection;
 mod plot;
 #[cfg(test)]
 mod tests;
 use constants::CAPTURE_SOURCE_SHARED_ROOTS;
 pub(crate) use constants::MAX_CAPTURE_FAMILY_CHARACTERS;
+pub(crate) use constants::MAX_DESIGN_OUTPUT_NAME_CHARACTERS;
 
 use super::{Model, Pending, MAX_CONFIGURATION_BYTES};
 use crate::{
@@ -36,6 +38,7 @@ pub(super) struct CaptureSource {
     delivery: Box<[u8]>,
     // Retain originals independently even when the outer delivery is source JSON.
     original: Box<[u8]>,
+    design: Option<designer::Source>,
 }
 
 /// One admitted page; source aliases share its existing original-data reservation.
@@ -45,6 +48,13 @@ pub(super) struct CaptureDisplay {
 }
 
 pub(super) enum Request {
+    Design {
+        request: Retained<Box<[u8]>>,
+    },
+    ExportDesign {
+        source: SharedSource,
+        directory: Retained<std::path::PathBuf>,
+    },
     Load {
         family: Family,
         bytes: Retained<Box<[u8]>>,
@@ -101,6 +111,16 @@ impl Family {
 }
 
 impl Request {
+    /// Identifies the independent Designer destination before moving a request.
+    /// # Returns
+    /// True only for generated-preview, its own plot and export requests.
+    pub(super) fn is_designer(&self) -> bool {
+        match self {
+            Self::Design { .. } | Self::ExportDesign { .. } => true,
+            Self::Plot { source, .. } => source.value().design.is_some(),
+            _ => false,
+        }
+    }
     /// Runs bounded capture decoding and page construction on the existing worker.
     /// # Arguments
     /// * `budget` - Canonical counter shared by queued, accepted and previous data.
@@ -131,6 +151,7 @@ impl Request {
                     family,
                     delivery: bytes.value().to_vec().into_boxed_slice(),
                     original: inspected.original,
+                    design: None,
                 }));
                 (source, inspected.view)
             }
@@ -152,13 +173,24 @@ impl Request {
                 if source.value().family != Family::Rxmer {
                     return Err("Original capture plots are available only for RxMER.".into());
                 }
-                let view = inspection::inspect_existing(
-                    Family::Rxmer,
-                    &source.value().delivery,
-                    &source.value().original,
-                    first,
-                    count,
-                )?;
+                let view = if source.value().design.is_some() {
+                    designer::view(&source, first, count)?
+                } else {
+                    inspection::inspect_existing(
+                        Family::Rxmer,
+                        &source.value().delivery,
+                        &source.value().original,
+                        first,
+                        count,
+                    )?
+                };
+                (source, view)
+            }
+            Self::Design { request } => designer::generate(request.value(), budget)?,
+            Self::ExportDesign { source, directory } => {
+                designer::export(&source, directory.value())?;
+                let mut view = designer::view(&source, 0, 0)?;
+                view["saved_directory"] = directory.value().display().to_string().into();
                 (source, view)
             }
         };
@@ -285,7 +317,7 @@ impl Model {
         json!({"family":display.source.value().family.tag(),"view":view})
     }
 
-    fn queue_capture(&mut self, request: Request) -> Result<(), String> {
+    pub(super) fn queue_capture(&mut self, request: Request) -> Result<(), String> {
         self.pending = Some(Pending::capture(
             request,
             self.application.budget().clone(),

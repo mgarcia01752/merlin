@@ -30,8 +30,9 @@ admission continues through the existing complete association contract.
 | `bindings/python/src/upstream/synthetic_rxmer.rs` and `python/merlin/upstream.pyi` | ADD a native design constructor matching Rust; no Python science. |
 | `apps/qt/src/upstream/workbench/captures/designer.rs` | ADD generation/export requests over the existing bounded capture worker; keep the Designer preview separate from loaded captures. |
 | `apps/qt/src/upstream/workbench/drafts/fields.rs` | ADAPT the correlated draft transport for validated Designer Apply, preserving source/identity/Busy guards. |
+| `apps/qt/src/upstream/session.rs` | REUSE public simulation admission and actual retained-owner accounting while preserving saved runtime/receiver-policy overrides for Designer edits. |
 | `apps/qt/src/bridge/upstream_session.rs` | EXTEND the existing thin QObject request/poll/file-picker adapter; reuse its compiled registration. |
-| `apps/qt/qml/upstream/RxmerDesignerDialog.qml` | ADD a direction-specific editor using shared dialog, action, plot/navigation and presentation owners. |
+| `apps/qt/qml/upstream/UpstreamRxmerDesignerDialog.qml` | ADD a uniquely named direction-specific editor using shared dialog, action, plot/navigation and presentation owners. |
 | `apps/qt/qml/upstream/RxmerDialog.qml`, `UpstreamWorkbench.qml`, bridge registration and `apps/qt/build.rs` | EDIT navigation and compiled registration only. |
 | README and upstream/Designer guides | UPDATE accurate direction labels and an actual native screenshot after acceptance. |
 
@@ -90,5 +91,37 @@ examples for both grids, preserving the original generator bytes and decoder
 contracts. The focused application test also rejects incompatible physical H and
 uncovered scheduled carriers. [Named execution evidence](designer-api-results.json).
 
-Qt implementation/acceptance remains pending; the API evidence does not complete
-the window, navigation, persistence-consumer or README screenshot acceptance.
+Qt acceptance is complete on the development VM, using the compiled native
+application and public Rust API. The complete Qt crate passed 653 cases with one
+existing ignored case. After the Designer-only runtime-preservation correction,
+all four focused worker/Apply/export cases passed again, including the actual
+curated 50 kHz workbench's accepted options and receiver policy. The complete QML
+run passed 453 cases; the final focused run passed 11, including the subsequently
+added cold-created dialog regression. These overlapping runs are not additive
+counts or a claim that the final refinements reran every suite.
+
+Native navigation, all four effects, before/after preview, physical-index drag
+zoom, advanced CMTS metadata, light/dark appearance, exclusive directory selection,
+exact exported bytes and Apply → Start were exercised. The supported native
+minimum surface keeps all footer actions visible; the narrower responsive layout
+also passed QML checks. A test-driver failure selected a hidden picker helper
+window; filtering for the actual mapped native dialog resolved it without a
+product change. Starting from Home rather than Recent allowed the native GTK
+folder chooser to accept the explicit existing directory.
+
+The actual Qt model saved an applied upstream workbench. Both public Rust and
+independently installed native Python loaded and ran those same bytes, yielding
+Completed, 1,976 compared bits and zero errors. Original inputs, the downstream
+session, accepted runtime/receiver policy and original source provenance remain
+preserved. Native exported binary/sidecar values also match the installed public
+API. The [README screenshot](../../../images/workbench/upstream-rxmer-designer-dark.png)
+is an actual optimized native window, not a mock plot.
+
+Final all-target Qt Clippy, formatting, zero-direct-science dependency boundary,
+feature links, requirement/checklist/architecture traceability and Python guide
+freshness pass. [Executed Qt evidence](designer-qt-results.json) records commands,
+source identities, named focused cases, native artifacts and omissions. The API
+unit's complete input/facade/downstream-effect/native results above remain valid;
+this Qt-only unit does not rebuild its unchanged wheel or rerun unrelated full
+PHY/FEC/CLI, installed packaging, other platforms, hosted CI or publication.
+No Qt-specific scientific algorithm, new QObject class or saved schema was added.

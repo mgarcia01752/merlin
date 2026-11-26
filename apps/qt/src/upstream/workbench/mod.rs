@@ -17,6 +17,7 @@ mod observation_policy;
 mod preparation;
 mod presentation;
 mod project;
+pub(crate) use captures::MAX_DESIGN_OUTPUT_NAME_CHARACTERS;
 pub(crate) use captures::{Family as CaptureFamily, MAX_CAPTURE_FAMILY_CHARACTERS};
 pub(crate) use drafts::{MAX_DRAFT_CHANGE_BYTES, MAX_DRAFT_ID_CHARACTERS};
 pub(crate) use grid_view::MAX_GRID_REQUEST_BYTES;
@@ -65,6 +66,7 @@ pub(crate) struct Model {
     draft: Option<drafts::SharedDraft>,
     draft_outcome: drafts::Outcome,
     capture: Option<Retained<captures::CaptureDisplay>>,
+    designer: Option<Retained<captures::CaptureDisplay>>,
     grid: Option<(SessionKey, Retained<grid::Display>)>,
     grid_status: ObservationStatus,
     grid_sequence: u64,
@@ -105,6 +107,7 @@ impl Model {
             draft: None,
             draft_outcome: drafts::Outcome::default(),
             capture: None,
+            designer: None,
             grid: None,
             grid_status: ObservationStatus::default(),
             grid_sequence: 0,
@@ -364,6 +367,7 @@ impl Model {
                 delivery: _delivery_guard,
                 expected,
                 candidate,
+                designer,
             } => {
                 if self.preparation_cancelled {
                     return Ok(());
@@ -373,7 +377,11 @@ impl Model {
                         "Upstream configuration changed during capture inspection.",
                     ));
                 }
-                self.capture = Some(candidate?);
+                if designer {
+                    self.designer = Some(candidate?);
+                } else {
+                    self.capture = Some(candidate?);
+                }
             }
             Prepared::Edit {
                 delivery: _delivery_guard,

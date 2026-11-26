@@ -67,6 +67,7 @@ pub(super) enum Pending {
     },
     Capture {
         expected: SessionKey,
+        designer: bool,
         receiver: DeliveryReceiver<Result<Retained<CaptureDisplay>, WorkerFailure>>,
     },
     Edit {
@@ -112,6 +113,7 @@ pub(super) enum Prepared {
     },
     Capture {
         expected: SessionKey,
+        designer: bool,
         candidate: Result<Retained<CaptureDisplay>, WorkerFailure>,
         delivery: Option<RetentionReservation>,
     },
@@ -309,13 +311,16 @@ impl Pending {
                 candidate,
                 delivery,
             }),
-            Self::Capture { expected, receiver } => {
-                receive(receiver).map(|(delivery, candidate)| Prepared::Capture {
-                    expected: *expected,
-                    delivery,
-                    candidate,
-                })
-            }
+            Self::Capture {
+                expected,
+                receiver,
+                designer,
+            } => receive(receiver).map(|(delivery, candidate)| Prepared::Capture {
+                expected: *expected,
+                delivery,
+                candidate,
+                designer: *designer,
+            }),
             Self::Edit {
                 draft,
                 receiver,

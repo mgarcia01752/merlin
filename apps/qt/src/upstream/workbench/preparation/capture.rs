@@ -27,6 +27,7 @@ impl Pending {
         budget: RetentionBudget,
         expected: SessionKey,
     ) -> Result<Self, String> {
+        let designer = request.is_designer();
         let (sender, receiver) = bounded_channel(&budget, PREPARATION_COMPLETION_CAPACITY)
             .map_err(|error| error_text(format!("{error:?}")))?;
         let delivery = sender
@@ -51,6 +52,10 @@ impl Pending {
             .name("merlin-upstream-capture".into())
             .spawn(move || run_task(task))
             .map_err(|error| error_text(error.to_string()))?;
-        Ok(Self::Capture { expected, receiver })
+        Ok(Self::Capture {
+            expected,
+            receiver,
+            designer,
+        })
     }
 }

@@ -133,3 +133,47 @@ channel/Pre-Eq admission restrictions remain. The original document is unchanged
 and no simulation starts. This does not associate a measured capture. Saved
 configuration JSON retains the materialized readings; retain the exported
 sidecar separately for the original editing recipe and synthetic file metadata.
+
+## Upstream RxMER Designer
+
+Open an upstream workbench, click **RxMER**, then **RxMER Designer**. The editor
+follows the downstream editing flow using the CMTS upstream file structure.
+There is no PLC shading, PLC zoom or downstream modulation-profile prerequisite.
+
+![Upstream CMTS RxMER Designer](../../images/workbench/upstream-rxmer-designer-dark.png)
+
+Choose **New flat sequence** or **Explicit readings**. Set carrier spacing,
+physical first carrier, reading count and carrier-zero frequency. A configured
+synthetic workbench supplies its public full-grid geometry and excluded positions
+as editable defaults. Use **CMTS Metadata and Advanced Inputs** for CCAP/CM/RPD
+identities, upstream interface, epoch, Pre-Eq flag, averages metadata, missing
+indices and explicit JSON values. MAC/RPD identities use colon-separated hex
+octets; missing readings use JSON `null`. Metadata does not perform averaging or
+claim a real acquisition.
+
+Optional controls mirror the downstream effects: independent seeded random
+variation for flat input, signed tilt, ripple with crest spacing or the echo
+helper, notch center/width/depth/edges and exact value edits. Frequency fields use
+MHz where labelled; advanced exact edits retain the API's Hz fields. Each preview
+starts from the original baseline and preserves unavailable physical positions.
+
+Press **Preview**. Dashed starting and solid designed curves share one axis and
+show actual quarter-dB file values. Wheel zoom, drag selection and **Full Span**
+operate on original physical records. Changing inputs disables Apply/Save until
+the new design has a successful preview. Invalid requests retain the last plot.
+The CMTS wire range is 0–63.5 dB; **Reject** reports out-of-range values, while
+explicit **Clamp** records clipping in the sidecar.
+
+**Apply** uses the exact captured upstream configuration draft and validates a
+new synthetic target before adoption, preserving accepted runtime and receiver
+observation settings. Grid/coverage/channel incompatibility,
+stale drafts and Cancel preserve accepted settings. Measured workbenches retain
+their complete-association boundary and do not accept a bare synthetic replacement
+through this editor. Apply starts no simulation; use **Start** afterwards.
+
+**Save** asks for a parent directory and creates the named new output folder with
+the exact preview binary and provenance sidecar. Existing folders and files are
+refused. A failed write can leave a new incomplete folder; success appears only
+after both files are written. Closing the editor does not delete written files.
+Workbench Save retains applied materialized values for Rust/Python use; save the
+exported sidecar separately to preserve the editing recipe and CMTS file metadata.

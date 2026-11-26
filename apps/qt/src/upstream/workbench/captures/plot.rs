@@ -27,6 +27,31 @@ pub(super) fn viewport(
     first: usize,
     count: usize,
 ) -> Result<Value, String> {
+    with_comparison(capture, None, first, count)
+}
+
+/// Fits original and designed observations to one display axis without editing values.
+/// # Arguments
+/// * `capture`, `comparison` - Same physical grid, exact original optional dB readings.
+/// * `first`, `count` - Existing bounded original-record viewport.
+/// # Returns
+/// Shared plotting scales and independently retained gap positions for both curves.
+/// # Errors
+/// Mismatched comparison grids or the existing original-viewport failures.
+pub(super) fn with_comparison(
+    capture: &RxmerCapture,
+    comparison: Option<&RxmerCapture>,
+    first: usize,
+    count: usize,
+) -> Result<Value, String> {
+    if comparison.is_some_and(|other| {
+        other.header().subcarrier_zero_hz != capture.header().subcarrier_zero_hz
+            || other.header().first_active_subcarrier != capture.header().first_active_subcarrier
+            || other.header().subcarrier_spacing_khz != capture.header().subcarrier_spacing_khz
+            || other.readings_db().len() != capture.readings_db().len()
+    }) {
+        return Err("RxMER comparison grids do not match.".into());
+    }
     let readings = capture.readings_db();
     let total = readings.len();
     if total == 0 {
@@ -53,7 +78,12 @@ pub(super) fn viewport(
     }
     // Stable full-source fitting needs only two scalars, not another reading Vec.
     let mut fit: Option<(f64, f64)> = None;
-    for value in readings.iter().flatten().copied() {
+    for value in readings
+        .iter()
+        .chain(comparison.into_iter().flat_map(|other| other.readings_db()))
+        .flatten()
+        .copied()
+    {
         if !value.is_finite() {
             return Err("Nonfinite original RxMER reading.".into());
         }
@@ -75,14 +105,20 @@ pub(super) fn viewport(
             (index - first) as f64 / (count - 1) as f64
         }
     };
-    let points: Vec<_> = (first..first+count).map(|index| {
+    let points_for = |readings: &[Option<f64>]| -> Vec<Value> {
+        (first..first+count).map(|index| {
         let value = readings[index];
         let y = value.map(|value|(top-value)/(top-bottom));
         json!({"x":x(index),"y":y,"minimum_y":y,"gap":value.is_none(),
             "record":index,"physical_carrier":physical_first+index,"rxmer_db":value,
             "readout":format!("Physical carrier {} · {}",physical_first+index,
                 value.map(|value|format!("{value} dB")).unwrap_or_else(||"Unavailable original reading".into()))})
-    }).collect();
+    }).collect()
+    };
+    let points = points_for(readings);
+    let comparison = comparison
+        .map(|other| points_for(other.readings_db()))
+        .unwrap_or_default();
     let intervals = (count - 1).min(CAPTURE_PLOT_CARRIER_TICK_INTERVALS);
     let x_ticks: Vec<_> = (0..=intervals)
         .map(|tick| {
@@ -101,7 +137,7 @@ pub(super) fn viewport(
         })
         .collect();
     Ok(
-        json!({"points":points,"x_ticks":x_ticks,"y_ticks":y_ticks,"bands":[],
+        json!({"points":points,"comparison":comparison,"x_ticks":x_ticks,"y_ticks":y_ticks,"bands":[],
         "start":first,"count":count,"total":total,"maximum_count":MAX_CAPTURE_PLOT_POINTS,"axis_label":"Original upstream RxMER (dB)",
         "frequency_label":"Original physical subcarrier index",
         "summary":format!("Original records {}–{} of {total}; unassociated inspection only{}",first+1,first+count,

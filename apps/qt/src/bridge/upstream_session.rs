@@ -23,6 +23,36 @@ pub mod bridge {
         #[qml_element]
         type UpstreamSession = super::UpstreamSessionRust;
 
+        /// Queues a bounded synthetic CMTS design through the public Rust API.
+        /// # Arguments
+        /// * `request` - Versioned design JSON; no computed data comes from QML.
+        /// # Returns
+        /// Empty after dispatch; Poll alone establishes accepted preview values.
+        #[qinvokable]
+        fn preview_rxmer_design(self: Pin<&mut UpstreamSession>, request: &QString) -> QString;
+
+        /// Selects a new output bundle beneath a native-selected parent directory.
+        /// # Arguments
+        /// * `name` - One bounded local basename, never an arbitrary path.
+        /// # Returns
+        /// Empty after Cancel/dispatch; Poll establishes exact binary/sidecar writing.
+        #[qinvokable]
+        fn save_rxmer_design(self: Pin<&mut UpstreamSession>, name: &QString) -> QString;
+
+        /// Requests a bounded generated-data plot without regenerating its source.
+        /// # Arguments
+        /// * `first`, `count` - Original reading offsets; zero span is Full Span.
+        /// # Returns
+        /// Empty after dispatch; bad requests preserve the previous preview.
+        #[qinvokable]
+        fn plot_rxmer_design(self: Pin<&mut UpstreamSession>, first: i32, count: i32) -> QString;
+
+        /// Cancels only Designer publication, preserving both scientific sessions.
+        /// # Returns
+        /// Unit; bounded work drains without a GUI wait or a simulation Stop.
+        #[qinvokable]
+        fn cancel_rxmer_design(self: Pin<&mut UpstreamSession>);
+
         /// Starts native upstream project Save or Save As without blocking on I/O.
         /// # Arguments
         /// * `save_as` - Select a new destination; first Save also uses the picker.
@@ -254,6 +284,96 @@ impl UpstreamSessionRust {
 }
 
 impl bridge::UpstreamSession {
+    /// Forwards finite original design input to the existing asynchronous owner.
+    /// # Arguments
+    /// * `request` - Request checked before Qt copying and exact byte admission.
+    /// # Returns
+    /// Empty on dispatch; the original input/admission diagnostic otherwise.
+    pub fn preview_rxmer_design(mut self: core::pin::Pin<&mut Self>, request: &QString) -> QString {
+        if request.len() > merlin::upstream::inputs::MAX_SYNTHETIC_RXMER_REQUEST_BYTES as isize {
+            return QString::from("RxMER design exceeds the request byte limit.");
+        }
+        let mut owner = self.as_mut().rust_mut();
+        let Some(model) = owner.ensure_model() else {
+            return QString::from(
+                crate::shared::presentation::constants::RUNTIME_MODEL_ADMISSION_MESSAGE,
+            );
+        };
+        QString::from(
+            model
+                .preview_rxmer_design(request.to_string().as_bytes())
+                .err()
+                .unwrap_or_default(),
+        )
+    }
+
+    /// Forwards an exact original generated-data viewport to the native worker.
+    /// # Arguments
+    /// * `first`, `count` - Signed Qt transport, checked before usize conversion.
+    /// # Returns
+    /// Empty after dispatch; rejected requests cannot mutate accepted science.
+    pub fn plot_rxmer_design(
+        mut self: core::pin::Pin<&mut Self>,
+        first: i32,
+        count: i32,
+    ) -> QString {
+        let result = (|| {
+            let first = usize::try_from(first).map_err(|_| "Plot origin must be nonnegative.")?;
+            let count = usize::try_from(count).map_err(|_| "Plot count must be nonnegative.")?;
+            let mut owner = self.as_mut().rust_mut();
+            owner
+                .ensure_model()
+                .ok_or(crate::shared::presentation::constants::RUNTIME_MODEL_ADMISSION_MESSAGE)?
+                .plot_rxmer_design(first, count)
+        })();
+        QString::from(result.err().unwrap_or_default())
+    }
+
+    /// Captures a native parent directory and queues an exclusive bundle write.
+    /// # Arguments
+    /// * `name` - One bounded, nonempty ordinary path component.
+    /// # Returns
+    /// Empty on Cancel/dispatch; invalid names, URLs and admission report errors.
+    pub fn save_rxmer_design(mut self: core::pin::Pin<&mut Self>, name: &QString) -> QString {
+        let result = (|| {
+            if name.len() > crate::upstream::workbench::MAX_DESIGN_OUTPUT_NAME_CHARACTERS {
+                return Err("Choose a shorter output folder name.".into());
+            }
+            let name = name.to_string();
+            let mut components = std::path::Path::new(&name).components();
+            if !matches!(components.next(), Some(std::path::Component::Normal(_)))
+                || components.next().is_some()
+                || name.contains(['/', '\\', ':', '\0'])
+            {
+                return Err("Enter one new output folder name without path separators.".into());
+            }
+            let Some(uri) =
+                crate::platform::native_file_picker::directory("Save Synthetic CMTS RxMER")?
+            else {
+                return Ok(());
+            };
+            let parent = cxx_qt_lib::QUrl::from(&QString::from(uri))
+                .to_local_file()
+                .map(|path| std::path::PathBuf::from(path.to_string()))
+                .ok_or("Choose a local output directory.")?;
+            let mut owner = self.as_mut().rust_mut();
+            owner
+                .ensure_model()
+                .ok_or(crate::shared::presentation::constants::RUNTIME_MODEL_ADMISSION_MESSAGE)?
+                .save_rxmer_design(parent.join(name))
+        })();
+        QString::from(result.err().unwrap_or_default())
+    }
+
+    /// Targets only a pending Designer request; no run control is redirected.
+    /// # Returns
+    /// Unit without joining workers or deleting any written output.
+    pub fn cancel_rxmer_design(mut self: core::pin::Pin<&mut Self>) {
+        if let Some(model) = self.as_mut().rust_mut().model.as_deref_mut() {
+            model.cancel_rxmer_design();
+        }
+    }
+
     /// Queues one direction's real public project through its existing worker.
     /// # Arguments
     /// * `save_as` - Native destination selection, without changing the old path.

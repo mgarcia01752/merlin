@@ -2,7 +2,8 @@
 
 Implement an offline generator and paired Rust/Python examples on the current
 backend baseline. This initial step does not add the upstream Qt Designer or
-change RAVEN. A future RAVEN parser consumes the standard bytes; no sibling
+change RAVEN. The subsequent [native Designer](designer.md) extends this generator
+without replacing its original requirements or evidence. A future RAVEN parser consumes the standard bytes; no sibling
 checkout, parser service or device connection is required by MERLIN.
 
 ## Contract and evidence

@@ -417,6 +417,7 @@ impl Model {
         self.instrument = None;
         self.instrument_status = ObservationStatus::Unavailable;
         self.capture = None;
+        self.designer = None;
         self.draft = None;
         self.draft_outcome = Default::default();
         self.error = Default::default();

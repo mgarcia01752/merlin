@@ -206,6 +206,40 @@ impl PreparedSession {
         Self::retain_simulation(simulation, budget, None, None)
     }
 
+    /// Prepares an edited document while preserving separately accepted runtime policies.
+    ///
+    /// # Arguments
+    /// * `document` - Edited scientific source with its original provenance intact.
+    /// * `options` - Actual accepted runtime options, including saved-WB overrides.
+    /// * `observations` - Actual accepted receiver-retention policy.
+    /// * `budget` - Existing shared retained-owner counter for old/new overlap.
+    ///
+    /// # Returns
+    /// A fully admitted idle public simulation. Only the document's explicit
+    /// scientific edit changes; actual transport, run and observation choices survive.
+    ///
+    /// # Errors
+    /// Public configuration/options/policy rejection or final-owner admission failure.
+    /// The prior controller and all its settings remain unchanged on failure.
+    pub(crate) fn from_edited_document(
+        document: ConfigurationDocument,
+        options: merlin::upstream::ExperimentOptions,
+        observations: ReceiverObservationPolicy,
+        budget: &RetentionBudget,
+    ) -> Result<Self, AdmissionError> {
+        let mut simulation = Simulation::new(options.clone()).map_err(AdmissionError::Backend)?;
+        simulation
+            .configure_document(document)
+            .map_err(AdmissionError::Backend)?;
+        simulation
+            .set_options(options)
+            .map_err(AdmissionError::Backend)?;
+        simulation
+            .set_receiver_observation_policy(observations)
+            .map_err(AdmissionError::Backend)?;
+        Self::retain_simulation(simulation, budget, None, None)
+    }
+
     /// Admits a complete measured plan through the existing public native owners.
     ///
     /// # Arguments

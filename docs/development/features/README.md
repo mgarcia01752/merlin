@@ -95,7 +95,7 @@ Workbench guides: [channel measurements](../../user/channel-measurements.md),
 
 ## PNM and measurement processing
 
-- **upstream-synthetic-rxmer**: [design.md](upstream-synthetic-rxmer/design.md).
+- **upstream-synthetic-rxmer**: [generator](upstream-synthetic-rxmer/design.md), [native Designer](upstream-synthetic-rxmer/designer.md).
 
 - **pnm-measurement-inputs**: [README.md](pnm-measurement-inputs/README.md) · [profile-view.md](pnm-measurement-inputs/profile-view.md) · [upstream.md (active functional owner)](pnm-measurement-inputs/upstream.md).
 - **pnm-reference-skill**: [design.md](pnm-reference-skill/design.md).

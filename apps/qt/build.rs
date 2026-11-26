@@ -63,6 +63,7 @@ fn main() {
                     "qml/upstream/PreEqualizationDialog.qml",
                     "qml/upstream/ReceiverDialog.qml",
                     "qml/upstream/RxmerDialog.qml",
+                    "qml/upstream/UpstreamRxmerDesignerDialog.qml",
                     "qml/upstream/SourceDialog.qml",
                     "qml/upstream/TransmitterDialog.qml",
                     "qml/upstream/UcdConfigurationDialog.qml",

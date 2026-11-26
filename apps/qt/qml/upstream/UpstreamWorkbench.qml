@@ -71,6 +71,7 @@ Item {
     readonly property real panelRadius: 12
     readonly property real groupHeadingFontSize: theme.workbenchConfigurationHeadingSize
     readonly property var sectionDialogs: ({
+            rxmerDesigner: rxmerDesignerDialog,
             ucd: ucdDialog,
             profiles: profilesDialog,
             grants: grantsDialog,
@@ -709,6 +710,17 @@ Item {
         presentation: workbench.detailPresentation("rxmer")
         captureBusy: workbench.host && workbench.host.upstreamState ? workbench.host.upstreamState.busy === true || workbench.host.upstreamState.application_busy === true : false
         onCaptureRequested: function(family) { workbench.openCapture(family); }
+        onDesignerRequested: {
+            if (workbench.host && workbench.host.beginDraft("rxmerDesigner")) {
+                rxmerDesignerDialog.openChecked()
+            }
+        }
+        onClosed: rxmerBlock.forceActiveFocus()
+    }
+    UpstreamRxmerDesignerDialog {
+        id: rxmerDesignerDialog
+        theme: workbench.theme
+        host: workbench.host
         onClosed: rxmerBlock.forceActiveFocus()
     }
     UpstreamVerificationDialog {

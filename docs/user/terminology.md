@@ -208,7 +208,12 @@ ripple peaks. The echo-distance helper assumes a round-trip cable cavity; it
 infers spacing only. A **synthetic notch** is a reduction in MER over a band,
 not a cellular waveform or a phase response. The **PLC region** is one continuous
 chart band from the first to the last PLC carrier in the accepted modulation
-profile. See [RxMER Designer](measurement-inputs/rxmer-designer.md).
+profile. See the [downstream Designer](measurement-inputs/rxmer-designer.md).
+The [upstream Designer](upstream/synthetic-rxmer.md#upstream-rxmer-designer) uses
+the CMTS RxMER file structure, physical OFDMA carrier indices and explicit
+CCAP/CM/RPD metadata. It provides the same frequency-effect editing flow without
+a PLC region. Its preview and exported values follow the CMTS quarter-dB encoding;
+the sidecar retains the original baseline, recipe and synthetic origin.
 
 ### MSI and UAC
 

@@ -46,6 +46,8 @@ WorkbenchDialog {
     property string captureFamily: ""
     property bool captureBusy: false
     signal captureRequested(string family)
+    property bool rxmerDesigner: false
+    signal designerRequested()
     property bool fecInspection: false
     signal fecRequested()
     property var stages: []
@@ -79,6 +81,14 @@ WorkbenchDialog {
         ColumnLayout {
             width: scroller.availableWidth
             spacing: dialog.sectionSpacing
+            WorkbenchActionButton {
+                objectName: "upstreamRxmerDesignerOpen"
+                theme: dialog.theme
+                text: "RxMER Designer"
+                visible: dialog.rxmerDesigner
+                enabled: !dialog.captureBusy
+                onClicked: { dialog.close(); dialog.designerRequested(); }
+            }
             WorkbenchActionButton {
                 objectName: "upstreamDetailFecInspect"
                 theme: dialog.theme

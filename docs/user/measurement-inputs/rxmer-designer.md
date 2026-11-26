@@ -1,5 +1,9 @@
 # RxMER Designer
 
+This guide describes the **Downstream** Designer. The
+[Upstream RxMER Designer](../upstream/synthetic-rxmer.md#upstream-rxmer-designer)
+uses CMTS file metadata and OFDMA grids; it has no PLC region or PLC controls.
+
 Open **RxMER → RxMER Designer** after applying a modulation profile. Start from
 loaded captures or choose **New flat sequence**. The flat sequence uses the exact
 profile grid and keeps excluded carriers unavailable. Its profile epoch is only

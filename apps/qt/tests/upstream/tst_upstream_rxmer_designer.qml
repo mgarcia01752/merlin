@@ -1,0 +1,175 @@
+/*
+ * Copyright 2026 MERLIN contributors
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+import QtQuick
+import QtQuick.Controls
+import QtTest
+import "../fixtures"
+import "../../qml/shared/theme"
+import "../../qml/upstream"
+
+// Native-shaped presentation fixtures only; actual science is exercised in Rust.
+Pane {
+    id: window
+    width: 1280
+    height: 780
+    visible: true
+    readonly property int fixtureBytes: 8 * 1024 * 1024
+    readonly property int fixtureEntries: 100000
+    readonly property int fixtureTextCharacters: 128
+    readonly property int fixtureRequestCharacters: 4096
+    PresentationBudget {id:budget;maximumBytes:window.fixtureBytes;maximumEntries:window.fixtureEntries;maximumViews:8;maximumOpen:1}
+    Theme {id:fixtureTheme;presentationBackendFactory:budget.createAdapter}
+    ThemePalette {targetControl:window;theme:fixtureTheme}
+    QtObject {
+        id:fixtureHost
+        property var draftState: ({})
+        property var upstreamState: ({})
+        property string submitted: ""
+        property string appliedToken: ""
+        property string appliedRequest: ""
+        property var plotted: null
+        property int cancellations: 0
+        function previewRxmerDesign(request) {
+            submitted = request
+            const plot = {points:[{x:0,y:0.5,minimum_y:0.5,gap:false,record:0,physical_carrier:128,rxmer_db:35}],comparison:[],bands:[],x_ticks:[],y_ticks:[],start:0,count:8,total:8,maximum_count:4096}
+            upstreamState = {preparing:false,busy:false,application_busy:false,error:"",rxmer_designer_view:{family:"rxmer",view:{request:request,plot:plot}}}
+            return true
+        }
+        function plotRxmerDesign(first,count) { plotted={first:first,count:count};return true }
+        function saveRxmerDesign(name) { return true }
+        function applyDraft(section,token,values) {
+            appliedToken = token
+            appliedRequest = values["field/0"]
+            return true
+        }
+        function cancelRxmerDesign() { cancellations++ }
+        function cancelDraft(token) { return true }
+    }
+    Component {id:factory;UpstreamRxmerDesignerDialog {theme:fixtureTheme;host:fixtureHost}}
+    TestCase {
+        id:tests
+        name:"UpstreamRxmerDesignerPresentation"
+        when:windowShown
+        property var popup: null
+
+        function initial() {
+            const request = {format:"merlin.upstream.synthetic-rxmer-request",schema_version:1,
+                capture_time_epoch_seconds:1700000000,if_index:102,ccap_id:"synthetic-cmts.fixture.invalid",
+                rpd_id:[0,0,0,0,0,0],rpd_port:0,cm_mac:[2,0,0,0,0,1],number_of_averages:1,pre_eq_enabled:true,
+                subcarrier_zero_hz:0,first_active_subcarrier:128,subcarrier_spacing_khz:25,
+                values:{kind:"flat",mer_db:35,count:8,missing_subcarriers:[130]},range_policy:"reject"}
+            return {section:"rxmerDesigner",token:"upstream-draft/fixture",can_apply:true,outcome:"editing",error:"",
+                values:{"field/0":JSON.stringify({format:"merlin.upstream.rxmer-design",schema_version:1,request:request,recipe:{}})},
+                options:{carrier_spacings_khz:[25,50],designer_limits:{scalar_characters:window.fixtureTextCharacters,
+                    metadata_characters:window.fixtureTextCharacters,request_bytes:window.fixtureRequestCharacters,
+                    output_name_characters:window.fixtureTextCharacters}}}
+        }
+        function init() {
+            fixtureHost.draftState = initial()
+            fixtureHost.upstreamState = {preparing:false,busy:false,application_busy:false,error:""}
+            fixtureHost.submitted = "";fixtureHost.appliedToken = "";fixtureHost.appliedRequest = "";fixtureHost.cancellations = 0
+            fixtureHost.plotted = null
+            window.width = 1280;window.height = 780
+            budget.maximumBytes = window.fixtureBytes
+            popup = factory.createObject(window)
+            verify(popup !== null)
+            verify(popup.openChecked())
+            tryCompare(popup,"opened",true)
+            verify(popup.fieldsAdmitted)
+            verify(popup.currentRequest.length > 0)
+        }
+        function cleanup() {
+            budget.maximumBytes = window.fixtureBytes
+            if (popup) {popup.close();popup.destroy();popup = null}
+            tryCompare(budget,"bytes",0)
+            tryCompare(budget,"open",0)
+        }
+        function control(name) { const item=findChild(popup,name);verify(item !== null,name);return item }
+        function typeText(text) { for (const character of text) { keyClick(character.charCodeAt(0)) } }
+
+        function test_physical_cmts_request_and_no_plc_actions() {
+            const design = JSON.parse(popup.currentRequest)
+            compare(design.request.subcarrier_spacing_khz,25)
+            compare(design.request.first_active_subcarrier,128)
+            compare(design.request.values.missing_subcarriers[0],130)
+            compare(design.request.ccap_id,"synthetic-cmts.fixture.invalid")
+            compare(design.request.cm_mac[0],2)
+            verify(findChild(popup,"designerZoomPlc") === null)
+            compare(control("usDesignerApply").enabled,false)
+        }
+        function test_preview_then_apply_uses_exact_token_and_changed_values() {
+            mouseClick(control("usDesignerPreview"))
+            verify(fixtureHost.submitted.length > 0, "Preview button did not dispatch")
+            compare(popup.preview.request, popup.currentRequest)
+            tryVerify(function(){return popup.previewCurrent})
+            mouseClick(control("usDesignerFullSpan"))
+            compare(fixtureHost.plotted.first,0)
+            compare(fixtureHost.plotted.count,0)
+            verify(control("usDesignerApply").enabled)
+            mouseClick(control("usDesignerApply"))
+            compare(fixtureHost.appliedToken,"upstream-draft/fixture")
+            compare(fixtureHost.appliedRequest,fixtureHost.submitted)
+            popup.receiveControl({token:fixtureHost.appliedToken,outcome:"accepted"})
+            tryCompare(popup,"visible",false)
+        }
+        function test_keyboard_edit_invalidates_old_preview_and_blank_stays_invalid() {
+            mouseClick(control("usDesignerPreview"))
+            tryVerify(function(){return popup.previewCurrent})
+            const level=control("usDesignerFlatDb")
+            level.forceActiveFocus();keyClick(Qt.Key_A,Qt.ControlModifier);typeText("36.5")
+            verify(!popup.previewCurrent)
+            compare(JSON.parse(popup.currentRequest).request.values.mer_db,36.5)
+            keyClick(Qt.Key_A,Qt.ControlModifier);keyClick(Qt.Key_Backspace)
+            compare(JSON.parse(popup.currentRequest).request.values.mer_db,null)
+        }
+        function test_effects_are_serialized_and_do_not_compute_qml_samples() {
+            const toggle=control("usDesignerRandom")
+            mouseClick(toggle)
+            const design=JSON.parse(popup.currentRequest)
+            compare(design.recipe.random_variation.seed,41)
+            compare(design.request.values.kind,"flat")
+            verify(design.request.values.readings_db === undefined)
+        }
+        function test_persistent_dialog_created_before_a_draft_restores_effect_presets() {
+            popup.close();popup.destroy();popup=null
+            fixtureHost.draftState={}
+            popup=factory.createObject(window)
+            fixtureHost.draftState=initial()
+            verify(popup.openChecked())
+            tryCompare(popup,"opened",true)
+            compare(control("usDesignerSeed").text,"41")
+            compare(control("usDesignerDeviation").text,"1.5")
+            compare(control("usDesignerNotchDepth").text,"12")
+            compare(control("usDesignerOutputName").text,"upstream-rxmer-design")
+        }
+        function test_rejected_presentation_cannot_apply_an_old_request() {
+            mouseClick(control("usDesignerPreview"))
+            tryVerify(function(){return popup.previewCurrent})
+            budget.maximumBytes = budget.bytes
+            const level=control("usDesignerFlatDb")
+            level.forceActiveFocus();keyClick(Qt.Key_A,Qt.ControlModifier);typeText("36")
+            verify(!control("usDesignerApply").enabled)
+            verify(!control("usDesignerSave").enabled)
+        }
+        function test_dark_light_narrow_layout_data() {return [{tag:"dark",dark:true},{tag:"light",dark:false}]}
+        function test_dark_light_narrow_layout(data) {
+            fixtureTheme.dark=data.dark
+            window.width=640;window.height=480
+            wait(50)
+            verify(popup.width<=window.width)
+            verify(popup.height<=window.height)
+            const apply=control("usDesignerApply"),cancel=control("usDesignerCancel"),save=control("usDesignerSave")
+            const origin=apply.mapToItem(window,0,0),right=cancel.mapToItem(window,0,0),left=save.mapToItem(window,0,0)
+            verify(left.x < origin.x)
+            verify(origin.x < right.x)
+            verify(right.x+cancel.width<=window.width)
+        }
+        function test_cancel_never_calls_simulation_stop() {
+            mouseClick(control("usDesignerCancel"))
+            tryCompare(popup,"visible",false)
+            compare(fixtureHost.cancellations,1)
+        }
+    }
+}

@@ -65,6 +65,17 @@ pub(crate) fn save(title: &str) -> Result<Option<String>, String> {
     select_mode(title, "--native-save-picker")
 }
 
+/// Selects an existing parent for a new exclusive output bundle.
+/// # Arguments
+/// * `title` - Task-specific chooser title; no output is created here.
+/// # Returns
+/// Local directory URI or None after Cancel.
+/// # Errors
+/// Missing native integration or malformed chooser output.
+pub(crate) fn directory(title: &str) -> Result<Option<String>, String> {
+    select_mode(title, "--native-rxmer-folder-picker")
+}
+
 /// Selects a PNM save path or collection parent using OS-native presentation.
 /// # Arguments
 /// * `json` - JSON file filter/default name instead of binary; folders are shared.
