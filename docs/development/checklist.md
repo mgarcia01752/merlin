@@ -709,6 +709,19 @@ The strategy's risk expansion applies to every level; preserve all criteria belo
 
 ## Unified Qt presentation refinements
 
+<a id="task-ui-ds-labels-01"></a>
+- [x] **UI-DS-LABELS-01** Identify downstream CMTS Transmitter and CM Receiver.
+  Requirements: [REQ-UI-DS-LABELS-01](../requirements.md#req-ui-ds-labels-01),
+  [UI-COPY-01](../requirements.md#ds-ui-copy-01).
+  Dependencies: [UIU-SHELL-01](#task-uiu-shell-01).
+  Architecture: [directional ownership](../architecture.md#unified-qt-source-ownership).
+  Acceptance: existing routes/status retained, complete affected QML checks,
+  native dark/light label fit and updated guides/screenshot; no science changes.
+  Evidence: 55 QML checks, one focused Rust readiness case, Qt formatting/Clippy,
+  final API boundary and documentation/traceability checks pass; optimized build
+  and native dark/light label fit verified. Updated guides and dark screenshot.
+  [Design/evidence](features/unified-qt-workbench/design.md#ui-ds-labels-01-directional-downstream-stage-names).
+
 <a id="task-ui-tabs-01"></a>
 - [x] **UI-TABS-01** Present direction pages as connected folder-style tabs.
   Requirements: [REQ-UIU-05](../requirements.md#req-uiu-05), [REQ-UIU-25](../requirements.md#req-uiu-25).

@@ -14,7 +14,7 @@ Use **File → New** or **Open** to activate a WB. **Configure WorkBench**, besi
 Start, offers **Create New** or **Open Existing…** if no WB is active, then opens
 settings after successful creation/opening. It is disabled during a simulation. Its Run/Profiles
 tabs set duration, total budget, noise seed and profile checkboxes. You can
-configure a partial WB while blocks are yellow; Start still requires all green
+configure a partial downstream WB while blocks are yellow; downstream Start requires all green
 and a nonempty compatible profile selection. See
 [WB configuration](workbench-configuration.md).
 
@@ -64,7 +64,8 @@ selected direction. To stop or resume a downstream run while viewing Upstream,
 return to Downstream. The other tab displays which direction is active.
 
 Downstream opens the existing single-channel system diagram. Click
-OFDM Channel Descriptor (OCD), PRBS-TX, Transmitter, Channel Simulator, Receiver, PRBS-RX or one
+OFDM Channel Descriptor (OCD), PRBS-TX, CMTS Transmitter, Channel Simulator,
+CM Receiver, PRBS-RX or one
 of the measurement-input blocks to open its section dialog. Close the dialog
 or press Escape to return. Use **Settings → Global → Light/Dark mode** to change the palette and icon
 across all windows. The change applies immediately and lasts for this session.
@@ -99,12 +100,13 @@ remain available from either tab.
 
 The revised diagram groups **OCD** and **DPD** inside **Transmitter Configuration**
 at the left. Click either card to open its own editor. Their shared connector
-feeds Transmitter; their status stripes still reflect independent validation.
-PRBS-TX, RxMER and PRBS-RX align above Transmitter, Channel Simulator and Receiver.
+feeds CMTS Transmitter; their status stripes still reflect independent validation.
+PRBS-TX, RxMER and PRBS-RX align above CMTS Transmitter, Channel Simulator and
+CM Receiver.
 All cards retain the same keyboard, hover and light/dark behavior.
 
 OCD/DPD merge at the center of their two cards; DS Channel Estimate branches
-equally into the centers of Channel Simulator and Receiver. The old supplied-H
+equally into the centers of Channel Simulator and CM Receiver. The old supplied-H
 caption is removed. Small footnotes **inside** DPD, RxMER and DS Channel Estimate
 identify their capture families:
 
@@ -156,7 +158,7 @@ The instruction banner and standalone theme button have been removed.
 ![Global appearance settings](../images/workbench/settings-global-dark.png)
 
 The workbench includes an editable **OFDM Channel Descriptor (OCD)** dialog. PRBS-TX supports source configuration. Channel Estimate and RxMER use the shared
-[measurement viewer](channel-measurements.md); Transmitter opens its staged
+[measurement viewer](channel-measurements.md); CMTS Transmitter opens its staged
 [workbench](transmitter-workbench.md), with the shared
 [Spectrum Analyzer](spectrum-analyzer.md) attached at TX Output.
 The [Receiver Workbench](receiver-workbench.md) adds NCP/PLC/data-profile

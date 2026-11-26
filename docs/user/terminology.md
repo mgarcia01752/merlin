@@ -12,7 +12,9 @@ supported implementation and its limits.
 | Channel | Applies the configured response and noise between transmitter and receiver. |
 | Awaiting results | Neutral upstream PRBS-RX status before an actual report exists. Start produces the independently verified result; loading alone does not pass verification. See the [upstream workbench](upstream-workbench.md#edit-accepted-settings). |
 | CM | Cable modem. PNM input files represent measurements collected by a modem; MERLIN does not control or capture from a modem. |
+| CM Receiver | The downstream cable-modem receiver endpoint. Its block opens the existing [receiver workbench](receiver-workbench.md). |
 | CMTS | Cable Modem Termination System. In MERLIN, it transmits the supported downstream OFDM signal and receives the supported upstream OFDMA signal; CMTS configuration remains separate from the upstream payload source. |
+| CMTS Transmitter | The downstream transmitter endpoint, feeding the Channel Simulator and CM Receiver. Its block opens the existing [transmitter workbench](transmitter-workbench.md). |
 | CPA | Common Path Attenuator: adjustable scalar loss in the shared channel path before the receiver. Configured in dB (0–60); applies to the complete waveform, not individual profiles. |
 | DOCSIS | Data Over Cable Service Interface Specifications, the cable-access specification family. |
 | MCE | MERLIN Channel Estimation: optional receiver-owned pilot channel estimation and received-only decoder reliability. Select Pilot-based channel and noise estimation (MCE) under Receiver mode; Supplied CM channel estimate is the default. An MCE chip on the main Receiver block indicates enablement. See the [MCE guide](receiver-estimation/mce.md). |

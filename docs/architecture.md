@@ -1286,6 +1286,13 @@ Qt adoption and rendering remain separate delivery tasks.
 
 ### Unified Qt source ownership
 
+The downstream startup path is labelled **CMTS Transmitter → Channel Simulator →
+CM Receiver**; the upstream path retains its CM transmitter/CMTS receiver
+endpoints. These labels preserve the same block objects, controls, scientific
+owners and drill-in routes. [REQ-UI-DS-LABELS-01](requirements.md#req-ui-ds-labels-01)
+and [UI-DS-LABELS-01](development/checklist.md#task-ui-ds-labels-01) own the
+presentation refinement and native evidence.
+
 Current downstream migration status is recorded by the
 [receiver/dependency exit](development/features/unified-qt-workbench/validation.md#uiu-ds-01-receiver-public-api-and-dependency-exit).
 The incremental checkpoints below preserve their original scope and evidence;

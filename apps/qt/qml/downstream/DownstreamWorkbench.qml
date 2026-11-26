@@ -475,7 +475,7 @@ Item {
                 }
                 WorkbenchBlock {
                     id: transmitterBlock; objectName: "transmitterBlock"; x: theme.workbenchFirstColumnLeft; y: theme.workbenchMainRowTop; width: theme.workbenchBlockWidth; height: theme.workbenchBlockHeight
-                    theme: workbench.theme; heading: "Transmitter"
+                    theme: workbench.theme; heading: "CMTS Transmitter"
                     blockStatus: workbench.transmitterState.status
                     statusReason: workbench.transmitterState.reason
                     onClicked: transmitterDialog.openChecked()
@@ -489,7 +489,7 @@ Item {
                 }
                 WorkbenchBlock {
                     id: receiverBlock; objectName: "receiverBlock"; x: channelBlock.x + channelBlock.width + theme.workbenchColumnGap; y: theme.workbenchMainRowTop; width: theme.workbenchBlockWidth; height: theme.workbenchBlockHeight
-                    theme: workbench.theme; heading: "Receiver"
+                    theme: workbench.theme; heading: "CM Receiver"
                     indicatorText: workbench.runState.options.receiver_mode === "merlin_estimated" ? "MCE" : ""
                     indicatorDescription: "MERLIN Channel Estimation enabled. Estimates correction from received pilots."
                     blockStatus: workbench.runState.receiver_status

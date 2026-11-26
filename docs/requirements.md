@@ -2439,3 +2439,13 @@ verification and actual failures in Qt readiness displays.
 Architecture: [curated examples](architecture.md#curated-workbench-examples-and-open-location).
 Task: [UI-EXAMPLES-04](development/checklist.md#task-ui-examples-04).
 Implementation/tests/evidence: [design](development/features/workbench-examples/design.md#ui-examples-04-complete-example-execution-and-truthful-readiness).
+
+### REQ-UI-DS-LABELS-01
+
+Downstream startup blocks MUST identify the transmitter as **CMTS Transmitter**
+and the receiver as **CM Receiver**, preserving their existing identities,
+navigation, readiness, layout and scientific behavior. Guides and native
+screenshots MUST use the same visible endpoint names.
+Architecture: [directional ownership](architecture.md#unified-qt-source-ownership).
+Task: [UI-DS-LABELS-01](development/checklist.md#task-ui-ds-labels-01).
+Owner/tests/evidence: [design](development/features/unified-qt-workbench/design.md#ui-ds-labels-01-directional-downstream-stage-names).

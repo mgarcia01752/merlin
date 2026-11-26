@@ -21,7 +21,9 @@
 MERLIN is a Rust toolkit for **DOCSIS downstream OFDM and upstream OFDMA PHY
 simulation**. Two independent engines share DSP and FEC infrastructure, with one
 public Rust facade, one native Python distribution and one command-line executable.
-The native Qt workbench provides downstream configuration and instruments.
+The native Qt workbench provides downstream and upstream configuration and
+instruments. Downstream runs from CMTS Transmitter through the channel to CM
+Receiver; upstream runs from CM Transmitter to CMTS Receiver.
 
 Application source, including the licensed PNM decoder and its tests, lives in
 this checkout. Builds do not require another project repository or private source
@@ -34,10 +36,10 @@ FEC and simulation orchestration run in Rust.
 
 ## Supported scope
 
-| Direction | Signal path | Configuration and observations |
-| --- | --- | --- |
-| [Downstream OFDM](docs/user/channel-runner/README.md) | CMTS transmitter → channel → CM receiver | BCH/LDPC, profile-based QAM, interleaving, PLC/NCP and pilots; ideal references or captured RxMER/channel estimates with an applied modulation profile. |
-| [Upstream OFDMA](docs/user/upstream/README.md) | CM transmitter → channel → CMTS receiver | Typed channel, burst-profile and grant configuration; synthetic runs or explicitly associated UCD, RxMER and CM Pre-Eq captures. Normal receiver processing uses received observations. |
+| Direction | Configuration and observations |
+| --- | --- |
+| [Downstream OFDM](docs/user/channel-runner/README.md) | BCH/LDPC, profile-based QAM, interleaving, PLC/NCP and pilots; ideal references or captured RxMER/channel estimates with an applied modulation profile. |
+| [Upstream OFDMA](docs/user/upstream/README.md) | Typed channel, burst-profile and grant configuration; synthetic runs or explicitly associated UCD, RxMER and CM Pre-Eq captures. Normal receiver processing uses received observations. |
 
 The unified backend has passed its
 [local integration acceptance](docs/development/features/unified-backend/validation.md#int-accept-01-final-backend-acceptance).

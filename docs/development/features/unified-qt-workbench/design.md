@@ -10,6 +10,39 @@ The branch is `feature/unified-qt-workbench`, created from accepted backend
 tasks retain their acceptance states. This is a separate UI delivery scope;
 INT-DEFER-01's wider PHY deferrals remain in force.
 
+## UI-DS-LABELS-01: Directional downstream stage names
+
+Current delivery is on `master`; the branch statement above records the original
+integration planning. Rename only the downstream startup stage labels to
+**CMTS Transmitter → Channel Simulator → CM Receiver**. Keep block identities,
+routes, status, scientific settings and existing instrument dialogs unchanged.
+Use plain status wording under the existing UI-COPY-01 policy.
+
+| Owner | Disposition |
+| --- | --- |
+| `apps/qt/qml/downstream/DownstreamWorkbench.qml` | EDIT the two displayed headings; REUSE their existing actions and styling. |
+| `apps/qt/src/upstream/workbench/configuration_view.rs` | EDIT the new RxMER tooltip to remove unnecessary implementation commentary; accepted state is unchanged. |
+| `apps/qt/tests/tst_workbench.qml` | REUSE complete block/navigation/theme coverage. |
+| `docs/user/workbench.md`, `docs/user/terminology.md`, `README.md` and `docs/images/workbench/unified-downstream-dark.png` | UPDATE the visible endpoint names and current native screenshot. |
+
+Requirement: [REQ-UI-DS-LABELS-01](../../../requirements.md#req-ui-ds-labels-01)
+and [UI-COPY-01](../../../requirements.md#ds-ui-copy-01).
+Task: [UI-DS-LABELS-01](../../checklist.md#task-ui-ds-labels-01).
+Architecture: [directional ownership](../../../architecture.md#unified-qt-source-ownership).
+Completed acceptance: all 55 downstream QML checks and the focused Rust synthetic
+RxMER readiness test pass. Qt formatting, all-target Clippy with warnings denied,
+the final API boundary and documentation/traceability checks pass. The optimized
+executable was rebuilt and actual native dark/light captures confirm both endpoint
+labels fit their existing blocks. The dark capture replaces the shared guide and
+README image. README also identifies both supported workspaces and removes the
+redundant Signal path column from Supported scope at the user's request.
+
+The source diff changes only the two downstream headings and one plain-language
+upstream tooltip; block objects, routes and readiness remain unchanged. Full
+science, Python wheels and packaging reruns are unnecessary for display-only
+wording; the preceding UI-EXAMPLES-04 acceptance remains applicable to unchanged
+science. Native Windows rendering was not rerun for this wording refinement.
+
 ## Authority and navigation
 
 - [Canonical architecture](../../../architecture.md#unified-qt-workbench)
