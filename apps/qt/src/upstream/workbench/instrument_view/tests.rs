@@ -219,3 +219,56 @@ fn superseded_query_context_cancellation_and_configuration_changes_preserve_scie
     assert_eq!(stale["snapshot"], Value::Null);
     assert!(model.controller.is_some());
 }
+
+#[test]
+fn workspace_inspection_validation_and_apply_are_distinct_and_direction_scoped() {
+    const BASIC: &[u8] = include_bytes!(
+        "../../../../../../docs/development/features/simplified-ofdma/vectors/mixed-50khz.json"
+    );
+    // The independent mixed recipe schedules IUC 5 and advertises IUC 13.
+    const ADVERTISED: u8 = 13;
+    const ORIGINAL: u8 = 5;
+    let application = ApplicationSessions::desktop().unwrap();
+    let downstream = application.snapshot(Direction::Downstream);
+    let mut model = Model::new(application.clone()).unwrap();
+    model.apply(BASIC).unwrap();
+    settle(&mut model);
+    let starting = application.snapshot(Direction::Upstream);
+    model.begin_draft("basic").unwrap();
+    let token = model.draft_state()["token"].as_str().unwrap().to_owned();
+    model.begin_instrument("workspace").unwrap();
+    let initial = settle(&mut model);
+    assert_eq!(initial["snapshot"]["selected_iuc"], ORIGINAL);
+    let validation = json!({"iuc":ADVERTISED,"validate":true}).to_string();
+    model
+        .request_instrument("workspace", &validation, &context(&initial))
+        .unwrap();
+    let validated = settle(&mut model);
+    assert_eq!(
+        validated["snapshot"]["validated_iuc"], ADVERTISED,
+        "{validated}"
+    );
+    assert_eq!(validated["snapshot"]["selected_iuc"], ORIGINAL);
+    assert_eq!(application.snapshot(Direction::Upstream), starting);
+    let changes = json!({"selected_iuc": ADVERTISED}).to_string();
+    model.apply_draft("basic", &token, &changes).unwrap();
+    model.cancel_draft(&token).unwrap();
+    settle(&mut model);
+    assert_eq!(application.snapshot(Direction::Upstream), starting);
+    model.begin_draft("basic").unwrap();
+    let new_token = model.draft_state()["token"].as_str().unwrap().to_owned();
+    assert!(model.apply_draft("basic", &token, &changes).is_err());
+    model.apply_draft("basic", &new_token, &changes).unwrap();
+    settle(&mut model);
+    assert_eq!(model.draft_state()["outcome"], "accepted");
+    model.begin_instrument("workspace").unwrap();
+    let changed = settle(&mut model);
+    assert_eq!(changed["snapshot"]["selected_iuc"], ADVERTISED);
+    assert_eq!(
+        changed["snapshot"]["profile"]["assigned_iucs"],
+        json!([ADVERTISED])
+    );
+    assert_ne!(starting.key, application.snapshot(Direction::Upstream).key);
+    assert_eq!(application.snapshot(Direction::Downstream), downstream);
+    assert!(application.active().is_none());
+}

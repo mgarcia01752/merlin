@@ -92,6 +92,7 @@ Item {
         id: upstreamFixture
         property string openedSection: ""
         function openSection(section) { openedSection=section }
+        function openConfigurationWorkspace(section) { openedSection=section }
     }
     Component {
         id: hostFactory
@@ -157,7 +158,7 @@ Item {
             verify(!value.runAction("start","downstream",metadata.downstreamIdentity))
             compare(downstream.calls.length,0)
             verify(value.runAction("configure","upstream",metadata.upstreamIdentity))
-            compare(upstreamFixture.openedSection,"ucd")
+            compare(upstreamFixture.openedSection,"overview")
             verify(value.runAction("start","upstream",metadata.upstreamIdentity))
             compare(upstream.calls,["start"])
             verify(value.runAction("pause","upstream",metadata.upstreamIdentity))

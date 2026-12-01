@@ -14,6 +14,7 @@ mod soft;
 mod spectrum;
 #[cfg(test)]
 mod tests;
+mod workspace;
 
 use crate::{
     downstream::inputs::retention::{admit_model, json_children},

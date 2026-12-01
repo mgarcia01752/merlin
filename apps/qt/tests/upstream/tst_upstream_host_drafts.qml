@@ -302,6 +302,18 @@ Pane {
             compare(host.draftState.pending, true);
             compare(engine.cancelledTokens.indexOf(token), -1);
         }
+        function test_workspace_import_keeps_numeric_editor_closed() {
+            verify(host.loadConfiguration(true));
+            compare(engine.pickerRequests, 1);
+            compare(host.reopenConfigurationIndex, host.noRequestedSection);
+            engine.pickerOutcome = "queued";
+            verify(host.loadConfiguration(true));
+            compare(host.reopenConfigurationIndex, host.noRequestedSection);
+            engine.settleImport("");
+            verify(host.poll());
+            tryCompare(popup(), "visible", false);
+        }
+
         function test_failed_load_keeps_original_error_without_reopening_draft() {
             openDraft();
             engine.pickerOutcome = "queued";

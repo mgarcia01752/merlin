@@ -16,9 +16,28 @@ close an editor without applying its changes.
 
 ## Load a configuration
 
-Click **Configure** or **UCD / OFDMA Configuration**, then **Load Configuration**.
+Open **Configure** for the channel overview. **UCD / OFDMA Configuration**,
+**IUC / Burst Profiles** and **MAP / Grants** also open the upstream configuration
+workspace. Choose **Load configuration…** to open a Basic recipe, an existing
+canonical configuration or a measured experiment. For a first run, use
+the [mixed 50 kHz Basic recipe](../../examples/workbench/upstream/basic-mixed-50khz/basic.json).
+The overview shows the accepted center bounds and physical edges, spacing,
+prefix, rolloff, frame length, grant count and the CM correction and channel inputs.
+
+**Inspect IUC** shows an advertised profile. Inspecting or validating a choice
+leaves the scheduled grant and the accepted project intact. With Basic input,
+choose **Validate** and then **Apply** to schedule that IUC. An explicit CM
+assignment in the recipe constrains this selection. An omitted assignment follows
+the selected IUC. Press **Start** on the Workbench when ready.
+
+Select **Advanced** for the numeric editors, source digest and paged canonical JSON.
+An Advanced edit can change the canonical document, the effective settings, or
+both. The workspace identifies those changes. Applying the Basic recipe again
+restores its generated settings. Schema-4 Save/Open keeps the exact input recipe,
+the generated base, the accepted canonical document and the effective policies.
+
 Choose a MERLIN upstream configuration JSON document, such as the
-[50 kHz example](../../examples/cli/upstream/us-50khz.json). The native file picker
+[50 kHz example](../../examples/workbench/upstream/ideal-50khz/configuration.json). The native file picker
 can be cancelled without changing the current editor. Loading validates the
 selected document before replacing the accepted upstream configuration. Invalid
 input leaves the previous configuration available. A successful load reopens

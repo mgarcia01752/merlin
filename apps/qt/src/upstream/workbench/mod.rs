@@ -540,6 +540,27 @@ pub(super) fn error_text(error: impl AsRef<str>) -> String {
     crate::shared::worker_failure::bounded_message(error)
 }
 
+/// Render Basic source coordinates before the potentially long original cause.
+/// # Arguments
+/// * `error` - Structured validation failure returned by the public upstream API.
+/// # Returns
+/// A message within the same UI limit used by every upstream worker.
+fn basic_diagnostic(error: merlin::upstream::BasicOfdmaError) -> String {
+    use std::fmt::Write;
+    let mut message = format!("{:?}: {}", error.category, error.field);
+    if let Some(iuc) = error.iuc {
+        let _ = write!(message, " · IUC {iuc}");
+    }
+    if let Some([low, high]) = error.interval {
+        let _ = write!(message, " · [{low}, {high}) Hz");
+    }
+    let _ = write!(message, " at {}", error.pointer);
+    if let Some(cause) = error.cause {
+        let _ = write!(message, " ({cause})");
+    }
+    error_text(message)
+}
+
 #[cfg(test)]
 mod tests;
 

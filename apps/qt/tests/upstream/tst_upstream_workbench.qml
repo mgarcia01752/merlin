@@ -79,6 +79,7 @@ Pane {
             theme.dark = true;
             host.presentation = ({});
             navigationSpy.clear();
+            workbench.configurationWorkspace.close();
             const viewport = findChild(workbench, "upstreamViewport");
             viewport.contentX = 0;
             viewport.contentY = 0;
@@ -94,15 +95,24 @@ Pane {
             tryCompare(popup, "opened", false);
         }
 
-        function test_all_blocks_open_individual_drill_ins_by_mouse() {
+        function primaryPopup(key) {
+            return ["ucd", "profiles", "grants"].includes(key) ? workbench.configurationWorkspace : workbench.sectionDialogs[key];
+        }
+
+        function test_all_blocks_open_their_configuration_section_or_drill_in_by_mouse() {
             for (const key of sectionIds) {
                 const block = blockFor(key);
                 verify(block !== null, key);
                 mouseClick(block);
-                const popup = workbench.sectionDialogs[key];
+                const popup = primaryPopup(key);
                 tryCompare(popup, "opened", true);
                 compare(navigationSpy.signalArguments[navigationSpy.count - 1][0], key);
-                verify(findChild(popup, "upstreamObservationSummary").text.indexOf("Unavailable") === 0);
+                if (popup === workbench.configurationWorkspace) {
+                    compare(popup.entrySection, key);
+                    verify(!popup.advanced);
+                } else {
+                    verify(findChild(popup, "upstreamObservationSummary").text.indexOf("Unavailable") === 0);
+                }
                 closeWithX(popup);
                 tryCompare(block, "activeFocus", true);
             }
@@ -123,9 +133,9 @@ Pane {
                 const block = blockFor(key);
                 block.forceActiveFocus(Qt.TabFocusReason);
                 keyClick(Qt.Key_Return);
-                tryCompare(workbench.sectionDialogs[key], "opened", true);
+                tryCompare(primaryPopup(key), "opened", true);
                 keyClick(Qt.Key_Escape);
-                tryCompare(workbench.sectionDialogs[key], "opened", false);
+                tryCompare(primaryPopup(key), "opened", false);
                 tryCompare(block, "activeFocus", true);
             }
         }

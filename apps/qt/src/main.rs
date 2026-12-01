@@ -124,11 +124,25 @@ fn main() {
         .expect("Qt application unavailable")
         .set_application_name(&QString::from("merlin"));
     QGuiApplication::set_desktop_file_name(&QString::from("merlin"));
+    let entry = QUrl::from("qrc:/qt/qml/Merlin/Workbench/qml/Main.qml");
+    // Review source QML against the real native adapter between expensive embedded builds.
+    // Only a debug binary can select its own checkout, and only during a visual checkpoint.
+    #[cfg(debug_assertions)]
+    let entry = if arguments.iter().any(|a| a == "--ofcfg-review")
+        && arguments.iter().any(|a| a == "--review-source-qml")
+    {
+        QUrl::from_local_file(&QString::from(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/qml/Main.qml"
+        )))
+    } else {
+        entry
+    };
     let mut engine = QQmlApplicationEngine::new();
     engine
         .as_mut()
         .expect("Qt QML engine unavailable")
-        .load(&QUrl::from("qrc:/qt/qml/Merlin/Workbench/qml/Main.qml"));
+        .load(&entry);
     application
         .as_mut()
         .expect("Qt application unavailable")

@@ -354,7 +354,7 @@ fn prepare_input(bytes: &[u8], budget: &RetentionBudget) -> Result<PreparedSessi
     let format = identity.as_ref().map(|header| header.format.as_str());
     if format == Some(merlin::upstream::BASIC_OFDMA_FORMAT) {
         let basic = merlin::upstream::BasicOfdmaConfiguration::from_json(bytes)
-            .map_err(|error| error.to_string())?;
+            .map_err(crate::upstream::workbench::basic_diagnostic)?;
         PreparedSession::from_basic(basic, budget).map_err(|error| format!("{error:?}"))
     } else if format == Some(MEASURED_INPUT_FORMAT) {
         let plan = MeasuredExperiment::from_json(bytes).map_err(|error| error.to_string())?;

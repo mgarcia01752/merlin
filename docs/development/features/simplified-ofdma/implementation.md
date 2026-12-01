@@ -33,3 +33,36 @@ See [builder vectors](../../../../crates/ofdma/tests/basic_configuration.rs),
 [installed Python tests](../../../../bindings/python/tests/test_upstream_basic.py),
 [project round trips](../../../../crates/pnm-input/tests/basic_project.rs) and
 [Qt project tests](../../../../apps/qt/src/upstream/workbench/saved_draft_policy_tests.rs).
+
+
+## Basic and Advanced workspace
+
+[OFCFG-M5](../../checklist.md#task-ofcfg-m5) uses the native direction shell,
+public profile observations and separately validated draft transactions. Native
+operations for passive profile selection and transactional scheduled-IUC changes
+landed in `dd2a9934` and `a0da750c`. Installed Python parity landed in `72d32ffa`;
+`eeced6c8` records the [operation coverage](operation-test-results.json). The
+[workspace](../../../../apps/qt/qml/upstream/OfdmaWorkspace.qml) accepts Basic,
+canonical and associated measured input through existing direction-owned paths.
+The [native adapter](../../../../apps/qt/src/upstream/workbench/instruments/workspace.rs)
+pages formatted canonical text when requested. Measured snapshots label the original
+canonical context independently of the effective RF inspection.
+
+The lead inspected six native application PNGs under
+`docs/development/local/ui-review/`. `ofcfg-m5-dark-50khz.png`,
+`ofcfg-m5-light-25khz.png`, `ofcfg-m5-advanced-50khz.png` and
+`ofcfg-m5-invalid-50khz.png` use 1600×900. `ofcfg-m5-narrow-25khz.png`
+uses 1000×700 and `ofcfg-m5-scaled-25khz.png` uses 2400×1350 at 150%.
+Qt 6.8.3 rendered the actual workbench offscreen with the software backend
+and Fusion controls. It opened the shipped mixed 50 kHz project and a schema-4
+project made by the installed native API from the shipped mixed 25 kHz recipe.
+The field values, separate center and edge units, focusable actions and feedback
+fit both window sizes. Rejected input preserved the scheduled IUC and accepted
+project. The Advanced text pane scrolls to show the complete document. These
+images cover Linux rendering only.
+
+All 131 upstream Qt workbench model tests and all 464 QML records passed.
+The Qt all-target Clippy, formatting and final facade-boundary checks passed.
+The [transaction cases](../../../../apps/qt/src/upstream/workbench/instrument_view/tests.rs)
+and [presentation cases](../../../../apps/qt/tests/upstream/tst_ofdma_workspace.qml) cover
+passive views, stale session identity, cancellation, explicit Apply and memory admission.

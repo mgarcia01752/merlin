@@ -763,11 +763,11 @@ Each graphical gate requires lead inspection and presentation of actual renders 
   Status: Complete. [Executed results](features/simplified-ofdma/validation.md#executed-ofcfg-m4) and [curated example inventory](features/simplified-ofdma/examples.json).
 
 <a id="task-ofcfg-m5"></a>
-- [ ] **OFCFG-M5** Deliver the Basic and Advanced Qt workspace.
+- [x] **OFCFG-M5** Deliver the Basic and Advanced Qt workspace.
   Requirements: [REQ-OFCFG-02](../requirements.md#req-ofcfg-02), [REQ-OFCFG-06](../requirements.md#req-ofcfg-06), [REQ-OFCFG-08](../requirements.md#req-ofcfg-08), [REQ-OFCFG-09](../requirements.md#req-ofcfg-09).
   Architecture: [Architecture](../architecture.md#simplified-upstream-ofdma-configuration). Dependencies: OFCFG-M4.
   Owners and acceptance: D and lead. Reuse the direction shell. Test native load/wrong loader, viewed vs scheduled IUC, input readiness, Advanced JSON, effective policies, stale/failed/canceled Apply, project persistence, accessible controls and direction isolation. Verify public API boundary. Capture dark/light and validation-state PNGs and record the lead’s visual inspection.
-  Status: Not started. [Qt checkpoints](features/simplified-ofdma/design.md#qt-checkpoints), [planned evidence](features/simplified-ofdma/validation.md#later-gates).
+  Status: Complete. [Executed results](features/simplified-ofdma/validation.md#executed-ofcfg-m5).
 
 <a id="task-ofcfg-m6"></a>
 - [ ] **OFCFG-M6** Deliver the UCD frequency-plan graphic.

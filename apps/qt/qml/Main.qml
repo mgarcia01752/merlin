@@ -222,6 +222,18 @@ ApplicationWindow {
         onCancelled: window.resolveFileDecision(false, true)
     }
     TransmitterAnalyzer { id: transmitterAnalyzer }
+    property Component ofdmaReviewComponent: Component { OfdmaWorkspaceProbe {} }
+    function startOfdmaReview() {
+        const args = Qt.application.arguments
+        const index = args.indexOf("--ofcfg-review")
+        if (index + 2 >= args.length) {
+            console.error("Expected an OFDMA review case and a new PNG filename")
+            Qt.exit(1)
+            return
+        }
+        ofdmaReviewComponent.createObject(window, {mainWindow:window, host:directionHost,
+            theme:applicationTheme, renderRoot:window.contentItem.parent, scenario:args[index+1], png:args[index+2]})
+    }
     property Component presentationBackendComponent: Component { PresentationRetention {} }
     function createPresentationBackend(parent) {
         return presentationBackendComponent.createObject(parent)
@@ -551,7 +563,9 @@ ApplicationWindow {
         } else {
             Qt.callLater(function() { workbench.beginOpen(JSON.parse(workbenchFile.startup())) })
         }
-        if (updateRecoveryProbeRequested) {
+        if (Qt.application.arguments.indexOf("--ofcfg-review") >= 0) {
+            Qt.callLater(startOfdmaReview)
+        } else if (updateRecoveryProbeRequested) {
             Qt.callLater(startUpdateRecoveryProbe)
         } else if (projectFileProbeRequested) {
             Qt.callLater(startProjectFileProbe)

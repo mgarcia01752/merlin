@@ -281,14 +281,14 @@ QtObject {
     }
 
     /** Keep picker Cancel intact; close/reopen only after a real queued import. */
-    function loadConfiguration() {
+    function loadConfiguration(fromWorkspace = false) {
         if (!accepts("upstream", presentation.upstreamIdentity)) {
             return false
         }
         const section = draftState.section || "ucd"
         const error = upstreamBackend.choose_configuration() || ""
         const state = JSON.parse(upstreamBackend.state())
-        if (!error && state.preparing && upstreamView) {
+        if (!error && state.preparing && upstreamView && !fromWorkspace) {
             reopenConfigurationIndex = configurationSections().indexOf(section)
             const popup = upstreamView.sectionDialogs[section]
             if (popup) {
@@ -362,7 +362,7 @@ QtObject {
             if (downstream) {
                 view.configureProject()
             } else {
-                view.openSection("ucd")
+                view.openConfigurationWorkspace("overview")
             }
         } else if (action === "start") {
             if (!current.can_start || (downstream && (!view || !view.hasProject

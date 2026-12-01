@@ -87,6 +87,23 @@ impl Draft {
         changes: &Value,
         budget: &RetentionBudget,
     ) -> Result<PreparedSession, String> {
+        if self.section == "basic" {
+            #[derive(serde::Deserialize)]
+            #[serde(deny_unknown_fields)]
+            struct Selection {
+                selected_iuc: u8,
+            }
+            let selection: Selection =
+                serde_json::from_value(changes.clone()).map_err(|error| error.to_string())?;
+            let source = simulation
+                .basic_source()
+                .ok_or("Load a Basic recipe to change its scheduled IUC.")?;
+            let candidate = source
+                .with_selected_iuc(selection.selected_iuc)
+                .map_err(crate::upstream::workbench::basic_diagnostic)?;
+            return PreparedSession::from_basic(candidate, budget)
+                .map_err(|error| format!("{error:?}"));
+        }
         let mut document = simulation
             .document()
             .ok_or("Load a source configuration before applying edits.")?
@@ -138,6 +155,11 @@ impl Model {
             };
             fields.presentation["options"]["read_only"] = measured.into();
             fields
+        } else if section == "basic" {
+            fields::Fields {
+                bindings: Vec::new(),
+                presentation: json!({"options":{"fields":[],"read_only":measured},"values":{}}),
+            }
         } else if measured {
             fields::Fields {
                 bindings: Vec::new(),
@@ -381,6 +403,7 @@ impl Model {
 
 fn section_tag(section: &str) -> Option<&'static str> {
     [
+        "basic",
         "ucd",
         "profiles",
         "grants",

@@ -83,6 +83,7 @@ Item {
             rxmer: rxmerDialog,
             verification: verificationDialog
         })
+    readonly property alias configurationWorkspace: ofdmaWorkspace
     readonly property var navigationBlocks: [ucdBlock, profilesBlock, grantsBlock, sourceBlock, transmitterBlock, preEqualizationBlock, rxmerBlock, channelBlock, receiverBlock, verificationBlock]
 
     /*
@@ -136,6 +137,12 @@ Item {
         }
         sectionRequested(sectionId);
         return popup.openChecked();
+    }
+
+    /** Open the shared configuration workspace at the requested diagram section. */
+    function openConfigurationWorkspace(section) {
+        sectionRequested(section);
+        return ofdmaWorkspace.showSection(section);
     }
 
     /** Open passive inspection; only the native adapter can admit capture data. */
@@ -384,9 +391,9 @@ Item {
                 width: configurationGroup.width - workbench.configurationInset * 2
                 height: workbench.inputBlockHeight
                 focusPolicy: Qt.StrongFocus
-                onClicked: workbench.openSection("ucd")
-                Keys.onReturnPressed: workbench.openSection("ucd")
-                Keys.onEnterPressed: workbench.openSection("ucd")
+                onClicked: workbench.openConfigurationWorkspace("ucd")
+                Keys.onReturnPressed: workbench.openConfigurationWorkspace("ucd")
+                Keys.onEnterPressed: workbench.openConfigurationWorkspace("ucd")
                 onActiveFocusChanged: {
                     if (activeFocus) {
                         workbench.revealBlock(this);
@@ -405,9 +412,9 @@ Item {
                 width: ucdBlock.width
                 height: ucdBlock.height
                 focusPolicy: Qt.StrongFocus
-                onClicked: workbench.openSection("profiles")
-                Keys.onReturnPressed: workbench.openSection("profiles")
-                Keys.onEnterPressed: workbench.openSection("profiles")
+                onClicked: workbench.openConfigurationWorkspace("profiles")
+                Keys.onReturnPressed: workbench.openConfigurationWorkspace("profiles")
+                Keys.onEnterPressed: workbench.openConfigurationWorkspace("profiles")
                 onActiveFocusChanged: {
                     if (activeFocus) {
                         workbench.revealBlock(this);
@@ -426,9 +433,9 @@ Item {
                 width: ucdBlock.width
                 height: ucdBlock.height
                 focusPolicy: Qt.StrongFocus
-                onClicked: workbench.openSection("grants")
-                Keys.onReturnPressed: workbench.openSection("grants")
-                Keys.onEnterPressed: workbench.openSection("grants")
+                onClicked: workbench.openConfigurationWorkspace("grants")
+                Keys.onReturnPressed: workbench.openConfigurationWorkspace("grants")
+                Keys.onEnterPressed: workbench.openConfigurationWorkspace("grants")
                 onActiveFocusChanged: {
                     if (activeFocus) {
                         workbench.revealBlock(this);
@@ -593,6 +600,16 @@ Item {
         visible: presentationOwner.rejected
         color: workbench.theme.statusAttention
         wrapMode: Text.WordWrap
+    }
+    OfdmaWorkspace {
+        id: ofdmaWorkspace
+        theme: workbench.theme
+        host: workbench.host
+        onClosed: {
+            const block = entrySection === "profiles" ? profilesBlock : entrySection === "grants" ? grantsBlock : ucdBlock
+            block.forceActiveFocus()
+        }
+        onAdvancedRequested: section => workbench.openSection(section)
     }
     UcdConfigurationDialog {
         id: ucdDialog
