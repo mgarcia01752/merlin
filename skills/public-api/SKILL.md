@@ -18,6 +18,13 @@ retains `crates/ofdm/src/api` and implements upstream operations in
 models and the [executed operation matrix](../../docs/development/features/high-level-api/compatibility-matrix.md);
 new support still requires explicit integrated acceptance.
 
+For an upstream OFDMA graphic, query the accepted session with
+`Simulation::inspect_profile(iuc)` and `Simulation::resource_grid(request)`.
+An inspection is passive. Use its effective RF axis and optional Basic provenance
+when Advanced edits or captured inputs are present. A grid belongs to its
+scheduled IUC and finite base grant. See the
+[fixture results and native call sequence](../../docs/development/features/simplified-ofdma/graphical-oracles.md).
+
 The [selected namespace mapping](../../docs/development/features/high-level-api/namespace-design.md)
 uses the implemented re-export-only `crates/merlin` facade and independent
 `crates/phy-api` contract leaf. Neither PHY depends on the facade or the other PHY.

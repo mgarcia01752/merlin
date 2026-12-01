@@ -15,6 +15,13 @@ For upstream codec/OFDMA work, also read the
 [upstream validation procedure](references/upstream.md). Keep its direction-specific
 source/decoder checks alongside all applicable downstream regressions below.
 
+When validating upstream frequency, modulation or grant displays, compare the
+same original bin, frame and symbol in a public snapshot and the Qt viewport.
+Exercise a zero-loaded slot, an unallocated slot, passive inspection of a second
+IUC and unavailable RF alignment. The
+[graphical oracles](../../docs/development/features/simplified-ofdma/graphical-oracles.md)
+identify admitted inputs and independently pinned expectations.
+
 Use [development-workflow](../development-workflow/SKILL.md) to connect new test
 work to requirement IDs, owning stages, prerequisite tasks and acceptance evidence.
 

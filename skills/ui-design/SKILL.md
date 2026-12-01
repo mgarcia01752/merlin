@@ -168,6 +168,14 @@ or replace stored values with formatted strings.
 
 ## Measurement-display acceptance
 
+For the upstream UCD, IUC and MAP views, preserve physical bin identities through
+zoom, pan and selection. Show a frequency label only when the accepted session supplies
+its RF axis. Keep the inspected IUC visible alongside the scheduled IUC and label
+viewport counts, full-frame capacity and base-grant capacity by scope. Choose
+actual 25/50 kHz inputs from the
+[graphical review cases](../../docs/development/features/simplified-ofdma/graphical-oracles.md)
+and inspect the rendered Qt views in both themes.
+
 Before adding a renderer, identify the measured/derived quantity, source, units,
 grid, missing-data semantics and numerical owner. Reuse shared chart navigation
 and bounded Rust viewports. Retain original indices through display reduction,
