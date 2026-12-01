@@ -60,8 +60,9 @@ executable also opened all four shipped upstream projects.
 | --- | --- |
 | Rust upstream configuration, 25/50 kHz waveform, closed loop and resource grid | 42 passed. |
 | Downstream capture selection and closed loop | 19 passed. |
-| Saved workbenches, edits, association and closed-loop replay | 24 passed. The separately marked release-only exhaustive downstream profile sweep was ignored in this run. |
+| Saved workbenches, edits, association and closed-loop replay | 24 passed. The debug suite ignored its release-only exhaustive case. The separate release run passed all 24 profile executions across 16 saved projects. |
 | Native CLI and measured-plan guide | 9 CLI tests passed. Both documented examples ran with a newly built CLI and freshly installed wheel. At 25/50 kHz the plans recovered 4,216/1,976 source bits with zero errors. |
+| Installed native parity | First complete discovery ran 225 tests with two skipped and the strict runner rejected it. The missing inputs were Rust Designer outputs and the exhaustive downstream scenario reference. After supplying both, all 225 installed-wheel cases passed with zero skips. The native export inventory passed. The retry reused successful Rust outputs from this review after the initial reference process was interrupted. [Complete runner](../../../../tools/testing/native_api.py) · [Saved scenarios](../workbench-examples/design.md). |
 | Local preflight | Package staging 26, vendored PNM 102, release tooling 5, Python tooling 23, Git helpers 55, validation tooling 96 and development tooling 57 passed. Version, source, shell syntax, ShellCheck, formatting and workspace all-target Clippy passed. |
 | Isolated cleanup fixtures | Initially two opt-in cache cases retained their candidates because the temporary directory was inside this checkout. Running the same suite with Git discovery bounded at the fixture parent passed all 57, including the real-process and fail-closed cases. The earlier hosted process-inspection denial is a separate environment result. |
 

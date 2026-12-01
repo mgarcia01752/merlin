@@ -70,7 +70,10 @@ decoder experiments. Preserve their original durations and iteration limits.
 The installed-wheel exhaustive downstream case requires the separate Rust
 reference in `MERLIN_DOWNSTREAM_EXAMPLES_RUST_REFERENCE_JSON`; ordinary native
 runs explicitly skip that additional long scenario gate when no reference is
-provided. This changes no existing test, vector or release gate.
+provided. The [complete native parity runner](../../../../tools/testing/native_api.py)
+runs the release-only Rust scenario and supplies its JSON to the installed wheel.
+It also generates independent upstream RxMER Designer outputs at both spacings.
+The complete gate requires every discovered native case to execute.
 
 The initial expanded Qt acceptance found `spectrum.unavailable` for the 25 kHz
 ideal project: its old 4,096-point aggregate across two taps retained only 2,048
