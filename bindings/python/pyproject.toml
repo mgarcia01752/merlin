@@ -16,4 +16,6 @@ module-name = "merlin._native"
 python-source = "python"
 strip = true
 
+# Keep wheels independent of imports from a development checkout.
+exclude = ["**/__pycache__/**", "**/*.pyc"]
 include = [{ path = "target/wheel-notices/**/*", format = "wheel" }]
