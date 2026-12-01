@@ -44,14 +44,43 @@ minor profile uses that decoder's fixed-point kernel after bounded envelope
 checks. No header bytes are rewritten. Update files still require external
 operation, application status, corresponding probe and base-bank context.
 
-Measured correction C is distinct from physical channel H and receive noise.
-Whole-plan association and playback now pass local Rust acceptance.
-`MeasuredExperiment::from_json` admits bounded plan JSON; `admit` prepares the
-core-owned input for `Simulation::configure_measured`. Loading is idle and failed
-admission preserves the previous session. Native Python and CLI exposure follow
-the public API gates. Existing downstream capture
-admission keeps its established contracts.
+### Configure and run a measured plan
 
+Rust accepts bounded plan JSON through `MeasuredExperiment::from_json`. Call
+`admit` and pass the prepared input to `Simulation::configure_measured`.
+Admission leaves the session idle. A rejected replacement preserves the accepted
+session.
+
+With MERLIN's native Python wheel installed, run this example from the project
+root. The explicit `run()` executes the admitted 50 kHz plan.
+
+```python
+from pathlib import Path
+from merlin import upstream
+
+plan = Path("examples/measurements/upstream/measured/capture-driven.json")
+simulation = upstream.Simulation()
+simulation.configure_measured_json(plan.read_bytes())
+report = simulation.run()
+print(report.reference_recovered, report.bit_errors)
+```
+
+The CLI's `upstream measured` command admits **and runs** the same plan, then
+writes its report to a new file. Build the executable once with
+`scripts/cargo-local.sh build -p ofdm-fec-cli --locked`.
+
+```bash
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
+target/debug/ofdm-fec upstream measured \
+  --input examples/measurements/upstream/measured/capture-driven.json \
+  --output upstream-measured-report.json
+```
+
+For 25 kHz, select `capture-driven-25khz.json` in the same directory and choose
+a fresh CLI output path. The report includes compared source bits, bit errors,
+recovery status and the admitted measurement provenance.
+
+### Association and impairment model
 
 Plans require explicit CM/CMTS identity, CCAP-interface mapping when RxMER is used,
 source-time bounds, exact UCD/grid compatibility and source interpretation evidence.
@@ -61,7 +90,8 @@ or missing-bin invention occurs. Updates require application status and their
 corresponding probe/base; an older base can remain valid when that exact probe
 observed it. Entire schedules are checked before a run begins.
 
-The supported measured-RxMER model uses unity physical H and unity effective C
-throughout, without added timing/noise impairments. Pre-Eq-only input does not need
-invented CCAP or RxMER metadata. Original files, raw plan JSON and hashes survive
+Measured RxMER supplies the admitted impairment. This mode requires unity
+physical channel H and unity effective transmit correction C throughout the run.
+Additional timing offsets and sample-noise injection must be disabled. Pre-Eq-only input
+requires no CCAP or RxMER metadata. Original files, raw plan JSON and hashes survive
 completed/cancelled reports; normalized effective banks remain derived values.
