@@ -56,16 +56,19 @@ fn configured() -> (ApplicationSessions, Box<Model>) {
 
 #[test]
 fn curated_upstream_projects_open_idle_and_complete_through_the_qt_model() {
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/workbench/upstream");
-    for name in [
-        "ideal-25khz",
-        "ideal-50khz",
-        "synthetic-rxmer-25khz",
-        "synthetic-rxmer-50khz",
-    ] {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/workbench");
+    let manifest: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(root.join("manifest.json")).unwrap()).unwrap();
+    for bundle in manifest["bundles"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|entry| entry["direction"] == "upstream")
+    {
+        let name = bundle["id"].as_str().unwrap();
         let application = ApplicationSessions::desktop().unwrap();
         let mut model = Model::new(application.clone()).unwrap();
-        let path = root.join(name).join("workbench.merlin.json");
+        let path = root.join(bundle["workbench"].as_str().unwrap());
         let original = std::fs::read(&path).unwrap();
         let blank = application.snapshot(Direction::Upstream);
         model
@@ -77,6 +80,36 @@ fn curated_upstream_projects_open_idle_and_complete_through_the_qt_model() {
         assert!(model.report.is_none());
         assert!(application.active().is_none());
         assert!(!application.snapshot(Direction::Upstream).dirty);
+        // Save As and reopen through the Qt asynchronous transactions before running the copy.
+        let directory = Directory::new();
+        let copy = directory.0.join("review.merlin.json");
+        model.save_project(Some(copy.clone())).unwrap();
+        drain(&mut model);
+        assert_eq!(
+            model.project_state()["status"],
+            "saved",
+            "{name}: {}",
+            model.state()
+        );
+        let exported: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&copy).unwrap()).unwrap();
+        let expected: serde_json::Value = serde_json::from_slice(&original).unwrap();
+        assert_eq!(
+            exported, expected,
+            "{name}: saved settings and embedded source bytes"
+        );
+        let snapshot = application.snapshot(Direction::Upstream);
+        model
+            .open_project(copy, snapshot, ReplacePermission::RequireClean)
+            .unwrap();
+        drain(&mut model);
+        assert_eq!(
+            model.project_state()["status"],
+            "opened",
+            "{name}: {}",
+            model.state()
+        );
+        assert!(model.report.is_none());
         let ready = model.state();
         assert_eq!(ready["can_start"], true, "{name}: {ready}");
         for section in [
@@ -96,10 +129,10 @@ fn curated_upstream_projects_open_idle_and_complete_through_the_qt_model() {
         }
         assert_eq!(
             ready["configuration_view"]["blocks"]["rxmer"]["status"],
-            if name.starts_with("ideal-") {
-                "unused"
-            } else {
+            if bundle["mode"] == "measured" {
                 "complete"
+            } else {
+                "unused"
             },
             "{name}"
         );

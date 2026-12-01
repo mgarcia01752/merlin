@@ -17,6 +17,7 @@ remains explicit.
 
 | Bundle | Channel spacing | Input |
 | --- | --- | --- |
+| [basic-mixed-50khz](basic-mixed-50khz/README.md) | 50 kHz | Basic recipe with two frequency overrides, independent IUC inspection and an ideal waveform run. |
 | [ideal-50khz](ideal-50khz/README.md) | 50 kHz | Ideal synthetic channel. |
 | [ideal-25khz](ideal-25khz/README.md) | 25 kHz | Ideal synthetic channel. |
 | [synthetic-rxmer-50khz](synthetic-rxmer-50khz/README.md) | 50 kHz | Synthetic 40 dB CMTS RxMER, UCD and admitted Pre-Eq. |

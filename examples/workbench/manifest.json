@@ -230,6 +230,14 @@
       "provenance": "upstream/synthetic-rxmer-25khz/provenance.json",
       "source_document": "upstream/synthetic-rxmer-25khz/measured-experiment.json",
       "mode": "measured"
+    },
+    {
+      "id": "upstream-basic-mixed-50khz",
+      "direction": "upstream",
+      "workbench": "upstream/basic-mixed-50khz/workbench.merlin.json",
+      "provenance": "upstream/basic-mixed-50khz/provenance.json",
+      "source_document": "upstream/basic-mixed-50khz/basic.json",
+      "mode": "basic"
     }
   ],
   "planned": [

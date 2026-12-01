@@ -11,7 +11,8 @@ use std::path::PathBuf;
 
 // Independent inventory anchors: retain every legacy bundle and both new mode/spacing pairs.
 const DOWNSTREAM_BUNDLES: usize = 4;
-const UPSTREAM_BUNDLES: usize = 4;
+// Four canonical/measured bundles plus the schema-4 Basic starter.
+const UPSTREAM_BUNDLES: usize = 5;
 // Independent delivered-file inventory, including twelve downstream companions.
 const DOWNSTREAM_PROJECTS: usize = 16;
 
@@ -85,8 +86,13 @@ fn complete_directional_inventory_loads_idle_and_preserves_original_documents() 
                 let companion =
                     std::fs::read(root().join(bundle["source_document"].as_str().unwrap()))
                         .unwrap();
+                let source_field = if bundle["mode"] == "basic" {
+                    "basic_document"
+                } else {
+                    "document"
+                };
                 assert_eq!(
-                    saved["contents"]["input"]["document"]
+                    saved["contents"]["input"][source_field]
                         .as_str()
                         .unwrap()
                         .as_bytes(),

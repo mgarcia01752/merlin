@@ -1,0 +1,36 @@
+{
+  "format": "merlin.ofdma",
+  "schema_version": 1,
+  "channel": {
+    "lower_frequency_hz": 58000000,
+    "upper_frequency_hz": 82000000,
+    "subcarrier_spacing_khz": 50,
+    "excluded_bands": [
+      {
+        "lower_frequency_hz": 62000000,
+        "upper_frequency_hz": 62800000
+      }
+    ],
+    "unused_bands": [
+      {
+        "lower_frequency_hz": 72800000,
+        "upper_frequency_hz": 73600000
+      }
+    ]
+  },
+  "iuc_profiles": [
+    {
+      "iuc": 5,
+      "default_modulation": "16qam",
+      "default_pilot_pattern": 1
+    },
+    {
+      "iuc": 13,
+      "default_modulation": "qpsk",
+      "default_pilot_pattern": 1
+    }
+  ],
+  "simulation": {
+    "selected_iuc": 5
+  }
+}

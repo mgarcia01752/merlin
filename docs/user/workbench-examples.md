@@ -48,9 +48,12 @@ upstream LICENSE/NOTICE. See the [source inventory](../../examples/workbench/REA
 
 ## Upstream examples
 
-The [upstream folder](../../examples/workbench/upstream/README.md) contains four
-self-contained saved projects: `ideal-25khz`, `ideal-50khz`,
-`synthetic-rxmer-25khz` and `synthetic-rxmer-50khz`. Open a folder's
+The upstream collection includes `ideal-25khz`, `ideal-50khz`,
+`synthetic-rxmer-25khz`, `synthetic-rxmer-50khz` and `basic-mixed-50khz`.
+The Basic starter schedules IUC 5 with two frequency overrides and advertises
+a separate QPSK IUC 13. [Upstream folders](../../examples/workbench/upstream/README.md)
+
+Open a folder's
 `workbench.merlin.json`, check the Upstream configuration, then press Start.
 Open PRBS-RX to inspect recovered bits, BER and FEC outcomes. Loading stays idle.
 
@@ -66,7 +69,7 @@ source recovery. Yellow still identifies an input requiring attention or an
 incomplete/unverified result, and red identifies an error.
 
 The runnable manifest also lists twelve downstream notch companions in addition
-to the eight primary projects. These include the flat baseline, supplied-channel
+to the nine primary projects. These include the flat baseline, supplied-channel
 estimate variant and notch-strength comparisons. They retain their saved inputs
 and limits; impairment demos can produce decoder errors. A completed simulation
 and successful source recovery are separate outcomes.
@@ -106,7 +109,7 @@ editing, capture inspection and instrument limits.
 ## Expected results with the saved settings
 
 The saved seeds, observation durations and decoder limits are reproducible.
-All twenty workbenches execute; these are the observed outcomes for their saved
+All 21 saved workbenches execute; these are the observed outcomes for their saved
 profiles. A stress example remains a working simulation when its decoder rejects
 corrupted codewords. Inspect PRBS-RX and FEC rather than inferring recovery from
 configuration readiness.
@@ -119,12 +122,13 @@ configuration readiness.
 | Notch `workbench`, `baseline`, `cmce` and `cl-unity-notch-*db` companions | 3 | Zero bit errors and uncorrectable codewords for these saved settings. |
 | Notch `wb-sim-1` and `user-materialized` | 3 | 6,653 bit errors and 53 uncorrectable codewords. |
 | Notch `user-cl-notch` | 3 | 903 bit errors and 4 uncorrectable codewords. |
-| All four upstream projects | Their saved IUC/grant | Complete independent source recovery with zero bit errors. |
+| All five upstream projects | Their saved IUC/grant | Complete independent source recovery with zero bit errors. |
 
 These results describe the saved simulations, not field performance or a
 universal impairment threshold. All downstream runs complete with no unfinished
 generated payloads. Exact file identities, counters and executed checks are
-recorded in the [scenario acceptance evidence](../development/features/workbench-examples/scenario-acceptance.json).
+recorded in the original [scenario acceptance evidence](../development/features/workbench-examples/scenario-acceptance.json)
+and the [Basic example delivery checks](../development/features/simplified-ofdma/compatibility.md#basic-example-delivery-and-regression-checks).
 
 Ideal projects use the accepted synthetic channel. Measured-plan projects use
 authored synthetic CMTS RxMER, UCD and admitted Pre-Eq data, retaining complete

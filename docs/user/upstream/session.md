@@ -71,7 +71,7 @@ import json
 from merlin import upstream
 from merlin.common import Project
 
-source = Path("docs/development/features/simplified-ofdma/vectors/mixed-50khz.json").read_bytes()
+source = Path("examples/cli/upstream/basic-mixed-50khz.json").read_bytes()
 basic = upstream.BasicOfdmaConfiguration.from_json(source)
 simulation = upstream.Simulation()
 simulation.configure_basic(basic)

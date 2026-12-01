@@ -66,7 +66,7 @@ class DesktopTests(unittest.TestCase):
             self.assertFalse((destination / 'cli').exists())
             for name in ('single', 'multi-rxmer', 'multi-rxmer-2', 'cl-192mhz-8mhz-notch'):
                 self.assertTrue((destination / 'workbench/downstream' / name / 'workbench.merlin.json').is_file())
-            for name in ('ideal-25khz', 'ideal-50khz', 'synthetic-rxmer-25khz', 'synthetic-rxmer-50khz'):
+            for name in ('ideal-25khz', 'ideal-50khz', 'synthetic-rxmer-25khz', 'synthetic-rxmer-50khz', 'basic-mixed-50khz'):
                 self.assertTrue((destination / 'workbench/upstream' / name / 'workbench.merlin.json').is_file())
             self.assertTrue((destination / 'measurements/single-channel/rxmer.json').is_file())
             with self.assertRaises(FileExistsError):

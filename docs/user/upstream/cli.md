@@ -31,7 +31,7 @@ use a new output name for each command. The 50 kHz mixed profile advertises IUCs
 
 ```bash
 cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
-basic=docs/development/features/simplified-ofdma/vectors/mixed-50khz.json &&
+basic=examples/cli/upstream/basic-mixed-50khz.json &&
 target/debug/ofdm-fec upstream build --input "$basic" --output canonical.json &&
 target/debug/ofdm-fec upstream inspect-profile --input "$basic" --iuc 13 --output iuc-13.json &&
 target/debug/ofdm-fec upstream preview --input "$basic" --output preview.json &&

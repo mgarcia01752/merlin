@@ -38,7 +38,7 @@ def validate(prefix, scratch):
     manifest = json.loads((examples / 'manifest.json').read_text())
     assert {bundle['id'] for bundle in manifest['bundles']} == {
         'single', 'multi-rxmer', 'multi-rxmer-2', 'cl-192mhz-8mhz-notch',
-        'upstream-ideal-25khz', 'upstream-ideal-50khz',
+        'upstream-ideal-25khz', 'upstream-ideal-50khz', 'upstream-basic-mixed-50khz',
         'upstream-synthetic-rxmer-25khz', 'upstream-synthetic-rxmer-50khz'}
     for bundle in manifest['bundles']:
         wb = examples / bundle['workbench']

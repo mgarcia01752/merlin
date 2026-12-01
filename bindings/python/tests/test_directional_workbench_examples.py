@@ -30,7 +30,8 @@ class DirectionalWorkbenchExamplesTests(unittest.TestCase):
                 self.assertEqual(project.original_document, original)
                 saved = json.loads(original)
                 companion = ROOT / upstream[case['workbench']]['source_document']
-                self.assertEqual(saved['contents']['input']['document'].encode(), companion.read_bytes())
+                field = 'basic_document' if upstream[case['workbench']]['mode'] == 'basic' else 'document'
+                self.assertEqual(saved['contents']['input'][field].encode(), companion.read_bytes())
                 restored = Project.from_bytes(project.to_json().encode())
                 result = restored.upstream_simulation().run()
                 report = json.loads(result.to_json())

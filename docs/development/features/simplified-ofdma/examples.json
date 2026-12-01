@@ -3,6 +3,24 @@
   "scope": "Maintained upstream examples and executable upstream or shared API references. Resolve each file relative to its group directory. Class, loader and expectations apply to every listed file. See compatibility.md for the baseline, evidence boundaries and acceptance gates.",
   "revision_reviewed": "546f6563a965ddaf5835dbc34108adcb1874fc31",
   "workflows": {
+    "basic": {
+      "class": "runnable_configuration",
+      "format": "merlin.ofdma v1",
+      "loader": "upstream build/inspect-profile/preview/run, native BasicOfdmaConfiguration, Qt Load configuration",
+      "admission": "accept_idle",
+      "inspection": "read carrier-center bounds, physical masks, group spans, profile inventory and single-CM assignment",
+      "execution": "explicit_run_recovers_source",
+      "round_trip": "retain exact recipe and independently regenerated canonical base"
+    },
+    "basic_project": {
+      "class": "saved_workbench_project",
+      "format": "MERLIN upstream project schema 4",
+      "loader": "Qt File / Open or common.Project.from_file",
+      "admission": "accept_idle",
+      "inspection": "compare recipe and generated base with current canonical state and effective policies",
+      "execution": "explicit_start_recovers_source",
+      "round_trip": "verify independent document hashes, regenerate base, restore accepted state"
+    },
     "canonical": {
       "class": "runnable_configuration",
       "format": "merlin.upstream.configuration v1",
@@ -111,7 +129,7 @@
       "inspection": "verify sizes, hashes and source ownership",
       "execution": "not_applicable",
       "round_trip": "not_a_saved_project",
-      "baseline": "Two ideal README records are stale. All scientific and saved data hashes match. See compatibility.md."
+      "baseline": "M0 found two stale ideal README hashes, corrected in M1. Packaging rechecks the exact distributed bytes. See compatibility.md."
     },
     "api_run": {
       "class": "api_specific_example",
@@ -145,6 +163,10 @@
     }
   },
   "groups": [
+    {"workflow":"basic","directory":"examples/cli/upstream","files":["basic-mixed-25khz.json","basic-mixed-50khz.json","basic-uniform-25khz.json","basic-uniform-50khz.json"]},
+    {"workflow":"basic","directory":"examples/workbench/upstream","files":["basic-mixed-50khz/basic.json"]},
+    {"workflow":"basic_project","directory":"examples/workbench/upstream","files":["basic-mixed-50khz/workbench.merlin.json"]},
+    {"workflow":"bundle","directory":"examples/workbench/upstream","files":["basic-mixed-50khz/provenance.json"]},
     {"workflow":"canonical","directory":"examples/cli/upstream","files":["us-25khz.json","us-50khz.json","us-synthetic-playback.json"]},
     {"workflow":"controls","directory":"examples/cli/upstream","files":["us-controls-inspection.json"]},
     {"workflow":"measured","directory":"examples/measurements/upstream/measured","files":["capture-driven.json","capture-driven-25khz.json"]},
@@ -185,7 +207,6 @@
     "every_saved_project_directory": ["README.md","LICENSE","NOTICE"]
   },
   "future_gates": {
-    "simplified": "Add admitted uniform and mixed builder inputs for both spacings, provenance and expected failures when the M2 contract is frozen.",
     "graphics": "M5 to M8 real per-input UCD, IUC and MAP views, readiness and visual review are pending. A successful existing loader does not validate those views.",
     "regression": "M4 independently discovers files and detects omissions; M9 covers installed consumers, scientific results, packaging and downstream compatibility."
   }

@@ -1,7 +1,24 @@
 # Upstream configuration inputs
 
-These generic synthetic inputs use `merlin.upstream.configuration`, schema 1.
-They are separate from downstream workbench JSON and experiment reports.
+## Basic recipes
+
+The four small `merlin.ofdma` recipes describe a synthetic channel, the profiles
+it advertises and the IUC scheduled for a simulated cable modem.
+
+| Loading | 25 kHz | 50 kHz |
+| --- | --- | --- |
+| Uniform within each advertised IUC | [Uniform 25 kHz](basic-uniform-25khz.json) | [Uniform 50 kHz](basic-uniform-50khz.json) |
+| 16-QAM with 64-QAM and 256-QAM frequency overrides on IUC 5 | [Mixed 25 kHz](basic-mixed-25khz.json) | [Mixed 50 kHz](basic-mixed-50khz.json) |
+
+Run `upstream preview` on the chosen file to inspect the allocation. Use
+`upstream inspect-profile --input INPUT --iuc 13 --output NEW_FILE` to inspect
+the uniform QPSK profile while IUC 5 remains scheduled. The
+[50 kHz Workbench starter](../../workbench/upstream/basic-mixed-50khz/README.md)
+contains the same mixed recipe and its generated configuration.
+
+## Canonical inputs
+
+These synthetic inputs use `merlin.upstream.configuration` v1.
 
 | File | Purpose |
 | --- | --- |
@@ -10,11 +27,11 @@ They are separate from downstream workbench JSON and experiment reports.
 | [us-synthetic-playback.json](us-synthetic-playback.json) | Explicit synthetic correction/residual playback settings |
 | [us-controls-inspection.json](us-controls-inspection.json) | Retained optional MAC controls for inspection; execution rejects |
 
-The 25/50 kHz examples include mixed loading and zero-valued minislots. Their
-vendor/template numbers are provenance, not modulation recommendations. Rust owns
-inventory discovery; applications should query the selected document's inventory.
+The 25 kHz canonical IUC 5 has three loading groups, including zero loading.
+The 50 kHz canonical IUC 5 has uniform loading. Rust exposes each document's
+advertised profile inventory. The vendor/template numbers identify their sources.
 
-The Basic Rust API accepts these bytes through
+The canonical Rust API accepts these bytes through
 `docsis_ofdma::api::Simulation::configure_json`; loading remains idle until `run`.
 Run actual bounded acceptance with:
 

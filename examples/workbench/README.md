@@ -7,13 +7,13 @@ self-contained and require no device, network or Python process.
 | Direction | Bundles |
 | --- | --- |
 | [Downstream](downstream/README.md) | Single/multiple RxMER captures, channel 193 collection and 192 MHz notch comparison. |
-| [Upstream](upstream/README.md) | Runnable 25/50 kHz ideal and synthetic measured-RxMER configurations. |
+| [Upstream](upstream/README.md) | 25/50 kHz ideal and synthetic measured-RxMER projects, plus a 50 kHz mixed-IUC Basic starter. |
 
-[manifest.json](manifest.json) is the common runnable inventory: eight primary
-projects plus twelve downstream notch companions, twenty saved workbenches in
-total. The `companions` entries include every additional `.merlin.json` file.
-Each bundle
-includes provenance and applicable LICENSE/NOTICE files. Original downstream
+The manifest lists nine primary projects and twelve downstream notch companions,
+for 21 saved workbenches. Its `companions` entries list each additional
+`.merlin.json` file. [Workbench manifest](manifest.json)
+
+Each bundle includes provenance and applicable LICENSE/NOTICE files. Original downstream
 files moved beneath `downstream/` without changing their saved input/capture
 bytes. Historical validation commands may name their former locations.
 

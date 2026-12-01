@@ -1,0 +1,46 @@
+{
+  "application": "MERLIN",
+  "synthetic": true,
+  "source_document": "docs/development/features/simplified-ofdma/vectors/mixed-50khz.json",
+  "source_revision": "ce6af05068c5918c6fe46758379b04618fc2db38",
+  "source_sha256": "df3c54e8488ed4c5973a0e539c32cc972f4b3e16475ad540eb214cabf3aecb8c",
+  "distribution_source": "examples/cli/upstream/basic-mixed-50khz.json",
+  "generation": "Native merlin.upstream.BasicOfdmaConfiguration.from_json, Simulation.configure_basic, merlin.common.Project.from_upstream_basic and Project.to_json.",
+  "template": "ordinary-coax-3.1-v1",
+  "observation_retention": {
+    "tap_count": 6,
+    "points_per_tap": 2048,
+    "aggregate_points": 12288
+  },
+  "files": [
+    {
+      "file": "LICENSE",
+      "bytes": 11344,
+      "sha256": "0aa9437d384f76ed211727b2136f12ea78a657eda4b4661e6d3fac0ba2656597"
+    },
+    {
+      "file": "NOTICE",
+      "bytes": 8127,
+      "sha256": "71bbc092871e6be6feff013b6f9a87fcb5fd4b6edcfdf1000d290943c18e9d77"
+    },
+    {
+      "file": "README.md",
+      "bytes": 830,
+      "sha256": "bb29972e0885efbc8ec2de506b9acc616f791e262f0427dbb85415d2703c7ba8"
+    },
+    {
+      "file": "basic.json",
+      "bytes": 1070,
+      "sha256": "df3c54e8488ed4c5973a0e539c32cc972f4b3e16475ad540eb214cabf3aecb8c"
+    },
+    {
+      "file": "workbench.merlin.json",
+      "bytes": 7837,
+      "sha256": "6e0d9d64afb8d1af54c18d1ecef425f41063b0bf8c24e21ef22ecda2166d0865"
+    }
+  ],
+  "limitations": [
+    "Synthetic ordinary DOCSIS 3.1 scheduled data with an ideal channel.",
+    "One simulated cable modem and one scheduled IUC per run."
+  ]
+}

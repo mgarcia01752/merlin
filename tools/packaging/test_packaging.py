@@ -77,19 +77,25 @@ class PackageTests(unittest.TestCase):
                          "examples/measurements/upstream/measured/capture-driven.json",
                          "docs/user/upstream/cli.md", "docs/user/python/upstream.md"):
                 self.assertTrue((resources / name).is_file(), name)
+            source_examples = Path(__file__).resolve().parents[2] / "examples"
+            for spacing in (25, 50):
+                for loading in ("uniform", "mixed"):
+                    recipe = Path("cli/upstream") / f"basic-{loading}-{spacing}khz.json"
+                    self.assertEqual((resources / "examples" / recipe).read_bytes(),
+                                     (source_examples / recipe).read_bytes())
             examples = resources / "examples/workbench"
             manifest = json.loads((examples / "manifest.json").read_text())
             bundle_ids = [bundle["id"] for bundle in manifest["bundles"]]
             self.assertCountEqual(bundle_ids, [
                 "single", "multi-rxmer", "multi-rxmer-2", "cl-192mhz-8mhz-notch",
-                "upstream-ideal-50khz", "upstream-ideal-25khz",
+                "upstream-ideal-50khz", "upstream-ideal-25khz", "upstream-basic-mixed-50khz",
                 "upstream-synthetic-rxmer-50khz", "upstream-synthetic-rxmer-25khz",
             ])
             advertised = [path for bundle in manifest['bundles']
                           for path in [bundle['workbench'], *bundle.get('companions', [])]]
             self.assertCountEqual(advertised, [str(path.relative_to(examples))
                                               for path in examples.rglob('*.merlin.json')])
-            original_examples = Path(__file__).resolve().parents[2] / 'examples/workbench'
+            original_examples = source_examples / 'workbench'
             for relative in advertised:
                 self.assertEqual((examples / relative).read_bytes(),
                                  (original_examples / relative).read_bytes())
@@ -103,9 +109,11 @@ class PackageTests(unittest.TestCase):
                 else:
                     self.assertEqual(saved['direction'], 'upstream')
 
-                    # Independent format anchor: direction-tagged saved projects use schema 3.
-                    self.assertEqual(saved['schema_version'], 3)
-                    self.assertEqual(saved['contents']['input']['document'].encode(),
+                    # Independent on-disk versions for the original and Basic envelopes.
+                    basic = bundle["mode"] == "basic"
+                    field = "basic_document" if basic else "document"
+                    self.assertEqual(saved['schema_version'], 4 if basic else 3)
+                    self.assertEqual(saved['contents']['input'][field].encode(),
                                      (examples / bundle['source_document']).read_bytes())
                 self.assertTrue((workbench.parent / "LICENSE").is_file())
                 self.assertTrue((workbench.parent / "NOTICE").is_file())

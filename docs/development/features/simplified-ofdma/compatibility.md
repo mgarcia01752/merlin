@@ -86,3 +86,35 @@ establish a Windows pass for a later revision. Another
 [preflight log](https://github.com/mgarcia01752/merlin/actions/runs/46716405594/job/142889556426)
 records denied access to a process executable under `/proc` in two cleanup tests.
 The cleanup tool refused to proceed on incomplete inspection.
+
+
+## Basic example delivery and regression checks
+
+The [upstream CLI examples](../../../../examples/cli/upstream/README.md) provide
+uniform and mixed profiles at each spacing. The
+[50 kHz desktop starter](../../../../examples/workbench/upstream/basic-mixed-50khz/README.md)
+embeds the same exact mixed recipe. Its schema-4 envelope was generated and
+reopened using the installed native Python API. The bundle's provenance records
+the original reviewed vector revision and every distributed member's digest.
+[OFCFG-M4](../../checklist.md#task-ofcfg-m4) traces this delivery to
+[REQ-OFCFG-06](../../../requirements.md#req-ofcfg-06) and
+[REQ-OFCFG-07](../../../requirements.md#req-ofcfg-07).
+
+| Executed Linux check | Result |
+| --- | --- |
+| [Independent example inventory](../../../../tools/validation/test_ofcfg_examples.py) | All 71 classified files and 20 accompanying documentation/license paths resolved. The package manifest and classified saved files matched. All five upstream source digests and all 33 member lengths and SHA-256 digests matched. |
+| [Actual CLI example gate](../../../../tools/testing/ofcfg_cli_examples.py) | Exercised 51 delivered inputs. Fourteen configuration and measured runs recovered every generated bit with zero errors. Uniform 25/50 kHz runs compared 36,016/17,152 bits and mixed 25/50 kHz runs compared 46,728/21,840 bits. All 20 raw capture entries decoded. The controls-only input returned its expected unsupported execution diagnostic. Metadata, generator requests and projects rejected at the configuration entry. |
+| Installed [native example loaders](../../../../bindings/python/tests/test_ofcfg_example_loaders.py) and [saved-project parity](../../../../bindings/python/tests/test_directional_workbench_examples.py) | All four Basic recipes reopened with the same plan, exposed actual TX/RX spectra and QAM points, and recovered their source. Raw inputs preserved their original bytes and SHA-256. Wrong loaders rejected. All five saved projects matched separately executed Rust reports, per-grant codewords and retained observation counts. |
+| [Registered programs](examples.json) | All 18 Rust and two Python programs ran through their documented entry points, with 28 invocations across generation modes and alternate measured/synthetic inputs. The independent Rust and Python generator outputs agreed for every plain/design and spacing combination. Both plain binary/sidecar pairs reproduced the shipped files. |
+| [Qt project model](../../../../apps/qt/src/upstream/workbench/project_tests.rs) | Each of the five upstream starters opened idle, retained the accepted project through a native Save As and reopened. All five then completed through the Qt worker with recovery, grid, QAM, spectrum and response inspection. The original files were unchanged. |
+| Package staging | All 26 package unit tests passed. The actual Linux CLI payload and separately staged desktop examples each preserved all 33 upstream bundle member digests, including both corrected ideal README files. The CLI staged all four Basic recipes. The desktop staged its saved starter and companion recipe. |
+
+To repeat the CLI catalog gate with the built CLI, provide a new result directory.
+The runner creates temporary exports inside it and retains the per-file results.
+
+```bash
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
+python3 tools/testing/ofcfg_cli_examples.py \
+  --cli target/debug/ofdm-fec \
+  --output docs/development/local/ofcfg-cli-examples
+```
