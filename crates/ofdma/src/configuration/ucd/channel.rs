@@ -250,7 +250,7 @@ impl OfdmaChannel {
                 )?);
             }
         }
-        UsConfiguration::new(
+        let mut configuration = UsConfiguration::new(
             self.waveform()?,
             profiles,
             grant,
@@ -259,7 +259,9 @@ impl OfdmaChannel {
                 .enumerate()
                 .filter_map(|(i, yes)| yes.then_some(i))
                 .collect(),
-        )
+        )?;
+        configuration.ucd_origin_hz = Some(self.subcarrier_zero_hz);
+        Ok(configuration)
     }
 }
 fn mask(bands: &[Band], n: usize) -> PhyResult<Vec<bool>> {

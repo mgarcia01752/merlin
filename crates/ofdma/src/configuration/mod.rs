@@ -57,6 +57,11 @@ pub struct UsConfiguration {
     profiles: Vec<Profile>,
     grant: SyntheticGrant,
     excluded: Vec<usize>,
+    // RF reference from the effective UCD (possibly a captured replacement).
+    // Typed baseband configurations have no absolute tuning. Preserve the
+    // established report schema, which stores its source configuration separately.
+    #[serde(skip)]
+    ucd_origin_hz: Option<u32>,
 }
 
 impl UsConfiguration {
@@ -167,6 +172,7 @@ impl UsConfiguration {
             profiles,
             grant,
             excluded,
+            ucd_origin_hz: None,
         })
     }
     /// Borrows accepted waveform geometry; neither endpoint sees channel truth.
@@ -208,12 +214,14 @@ impl UsConfiguration {
     /// Returns a fresh snapshot, preserving this configuration on any failure.
     /// This is explicit finite repetition, not a MAC scheduling service.
     pub fn with_grant(&self, grant: SyntheticGrant) -> PhyResult<Self> {
-        Self::new(
+        let mut next = Self::new(
             self.waveform.clone(),
             self.profiles.clone(),
             grant,
             self.excluded.clone(),
-        )
+        )?;
+        next.ucd_origin_hz = self.ucd_origin_hz;
+        Ok(next)
     }
 }
 
@@ -236,8 +244,10 @@ impl RetainedPayload for UsConfiguration {
             profiles,
             grant,
             excluded,
+            ucd_origin_hz,
         } = self;
         sum([
+            ucd_origin_hz.retained_children(),
             waveform.retained_children(),
             profiles.retained_children(),
             grant.retained_children(),
@@ -254,6 +264,7 @@ impl UsConfiguration {
     pub(crate) fn compact_report_payload(&mut self) {
         let Self {
             waveform: _,
+            ucd_origin_hz: _,
             profiles,
             grant,
             excluded,

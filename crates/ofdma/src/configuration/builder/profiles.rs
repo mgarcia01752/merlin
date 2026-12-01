@@ -96,6 +96,43 @@ fn pair(
     Ok((loading, pilot))
 }
 
+/// Compact equal logical neighbors while keeping each disjoint physical interval.
+pub(super) fn group_slots(
+    slots: impl IntoIterator<Item = (usize, u8, u8)>,
+    width: usize,
+) -> Vec<Group> {
+    let mut groups = Vec::<Group>::new();
+    for (index, (first, order, pattern)) in slots.into_iter().enumerate() {
+        if groups
+            .last()
+            .is_none_or(|group| group.modulation_index != order || group.pilot_pattern != pattern)
+        {
+            groups.push(Group {
+                first_minislot: index,
+                count: 0,
+                modulation_index: order,
+                pilot_pattern: pattern,
+                physical_spans: Vec::new(),
+            });
+        }
+        // Each admitted physical bin is inside the native 4096-bin FFT.
+        let group = groups.last_mut().expect("group exists for this slot");
+        group.count += 1;
+        let last = (first + width - 1) as u16;
+        if let Some(previous) = group.physical_spans.last_mut() {
+            if usize::from(previous.last) + 1 == first {
+                previous.last = last;
+                continue;
+            }
+        }
+        group.physical_spans.push(Band {
+            first: first as u16,
+            last,
+        });
+    }
+    groups
+}
+
 impl Profile {
     fn parse(
         raw: &RawValue,
@@ -192,37 +229,15 @@ impl Profile {
                 source,
             });
         }
-        let mut groups = Vec::<Group>::new();
-        let mut start = 0;
-        while start < loading.len() {
-            let value = loading[start];
-            let count = loading[start..]
+        let groups = group_slots(
+            geometry
+                .slots
                 .iter()
-                .take_while(|&&current| current == value)
-                .count();
-            let mut physical_spans = Vec::<Band>::new();
-            for &first in &geometry.slots[start..start + count] {
-                let last = (first + geometry.mode.carriers_per_minislot() - 1) as u16;
-                if let Some(previous) = physical_spans.last_mut() {
-                    if usize::from(previous.last) + 1 == first {
-                        previous.last = last;
-                        continue;
-                    }
-                }
-                physical_spans.push(Band {
-                    first: first as u16,
-                    last,
-                });
-            }
-            groups.push(Group {
-                first_minislot: start,
-                count,
-                modulation_index: value.0,
-                pilot_pattern: value.1,
-                physical_spans,
-            });
-            start += count;
-        }
+                .copied()
+                .zip(loading)
+                .map(|(first, (order, pattern))| (first, order, pattern)),
+            geometry.mode.carriers_per_minislot(),
+        );
         if groups.len() > MAX_PROFILE_GROUPS {
             return Err(
                 Error::new(ErrorCode::ResourceLimit, "profile.group_count", &path).iuc(iuc),

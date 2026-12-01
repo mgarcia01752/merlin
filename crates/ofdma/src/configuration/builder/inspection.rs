@@ -26,6 +26,18 @@ pub struct BasicProfileInspection {
     json: Arc<str>,
 }
 impl BasicProfileInspection {
+    pub(super) fn from_record(iuc: u8, record: &impl Serialize) -> ApiResult<Self> {
+        let json = crate::api::bounded_json(record, MAX_CONFIGURATION_DOCUMENT_BYTES)?;
+        Ok(Self {
+            iuc,
+            json: Arc::from(json),
+        })
+    }
+
+    pub(super) fn as_json(&self) -> &str {
+        &self.json
+    }
+
     /// Exports the immutable backend-owned inspection as bounded UTF-8 JSON.
     ///
     /// # Returns
@@ -153,6 +165,7 @@ fn origins(
 #[derive(Serialize)]
 struct Inspection<'a> {
     template: &'static str,
+    source_kind: &'static str,
     iuc: u8,
     selected_iuc: u8,
     assigned_iucs: &'a [u8],
@@ -161,6 +174,7 @@ struct Inspection<'a> {
     fft_bins: usize,
     carriers_per_minislot: usize,
     origin_hz: u32,
+    carrier_centers_hz: &'a [u64],
     origin_source: &'a str,
     active_centers_hz: [u32; 2],
     physical_edges_hz: [u32; 2],
@@ -187,6 +201,7 @@ pub(super) fn inspections(
     policy: ReceiverObservationPolicy,
     outputs: &Outputs,
 ) -> Result<Vec<BasicProfileInspection>> {
+    let axis = carrier_centers(g.origin, g.mode);
     let advertised: Vec<_> = profiles.iter().map(|p| p.iuc).collect();
     let field_origins = origins(input, g, doc);
     profiles
@@ -195,6 +210,7 @@ pub(super) fn inspections(
         .map(|(index, profile)| {
             let record = Inspection {
                 template: TEMPLATE,
+                source_kind: "basic",
                 iuc: profile.iuc,
                 selected_iuc: doc.simulation.selected_iuc,
                 assigned_iucs: &doc.presets[0].assignment.assigned_iucs,
@@ -203,6 +219,7 @@ pub(super) fn inspections(
                 fft_bins: g.mode.fft_len(),
                 carriers_per_minislot: g.mode.carriers_per_minislot(),
                 origin_hz: g.origin,
+                carrier_centers_hz: &axis,
                 origin_source: g.origin_source,
                 active_centers_hz: g.active_centers,
                 physical_edges_hz: g.edges,
@@ -219,12 +236,16 @@ pub(super) fn inspections(
                 receiver_observations: policy,
                 output: outputs,
             };
-            let json = crate::api::bounded_json(&record, MAX_CONFIGURATION_DOCUMENT_BYTES)
-                .map_err(|err| Error::native("/iuc_profiles", err))?;
-            Ok(BasicProfileInspection {
-                iuc: profile.iuc,
-                json: Arc::from(json),
-            })
+            BasicProfileInspection::from_record(profile.iuc, &record)
+                .map_err(|err| Error::native("/iuc_profiles", err))
         })
+        .collect()
+}
+
+/// RF centers use widened arithmetic even at the top of the u32 UCD origin range.
+pub(super) fn carrier_centers(origin: u32, mode: crate::configuration::Numerology) -> Vec<u64> {
+    let spacing = u64::from(mode.spacing_hz());
+    (0..mode.fft_len())
+        .map(|bin| u64::from(origin) + bin as u64 * spacing)
         .collect()
 }

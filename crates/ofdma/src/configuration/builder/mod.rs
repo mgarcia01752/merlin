@@ -4,6 +4,7 @@
  */
 //! Additive Basic configuration projects complete scheduled-data recipes into canonical inputs.
 mod edit;
+mod effective;
 mod error;
 mod geometry;
 mod inspection;
