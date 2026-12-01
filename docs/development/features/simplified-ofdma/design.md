@@ -111,7 +111,7 @@ Qt renders on real inputs for clipping, readability, contrast, legends, units
 and scale. Save descriptively named PNGs under
 `docs/development/local/ui-review/`, preferably at 1600×900 or larger with
 consistent scale. Present paths, data, resolution, limitations and design
-differences. Record **explicit user approval before dependent UI work**.
+differences. Record the lead’s visual inspection before dependent UI work. The [continuous authorization](execution-authorization.md) permits progression across graphical checkpoints.
 M0/M1 change no pixels. Prior numeric-form captures cannot satisfy these gates.
 
 ## Ownership and integration order

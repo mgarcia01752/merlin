@@ -88,13 +88,12 @@ oracles, and each future row describes the additional acceptance needed.
 
 ## Later gates
 
-M2 records the input and persistence contracts. M3 implementation requires
-a separate go-ahead and independent runtime coverage of all affected consumers.
+M2 records the approved input and persistence contracts. The [continuous authorization](execution-authorization.md) covers M3 through M9. Each milestone requires independent runtime coverage of its affected consumers.
 The unverified I09 source blocks 4.0 MAC-specific acceptance. Keep the ordinary
 3.1 path available for independent development.
 
 At M5–M8 and M9 record the executable revision, real inputs, requested screen size
-and scale, PNG path, actual inspection, limitations and the user's approval.
+and scale, PNG path, actual inspection, limitations and the lead's review under continuous authorization.
 The preceding [numeric-form screenshot record](../upstream-burst-profile-designer/validation.md#actual-rendered-baseline-and-inspection)
 remains a baseline. M0/M1 did not alter a visible application milestone.
 
