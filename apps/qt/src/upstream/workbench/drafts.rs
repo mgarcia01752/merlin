@@ -92,17 +92,15 @@ impl Draft {
             .ok_or("Load a source configuration before applying edits.")?
             .clone();
         fields::merge(&mut document, &self.fields, changes)?;
-        if self.section == "rxmerDesigner" {
-            return PreparedSession::from_edited_document(
-                document,
-                simulation.options().clone(),
-                simulation.receiver_observation_policy(),
-                budget,
-            )
-            .map_err(|error| format!("{error:?}"));
-        }
-        PreparedSession::from_document(document, super::observation_policy::instruments()?, budget)
-            .map_err(|error| format!("{error:?}"))
+        // Draft bindings edit the scientific document. Runtime options and
+        // receiver observation budgets belong to the accepted session.
+        PreparedSession::from_edited_document(
+            document,
+            simulation.options().clone(),
+            simulation.receiver_observation_policy(),
+            budget,
+        )
+        .map_err(|error| format!("{error:?}"))
     }
 }
 

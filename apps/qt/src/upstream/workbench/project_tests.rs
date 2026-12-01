@@ -388,3 +388,6 @@ fn stop_after_actual_write_keeps_save_completion_truthful_and_adopts_destination
     assert_eq!(saved.revision, expected.revision);
     assert!(!saved.dirty);
 }
+
+#[path = "saved_draft_policy_tests.rs"]
+mod saved_draft_policy;

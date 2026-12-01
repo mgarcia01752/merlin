@@ -4842,6 +4842,43 @@ feature navigation and previous task IDs/states are checked separately in the
 receipt. US02 execution, US03 measured inputs, US04 instruments, File/recovery,
 final numerical review and final/installed/hosted acceptance remain open.
 
+### Saved policies through upstream Apply
+
+The ordinary configuration editors used to replace a saved session's runtime
+options and receiver observation policy on Apply. On the shipped 50 kHz ideal
+project, the source editor reverted 12,288 points across six taps to the embedded
+document's 4,096 points across two taps. A longer grant also passed when it
+exceeded an explicitly saved sample budget. Both regressions failed against
+the original adapter. [Shipped project](../../../../examples/workbench/upstream/ideal-50khz/workbench.merlin.json)
+
+The seven editors and RxMER Designer edit the canonical configuration document.
+Grant frames edit physical frames per grant. Receiver fields edit estimator and
+decoder settings. Each candidate uses the public session's effective run options
+and receiver observation budgets during admission. The existing worker and
+generation guards publish the accepted candidate as idle.
+[Field bindings](../../../../apps/qt/src/upstream/workbench/drafts/fields.rs) ·
+[Candidate preparation](../../../../apps/qt/src/upstream/workbench/drafts.rs) ·
+[REQ-UIU-11](../../../requirements.md#req-uiu-11) ·
+[REQ-UIU-22](../../../requirements.md#req-uiu-22)
+
+The local upstream Workbench Rust subset passed all 128 cases, including
+measured-plan protection, stale and canceled transactions, independent direction
+state and all four shipped ideal/synthetic 25/50 kHz projects. The new positive
+case changes the PRBS seed, runs the real Qt worker, verifies recovered bits
+with zero errors, saves to a different path and reopens idle with identical
+effective options, receiver policy and original input bytes. The rejection case
+sets the sample budget to the original grant's received sample count and verifies
+an extra frame leaves the accepted session intact.
+[Saved-project regression tests](../../../../apps/qt/src/upstream/workbench/saved_draft_policy_tests.rs)
+
+All ten upstream QML suites ran offscreen under Qt 6.8.3 and exited
+successfully, with 192 pass records including setup and cleanup, zero failures
+and zero skips. Qt formatting and all-target Clippy with warnings denied passed.
+The final Qt dependency audit found zero direct scientific dependencies and zero
+legacy exceptions. These checks cover the existing
+upstream editors and file workflow. The Basic v1 builder and its planned Qt
+milestones have separate acceptance gates.
+
 ## UIU-US-02 integrated execution acceptance
 
 The [execution receipt](upstream-execution-evidence.json) closes
