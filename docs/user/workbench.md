@@ -110,8 +110,9 @@ All cards retain the same keyboard, hover and light/dark behavior.
 
 OCD/DPD merge at the center of their two cards; DS Channel Estimate branches
 equally into the centers of Channel Simulator and CM Receiver. The old supplied-H
-caption is removed. Small footnotes **inside** DPD, RxMER and DS Channel Estimate
-identify their capture families:
+caption is removed. Downstream and Upstream startup cards show their headings
+and readiness stripes without CM PNM file-type notes. The supported downstream
+capture families remain:
 
 | Block | CM PNM File type (CM-OSSI I27) |
 | --- | --- |
@@ -119,7 +120,7 @@ identify their capture families:
 | RxMER | `CmDsOfdmRxMer` (§D.2.8) |
 | DS Channel Est. | `CmDsOfdmChanEstimateCoef` (§D.2.6) |
 
-These labels identify accepted file types, not new required-input rules. DS
+These names identify accepted file types, not new required-input rules. DS
 Channel Estimate still permits the configured flat/unity response without a
 capture. The header now has a pulse beside the title leading toward the logo,
 plus a separate fine underline below.

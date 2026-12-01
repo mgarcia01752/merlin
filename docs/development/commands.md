@@ -1,0 +1,108 @@
+# Common MERLIN commands
+
+[Documentation](../README.md) · [Developer guide](README.md)
+
+Run these in Bash on the development VM. Commands begin in the MERLIN checkout;
+they do not install software or require another project checkout.
+
+## View MERLIN on the VM
+
+The existing VM has a local launch-only wrapper. Use the MERLIN-local Qt runtime:
+
+```bash
+cd /home/dev01/Projects/merlin &&
+MERLIN_QT_RUNTIME_DIR="$PWD/local/qt/6.8.3/gcc_64" \
+./local/workbench/launch.sh
+```
+
+It discovers the desktop display when DISPLAY is unset and opens the existing
+optimized executable without a build. This wrapper is generated/ignored local
+state, so it is not guaranteed in a fresh checkout. If it is absent or has been
+regenerated to use Cargo, launch the existing binary directly:
+
+```bash
+cd /home/dev01/Projects/merlin &&
+if [[ -z "${DISPLAY:-}" ]]; then
+  while IFS='=' read -r setting value; do
+    case "$setting" in
+      DISPLAY|XAUTHORITY) export "$setting=$value" ;;
+    esac
+  done < <(systemctl --user show-environment)
+fi &&
+LD_LIBRARY_PATH="$PWD/local/qt/6.8.3/gcc_64/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+QT_PLUGIN_PATH="$PWD/local/qt/6.8.3/gcc_64/plugins" \
+QML_IMPORT_PATH="$PWD/local/qt/6.8.3/gcc_64/qml" \
+QML2_IMPORT_PATH="$PWD/local/qt/6.8.3/gcc_64/qml" \
+QT_QPA_PLATFORM=xcb QT_QUICK_CONTROLS_STYLE=Fusion \
+./apps/qt/target/release/merlin-qt
+```
+
+Log in to the VM desktop first. If no display is available, open its desktop
+terminal or configure display forwarding. Never reuse an old XWayland
+authorization filename. Both recipes require the existing executable and local
+Qt SDK; neither builds them. See [Qt setup and VM launch](qt.md).
+
+## Rebuild after UI changes
+
+```bash
+cd /home/dev01/Projects/merlin &&
+scripts/qt-desktop.sh build
+```
+
+This updates the optimized executable, including embedded QML. Use the launch
+recipe above afterwards. `scripts/qt-desktop.sh run` is another option, but it
+invokes Cargo and may compile before opening the UI.
+
+## Check the affected Qt feature
+
+```bash
+cd /home/dev01/Projects/merlin &&
+scripts/qt-desktop.sh check
+```
+
+Runs the Qt API boundary, formatting, Clippy, adapter and QML checks. Select
+targeted tests for smaller changes under the [testing strategy](features/unified-qt-workbench/testing-strategy.md).
+
+## Disk cleanup
+
+Preview this checkout's inactive debug compiler caches first:
+
+```bash
+cd /home/dev01/Projects/merlin &&
+python3 -B tools/maintenance/disk_cleanup.py --repo .
+```
+
+After reviewing the selection, remove only the eligible caches:
+
+```bash
+cd /home/dev01/Projects/merlin &&
+python3 -B tools/maintenance/disk_cleanup.py --repo . --apply
+```
+
+The tool rechecks active use, Git/source protection, artifacts and Cargo locks.
+Release caches, editor/user caches and historical Python environments require
+additional explicit options. Use `--keep PATH` for retained runtime data or
+environments. Read [cleanup scope, wider options and limits](../user/disk-cleanup.md).
+Cleanup can make the next build slower; skipped paths are not reclaimed space.
+
+## Disk and Git status
+
+```bash
+cd /home/dev01/Projects/merlin &&
+df -h .
+```
+
+```bash
+cd /home/dev01/Projects/merlin &&
+git status --short --branch
+```
+
+For local save and guarded push commands, use the [Git workflow](git.md).
+The save helper stages all non-ignored changes; review pending files first.
+
+## Verification
+
+Checked on 2026-12-01: current executable, MERLIN-local Qt libraries and the
+desktop display were inspected read-only; display access passed `xdpyinfo`.
+Command syntax, links and skill discovery are checked separately. Launch, build,
+tests, cleanup apply and Git mutation are not implied by documenting these recipes.

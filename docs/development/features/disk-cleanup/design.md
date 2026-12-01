@@ -3,7 +3,7 @@
 The user requests a generic reusable version of the successful manual cleanup.
 The implementation is a standalone Python 3.10+ standard-library tool for Linux Git checkouts;
 no hardcoded project roots, workstation paths, PDE dependency, installation or privilege
-escalation. The current uncommitted RAVEN planning work is preserved separately.
+escalation. Unrelated existing planning and implementation work remains preserved.
 
 ## Architecture and reuse
 
@@ -96,7 +96,26 @@ that deletion. The final 33-case suite follows the earlier protected-process
 failures and subsequent exact handling; no failed run is reported as passed.
 
 Python syntax/standalone-path checks, whitespace, feature-documentation links
-and requirement/task/architecture traceability pass. Existing RAVEN planning
+and requirement/task/architecture traceability pass. Existing unrelated planning
 files and all prior completed checklist lines remain preserved. No Rust/Qt
 scientific suites, Clippy, wheels, packaging or hosted jobs were required or run:
 the change affects only standalone maintenance tooling and documentation.
+
+## MAINT-CLEAN-02: discoverable cleanup skill and local guidance
+
+Add `skills/disk-cleanup/SKILL.md`, its catalog entry and relative discovery
+links under `.agents/skills/` and `.claude/skills/`. The skill routes maintenance
+requests to the existing standalone tool and user guide; it does not grant
+permission to delete unrelated repositories or change automatic build policy.
+Keep examples local to the current checkout. Preserve the existing technical
+decoder plan and its identifiers, evidence and status without modification.
+
+Acceptance requires skill metadata and relative-link validation, the existing
+33-case maintenance suite, a project-local read-only preview and documentation/
+traceability checks. No scientific code, API, persistence or packaging changes
+are involved. Acceptance passed on 2026-12-01: 33 existing safety tests, skill
+metadata and all relative discovery links, 23 focused links, Python syntax and
+source preservation, project-local preview (zero candidates/removals), feature
+navigation and requirement traceability. The generated Python guide is current.
+The [validation record](validation.json) distinguishes these checks from the
+original expanded preview. No live apply or unrelated rebuild was performed.

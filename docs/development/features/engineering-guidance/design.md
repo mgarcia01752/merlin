@@ -133,3 +133,42 @@ The [official checklist](../../checklist.md#engineering-guidance) owns
 
 Downstream/OFDMA integration architecture, PDE helper changes and installer/UI
 implementation remain separate tasks. This adoption does not mark them complete.
+
+## DEV-COMMANDS-01: commonly requested commands
+
+The user requests a maintained command page, including VM launch and disk cleanup,
+under `docs/development/`. PDE's current development-workflow and generic-guidance
+instructions were reviewed read-only on 2026-12-01: keep procedures proportional,
+locally executable and independent of another checkout. This is newly authored
+MERLIN guidance; no PDE files or scripts are imported or changed.
+
+Architecture: [guidance ownership](../../../architecture.md#engineering-guidance-ownership).
+Requirement: [REQ-DEV-COMMANDS-01](../../../requirements.md#req-dev-commands-01).
+Task/status: [DEV-COMMANDS-01](../../checklist.md#task-dev-commands-01).
+
+| Owner | Decision |
+| --- | --- |
+| `docs/development/commands.md` | ADD one quick reference for recurring user commands, linking detailed owners. |
+| `skills/common-commands/SKILL.md` | ADD maintenance procedure; verify actual helpers before recording a repeated command. |
+| `.agents/skills/`, `.claude/skills/`, skill and documentation indexes | EXTEND relative discovery and navigation. |
+| Existing Qt helpers, local runtime/executable and disk-cleanup tool | REUSE unchanged; distinguish launching a built executable from a Cargo run that may compile. |
+
+Preserve pending cleanup guidance and unrelated work. Do not launch/build the GUI,
+clean live caches, commit or push to validate a command-only documentation change.
+Acceptance: verify executable/runtime/display prerequisites read-only, parse shell
+blocks, validate skill metadata/discovery and documentation links/traceability.
+Record performed checks separately from commands merely supplied to the user.
+
+### DEV-COMMANDS-01 validation
+
+On 2026-12-01, eight Bash examples passed `bash -n`; the new skill passed the
+skill-creator metadata validator and all 14 skills resolved through both relative
+discovery trees. Focused Markdown links, complete feature-documentation navigation
+and integration traceability passed. The existing optimized executable and local
+Qt SDK were present, Qt library resolution passed, and `xdpyinfo` confirmed access
+to the current desktop display. PDE's existing Git state remained unchanged.
+
+These are syntax, documentation and read-only prerequisite checks. No GUI was
+opened and no builds, scientific suites, cleanup apply, installation or Git
+mutation were run. Existing cleanup safety-test evidence remains separate under
+the [maintenance record](../disk-cleanup/validation.json); its code is unchanged.

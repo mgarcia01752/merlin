@@ -39,6 +39,13 @@ The [adoption design](development/features/engineering-guidance/design.md) recor
 the selective foundation baseline and overrides. This is documentation ownership;
 no simulation, API, UI, dependency or delivery boundary changes.
 
+The [common command page](development/commands.md) owns recurring user-facing
+shell recipes; the [common-commands skill](../skills/common-commands/SKILL.md)
+keeps them aligned with existing helpers. Detailed Qt, cleanup and Git contracts
+remain with their current owners. See
+[REQ-DEV-COMMANDS-01](requirements.md#req-dev-commands-01) and
+[DEV-COMMANDS-01](development/checklist.md#task-dev-commands-01).
+
 ### Upstream guidance migration
 
 The [source-skill migration record](development/features/upstream-skills/design.md)
@@ -1313,7 +1320,9 @@ CM Receiver**; the upstream path retains its CM transmitter/CMTS receiver
 endpoints. These labels preserve the same block objects, controls, scientific
 owners and drill-in routes. [REQ-UI-DS-LABELS-01](requirements.md#req-ui-ds-labels-01)
 and [UI-DS-LABELS-01](development/checklist.md#task-ui-ds-labels-01) own the
-presentation refinement and native evidence.
+endpoint names and native evidence. The
+[note-free startup cards](development/checklist.md#task-ui-ds-labels-02) keep
+Downstream and Upstream block text consistent.
 
 Current downstream migration status is recorded by the
 [receiver/dependency exit](development/features/unified-qt-workbench/validation.md#uiu-ds-01-receiver-public-api-and-dependency-exit).
@@ -2359,9 +2368,10 @@ approved reference graphic (UI-SHELL-09); light-mode support remains available.
 
 UI-SHELL-10 centers the OCD/DPD merge on their midpoint and centers the supplied
 channel-estimate split between Channel Simulator and Receiver. The external
-supplied-H caption is removed. In-card PNM labels use the CM-OSSI I27 object names
-`CmDsOfdmModulationProfile`, `CmDsOfdmRxMer` and `CmDsOfdmChanEstimateCoef`;
-these document capture families and do not change optional flat/unity behavior.
+supplied-H caption is removed. Its historical in-card PNM labels are superseded
+by [UI-DS-LABELS-02](development/checklist.md#task-ui-ds-labels-02): current
+startup cards omit file-type footnotes to match Upstream. CM-OSSI I27 capture
+families remain in the input documentation, without changing optional flat/unity behavior.
 The header pulse continues beside the toolkit title toward the logo, with a
 separate fine underline below. Source evidence is recorded in the
 [design](development/features/visual-workspace/design.md#ui-shell-10-centered-connections-and-in-card-pnm-types).
@@ -2387,9 +2397,9 @@ states hide old final totals. These are aggregate recovery and sequence-index
 charts, not BER history. Opening the panel never starts a job or changes DSP.
 See the [design](development/features/verification-panel/design.md).
 
-Each diagram block displays its heading, with a small in-card `CM PNM File:`
-type footnote on DPD, RxMER and DS Channel Estimate. No generic status/subtitle
-text is added inside cards. The left stripe communicates
+Downstream and Upstream diagram blocks display their headings without in-card
+`CM PNM File:` notes. No generic status/subtitle text is added inside cards.
+The left stripe communicates
 readiness; the tooltip and accessible description provide a status and reason.
 These are MERLIN workflow rules, not DOCSIS specification requirements.
 
@@ -4718,3 +4728,5 @@ paths and partial failure from successful removal. See the
 [design](development/features/disk-cleanup/design.md),
 [requirement](requirements.md#req-maint-clean-01) and
 [user commands](user/disk-cleanup.md).
+The discoverable [cleanup skill](../skills/disk-cleanup/SKILL.md) guides selection,
+preview, preservation and reporting without expanding the user's cleanup scope.

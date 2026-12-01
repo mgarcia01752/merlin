@@ -24,17 +24,18 @@ lists eligible paths, safety skips and actual removals. Skips are expected for
 active, protected, unmarked or non-ignored locations. A failure stops further
 removal and exits nonzero; previously removed caches are not rolled back.
 
-For a wider preview matching the earlier maintenance scope:
+For a wider preview within this checkout and explicitly selected user caches:
 
 ```bash
 python3 tools/maintenance/disk_cleanup.py \
-  --repo . --repo ../raven --repo ../morgana \
+  --repo . \
   --include-release --editor-caches --user-caches
 ```
 
-Only name repositories you intend to clean. Add `--apply` after reviewing the
-selection. `--include-release` discards optimized compiler caches too, so future
-builds may take longer. Leave it out to retain them.
+Additional repositories require an explicit `--repo PATH` for each root; none
+are selected implicitly. Add `--apply` after reviewing the selection.
+`--include-release` discards optimized compiler caches too, so future builds may
+take longer. Leave it out to retain them.
 
 ## Historical Python environments and custom targets
 

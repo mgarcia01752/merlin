@@ -64,6 +64,16 @@ the [architecture definition](../architecture.md#terminology-cell-and-symbol).
   Requirements: [DEV-GUIDE-01](../requirements.md#ds-dev-guide-01).
 
 
+<a id="task-dev-commands-01"></a>
+- [x] **DEV-COMMANDS-01** Maintain commonly requested shell commands.
+  Requirements: [REQ-DEV-COMMANDS-01](../requirements.md#req-dev-commands-01).
+  Dependencies: DEV-GUIDE-01, MAINT-CLEAN-01.
+  Architecture: [guidance ownership](../architecture.md#engineering-guidance-ownership).
+  Owner/acceptance: [command page and skill](features/engineering-guidance/design.md#dev-commands-01-commonly-requested-commands).
+  Evidence: [validation](features/engineering-guidance/design.md#dev-commands-01-validation):
+  eight Bash examples parse; metadata/discovery, links and traceability pass.
+  Current display/runtime checks pass; no GUI launch or cache deletion performed.
+
 ## Upstream skill migration
 
 <a id="task-skill-us-01"></a>
@@ -721,6 +731,20 @@ The strategy's risk expansion applies to every level; preserve all criteria belo
   final API boundary and documentation/traceability checks pass; optimized build
   and native dark/light label fit verified. Updated guides and dark screenshot.
   [Design/evidence](features/unified-qt-workbench/design.md#ui-ds-labels-01-directional-downstream-stage-names).
+
+<a id="task-ui-ds-labels-02"></a>
+- [x] **UI-DS-LABELS-02** Remove Downstream startup-block CM file notes.
+  Requirements: [REQ-UI-DS-LABELS-01](../requirements.md#req-ui-ds-labels-01),
+  [REQ-UIU-25](../requirements.md#req-uiu-25).
+  Dependencies: UI-DS-LABELS-01.
+  Architecture: [block presentation](../architecture.md#workbench-block-readiness-rules).
+  Owner/acceptance: [design](features/unified-qt-workbench/design.md#ui-ds-labels-02-consistent-startup-block-text).
+  Acceptance: remove the three file-type notes, preserve shared block layout,
+  routes and readiness; affected QML tests and native dark/light review pass;
+  rebuild the optimized Qt executable and update the guide/screenshot.
+  Evidence: [focused validation](features/unified-qt-workbench/design.md#ui-ds-labels-02-validation):
+  55 QML checks, formatting, final API boundary and documentation checks pass;
+  optimized build and native dark/light review pass. Guide screenshot refreshed.
 
 <a id="task-ui-tabs-01"></a>
 - [x] **UI-TABS-01** Present direction pages as connected folder-style tabs.
@@ -3717,3 +3741,15 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [33 passing isolated cases and real preview](features/disk-cleanup/validation.json),
   syntax/standalone checks, whitespace, feature links and traceability pass. Real
   preview removed nothing; no scientific rebuild was required.
+
+<a id="task-maint-clean-02"></a>
+- [x] **MAINT-CLEAN-02** Add discoverable generic cleanup guidance.
+  Requirements: [REQ-MAINT-CLEAN-01](../requirements.md#req-maint-clean-01).
+  Dependencies: MAINT-CLEAN-01.
+  Architecture: [cleanup owner](../architecture.md#guarded-development-disk-cleanup).
+  Owner/files: [skill and guide](features/disk-cleanup/design.md#maint-clean-02-discoverable-cleanup-skill-and-local-guidance).
+  Acceptance: validate skill metadata/discovery and local links; pass the existing
+  maintenance cases, project-local preview and documentation traceability checks.
+  Evidence: [focused skill acceptance](features/disk-cleanup/validation.json):
+  33 tests, metadata/discovery, syntax, links and traceability pass; local preview
+  removed nothing. No scientific or hosted rebuild required or claimed.

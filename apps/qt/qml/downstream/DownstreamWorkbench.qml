@@ -506,7 +506,6 @@ Item {
                 WorkbenchBlock {
                     id: profileBlock; objectName: "profileBlock"; x: ofdmBlock.x; y: 305; width: theme.workbenchBlockWidth; height: theme.workbenchBlockHeight
                     theme: workbench.theme; heading: "Downstream\nProfile\nDescriptor (DPD)"
-                    pnmFileType: "CmDsOfdmModulationProfile"
                     blockStatus: workbench.profileState.profile_status
                     statusReason: workbench.profileState.reason; inputBlock: true
                     onClicked: profileDialog.openChecked()
@@ -514,7 +513,6 @@ Item {
                 WorkbenchBlock {
                     id: channelEstimateBlock; objectName: "channelEstimateBlock"; x: 770; y: theme.workbenchLowerRowTop; width: 220; height: theme.workbenchBlockHeight
                     theme: workbench.theme; heading: "DS Channel Est."
-                    pnmFileType: "CmDsOfdmChanEstimateCoef"
                     blockStatus: workbench.measurementState.response.status
                     statusReason: workbench.measurementState.response.reason; inputBlock: true
                     onClicked: responseDialog.openChecked()
@@ -522,7 +520,6 @@ Item {
                 WorkbenchBlock {
                     id: rxmerBlock; objectName: "rxmerBlock"; x: channelBlock.x; y: theme.workbenchInputRowTop; width: theme.workbenchBlockWidth; height: theme.workbenchBlockHeight
                     theme: workbench.theme; heading: "RxMER"
-                    pnmFileType: "CmDsOfdmRxMer"
                     blockStatus: workbench.measurementState.rxmer.status
                     statusReason: workbench.measurementState.rxmer.reason; inputBlock: true
                     onClicked: rxmerDialog.openChecked()

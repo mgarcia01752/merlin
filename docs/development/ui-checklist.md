@@ -117,6 +117,9 @@ See the [task design](features/visual-workspace/design.md). The initial shell is
 
   Requirements: [UI-SHELL-10](../requirements.md#ds-ui-shell-10).
 
+  Historical acceptance is retained. Current startup-block footnotes are removed
+  by [UI-DS-LABELS-02](checklist.md#task-ui-ds-labels-02) for direction consistency.
+
 
 <a id="task-ui-shell-09"></a>
 - [x] **UI-SHELL-09** Group OCD/DPD under Transmitter Configuration and match

@@ -6152,3 +6152,53 @@ Rust owner and request limit through `merlin::upstream::inputs` and consume
 that facade from Python. This is nominal export wiring, not a new operation or
 scientific implementation; the existing generator tests and full native parity
 cover it. Preserve the direct `pnm_input` public owner for independent consumers.
+
+### UI-DS-LABELS-02 consistent startup block text
+
+The user requests removing the downstream CM file notes to keep Downstream and
+Upstream block presentation consistent. [REQ-UI-DS-LABELS-01](../../../requirements.md#req-ui-ds-labels-01)
+and [REQ-UIU-25](../../../requirements.md#req-uiu-25) link the
+[official task](../../checklist.md#task-ui-ds-labels-02) to the
+[block presentation owner](../../../architecture.md#workbench-block-readiness-rules).
+
+Edit only the three `pnmFileType` assignments on DPD, RxMER and DS Channel Estimate
+in `apps/qt/qml/downstream/DownstreamWorkbench.qml`. Reuse the existing shared
+`WorkbenchBlock.qml` empty-file-type behavior: the footnote is hidden and the
+heading uses the full existing content area. No shared-component rewrite, new
+layout constants, input-format changes or upstream source edits are required.
+
+Update the user guide and downstream native screenshot. Retain historical
+UI-SHELL-10 acceptance while marking its in-card label choice superseded.
+Level 1 acceptance runs the existing downstream workbench QML file, Qt formatting
+and the public-API boundary guard, builds the optimized executable and reviews
+actual native dark/light appearance. No new test duplicates this reversible
+label deletion. Existing dialog/readiness/keyboard/theme tests remain intact.
+
+Rust, shared science, APIs, registration, persistence and upstream QML are unchanged;
+backend/Python/CLI/packaging suites and Rust runtime/Clippy checks are not required.
+No official UIU integration task or historical acceptance state is reopened.
+
+#### UI-DS-LABELS-02 validation
+
+Executed 2026-12-01: all 55 existing downstream workbench QML records pass with
+zero failures/skips. This retains all routes, readiness, input/dialog, keyboard
+and theme coverage. Two existing activeFocusOnTab warnings remain in receiver
+navigation. Qt formatting and the final API boundary pass with zero scientific
+dependencies or frozen legacy files. Feature links, integration traceability,
+Python-guide consistency and whitespace checks pass.
+
+The optimized Qt executable is rebuilt. Initial default PATH lacked Rust; the
+existing project-local pinned toolchain was selected without installation. One
+build was interrupted (exit 143); its cached artifacts were retained and the
+successful resumed build took 37.49 seconds. Actual owned native windows in dark
+and light mode confirm the three notes are absent, headings are centered, and
+readiness/connections are unchanged. Real pointer selection also confirms the
+Upstream canvas. The dark user-guide/README screenshot uses unaltered native
+pixels. The pre-existing sample-load presentation-limit notice remains visible;
+this change does not modify or claim to fix admission.
+
+Exact source/binary/image hashes, commands, native receipts and logs are under
+ignored `docs/development/local/unified-qt-workbench/downstream-block-notes/`.
+The shared block component, upstream QML and all tests are unchanged. Unrelated
+Rust/scientific/Python/CLI/persistence/packaging and hosted/installed checks were
+not run or claimed; no official UIU task was reopened.

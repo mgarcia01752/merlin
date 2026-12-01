@@ -22,6 +22,8 @@ Start with the [status](status.md), [checklist](checklist.md) and
 Start with [development setup](setup.md) for the Ubuntu package/toolchain installer.
 Use [guarded disk cleanup](../user/disk-cleanup.md) to preview regenerable caches;
 its [design and acceptance](features/disk-cleanup/design.md) preserve working data.
+Use [common commands](commands.md) for the frequently requested VM launch,
+UI build/check, disk cleanup and Git inspection recipes.
 
 The [requirements baseline](../requirements.md) is authoritative for behavior and
 acceptance in both directions. The [unified backend consolidation](features/unified-backend/design.md)

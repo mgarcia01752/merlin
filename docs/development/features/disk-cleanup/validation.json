@@ -44,7 +44,6 @@
     "note": "Deletion, locks, process/substitution/interrupt and failure cases use isolated temporary repositories and processes."
   },
   "real_preview": {
-    "command": "python3 -B tools/maintenance/disk_cleanup.py --repo . --repo ../raven --repo ../morgana --include-release --editor-caches --user-caches --venv-root docs/development/local --keep docs/development/local/upstream-rxmer-designer/installed --keep docs/development/local/directional-workbench-examples/installed-parity/installed --report <new-ignored-report>",
     "status": "completed",
     "eligible": 14,
     "skipped": 3,
@@ -54,13 +53,14 @@
       "Qt generated build JSON retained by conservative evidence guard",
       "Two explicitly kept current native Python environments"
     ],
-    "source_note": "Generic tool has no sibling names/paths; these explicit CLI arguments exercise selected consumer roots."
+    "source_note": "Generic tool has no sibling names/paths; these explicit CLI arguments exercise selected consumer roots.",
+    "invocation_summary": "Expanded read-only preview across three explicitly selected repositories, with release/editor/user-cache options and two kept Python environments; exact invocation remains in the ignored local acceptance record."
   },
   "review_checks": {
     "syntax": "compile(source, filename, exec), without pyc writes: passed for both Python files",
     "standalone_source": "No workstation/sibling paths or project Python imports; standalone-copy test passed",
     "prior_completed_checklist_history": "all retained; only MAINT-CLEAN-01 added as complete",
-    "preexisting_raven_planning_files": "all three content hashes unchanged"
+    "preexisting_unrelated_planning_files": "all three content hashes unchanged"
   },
   "documentation_checks": {
     "feature_documentation": "passed",
@@ -89,5 +89,30 @@
     "tools/maintenance/disk_cleanup.py": "f32ffd00ff7ea1f9f769baab0e0a47d02d766e9469f6491801ecd1b70e0a269e",
     "tools/development/tests/test_disk_cleanup.py": "594c47df04677ed7e50072bb0ad36c5e01ff560bd164a823881c4985b83c9ece"
   },
-  "test_registration": "Existing local push and shared hosted CI tools/development/tests discovery automatically includes this suite; no workflow changes or hosted run claimed."
+  "test_registration": "Existing local push and shared hosted CI tools/development/tests discovery automatically includes this suite; no workflow changes or hosted run claimed.",
+  "skill_guidance_acceptance": {
+    "task": "MAINT-CLEAN-02",
+    "date": "2026-12-01",
+    "tests": {
+      "command": "python3 -B -m unittest discover -s tools/development/tests -p 'test_disk_cleanup.py' -v",
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0
+    },
+    "skill_metadata": "skill-creator quick_validate.py: passed",
+    "discovery": "All 13 canonical skills resolve through both relative discovery trees",
+    "focused_links": {
+      "checked": 23,
+      "errors": 0
+    },
+    "preview": {
+      "command": "python3 -B tools/maintenance/disk_cleanup.py --repo .",
+      "status": "completed",
+      "eligible": 0,
+      "removed": 0,
+      "skipped": 0
+    },
+    "preservation": "Separate decoder-planning files are byte-identical to HEAD; cleanup guidance contains no sibling-project references.",
+    "not_required": "No Rust/Qt/API/serializer/dependency changes; no scientific suites, Clippy, wheels, packaging, hosted jobs or live apply."
+  }
 }
