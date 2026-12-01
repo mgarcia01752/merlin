@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 //! Additive Basic configuration projects complete scheduled-data recipes into canonical inputs.
+mod edit;
 mod error;
 mod geometry;
 mod inspection;

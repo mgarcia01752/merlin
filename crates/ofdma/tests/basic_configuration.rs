@@ -319,3 +319,36 @@ fn generated_restore_accepts_reformatting_and_rejects_divergent_science() {
         ConfigurationDocument::from_json(&serde_json::to_vec(&changed).unwrap()).unwrap();
     assert!(basic.with_generated_document(different).is_err());
 }
+
+#[test]
+fn editing_selection_changes_exactly_one_token_and_respects_explicit_assignment() {
+    for (spacing, source, _) in CASES {
+        let accepted = BasicOfdmaConfiguration::from_json(source).unwrap();
+        let edit = accepted.with_selected_iuc(13).unwrap();
+        let expected = std::str::from_utf8(source)
+            .unwrap()
+            .replace("\"selected_iuc\": 5", "\"selected_iuc\": 13");
+        assert_eq!(edit.original_bytes(), expected.as_bytes());
+        assert_eq!(accepted.original_bytes(), source);
+        assert_eq!(
+            edit.document().presets[0].assignment.assigned_iucs,
+            if spacing == "25" {
+                vec![5, 13]
+            } else {
+                vec![13]
+            }
+        );
+        assert_eq!(
+            accepted.with_selected_iuc(10).unwrap_err().field,
+            "grant.unadvertised_iuc"
+        );
+    }
+    let mut locked = recipe(1);
+    locked["simulation"]["assigned_iucs"] = json!([5]);
+    let accepted = build(&locked).unwrap();
+    assert_eq!(
+        accepted.with_selected_iuc(13).unwrap_err().field,
+        "grant.unassigned_iuc"
+    );
+    assert_eq!(accepted.document().simulation.selected_iuc, 5);
+}
