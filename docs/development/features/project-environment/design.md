@@ -52,3 +52,13 @@ login/interactive Bash loading pass; a repeat leaves startup files unchanged.
 No dependency setup, application build, installation, push or publication was run.
 Exact performed checks, source hashes and platform limits are in the
 [validation record](validation.json).
+
+## Command documentation follow-up
+
+The maintained command guide now includes current-terminal environment loading
+and uses MERLIN_PROJECT_ROOT explicitly for launcher, executable, Qt library,
+plugin and QML paths. The Qt setup recipe uses the same SDK root; the Git guide
+describes the registered checkout rather than a workstation-specific directory.
+This clarifies REQ-DEV-ENV-01 without changing installer/runtime behavior or
+reopening completed tasks. Acceptance uses shell syntax, environment-loading and
+local file/link checks; application builds and simulation suites are unnecessary.

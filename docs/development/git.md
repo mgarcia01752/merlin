@@ -116,7 +116,7 @@ desktop before publishing Linux CLI, Ubuntu desktop and Windows UI MSI assets
 and checksums. Windows CLI/macOS delivery is excluded. Remote execution remains
 unverified until the first push. See [native delivery](native-delivery.md).
 
-The local checkout is `/home/dev01/Projects/merlin`, with `master` as the
+Select the local checkout through `MERLIN_PROJECT_ROOT`, with `master` as the
 integration/release branch. The original implementation branch is retained.
 Configure origin only after the actual repository URL is supplied; the GitHub
 owner profile alone is not a repository URL.

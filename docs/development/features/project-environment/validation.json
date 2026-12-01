@@ -26,5 +26,13 @@
     "install.sh": "831e1716c1e5aac2b3f3ca3aeba9d7d415e44da2d74dd26d60bf91e356384032",
     "scripts/install-development.sh": "730ea17025dd184114f6deecd85dabde4f88b6313083edf8687dfcf5a0d1f725"
   },
-  "final_review_head": "312d7e4d3b9cd36643e1d4e2d60da671ce740eb3"
+  "final_review_head": "312d7e4d3b9cd36643e1d4e2d60da671ce740eb3",
+  "command_documentation_followup": {
+    "date": "2026-12-01",
+    "shell_examples_parsed": 21,
+    "local_links_checked": 1907,
+    "environment_load_and_cd": "passed in a child Bash with MERLIN_PROJECT_ROOT initially unset",
+    "runtime_paths": "existing MERLIN-local launcher, executable and Qt library/plugin/QML directories verified read-only",
+    "not_executed": "No app launch, build, simulation tests, cleanup or Git mutation; documentation-only changes."
+  }
 }

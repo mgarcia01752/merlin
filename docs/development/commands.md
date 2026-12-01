@@ -6,14 +6,27 @@ Run these in Bash after [registering the checkout environment](project-environme
 `MERLIN_PROJECT_ROOT` is loaded by new Bash sessions or the documented source command.
 Commands do not require a workstation-specific checkout path or another repository.
 
+## Load the checkout environment
+
+New Bash sessions load the registered root automatically. To use it immediately
+in an existing terminal:
+
+```bash
+. "${XDG_CONFIG_HOME:-$HOME/.config}/project-env/merlin.sh" &&
+cd "${MERLIN_PROJECT_ROOT:?Run environment registration first}"
+```
+
+All paths below refer to this registered checkout. If registration is missing,
+follow [environment setup](project-environment.md) from the cloned checkout.
+
 ## View MERLIN on the VM
 
 The existing VM has a local launch-only wrapper. Use the MERLIN-local Qt runtime:
 
 ```bash
 cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
-MERLIN_QT_RUNTIME_DIR="$PWD/local/qt/6.8.3/gcc_64" \
-./local/workbench/launch.sh
+MERLIN_QT_RUNTIME_DIR="$MERLIN_PROJECT_ROOT/local/qt/6.8.3/gcc_64" \
+"$MERLIN_PROJECT_ROOT/local/workbench/launch.sh"
 ```
 
 It discovers the desktop display when DISPLAY is unset and opens the existing
@@ -30,12 +43,12 @@ if [[ -z "${DISPLAY:-}" ]]; then
     esac
   done < <(systemctl --user show-environment)
 fi &&
-LD_LIBRARY_PATH="$PWD/local/qt/6.8.3/gcc_64/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
-QT_PLUGIN_PATH="$PWD/local/qt/6.8.3/gcc_64/plugins" \
-QML_IMPORT_PATH="$PWD/local/qt/6.8.3/gcc_64/qml" \
-QML2_IMPORT_PATH="$PWD/local/qt/6.8.3/gcc_64/qml" \
+LD_LIBRARY_PATH="$MERLIN_PROJECT_ROOT/local/qt/6.8.3/gcc_64/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+QT_PLUGIN_PATH="$MERLIN_PROJECT_ROOT/local/qt/6.8.3/gcc_64/plugins" \
+QML_IMPORT_PATH="$MERLIN_PROJECT_ROOT/local/qt/6.8.3/gcc_64/qml" \
+QML2_IMPORT_PATH="$MERLIN_PROJECT_ROOT/local/qt/6.8.3/gcc_64/qml" \
 QT_QPA_PLATFORM=xcb QT_QUICK_CONTROLS_STYLE=Fusion \
-./apps/qt/target/release/merlin-qt
+"$MERLIN_PROJECT_ROOT/apps/qt/target/release/merlin-qt"
 ```
 
 Log in to the VM desktop first. If no display is available, open its desktop
