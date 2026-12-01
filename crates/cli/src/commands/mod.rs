@@ -10,6 +10,25 @@ mod simulate;
 mod upstream;
 use crate::arguments::Arguments;
 use std::sync::atomic::AtomicBool;
+
+/// Terminal command failure, preserving the public Basic JSON diagnostic for machine readers.
+pub(crate) enum CommandError {
+    Message(String),
+    Basic(Box<merlin::upstream::BasicOfdmaError>),
+}
+
+impl From<String> for CommandError {
+    fn from(value: String) -> Self {
+        Self::Message(value)
+    }
+}
+
+impl From<merlin::upstream::BasicOfdmaError> for CommandError {
+    fn from(value: merlin::upstream::BasicOfdmaError) -> Self {
+        Self::Basic(Box::new(value))
+    }
+}
+
 /// Dispatches one validated command request to the shared scientific library.
 /// # Arguments
 /// * `arguments` - Paths and indices parsed from the command line.
@@ -23,14 +42,17 @@ pub(crate) fn run(
     arguments: Arguments,
     cancel: &AtomicBool,
     upstream_cancel: &merlin::common::RunControl,
-) -> Result<(), String> {
+) -> Result<(), CommandError> {
+    if arguments.command == "upstream" {
+        return upstream::run(arguments, upstream_cancel);
+    }
     log::info!("command-start command={}", arguments.command);
     match arguments.command.as_str() {
         "import-pnm" => import_pnm::run(arguments),
         "channel" => channel::run(arguments, cancel),
         "simulate" => simulate::run(arguments, cancel),
         "evaluate" => evaluate::run(arguments, cancel),
-        "upstream" => upstream::run(arguments, upstream_cancel),
         _ => Err("Unknown command. Use --help.".into()),
     }
+    .map_err(CommandError::from)
 }

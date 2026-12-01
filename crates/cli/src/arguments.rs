@@ -5,15 +5,16 @@
 //! Command-line syntax and small request fields.
 use std::path::PathBuf;
 const HELP: &str = r#"Usage: ofdm-fec <simulate|evaluate|channel|import-pnm> --input FILE --output FILE [--scenario FILE --candidate FILE --frame INDEX]
-       ofdm-fec upstream <run|preview|measured|ucd|rxmer|pre-eq> --input FILE --output FILE
+       ofdm-fec upstream <build|run|preview|measured|ucd|rxmer|pre-eq> --input FILE --output FILE
+       ofdm-fec upstream inspect-profile --iuc ID --input FILE --output FILE
 
 Commands:
   simulate  Run a seeded short8/9 uniform16-QAM coding experiment.
   evaluate  Generate/evaluate a candidate from a decoded scenario JSON.
   channel   Run the duration-based reference or impaired OFDM channel.
   import-pnm Import three decoded PNM JSON files into a scenario.
-  upstream  Run/preview upstream configuration, run a measured plan,
-            or inspect original UCD/RxMER/Pre-Eq capture bytes.
+  upstream  Build canonical OFDMA from Basic input, inspect an advertised IUC,
+            preview/run a configuration, run a measured plan or inspect a capture.
 
 Use --payload-file FILE with channel and source.kind=file for exact text/binary bytes.
 Use --recovered-file FILE with file-source channel jobs for recovered original bytes.
@@ -29,6 +30,7 @@ RUST_LOG controls stderr logging (default: info)."#;
 pub(crate) struct Arguments {
     pub(crate) command: String,
     pub(crate) upstream_operation: Option<String>,
+    pub(crate) iuc: Option<u8>,
     pub(crate) input: PathBuf,
     pub(crate) output: PathBuf,
     pub(crate) scenario: Option<PathBuf>,
@@ -73,7 +75,14 @@ pub(crate) fn parse() -> Result<Option<Arguments>, String> {
             .map_err(|_| "Invalid upstream operation encoding.")?;
         if !matches!(
             operation.as_str(),
-            "run" | "preview" | "measured" | "ucd" | "rxmer" | "pre-eq"
+            "build"
+                | "inspect-profile"
+                | "run"
+                | "preview"
+                | "measured"
+                | "ucd"
+                | "rxmer"
+                | "pre-eq"
         ) {
             return Err("Unknown upstream operation. Use --help.".into());
         }
@@ -90,6 +99,18 @@ pub(crate) fn parse() -> Result<Option<Arguments>, String> {
             Some("--scenario") => arguments.scenario = Some(value.into()),
             Some("--candidate") => arguments.candidate = Some(value.into()),
             Some("--settings") => arguments.settings = Some(value.into()),
+            Some("--iuc") => {
+                if arguments.iuc.is_some() {
+                    return Err("--iuc may be supplied only once.".into());
+                }
+                arguments.iuc = Some(
+                    value
+                        .to_str()
+                        .ok_or("Invalid IUC encoding.")?
+                        .parse()
+                        .map_err(|_| "--iuc requires an unsigned byte.")?,
+                );
+            }
             Some("--profile") => {
                 arguments.profile = Some(
                     value
@@ -129,6 +150,14 @@ pub(crate) fn parse() -> Result<Option<Arguments>, String> {
             || arguments.frame_supplied)
     {
         return Err("Downstream options do not apply to upstream commands.".into());
+    }
+    if (arguments.upstream_operation.as_deref() == Some("inspect-profile"))
+        != arguments.iuc.is_some()
+    {
+        return Err(
+            "--iuc is required for upstream inspect-profile and applies only to that operation."
+                .into(),
+        );
     }
     Ok(Some(arguments))
 }

@@ -13,7 +13,12 @@ use std::sync::Arc;
 #[pyclass(frozen, module = "merlin.common", name = "Project")]
 struct PyProject(Arc<Project>);
 
-fn error(cause: ProjectError) -> PyErr {
+/// Converts shared project admission failures through the direction that produced them.
+/// # Arguments
+/// * `cause` - Native project failure containing its original public API error.
+/// # Returns
+/// The direction's Python exception with its existing category and available details.
+pub(crate) fn error(cause: ProjectError) -> PyErr {
     match cause {
         ProjectError::Downstream(cause) => crate::error(cause),
         ProjectError::Upstream(cause) => crate::upstream::error(cause),
@@ -47,6 +52,23 @@ impl PyProject {
             .map(|project| Self(Arc::new(project)))
             .map_err(error)
     }
+    /// Snapshots an idle Basic-lineage simulation through the public schema-4 project writer.
+    /// # Arguments
+    /// * `simulation` - Accepted upstream session retaining its Basic source.
+    /// # Returns
+    /// Immutable Project preserving the exact recipe, generated base, Advanced edits and policies.
+    /// # Errors
+    /// A busy session, missing lineage or a project admission failure leaves the session intact.
+    #[staticmethod]
+    fn from_upstream_basic(
+        py: Python<'_>,
+        simulation: &crate::upstream::PySimulation,
+    ) -> PyResult<Self> {
+        simulation
+            .basic_project(py)
+            .map(|project| Self(Arc::new(project)))
+    }
+
     /// Reads the independently admitted scientific direction without running work.
     /// # Returns
     /// The string downstream or upstream, matching the persisted direction tag.

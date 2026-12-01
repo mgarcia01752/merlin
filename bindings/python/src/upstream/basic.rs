@@ -1,0 +1,119 @@
+/*
+ * Copyright 2026 MERLIN contributors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+//! Owned Basic OFDMA recipes and read-only profile inspections from the upstream facade.
+use super::{api, document::PyDocument, error};
+use pyo3::{prelude::*, types::PyBytes};
+
+pyo3::create_exception!(
+    upstream,
+    BasicOfdmaError,
+    crate::ApiError,
+    "Structured upstream Basic input diagnostic with a stable field, source pointer and optional interval or IUC."
+);
+
+fn basic_error(cause: api::BasicOfdmaError) -> PyErr {
+    Python::attach(|py| -> PyResult<PyErr> {
+        let message = cause.to_string();
+        let exception = BasicOfdmaError::new_err(message.clone());
+        let instance = exception.value(py);
+        instance.setattr("message", message)?;
+        instance.setattr("code", crate::PyErrorCode::from(cause.category))?;
+        instance.setattr("category", format!("{:?}", cause.category))?;
+        instance.setattr("engine_code", py.None())?;
+        instance.setattr("legacy_code", py.None())?;
+        instance.setattr("offset", py.None())?;
+        instance.setattr("field", cause.field)?;
+        instance.setattr("pointer", cause.pointer)?;
+        instance.setattr("interval", cause.interval.map(Vec::from))?;
+        instance.setattr("iuc", cause.iuc)?;
+        instance.setattr("cause", cause.cause)?;
+        Ok(exception)
+    })
+    .unwrap_or_else(|error| error)
+}
+
+#[pyclass(frozen, module = "merlin.upstream", name = "BasicOfdmaConfiguration")]
+pub(crate) struct PyBasic(pub(crate) api::BasicOfdmaConfiguration);
+
+#[pymethods]
+impl PyBasic {
+    /// Admits an immutable ordinary DOCSIS 3.1 recipe through the public Rust builder.
+    /// # Arguments
+    /// * `bytes` - Exact Basic v1 JSON, including original whitespace.
+    /// # Returns
+    /// Owned recipe with a prepared canonical document. No session is mutated or run.
+    /// # Errors
+    /// Raises BasicOfdmaError with the stable Rust diagnostic and source location.
+    #[staticmethod]
+    fn from_json(py: Python<'_>, bytes: &[u8]) -> PyResult<Self> {
+        py.detach(|| api::BasicOfdmaConfiguration::from_json(bytes))
+            .map(Self)
+            .map_err(basic_error)
+    }
+
+    /// Copies the admitted Basic input without canonicalization.
+    /// # Returns
+    /// Owned Python bytes, including the original formatting.
+    fn original_bytes<'py>(&self, py: Python<'py>) -> Bound<'py, PyBytes> {
+        PyBytes::new(py, self.0.original_bytes())
+    }
+
+    /// Reads the Rust SHA-256 digest of the retained original.
+    /// # Returns
+    /// Lowercase hexadecimal identifying the exact Basic bytes.
+    fn original_sha256(&self, py: Python<'_>) -> String {
+        py.detach(|| self.0.original_sha256())
+    }
+
+    /// Reads the canonical configuration generated at Basic admission.
+    /// # Returns
+    /// An independent immutable document that survives disposal of this recipe.
+    fn document(&self, py: Python<'_>) -> PyDocument {
+        PyDocument(py.detach(|| self.0.document().clone()))
+    }
+
+    /// Inspects the advertised IUC without changing selection or starting a run.
+    /// # Arguments
+    /// * `iuc` - Advertised upstream data IUC identifier.
+    /// # Returns
+    /// Owned native profile and geometry snapshot.
+    /// # Errors
+    /// Raises BasicOfdmaError when Rust cannot inspect the requested IUC.
+    fn inspect_profile(&self, py: Python<'_>, iuc: u8) -> PyResult<PyInspection> {
+        py.detach(|| self.0.inspect_profile(iuc))
+            .map(PyInspection)
+            .map_err(basic_error)
+    }
+}
+
+#[pyclass(frozen, module = "merlin.upstream", name = "BasicProfileInspection")]
+pub(crate) struct PyInspection(api::BasicProfileInspection);
+
+#[pymethods]
+impl PyInspection {
+    /// Serializes the immutable inspection through its bounded scientific owner.
+    /// # Returns
+    /// UTF-8 JSON with native span roles, physical coordinates and logical groups.
+    /// # Errors
+    /// Preserves the public upstream serialization or output-limit error.
+    fn to_json(&self, py: Python<'_>) -> PyResult<String> {
+        py.detach(|| self.0.to_json()).map_err(error)
+    }
+}
+
+/// Registers the immutable Basic contracts on the real native upstream namespace.
+/// # Arguments
+/// * `module` - Private upstream extension module backing merlin.upstream.
+/// # Returns
+/// Unit following successful PyO3 registration.
+/// # Errors
+/// Propagates Python type or module registration failures.
+pub(super) fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
+    let exception = module.py().get_type::<BasicOfdmaError>();
+    exception.setattr("__module__", "merlin.upstream")?;
+    module.add("BasicOfdmaError", exception)?;
+    module.add_class::<PyBasic>()?;
+    module.add_class::<PyInspection>()
+}

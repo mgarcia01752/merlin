@@ -6,7 +6,7 @@
 use crate::{arguments::Arguments, json_io};
 use merlin::{
     common::RunControl,
-    upstream::{ExperimentOptions, Simulation},
+    upstream::{BasicOfdmaConfiguration, ExperimentOptions, Simulation},
 };
 use pnm_input::upstream::{MeasuredExperiment, PreEqCapture, RxmerCapture, UcdCapture};
 
@@ -23,12 +23,30 @@ use pnm_input::upstream::{MeasuredExperiment, PreEqCapture, RxmerCapture, UcdCap
 /// # Errors
 /// Rejects malformed/unsupported input, byte limits, I/O and occupied outputs.
 /// Incomplete/failed/cancelled execution retains its report before returning an error.
-pub(crate) fn run(arguments: Arguments, cancel: &RunControl) -> Result<(), String> {
-    let bytes = json_io::read_bytes(&arguments.input)?;
+pub(crate) fn run(arguments: Arguments, cancel: &RunControl) -> Result<(), super::CommandError> {
     let operation = arguments
         .upstream_operation
         .as_deref()
-        .ok_or("Missing upstream operation.")?;
+        .ok_or_else(|| "Missing upstream operation.".to_owned())?;
+    let bytes = json_io::read_limit_prefix(&arguments.input)?;
+    if matches!(operation, "build" | "inspect-profile") {
+        let basic = BasicOfdmaConfiguration::from_json(&bytes)?;
+        let serialized = match arguments.iuc {
+            Some(iuc) => basic.inspect_profile(iuc)?.to_json(),
+            None => basic.document().to_json(),
+        }
+        .map_err(|cause| cause.to_string())?;
+        return Ok(json_io::write_document_bytes(
+            serialized.as_bytes(),
+            &arguments.output,
+        )?);
+    }
+    let basic_input =
+        matches!(operation, "preview" | "run") && BasicOfdmaConfiguration::is_basic_json(&bytes);
+    if !basic_input {
+        json_io::check_input_size(&bytes)?;
+        log::info!("command-start command=upstream");
+    }
     let capture = match operation {
         "ucd" => Some(
             UcdCapture::from_mac_management(&bytes)
@@ -50,7 +68,7 @@ pub(crate) fn run(arguments: Arguments, cancel: &RunControl) -> Result<(), Strin
     if let Some(document) = capture {
         let document: serde_json::Value =
             serde_json::from_str(&document).map_err(|error| error.to_string())?;
-        return json_io::write_json(&document, &arguments.output);
+        return Ok(json_io::write_json(&document, &arguments.output)?);
     }
     let mut simulation =
         Simulation::new(ExperimentOptions::default()).map_err(|error| error.to_string())?;
@@ -61,6 +79,11 @@ pub(crate) fn run(arguments: Arguments, cancel: &RunControl) -> Result<(), Strin
         simulation
             .configure_measured(prepared)
             .map_err(|error| error.to_string())?;
+    } else if basic_input {
+        simulation
+            .configure_basic(BasicOfdmaConfiguration::from_json(&bytes)?)
+            .map_err(|error| error.to_string())?;
+        log::info!("command-start command=upstream");
     } else {
         simulation
             .configure_json(&bytes)
@@ -68,7 +91,7 @@ pub(crate) fn run(arguments: Arguments, cancel: &RunControl) -> Result<(), Strin
     }
     if operation == "preview" {
         let preview = simulation.preview().map_err(|error| error.to_string())?;
-        return json_io::write_json(&preview, &arguments.output);
+        return Ok(json_io::write_json(&preview, &arguments.output)?);
     }
     let control = merlin::upstream::RunControl::with_cancellation(cancel.clone());
     let report = simulation
@@ -76,7 +99,11 @@ pub(crate) fn run(arguments: Arguments, cancel: &RunControl) -> Result<(), Strin
         .map_err(|error| error.to_string())?;
     json_io::write_json(&report, &arguments.output)?;
     if !report.reference_recovered {
-        return Err("Upstream source recovery incomplete; inspect the retained report.".into());
+        return Err(
+            "Upstream source recovery incomplete; inspect the retained report."
+                .to_owned()
+                .into(),
+        );
     }
     Ok(())
 }

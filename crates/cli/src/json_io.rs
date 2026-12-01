@@ -28,15 +28,39 @@ pub(crate) fn read_json<Document: serde::de::DeserializeOwned>(
 /// # Errors
 /// Rejects I/O or input exceeding16MiB, including growing files.
 pub(crate) fn read_bytes(path: &Path) -> Result<Vec<u8>, String> {
+    let bytes = read_limit_prefix(path)?;
+    check_input_size(&bytes)?;
+    Ok(bytes)
+}
+
+/// Checks the existing CLI byte limit after a bounded read and format dispatch.
+/// # Arguments
+/// * `bytes` - Original file data or its limit-plus-one prefix.
+/// # Returns
+/// Unit when this complete input fits the original CLI budget.
+/// # Errors
+/// Returns the established oversized-input diagnostic for legacy commands.
+pub(crate) fn check_input_size(bytes: &[u8]) -> Result<(), String> {
+    if bytes.len() as u64 > MAX_JSON_BYTES {
+        return Err("Input exceeds16MiB.".into());
+    }
+    Ok(())
+}
+
+/// Reads at most the input budget plus one byte so a typed parser can report its own limit.
+/// # Arguments
+/// * `path` - Source document to open read-only.
+/// # Returns
+/// Original bytes, or a bounded prefix long enough to establish oversize.
+/// # Errors
+/// Reports open or read failures without touching any export.
+pub(crate) fn read_limit_prefix(path: &Path) -> Result<Vec<u8>, String> {
     let file =
         std::fs::File::open(path).map_err(|error| format!("json-input-open-failed: {error}"))?;
     let mut bytes = vec![];
     file.take(MAX_JSON_BYTES + 1)
         .read_to_end(&mut bytes)
         .map_err(|error| error.to_string())?;
-    if bytes.len() as u64 > MAX_JSON_BYTES {
-        return Err("Input exceeds16MiB.".into());
-    }
     Ok(bytes)
 }
 /// Serializes a bounded document before creating a new destination.
@@ -64,12 +88,27 @@ pub(crate) fn write_json(document: &impl serde::Serialize, path: &Path) -> Resul
     }
     let mut bytes = Bounded(vec![]);
     serde_json::to_writer_pretty(&mut bytes, document).map_err(|error| error.to_string())?;
+    write_document_bytes(&bytes.0, path)
+}
+
+/// Writes an already serialized native JSON document to a new export.
+/// # Arguments
+/// * `bytes` - Exact serialized UTF-8 JSON from the bounded public owner.
+/// * `path` - New output path.
+/// # Returns
+/// Unit after a complete synchronized write.
+/// # Errors
+/// Rejects oversize or occupied outputs and cleans up a failed write.
+pub(crate) fn write_document_bytes(bytes: &[u8], path: &Path) -> Result<(), String> {
+    if bytes.len() as u64 > MAX_JSON_BYTES {
+        return Err("Output exceeds16MiB.".into());
+    }
     let mut file = std::fs::OpenOptions::new()
         .write(true)
         .create_new(true)
         .open(path)
         .map_err(|error| error.to_string())?;
-    if let Err(error) = file.write_all(&bytes.0).and_then(|()| file.sync_all()) {
+    if let Err(error) = file.write_all(bytes).and_then(|()| file.sync_all()) {
         drop(file);
         if let Err(cleanup_error) = std::fs::remove_file(path) {
             log::error!("json-output-cleanup-failed error={cleanup_error}");

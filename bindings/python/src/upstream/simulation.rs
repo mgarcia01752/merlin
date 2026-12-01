@@ -134,6 +134,21 @@ impl PySimulation {
             state: Arc::new(Mutex::new(Some(session))),
         }
     }
+    /// Snapshots an admitted Basic project while holding its upstream session lease.
+    /// # Arguments
+    /// * `py` - Calling interpreter, released while Rust exports the project.
+    /// # Returns
+    /// An independent schema-4 project with effective settings and Basic lineage.
+    /// # Errors
+    /// Competing mutations/execution report Busy and native project errors retain their category.
+    pub(crate) fn basic_project(&self, py: Python<'_>) -> PyResult<merlin::common::Project> {
+        py.detach(|| {
+            let slot = self.state.try_lock().map_err(|_| error(busy()))?;
+            let session = slot.as_ref().ok_or_else(|| error(busy()))?;
+            merlin::common::Project::from_upstream_basic(session).map_err(crate::project::error)
+        })
+    }
+
     fn access<T>(
         &self,
         operation: impl FnOnce(&mut api::Simulation) -> api::ApiResult<T>,
@@ -271,6 +286,48 @@ impl PySimulation {
     fn configure_document(&self, document: PyRef<'_, super::document::PyDocument>) -> PyResult<()> {
         self.access(|session| session.configure_document(document.0.clone()))
     }
+    /// Accepts a validated Basic recipe and its generated policies in one idle transition.
+    /// # Arguments
+    /// * `basic` - Independently owned native Basic v1 configuration.
+    /// # Returns
+    /// None. The accepted session retains the original recipe and its canonical base.
+    /// # Errors
+    /// Propagates Busy or native admission errors while preserving the prior session.
+    fn configure_basic(&self, py: Python<'_>, basic: &super::basic::PyBasic) -> PyResult<()> {
+        self.access_long(py, |session| session.configure_basic(basic.0.clone()))
+    }
+
+    /// Applies deliberate Advanced edits to a session with an accepted Basic source.
+    /// # Arguments
+    /// * `document` - New canonical settings for the current project.
+    /// * `options`, `observations` - Effective runtime and receiver budgets.
+    /// # Returns
+    /// None after the whole candidate is accepted, retaining its original Basic lineage.
+    /// # Errors
+    /// Missing lineage, busy access or invalid edits preserve the accepted configuration.
+    fn configure_basic_edit(
+        &self,
+        py: Python<'_>,
+        document: &super::document::PyDocument,
+        options: &PyOptions,
+        observations: &super::receiver_observations::PyReceiverObservationPolicy,
+    ) -> PyResult<()> {
+        self.access_long(py, |session| {
+            session.configure_basic_edit(document.0.clone(), options.0.clone(), observations.0)
+        })
+    }
+
+    /// Reads the accepted Basic recipe and generated base without running or changing state.
+    /// # Returns
+    /// An independent immutable Basic source or None for other input kinds.
+    /// # Errors
+    /// Raises the shared Busy error during competing native work.
+    fn basic_source(&self, py: Python<'_>) -> PyResult<Option<super::basic::PyBasic>> {
+        self.access_long(py, |session| {
+            Ok(session.basic_source().cloned().map(super::basic::PyBasic))
+        })
+    }
+
     /// Parses bounded generic US Configuration bytes and accepts them atomically.
     ///
     /// Returns None without execution; native Busy and shared Rust format/domain

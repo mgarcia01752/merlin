@@ -1,0 +1,156 @@
+# Copyright 2026 MERLIN contributors
+# SPDX-License-Identifier: Apache-2.0
+"""Exercise the installed Basic v1, inspection and schema-4 native API end to end."""
+import hashlib
+import json
+from pathlib import Path
+import unittest
+
+from merlin import upstream
+from merlin.common import Project
+
+VECTORS = Path(__file__).resolve().parents[3] / 'docs/development/features/simplified-ofdma/vectors'
+ORACLES = json.loads((VECTORS / 'expectations.json').read_bytes())
+
+
+def changed(document, patch):
+    """Apply one recorded RFC 6902 vector to a fresh Basic JSON object."""
+    for operation in patch:
+        components = operation['path'].strip('/').split('/')
+        parent = document
+        for name in components[:-1]:
+            parent = parent[int(name) if isinstance(parent, list) else name]
+        key = int(components[-1]) if isinstance(parent, list) else components[-1]
+        if operation['op'] == 'remove':
+            del parent[key]
+        else:
+            assert operation['op'] in ('replace', 'add')
+            parent[key] = operation['value']
+    return json.dumps(document).encode()
+
+
+class BasicOfdmaTests(unittest.TestCase):
+    def test_both_exact_sources_build_independent_canonical_controls_and_recover(self):
+        # Independent M2 canonical waveform runs determine these reference bit totals.
+        for spacing, recovered_bits in [('25', 46_728), ('50', 21_840)]:
+            with self.subTest(spacing=spacing):
+                source = (VECTORS / ORACLES['base_files'][spacing]).read_bytes()
+                canonical = json.loads((VECTORS / ORACLES['canonical_controls'][spacing]).read_bytes())
+                basic = upstream.BasicOfdmaConfiguration.from_json(source)
+                self.assertEqual(basic.original_bytes(), source)
+                self.assertEqual(basic.original_sha256(), hashlib.sha256(source).hexdigest())
+                self.assertEqual(json.loads(basic.document().to_json()), canonical)
+                simulation = upstream.Simulation()
+                self.assertIsNone(simulation.basic_source())
+                simulation.configure_basic(basic)
+                inspected = basic.inspect_profile(13)
+                del basic
+                self.assertEqual(simulation.basic_source().original_bytes(), source)
+                info = json.loads(inspected.to_json())
+                self.assertEqual(info['iuc'], 13)
+                self.assertEqual(info['selected_iuc'], 5)
+                self.assertEqual(info['physical_edges_hz'], ORACLES['expectations'][spacing]['physical_edges_hz'])
+                self.assertEqual(simulation.preview().source_bits, recovered_bits)
+                report = simulation.run()
+                self.assertTrue(report.reference_recovered)
+                self.assertEqual(report.compared_source_bits, recovered_bits)
+                self.assertEqual(report.bit_errors, 0)
+
+    def test_each_rejection_has_the_contract_category_field_and_pointer(self):
+        for spacing, filename in ORACLES['base_files'].items():
+            source = (VECTORS / filename).read_bytes()
+            cases = ORACLES['negative_cases_both_spacings'] + [ORACLES['additional_negative_by_spacing'][spacing]]
+            inputs = [(case, changed(json.loads(source), case['patch'])) for case in cases]
+            for case in ORACLES['raw_bytes_negative_both_spacings']:
+                if case['id'] == 'oversize':
+                    invalid = source.ljust(case['value'], b' ')
+                else:
+                    self.assertEqual(case['id'], 'duplicate-key')
+                    invalid = source.replace(b'{', b'{' + case['utf8'].encode(), 1)
+                inputs.append((case, invalid))
+            for case, invalid in inputs:
+                with self.subTest(spacing=spacing, case=case['id']):
+                    with self.assertRaises(upstream.BasicOfdmaError) as failure:
+                        upstream.BasicOfdmaConfiguration.from_json(invalid)
+                    diagnostic = failure.exception
+                    expected = case['expected']
+                    self.assertIsInstance(diagnostic, upstream.ApiError)
+                    self.assertEqual(diagnostic.category, expected['category'])
+                    self.assertEqual(diagnostic.code, getattr(upstream.ErrorCode, expected['category']))
+                    self.assertEqual(diagnostic.field, expected['field'])
+                    self.assertEqual(diagnostic.pointer, expected['pointer'])
+                    for name in ('interval', 'iuc', 'cause'):
+                        self.assertTrue(hasattr(diagnostic, name))
+
+    def test_schema_four_preserves_lineage_after_advanced_edit_and_atomic_rejection(self):
+        # Trailing whitespace is a deliberate original-byte preservation oracle.
+        source = (VECTORS / 'mixed-50khz.json').read_bytes() + b' \n'
+        basic = upstream.BasicOfdmaConfiguration.from_json(source)
+        simulation = upstream.Simulation()
+        simulation.configure_basic(basic)
+        first_wire = Project.from_upstream_basic(simulation).to_json()
+        restored = Project.from_bytes(first_wire.encode()).upstream_simulation()
+        self.assertEqual(restored.basic_source().original_bytes(), source)
+        controls = json.loads(restored.document().to_json())
+        controls['simulation']['source_seed'] += 1
+        edited = upstream.ConfigurationDocument.from_json(json.dumps(controls).encode())
+        disabled = upstream.ReceiverObservationPolicy()
+        restored.configure_basic_edit(restored.document(), restored.options(), disabled)
+        policy_only = Project.from_upstream_basic(restored)
+        self.assertEqual(json.loads(policy_only.upstream_simulation().document().to_json()),
+                         json.loads(basic.document().to_json()))
+        self.assertEqual(policy_only.upstream_simulation().receiver_observation_policy().info(),
+                         disabled.info())
+        # Exercise an options-only override separately from the source document's chunk size.
+        advanced_options = upstream.ExperimentOptions(chunk_samples=controls['simulation']['chunk_samples'] + 1)
+        restored.configure_basic_edit(edited, advanced_options, disabled)
+        after_advanced = Project.from_upstream_basic(restored).to_json()
+        wire = json.loads(after_advanced)
+        self.assertEqual(wire['schema_version'], 4)
+        self.assertEqual(wire['contents']['input']['basic_document'].encode(), source)
+        reopened = Project.from_bytes(after_advanced.encode()).upstream_simulation()
+        self.assertEqual(reopened.basic_source().original_sha256(), basic.original_sha256())
+        self.assertEqual(json.loads(reopened.basic_source().document().to_json()),
+                         json.loads(basic.document().to_json()))
+        self.assertEqual(json.loads(reopened.document().to_json()), controls)
+        self.assertEqual(reopened.receiver_observation_policy().info(), disabled.info())
+        self.assertEqual(wire['contents']['options']['chunk_samples'],
+                         controls['simulation']['chunk_samples'] + 1)
+        too_few_samples = upstream.ExperimentOptions(maximum_samples=1, chunk_samples=1)
+        with self.assertRaises(upstream.ApiError):
+            reopened.configure_basic_edit(edited, too_few_samples, disabled)
+        self.assertEqual(Project.from_upstream_basic(reopened).to_json(), after_advanced)
+        self.assertTrue(reopened.run().reference_recovered)
+        reopened.configure_document(edited)
+        self.assertIsNone(reopened.basic_source())
+        with self.assertRaises(upstream.ApiError):
+            Project.from_upstream_basic(reopened)
+
+    def test_project_rejects_corrupt_basic_and_inequivalent_generated_document(self):
+        source = (VECTORS / 'mixed-50khz.json').read_bytes()
+        simulation = upstream.Simulation()
+        simulation.configure_basic(upstream.BasicOfdmaConfiguration.from_json(source))
+        accepted = Project.from_upstream_basic(simulation)
+        retained = accepted.to_json()
+        for case in ('bad-basic-hash', 'inequivalent-generated', 'future-version', 'oversize-basic'):
+            with self.subTest(case=case):
+                project = json.loads(retained)
+                inputs = project['contents']['input']
+                if case == 'bad-basic-hash':
+                    inputs['basic_document'] += ' '
+                elif case == 'inequivalent-generated':
+                    generated = json.loads(inputs['generated_document'])
+                    generated['simulation']['source_seed'] += 1
+                    inputs['generated_document'] = json.dumps(generated)
+                    inputs['generated_sha256'] = hashlib.sha256(inputs['generated_document'].encode()).hexdigest()
+                elif case == 'oversize-basic':
+                    reject_size = next(item['value'] for item in ORACLES['raw_bytes_negative_both_spacings']
+                                       if item['id'] == 'oversize')
+                    inputs['basic_document'] = inputs['basic_document'].ljust(reject_size)
+                    inputs['basic_sha256'] = hashlib.sha256(inputs['basic_document'].encode()).hexdigest()
+                else:
+                    project['schema_version'] += 1
+                with self.assertRaises(upstream.ApiError):
+                    Project.from_bytes(json.dumps(project).encode())
+        self.assertEqual(accepted.to_json(), retained)
+        self.assertEqual(accepted.upstream_simulation().basic_source().original_bytes(), source)

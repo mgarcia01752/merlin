@@ -28,6 +28,11 @@ Run Python with the wheel installed in an isolated environment; Rust uses
 `scripts/cargo-local.sh run -p merlin --example upstream_session --locked`.
 A matching version/tag alone does not establish a published unified wheel.
 
+For frequency-based channel and IUC profiles, pass the recipe bytes to
+`upstream.BasicOfdmaConfiguration.from_json` and apply the result with
+`Simulation.configure_basic`. Schema-4 projects retain the exact recipe and
+subsequent Advanced edits. [Basic configuration and project example](../upstream/session.md#basic-ofdma-projects)
+
 ## Captured input
 
 `UcdCapture`, `RxmerCapture` and `PreEqCapture` inspect bounded original bytes.

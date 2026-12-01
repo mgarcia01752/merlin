@@ -6,6 +6,9 @@
 from ._native import _upstream
 
 ApiError = _upstream.ApiError
+BasicOfdmaError = _upstream.BasicOfdmaError
+BasicOfdmaConfiguration = _upstream.BasicOfdmaConfiguration
+BasicProfileInspection = _upstream.BasicProfileInspection
 UcdCapture = _upstream.UcdCapture
 Waveform = _upstream.Waveform
 PreEqCapture = _upstream.PreEqCapture
@@ -38,4 +41,4 @@ ConfigurationDocument = _upstream.ConfigurationDocument
 ErrorCode = _upstream.ErrorCode
 __version__ = _upstream.__version__
 
-__all__ = ['ApiError', 'UcdCapture', 'Waveform', 'PreEqCapture', 'RxmerCapture', 'SyntheticRxmerCapture', 'Minislot', 'Profile', 'SyntheticGrant', 'UsConfiguration', 'ReceiverConfig', 'ReceiverObservationPolicy', 'SoftObservationPolicy', 'PreEqBank', 'ChannelConfig', 'ExperimentConfig', 'ExperimentOptions', 'ExperimentPreview', 'RunControl', 'QamSnapshot', 'SpectrumSnapshot', 'ResourceGridSnapshot', 'BatchReport', 'Simulation', 'SyntheticRxmer', 'RxmerPlayback', 'ProbeReference', 'PreEqEvent', 'PreEqPlayback', 'ConfigurationDocument', 'ErrorCode', '__version__']
+__all__ = ['ApiError', 'BasicOfdmaError', 'BasicOfdmaConfiguration', 'BasicProfileInspection', 'UcdCapture', 'Waveform', 'PreEqCapture', 'RxmerCapture', 'SyntheticRxmerCapture', 'Minislot', 'Profile', 'SyntheticGrant', 'UsConfiguration', 'ReceiverConfig', 'ReceiverObservationPolicy', 'SoftObservationPolicy', 'PreEqBank', 'ChannelConfig', 'ExperimentConfig', 'ExperimentOptions', 'ExperimentPreview', 'RunControl', 'QamSnapshot', 'SpectrumSnapshot', 'ResourceGridSnapshot', 'BatchReport', 'Simulation', 'SyntheticRxmer', 'RxmerPlayback', 'ProbeReference', 'PreEqEvent', 'PreEqPlayback', 'ConfigurationDocument', 'ErrorCode', '__version__']

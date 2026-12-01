@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 //! Native upstream conversions over the real facade and capture-admission owners.
+mod basic;
 mod capture;
 mod configuration;
 mod document;
@@ -71,6 +72,7 @@ pub(crate) fn register(parent: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add("__version__", env!("CARGO_PKG_VERSION"))?;
     module.add("ApiError", parent.py().get_type::<crate::ApiError>())?;
     module.add("ErrorCode", parent.py().get_type::<crate::PyErrorCode>())?;
+    basic::register(&module)?;
     configuration::register(&module)?;
     document::register(&module)?;
     capture::register(&module)?;

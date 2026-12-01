@@ -37,7 +37,17 @@ fn main() {
         commands::run(arguments, &cancel, &upstream_cancel)
     })();
     if let Err(error) = result {
-        log::error!("command-failed error={error}");
+        match error {
+            commands::CommandError::Message(message) => {
+                log::error!("command-failed error={message}")
+            }
+            commands::CommandError::Basic(cause) => {
+                // Basic diagnostics form a single public JSON record, including its source pointer.
+                if serde_json::to_writer(std::io::stderr().lock(), &cause).is_ok() {
+                    eprintln!();
+                }
+            }
+        }
         std::process::exit(1);
     }
 }
