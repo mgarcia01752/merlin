@@ -74,6 +74,19 @@ impl PyBasic {
         PyDocument(py.detach(|| self.0.document().clone()))
     }
 
+    /// Prepares a separately admitted recipe with a new scheduled IUC.
+    /// # Arguments
+    /// * `iuc` - Advertised scheduled-data IUC allowed by the CM's assignment.
+    /// # Returns
+    /// A new recipe retaining all original bytes outside the selected-IUC token.
+    /// # Errors
+    /// Raises BasicOfdmaError when the profile, assignment or grant cannot be admitted.
+    fn with_selected_iuc(&self, py: Python<'_>, iuc: u8) -> PyResult<Self> {
+        py.detach(|| self.0.with_selected_iuc(iuc))
+            .map(Self)
+            .map_err(basic_error)
+    }
+
     /// Inspects the advertised IUC without changing selection or starting a run.
     /// # Arguments
     /// * `iuc` - Advertised upstream data IUC identifier.
@@ -89,7 +102,7 @@ impl PyBasic {
 }
 
 #[pyclass(frozen, module = "merlin.upstream", name = "BasicProfileInspection")]
-pub(crate) struct PyInspection(api::BasicProfileInspection);
+pub(crate) struct PyInspection(pub(super) api::BasicProfileInspection);
 
 #[pymethods]
 impl PyInspection {

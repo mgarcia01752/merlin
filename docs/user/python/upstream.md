@@ -31,7 +31,10 @@ A matching version/tag alone does not establish a published unified wheel.
 For frequency-based channel and IUC profiles, pass the recipe bytes to
 `upstream.BasicOfdmaConfiguration.from_json` and apply the result with
 `Simulation.configure_basic`. Schema-4 projects retain the exact recipe and
-subsequent Advanced edits. [Basic configuration and project example](../upstream/session.md#basic-ofdma-projects)
+subsequent Advanced edits. Use `simulation.inspect_profile(iuc)` for current
+loading and physical spans after an edit. `basic.with_selected_iuc(iuc)` admits
+a separate recipe that you can pass to `configure_basic` when ready.
+[Basic configuration and project example](../upstream/session.md#basic-ofdma-projects)
 
 ## Captured input
 

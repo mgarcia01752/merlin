@@ -317,6 +317,18 @@ impl PySimulation {
         })
     }
 
+    /// Inspects an advertised IUC using the session's actual accepted settings.
+    /// # Arguments
+    /// * `iuc` - Advertised IUC to inspect independently of the selected grant.
+    /// # Returns
+    /// An owned native inspection, preserving effective loading and known or unknown RF origin.
+    /// # Errors
+    /// Propagates Busy, MissingSetting and native profile admission failures.
+    fn inspect_profile(&self, py: Python<'_>, iuc: u8) -> PyResult<super::basic::PyInspection> {
+        self.access_long(py, |session| session.inspect_profile(iuc))
+            .map(super::basic::PyInspection)
+    }
+
     /// Reads the accepted Basic recipe and generated base without running or changing state.
     /// # Returns
     /// An independent immutable Basic source or None for other input kinds.

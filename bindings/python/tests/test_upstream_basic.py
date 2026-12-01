@@ -154,3 +154,46 @@ class BasicOfdmaTests(unittest.TestCase):
                     Project.from_bytes(json.dumps(project).encode())
         self.assertEqual(accepted.to_json(), retained)
         self.assertEqual(accepted.upstream_simulation().basic_source().original_bytes(), source)
+
+    def test_selecting_an_iuc_creates_a_recipe_and_keeps_an_explicit_assignment_binding(self):
+        raw = (VECTORS / 'mixed-50khz.json').read_bytes()
+        basic = upstream.BasicOfdmaConfiguration.from_json(raw)
+        selected = basic.with_selected_iuc(13)
+        self.assertEqual(basic.original_bytes(), raw)
+        self.assertEqual(selected.original_bytes(), raw.replace(b'"selected_iuc": 5', b'"selected_iuc": 13'))
+        self.assertEqual(json.loads(selected.inspect_profile(5).to_json())['assigned_iucs'], [13])
+        explicit = json.loads(raw)
+        explicit['simulation']['assigned_iucs'] = [5]
+        assigned = upstream.BasicOfdmaConfiguration.from_json(json.dumps(explicit).encode())
+        with self.assertRaises(upstream.BasicOfdmaError) as rejected:
+            assigned.with_selected_iuc(13)
+        self.assertEqual(rejected.exception.field, 'grant.unassigned_iuc')
+        self.assertEqual(json.loads(assigned.inspect_profile(13).to_json())['selected_iuc'], 5)
+
+    def test_effective_profile_uses_accepted_loading_and_marks_unknown_source_fields(self):
+        sim = upstream.Simulation()
+        with self.assertRaises(upstream.ApiError) as missing:
+            sim.inspect_profile(5)
+        self.assertEqual(missing.exception.code, upstream.ErrorCode.MissingSetting)
+        raw = (VECTORS / 'mixed-50khz.json').read_bytes()
+        basic = upstream.BasicOfdmaConfiguration.from_json(raw)
+        sim.configure_basic(basic)
+        saved = sim.inspect_profile(5)
+        manual = json.loads(basic.document().to_json())
+        groups = manual['presets'][0]['channel']['bursts'][0]['data_profile']
+        # Set the first retained group to 64-QAM using the fixture's next group's known loading.
+        first_override_loading = groups[1]['modulation_index']
+        groups[0]['modulation_index'] = first_override_loading
+        edited = upstream.ConfigurationDocument.from_json(json.dumps(manual).encode())
+        sim.configure_basic_edit(edited, sim.options(), sim.receiver_observation_policy())
+        effective = json.loads(sim.inspect_profile(5).to_json())
+        self.assertEqual(effective['groups'][0]['modulation_index'], first_override_loading)
+        self.assertIsNone(effective['overrides'])
+        self.assertIsNone(effective['field_origins'])
+        self.assertTrue(json.loads(saved.to_json())['overrides'])
+        self.assertEqual(json.loads(sim.inspect_profile(13).to_json())['selected_iuc'], 5)
+        sim.configure_document(edited)
+        canonical = json.loads(sim.inspect_profile(5).to_json())
+        # The independently supplied fixture places carrier 74 at the lower bound of 58 MHz.
+        self.assertEqual(canonical['carrier_centers_hz'][74], 58_000_000)
+        self.assertIsNone(canonical['overrides'])
