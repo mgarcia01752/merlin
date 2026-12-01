@@ -61,7 +61,7 @@ def _has_link(text, source, destination, fragment):
         url = urlsplit(target)
         if url.scheme or url.netloc:
             continue
-        resolved = (source.parent / unquote(url.path)).resolve()
+        resolved = (source.parent / unquote(url.path)).resolve() if url.path else source.resolve()
         if resolved == destination.resolve() and unquote(url.fragment) == fragment:
             return True
     return False
@@ -233,6 +233,10 @@ def audit(root):
         marker = f'<a id="{identifier.lower()}"></a>'
         if checklist.count(marker) != 1:
             errors.append(f"{identifier}: missing or duplicate stable task anchor")
+    from ofcfg_traceability import FEATURE, audit as ofcfg_audit
+    # Older isolated INT-only fixtures omit the independent OFDMA planning baseline.
+    if (root / FEATURE).exists() or any("OFCFG-" in text for text in (architecture, requirements, checklist)):
+        errors.extend(ofcfg_audit(root, architecture, requirements, checklist))
     errors.extend(master_prompt_errors(root, inventory))
     from implementation_evidence import audit as implementation_audit
     errors.extend(implementation_audit(root, inventory))

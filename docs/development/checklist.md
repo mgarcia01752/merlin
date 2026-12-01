@@ -732,14 +732,14 @@ Each graphical gate also requires user approval.
   Requirements: [REQ-OFCFG-01](../requirements.md#req-ofcfg-01), [REQ-OFCFG-07](../requirements.md#req-ofcfg-07).
   Architecture: [Architecture](../architecture.md#simplified-upstream-ofdma-configuration). Dependencies: Existing accepted upstream backend and UIU-QA-01.
   Owners and acceptance: Lead, A and C/E. Inspect source/worktrees, original request and halted changes, map parser/planner/UI owners and classify all upstream examples. Verify original/fixture identity, run representative native loaders, controls rejection, generator and source recovery checks.
-  Status: Complete. [Baseline and owners](features/simplified-ofdma/design.md#existing-owners-and-reuse-decisions), [inventory](features/simplified-ofdma/examples.json), [executed checks](features/simplified-ofdma/compatibility.md#executed-m0-checks).
+  Status: Complete. [Executed results](features/simplified-ofdma/validation.md#executed-ofcfg-m0), [Baseline and owners](features/simplified-ofdma/design.md#existing-owners-and-reuse-decisions), [inventory](features/simplified-ofdma/examples.json), [executed checks](features/simplified-ofdma/compatibility.md#executed-m0-checks).
 
 <a id="task-ofcfg-m1"></a>
 - [x] **OFCFG-M1** Freeze the architecture and traceability baseline.
   Requirements: [REQ-OFCFG-01](../requirements.md#req-ofcfg-01), [REQ-OFCFG-02](../requirements.md#req-ofcfg-02), [REQ-OFCFG-10](../requirements.md#req-ofcfg-10).
   Architecture: [Architecture](../architecture.md#simplified-upstream-ofdma-configuration). Dependencies: OFCFG-M0.
   Owners and acceptance: Lead with A and C/E. Reconcile reuse and evidence, freeze input/engine/presentation ownership, record exact frequency decision, pin or identify missing normative sources, publish bidirectional requirements, implementation/test owners, independent oracles and approval gates. Acceptance covers this design baseline.
-  Status: Complete. [Decision and lead review](features/simplified-ofdma/validation.md), [scientific matrix](features/simplified-ofdma/compliance.md#compliance-matrix).
+  Status: Complete. [Decision and lead review](features/simplified-ofdma/validation.md#executed-ofcfg-m1), [scientific matrix](features/simplified-ofdma/compliance.md#compliance-matrix).
 
 <a id="task-ofcfg-m2"></a>
 - [ ] **OFCFG-M2** Freeze the simplified JSON and public contracts.
