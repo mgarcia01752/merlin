@@ -33,8 +33,9 @@ separate stage. The independent verifier compares recovered bits at their
 original absolute positions; it rejects gaps/reordering without searching for
 a better phase. Zero compared bits have no BER value.
 
-This foundation does not start a run, load measurements or generate a waveform.
-Strict versioned documents and the [typed Rust session](session.md) now have local
-acceptance. Final facade and native Python convergence remain under integration. See [architecture](../../architecture.md#unified-upstream-configuration-and-source),
-[configuration design](../../development/features/ofdma/configuration.md) and
-[executed foundation tests](../../development/features/ofdma/design.md#validation).
+Load the [mixed 50 kHz Basic recipe](../../../examples/workbench/upstream/basic-mixed-50khz/basic.json)
+to inspect its channel, advertised profiles and scheduled IUC. Use its
+[saved workbench](../../../examples/workbench/upstream/basic-mixed-50khz/workbench.merlin.json)
+for an idle session ready to run. The [native Workbench](../upstream-workbench.md)
+and the [Rust and Python sessions](session.md#basic-ofdma-projects) use the same
+validated configuration. [Configuration and source architecture](../../architecture.md#unified-upstream-configuration-and-source)

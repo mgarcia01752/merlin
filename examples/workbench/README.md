@@ -18,7 +18,7 @@ files moved beneath `downstream/` without changing their saved input/capture
 bytes. Historical validation commands may name their former locations.
 
 The reserved downstream `multi-rxmer-dschan` folder remains deferred and is not
-a runnable project. CLI request JSON lives separately under [../cli](../cli/README.md).
+a runnable project. Source checkouts and standalone CLI packages keep CLI requests in `examples/cli/`.
 
 For a complete upstream scenario with UCD, RxMER and Pre-Eq inputs, start with
 [synthetic-rxmer-25khz](upstream/synthetic-rxmer-25khz/README.md) or its

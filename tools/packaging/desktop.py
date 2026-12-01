@@ -137,7 +137,7 @@ def package(binary, sdk, output):
         f'Installed-Size: {installed_kib}\nDepends: {dependency_text}\n'
         'Homepage: https://github.com/mgarcia01752/merlin\n'
         'Description: MERLIN DOCSIS OFDM Simulation Toolkit\n'
-        ' Native single-channel downstream OFDM simulation workbench.\n', encoding='utf-8')
+        ' Native downstream OFDM and upstream OFDMA simulation workbench.\n', encoding='utf-8')
     (control / 'control').chmod(0o644)
     artifact = output / asset_name('desktop', version(), 'ubuntu22.04', 'amd64', 'deb')
     subprocess.run(['dpkg-deb', '--root-owner-group', '-Zxz', '--build', str(stage), str(artifact)], check=True)

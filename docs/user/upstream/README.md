@@ -22,5 +22,6 @@ The independent upstream Rust engine has local synthetic backend acceptance:
 Native PNM capture-backed runs, the public Rust facade,
 [native Python namespaces](../python/upstream.md) and directional CLI have local
 acceptance, including complete unified Rust regressions and existing downstream Qt
-compatibility. Current documentation/backend gates and retained limits follow the
-[official checklist](../../development/checklist.md#unified-backend-integration).
+compatibility. To open a configuration and inspect its accepted IUCs, follow the
+[upstream Workbench guide](../upstream-workbench.md). The source checkout records
+acceptance in `docs/development/checklist.md`.

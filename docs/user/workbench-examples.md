@@ -78,9 +78,9 @@ and successful source recovery are separate outcomes.
 
 For the full input walkthrough, open
 [synthetic-rxmer-25khz/workbench.merlin.json](../../examples/workbench/upstream/synthetic-rxmer-25khz/workbench.merlin.json)
-in the current checkout build. A
-[direct VM launch command](../development/commands.md#open-a-complete-upstream-example-on-the-vm)
-avoids accidentally opening a separately installed older application.
+using **File → Open**. For a source checkout, the “Open a complete upstream
+example on the VM” command in `docs/development/commands.md` launches the
+checkout's executable with this exact project.
 
 1. After Open, check that Upstream is selected, the configuration/input blocks
    are green and Start is enabled. PRBS-RX awaits an actual run.
@@ -127,8 +127,11 @@ configuration readiness.
 These results describe the saved simulations, not field performance or a
 universal impairment threshold. All downstream runs complete with no unfinished
 generated payloads. Exact file identities, counters and executed checks are
-recorded in the original [scenario acceptance evidence](../development/features/workbench-examples/scenario-acceptance.json)
-and the [Basic example delivery checks](../development/features/simplified-ofdma/compatibility.md#basic-example-delivery-and-regression-checks).
+recorded in the source checkout under
+`docs/development/features/workbench-examples/scenario-acceptance.json` and
+`docs/development/features/simplified-ofdma/compatibility.md`. The
+[distributed manifest](../../examples/workbench/manifest.json) identifies the
+saved projects in both source and desktop installations.
 
 Ideal projects use the accepted synthetic channel. Measured-plan projects use
 authored synthetic CMTS RxMER, UCD and admitted Pre-Eq data, retaining complete
@@ -154,8 +157,9 @@ marked source checkout, independently of the shell's working directory.
 The former top-level `examples/workbench.merlin.json` is now
 `downstream/single/workbench.merlin.json`. The common examples root is unchanged.
 
-Future desktop installers must include these same curated bundles. The native
-Open resolver already recognizes these layouts:
+The Ubuntu desktop DEB places these examples under
+`/usr/lib/merlin/files/examples/workbench`. The native Open dialog searches the
+following layouts:
 
 | Application layout | Examples root |
 | --- | --- |
@@ -163,19 +167,16 @@ Open resolver already recognizes these layouts:
 | Portable Windows/Linux | `files/examples/workbench` beside the executable |
 | macOS bundle | `Contents/Resources/examples/workbench` |
 
-These are packaging contracts and tested path layouts, not a claim that desktop
-installers or non-Ubuntu native pickers have shipped. Installed-OS acceptance
-must verify file hashes, offline restore and default Open location after moving
-the application and launching it from an unrelated directory. When example
-resources are absent, native Open remains usable with the OS default location.
+When the example resources are unavailable, native Open starts in the OS file
+picker's default location. For the Ubuntu installation and launcher, see the
+[desktop installation guide](install/ubuntu-desktop.md).
 
 ![Native Open filters workbench files in an example bundle](../images/workbench/open-examples-native-dark.png)
 
 ## CLI requests versus workbench files
 
-Use `workbench.merlin.json` here for a ready-configured UI session. The separate
-[CLI examples](../../examples/cli/README.md) describe simulation requests for
-`ofdm-fec`; they are not saved workbench settings and desktop installers omit
-that folder. [Shared measurements](../../examples/measurements/README.md) contain
+Use `workbench.merlin.json` for a ready-configured UI session. The standalone CLI
+and source checkout include `examples/cli/README.md` for running requests with
+`ofdm-fec`. [Shared measurements](../../examples/measurements/README.md) contain
 capture inputs/provenance used by imports and tests. See the
 [examples index](../../examples/README.md) for each folder's purpose.

@@ -10,8 +10,38 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 
-from common import version
+from common import ROOT, version
+
+sys.path.insert(0, str(ROOT / 'tools/validation'))
+from feature_documentation import markdown_audit
+
+
+def check_upstream_guides(files):
+    """Verify the upstream first-run navigation against the delivered files.
+
+    Args:
+        files: Root containing installed examples, user guides and images.
+    Returns:
+        Number of local file and anchor references verified offline.
+    Raises:
+        AssertionError for dangling navigation or an empty guide.
+        OSError if a required entry guide is missing.
+    """
+    guides = (
+        'docs/user/upstream-workbench.md',
+        'docs/user/workbench-examples.md',
+        'docs/user/upstream/README.md',
+        'docs/user/upstream/configuration.md',
+        'examples/workbench/README.md',
+        'examples/workbench/upstream/README.md',
+        'examples/workbench/upstream/basic-mixed-50khz/README.md',
+    )
+    errors, edges, count = markdown_audit(files, guides)
+    assert not errors, '\n'.join(errors)
+    assert all(edges[guide] for guide in guides), 'Empty upstream guide navigation'
+    return count
 
 
 def validate(prefix, scratch):
@@ -34,6 +64,8 @@ def validate(prefix, scratch):
     environment.update(QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software',
                        XDG_CONFIG_HOME=str(scratch / 'config'), XDG_CACHE_HOME=str(scratch / 'cache'))
     assert subprocess.check_output([str(executable), '--version'], env=environment, text=True).strip() == f'MERLIN {version()}'
+    links = check_upstream_guides(payload / 'files')
+    print(f'Upstream workbench guides: {links} local file and anchor references resolved.')
     examples = payload / 'files/examples/workbench'
     manifest = json.loads((examples / 'manifest.json').read_text())
     assert {bundle['id'] for bundle in manifest['bundles']} == {
