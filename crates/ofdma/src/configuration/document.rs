@@ -114,6 +114,36 @@ fn invalid(field: &'static str) -> PhyError {
     PhyError::InvalidInput { field }
 }
 impl ConfigurationDocument {
+    pub(super) fn generated(preset: ConfigurationPreset, simulation: RunSettings) -> Self {
+        Self {
+            format: "merlin.upstream.configuration".into(),
+            schema_version: 1,
+            selected_preset: preset.id.clone(),
+            presets: vec![preset],
+            simulation,
+            original: None,
+        }
+    }
+
+    pub(super) fn same_contents(&self, other: &Self) -> bool {
+        let Self {
+            format,
+            schema_version,
+            presets,
+            selected_preset,
+            simulation,
+            original: _,
+        } = self;
+        (format, schema_version, presets, selected_preset, simulation)
+            == (
+                &other.format,
+                &other.schema_version,
+                &other.presets,
+                &other.selected_preset,
+                &other.simulation,
+            )
+    }
+
     /// Parses a borrowed UTF-8 JSON document, bounded to 16 MiB before decoding.
     ///
     /// Returns an owned source-valid inventory; unknown typed fields, versions,
@@ -234,6 +264,17 @@ impl ConfigurationDocument {
     /// Returns owned validated settings, never executes work. Recognized unsupported
     /// modes/MAP execution reject; raw source controls are not silently discarded.
     pub fn prepare(&self) -> ApiResult<(ExperimentConfig, ExperimentOptions)> {
+        let (config, options, _) = self.prepare_with_preview()?;
+        Ok((config, options))
+    }
+
+    pub(super) fn prepare_with_preview(
+        &self,
+    ) -> ApiResult<(
+        ExperimentConfig,
+        ExperimentOptions,
+        crate::api::ExperimentPreview,
+    )> {
         self.validate_inventory()?;
         let preset = self
             .presets
@@ -277,8 +318,8 @@ impl ConfigurationDocument {
             config.rxmer = Some(rxmer.materialize(&config.us_configuration)?);
         }
 
-        crate::simulation::preview(&config, &options)?;
-        Ok((config, options))
+        let preview = crate::simulation::preview(&config, &options)?;
+        Ok((config, options, preview))
     }
     /// Exports all represented fields in the same independent versioned schema.
     ///

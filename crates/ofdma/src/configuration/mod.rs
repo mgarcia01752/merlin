@@ -11,6 +11,10 @@ use merlin_api::{
     retention_support::{sum, RetainedPayload},
     RetainedFootprint,
 };
+mod builder;
+pub use builder::{
+    BasicOfdmaConfiguration, BasicOfdmaError, BasicProfileInspection, BASIC_OFDMA_FORMAT,
+};
 mod burst;
 mod grant;
 mod guards;
