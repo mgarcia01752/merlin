@@ -3,7 +3,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 //! Strict persisted upstream settings composed through existing public owners.
+mod basic;
+use self::basic::BasicInput;
 use super::{invalid, limit, ProjectError};
+use crate::common::constants::{BASIC_PROJECT_SCHEMA_VERSION, PROJECT_SCHEMA_VERSION};
 use crate::{common::constants::MAX_MEASURED_EXPERIMENT_BYTES, upstream::MeasuredExperiment};
 use docsis_ofdma::api;
 use serde::{Deserialize, Serialize};
@@ -18,6 +21,7 @@ pub(super) struct UpstreamContents {
 #[derive(Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 enum Input {
+    BasicOfdma(BasicInput),
     Configuration {
         document: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -52,7 +56,58 @@ struct Soft {
     maximum_word_llrs: usize,
 }
 
+impl Observations {
+    fn policy(&self) -> Result<api::ReceiverObservationPolicy, ProjectError> {
+        let mut observations =
+            api::ReceiverObservationPolicy::new(self.maximum_frames, self.maximum_scalar_slots)
+                .map_err(api::ApiError::from)?;
+        if let Some(soft) = &self.soft {
+            observations = observations.with_soft_metrics(
+                api::SoftObservationPolicy::new(
+                    soft.maximum_cells,
+                    soft.maximum_words,
+                    soft.maximum_word_llrs,
+                )
+                .map_err(api::ApiError::from)?,
+            );
+        }
+        Ok(observations)
+    }
+}
+
 impl UpstreamContents {
+    pub(super) fn version(&self) -> u32 {
+        match self.input {
+            Input::BasicOfdma(_) => BASIC_PROJECT_SCHEMA_VERSION,
+            _ => PROJECT_SCHEMA_VERSION,
+        }
+    }
+
+    pub(super) fn from_basic(simulation: &api::Simulation) -> Result<Self, ProjectError> {
+        let options = simulation.options();
+        let policy = simulation.receiver_observation_policy().info();
+        Ok(Self {
+            input: Input::BasicOfdma(BasicInput::capture(simulation)?),
+            options: Options {
+                grants: options.grants,
+                maximum_samples: options.maximum_samples,
+                chunk_samples: options.chunk_samples,
+                timeout_ms: options.timeout_ms,
+                retained_points: options.retained_points,
+                retained_taps: options.retained_taps.clone(),
+            },
+            receiver_observations: Observations {
+                maximum_frames: policy.maximum_frames,
+                maximum_scalar_slots: policy.maximum_scalar_slots,
+                soft: policy.soft_metrics.map(|soft| Soft {
+                    maximum_cells: soft.maximum_cells,
+                    maximum_words: soft.maximum_words,
+                    maximum_word_llrs: soft.maximum_word_llrs,
+                }),
+            },
+        })
+    }
+
     /// Composes a fresh idle session from existing configuration and policy owners.
     /// # Returns
     /// Owned configured session and checked original input byte count.
@@ -69,6 +124,9 @@ impl UpstreamContents {
         };
         let mut simulation = api::Simulation::new(options.clone())?;
         let original_bytes = match &self.input {
+            Input::BasicOfdma(saved) => {
+                return saved.restore(simulation, options, self.receiver_observations.policy()?);
+            }
             Input::Configuration {
                 document,
                 original_document,
@@ -99,22 +157,7 @@ impl UpstreamContents {
         };
         // Original document options remain inspectable; these saved overrides are explicit.
         simulation.set_options(options)?;
-        let mut observations = api::ReceiverObservationPolicy::new(
-            self.receiver_observations.maximum_frames,
-            self.receiver_observations.maximum_scalar_slots,
-        )
-        .map_err(api::ApiError::from)?;
-        if let Some(soft) = &self.receiver_observations.soft {
-            observations = observations.with_soft_metrics(
-                api::SoftObservationPolicy::new(
-                    soft.maximum_cells,
-                    soft.maximum_words,
-                    soft.maximum_word_llrs,
-                )
-                .map_err(api::ApiError::from)?,
-            );
-        }
-        simulation.set_receiver_observation_policy(observations)?;
+        simulation.set_receiver_observation_policy(self.receiver_observations.policy()?)?;
         // A validated but unconfigured session is not a valid saved upstream project.
         if simulation.configuration().is_none() {
             return Err(invalid("Upstream project has no accepted configuration"));

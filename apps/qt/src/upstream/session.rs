@@ -206,10 +206,32 @@ impl PreparedSession {
         Self::retain_simulation(simulation, budget, None, None)
     }
 
+    /// Prepares an idle Basic recipe with its generated run and observation budgets.
+    ///
+    /// # Arguments
+    /// * `basic` - Recipe admitted by the public upstream API.
+    /// * `budget` - Shared retained-session budget for the previous and candidate owners.
+    /// # Returns
+    /// Fully charged candidate ready for atomic adoption.
+    /// # Errors
+    /// Propagates scientific validation and retention admission failures.
+    pub(crate) fn from_basic(
+        basic: merlin::upstream::BasicOfdmaConfiguration,
+        budget: &RetentionBudget,
+    ) -> Result<Self, AdmissionError> {
+        let mut simulation =
+            Simulation::new(basic.options().clone()).map_err(AdmissionError::Backend)?;
+        simulation
+            .configure_basic(basic)
+            .map_err(AdmissionError::Backend)?;
+        Self::retain_simulation(simulation, budget, None, None)
+    }
+
     /// Prepares an edited document while preserving separately accepted runtime policies.
     ///
     /// # Arguments
     /// * `document` - Edited scientific source with its original provenance intact.
+    /// * `basic` - Original Basic lineage when editing a generated configuration.
     /// * `options` - Actual accepted runtime options, including saved-WB overrides.
     /// * `observations` - Actual accepted receiver-retention policy.
     /// * `budget` - Existing shared retained-owner counter for old/new overlap.
@@ -223,11 +245,21 @@ impl PreparedSession {
     /// The prior controller and all its settings remain unchanged on failure.
     pub(crate) fn from_edited_document(
         document: ConfigurationDocument,
+        basic: Option<&merlin::upstream::BasicOfdmaConfiguration>,
         options: merlin::upstream::ExperimentOptions,
         observations: ReceiverObservationPolicy,
         budget: &RetentionBudget,
     ) -> Result<Self, AdmissionError> {
         let mut simulation = Simulation::new(options.clone()).map_err(AdmissionError::Backend)?;
+        if let Some(basic) = basic {
+            simulation
+                .configure_basic(basic.clone())
+                .map_err(AdmissionError::Backend)?;
+            simulation
+                .configure_basic_edit(document, options, observations)
+                .map_err(AdmissionError::Backend)?;
+            return Self::retain_simulation(simulation, budget, None, None);
+        }
         simulation
             .configure_document(document)
             .map_err(AdmissionError::Backend)?;

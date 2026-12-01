@@ -108,18 +108,30 @@ impl Project {
                     .into(),
                 observations: None,
             }),
-            PROJECT_SCHEMA_VERSION => {
+            PROJECT_SCHEMA_VERSION | BASIC_PROJECT_SCHEMA_VERSION => {
                 let wire: Wire = serde_json::from_slice(bytes).map_err(malformed)?;
-                if wire.schema_version != PROJECT_SCHEMA_VERSION || wire.application != "MERLIN" {
+                if wire.application != "MERLIN" {
                     return Err(invalid("Invalid project schema/application"));
                 }
                 match wire.direction {
+                    ProjectDirection::Downstream
+                        if wire.schema_version == BASIC_PROJECT_SCHEMA_VERSION =>
+                    {
+                        return Err(invalid("Basic project requires the upstream direction"));
+                    }
                     ProjectDirection::Downstream => Contents::Downstream(
                         serde_json::from_str(wire.contents.get()).map_err(malformed)?,
                     ),
-                    ProjectDirection::Upstream => Contents::Upstream(
-                        serde_json::from_str(wire.contents.get()).map_err(malformed)?,
-                    ),
+                    ProjectDirection::Upstream => {
+                        let saved: UpstreamContents =
+                            serde_json::from_str(wire.contents.get()).map_err(malformed)?;
+                        if saved.version() != wire.schema_version {
+                            return Err(invalid(
+                                "Upstream project version differs from its input kind",
+                            ));
+                        }
+                        Contents::Upstream(saved)
+                    }
                 }
             }
             _ => {
@@ -197,7 +209,7 @@ impl Project {
         &self.original
     }
 
-    /// Serializes schema 3 while preserving each embedded original document string.
+    /// Serializes the direction envelope while preserving each embedded original document string.
     /// # Returns
     /// Bounded owned UTF-8 JSON; no destination is opened or overwritten.
     /// # Errors
@@ -206,13 +218,39 @@ impl Project {
     pub fn to_json(&self) -> Result<String, ProjectError> {
         Ok(crate::upstream::bounded_json(
             &Output {
-                schema_version: PROJECT_SCHEMA_VERSION,
+                schema_version: match &self.contents {
+                    Contents::Upstream(saved) => saved.version(),
+                    Contents::Downstream(_) => PROJECT_SCHEMA_VERSION,
+                },
                 application: "MERLIN",
                 direction: self.direction(),
                 contents: &self.contents,
             },
             MAX_WORKBENCH_BYTES,
         )?)
+    }
+
+    /// Constructs an admitted schema-4 project from an idle Basic-origin simulation.
+    ///
+    /// # Arguments
+    /// * `simulation` - Configured upstream session, optionally with accepted Advanced edits.
+    /// # Returns
+    /// A self-contained project with original recipe, generated base, current configuration
+    /// and effective runtime/observation policies. No worker starts or file is opened.
+    /// # Errors
+    /// Rejects absent Basic lineage, input and envelope size limits, or invalid settings.
+    pub fn from_upstream_basic(simulation: &Simulation) -> Result<Self, ProjectError> {
+        let contents = Contents::Upstream(UpstreamContents::from_basic(simulation)?);
+        let encoded = crate::upstream::bounded_json(
+            &Output {
+                schema_version: BASIC_PROJECT_SCHEMA_VERSION,
+                application: "MERLIN",
+                direction: ProjectDirection::Upstream,
+                contents: &contents,
+            },
+            MAX_WORKBENCH_BYTES,
+        )?;
+        Self::from_bytes(encoded.as_bytes())
     }
 
     /// Prepares an independent owned downstream sweep through its existing public owners.

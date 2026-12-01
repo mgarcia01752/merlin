@@ -96,6 +96,7 @@ impl Draft {
         // receiver observation budgets belong to the accepted session.
         PreparedSession::from_edited_document(
             document,
+            simulation.basic_source(),
             simulation.options().clone(),
             simulation.receiver_observation_policy(),
             budget,

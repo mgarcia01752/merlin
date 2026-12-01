@@ -185,3 +185,45 @@ fn grant_edit_exceeding_effective_saved_sample_budget_preserves_accepted_session
         original.receiver_observation_policy(),
     );
 }
+
+#[test]
+fn basic_load_advanced_edit_save_and_reopen_use_the_schema_four_owner() {
+    let bytes = include_bytes!(
+        "../../../../../docs/development/features/simplified-ofdma/vectors/mixed-25khz.json"
+    );
+    let application = ApplicationSessions::desktop().unwrap();
+    let mut model = Model::new(application.clone()).unwrap();
+    model.apply(bytes).unwrap();
+    drain(&mut model);
+    assert!(model.current(), "{}", model.state());
+    assert!(model.report.is_none());
+    let next_seed = model
+        .controller
+        .as_ref()
+        .unwrap()
+        .inspect(|sim| {
+            assert_eq!(sim.basic_source().unwrap().original_bytes(), bytes);
+            sim.document().unwrap().simulation.source_seed + 1
+        })
+        .unwrap();
+    edit(&mut model, "source", "source_seed", next_seed.to_string());
+    assert_eq!(model.draft_state()["outcome"], "accepted");
+    let directory = Directory::new();
+    let path = directory.0.join("basic.merlin.json");
+    model.save_project(Some(path.clone())).unwrap();
+    drain(&mut model);
+    assert_eq!(model.project_state()["status"], "saved");
+    let (_, reopened) = open_idle(&path);
+    reopened
+        .controller
+        .as_ref()
+        .unwrap()
+        .inspect(|sim| {
+            assert_eq!(sim.document().unwrap().simulation.source_seed, next_seed);
+            let basic = sim.basic_source().unwrap();
+            assert_eq!(basic.original_bytes(), bytes);
+            assert_ne!(basic.document().simulation.source_seed, next_seed);
+        })
+        .unwrap();
+    assert!(application.active().is_none());
+}

@@ -27,6 +27,7 @@ struct ProjectContents {
 #[serde(tag = "kind", rename_all = "snake_case")]
 enum ProjectInput {
     Configuration {},
+    BasicOfdma {},
     Measured { document: String },
 }
 
@@ -65,7 +66,7 @@ impl PreparedSession {
         let envelope: ProjectEnvelope = serde_json::from_slice(project.original_document())
             .map_err(|error| error.to_string())?;
         let (inventory, source) = match envelope.contents.input {
-            ProjectInput::Configuration {} => (None, None),
+            ProjectInput::Configuration {} | ProjectInput::BasicOfdma {} => (None, None),
             ProjectInput::Measured { document } => {
                 let plan = MeasuredExperiment::from_json(document.as_bytes())
                     .map_err(|error| error.to_string())?;

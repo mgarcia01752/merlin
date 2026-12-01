@@ -753,7 +753,7 @@ Each graphical gate requires lead inspection and presentation of actual renders 
   Requirements: [REQ-OFCFG-02](../requirements.md#req-ofcfg-02), [REQ-OFCFG-03](../requirements.md#req-ofcfg-03), [REQ-OFCFG-04](../requirements.md#req-ofcfg-04), [REQ-OFCFG-05](../requirements.md#req-ofcfg-05), [REQ-OFCFG-06](../requirements.md#req-ofcfg-06), [REQ-OFCFG-10](../requirements.md#req-ofcfg-10).
   Architecture: [Architecture](../architecture.md#simplified-upstream-ofdma-configuration). Dependencies: OFCFG-M2.
   Owners and acceptance: B implements typed conversion and shared geometry. Lead integrates facade, wheel, CLI and persistence. Exercise both spacings, masks/holes, independent mixed-IUC and pilot/FEC oracles, timings, negative and bound cases, deterministic waveform recovery and atomic admission. Compare native Python/Rust/CLI results and errors.
-  Status: Not started. [Owner map](features/simplified-ofdma/design.md#existing-owners-and-reuse-decisions), [test plan](features/simplified-ofdma/compatibility.md#independent-acceptance-plan).
+  Status: In progress. [Native implementation and component evidence](features/simplified-ofdma/implementation.md#basic-builder-and-projects), [integrated acceptance plan](features/simplified-ofdma/compatibility.md#independent-acceptance-plan).
 
 <a id="task-ofcfg-m4"></a>
 - [ ] **OFCFG-M4** Accept the example workflows and compatibility manifest.

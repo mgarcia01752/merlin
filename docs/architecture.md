@@ -2218,7 +2218,7 @@ Delivery: [UIU-US-01](development/checklist.md#task-uiu-us-01), [UIU-US-02](deve
 
 ### Simplified upstream OFDMA configuration
 
-The planned Basic input `merlin.ofdma` schema 1 translates to the existing
+The Basic input `merlin.ofdma` schema 1 translates to the existing
 `merlin.upstream.configuration` schema 1. One Rust builder in `crates/ofdma`
 owns bounded parsing, integer-Hz placement, input/template provenance, mixed-IUC
 groups and deterministic single-CM grants. Reuse native UCD slot admission,
@@ -2241,7 +2241,12 @@ selects the versioned `ordinary-coax-3.1-v1` template. Its field ledger governs
 generated canonical v1 settings. The M3 persistence contract reserves upstream
 project schema 4 for the exact Basic recipe, generated base, current canonical
 settings and effective session policies. Canonical and measured inputs retain
-their existing readers. Basic runtime admission is an M3 deliverable.
+their existing readers. The [builder](../crates/ofdma/src/configuration/builder/mod.rs)
+prepares an immutable recipe. The [session](../crates/ofdma/src/api/session/basic.rs)
+distinguishes a fresh Basic Apply from an Advanced edit retaining the original
+recipe. The [project owner](../crates/pnm-input/src/project/upstream/basic.rs)
+checks each source digest, regenerates the base, then admits the current canonical
+document and effective policies together. [M3 component evidence](development/features/simplified-ofdma/implementation.md#basic-builder-and-projects).
 
 [Design and owners](development/features/simplified-ofdma/design.md) · [DOCSIS clauses, oracles and applicability](development/features/simplified-ofdma/compliance.md#compliance-matrix).
 

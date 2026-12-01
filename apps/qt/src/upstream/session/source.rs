@@ -102,6 +102,11 @@ impl ProjectSource {
             .simulation
             .as_ref()
             .ok_or("Upstream scientific session is busy.")?;
+        if simulation.basic_source().is_some() {
+            let project = merlin::common::Project::from_upstream_basic(simulation)
+                .map_err(|error| error.to_string())?;
+            return Ok(project.original_document().to_vec());
+        }
         let current;
         let input = match &storage.measured_source {
             Some(source) => Input::Measured(source.value()),

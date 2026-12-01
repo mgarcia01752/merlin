@@ -7,6 +7,7 @@
  * Changes: local ownership; explicit MERLIN schema identities.
  */
 //! Exclusive Rust session; validation and execution remain in the shared core.
+mod basic;
 mod report_retention;
 use super::{
     ApiError, ApiResult, BatchReport, ExperimentConfig, ExperimentOptions, ExperimentPreview,
@@ -44,6 +45,7 @@ pub struct Simulation {
     generation: u64,
     document: Option<super::ConfigurationDocument>,
     measured_provenance: Option<String>,
+    basic_source: Option<super::BasicOfdmaConfiguration>,
     receiver_observations: super::ReceiverObservationPolicy,
 }
 
@@ -60,6 +62,7 @@ impl Simulation {
             generation: 0,
             document: None,
             measured_provenance: None,
+            basic_source: None,
             receiver_observations: super::ReceiverObservationPolicy::default(),
         })
     }
@@ -75,6 +78,7 @@ impl Simulation {
         self.configuration = Some(configuration);
         self.document = None;
         self.measured_provenance = None;
+        self.basic_source = None;
         self.generation = generation;
         Ok(())
     }
@@ -99,6 +103,7 @@ impl Simulation {
         self.options = options;
         self.document = Some(document);
         self.measured_provenance = None;
+        self.basic_source = None;
         self.generation = generation;
         Ok(())
     }
@@ -129,6 +134,7 @@ impl Simulation {
         self.options = prepared.options;
         self.document = Some(prepared.document);
         self.measured_provenance = Some(prepared.provenance_json);
+        self.basic_source = None;
         self.generation = generation;
         Ok(())
     }
@@ -305,6 +311,7 @@ impl RetainedPayload for Simulation {
             generation,
             document,
             measured_provenance,
+            basic_source,
             receiver_observations,
         } = self;
         sum([
@@ -313,6 +320,7 @@ impl RetainedPayload for Simulation {
             generation.retained_children(),
             document.retained_children(),
             measured_provenance.retained_children(),
+            basic_source.retained_children(),
             receiver_observations.retained_children(),
         ])
     }

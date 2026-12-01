@@ -350,9 +350,13 @@ impl Pending {
 }
 
 fn prepare_input(bytes: &[u8], budget: &RetentionBudget) -> Result<PreparedSession, String> {
-    let measured = serde_json::from_slice::<InputFormat>(bytes)
-        .is_ok_and(|input| input.format == MEASURED_INPUT_FORMAT);
-    if measured {
+    let identity = serde_json::from_slice::<InputFormat>(bytes).ok();
+    let format = identity.as_ref().map(|header| header.format.as_str());
+    if format == Some(merlin::upstream::BASIC_OFDMA_FORMAT) {
+        let basic = merlin::upstream::BasicOfdmaConfiguration::from_json(bytes)
+            .map_err(|error| error.to_string())?;
+        PreparedSession::from_basic(basic, budget).map_err(|error| format!("{error:?}"))
+    } else if format == Some(MEASURED_INPUT_FORMAT) {
         let plan = MeasuredExperiment::from_json(bytes).map_err(|error| error.to_string())?;
         PreparedSession::from_measured(plan, super::observation_policy::instruments()?, budget)
             .map_err(|error| format!("{error:?}"))

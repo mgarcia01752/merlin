@@ -32,6 +32,8 @@ pub const MAX_CAPTURES: usize = 256;
 
 /// Direction-tagged project envelope; legacy downstream versions remain readable.
 pub const PROJECT_SCHEMA_VERSION: u32 = 3;
+/// Upstream project carrying an exact Basic recipe, generated base and current canonical state.
+pub const BASIC_PROJECT_SCHEMA_VERSION: u32 = 4;
 /// One independently owned project per supported direction in the initial workspace.
 pub const MAX_PROJECT_COLLECTION_COUNT: usize = 2;
 /// Inclusive aggregate serialized project budget, separate from original input storage.
