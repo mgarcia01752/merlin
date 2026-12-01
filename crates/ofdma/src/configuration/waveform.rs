@@ -36,6 +36,67 @@ impl Numerology {
             Self::Khz25 => 4096,
         }
     }
+    /// Returns the number of mandatory excluded carriers at each FFT end.
+    ///
+    /// Source: ordinary scheduled coaxial upstream, PHY I20 §7.2.5.3.
+    pub(crate) fn fixed_guard_bins(self) -> usize {
+        match self {
+            Self::Khz50 => 74,
+            Self::Khz25 => 148,
+        }
+    }
+
+    /// Projects physical holes to ascending whole-minislot start indices.
+    ///
+    /// Both masks cover this numerology's FFT. The error identifies the
+    /// physical transition (possibly one past the FFT) ending a partial slot.
+    pub(crate) fn slot_starts(
+        self,
+        excluded: &[bool],
+        unused: &[bool],
+    ) -> Result<Vec<usize>, usize> {
+        let n = self.fft_len();
+        let width = self.carriers_per_minislot();
+        let mut starts = Vec::new();
+        let mut bin = 0;
+        while bin < n {
+            if excluded[bin] || unused[bin] {
+                bin += 1;
+                continue;
+            }
+            for carrier in bin..bin + width {
+                if carrier >= n || excluded[carrier] || unused[carrier] {
+                    return Err(carrier);
+                }
+            }
+            starts.push(bin);
+            bin += width;
+        }
+        Ok(starts)
+    }
+
+    /// Checks the loading/pattern pair and returns its boosted-family bit.
+    ///
+    /// A zero-loaded slot has no pilot family. Ordinary patterns are
+    /// specified by PHY I20 §§7.4.16 and 8.2.3 across the whole channel.
+    pub(crate) fn pilot_family(self, loading: u8, pattern: u8) -> PhyResult<Option<bool>> {
+        if loading == 0 {
+            return if pattern == 0 {
+                Ok(None)
+            } else {
+                Err(invalid("minislot.zero_pilot_pattern"))
+            };
+        }
+        let (allowed, first_boosted) = match self {
+            Self::Khz50 => (1..=7, 5),
+            Self::Khz25 => (8..=14, 12),
+        };
+        if !allowed.contains(&pattern) {
+            return Err(invalid("minislot.pilot_pattern"));
+        }
+        Ok(Some(pattern >= first_boosted))
+    }
+
     /// Returns contiguous physical carriers per ordinary data minislot.
     ///
     /// This does not enable RFoG or REQ subslot layouts.

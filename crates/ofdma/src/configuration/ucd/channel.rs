@@ -136,25 +136,15 @@ impl OfdmaChannel {
         }
         let excluded = mask(&self.excluded_bands, n)?;
         let unused = mask(&self.unused_bands, n)?;
-        let guard = if n == 2048 { 74 } else { 148 };
+        let guard = mode.fixed_guard_bins();
         if (0..guard).chain(n - guard..n).any(|i| !excluded[i])
             || (0..n).any(|i| excluded[i] && unused[i])
         {
             return Err(invalid("ucd.exclusion_or_unused"));
         }
-        let mut slots = Vec::new();
-        let mut bin = 0;
-        while bin < n {
-            if excluded[bin] || unused[bin] {
-                bin += 1;
-                continue;
-            }
-            if bin + q > n || (bin..bin + q).any(|i| excluded[i] || unused[i]) {
-                return Err(invalid("ucd.ambiguous_minislot"));
-            }
-            slots.push(bin);
-            bin += q;
-        }
+        let slots = mode
+            .slot_starts(&excluded, &unused)
+            .map_err(|_| invalid("ucd.ambiguous_minislot"))?;
         if slots.is_empty() || slots.len() > 237 {
             return Err(invalid("ucd.minislots"));
         }

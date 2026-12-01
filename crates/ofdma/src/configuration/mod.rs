@@ -95,26 +95,15 @@ impl UsConfiguration {
                 {
                     return Err(invalid("minislot.grid"));
                 }
-                if slot.loading == 0 {
-                    if slot.pilot_pattern != 0 {
-                        return Err(invalid("minislot.zero_pilot_pattern"));
+                if let Some(boosted) = waveform
+                    .numerology()
+                    .pilot_family(slot.loading, slot.pilot_pattern)?
+                {
+                    if family.is_some_and(|old| old != boosted) {
+                        return Err(invalid("profile.pilot_family"));
                     }
-                    previous_end = end;
-                    continue;
+                    family = Some(boosted);
                 }
-                let allowed = if q == 8 { 1..=7 } else { 8..=14 };
-                if !allowed.contains(&slot.pilot_pattern) {
-                    return Err(invalid("minislot.pilot_pattern"));
-                }
-                let boosted = if q == 8 {
-                    slot.pilot_pattern >= 5
-                } else {
-                    slot.pilot_pattern >= 12
-                };
-                if family.is_some_and(|old| old != boosted) {
-                    return Err(invalid("profile.pilot_family"));
-                }
-                family = Some(boosted);
                 previous_end = end;
             }
             let carriers = profile
