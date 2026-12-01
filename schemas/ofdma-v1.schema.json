@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mgarcia01752/merlin/schemas/ofdma-v1.schema.json",
+  "title": "MERLIN Basic OFDMA v1 input",
+  "description": "M2 structural contract for ordinary DOCSIS 3.1 scheduled data. Rust admission, including raster, physical slots, assignment, execution and byte budgets, is a separate M3 gate.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "schema_version", "channel", "iuc_profiles", "simulation"],
+  "properties": {
+    "format": {"const": "merlin.ofdma"},
+    "schema_version": {"const": 1},
+    "template": {"const": "ordinary-coax-3.1-v1", "default": "ordinary-coax-3.1-v1"},
+    "channel": {"$ref": "#/$defs/channel"},
+    "iuc_profiles": {
+      "type": "array", "minItems": 1, "maxItems": 7,
+      "items": {"$ref": "#/$defs/profile"},
+      "contains": {"type": "object", "required": ["iuc"], "properties": {"iuc": {"const": 13}}},
+      "minContains": 1, "maxContains": 1
+    },
+    "simulation": {"$ref": "#/$defs/simulation"},
+    "receiver": {"$ref": "#/$defs/receiver"},
+    "output": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "fec_report": {"type": "boolean", "default": true},
+        "rxmer": {"type": "boolean", "default": true},
+        "qam_constellation": {"type": "boolean", "default": true},
+        "spectrum": {"type": "boolean", "default": true},
+        "resource_grid": {"type": "boolean", "default": true}
+      }
+    },
+    "channel_model": {
+      "oneOf": [
+        {"type": "object", "additionalProperties": false, "required": ["type"], "properties": {"type": {"const": "ideal"}}},
+        {
+          "type": "object", "additionalProperties": false, "required": ["type", "parameters"],
+          "properties": {
+            "type": {"const": "synthetic"},
+            "parameters": {"$ref": "upstream-configuration-v1.schema.json#/$defs/channel_model"}
+          }
+        }
+      ]
+    },
+    "pre_equalization": {
+      "oneOf": [
+        {"type": "object", "additionalProperties": false, "required": ["mode"], "properties": {"mode": {"const": "unity"}}},
+        {
+          "type": "object", "additionalProperties": false, "required": ["mode", "parameters"],
+          "properties": {
+            "mode": {"const": "synthetic"},
+            "parameters": {"$ref": "upstream-configuration-v1.schema.json#/$defs/pre_eq"}
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "hz": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+    "band": {
+      "type": "object", "additionalProperties": false,
+      "required": ["lower_frequency_hz", "upper_frequency_hz"],
+      "properties": {
+        "lower_frequency_hz": {"$ref": "#/$defs/hz"},
+        "upper_frequency_hz": {"$ref": "#/$defs/hz"}
+      }
+    },
+    "bands": {"type": "array", "maxItems": 63, "items": {"$ref": "#/$defs/band"}, "default": []},
+    "channel": {
+      "type": "object", "additionalProperties": false,
+      "required": ["lower_frequency_hz", "upper_frequency_hz", "subcarrier_spacing_khz"],
+      "properties": {
+        "lower_frequency_hz": {"$ref": "#/$defs/hz"},
+        "upper_frequency_hz": {"$ref": "#/$defs/hz"},
+        "subcarrier_zero_hz": {"$ref": "#/$defs/hz"},
+        "subcarrier_spacing_khz": {"enum": [25, 50]},
+        "cyclic_prefix_samples": {"enum": [96, 128, 160, 192, 224, 256, 288, 320, 384, 512, 640], "default": 192},
+        "rolloff_samples": {"enum": [0, 32, 64, 96, 128, 160, 192, 224], "default": 64},
+        "symbols_per_frame": {"type": "integer", "minimum": 6, "maximum": 36, "default": 6},
+        "excluded_bands": {"$ref": "#/$defs/bands"},
+        "unused_bands": {"$ref": "#/$defs/bands"}
+      }
+    },
+    "iuc": {"enum": [5, 6, 9, 10, 11, 12, 13]},
+    "modulation": {"enum": ["zero", "qpsk", "8qam", "16qam", "32qam", "64qam", "128qam", "256qam", "512qam", "1024qam", "2048qam", "4096qam"]},
+    "pilot": {"type": "integer", "minimum": 0, "maximum": 14},
+    "profile": {
+      "type": "object", "additionalProperties": false,
+      "required": ["iuc", "default_modulation", "default_pilot_pattern"],
+      "properties": {
+        "iuc": {"$ref": "#/$defs/iuc"},
+        "default_modulation": {"$ref": "#/$defs/modulation"},
+        "default_pilot_pattern": {"$ref": "#/$defs/pilot"},
+        "frequency_overrides": {
+          "type": "array", "maxItems": 126, "default": [],
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["lower_frequency_hz", "upper_frequency_hz", "modulation", "pilot_pattern"],
+            "properties": {
+              "lower_frequency_hz": {"$ref": "#/$defs/hz"},
+              "upper_frequency_hz": {"$ref": "#/$defs/hz"},
+              "modulation": {"$ref": "#/$defs/modulation"},
+              "pilot_pattern": {"$ref": "#/$defs/pilot"}
+            }
+          }
+        }
+      }
+    },
+    "simulation": {
+      "type": "object", "additionalProperties": false, "required": ["selected_iuc"],
+      "properties": {
+        "selected_iuc": {"$ref": "#/$defs/iuc"},
+        "assigned_iucs": {"type": "array", "minItems": 1, "maxItems": 2, "uniqueItems": true, "items": {"$ref": "#/$defs/iuc"}},
+        "frames": {"type": "integer", "minimum": 1, "maximum": 256, "default": 2},
+        "grants": {"type": "integer", "minimum": 1, "maximum": 256, "default": 1},
+        "minislot_allocation": {"const": "all_available", "default": "all_available"},
+        "source": {
+          "type": "object", "additionalProperties": false, "required": ["type", "seed"],
+          "properties": {
+            "type": {"const": "prbs15"},
+            "seed": {"type": "integer", "minimum": 1, "maximum": 32767}
+          }
+        }
+      }
+    },
+    "receiver": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "channel_estimation": {"enum": ["frame_flat_ls", "frame_pilot_linear"], "default": "frame_flat_ls"},
+        "maximum_pilot_gap": {"type": "integer", "minimum": 1, "maximum": 4096, "default": 64},
+        "ldpc_max_iterations": {"type": "integer", "minimum": 1, "maximum": 100, "default": 50}
+      },
+      "if": {"required": ["maximum_pilot_gap"]},
+      "then": {"required": ["channel_estimation"], "properties": {"channel_estimation": {"const": "frame_pilot_linear"}}}
+    }
+  }
+}

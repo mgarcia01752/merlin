@@ -23,12 +23,16 @@ numeric editors are working software.
 | `configuration/ucd/channel.rs::OfdmaChannel::validate` and `project_internal` under `crates/ofdma/src/` | Current admission masks inclusive exclusions and unused bands, checks mandatory guards, enumerates contiguous slots, then requires complete burst descriptors. | **Share** the existing channel geometry step inside this owner so bands can yield ordered original slot starts before groups exist. Supply generated groups to the complete existing validator afterwards. Avoid a dummy IUC or a second slot scanner just to bootstrap. |
 | `configuration/waveform.rs`, `configuration/ucd/{profiles,controls}.rs`, `configuration/mod.rs` | Know spacing, width, CP/RP and frame limits, modulation/pattern domains, channel-wide pilot family, IUC assignment and grant bounds. | **Adapt** typed spans to these owners. The builder maps values once. Preserve original physical slot locations through masks and logical-group compression. |
 | `resources/{grid,pilot_patterns,permutation,view}.rs`, `grant/{plan,fec_selection}.rs`, `api/{session,resources}.rs` | ResourcePlan supplies real grant capacity and visits. The public grid resolves six roles for a selected base grant. Grid cells alone lose the source reason for unused vs unallocated and for different exclusions. | **Reuse** plan, grid, FEC, TX, H and received-only RX. **Add** a compact, Rust-owned inspection result for source span reasons, explicit origin, groups and assignment. Return per-symbol cells from the existing bounded grid. |
-| `crates/pnm-input/src/upstream/` and `crates/pnm-input/src/project/{mod,upstream}.rs` | Admit measured associations and direction-specific saved envelopes. Schema-3 configuration and original-document fields expect canonical JSON. | **Separate** measured and capture inspection. A builder-origin project needs a compatible, version-discriminated persistence representation for original simplified bytes, template, generated canonical state and effective options. M2 must decide/read/write/version-test this representation before saving projects. Never stuff Basic bytes into the legacy canonical-original field. |
+| `crates/pnm-input/src/upstream/` and `crates/pnm-input/src/project/{mod,upstream}.rs` | Admit measured associations and direction-specific saved envelopes. Schema-3 configuration and original-document fields expect canonical JSON. | **Separate** measured and capture inspection. A builder-origin project needs a compatible, version-discriminated persistence representation for original simplified bytes, template, generated canonical state and effective options. M2 defines the representation. M3 must implement and exercise the versioned reader and writer. Never stuff Basic bytes into the legacy canonical-original field. |
 | `crates/merlin/src/lib.rs`, `bindings/python/src/upstream/{document,simulation}.rs`, `crates/cli/src/commands/upstream.rs` | Facade re-exports the independent PHY. Native binding and CLI already support canonical configuration, and separate measured workflows. | **Extend** the upstream Rust API first. Expose the same bounded builder, result inspection and errors in the installed Python wheel and CLI. Keep strict canonical-only APIs available. AI tools use those same documented operations. |
 | `apps/qt/src/upstream/workbench/preparation.rs::prepare_input`, `drafts.rs`, `apps/qt/src/upstream/session.rs` | Native async loading recognizes measured input, otherwise tries canonical JSON. Checked current generation and reservation govern publication. Existing effective run and observation overrides can differ from source defaults. | **Adapt** explicit format dispatch and the accepted-state transaction. Isolate validation of a candidate, validate current draft/context on adoption, preserve policies via `from_edited_document` where applicable. Canceled/stale/invalid candidates leave accepted work runnable. |
 | `apps/qt/qml/upstream/UpstreamWorkbench.qml::openSection`, `UpstreamConfigurationDraftDialog.qml`, `ResourceGrid{Dialog,View}.qml`, native `workbench/{grid,grid_view}.rs` | There are three numeric configuration drill-ins and a passive grid. The public API caps a query at 16,384 cells and Qt caps a viewport at 4,096. | **Adapt** existing diagram entry points to one direction-owned workspace with context tabs. Keep the working numeric editors accessible in Advanced. Use compact full-channel bands and a bounded cell viewport. All scientific geometry, time, loading, roles and counts come through the facade. |
 
 ## Initial contract and open M2 checks
+
+This table preserves the M1 questions. The [M2 contract](m2-contract.md),
+[field ledger](m2-field-ledger.md) and [result record](validation.md#executed-ofcfg-m2)
+give their dispositions for ordinary DOCSIS 3.1 scheduled data.
 
 | Boundary | Initial decision | M2 acceptance |
 | --- | --- | --- |
@@ -45,8 +49,8 @@ public contracts. Keep session identity and source/RNG immutable during passive
 inspection. Load or Apply validates a complete candidate before replacing its
 owner. Reuse existing execution and report methods. Compare the same input
 through the facade, installed native wheel and CLI, including typed failures,
-owned results and round trips. Precise signatures, CLI operations, template
-defaults and persisted representation are M2 deliverables. The master prompt's
+owned results and round trips. M2 defines the signatures, CLI operations, template
+defaults and persisted representation in the [contract](m2-contract.md). The master prompt's
 illustrative fields are not an executable v1 schema.
 
 ## Frequency and group acceptance examples

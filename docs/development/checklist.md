@@ -742,11 +742,11 @@ Each graphical gate also requires user approval.
   Status: Complete. [Decision and lead review](features/simplified-ofdma/validation.md#executed-ofcfg-m1), [scientific matrix](features/simplified-ofdma/compliance.md#compliance-matrix).
 
 <a id="task-ofcfg-m2"></a>
-- [ ] **OFCFG-M2** Freeze the simplified JSON and public contracts.
+- [x] **OFCFG-M2** Freeze the simplified JSON and public contracts.
   Requirements: [REQ-OFCFG-02](../requirements.md#req-ofcfg-02), [REQ-OFCFG-03](../requirements.md#req-ofcfg-03), [REQ-OFCFG-04](../requirements.md#req-ofcfg-04), [REQ-OFCFG-05](../requirements.md#req-ofcfg-05), [REQ-OFCFG-06](../requirements.md#req-ofcfg-06), [REQ-OFCFG-10](../requirements.md#req-ofcfg-10).
   Architecture: [Architecture](../architecture.md#simplified-upstream-ofdma-configuration). Dependencies: OFCFG-M1.
   Owners and acceptance: B, A, E and lead. Add strict schema, versioned template field ledger, exact origin/interval/override policies, structured errors, scientific scope, API signatures and persistence evolution. Validate two independent spacing examples, the invalid prompt example, Table 31 groups, one-CM assignment, limits and legacy/unsupported inputs. Close scope-specific ambiguities before implementation.
-  Status: Not started. [Contract decisions and remaining checks](features/simplified-ofdma/design.md#initial-contract-and-open-m2-checks), [oracles](features/simplified-ofdma/compliance.md).
+  Status: Complete. [Executed results](features/simplified-ofdma/validation.md#executed-ofcfg-m2), [Basic contract](features/simplified-ofdma/m2-contract.md), [canonical field ledger](features/simplified-ofdma/m2-field-ledger.md). Production conversion and consumer acceptance belong to M3.
 
 <a id="task-ofcfg-m3"></a>
 - [ ] **OFCFG-M3** Implement the Rust builder and paired public entry points.

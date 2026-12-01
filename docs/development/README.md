@@ -91,7 +91,8 @@ The [upstream RxMER Designer](features/upstream-synthetic-rxmer/designer.md)
 extends the synthetic CMTS generator through independently accepted API and Qt units.
 
 The [simplified upstream OFDMA configuration plan](features/simplified-ofdma/design.md)
-covers Basic input, the canonical builder and the read-only graphics. See its
+covers Basic input, the canonical builder and the read-only graphics. See the
+[Basic v1 contract and field ledger](features/simplified-ofdma/m2-contract.md),
 [specification evidence](features/simplified-ofdma/compliance.md) and
 [example inventory](features/simplified-ofdma/examples.json). The
 [earlier manual designer review](features/upstream-burst-profile-designer/design.md)

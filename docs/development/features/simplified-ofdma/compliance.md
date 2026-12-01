@@ -57,10 +57,10 @@ can pass this gate before the builder exists.
 ## Acceptance boundary
 
 M1 supplies source findings and test oracles for ordinary upstream scheduled data.
-Before M3, M2 must encode the approved center convention, exact carrier-zero placement
-and RF band policy, template provenance, partial-slot and overlap rejection,
-IUC assignment and the admitted synthetic grant shape. Record an explicit scope
-disposition for M40, including blocking any dependent implementation or claim
-until the exact source is obtained. M9 release acceptance requires passing
+The [M2 contract](m2-contract.md) and [field ledger](m2-field-ledger.md)
+apply these checks to the ordinary 3.1 template. M3 must validate generated
+canonical documents and errors against the independent 25/50 kHz controls.
+DOCSIS 4.0 MAC-specific acceptance requires the exact M40 I09 source and
+applicable clauses. M9 release acceptance requires passing
 independent expectations plus full generated-waveform and compatibility checks.
 This matrix supplies no equipment certification or field interoperability evidence.

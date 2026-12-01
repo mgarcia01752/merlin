@@ -44,6 +44,27 @@ The scientific inputs and all four embedded source/companion identities checked
 by the example audit matched. The [post-review package verification](compatibility.md#post-review-package-verification)
 records the metadata repair. M4 retains the independent inventory regression.
 
+## M2 contract review
+
+| Milestone | Executed review and result | Scope of acceptance |
+| --- | --- | --- |
+| <a id="executed-ofcfg-m2"></a>OFCFG-M2 | Reviewed the strict Basic schema, the source of each canonical field, assignment, physical reference planes, API errors and saved-project lineage. Checked both spacings against independent controls and the Table 31 group encoding. Existing canonical runs recovered 46,728 and 21,840 source bits at 25 and 50 kHz with zero errors. | [Contract review evidence](m2-contract.md#contract-review-evidence) and [independent input and rejection vectors](vectors/expectations.json). Runtime Basic admission and schema-4 round trips belong to M3. |
+
+The local review started at `e743fc0de0ac7b896ff83d87582b207aeb7c78ec`.
+The [package and hosted-CI record](compatibility.md#post-review-package-verification)
+covers the provenance repair. The [Qt Apply record](../unified-qt-workbench/validation.md#saved-policies-through-upstream-apply)
+covers the failing and corrected saved-project cases. The optimized Linux Qt
+executable also opened all four shipped upstream projects.
+
+| Local regression | Executed result |
+| --- | --- |
+| Rust upstream configuration, 25/50 kHz waveform, closed loop and resource grid | 42 passed. |
+| Downstream capture selection and closed loop | 19 passed. |
+| Saved workbenches, edits, association and closed-loop replay | 24 passed. The separately marked release-only exhaustive downstream profile sweep was ignored in this run. |
+| Native CLI and measured-plan guide | 9 CLI tests passed. Both documented examples ran with a newly built CLI and freshly installed wheel. At 25/50 kHz the plans recovered 4,216/1,976 source bits with zero errors. |
+| Local preflight | Package staging 26, vendored PNM 102, release tooling 5, Python tooling 23, Git helpers 55, validation tooling 96 and development tooling 57 passed. Version, source, shell syntax, ShellCheck, formatting and workspace all-target Clippy passed. |
+| Isolated cleanup fixtures | Initially two opt-in cache cases retained their candidates because the temporary directory was inside this checkout. Running the same suite with Git discovery bounded at the fixture parent passed all 57, including the real-process and fail-closed cases. The earlier hosted process-inspection denial is a separate environment result. |
+
 ## Requirement to evidence matrix
 
 The requirement and checklist links point to the canonical bidirectional mapping.
@@ -55,7 +76,7 @@ oracles, and each future row describes the additional acceptance needed.
 | --- | --- | --- | --- | --- | --- | --- |
 | [Ownership](design.md#existing-owners-and-reuse-decisions) | [01](../../../requirements.md#req-ofcfg-01), [07](../../../requirements.md#req-ofcfg-07) | [M0](../../checklist.md#task-ofcfg-m0) | Existing Rust, Qt, Python, CLI, example bundles | Native loaders, controls rejection, raw inspection and bounded runs | [M0 results](validation.md#executed-ofcfg-m0) | Complete for baseline |
 | [Architecture](../../../architecture.md#simplified-upstream-ofdma-configuration) | [01](../../../requirements.md#req-ofcfg-01), [02](../../../requirements.md#req-ofcfg-02), [10](../../../requirements.md#req-ofcfg-10) | [M1](../../checklist.md#task-ofcfg-m1) | Canonical architecture, requirements and checklist | Source/owner review, bidirectional mapping, geometry and Table 31 oracles | [M1 results](validation.md#executed-ofcfg-m1) | Complete for planning |
-| [Contract](design.md#initial-contract-and-open-m2-checks) | [02](../../../requirements.md#req-ofcfg-02), [03](../../../requirements.md#req-ofcfg-03), [04](../../../requirements.md#req-ofcfg-04), [05](../../../requirements.md#req-ofcfg-05), [06](../../../requirements.md#req-ofcfg-06), [10](../../../requirements.md#req-ofcfg-10) | [M2](../../checklist.md#task-ofcfg-m2) | Proposed Basic schema, API and template ledger | Independently authored positive/negative geometry and schema vectors, error/default/lineage review | [Oracles](compliance.md#independent-conversion-checks-and-policy-decisions) | Planned |
+| [Contract](m2-contract.md) | [02](../../../requirements.md#req-ofcfg-02), [03](../../../requirements.md#req-ofcfg-03), [04](../../../requirements.md#req-ofcfg-04), [05](../../../requirements.md#req-ofcfg-05), [06](../../../requirements.md#req-ofcfg-06), [10](../../../requirements.md#req-ofcfg-10) | [M2](../../checklist.md#task-ofcfg-m2) | Basic schema, public API contract and template ledger | Independently authored positive/negative geometry and schema vectors, error/default/lineage review | [M2 results](validation.md#executed-ofcfg-m2) | Complete for contract |
 | [Builder](design.md#existing-owners-and-reuse-decisions) | [02](../../../requirements.md#req-ofcfg-02), [03](../../../requirements.md#req-ofcfg-03), [04](../../../requirements.md#req-ofcfg-04), [05](../../../requirements.md#req-ofcfg-05), [06](../../../requirements.md#req-ofcfg-06), [10](../../../requirements.md#req-ofcfg-10) | [M3](../../checklist.md#task-ofcfg-m3) | Proposed builder plus existing native UCD, resources, grant and session owners | New conversion and paired public API cases plus configuration_json, grant_plan, upstream_pilots and waveform_loop | [Required independent results](compliance.md#compliance-matrix) | Planned |
 | [Consumers](design.md#existing-owners-and-reuse-decisions) | [06](../../../requirements.md#req-ofcfg-06), [07](../../../requirements.md#req-ofcfg-07) | [M4](../../checklist.md#task-ofcfg-m4) | Example bundles, inventories and package staging | Inventory discovery, all applicable loaders, rejection, Save/Open, measured and executable fixtures | [Baseline and new tests](compatibility.md#independent-acceptance-plan) | Planned |
 | [Workspace](design.md#qt-checkpoints) | [02](../../../requirements.md#req-ofcfg-02), [06](../../../requirements.md#req-ofcfg-06), [08](../../../requirements.md#req-ofcfg-08), [09](../../../requirements.md#req-ofcfg-09) | [M5](../../checklist.md#task-ofcfg-m5) | Direction shell, preparation, project write/restore and Basic/Advanced QML | Native dialog/load, atomic Apply, retained effective policies, Qt API boundary, dark/light and error renders | [Visual gates](#later-gates) | Planned |
@@ -66,9 +87,8 @@ oracles, and each future row describes the additional acceptance needed.
 
 ## Later gates
 
-M2 owns the executable contract, including origin/operating-band template,
-every generated default, explicit unsupported fields, provenance persistence
-and source-specific applicability. M3 implementation follows contract acceptance.
+M2 records the input and persistence contracts. M3 implementation requires
+a separate go-ahead and independent runtime coverage of all affected consumers.
 The unverified I09 source blocks 4.0 MAC-specific acceptance. Keep the ordinary
 3.1 path available for independent development.
 
@@ -77,7 +97,7 @@ and scale, PNG path, actual inspection, limitations and the user's approval.
 The preceding [numeric-form screenshot record](../upstream-burst-profile-designer/validation.md#actual-rendered-baseline-and-inspection)
 remains a baseline. M0/M1 did not alter a visible application milestone.
 
-The runtime evidence here used existing project-local builds and the previously
+The M0/M1 runtime evidence used existing project-local builds and the previously
 installed native wheel. Formatting, Clippy, fresh wheel builds, full workspace,
 hosted CI, package installs and graphical acceptance were outside this
 documentation change. M3/M4 require affected executable checks. M9 requires the

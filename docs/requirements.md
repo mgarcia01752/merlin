@@ -2416,6 +2416,8 @@ and Designer acceptance remains historical evidence, not acceptance of this pin.
 
 These are delivery obligations for the Basic builder and its consumers. The
 canonical v1 engine and existing UI retain their accepted requirements.
+The [Basic v1 contract and acceptance vectors](development/features/simplified-ofdma/m2-contract.md)
+specify the M2 interpretation of REQ-OFCFG-02 through 06 and REQ-OFCFG-10.
 Scientific clauses and scope apply as specified in the [DOCSIS clauses, oracles and applicability](development/features/simplified-ofdma/compliance.md#compliance-matrix).
 
 | Requirement and observable acceptance | Architecture | Delivery and tests |

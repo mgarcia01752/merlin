@@ -1,0 +1,356 @@
+{
+  "base_files": {
+    "25": "mixed-25khz.json",
+    "50": "mixed-50khz.json"
+  },
+  "canonical_controls": {
+    "25": "canonical-25khz.json",
+    "50": "canonical-50khz.json"
+  },
+  "expectations": {
+    "25": {
+      "origin_hz": 54300000,
+      "fft_bins": 4096,
+      "carriers_per_minislot": 16,
+      "active_centers_hz": [58000000, 81975000],
+      "physical_edges_hz": [57987500, 81987500],
+      "iuc5_inclusive_physical_spans": [
+        [148, 307],
+        [340, 499],
+        [500, 739],
+        [772, 947],
+        [948, 1107]
+      ],
+      "iuc13_inclusive_physical_spans": [
+        [148, 307],
+        [340, 739],
+        [772, 1107]
+      ],
+      "eligible_minislots": 56
+    },
+    "50": {
+      "origin_hz": 54300000,
+      "fft_bins": 2048,
+      "carriers_per_minislot": 8,
+      "active_centers_hz": [58000000, 81950000],
+      "physical_edges_hz": [57975000, 81975000],
+      "iuc5_inclusive_physical_spans": [
+        [74, 153],
+        [170, 249],
+        [250, 369],
+        [386, 473],
+        [474, 553]
+      ],
+      "iuc13_inclusive_physical_spans": [
+        [74, 153],
+        [170, 369],
+        [386, 553]
+      ],
+      "eligible_minislots": 56
+    }
+  },
+  "table31": {
+    "source": "CM-SP-MULPIv3.1-I25-230419 section 6.4.3.4.1 Table 31 p121",
+    "iuc": 5,
+    "groups": [
+      [6, 2, 1],
+      [8, 1, 0],
+      [10, 2, 2]
+    ],
+    "logical_slots": 6,
+    "hex": "62 01 81 00 A2 02"
+  },
+  "negative_cases_both_spacings": [
+    {
+      "id": "off-raster",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/channel/upper_frequency_hz",
+          "value": 82000001
+        }
+      ],
+      "expected": {
+        "category": "InvalidInput",
+        "field": "geometry.raster",
+        "pointer": "/channel/upper_frequency_hz"
+      },
+      "stage": "semantic"
+    },
+    {
+      "id": "partial-minislot",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/channel/excluded_bands/0/lower_frequency_hz",
+          "value": 61900000
+        }
+      ],
+      "expected": {
+        "category": "InvalidInput",
+        "field": "geometry.partial_minislot",
+        "pointer": "/channel/excluded_bands/0/lower_frequency_hz"
+      },
+      "stage": "semantic"
+    },
+    {
+      "id": "partial-override",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/iuc_profiles/0/frequency_overrides/0/lower_frequency_hz",
+          "value": 62900000
+        }
+      ],
+      "expected": {
+        "category": "InvalidInput",
+        "field": "profile.partial_minislot",
+        "pointer": "/iuc_profiles/0/frequency_overrides/0/lower_frequency_hz"
+      },
+      "stage": "semantic"
+    },
+    {
+      "id": "overlapping-overrides",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/iuc_profiles/0/frequency_overrides/1/lower_frequency_hz",
+          "value": 66400000
+        }
+      ],
+      "expected": {
+        "category": "InvalidInput",
+        "field": "profile.override_overlap",
+        "pointer": "/iuc_profiles/0/frequency_overrides/1"
+      },
+      "stage": "semantic"
+    },
+    {
+      "id": "missing-advertised-selection",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/simulation/selected_iuc",
+          "value": 10
+        }
+      ],
+      "expected": {
+        "category": "InvalidInput",
+        "field": "grant.unadvertised_iuc",
+        "pointer": "/simulation/selected_iuc"
+      },
+      "stage": "semantic"
+    },
+    {
+      "id": "missing-cm-assignment",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/simulation/assigned_iucs",
+          "value": [
+            13
+          ]
+        }
+      ],
+      "expected": {
+        "category": "InvalidInput",
+        "field": "grant.unassigned_iuc",
+        "pointer": "/simulation/selected_iuc"
+      },
+      "stage": "semantic"
+    },
+    {
+      "id": "unadvertised-assignment",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/simulation/assigned_iucs",
+          "value": [5, 9]
+        }
+      ],
+      "expected": {
+        "category": "InvalidInput",
+        "field": "assignment.unadvertised_iuc",
+        "pointer": "/simulation/assigned_iucs/1"
+      },
+      "stage": "semantic"
+    },
+    {
+      "id": "unsupported-iuc-selection",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/simulation/selected_iuc",
+          "value": 7
+        }
+      ],
+      "expected": {
+        "category": "UnsupportedCapability",
+        "field": "grant.unsupported_iuc",
+        "pointer": "/simulation/selected_iuc"
+      },
+      "stage": "structural"
+    },
+    {
+      "id": "unsupported-iuc-assignment",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/simulation/assigned_iucs",
+          "value": [5, 7]
+        }
+      ],
+      "expected": {
+        "category": "UnsupportedCapability",
+        "field": "assignment.unsupported_iuc",
+        "pointer": "/simulation/assigned_iucs/1"
+      },
+      "stage": "structural"
+    },
+    {
+      "id": "missing-required-iuc13",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/iuc_profiles/1"
+        }
+      ],
+      "expected": {
+        "category": "InvalidInput",
+        "field": "profile.required_iuc13",
+        "pointer": "/iuc_profiles"
+      },
+      "stage": "structural"
+    },
+    {
+      "id": "wrong-format",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/format",
+          "value": "merlin.upstream.experiment"
+        }
+      ],
+      "expected": {
+        "category": "InvalidInput",
+        "field": "document.format",
+        "pointer": "/format"
+      },
+      "stage": "structural"
+    },
+    {
+      "id": "future-version",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/schema_version",
+          "value": 2
+        }
+      ],
+      "expected": {
+        "category": "UnsupportedCapability",
+        "field": "document.version",
+        "pointer": "/schema_version"
+      },
+      "stage": "structural"
+    },
+    {
+      "id": "overflowing-hz",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/channel/upper_frequency_hz",
+          "value": 4294967296
+        }
+      ],
+      "expected": {
+        "category": "InvalidInput",
+        "field": "geometry.hz",
+        "pointer": "/channel/upper_frequency_hz"
+      },
+      "stage": "structural"
+    },
+    {
+      "id": "unmapped-random-seed",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/simulation/random_seed",
+          "value": 42
+        }
+      ],
+      "expected": {
+        "category": "InvalidInput",
+        "field": "document.unknown_field",
+        "pointer": "/simulation/random_seed"
+      },
+      "stage": "structural"
+    }
+  ],
+  "additional_negative_by_spacing": {
+    "25": {
+      "id": "override-only-holes",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/iuc_profiles/0/frequency_overrides/0",
+          "value": {
+            "lower_frequency_hz": 62000000,
+            "upper_frequency_hz": 62800000,
+            "modulation": "64qam",
+            "pilot_pattern": 9
+          }
+        }
+      ],
+      "expected": {
+        "category": "InvalidInput",
+        "field": "profile.empty_override",
+        "pointer": "/iuc_profiles/0/frequency_overrides/0"
+      },
+      "stage": "semantic"
+    },
+    "50": {
+      "id": "override-only-holes",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/iuc_profiles/0/frequency_overrides/0",
+          "value": {
+            "lower_frequency_hz": 62000000,
+            "upper_frequency_hz": 62800000,
+            "modulation": "64qam",
+            "pilot_pattern": 2
+          }
+        }
+      ],
+      "expected": {
+        "category": "InvalidInput",
+        "field": "profile.empty_override",
+        "pointer": "/iuc_profiles/0/frequency_overrides/0"
+      },
+      "stage": "semantic"
+    }
+  },
+  "raw_bytes_negative_both_spacings": [
+    {
+      "id": "oversize",
+      "operation": "append_ascii_spaces_to_total_bytes",
+      "value": 16777217,
+      "expected": {
+        "category": "ResourceLimit",
+        "field": "document.bytes",
+        "pointer": ""
+      }
+    },
+    {
+      "id": "duplicate-key",
+      "operation": "insert_after_initial_open_brace",
+      "utf8": "\"schema_version\":1,",
+      "expected": {
+        "category": "InvalidInput",
+        "field": "document.duplicate_field",
+        "pointer": "/schema_version"
+      }
+    }
+  ]
+}

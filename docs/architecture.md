@@ -2236,6 +2236,13 @@ source spans and the existing grant grid. One upstream Qt workspace presents
 Overview, UCD, IUC, MAP and Advanced. The native project owner performs validated
 Apply and Save/Open. The existing diagram and Advanced controls remain available.
 
+The [Basic v1 contract](development/features/simplified-ofdma/m2-contract.md)
+selects the versioned `ordinary-coax-3.1-v1` template. Its field ledger governs
+generated canonical v1 settings. The M3 persistence contract reserves upstream
+project schema 4 for the exact Basic recipe, generated base, current canonical
+settings and effective session policies. Canonical and measured inputs retain
+their existing readers. Basic runtime admission is an M3 deliverable.
+
 [Design and owners](development/features/simplified-ofdma/design.md) · [DOCSIS clauses, oracles and applicability](development/features/simplified-ofdma/compliance.md#compliance-matrix).
 
 Requirements: [REQ-OFCFG-01](requirements.md#req-ofcfg-01), [REQ-OFCFG-02](requirements.md#req-ofcfg-02), [REQ-OFCFG-03](requirements.md#req-ofcfg-03), [REQ-OFCFG-04](requirements.md#req-ofcfg-04), [REQ-OFCFG-05](requirements.md#req-ofcfg-05), [REQ-OFCFG-06](requirements.md#req-ofcfg-06), [REQ-OFCFG-07](requirements.md#req-ofcfg-07), [REQ-OFCFG-08](requirements.md#req-ofcfg-08), [REQ-OFCFG-09](requirements.md#req-ofcfg-09), [REQ-OFCFG-10](requirements.md#req-ofcfg-10).
