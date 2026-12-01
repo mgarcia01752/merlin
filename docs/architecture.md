@@ -2216,6 +2216,37 @@ backend; no wider PHY capability is implied by a visible control.
 Requirements: [REQ-UIU-10](requirements.md#req-uiu-10), [REQ-UIU-11](requirements.md#req-uiu-11), [REQ-UIU-12](requirements.md#req-uiu-12), [REQ-UIU-13](requirements.md#req-uiu-13), [REQ-UIU-14](requirements.md#req-uiu-14).
 Delivery: [UIU-US-01](development/checklist.md#task-uiu-us-01), [UIU-US-02](development/checklist.md#task-uiu-us-02), [UIU-US-03](development/checklist.md#task-uiu-us-03), [UIU-US-04](development/checklist.md#task-uiu-us-04).
 
+### Simplified upstream OFDMA configuration
+
+The planned Basic input `merlin.ofdma` schema 1 translates to the existing
+`merlin.upstream.configuration` schema 1. One Rust builder in `crates/ofdma`
+owns bounded parsing, integer-Hz placement, input/template provenance, mixed-IUC
+groups and deterministic single-CM grants. Reuse native UCD slot admission,
+resource/FEC planning and the received-only PHY. Keep raw captures, measured
+experiments and saved projects on their existing dedicated input paths. Execution
+begins only on an explicit run. The standalone engine and facade remain usable
+independently of Qt, Python and CLI. [Upstream processing](#unified-upstream-configuration-and-source)
+· [Interfaces](#unified-rust-python-and-cli-apis).
+
+Half-open input frequencies select carrier centers. Report physical encompassed
+edges, FFT extent, source exclusions/unused bands, configured loading and granted
+resources distinctly. Retain exact Basic bytes and template lineage alongside the
+generated canonical document and effective saved settings. Rust exposes bounded
+source spans and the existing grant grid. One upstream Qt workspace presents
+Overview, UCD, IUC, MAP and Advanced. The native project owner performs validated
+Apply and Save/Open. The existing diagram and Advanced controls remain available.
+
+[Design and owners](development/features/simplified-ofdma/design.md) · [DOCSIS clauses, oracles and applicability](development/features/simplified-ofdma/compliance.md#compliance-matrix).
+
+Requirements: [REQ-OFCFG-01](requirements.md#req-ofcfg-01), [REQ-OFCFG-02](requirements.md#req-ofcfg-02), [REQ-OFCFG-03](requirements.md#req-ofcfg-03), [REQ-OFCFG-04](requirements.md#req-ofcfg-04), [REQ-OFCFG-05](requirements.md#req-ofcfg-05), [REQ-OFCFG-06](requirements.md#req-ofcfg-06), [REQ-OFCFG-07](requirements.md#req-ofcfg-07), [REQ-OFCFG-08](requirements.md#req-ofcfg-08), [REQ-OFCFG-09](requirements.md#req-ofcfg-09), [REQ-OFCFG-10](requirements.md#req-ofcfg-10).
+
+Delivery: [OFCFG-M0](development/checklist.md#task-ofcfg-m0), [OFCFG-M1](development/checklist.md#task-ofcfg-m1), [OFCFG-M2](development/checklist.md#task-ofcfg-m2), [OFCFG-M3](development/checklist.md#task-ofcfg-m3), [OFCFG-M4](development/checklist.md#task-ofcfg-m4), [OFCFG-M5](development/checklist.md#task-ofcfg-m5), [OFCFG-M6](development/checklist.md#task-ofcfg-m6), [OFCFG-M7](development/checklist.md#task-ofcfg-m7), [OFCFG-M8](development/checklist.md#task-ofcfg-m8), [OFCFG-M9](development/checklist.md#task-ofcfg-m9).
+
+<a id="planned-iuc-burst-profile-designer"></a>
+The [retired manual IUC Designer proposal](development/features/upstream-burst-profile-designer/design.md)
+preserves its source mapping and visual baselines. The simplified workspace
+above is the active design.
+
 ### Unified Qt shared instruments
 
 Shared scatter/axes/zoom/navigation, spectrum/response plots, FEC tables/charts,

@@ -1,0 +1,84 @@
+# Simplified OFDMA milestone evidence
+
+## M0 and M1 review
+
+On December 1, 2026, the lead reviewed `master` at
+`546f6563a965ddaf5835dbc34108adcb1874fc31`. A read-only remote query
+(`git ls-remote origin refs/heads/master`) returned that same SHA. The index
+was empty. The only pending work was the previous manual-designer proposal in
+five canonical/index documents and four feature files. Seventeen detached
+worktrees were listed alongside the primary checkout and left in place. The
+[archived draft](../upstream-burst-profile-designer/retired-baseline.md)
+preserves its proposed requirements, acceptance conditions and anchors.
+The [original new request](request.md) matches the supplied attachment.
+
+Three agents worked on M0/M1, including the lead. The specification reviewer
+owned [compliance.md](compliance.md). The example/QA reviewer owned the
+[inventory](examples.json) and [compatibility evidence](compatibility.md), then
+reviewed Qt source routing, saved projects and packaging read-only. The lead
+inspected the Rust engine, CLI, Python and Qt owners, reconciled those findings
+and authored the canonical planning changes. The disjoint document assignments
+used the existing checkout. No implementation branches or duplicate builds
+were needed.
+
+| Milestone | Executed review and result | Scope of lead acceptance |
+| --- | --- | --- |
+| M0 | Compared working tree, index, local history and remote tip. Checked current public and Qt entry points. Independent enumeration covered all 60 tracked files in the three upstream example directories. Three canonical CLI runs and two measured plans recovered with zero errors. Four saved projects passed native Qt admission and installed-Python reopen/run. Both CLI execution paths rejected the controls-only fixture as expected. All 20 raw inspections succeeded. Rust/Python output agreed across eight generator runs. | Current code, historical UI captures, example baseline and disjoint owners. Two stale README records remain in the M4 work list. [Detailed results and product fingerprints](compatibility.md#executed-m0-checks). |
+| M1 | Reconciled 3.1 PHY I20, MULPI I25 and 4.0 PHY I07. Registered the exact 4.0 MULPI I09 source gap. The later I10 document is supplemental. Independently checked the published Table 31 group bytes, both center/edge vectors and the 56-slot mixed profile at both spacings. The user confirmed center selection, lower inclusive and upper exclusive. Reviewed new requirements, reciprocal task/architecture links, historical status and future ownership. | Architecture, requirements, test oracles, future tests and release gates. No new-format or 4.0 MAC runtime support is accepted. [Source register and clause matrix](compliance.md#source-register). |
+
+The repository integration-traceability and feature-documentation validators
+passed. A focused reciprocal-link and dependency check covered all ten
+requirements and ten tasks. All 388 completed checklist lines from the committed
+baseline remained identical. Both original attachments retain their source digests.
+An independent integer-Hz enumeration reproduced the two mixed-profile geometry
+cases above the native engine, without invoking the proposed builder.
+
+| Completed task | Focused local commit message | Local commit |
+| --- | --- | --- |
+| OFCFG-M0 | `Documentation: Audit OFDMA inputs (OFCFG-M0)`<br>`- Inventory example loaders and specification evidence`<br>`- Tests: 5 CLI runs, 4 project runs, 20 capture checks` | `8cf9e478fd449cc1d3462ef21c1fb1e63930ec4d` |
+| OFCFG-M1 | `Documentation: Define the OFDMA builder plan (OFCFG-M1)`<br>`- Record center bounds and canonical Rust ownership`<br>`- Retire manual UI tasks and define visual checkpoints`<br>`- Tests: traceability, links and mixed-slot oracles` | Commit introducing this record. Retrieve its SHA with `git log -1 --diff-filter=A --format=%H -- docs/development/features/simplified-ofdma/validation.md`. |
+
+The two stale records concern the README byte count/digest in
+`examples/workbench/upstream/{ideal-25khz,ideal-50khz}/provenance.json`.
+The scientific inputs and all four embedded source/companion identities checked
+by the example audit matched. M4 owns the metadata corrections and the regression
+that independently enumerates files and verifies digests.
+
+## Requirement to evidence matrix
+
+The requirement and checklist links point to the canonical bidirectional mapping.
+The status column reports this checkpoint. The official checklist owns subsequent
+changes. Paths for new owners are proposed. Current test files supply regression
+oracles, and each future row describes the additional acceptance needed.
+
+| Architecture | Requirement | Checklist | Code or document owner | Test or independent check | Evidence | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| [Ownership](design.md#existing-owners-and-reuse-decisions) | [01](../../../requirements.md#req-ofcfg-01), [07](../../../requirements.md#req-ofcfg-07) | [M0](../../checklist.md#task-ofcfg-m0) | Existing Rust, Qt, Python, CLI, example bundles | Native loaders, controls rejection, raw inspection and bounded runs | [M0 results](compatibility.md#executed-m0-checks) | Complete for baseline |
+| [Architecture](../../../architecture.md#simplified-upstream-ofdma-configuration) | [01](../../../requirements.md#req-ofcfg-01), [02](../../../requirements.md#req-ofcfg-02), [10](../../../requirements.md#req-ofcfg-10) | [M1](../../checklist.md#task-ofcfg-m1) | Canonical architecture, requirements and checklist | Source/owner review, bidirectional mapping, geometry and Table 31 oracles | [DOCSIS matrix](compliance.md#compliance-matrix), this review | Complete for planning |
+| [Contract](design.md#initial-contract-and-open-m2-checks) | [02](../../../requirements.md#req-ofcfg-02), [03](../../../requirements.md#req-ofcfg-03), [04](../../../requirements.md#req-ofcfg-04), [05](../../../requirements.md#req-ofcfg-05), [06](../../../requirements.md#req-ofcfg-06), [10](../../../requirements.md#req-ofcfg-10) | [M2](../../checklist.md#task-ofcfg-m2) | Proposed Basic schema, API and template ledger | Independently authored positive/negative geometry and schema vectors, error/default/lineage review | [Oracles](compliance.md#independent-conversion-checks-and-policy-decisions) | Planned |
+| [Builder](design.md#existing-owners-and-reuse-decisions) | [02](../../../requirements.md#req-ofcfg-02), [03](../../../requirements.md#req-ofcfg-03), [04](../../../requirements.md#req-ofcfg-04), [05](../../../requirements.md#req-ofcfg-05), [06](../../../requirements.md#req-ofcfg-06), [10](../../../requirements.md#req-ofcfg-10) | [M3](../../checklist.md#task-ofcfg-m3) | Proposed builder plus existing native UCD, resources, grant and session owners | New conversion and paired public API cases plus configuration_json, grant_plan, upstream_pilots and waveform_loop | [Required independent results](compliance.md#compliance-matrix) | Planned |
+| [Consumers](design.md#existing-owners-and-reuse-decisions) | [06](../../../requirements.md#req-ofcfg-06), [07](../../../requirements.md#req-ofcfg-07) | [M4](../../checklist.md#task-ofcfg-m4) | Example bundles, inventories and package staging | Inventory discovery, all applicable loaders, rejection, Save/Open, measured and executable fixtures | [Baseline and new tests](compatibility.md#independent-acceptance-plan) | Planned |
+| [Workspace](design.md#qt-checkpoints) | [02](../../../requirements.md#req-ofcfg-02), [06](../../../requirements.md#req-ofcfg-06), [08](../../../requirements.md#req-ofcfg-08), [09](../../../requirements.md#req-ofcfg-09) | [M5](../../checklist.md#task-ofcfg-m5) | Direction shell, preparation, project write/restore and Basic/Advanced QML | Native dialog/load, atomic Apply, retained effective policies, Qt API boundary, dark/light and error renders | [Visual gates](#later-gates) | Planned |
+| [UCD](design.md#qt-checkpoints) | [03](../../../requirements.md#req-ofcfg-03), [08](../../../requirements.md#req-ofcfg-08), [09](../../../requirements.md#req-ofcfg-09) | [M6](../../checklist.md#task-ofcfg-m6) | Typed Rust source spans and Qt frequency view | Full FFT, guard provenance, original indices, pan/zoom, exact centers and edges | [Geometry oracles](design.md#frequency-and-group-acceptance-examples) | Planned |
+| [IUC](design.md#qt-checkpoints) | [04](../../../requirements.md#req-ofcfg-04), [08](../../../requirements.md#req-ofcfg-08), [09](../../../requirements.md#req-ofcfg-09) | [M7](../../checklist.md#task-ofcfg-m7) | Rust group projection and QML inspection | Independent mixed loading, channel-wide pilot family, known/compl./data cells, read-only selection | [Group oracle](compliance.md#independent-conversion-checks-and-policy-decisions) | Planned |
+| [Allocation](design.md#qt-checkpoints) | [05](../../../requirements.md#req-ofcfg-05), [08](../../../requirements.md#req-ofcfg-08), [09](../../../requirements.md#req-ofcfg-09) | [M8](../../checklist.md#task-ofcfg-m8) | Public resource_grid and Qt grid adapter | Independent grant/epoch/cell cross-check, bounded viewport and actual render | [Qt checkpoint](design.md#qt-checkpoints) | Planned |
+| [Integration](design.md#ownership-and-integration-order) | [01](../../../requirements.md#req-ofcfg-01), [02](../../../requirements.md#req-ofcfg-02), [03](../../../requirements.md#req-ofcfg-03), [04](../../../requirements.md#req-ofcfg-04), [05](../../../requirements.md#req-ofcfg-05), [06](../../../requirements.md#req-ofcfg-06), [07](../../../requirements.md#req-ofcfg-07), [08](../../../requirements.md#req-ofcfg-08), [09](../../../requirements.md#req-ofcfg-09), [10](../../../requirements.md#req-ofcfg-10) | [M9](../../checklist.md#task-ofcfg-m9) | All affected public consumers, docs, skills, installed payloads | Full applicable regressions, independent scientific oracles, all compatible workflows and final visual review | [Release checks](compatibility.md#independent-acceptance-plan) | Planned |
+
+## Later gates
+
+M2 owns the executable contract, including origin/operating-band template,
+every generated default, explicit unsupported fields, provenance persistence
+and source-specific applicability. M3 implementation follows contract acceptance.
+The unverified I09 source blocks 4.0 MAC-specific acceptance. Keep the ordinary
+3.1 path available for independent development.
+
+At M5–M8 and M9 record the executable revision, real inputs, requested screen size
+and scale, PNG path, actual inspection, limitations and the user's approval.
+The preceding [numeric-form screenshot record](../upstream-burst-profile-designer/validation.md#actual-rendered-baseline-and-inspection)
+remains a baseline. M0/M1 did not alter a visible application milestone.
+
+The runtime evidence here used existing project-local builds and the previously
+installed native wheel. Formatting, Clippy, fresh wheel builds, full workspace,
+hosted CI, package installs and graphical acceptance were outside this
+documentation change. M3/M4 require affected executable checks. M9 requires the
+[three-level strategy's final regression gate](../unified-qt-workbench/testing-strategy.md).

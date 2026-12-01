@@ -91,6 +91,9 @@ Workbench guides: [channel measurements](../../user/channel-measurements.md),
 
 ## Upstream OFDMA
 
+- **simplified-ofdma** — [Active design](simplified-ofdma/design.md), [specification review](simplified-ofdma/compliance.md), [example and test coverage](simplified-ofdma/compatibility.md), [milestone evidence](simplified-ofdma/validation.md).
+- **upstream-burst-profile-designer** — [Superseded proposal and source mapping](upstream-burst-profile-designer/design.md), [historical native screenshots](upstream-burst-profile-designer/validation.md).
+
 - **ofdma**: [channel.md (active functional owner)](ofdma/channel.md) · [configuration.md (active functional owner)](ofdma/configuration.md) · [pre-equalization.md (active functional owner)](ofdma/pre-equalization.md) · [receiver.md (active functional owner)](ofdma/receiver.md) · [transmitter.md (active functional owner)](ofdma/transmitter.md).
 
 ## PNM and measurement processing

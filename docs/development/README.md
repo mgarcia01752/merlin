@@ -90,6 +90,13 @@ the channel 193 collection in `multi-rxmer-2`, portable WBs and input bounds.
 The [upstream RxMER Designer](features/upstream-synthetic-rxmer/designer.md)
 extends the synthetic CMTS generator through independently accepted API and Qt units.
 
+The [simplified upstream OFDMA configuration plan](features/simplified-ofdma/design.md)
+covers Basic input, the canonical builder and the read-only graphics. See its
+[specification evidence](features/simplified-ofdma/compliance.md) and
+[example inventory](features/simplified-ofdma/examples.json). The
+[earlier manual designer review](features/upstream-burst-profile-designer/design.md)
+preserves the source audit and baseline captures.
+
 The [RAVEN upstream RxMER integration plan](features/raven-upstream-rxmer/design.md)
 reviews v0.6.0 adoption, explicit validation changes and the separate
 [RAVEN Codex handoff](features/raven-upstream-rxmer/raven-codex-prompt.md).

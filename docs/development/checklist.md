@@ -717,6 +717,98 @@ The strategy's risk expansion applies to every level; preserve all criteria belo
   Acceptance: Both actual direction runs, independent API/wheel/CLI regressions as affected, zero scientific boundary entries, complete inventory disposition/licensing, Qt/native build/launch, scientific presentation and persistence checks, final guides/skills/links/evidence and focused commit report. Record every remaining platform/mode limitation. Complete a line-by-line numeric audit of the integration changes across production code, defaults, examples and tests; centralize genuinely shared definitions in common constants owners, name independent policies separately and document retained mathematical/specification/test anchors. Link the reviewed file inventory and acceptance evidence before checking this task.
   Evidence: [final runtime and correspondence record](features/unified-qt-workbench/validation.md#uiu-qa-01-final-unified-acceptance), [all-task commit/validation report](features/unified-qt-workbench/completion-report.md), [reviewed numeric scope](features/unified-qt-workbench/final-numeric-review.json) and [final source destinations](features/unified-qt-workbench/final-source-inventory.json). Level 3 runtime, source/constant/licensing review and preliminary documentation checks pass; the final state audit records the 21-task closeout. Native/hosted/installed platform limitations remain explicit.
 
+## Simplified OFDMA delivery
+
+This checklist owns delivery status. M0/M1 accept the reviewed baseline only.
+The [design and owner assignments](features/simplified-ofdma/design.md) and
+[execution evidence](features/simplified-ofdma/validation.md) distinguish current
+results from future tests. Each later lead acceptance requires integrated
+evidence for its own scope. Report a separate local commit message for each
+completed checklist ID, including the executed checks. Record its SHA once saved.
+Each graphical gate also requires user approval.
+
+<a id="task-ofcfg-m0"></a>
+- [x] **OFCFG-M0** Audit the current implementation and preserved proposal.
+  Requirements: [REQ-OFCFG-01](../requirements.md#req-ofcfg-01), [REQ-OFCFG-07](../requirements.md#req-ofcfg-07).
+  Architecture: [Architecture](../architecture.md#simplified-upstream-ofdma-configuration). Dependencies: Existing accepted upstream backend and UIU-QA-01.
+  Owners and acceptance: Lead, A and C/E. Inspect source/worktrees, original request and halted changes, map parser/planner/UI owners and classify all upstream examples. Verify original/fixture identity, run representative native loaders, controls rejection, generator and source recovery checks.
+  Status: Complete. [Baseline and owners](features/simplified-ofdma/design.md#existing-owners-and-reuse-decisions), [inventory](features/simplified-ofdma/examples.json), [executed checks](features/simplified-ofdma/compatibility.md#executed-m0-checks).
+
+<a id="task-ofcfg-m1"></a>
+- [x] **OFCFG-M1** Freeze the architecture and traceability baseline.
+  Requirements: [REQ-OFCFG-01](../requirements.md#req-ofcfg-01), [REQ-OFCFG-02](../requirements.md#req-ofcfg-02), [REQ-OFCFG-10](../requirements.md#req-ofcfg-10).
+  Architecture: [Architecture](../architecture.md#simplified-upstream-ofdma-configuration). Dependencies: OFCFG-M0.
+  Owners and acceptance: Lead with A and C/E. Reconcile reuse and evidence, freeze input/engine/presentation ownership, record exact frequency decision, pin or identify missing normative sources, publish bidirectional requirements, implementation/test owners, independent oracles and approval gates. Acceptance covers this design baseline.
+  Status: Complete. [Decision and lead review](features/simplified-ofdma/validation.md), [scientific matrix](features/simplified-ofdma/compliance.md#compliance-matrix).
+
+<a id="task-ofcfg-m2"></a>
+- [ ] **OFCFG-M2** Freeze the simplified JSON and public contracts.
+  Requirements: [REQ-OFCFG-02](../requirements.md#req-ofcfg-02), [REQ-OFCFG-03](../requirements.md#req-ofcfg-03), [REQ-OFCFG-04](../requirements.md#req-ofcfg-04), [REQ-OFCFG-05](../requirements.md#req-ofcfg-05), [REQ-OFCFG-06](../requirements.md#req-ofcfg-06), [REQ-OFCFG-10](../requirements.md#req-ofcfg-10).
+  Architecture: [Architecture](../architecture.md#simplified-upstream-ofdma-configuration). Dependencies: OFCFG-M1.
+  Owners and acceptance: B, A, E and lead. Add strict schema, versioned template field ledger, exact origin/interval/override policies, structured errors, scientific scope, API signatures and persistence evolution. Validate two independent spacing examples, the invalid prompt example, Table 31 groups, one-CM assignment, limits and legacy/unsupported inputs. Close scope-specific ambiguities before implementation.
+  Status: Not started. [Contract decisions and remaining checks](features/simplified-ofdma/design.md#initial-contract-and-open-m2-checks), [oracles](features/simplified-ofdma/compliance.md).
+
+<a id="task-ofcfg-m3"></a>
+- [ ] **OFCFG-M3** Implement the Rust builder and paired public entry points.
+  Requirements: [REQ-OFCFG-02](../requirements.md#req-ofcfg-02), [REQ-OFCFG-03](../requirements.md#req-ofcfg-03), [REQ-OFCFG-04](../requirements.md#req-ofcfg-04), [REQ-OFCFG-05](../requirements.md#req-ofcfg-05), [REQ-OFCFG-06](../requirements.md#req-ofcfg-06), [REQ-OFCFG-10](../requirements.md#req-ofcfg-10).
+  Architecture: [Architecture](../architecture.md#simplified-upstream-ofdma-configuration). Dependencies: OFCFG-M2.
+  Owners and acceptance: B implements typed conversion and shared geometry. Lead integrates facade, wheel, CLI and persistence. Exercise both spacings, masks/holes, independent mixed-IUC and pilot/FEC oracles, timings, negative and bound cases, deterministic waveform recovery and atomic admission. Compare native Python/Rust/CLI results and errors.
+  Status: Not started. [Owner map](features/simplified-ofdma/design.md#existing-owners-and-reuse-decisions), [test plan](features/simplified-ofdma/compatibility.md#independent-acceptance-plan).
+
+<a id="task-ofcfg-m4"></a>
+- [ ] **OFCFG-M4** Accept the example workflows and compatibility manifest.
+  Requirements: [REQ-OFCFG-06](../requirements.md#req-ofcfg-06), [REQ-OFCFG-07](../requirements.md#req-ofcfg-07).
+  Architecture: [Architecture](../architecture.md#simplified-upstream-ofdma-configuration). Dependencies: OFCFG-M3.
+  Owners and acceptance: C and E. Add validated Basic examples including a desktop-shipped starter and automated independent inventory enumeration. Repair the two recorded ideal-bundle README digests. Exercise each documented loader, runnable examples, canonical/controls/measurement inputs, native bounds, output planes and existing saved round trips. Track new GUI views separately through M5–M9.
+  Status: Not started. [File inventory](features/simplified-ofdma/examples.json), [baseline gaps and required regressions](features/simplified-ofdma/compatibility.md).
+
+<a id="task-ofcfg-m5"></a>
+- [ ] **OFCFG-M5** Deliver the Basic and Advanced Qt workspace.
+  Requirements: [REQ-OFCFG-02](../requirements.md#req-ofcfg-02), [REQ-OFCFG-06](../requirements.md#req-ofcfg-06), [REQ-OFCFG-08](../requirements.md#req-ofcfg-08), [REQ-OFCFG-09](../requirements.md#req-ofcfg-09).
+  Architecture: [Architecture](../architecture.md#simplified-upstream-ofdma-configuration). Dependencies: OFCFG-M4.
+  Owners and acceptance: D and lead. Reuse the direction shell. Test native load/wrong loader, viewed vs scheduled IUC, input readiness, Advanced JSON, effective policies, stale/failed/canceled Apply, project persistence, accessible controls and direction isolation. Verify public API boundary. Capture dark/light and validation-state PNGs and obtain user approval.
+  Status: Not started. [Qt checkpoints](features/simplified-ofdma/design.md#qt-checkpoints), [planned evidence](features/simplified-ofdma/validation.md#later-gates).
+
+<a id="task-ofcfg-m6"></a>
+- [ ] **OFCFG-M6** Deliver the UCD frequency-plan graphic.
+  Requirements: [REQ-OFCFG-03](../requirements.md#req-ofcfg-03), [REQ-OFCFG-08](../requirements.md#req-ofcfg-08), [REQ-OFCFG-09](../requirements.md#req-ofcfg-09).
+  Architecture: [Architecture](../architecture.md#simplified-upstream-ofdma-configuration). Dependencies: OFCFG-M5 including visual approval.
+  Owners and acceptance: D and E. Render full native physical geometry at both spacings. Test bounds, active/extents, mandatory vs user exclusions, unused bands, reference availability, pan/zoom/fit, tooltip and selected carrier. Inspect actual PNGs and obtain user approval.
+  Status: Not started. [Qt checkpoints](features/simplified-ofdma/design.md#qt-checkpoints), [scientific oracles](features/simplified-ofdma/compliance.md).
+
+<a id="task-ofcfg-m7"></a>
+- [ ] **OFCFG-M7** Deliver the IUC modulation graphic.
+  Requirements: [REQ-OFCFG-04](../requirements.md#req-ofcfg-04), [REQ-OFCFG-08](../requirements.md#req-ofcfg-08), [REQ-OFCFG-09](../requirements.md#req-ofcfg-09).
+  Architecture: [Architecture](../architecture.md#simplified-upstream-ofdma-configuration). Dependencies: OFCFG-M6 including visual approval.
+  Owners and acceptance: D and E. Test independent IUC selection, native loading/group boundaries, split physical spans, zero-load and pilot/complementary roles on real grants, available/absent original overrides and bounded viewport. Inspect actual mixed-IUC PNGs and obtain user approval.
+  Status: Not started. [Qt checkpoints](features/simplified-ofdma/design.md#qt-checkpoints), [group oracle](features/simplified-ofdma/compliance.md).
+
+<a id="task-ofcfg-m8"></a>
+- [ ] **OFCFG-M8** Deliver the synthetic MAP allocation graphic.
+  Requirements: [REQ-OFCFG-05](../requirements.md#req-ofcfg-05), [REQ-OFCFG-08](../requirements.md#req-ofcfg-08), [REQ-OFCFG-09](../requirements.md#req-ofcfg-09).
+  Architecture: [Architecture](../architecture.md#simplified-upstream-ofdma-configuration). Dependencies: OFCFG-M7 including visual approval.
+  Owners and acceptance: D and E. Reuse the existing public grid. Check grant IUC/identity, frame timing, granted vs unallocated positions, exclusions and unused overlays, known pilot roles and request bounds against the snapshot. Inspect actual allocation PNGs and obtain user approval.
+  Status: Not started. [Qt checkpoints](features/simplified-ofdma/design.md#qt-checkpoints), [test plan](features/simplified-ofdma/compatibility.md#independent-acceptance-plan).
+
+<a id="task-ofcfg-m9"></a>
+- [ ] **OFCFG-M9** Accept the integrated workflow.
+  Requirements: [REQ-OFCFG-01](../requirements.md#req-ofcfg-01), [REQ-OFCFG-02](../requirements.md#req-ofcfg-02), [REQ-OFCFG-03](../requirements.md#req-ofcfg-03), [REQ-OFCFG-04](../requirements.md#req-ofcfg-04), [REQ-OFCFG-05](../requirements.md#req-ofcfg-05), [REQ-OFCFG-06](../requirements.md#req-ofcfg-06), [REQ-OFCFG-07](../requirements.md#req-ofcfg-07), [REQ-OFCFG-08](../requirements.md#req-ofcfg-08), [REQ-OFCFG-09](../requirements.md#req-ofcfg-09), [REQ-OFCFG-10](../requirements.md#req-ofcfg-10).
+  Architecture: [Architecture](../architecture.md#simplified-upstream-ofdma-configuration). Dependencies: OFCFG-M8 including visual approval.
+  Owners and acceptance: Lead, E and F. Meet both specification and integrated numerical gates for each supported mode. Verify every documented example through its intended load/inspect/run/Save/Open path. Run full applicable workspace, CLI, installed native Python, Qt/QML, downstream and packaging regressions. Check delivered examples, guides, skills, links and platform limitations. Present final rendered PNGs for approval.
+  Status: Not started. [Acceptance plan](features/simplified-ofdma/compatibility.md#independent-acceptance-plan), [scientific release gate](features/simplified-ofdma/compliance.md#acceptance-boundary).
+
+<a id="upstream-iuc-designer"></a>
+The [original IUC checklist](features/upstream-burst-profile-designer/retired-baseline.md#upstream-iuc-designer)
+retains the six retired milestones below. The user replaced that proposal before
+implementation. None earned graphical acceptance.
+
+<a id="task-iuc-ui-01"></a>IUC-UI-01 ·
+<a id="task-iuc-ui-02"></a>IUC-UI-02 ·
+<a id="task-iuc-ui-03"></a>IUC-UI-03 ·
+<a id="task-iuc-ui-04"></a>IUC-UI-04 ·
+<a id="task-iuc-ui-05"></a>IUC-UI-05 ·
+<a id="task-iuc-ui-06"></a>IUC-UI-06.
+
 ## Unified Qt presentation refinements
 
 <a id="task-ui-ds-labels-01"></a>
