@@ -53,7 +53,7 @@ Historical receipts include actual Qt model runs and post-run resource-grid, res
 | M2 contract | For each spacing, transcribe independently checkable frequency and group expectations with their pinned clause/table and simulator policy. Specify exact Hz edges, carrier zero, interval convention, inclusive canonical ends, untouched adjacent boundaries, and error fields/categories. Include unknown/kind/version, oversized integer and input-size cases. Compare against fixed expected data authored independently of the builder. |
 | M3 conversion | Exercise both ends of the FFT, integer alignment, reversed/empty/overflowing/out-of-channel intervals, overlaps, exclusions, unused bands and active-resource holes. Test default modulation with no overrides, two overrides in one data IUC, two IUCs on the same physical grid, zero-loading and ineligible pattern/minislot transitions. Compare the full generated groups, physical spans, edge pilots/complementary cells, selected grant, interleaving and LDPC capacity/shortening/padding against independent literals and existing scientific vectors. Reject unrepresentable layouts atomically. |
 | M3 public consumers | Feed identical simplified bytes and equivalent canonical controls through Rust, installed native Python and CLI. Compare semantic canonical output, planned grant, execution settings, retained original/source provenance, actual codeword outcomes, BER and measured-availability states. Compare errors by structured category and field. Keep process-relative identities out of cross-process equality. |
-| M4 example registry and compatibility | Add an automated inventory test that independently enumerates delivered files; enforce unique registered paths, proper loader/class/version, bundle joins against the existing project manifest, source/provenance digests and each expected result. Test the wrong-loader traps described above. Repair the two ideal README records against the current file bytes and retain all other hashes. Maintain independently authored positive/negative fixtures for new inputs. |
+| M4 example registry and compatibility | Add an automated inventory test that independently enumerates delivered files; enforce unique registered paths, proper loader/class/version, bundle joins against the existing project manifest, source/provenance digests and each expected result. Test the wrong-loader traps described above. Recheck the corrected ideal README records alongside all other packaged bytes. Maintain independently authored positive/negative fixtures for new inputs. |
 | M4, M5–M8 user paths | For every runnable source use its documented entry, check admitted settings, selected IUC, exact physical UCD/IUC/grant views when available, readiness and actual bounded RxMER/FEC/PRBS observations. Use each saved project for Save As/reopen with exact input/retention policies. Keep measured projects inspectable on the admitted planes. Failure, Cancel and stale preview must preserve the accepted runnable project. Missing optional input and a valid empty/unavailable result retain their explicit state. |
 | M5–M8 visual evidence | Capture the running application on actual 25/50 kHz input at a consistent 1600×900 or larger. Inspect dark/light, readable legend and geometry, clipping, scaling, selection and keyboard/zoom behavior. Obtain the user’s approval before each dependent visual milestone. Screenshots of an existing dialog or a test mock cannot exercise these new workflows. |
 | M9 integration | Run complete applicable workspace, Qt/QML, installed Rust/Python parity, CLI, directional projects and packaging at the integration gate. Preserve the downstream selected-profile and incomplete-recovery regression oracles. Compare delivered source/CLI/UI inventories against their package scopes. Record platform, commands, timing, pass/fail, exclusions and evidence in the official record. |
@@ -61,3 +61,28 @@ Historical receipts include actual Qt model runs and post-run resource-grid, res
 Reuse the existing [canonical document tests](../../../../crates/ofdma/tests/configuration_json.rs), [grant capacity vectors](../../../../crates/ofdma/tests/grant_plan.rs), [pilot vectors](../../../../crates/ofdma/tests/upstream_pilots.rs), [resource grid API tests](../../../../crates/ofdma/tests/api_resource_grid.rs), [CLI parity cases](../../../../crates/cli/tests/upstream.rs) and [measured association tests](../../../../crates/pnm-input/tests/upstream_association.rs). Compare against the scientific expectations and provenance in the [DOCSIS compliance matrix](compliance.md). A paired implementation and a self-recovered waveform are compatibility evidence. Specification claims require their separately sourced numerical expectations.
 
 For save/load and packaging, extend [directional Rust cases](../../../../crates/pnm-input/tests/directional_workbench_examples.rs), [installed parity cases](../../../../bindings/python/tests/test_directional_workbench_examples.py), [Qt transactional project tests](../../../../apps/qt/src/upstream/workbench/project_tests.rs), [QML grid tests](../../../../apps/qt/tests/upstream/tst_resource_grid.qml) and [package inventory checks](../../../../tools/packaging/test_packaging.py). M0 did not rerun the full regressions or build wheels. Rerun affected consumer gates when public admission or saved-source handling changes.
+
+## Post-review package verification
+
+At the M1 baseline the full-CLI payload test failed on the packaged 50 kHz
+README (1,744 bytes, recorded 1,309). Both ideal manifests now record length and
+SHA-256 from the exact tracked README blobs, including the 1,853-byte 25 kHz
+README. The other 26 entries and four original-source digests matched. All 26
+packaging tests passed locally after the repair. The four scientific inputs and
+saved projects retain their original bytes. This resolves the README portion
+of [OFCFG-M4](../../checklist.md#task-ofcfg-m4). New Basic examples and the
+remaining M4 acceptance tests depend on the builder.
+
+The [hosted preflight](https://github.com/mgarcia01752/merlin/actions/runs/46755101799/job/143028401434)
+on `e743fc0d` failed at the same size assertion. Its Ubuntu desktop, source
+analysis and RustSec jobs passed. Windows and native jobs were skipped. The
+[earlier Ubuntu desktop log](https://github.com/mgarcia01752/merlin/actions/runs/46733318726/job/142950320125)
+records a timed-out receive in the downstream closed-loop terminal-disposal test.
+The [earlier Windows log](https://github.com/mgarcia01752/merlin/actions/runs/46408995950/job/141815291277)
+records two project-load failures with Windows error 161, four recovery
+fixture failures on original-path validation and one failed protected capture
+path assertion. Those logs establish the failing operations. They do not
+establish a Windows pass for a later revision. Another
+[preflight log](https://github.com/mgarcia01752/merlin/actions/runs/46716405594/job/142889556426)
+records denied access to a process executable under `/proc` in two cleanup tests.
+The cleanup tool refused to proceed on incomplete inspection.

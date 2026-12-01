@@ -41,8 +41,8 @@ cases above the native engine, without invoking the proposed builder.
 The two stale records concern the README byte count/digest in
 `examples/workbench/upstream/{ideal-25khz,ideal-50khz}/provenance.json`.
 The scientific inputs and all four embedded source/companion identities checked
-by the example audit matched. M4 owns the metadata corrections and the regression
-that independently enumerates files and verifies digests.
+by the example audit matched. The [post-review package verification](compatibility.md#post-review-package-verification)
+records the metadata repair. M4 retains the independent inventory regression.
 
 ## Requirement to evidence matrix
 

@@ -759,7 +759,7 @@ Each graphical gate also requires user approval.
 - [ ] **OFCFG-M4** Accept the example workflows and compatibility manifest.
   Requirements: [REQ-OFCFG-06](../requirements.md#req-ofcfg-06), [REQ-OFCFG-07](../requirements.md#req-ofcfg-07).
   Architecture: [Architecture](../architecture.md#simplified-upstream-ofdma-configuration). Dependencies: OFCFG-M3.
-  Owners and acceptance: C and E. Add validated Basic examples including a desktop-shipped starter and automated independent inventory enumeration. Repair the two recorded ideal-bundle README digests. Exercise each documented loader, runnable examples, canonical/controls/measurement inputs, native bounds, output planes and existing saved round trips. Track new GUI views separately through M5–M9.
+  Owners and acceptance: C and E. Add validated Basic examples including a desktop-shipped starter and automated independent inventory enumeration. Recheck the two repaired ideal-bundle README digests during package staging. Exercise each documented loader, runnable examples, canonical/controls/measurement inputs, native bounds, output planes and existing saved round trips. Track new GUI views separately through M5–M9.
   Status: Not started. [File inventory](features/simplified-ofdma/examples.json), [baseline gaps and required regressions](features/simplified-ofdma/compatibility.md).
 
 <a id="task-ofcfg-m5"></a>
