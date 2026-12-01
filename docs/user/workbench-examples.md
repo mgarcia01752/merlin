@@ -71,6 +71,38 @@ estimate variant and notch-strength comparisons. They retain their saved inputs
 and limits; impairment demos can produce decoder errors. A completed simulation
 and successful source recovery are separate outcomes.
 
+## Exercise the upstream blocks
+
+For the full input walkthrough, open
+[synthetic-rxmer-25khz/workbench.merlin.json](../../examples/workbench/upstream/synthetic-rxmer-25khz/workbench.merlin.json)
+in the current checkout build. A
+[direct VM launch command](../development/commands.md#open-a-complete-upstream-example-on-the-vm)
+avoids accidentally opening a separately installed older application.
+
+1. After Open, check that Upstream is selected, the configuration/input blocks
+   are green and Start is enabled. PRBS-RX awaits an actual run.
+2. Click UCD, IUC, MAP, PRBS-TX, Channel Simulator and CMTS Receiver to inspect
+   the accepted settings. Close or Cancel leaves the example unchanged.
+   Measured-plan settings are read-only where the backend requires reloading
+   the whole plan; the ideal projects provide the synthetic scalar editors.
+3. Open UCD, RxMER and CM Pre-Eq and choose **View Capture** to inspect their
+   embedded original inputs. Viewing a capture does not apply a new experiment.
+4. Press **Start** and wait for **Upstream Completed**. Open **PRBS-RX**:
+   full reference recovery must be Verified, with zero unverified bits and
+   zero bit errors. Its stripe becomes green only after those actual results.
+5. In **CM Transmitter**, use **QAM**, **Spectrum** and **Resource Grid**.
+   In **Channel Simulator** or **CMTS Receiver**, inspect the response; use
+   **Inspect FEC / LLR** in the receiver or PRBS-RX for decoder observations.
+
+Repeat with the 50 kHz project to exercise the other numerology. Yellow
+configuration blocks or a disabled Start after a successful Open are not an
+expected state for these saved examples. Check the visible loading error and
+which executable was launched; do not substitute green indicators for missing
+accepted configuration. See [upstream controls](upstream-workbench.md) for
+editing, capture inspection and instrument limits.
+
+![Synthetic 25 kHz upstream workbench after Start, with PRBS-RX showing complete recovery and zero bit errors](../images/workbench/upstream-example-verified-dark.png)
+
 ## Expected results with the saved settings
 
 The saved seeds, observation durations and decoder limits are reproducible.

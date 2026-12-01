@@ -1,5 +1,30 @@
 # Workbench example bundles and installed Open defaults
 
+## UI-EXAMPLES-04: VM launch and block exercise follow-up
+
+The December 1, 2026 follow-up reproduces the reported
+`upstream/ideal-25khz/workbench.merlin.json` through the actual VM File/Open path,
+then Start and PRBS-RX. The current checkout loads accepted inputs, completes
+4,216 compared bits and shows zero unverified bits and errors. All four upstream
+saved projects pass the existing production Qt model's Open/run/resource-grid/
+QAM/spectrum/response/FEC test. All twenty saved projects pass native admission;
+their bytes still match the earlier scenario execution evidence.
+
+The VM also has a separate installed desktop executable reporting 0.3.6; the
+checkout executable reports 0.5.1. This does not prove which executable was used
+in the user's earlier session. No current example or loader defect was reproduced,
+so saved inputs, scientific behavior and readiness rules are preserved. Add the
+[direct full-scenario command](../../commands.md#open-a-complete-upstream-example-on-the-vm)
+and [block walkthrough](../../../user/workbench-examples.md#exercise-the-upstream-blocks)
+to make the selected executable and optional ideal-channel input explicit.
+
+Requirement, architecture and task ownership remain
+[REQ-UI-EXAMPLES-04](../../../requirements.md#req-ui-examples-04),
+[curated examples](../../../architecture.md#curated-workbench-examples-and-open-location)
+and [UI-EXAMPLES-04](../../checklist.md#task-ui-examples-04); no historical
+acceptance is replaced. The [follow-up receipt](readiness-review.json) records
+executed checks, reuse boundaries and the remaining startup notice separately.
+
 ## UI-EXAMPLES-04: Complete example execution and truthful readiness
 
 Every runnable manifest entry, including its saved companions, must support

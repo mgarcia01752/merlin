@@ -4,6 +4,12 @@ Use File → Open and select `workbench.merlin.json`. The Upstream tab loads
 an idle, configured project. Press Start to run; open PRBS-RX to inspect
 the recovered-source comparison and FEC results. No capture hardware is used.
 
+This ideal example deliberately has no RxMER input: its RxMER stripe is grey
+(**Not used**), and PRBS-RX is grey (**Awaiting results**) before Start. Accepted
+configuration blocks are green. To exercise the RxMER input as well, open
+[synthetic-rxmer-50khz/workbench.merlin.json](../synthetic-rxmer-50khz/workbench.merlin.json).
+See the [block exercise guide](../../../../docs/user/workbench-examples.md#exercise-the-upstream-blocks).
+
 `configuration.json` is the exact embedded source, copied from `examples/cli/upstream/us-50khz.json`.
 The saved runtime options preserve its grant, sample, chunk and timeout limits.
 Observation retention explicitly selects six taps: TX output, RX input, TX grid,

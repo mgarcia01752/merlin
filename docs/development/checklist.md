@@ -2087,6 +2087,9 @@ and the
   artifact gate; 236 affected QML and 26 packaging cases pass. Formatting,
   Clippy, boundary and links pass; native Open/Start verifies all 4,216 bits in
   the complete 25 kHz upstream example. Existing completed history is preserved.
+  [VM follow-up](features/workbench-examples/readiness-review.json): rechecked
+  all 20 native admissions, all four upstream Qt model runs/instruments and
+  actual File/Open/Start; documented the current-checkout launch and block tour.
 
 <a id="task-ui-open-01"></a>
 - [x] **UI-OPEN-01** Default native Open to installed/source example resources,

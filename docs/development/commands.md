@@ -56,6 +56,35 @@ terminal or configure display forwarding. Never reuse an old XWayland
 authorization filename. Both recipes require the existing executable and local
 Qt SDK; neither builds them. See [Qt setup and VM launch](qt.md).
 
+## Open a complete upstream example on the VM
+
+This opens the checkout executable directly with the synthetic 25 kHz scenario.
+It includes UCD, CMTS RxMER, Pre-Eq and the saved instrument budgets:
+
+```bash
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
+MERLIN_QT_RUNTIME_DIR="$MERLIN_PROJECT_ROOT/local/qt/6.8.3/gcc_64" \
+"$MERLIN_PROJECT_ROOT/local/workbench/launch.sh" \
+  --workbench "$MERLIN_PROJECT_ROOT/examples/workbench/upstream/synthetic-rxmer-25khz/workbench.merlin.json"
+```
+
+Press **Start**, then open **PRBS-RX** to check actual recovery. See the
+[block exercise guide](../user/workbench-examples.md#exercise-the-upstream-blocks).
+Use `synthetic-rxmer-50khz` in the path for the other numerology. The ideal
+examples run too, but intentionally have no RxMER input. Loading stays idle;
+verification becomes green only after a successful run.
+
+This uses the optional local wrapper described above. If it is absent, append
+the same `--workbench` argument to the direct-executable launch recipe. A desktop
+icon or the `merlin` command can select a separately installed, older application;
+check its version separately from this checkout. To check this executable:
+
+```bash
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
+LD_LIBRARY_PATH="$MERLIN_PROJECT_ROOT/local/qt/6.8.3/gcc_64/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+"$MERLIN_PROJECT_ROOT/apps/qt/target/release/merlin-qt" --version
+```
+
 ## Rebuild after UI changes
 
 ```bash
