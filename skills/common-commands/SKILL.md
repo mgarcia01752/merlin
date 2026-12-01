@@ -26,3 +26,8 @@ If a command cannot be verified, state its prerequisites and verification limit;
 do not invent flags or report it executed. Validate changed shell syntax, local
 links and skill discovery. Documentation alone does not require rebuilding the
 application or exercising destructive, publishing or installation commands.
+
+Use `MERLIN_PROJECT_ROOT` in maintained cd examples, guarded against an unset
+variable and quoted for spaces. Link the local environment setup instructions.
+First-time setup starts from the cloned checkout; do not require an unset root
+variable to bootstrap itself. Never make CI or installed runtime depend on it.

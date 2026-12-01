@@ -22,7 +22,7 @@ simulation or needs Qt, a modem or a server.
 From the checkout root, prepare a separate local documentation environment:
 
 ```bash
-cd /home/dev01/Projects/merlin &&
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
 python3 -m venv local/api-docs &&
 PYTHONPATH= local/api-docs/bin/python -m pip install -r tools/python/api-docs-requirements.txt
 ```
@@ -31,7 +31,7 @@ Build the current wheel using the [Python setup guide](../user/python/README.md)
 Install that wheel into the documentation environment, then build:
 
 ```bash
-cd /home/dev01/Projects/merlin &&
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
 PYTHONPATH= local/api-docs/bin/python -m pip install --no-index --force-reinstall \
   local/python-wheels/merlin_ofdm-0.4.0-cp310-cp310-linux_x86_64.whl &&
 PYTHONPATH= local/api-docs/bin/python tools/python/build_api_reference.py
@@ -74,7 +74,7 @@ Python pages and replaces only its own generated documentation directories.
 retain their previous content. A standalone Rust rebuild is also available:
 
 ```bash
-cd /home/dev01/Projects/merlin &&
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
 RUSTDOCFLAGS="-D warnings" scripts/cargo-local.sh doc \
   -p merlin -p merlin-api -p docsis-ofdm-fec -p docsis-ofdma -p pnm-input \
   --features high-level-api --no-deps --locked
@@ -96,7 +96,7 @@ Rust-validated units/ranges; result quantities identify their units and ownershi
 Run tooling checks with:
 
 ```bash
-cd /home/dev01/Projects/merlin &&
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
 PYTHONPATH= python3 -m unittest discover -s tools/python -p test_api_reference.py -v
 ```
 

@@ -40,7 +40,7 @@ candidate/commit/tag before recovery. Never move or overwrite public tags.
 build, commit, create tags or push.
 
 Supply copy/paste commands beginning with
-cd /home/dev01/Projects/merlin &&
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
 unless explicitly asked to execute. Adding release tooling is not authorization
 to release. Native CLI validation/release workflows are prepared under .github/workflows/.
 Initial workflows test Ubuntu 22.04, 24.04 and 26.04 x64, then publish the

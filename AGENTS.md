@@ -192,7 +192,7 @@ Use tools/git/git-save.sh --commit-msg and tools/git/git-push.sh. Inspect all
 tracked/staged/untracked changes before writing a message. Format Feature:,
 BugFix: or Documentation:, followed by - detail lines and - Tests:, at most60
 characters per message line. Supply commands unless asked to execute.
-Begin Git command blocks with cd /home/dev01/Projects/merlin &&.
+Begin Git command blocks with cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&.
 
 VERSION is canonical. tools/bump-version.sh synchronizes every local package and
 Cargo.lock. Combined --tag-patch/--tag-minor/--tag-major modes require clean master,
@@ -270,3 +270,12 @@ Edit tools/python/templates/integration.md.in, not the generated guide. Never in
 published wheels, hashes or supported platforms from a version/tag alone.
 Keep generated/downloaded archives and wheels ignored; required source fixtures
 need an explicit reviewed exception.
+
+## Development checkout root
+
+Use `MERLIN_PROJECT_ROOT` in user-facing cd commands, for example
+`cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&`.
+`install.sh --register-env` registers the current physical checkout without
+dependency setup. Successful development setup does the same. Preserve unrelated
+Bash startup content and distinguish registration from loading the current shell.
+See [docs/development/project-environment.md](docs/development/project-environment.md); helper scripts still derive their own roots.

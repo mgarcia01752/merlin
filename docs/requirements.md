@@ -2524,3 +2524,13 @@ without authorizing its execution or requiring another checkout.
 Architecture: [guidance owner](architecture.md#engineering-guidance-ownership).
 Task: [DEV-COMMANDS-01](development/checklist.md#task-dev-commands-01).
 Owner/acceptance: [design](development/features/engineering-guidance/design.md#dev-commands-01-commonly-requested-commands).
+
+### REQ-DEV-ENV-01
+
+Development setup MUST register MERLIN_PROJECT_ROOT through backed-up, idempotent
+managed user Bash blocks. Environment-only registration MUST avoid dependencies
+and builds; check/dry-run MUST not mutate files. Conflicts require explicit
+replacement, current-shell loading must be explained, and scripts/runtime remain
+independent of the export. Architecture: [owner](architecture.md#development-checkout-environment).
+Task: [DEV-ENV-01](development/checklist.md#task-dev-env-01).
+Owner/tests/acceptance: [design](development/features/project-environment/design.md).

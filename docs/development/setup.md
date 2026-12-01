@@ -16,8 +16,10 @@ unverified. Run from a MERLIN checkout as your normal user:
 
 The install action uses sudo apt-get for missing system packages. It prepares
 Rust 1.85.1 (from rust-toolchain.toml), rustfmt/Clippy, Qt 6.8.3 gcc_64 and locked
-Cargo dependencies. It does not compile, test, install the application, change
-shell profiles or start services. Check and dry-run never install or download.
+Cargo dependencies. It does not compile, test, install the application or start
+services. Successful setup also [registers the checkout root](project-environment.md)
+in managed user Bash blocks, with backups. Check and dry-run never install,
+download or change shell files.
 The exact package list lives in scripts/install-development.sh.
 
 | Development area | Included prerequisites |

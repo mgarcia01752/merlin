@@ -3753,3 +3753,13 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [focused skill acceptance](features/disk-cleanup/validation.json):
   33 tests, metadata/discovery, syntax, links and traceability pass; local preview
   removed nothing. No scientific or hosted rebuild required or claimed.
+
+<a id="task-dev-env-01"></a>
+- [x] **DEV-ENV-01** Register a persistent namespaced checkout root.
+  Requirements: [REQ-DEV-ENV-01](../requirements.md#req-dev-env-01).
+  Dependencies: DEV-COMMANDS-01.
+  Architecture: [environment owner](../architecture.md#development-checkout-environment).
+  Files/acceptance: [design](features/project-environment/design.md).
+  Evidence: [14 fixture/setup cases and host acceptance](features/project-environment/validation.json);
+  syntax, links and traceability pass. Fresh login/interactive Bash loads the
+  registered root; unchanged startup bytes/indexes are verified.

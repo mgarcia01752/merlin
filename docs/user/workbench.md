@@ -444,7 +444,7 @@ Spectrum acquisition details appear below the axes and can be hidden with
 Launch the built desktop with a workbench path to skip the file chooser:
 
 ```bash
-cd /home/dev01/Projects/merlin &&
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
 ./apps/qt/target/release/merlin-qt \
   --workbench examples/workbench/downstream/multi-rxmer-2/workbench.merlin.json
 ```
@@ -452,7 +452,7 @@ cd /home/dev01/Projects/merlin &&
 Or read its JSON from standard input:
 
 ```bash
-cd /home/dev01/Projects/merlin &&
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
 ./apps/qt/target/release/merlin-qt --workbench - \
   < examples/workbench/downstream/multi-rxmer-2/workbench.merlin.json
 ```

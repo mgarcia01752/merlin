@@ -18,6 +18,7 @@ MODE=install
 usage() {
   cat <<'HELP'
 Usage: ./install.sh --development [--check | --dry-run]
+       ./install.sh --register-env [--check | --dry-run] [--replace]
 
   -d, --development  Set up Ubuntu 22.04/24.04/26.04 x64 development
       --check        Report package/tool/source readiness without changes
@@ -26,7 +27,8 @@ Usage: ./install.sh --development [--check | --dry-run]
 
 Install mode uses sudo apt-get only for missing system packages. Run as your
 normal user. Rust, Qt and pinned dependency sources stay under ignored local/.
-No application install, compilation, tests, services or shell-profile changes.
+No application install, compilation, tests or services. Successful setup registers
+the checkout-root export in managed user Bash blocks, with backups.
 HELP
 }
 for argument in "$@"; do
@@ -109,6 +111,7 @@ if [[ "$MODE" == check ]]; then
   exit $?
 fi
 if [[ "$MODE" == dry-run ]]; then
+  printf 'Would register the project-root export in managed Bash startup blocks.\n'
   printf 'Would install missing apt packages and project-local Rust/Qt, then cargo fetch --locked for CLI and Qt.\n'
   printf 'No dependency source is copied into tracked MERLIN directories. No compilation or tests.\n'
   exit 0
@@ -145,4 +148,5 @@ python3 "${PROJECT_DIR}/tools/development/qt_sdk.py" install
 "${SCRIPT_DIR}/cargo-local.sh" fetch --manifest-path "${PROJECT_DIR}/Cargo.toml" --locked
 CARGO_HOME="${PROJECT_DIR}/local/merlin-cargo" "${SCRIPT_DIR}/cargo-local.sh" fetch --manifest-path "${PROJECT_DIR}/apps/qt/Cargo.toml" --locked
 bash "${PROJECT_DIR}/install.sh" --development --check
+bash "${PROJECT_DIR}/install.sh" --register-env
 printf 'Development setup ready. Build with scripts/qt-desktop.sh build.\n'

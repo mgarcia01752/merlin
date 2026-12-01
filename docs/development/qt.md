@@ -90,7 +90,7 @@ Set QT_SDK_DIR to an existing SDK or place it under local/qt/6.8.3/gcc_64.
 Keep the SDK inside MERLIN so development does not require another checkout:
 
 ```bash
-cd /home/dev01/Projects/merlin
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}"
 export QT_SDK_DIR="$PWD/local/qt/6.8.3/gcc_64"
 scripts/qt-desktop.sh build
 scripts/qt-desktop.sh run

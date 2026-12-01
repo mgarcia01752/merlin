@@ -172,3 +172,5 @@ reviewed CableLabs guidance, searchable V05/V02 text and original PDF links.
 
 Latest [backend execution authorization](backend-execution-authorization.md) permits
 focused local commits and continuous integration, with no push or release.
+
+- [Persistent checkout-root environment](project-environment.md) · [Common commands](commands.md)

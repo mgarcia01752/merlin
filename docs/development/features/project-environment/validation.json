@@ -1,0 +1,30 @@
+{
+  "task": "DEV-ENV-01",
+  "date": "2026-12-01",
+  "scope": "Developer environment registration and maintained command documentation; no application runtime/scientific changes.",
+  "tests": {
+    "environment": 10,
+    "setup": 4
+  },
+  "failed": 0,
+  "skipped": 0,
+  "executed": [
+    "Standalone helper and public installer action exercised with disposable HOME/XDG and real Bash startup.",
+    "Repeat registration, original bytes/modes, backups, shared lock, root conflicts, metacharacters, redirected/modified config and read-only modes pass.",
+    "Existing installer/bootstrap tests pass without package managers or network.",
+    "Bash syntax, applicable entrypoint ShellCheck, relevant docs/skill/link checks pass.",
+    "Actual authorized account registration: fresh interactive and login Bash processes load the namespaced root.",
+    "Repeated actual registration/check/dry-run preserve startup hashes/mtimes and create no additional backups.",
+    "Feature documentation, integration traceability and generated Python integration guide consistency pass."
+  ],
+  "host_limits": "Ubuntu 22.04 ordinary-user Bash evidence; actual logout/relogin is left to the user. Other shells, Windows persistence, fresh-OS provisioning, dependency installation and application builds were not executed or claimed.",
+  "preservation": "Environment registration does not stage, commit or reset work. Earlier index-preservation receipts passed. An external local commit captured previously staged UI/docs during final review; it is preserved. Current environment source/test hashes remain unchanged.",
+  "not_required": "Application Rust/Qt/Java, scientific vectors, native Python wheels, packaging and hosted platform suites: no relevant runtime/algorithm/API/serialization changes.",
+  "source_sha256": {
+    "tools/development/project_environment.py": "031fc650d18b2705254fa607663196d1508a96ae8feed5526f39277eacfce8ae",
+    "tools/development/tests/test_project_environment.py": "577bc9f9fa5ba75930af67ab50c3e94167b2bcd8ec81717e8369a7ea3b410681",
+    "install.sh": "831e1716c1e5aac2b3f3ca3aeba9d7d415e44da2d74dd26d60bf91e356384032",
+    "scripts/install-development.sh": "730ea17025dd184114f6deecd85dabde4f88b6313083edf8687dfcf5a0d1f725"
+  },
+  "final_review_head": "312d7e4d3b9cd36643e1d4e2d60da671ce740eb3"
+}

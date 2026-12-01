@@ -4730,3 +4730,11 @@ paths and partial failure from successful removal. See the
 [user commands](user/disk-cleanup.md).
 The discoverable [cleanup skill](../skills/disk-cleanup/SKILL.md) guides selection,
 preview, preservation and reporting without expanding the user's cleanup scope.
+
+### Development checkout environment
+
+The [registration helper](../tools/development/project_environment.py) owns
+MERLIN_PROJECT_ROOT exports and marked user Bash blocks; install.sh dispatches
+environment-only requests and successful development setup invokes registration.
+Build/runtime discovery stays independent. See the [user contract](development/project-environment.md)
+and [design](development/features/project-environment/design.md).

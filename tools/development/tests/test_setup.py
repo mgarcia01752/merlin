@@ -26,7 +26,7 @@ class SetupTests(unittest.TestCase):
         self.workspace = tempfile.TemporaryDirectory(dir=area)
         self.addCleanup(self.workspace.cleanup)
         self.root = Path(self.workspace.name)
-        for name in ("install.sh", "scripts/install-development.sh", "rust-toolchain.toml"):
+        for name in ("install.sh", "scripts/install-development.sh", "tools/development/project_environment.py", "rust-toolchain.toml"):
             target = self.root / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, target)
@@ -39,7 +39,8 @@ class SetupTests(unittest.TestCase):
         self.command("python3", "exit 1")
         for command in ("sudo", "curl"):
             self.command(command, f'touch "{self.root}/forbidden"; exit 99')
-        self.environment = dict(os.environ, PATH=f"{self.bin}:{os.environ['PATH']}")
+        self.environment = dict(os.environ, PATH=f"{self.bin}:{os.environ['PATH']}", HOME=str(self.root / "home"), XDG_CONFIG_HOME=str(self.root / "home/.config"))
+        (self.root / "home").mkdir()
         self.environment.pop("QT_SDK_DIR", None)
 
     def command(self, name, body):

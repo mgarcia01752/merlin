@@ -2,15 +2,16 @@
 
 [Documentation](../README.md) · [Developer guide](README.md)
 
-Run these in Bash on the development VM. Commands begin in the MERLIN checkout;
-they do not install software or require another project checkout.
+Run these in Bash after [registering the checkout environment](project-environment.md).
+`MERLIN_PROJECT_ROOT` is loaded by new Bash sessions or the documented source command.
+Commands do not require a workstation-specific checkout path or another repository.
 
 ## View MERLIN on the VM
 
 The existing VM has a local launch-only wrapper. Use the MERLIN-local Qt runtime:
 
 ```bash
-cd /home/dev01/Projects/merlin &&
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
 MERLIN_QT_RUNTIME_DIR="$PWD/local/qt/6.8.3/gcc_64" \
 ./local/workbench/launch.sh
 ```
@@ -21,7 +22,7 @@ state, so it is not guaranteed in a fresh checkout. If it is absent or has been
 regenerated to use Cargo, launch the existing binary directly:
 
 ```bash
-cd /home/dev01/Projects/merlin &&
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
 if [[ -z "${DISPLAY:-}" ]]; then
   while IFS='=' read -r setting value; do
     case "$setting" in
@@ -45,7 +46,7 @@ Qt SDK; neither builds them. See [Qt setup and VM launch](qt.md).
 ## Rebuild after UI changes
 
 ```bash
-cd /home/dev01/Projects/merlin &&
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
 scripts/qt-desktop.sh build
 ```
 
@@ -56,7 +57,7 @@ invokes Cargo and may compile before opening the UI.
 ## Check the affected Qt feature
 
 ```bash
-cd /home/dev01/Projects/merlin &&
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
 scripts/qt-desktop.sh check
 ```
 
@@ -68,14 +69,14 @@ targeted tests for smaller changes under the [testing strategy](features/unified
 Preview this checkout's inactive debug compiler caches first:
 
 ```bash
-cd /home/dev01/Projects/merlin &&
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
 python3 -B tools/maintenance/disk_cleanup.py --repo .
 ```
 
 After reviewing the selection, remove only the eligible caches:
 
 ```bash
-cd /home/dev01/Projects/merlin &&
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
 python3 -B tools/maintenance/disk_cleanup.py --repo . --apply
 ```
 
@@ -88,12 +89,12 @@ Cleanup can make the next build slower; skipped paths are not reclaimed space.
 ## Disk and Git status
 
 ```bash
-cd /home/dev01/Projects/merlin &&
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
 df -h .
 ```
 
 ```bash
-cd /home/dev01/Projects/merlin &&
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
 git status --short --branch
 ```
 

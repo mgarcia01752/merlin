@@ -14,7 +14,7 @@ non-ignored changes, including new files. Private development evidence, PDFs,
 local toolchains and target/ remain ignored.
 
 ```bash
-cd /home/dev01/Projects/merlin &&
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
 tools/git/git-save.sh --commit-msg "Feature: Describe the complete change
 - Describe the implementation
 - Tests: Record actual validation"
@@ -26,7 +26,7 @@ commits work in a new repository once Git author identity is configured.
 ## Push
 
 ```bash
-cd /home/dev01/Projects/merlin &&
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
 tools/git/git-push.sh
 ```
 
@@ -70,7 +70,7 @@ remain. Output explicitly reports omitted checks. GitHub CI, CodeQL, audits and
 installed-package release gates remain unchanged. Default behavior runs everything.
 
 ```bash
-cd /home/dev01/Projects/merlin &&
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
 tools/git/git-push.sh --tag-patch --skip-test
 ```
 
@@ -81,7 +81,7 @@ For full-gate pushes, missing checks remain failures.
 ## Local bump preview
 
 ```bash
-cd /home/dev01/Projects/merlin &&
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
 tools/bump-version.sh --bump patch --dry-run
 ```
 
@@ -93,7 +93,7 @@ Git commit, tag or push occurs. Major resets minor/patch; minor resets patch.
 After saving and merging reviewed work to master:
 
 ```bash
-cd /home/dev01/Projects/merlin &&
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
 tools/git/git-push.sh --tag-patch
 ```
 
@@ -127,7 +127,7 @@ Use `--resume` with the same bump mode when validation stopped before the
 release commit was created:
 
 ```bash
-cd /home/dev01/Projects/merlin &&
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
 tools/git/git-push.sh --tag-patch --resume
 ```
 
@@ -144,7 +144,7 @@ instead. Ordinary push and `--force` retain their existing clean-tree guards.
 ## Quick local tests
 
 ```bash
-cd /home/dev01/Projects/merlin &&
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
 tools/git/git-push.sh --tag-patch --test-quick
 ```
 
@@ -161,7 +161,7 @@ unless explicitly reviewed into that manifest. The launcher prints omissions;
 `--skip-test` and `--test-quick` cannot be combined. Local-only use:
 
 ```bash
-cd /home/dev01/Projects/merlin &&
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
 scripts/test-local.sh all --test-quick
 ```
 

@@ -19,9 +19,9 @@ changed. Normal operation keeps loading details concise; diagnostics are opt-in.
 Example from a configured VM desktop terminal:
 
 ```bash
-cd /home/dev01/Projects/merlin &&
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
 QT_QUICK_CONTROLS_STYLE=Fusion \
-LD_LIBRARY_PATH=/home/dev01/Projects/PNM-Viewer-Toolkit/local/qt/6.8.3/gcc_64/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH} \
+LD_LIBRARY_PATH="$MERLIN_PROJECT_ROOT/local/qt/6.8.3/gcc_64/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
 ./apps/qt/target/release/merlin-qt --debug-ui \
   --workbench examples/workbench/downstream/multi-rxmer-2/workbench.merlin.json \
   2>>merlin-debug.log
