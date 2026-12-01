@@ -2,8 +2,8 @@
   "schema_version": 1,
   "authority": "This is the complete per-operation row data for compatibility-matrix.md; docs/development/checklist.md alone owns delivery completion.",
   "scope": "Complete per-operation Rust and installed native Python rows, including aliases, macro-expanded methods, language-specific constructors, fields and constants. Named regressions establish their declared owner scope; metadata alone is not scientific execution.",
-  "compiler_inventory_command": "python3 -B tools/validation/rust_api_inventory.py --output docs/development/local/unified-qt-workbench/file-01-edited-configuration/rust-exports.json",
-  "native_metadata_origin": "docs/development/local/unified-qt-workbench/file-01-edited-configuration/native/native-exports.json",
+  "compiler_inventory_command": "python3 -B tools/validation/rust_api_inventory.py --docs \"$CARGO_TARGET_DIR/doc\" --output docs/development/local/ofcfg-audit/rust-exports.json",
+  "native_metadata_origin": "docs/development/local/ofcfg-audit/native-exports.json",
   "contracts": {
     "ownership.borrowed": "Rust borrows input/self for the declared lifetime. Returned references remain tied to the owner; native counterparts return owned copies. No zero-copy Python claim.",
     "ownership.mutable": "Exclusive mutable Rust session; accepted values are owned snapshots. Invalid replacement preserves prior accepted state; configuration does not start work.",
@@ -184,7 +184,12 @@
     "status.uiu-file-01-configuration-edits": "Optional configuration provenance input accepted in existing Rust/native operations; Qt adoption and parent UIU-FILE-01 remain incomplete.",
     "evidence.synthetic_rxmer": "../upstream-synthetic-rxmer/test-results.json: literal Rust header/scaling and error tests, complete pnm-input regression, actual installed native compatibility, and separately executed Rust/Python examples. No field interoperability claim.",
     "units.synthetic_rxmer": "RxMER dB and quarter-dB octets, original physical carrier indices, spacing kHz, frequency Hz, unsigned Unix epoch seconds, explicit CM/CCAP/RPD/interface identities and finite byte/entry budgets.",
-    "evidence.upstream_rxmer_design": "../upstream-synthetic-rxmer/designer-api-results.json: literal Rust effects, bounded immutable synthetic configuration, both grids and installed native parity against separate Rust outputs; generator/downstream compatibility retained."
+    "evidence.upstream_rxmer_design": "../upstream-synthetic-rxmer/designer-api-results.json: literal Rust effects, bounded immutable synthetic configuration, both grids and installed native parity against separate Rust outputs; generator/downstream compatibility retained.",
+    "units.ofcfg": "Integer Hz and half-open carrier-center selectors, inclusive FFT bin indices, logical minislot indices, loading and pilot indices. Run settings and observations retain the canonical physical units.",
+    "errors.ofcfg": "BasicOfdmaError carries category, stable field, original JSON pointer, optional interval in Hz, optional IUC and original cause. Immutable admission or editing leaves accepted state intact.",
+    "units.ofcfg-project": "Schema 4 stores three exact UTF-8 sources and their SHA-256 digests, effective options and receiver observation settings. Each source is bounded to 16 MiB and contributes to the existing aggregate byte budget.",
+    "evidence.ofcfg": "../simplified-ofdma/operation-test-results.json records exact named Rust and installed native Python runs plus measured compiler and wheel inventories.",
+    "status.ofcfg": "Implemented in the Rust facade. Direct Python exports and indirect projections are identified per operation. The recorded validation used Linux x86_64."
   },
   "type_exports": {
     "downstream": [
@@ -1148,6 +1153,18 @@
       },
       {
         "export": "merlin::upstream::BankDocument",
+        "kind": "struct"
+      },
+      {
+        "export": "merlin::upstream::BasicOfdmaConfiguration",
+        "kind": "struct"
+      },
+      {
+        "export": "merlin::upstream::BasicOfdmaError",
+        "kind": "struct"
+      },
+      {
+        "export": "merlin::upstream::BasicProfileInspection",
         "kind": "struct"
       },
       {
@@ -14249,25 +14266,29 @@
       "lifecycle_behavior": "lifecycle.configure",
       "report_contract": {
         "rust_return": "ApiResult<()>",
-        "scope": "Declared typed output; report/configuration schemas remain independent. Borrowed returns retain Rust lifetimes, native views own copies."
+        "scope": "Declared typed output; report/configuration schemas remain independent. Borrowed returns retain Rust lifetimes, native views own copies. A successful replacement clears previously accepted Basic lineage."
       },
       "compatibility": "compatibility.us",
       "requirement": [
         "REQ-COM-API-09",
-        "REQ-US-API-01"
+        "REQ-US-API-01",
+        "REQ-OFCFG-02"
       ],
       "checklist": [
         "INT-RUST-01",
-        "INT-PY-01"
+        "INT-PY-01",
+        "OFCFG-M3"
       ],
       "tests": {
         "rust": [
-          "crates/ofdma/tests/experiment.rs::both_numerologies_high_level_exact_source_coverage_and_owned_results"
+          "crates/ofdma/tests/experiment.rs::both_numerologies_high_level_exact_source_coverage_and_owned_results",
+          "crates/pnm-input/tests/basic_project.rs::version_direction_template_hash_and_unknown_fields_are_checked"
         ],
         "python": {
           "status": "installed native owner regression",
           "cases": [
-            "bindings/python/tests/test_upstream_experiment.py::NativeTests.test_independently_executed_rust_and_python_scientific_parity"
+            "bindings/python/tests/test_upstream_experiment.py::NativeTests.test_independently_executed_rust_and_python_scientific_parity",
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_schema_four_preserves_lineage_after_advanced_edit_and_atomic_rejection"
           ]
         }
       },
@@ -30749,7 +30770,7 @@
       "lifecycle_behavior": "lifecycle.configure",
       "report_contract": {
         "rust_return": "Result<Project, ProjectError>",
-        "scope": "Independent original-preserving direction project. Returned existing public request/session types preserve directional ownership, settings, errors and lifecycle. No execution on load/export. Optional configuration original_document keeps exact source bytes/hash separate from current accepted document values, with independent input bounds; existing omitted shapes and measured inputs remain unchanged."
+        "scope": "Independent original-preserving direction project. Returned existing public request/session types preserve directional ownership, settings, errors and lifecycle. No execution on load/export. Optional configuration original_document keeps exact source bytes/hash separate from current accepted document values, with independent input bounds; existing omitted shapes and measured inputs remain unchanged. Schema 4 validates the Basic recipe, generated base, current document and hashes."
       },
       "compatibility": "compatibility.uiu-api-05-project",
       "requirement": [
@@ -30757,11 +30778,13 @@
         "REQ-UIU-13",
         "REQ-UIU-22",
         "REQ-UIU-23",
-        "REQ-UIU-24"
+        "REQ-UIU-24",
+        "REQ-OFCFG-02"
       ],
       "checklist": [
         "UIU-API-05",
-        "UIU-FILE-01"
+        "UIU-FILE-01",
+        "OFCFG-M3"
       ],
       "tests": {
         "rust": [
@@ -30786,7 +30809,8 @@
           "crates/pnm-input/tests/project_configuration_edits.rs::edited_public_fields_runtime_overrides_and_exact_originals_survive_both_mode_runs",
           "crates/pnm-input/tests/project_configuration_edits.rs::absent_original_retains_old_wire_shape_and_admission_behavior",
           "crates/pnm-input/tests/project_configuration_edits.rs::invalid_original_current_or_wrong_family_reject_without_changing_accepted_project",
-          "crates/pnm-input/tests/project_configuration_edits.rs::original_configuration_keeps_the_existing_independent_document_byte_ceiling"
+          "crates/pnm-input/tests/project_configuration_edits.rs::original_configuration_keeps_the_existing_independent_document_byte_ceiling",
+          "crates/pnm-input/tests/basic_project.rs::regenerated_base_rejects_inconsistent_state_and_preserves_equivalent_source_spelling"
         ],
         "python": {
           "status": "Historical baseline cases plus targeted current installed edit/provenance parity; complete native gate remains final acceptance.",
@@ -30807,7 +30831,8 @@
             "bindings/python/tests/test_namespaces.py::NamespaceImports.test_installed_imports_and_legacy_identity",
             "bindings/python/tests/test_namespaces.py::NamespaceImports.test_stub_signatures_and_root_alias",
             "bindings/python/tests/test_project_configuration_edits.py::ProjectConfigurationEdits.test_edited_projects_preserve_values_originals_and_independent_rust_parity",
-            "bindings/python/tests/test_project_configuration_edits.py::ProjectConfigurationEdits.test_old_shape_and_invalid_original_are_compatible_and_structured"
+            "bindings/python/tests/test_project_configuration_edits.py::ProjectConfigurationEdits.test_old_shape_and_invalid_original_are_compatible_and_structured",
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_project_rejects_corrupt_basic_and_inequivalent_generated_document"
           ],
           "scope": "Actual schema3 downstream FEC/observations, both upstream numerologies, original measured sources, separate Rust-process parity, legacy compatibility, invalid/duplicate fields, input bounds, owned sessions and aggregate input storage."
         }
@@ -31003,7 +31028,7 @@
       "lifecycle_behavior": "lifecycle.inspect",
       "report_contract": {
         "rust_return": "&[u8] \u24d8",
-        "scope": "Independent original-preserving direction project. Returned existing public request/session types preserve directional ownership, settings, errors and lifecycle. No execution on load/export."
+        "scope": "Independent original-preserving direction project. Returned existing public request/session types preserve directional ownership, settings, errors and lifecycle. No execution on load/export. Schema 4 exposes the unchanged serialized envelope bytes."
       },
       "compatibility": "compatibility.uiu-api-05-project",
       "requirement": [
@@ -31011,10 +31036,12 @@
         "REQ-UIU-13",
         "REQ-UIU-22",
         "REQ-UIU-23",
-        "REQ-UIU-24"
+        "REQ-UIU-24",
+        "REQ-OFCFG-02"
       ],
       "checklist": [
-        "UIU-API-05"
+        "UIU-API-05",
+        "OFCFG-M3"
       ],
       "tests": {
         "rust": [
@@ -31035,7 +31062,8 @@
           "crates/merlin/tests/namespaces.rs::upstream_error_categories_keep_offsets_and_original_domain_causes",
           "crates/merlin/tests/namespaces.rs::upstream_facade_retains_actual_receiver_estimates_through_independent_owner",
           "crates/merlin/tests/namespaces.rs::upstream_facade_exposes_actual_soft_metrics_without_requiring_estimate_retention",
-          "crates/merlin/tests/namespaces.rs::upstream_facade_exposes_compatible_qam_references_and_original_stage_pairs"
+          "crates/merlin/tests/namespaces.rs::upstream_facade_exposes_compatible_qam_references_and_original_stage_pairs",
+          "crates/pnm-input/tests/basic_project.rs::regenerated_base_rejects_inconsistent_state_and_preserves_equivalent_source_spelling"
         ],
         "python": {
           "status": "15 scoped installed native project/saved-plan/namespace cases passed without skips",
@@ -31083,7 +31111,7 @@
       "lifecycle_behavior": "lifecycle.inspect",
       "report_contract": {
         "rust_return": "Result<String, ProjectError>",
-        "scope": "Independent original-preserving direction project. Returned existing public request/session types preserve directional ownership, settings, errors and lifecycle. No execution on load/export. Optional configuration original_document keeps exact source bytes/hash separate from current accepted document values, with independent input bounds; existing omitted shapes and measured inputs remain unchanged."
+        "scope": "Independent original-preserving direction project. Returned existing public request/session types preserve directional ownership, settings, errors and lifecycle. No execution on load/export. Optional configuration original_document keeps exact source bytes/hash separate from current accepted document values, with independent input bounds; existing omitted shapes and measured inputs remain unchanged. Schema 4 retains exact Basic and generated sources across Advanced edits."
       },
       "compatibility": "compatibility.uiu-api-05-project",
       "requirement": [
@@ -31091,11 +31119,13 @@
         "REQ-UIU-13",
         "REQ-UIU-22",
         "REQ-UIU-23",
-        "REQ-UIU-24"
+        "REQ-UIU-24",
+        "REQ-OFCFG-02"
       ],
       "checklist": [
         "UIU-API-05",
-        "UIU-FILE-01"
+        "UIU-FILE-01",
+        "OFCFG-M3"
       ],
       "tests": {
         "rust": [
@@ -31120,7 +31150,8 @@
           "crates/pnm-input/tests/project_configuration_edits.rs::edited_public_fields_runtime_overrides_and_exact_originals_survive_both_mode_runs",
           "crates/pnm-input/tests/project_configuration_edits.rs::absent_original_retains_old_wire_shape_and_admission_behavior",
           "crates/pnm-input/tests/project_configuration_edits.rs::invalid_original_current_or_wrong_family_reject_without_changing_accepted_project",
-          "crates/pnm-input/tests/project_configuration_edits.rs::original_configuration_keeps_the_existing_independent_document_byte_ceiling"
+          "crates/pnm-input/tests/project_configuration_edits.rs::original_configuration_keeps_the_existing_independent_document_byte_ceiling",
+          "crates/pnm-input/tests/basic_project.rs::advanced_edit_and_independent_observation_overrides_round_trip_and_recover"
         ],
         "python": {
           "status": "Historical baseline cases plus targeted current installed edit/provenance parity; complete native gate remains final acceptance.",
@@ -31141,7 +31172,8 @@
             "bindings/python/tests/test_namespaces.py::NamespaceImports.test_installed_imports_and_legacy_identity",
             "bindings/python/tests/test_namespaces.py::NamespaceImports.test_stub_signatures_and_root_alias",
             "bindings/python/tests/test_project_configuration_edits.py::ProjectConfigurationEdits.test_edited_projects_preserve_values_originals_and_independent_rust_parity",
-            "bindings/python/tests/test_project_configuration_edits.py::ProjectConfigurationEdits.test_old_shape_and_invalid_original_are_compatible_and_structured"
+            "bindings/python/tests/test_project_configuration_edits.py::ProjectConfigurationEdits.test_old_shape_and_invalid_original_are_compatible_and_structured",
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_schema_four_preserves_lineage_after_advanced_edit_and_atomic_rejection"
           ],
           "scope": "Actual schema3 downstream FEC/observations, both upstream numerologies, original measured sources, separate Rust-process parity, legacy compatibility, invalid/duplicate fields, input bounds, owned sessions and aggregate input storage."
         }
@@ -31250,7 +31282,7 @@
       "lifecycle_behavior": "lifecycle.configure",
       "report_contract": {
         "rust_return": "Result<Simulation, ProjectError>",
-        "scope": "Independent original-preserving direction project. Returned existing public request/session types preserve directional ownership, settings, errors and lifecycle. No execution on load/export. Optional configuration original_document keeps exact source bytes/hash separate from current accepted document values, with independent input bounds; existing omitted shapes and measured inputs remain unchanged."
+        "scope": "Independent original-preserving direction project. Returned existing public request/session types preserve directional ownership, settings, errors and lifecycle. No execution on load/export. Optional configuration original_document keeps exact source bytes/hash separate from current accepted document values, with independent input bounds; existing omitted shapes and measured inputs remain unchanged. Schema 4 restores effective options, receiver policy and Basic lineage."
       },
       "compatibility": "compatibility.uiu-api-05-project",
       "requirement": [
@@ -31258,11 +31290,13 @@
         "REQ-UIU-13",
         "REQ-UIU-22",
         "REQ-UIU-23",
-        "REQ-UIU-24"
+        "REQ-UIU-24",
+        "REQ-OFCFG-02"
       ],
       "checklist": [
         "UIU-API-05",
-        "UIU-FILE-01"
+        "UIU-FILE-01",
+        "OFCFG-M3"
       ],
       "tests": {
         "rust": [
@@ -31287,7 +31321,8 @@
           "crates/pnm-input/tests/project_configuration_edits.rs::edited_public_fields_runtime_overrides_and_exact_originals_survive_both_mode_runs",
           "crates/pnm-input/tests/project_configuration_edits.rs::absent_original_retains_old_wire_shape_and_admission_behavior",
           "crates/pnm-input/tests/project_configuration_edits.rs::invalid_original_current_or_wrong_family_reject_without_changing_accepted_project",
-          "crates/pnm-input/tests/project_configuration_edits.rs::original_configuration_keeps_the_existing_independent_document_byte_ceiling"
+          "crates/pnm-input/tests/project_configuration_edits.rs::original_configuration_keeps_the_existing_independent_document_byte_ceiling",
+          "crates/pnm-input/tests/basic_project.rs::advanced_edit_and_independent_observation_overrides_round_trip_and_recover"
         ],
         "python": {
           "status": "Historical baseline cases plus targeted current installed edit/provenance parity; complete native gate remains final acceptance.",
@@ -31308,7 +31343,8 @@
             "bindings/python/tests/test_namespaces.py::NamespaceImports.test_installed_imports_and_legacy_identity",
             "bindings/python/tests/test_namespaces.py::NamespaceImports.test_stub_signatures_and_root_alias",
             "bindings/python/tests/test_project_configuration_edits.py::ProjectConfigurationEdits.test_edited_projects_preserve_values_originals_and_independent_rust_parity",
-            "bindings/python/tests/test_project_configuration_edits.py::ProjectConfigurationEdits.test_old_shape_and_invalid_original_are_compatible_and_structured"
+            "bindings/python/tests/test_project_configuration_edits.py::ProjectConfigurationEdits.test_old_shape_and_invalid_original_are_compatible_and_structured",
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_schema_four_preserves_lineage_after_advanced_edit_and_atomic_rejection"
           ],
           "scope": "Actual schema3 downstream FEC/observations, both upstream numerologies, original measured sources, separate Rust-process parity, legacy compatibility, invalid/duplicate fields, input bounds, owned sessions and aggregate input storage."
         }
@@ -31337,7 +31373,7 @@
       "lifecycle_behavior": "lifecycle.inspect",
       "report_contract": {
         "rust_return": "Result<ProjectCollectionInfo, ProjectError>",
-        "scope": "Independent original-preserving direction project. Returned existing public request/session types preserve directional ownership, settings, errors and lifecycle. No execution on load/export. Optional configuration original_document keeps exact source bytes/hash separate from current accepted document values, with independent input bounds; existing omitted shapes and measured inputs remain unchanged."
+        "scope": "Independent original-preserving direction project. Returned existing public request/session types preserve directional ownership, settings, errors and lifecycle. No execution on load/export. Optional configuration original_document keeps exact source bytes/hash separate from current accepted document values, with independent input bounds; existing omitted shapes and measured inputs remain unchanged. Schema 4 charges all three stored source lengths."
       },
       "compatibility": "compatibility.uiu-api-05-project",
       "requirement": [
@@ -31345,11 +31381,13 @@
         "REQ-UIU-13",
         "REQ-UIU-22",
         "REQ-UIU-23",
-        "REQ-UIU-24"
+        "REQ-UIU-24",
+        "REQ-OFCFG-02"
       ],
       "checklist": [
         "UIU-API-05",
-        "UIU-FILE-01"
+        "UIU-FILE-01",
+        "OFCFG-M3"
       ],
       "tests": {
         "rust": [
@@ -31374,7 +31412,8 @@
           "crates/pnm-input/tests/project_configuration_edits.rs::edited_public_fields_runtime_overrides_and_exact_originals_survive_both_mode_runs",
           "crates/pnm-input/tests/project_configuration_edits.rs::absent_original_retains_old_wire_shape_and_admission_behavior",
           "crates/pnm-input/tests/project_configuration_edits.rs::invalid_original_current_or_wrong_family_reject_without_changing_accepted_project",
-          "crates/pnm-input/tests/project_configuration_edits.rs::original_configuration_keeps_the_existing_independent_document_byte_ceiling"
+          "crates/pnm-input/tests/project_configuration_edits.rs::original_configuration_keeps_the_existing_independent_document_byte_ceiling",
+          "crates/pnm-input/tests/basic_project.rs::regenerated_base_rejects_inconsistent_state_and_preserves_equivalent_source_spelling"
         ],
         "python": {
           "status": "Historical baseline cases plus targeted current installed edit/provenance parity; complete native gate remains final acceptance.",
@@ -31503,7 +31542,7 @@
       "lifecycle_behavior": "lifecycle.configure",
       "report_contract": {
         "rust_return": "Result<Self, ProjectError>",
-        "scope": "Independent original-preserving direction project. Returned existing public request/session types preserve directional ownership, settings, errors and lifecycle. No execution on load/export. Optional configuration original_document keeps exact source bytes/hash separate from current accepted document values, with independent input bounds; existing omitted shapes and measured inputs remain unchanged."
+        "scope": "Independent original-preserving direction project. Returned existing public request/session types preserve directional ownership, settings, errors and lifecycle. No execution on load/export. Optional configuration original_document keeps exact source bytes/hash separate from current accepted document values, with independent input bounds; existing omitted shapes and measured inputs remain unchanged. Schema 4 validates the Basic recipe, generated base, current document and hashes."
       },
       "compatibility": "compatibility.uiu-api-05-project",
       "requirement": [
@@ -31511,11 +31550,13 @@
         "REQ-UIU-13",
         "REQ-UIU-22",
         "REQ-UIU-23",
-        "REQ-UIU-24"
+        "REQ-UIU-24",
+        "REQ-OFCFG-02"
       ],
       "checklist": [
         "UIU-API-05",
-        "UIU-FILE-01"
+        "UIU-FILE-01",
+        "OFCFG-M3"
       ],
       "tests": {
         "rust": [
@@ -31540,7 +31581,8 @@
           "crates/pnm-input/tests/project_configuration_edits.rs::edited_public_fields_runtime_overrides_and_exact_originals_survive_both_mode_runs",
           "crates/pnm-input/tests/project_configuration_edits.rs::absent_original_retains_old_wire_shape_and_admission_behavior",
           "crates/pnm-input/tests/project_configuration_edits.rs::invalid_original_current_or_wrong_family_reject_without_changing_accepted_project",
-          "crates/pnm-input/tests/project_configuration_edits.rs::original_configuration_keeps_the_existing_independent_document_byte_ceiling"
+          "crates/pnm-input/tests/project_configuration_edits.rs::original_configuration_keeps_the_existing_independent_document_byte_ceiling",
+          "crates/pnm-input/tests/basic_project.rs::regenerated_base_rejects_inconsistent_state_and_preserves_equivalent_source_spelling"
         ],
         "python": {
           "status": "Historical baseline cases plus targeted current installed edit/provenance parity; complete native gate remains final acceptance.",
@@ -31561,7 +31603,8 @@
             "bindings/python/tests/test_namespaces.py::NamespaceImports.test_installed_imports_and_legacy_identity",
             "bindings/python/tests/test_namespaces.py::NamespaceImports.test_stub_signatures_and_root_alias",
             "bindings/python/tests/test_project_configuration_edits.py::ProjectConfigurationEdits.test_edited_projects_preserve_values_originals_and_independent_rust_parity",
-            "bindings/python/tests/test_project_configuration_edits.py::ProjectConfigurationEdits.test_old_shape_and_invalid_original_are_compatible_and_structured"
+            "bindings/python/tests/test_project_configuration_edits.py::ProjectConfigurationEdits.test_old_shape_and_invalid_original_are_compatible_and_structured",
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_project_rejects_corrupt_basic_and_inequivalent_generated_document"
           ],
           "scope": "Actual schema3 downstream FEC/observations, both upstream numerologies, original measured sources, separate Rust-process parity, legacy compatibility, invalid/duplicate fields, input bounds, owned sessions and aggregate input storage."
         }
@@ -31757,7 +31800,7 @@
       "lifecycle_behavior": "lifecycle.inspect",
       "report_contract": {
         "rust_return": "&[u8] \u24d8",
-        "scope": "Independent original-preserving direction project. Returned existing public request/session types preserve directional ownership, settings, errors and lifecycle. No execution on load/export."
+        "scope": "Independent original-preserving direction project. Returned existing public request/session types preserve directional ownership, settings, errors and lifecycle. No execution on load/export. Schema 4 exposes the unchanged serialized envelope bytes."
       },
       "compatibility": "compatibility.uiu-api-05-project",
       "requirement": [
@@ -31765,10 +31808,12 @@
         "REQ-UIU-13",
         "REQ-UIU-22",
         "REQ-UIU-23",
-        "REQ-UIU-24"
+        "REQ-UIU-24",
+        "REQ-OFCFG-02"
       ],
       "checklist": [
-        "UIU-API-05"
+        "UIU-API-05",
+        "OFCFG-M3"
       ],
       "tests": {
         "rust": [
@@ -31789,7 +31834,8 @@
           "crates/merlin/tests/namespaces.rs::upstream_error_categories_keep_offsets_and_original_domain_causes",
           "crates/merlin/tests/namespaces.rs::upstream_facade_retains_actual_receiver_estimates_through_independent_owner",
           "crates/merlin/tests/namespaces.rs::upstream_facade_exposes_actual_soft_metrics_without_requiring_estimate_retention",
-          "crates/merlin/tests/namespaces.rs::upstream_facade_exposes_compatible_qam_references_and_original_stage_pairs"
+          "crates/merlin/tests/namespaces.rs::upstream_facade_exposes_compatible_qam_references_and_original_stage_pairs",
+          "crates/pnm-input/tests/basic_project.rs::regenerated_base_rejects_inconsistent_state_and_preserves_equivalent_source_spelling"
         ],
         "python": {
           "status": "15 scoped installed native project/saved-plan/namespace cases passed without skips",
@@ -31837,7 +31883,7 @@
       "lifecycle_behavior": "lifecycle.inspect",
       "report_contract": {
         "rust_return": "Result<String, ProjectError>",
-        "scope": "Independent original-preserving direction project. Returned existing public request/session types preserve directional ownership, settings, errors and lifecycle. No execution on load/export. Optional configuration original_document keeps exact source bytes/hash separate from current accepted document values, with independent input bounds; existing omitted shapes and measured inputs remain unchanged."
+        "scope": "Independent original-preserving direction project. Returned existing public request/session types preserve directional ownership, settings, errors and lifecycle. No execution on load/export. Optional configuration original_document keeps exact source bytes/hash separate from current accepted document values, with independent input bounds; existing omitted shapes and measured inputs remain unchanged. Schema 4 retains exact Basic and generated sources across Advanced edits."
       },
       "compatibility": "compatibility.uiu-api-05-project",
       "requirement": [
@@ -31845,11 +31891,13 @@
         "REQ-UIU-13",
         "REQ-UIU-22",
         "REQ-UIU-23",
-        "REQ-UIU-24"
+        "REQ-UIU-24",
+        "REQ-OFCFG-02"
       ],
       "checklist": [
         "UIU-API-05",
-        "UIU-FILE-01"
+        "UIU-FILE-01",
+        "OFCFG-M3"
       ],
       "tests": {
         "rust": [
@@ -31874,7 +31922,8 @@
           "crates/pnm-input/tests/project_configuration_edits.rs::edited_public_fields_runtime_overrides_and_exact_originals_survive_both_mode_runs",
           "crates/pnm-input/tests/project_configuration_edits.rs::absent_original_retains_old_wire_shape_and_admission_behavior",
           "crates/pnm-input/tests/project_configuration_edits.rs::invalid_original_current_or_wrong_family_reject_without_changing_accepted_project",
-          "crates/pnm-input/tests/project_configuration_edits.rs::original_configuration_keeps_the_existing_independent_document_byte_ceiling"
+          "crates/pnm-input/tests/project_configuration_edits.rs::original_configuration_keeps_the_existing_independent_document_byte_ceiling",
+          "crates/pnm-input/tests/basic_project.rs::advanced_edit_and_independent_observation_overrides_round_trip_and_recover"
         ],
         "python": {
           "status": "Historical baseline cases plus targeted current installed edit/provenance parity; complete native gate remains final acceptance.",
@@ -31895,7 +31944,8 @@
             "bindings/python/tests/test_namespaces.py::NamespaceImports.test_installed_imports_and_legacy_identity",
             "bindings/python/tests/test_namespaces.py::NamespaceImports.test_stub_signatures_and_root_alias",
             "bindings/python/tests/test_project_configuration_edits.py::ProjectConfigurationEdits.test_edited_projects_preserve_values_originals_and_independent_rust_parity",
-            "bindings/python/tests/test_project_configuration_edits.py::ProjectConfigurationEdits.test_old_shape_and_invalid_original_are_compatible_and_structured"
+            "bindings/python/tests/test_project_configuration_edits.py::ProjectConfigurationEdits.test_old_shape_and_invalid_original_are_compatible_and_structured",
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_schema_four_preserves_lineage_after_advanced_edit_and_atomic_rejection"
           ],
           "scope": "Actual schema3 downstream FEC/observations, both upstream numerologies, original measured sources, separate Rust-process parity, legacy compatibility, invalid/duplicate fields, input bounds, owned sessions and aggregate input storage."
         }
@@ -32004,7 +32054,7 @@
       "lifecycle_behavior": "lifecycle.configure",
       "report_contract": {
         "rust_return": "Result<Simulation, ProjectError>",
-        "scope": "Independent original-preserving direction project. Returned existing public request/session types preserve directional ownership, settings, errors and lifecycle. No execution on load/export. Optional configuration original_document keeps exact source bytes/hash separate from current accepted document values, with independent input bounds; existing omitted shapes and measured inputs remain unchanged."
+        "scope": "Independent original-preserving direction project. Returned existing public request/session types preserve directional ownership, settings, errors and lifecycle. No execution on load/export. Optional configuration original_document keeps exact source bytes/hash separate from current accepted document values, with independent input bounds; existing omitted shapes and measured inputs remain unchanged. Schema 4 restores effective options, receiver policy and Basic lineage."
       },
       "compatibility": "compatibility.uiu-api-05-project",
       "requirement": [
@@ -32012,11 +32062,13 @@
         "REQ-UIU-13",
         "REQ-UIU-22",
         "REQ-UIU-23",
-        "REQ-UIU-24"
+        "REQ-UIU-24",
+        "REQ-OFCFG-02"
       ],
       "checklist": [
         "UIU-API-05",
-        "UIU-FILE-01"
+        "UIU-FILE-01",
+        "OFCFG-M3"
       ],
       "tests": {
         "rust": [
@@ -32041,7 +32093,8 @@
           "crates/pnm-input/tests/project_configuration_edits.rs::edited_public_fields_runtime_overrides_and_exact_originals_survive_both_mode_runs",
           "crates/pnm-input/tests/project_configuration_edits.rs::absent_original_retains_old_wire_shape_and_admission_behavior",
           "crates/pnm-input/tests/project_configuration_edits.rs::invalid_original_current_or_wrong_family_reject_without_changing_accepted_project",
-          "crates/pnm-input/tests/project_configuration_edits.rs::original_configuration_keeps_the_existing_independent_document_byte_ceiling"
+          "crates/pnm-input/tests/project_configuration_edits.rs::original_configuration_keeps_the_existing_independent_document_byte_ceiling",
+          "crates/pnm-input/tests/basic_project.rs::advanced_edit_and_independent_observation_overrides_round_trip_and_recover"
         ],
         "python": {
           "status": "Historical baseline cases plus targeted current installed edit/provenance parity; complete native gate remains final acceptance.",
@@ -32062,7 +32115,8 @@
             "bindings/python/tests/test_namespaces.py::NamespaceImports.test_installed_imports_and_legacy_identity",
             "bindings/python/tests/test_namespaces.py::NamespaceImports.test_stub_signatures_and_root_alias",
             "bindings/python/tests/test_project_configuration_edits.py::ProjectConfigurationEdits.test_edited_projects_preserve_values_originals_and_independent_rust_parity",
-            "bindings/python/tests/test_project_configuration_edits.py::ProjectConfigurationEdits.test_old_shape_and_invalid_original_are_compatible_and_structured"
+            "bindings/python/tests/test_project_configuration_edits.py::ProjectConfigurationEdits.test_old_shape_and_invalid_original_are_compatible_and_structured",
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_schema_four_preserves_lineage_after_advanced_edit_and_atomic_rejection"
           ],
           "scope": "Actual schema3 downstream FEC/observations, both upstream numerologies, original measured sources, separate Rust-process parity, legacy compatibility, invalid/duplicate fields, input bounds, owned sessions and aggregate input storage."
         }
@@ -32091,7 +32145,7 @@
       "lifecycle_behavior": "lifecycle.inspect",
       "report_contract": {
         "rust_return": "Result<ProjectCollectionInfo, ProjectError>",
-        "scope": "Independent original-preserving direction project. Returned existing public request/session types preserve directional ownership, settings, errors and lifecycle. No execution on load/export. Optional configuration original_document keeps exact source bytes/hash separate from current accepted document values, with independent input bounds; existing omitted shapes and measured inputs remain unchanged."
+        "scope": "Independent original-preserving direction project. Returned existing public request/session types preserve directional ownership, settings, errors and lifecycle. No execution on load/export. Optional configuration original_document keeps exact source bytes/hash separate from current accepted document values, with independent input bounds; existing omitted shapes and measured inputs remain unchanged. Schema 4 charges all three stored source lengths."
       },
       "compatibility": "compatibility.uiu-api-05-project",
       "requirement": [
@@ -32099,11 +32153,13 @@
         "REQ-UIU-13",
         "REQ-UIU-22",
         "REQ-UIU-23",
-        "REQ-UIU-24"
+        "REQ-UIU-24",
+        "REQ-OFCFG-02"
       ],
       "checklist": [
         "UIU-API-05",
-        "UIU-FILE-01"
+        "UIU-FILE-01",
+        "OFCFG-M3"
       ],
       "tests": {
         "rust": [
@@ -32128,7 +32184,8 @@
           "crates/pnm-input/tests/project_configuration_edits.rs::edited_public_fields_runtime_overrides_and_exact_originals_survive_both_mode_runs",
           "crates/pnm-input/tests/project_configuration_edits.rs::absent_original_retains_old_wire_shape_and_admission_behavior",
           "crates/pnm-input/tests/project_configuration_edits.rs::invalid_original_current_or_wrong_family_reject_without_changing_accepted_project",
-          "crates/pnm-input/tests/project_configuration_edits.rs::original_configuration_keeps_the_existing_independent_document_byte_ceiling"
+          "crates/pnm-input/tests/project_configuration_edits.rs::original_configuration_keeps_the_existing_independent_document_byte_ceiling",
+          "crates/pnm-input/tests/basic_project.rs::regenerated_base_rejects_inconsistent_state_and_preserves_equivalent_source_spelling"
         ],
         "python": {
           "status": "Historical baseline cases plus targeted current installed edit/provenance parity; complete native gate remains final acceptance.",
@@ -36516,6 +36573,850 @@
         "rust_return": "ApiResult<ConfigurationDocument>",
         "scope": "Immutable synthetic file design. Rust owns frequency effects, original baseline/recipe provenance, missing physical carriers and actual wire values. Configuration application preserves other fields and starts no simulation."
       }
+    },
+    {
+      "direction": "common",
+      "operation": "merlin::common::Project::from_upstream_basic",
+      "rust_namespace": "merlin::common",
+      "rust_type_method": {
+        "signature": "pub fn from_upstream_basic( simulation: &Simulation, ) -> Result<Project, ProjectError>",
+        "source_file": "crates/pnm-input/src/project/mod.rs",
+        "rustdoc": "merlin/common/struct.Project.html"
+      },
+      "python_namespace": "merlin.common",
+      "python_type_method": {
+        "availability": "installed native method",
+        "native_operation": "merlin.common.Project.from_upstream_basic",
+        "declaration": "Project.from_upstream_basic(simulation)"
+      },
+      "input_ownership": "ownership.borrowed",
+      "units": "units.ofcfg-project",
+      "error_behavior": "errors.uiu-api-05-project",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "report_contract": {
+        "rust_return": "Result<Project, ProjectError>",
+        "scope": "Creates an owned upstream schema-4 project including all three source identities and effective settings."
+      },
+      "compatibility": "compatibility.common",
+      "requirement": [
+        "REQ-OFCFG-02",
+        "REQ-OFCFG-06"
+      ],
+      "checklist": [
+        "OFCFG-M3"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/basic_project.rs::advanced_edit_and_independent_observation_overrides_round_trip_and_recover",
+          "crates/pnm-input/tests/basic_project.rs::regenerated_base_rejects_inconsistent_state_and_preserves_equivalent_source_spelling",
+          "crates/pnm-input/tests/basic_project.rs::version_direction_template_hash_and_unknown_fields_are_checked"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_schema_four_preserves_lineage_after_advanced_edit_and_atomic_rejection",
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_project_rejects_corrupt_basic_and_inequivalent_generated_document"
+          ]
+        }
+      },
+      "evidence": "evidence.ofcfg",
+      "status": "status.ofcfg"
+    },
+    {
+      "direction": "upstream",
+      "operation": "merlin::upstream::BasicOfdmaConfiguration::document",
+      "rust_namespace": "merlin::upstream",
+      "rust_type_method": {
+        "signature": "pub fn document(&self) -> &ConfigurationDocument",
+        "source_file": "crates/ofdma/src/configuration/builder/mod.rs",
+        "rustdoc": "docsis_ofdma/configuration/struct.BasicOfdmaConfiguration.html"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "native_operation": "merlin.upstream.BasicOfdmaConfiguration.document",
+        "declaration": "BasicOfdmaConfiguration.document(self, /)"
+      },
+      "input_ownership": "ownership.borrowed",
+      "units": "units.ofcfg",
+      "error_behavior": "errors.none",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "report_contract": {
+        "rust_return": "&ConfigurationDocument",
+        "scope": "Returns the generated canonical v1 base, including its typed preset and run settings."
+      },
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-OFCFG-02",
+        "REQ-OFCFG-06"
+      ],
+      "checklist": [
+        "OFCFG-M3"
+      ],
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/basic_configuration.rs::golden_canonical_and_physical_profiles_at_both_spacings",
+          "crates/ofdma/tests/basic_configuration.rs::generated_restore_accepts_reformatting_and_rejects_divergent_science"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_both_exact_sources_build_independent_canonical_controls_and_recover",
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_schema_four_preserves_lineage_after_advanced_edit_and_atomic_rejection"
+          ]
+        }
+      },
+      "evidence": "evidence.ofcfg",
+      "status": "status.ofcfg"
+    },
+    {
+      "direction": "upstream",
+      "operation": "merlin::upstream::BasicOfdmaConfiguration::from_json",
+      "rust_namespace": "merlin::upstream",
+      "rust_type_method": {
+        "signature": "pub fn from_json(bytes: &[u8]) -> Result<Self, BasicOfdmaError>",
+        "source_file": "crates/ofdma/src/configuration/builder/mod.rs",
+        "rustdoc": "docsis_ofdma/configuration/struct.BasicOfdmaConfiguration.html"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "native_operation": "merlin.upstream.BasicOfdmaConfiguration.from_json",
+        "declaration": "BasicOfdmaConfiguration.from_json(bytes)"
+      },
+      "input_ownership": "ownership.borrowed",
+      "units": "units.bytes",
+      "error_behavior": "errors.ofcfg",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "report_contract": {
+        "rust_return": "Result<Self, BasicOfdmaError>",
+        "scope": "Admits both numerologies, validates a native transmitting grant and retains exact source bytes."
+      },
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-OFCFG-02",
+        "REQ-OFCFG-03",
+        "REQ-OFCFG-04",
+        "REQ-OFCFG-05",
+        "REQ-OFCFG-06"
+      ],
+      "checklist": [
+        "OFCFG-M3"
+      ],
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/basic_configuration.rs::golden_canonical_and_physical_profiles_at_both_spacings",
+          "crates/ofdma/tests/basic_configuration.rs::all_contract_patch_and_raw_byte_rejections"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_both_exact_sources_build_independent_canonical_controls_and_recover",
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_each_rejection_has_the_contract_category_field_and_pointer"
+          ]
+        }
+      },
+      "evidence": "evidence.ofcfg",
+      "status": "status.ofcfg"
+    },
+    {
+      "direction": "upstream",
+      "operation": "merlin::upstream::BasicOfdmaConfiguration::inspect_profile",
+      "rust_namespace": "merlin::upstream",
+      "rust_type_method": {
+        "signature": "pub fn inspect_profile( &self, iuc: u8, ) -> Result<BasicProfileInspection, BasicOfdmaError>",
+        "source_file": "crates/ofdma/src/configuration/builder/mod.rs",
+        "rustdoc": "docsis_ofdma/configuration/struct.BasicOfdmaConfiguration.html"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "native_operation": "merlin.upstream.BasicOfdmaConfiguration.inspect_profile",
+        "declaration": "BasicOfdmaConfiguration.inspect_profile(self, /, iuc)"
+      },
+      "input_ownership": "ownership.borrowed",
+      "units": "units.ofcfg",
+      "error_behavior": "errors.ofcfg",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "report_contract": {
+        "rust_return": "Result<BasicProfileInspection, BasicOfdmaError>",
+        "scope": "Returns a passive, independently retained inspection of an advertised IUC. The scheduled IUC stays unchanged."
+      },
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-OFCFG-03",
+        "REQ-OFCFG-04",
+        "REQ-OFCFG-06"
+      ],
+      "checklist": [
+        "OFCFG-M3"
+      ],
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/basic_configuration.rs::golden_canonical_and_physical_profiles_at_both_spacings"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_both_exact_sources_build_independent_canonical_controls_and_recover",
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_selecting_an_iuc_creates_a_recipe_and_keeps_an_explicit_assignment_binding"
+          ]
+        }
+      },
+      "evidence": "evidence.ofcfg",
+      "status": "status.ofcfg"
+    },
+    {
+      "direction": "upstream",
+      "operation": "merlin::upstream::BasicOfdmaConfiguration::is_basic_json",
+      "rust_namespace": "merlin::upstream",
+      "rust_type_method": {
+        "signature": "pub fn is_basic_json(bytes: &[u8]) -> bool",
+        "source_file": "crates/ofdma/src/configuration/builder/mod.rs",
+        "rustdoc": "docsis_ofdma/configuration/struct.BasicOfdmaConfiguration.html"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "Rust-only method",
+        "declaration": "Configuration routing probe for native clients and CLI"
+      },
+      "input_ownership": "ownership.borrowed",
+      "units": "units.bytes",
+      "error_behavior": "errors.none",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "report_contract": {
+        "rust_return": "bool",
+        "scope": "Bounded format probe. True recognizes a Basic identity before full version, shape and size admission."
+      },
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-OFCFG-02",
+        "REQ-OFCFG-06"
+      ],
+      "checklist": [
+        "OFCFG-M3"
+      ],
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/basic_configuration.rs::golden_canonical_and_physical_profiles_at_both_spacings",
+          "crates/ofdma/tests/basic_configuration.rs::all_contract_patch_and_raw_byte_rejections"
+        ],
+        "python": {
+          "status": "Rust-only operation",
+          "cases": []
+        }
+      },
+      "evidence": "evidence.ofcfg",
+      "status": "status.ofcfg"
+    },
+    {
+      "direction": "upstream",
+      "operation": "merlin::upstream::BasicOfdmaConfiguration::options",
+      "rust_namespace": "merlin::upstream",
+      "rust_type_method": {
+        "signature": "pub fn options(&self) -> &ExperimentOptions",
+        "source_file": "crates/ofdma/src/configuration/builder/mod.rs",
+        "rustdoc": "docsis_ofdma/configuration/struct.BasicOfdmaConfiguration.html"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "Rust-only method",
+        "declaration": "BasicProfileInspection.to_json() and configured Simulation.options()"
+      },
+      "input_ownership": "ownership.borrowed",
+      "units": "units.ofcfg",
+      "error_behavior": "errors.none",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "report_contract": {
+        "rust_return": "&ExperimentOptions",
+        "scope": "Returns all six originally generated experiment options. The wheel exposes these via inspection JSON and the configured session."
+      },
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-OFCFG-02",
+        "REQ-OFCFG-05",
+        "REQ-OFCFG-06"
+      ],
+      "checklist": [
+        "OFCFG-M3"
+      ],
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/basic_configuration.rs::golden_canonical_and_physical_profiles_at_both_spacings",
+          "crates/ofdma/tests/basic_configuration.rs::native_model_options_controls_and_assignment_preserve_independent_owners"
+        ],
+        "python": {
+          "status": "covered via installed project/session",
+          "cases": [
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_both_exact_sources_build_independent_canonical_controls_and_recover",
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_schema_four_preserves_lineage_after_advanced_edit_and_atomic_rejection"
+          ]
+        }
+      },
+      "evidence": "evidence.ofcfg",
+      "status": "status.ofcfg"
+    },
+    {
+      "direction": "upstream",
+      "operation": "merlin::upstream::BasicOfdmaConfiguration::original_bytes",
+      "rust_namespace": "merlin::upstream",
+      "rust_type_method": {
+        "signature": "pub fn original_bytes(&self) -> &[u8] \u24d8",
+        "source_file": "crates/ofdma/src/configuration/builder/mod.rs",
+        "rustdoc": "docsis_ofdma/configuration/struct.BasicOfdmaConfiguration.html"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "native_operation": "merlin.upstream.BasicOfdmaConfiguration.original_bytes",
+        "declaration": "BasicOfdmaConfiguration.original_bytes(self, /)"
+      },
+      "input_ownership": "ownership.borrowed",
+      "units": "units.bytes",
+      "error_behavior": "errors.none",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "report_contract": {
+        "rust_return": "&[u8]",
+        "scope": "Returns the source bytes including whitespace and final newline."
+      },
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-OFCFG-02",
+        "REQ-OFCFG-06"
+      ],
+      "checklist": [
+        "OFCFG-M3"
+      ],
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/basic_configuration.rs::golden_canonical_and_physical_profiles_at_both_spacings"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_both_exact_sources_build_independent_canonical_controls_and_recover"
+          ]
+        }
+      },
+      "evidence": "evidence.ofcfg",
+      "status": "status.ofcfg"
+    },
+    {
+      "direction": "upstream",
+      "operation": "merlin::upstream::BasicOfdmaConfiguration::original_sha256",
+      "rust_namespace": "merlin::upstream",
+      "rust_type_method": {
+        "signature": "pub fn original_sha256(&self) -> String",
+        "source_file": "crates/ofdma/src/configuration/builder/mod.rs",
+        "rustdoc": "docsis_ofdma/configuration/struct.BasicOfdmaConfiguration.html"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "native_operation": "merlin.upstream.BasicOfdmaConfiguration.original_sha256",
+        "declaration": "BasicOfdmaConfiguration.original_sha256(self, /)"
+      },
+      "input_ownership": "ownership.borrowed",
+      "units": "units.bytes",
+      "error_behavior": "errors.none",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "report_contract": {
+        "rust_return": "String",
+        "scope": "Returns the lowercase SHA-256 digest of exact Basic input bytes."
+      },
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-OFCFG-02",
+        "REQ-OFCFG-06"
+      ],
+      "checklist": [
+        "OFCFG-M3"
+      ],
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/basic_configuration.rs::golden_canonical_and_physical_profiles_at_both_spacings"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_both_exact_sources_build_independent_canonical_controls_and_recover"
+          ]
+        }
+      },
+      "evidence": "evidence.ofcfg",
+      "status": "status.ofcfg"
+    },
+    {
+      "direction": "upstream",
+      "operation": "merlin::upstream::BasicOfdmaConfiguration::receiver_observation_policy",
+      "rust_namespace": "merlin::upstream",
+      "rust_type_method": {
+        "signature": "pub fn receiver_observation_policy(&self) -> ReceiverObservationPolicy",
+        "source_file": "crates/ofdma/src/configuration/builder/mod.rs",
+        "rustdoc": "docsis_ofdma/configuration/struct.BasicOfdmaConfiguration.html"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "Rust-only method",
+        "declaration": "BasicProfileInspection.to_json() and Simulation.receiver_observation_policy()"
+      },
+      "input_ownership": "ownership.borrowed",
+      "units": "units.ofcfg",
+      "error_behavior": "errors.none",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "report_contract": {
+        "rust_return": "ReceiverObservationPolicy",
+        "scope": "Returns the generated estimate and soft observation budgets, also available through the configured native session."
+      },
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-OFCFG-02",
+        "REQ-OFCFG-05",
+        "REQ-OFCFG-06"
+      ],
+      "checklist": [
+        "OFCFG-M3"
+      ],
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/basic_configuration.rs::native_model_options_controls_and_assignment_preserve_independent_owners"
+        ],
+        "python": {
+          "status": "covered via installed project/session",
+          "cases": [
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_schema_four_preserves_lineage_after_advanced_edit_and_atomic_rejection"
+          ]
+        }
+      },
+      "evidence": "evidence.ofcfg",
+      "status": "status.ofcfg"
+    },
+    {
+      "direction": "upstream",
+      "operation": "merlin::upstream::BasicOfdmaConfiguration::template",
+      "rust_namespace": "merlin::upstream",
+      "rust_type_method": {
+        "signature": "pub fn template(&self) -> &'static str",
+        "source_file": "crates/ofdma/src/configuration/builder/mod.rs",
+        "rustdoc": "docsis_ofdma/configuration/struct.BasicOfdmaConfiguration.html"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "Rust-only method",
+        "declaration": "BasicProfileInspection.to_json() and schema-4 input.template"
+      },
+      "input_ownership": "ownership.borrowed",
+      "units": "units.ofcfg",
+      "error_behavior": "errors.none",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "report_contract": {
+        "rust_return": "&'static str",
+        "scope": "Identifies the immutable ordinary-coax template used to generate the canonical document. The same template is recorded by inspection and schema 4."
+      },
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-OFCFG-02",
+        "REQ-OFCFG-06"
+      ],
+      "checklist": [
+        "OFCFG-M3"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/basic_project.rs::version_direction_template_hash_and_unknown_fields_are_checked"
+        ],
+        "python": {
+          "status": "Rust-only operation",
+          "cases": []
+        }
+      },
+      "evidence": "evidence.ofcfg",
+      "status": "status.ofcfg"
+    },
+    {
+      "direction": "upstream",
+      "operation": "merlin::upstream::BasicOfdmaConfiguration::with_generated_document",
+      "rust_namespace": "merlin::upstream",
+      "rust_type_method": {
+        "signature": "pub fn with_generated_document( self, document: ConfigurationDocument, ) -> ApiResult<Self>",
+        "source_file": "crates/ofdma/src/configuration/builder/mod.rs",
+        "rustdoc": "docsis_ofdma/configuration/struct.BasicOfdmaConfiguration.html"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "Rust-only method",
+        "declaration": "Used internally by Project.from_bytes() and Project.upstream_simulation()"
+      },
+      "input_ownership": "ownership.owned",
+      "units": "units.ofcfg",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "report_contract": {
+        "rust_return": "ApiResult<Self>",
+        "scope": "Validates scientific equivalence and restores the separately stored canonical bytes during project Open."
+      },
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-OFCFG-02",
+        "REQ-OFCFG-06"
+      ],
+      "checklist": [
+        "OFCFG-M3"
+      ],
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/basic_configuration.rs::generated_restore_accepts_reformatting_and_rejects_divergent_science",
+          "crates/pnm-input/tests/basic_project.rs::regenerated_base_rejects_inconsistent_state_and_preserves_equivalent_source_spelling"
+        ],
+        "python": {
+          "status": "covered via installed project/session",
+          "cases": [
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_project_rejects_corrupt_basic_and_inequivalent_generated_document"
+          ]
+        }
+      },
+      "evidence": "evidence.ofcfg",
+      "status": "status.ofcfg"
+    },
+    {
+      "direction": "upstream",
+      "operation": "merlin::upstream::BasicOfdmaConfiguration::with_selected_iuc",
+      "rust_namespace": "merlin::upstream",
+      "rust_type_method": {
+        "signature": "pub fn with_selected_iuc(&self, iuc: u8) -> Result<Self, BasicOfdmaError>",
+        "source_file": "crates/ofdma/src/configuration/builder/edit.rs",
+        "rustdoc": "docsis_ofdma/configuration/struct.BasicOfdmaConfiguration.html"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "native_operation": "merlin.upstream.BasicOfdmaConfiguration.with_selected_iuc",
+        "declaration": "BasicOfdmaConfiguration.with_selected_iuc(self, /, iuc)"
+      },
+      "input_ownership": "ownership.borrowed",
+      "units": "units.ofcfg",
+      "error_behavior": "errors.ofcfg",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "report_contract": {
+        "rust_return": "Result<Self, BasicOfdmaError>",
+        "scope": "Changes only the selected IUC token, validates the resulting grant and preserves explicit registered-CM assignment."
+      },
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-OFCFG-04",
+        "REQ-OFCFG-06",
+        "REQ-OFCFG-08"
+      ],
+      "checklist": [
+        "OFCFG-M3",
+        "OFCFG-M5"
+      ],
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/basic_configuration.rs::editing_selection_changes_exactly_one_token_and_respects_explicit_assignment"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_selecting_an_iuc_creates_a_recipe_and_keeps_an_explicit_assignment_binding"
+          ]
+        }
+      },
+      "evidence": "evidence.ofcfg",
+      "status": "status.ofcfg"
+    },
+    {
+      "direction": "upstream",
+      "operation": "merlin::upstream::BasicProfileInspection::to_json",
+      "rust_namespace": "merlin::upstream",
+      "rust_type_method": {
+        "signature": "pub fn to_json(&self) -> ApiResult<String>",
+        "source_file": "crates/ofdma/src/configuration/builder/inspection.rs",
+        "rustdoc": "docsis_ofdma/configuration/struct.BasicProfileInspection.html"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "native_operation": "merlin.upstream.BasicProfileInspection.to_json",
+        "declaration": "BasicProfileInspection.to_json(self, /)"
+      },
+      "input_ownership": "ownership.borrowed",
+      "units": "units.ofcfg",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "report_contract": {
+        "rust_return": "ApiResult<String>",
+        "scope": "Serializes the bounded current view with original bin indices, logical groups, physical carrier coordinates, options and provenance."
+      },
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-OFCFG-03",
+        "REQ-OFCFG-04",
+        "REQ-OFCFG-06"
+      ],
+      "checklist": [
+        "OFCFG-M3"
+      ],
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/basic_configuration.rs::golden_canonical_and_physical_profiles_at_both_spacings",
+          "crates/ofdma/tests/effective_profile.rs::advanced_edits_display_current_loading_and_only_matching_basic_provenance"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_both_exact_sources_build_independent_canonical_controls_and_recover",
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_effective_profile_uses_accepted_loading_and_marks_unknown_source_fields"
+          ]
+        }
+      },
+      "evidence": "evidence.ofcfg",
+      "status": "status.ofcfg"
+    },
+    {
+      "direction": "upstream",
+      "operation": "merlin::upstream::Simulation::basic_source",
+      "rust_namespace": "merlin::upstream",
+      "rust_type_method": {
+        "signature": "pub fn basic_source(&self) -> Option<&BasicOfdmaConfiguration>",
+        "source_file": "crates/ofdma/src/api/session/basic.rs",
+        "rustdoc": "docsis_ofdma/api/struct.Simulation.html"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "native_operation": "merlin.upstream.Simulation.basic_source",
+        "declaration": "Simulation.basic_source(self, /)"
+      },
+      "input_ownership": "ownership.borrowed",
+      "units": "units.ofcfg",
+      "error_behavior": "errors.none",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "report_contract": {
+        "rust_return": "Option<&BasicOfdmaConfiguration>",
+        "scope": "Borrows accepted Basic lineage, including after Advanced edits. Replacing it with a canonical source clears the lineage."
+      },
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-OFCFG-02",
+        "REQ-OFCFG-06"
+      ],
+      "checklist": [
+        "OFCFG-M3"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/basic_project.rs::advanced_edit_and_independent_observation_overrides_round_trip_and_recover",
+          "crates/pnm-input/tests/basic_project.rs::version_direction_template_hash_and_unknown_fields_are_checked"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_both_exact_sources_build_independent_canonical_controls_and_recover",
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_schema_four_preserves_lineage_after_advanced_edit_and_atomic_rejection"
+          ]
+        }
+      },
+      "evidence": "evidence.ofcfg",
+      "status": "status.ofcfg"
+    },
+    {
+      "direction": "upstream",
+      "operation": "merlin::upstream::Simulation::configure_basic",
+      "rust_namespace": "merlin::upstream",
+      "rust_type_method": {
+        "signature": "pub fn configure_basic( &mut self, basic: BasicOfdmaConfiguration, ) -> ApiResult<()>",
+        "source_file": "crates/ofdma/src/api/session/basic.rs",
+        "rustdoc": "docsis_ofdma/api/struct.Simulation.html"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "native_operation": "merlin.upstream.Simulation.configure_basic",
+        "declaration": "Simulation.configure_basic(self, /, basic)"
+      },
+      "input_ownership": "ownership.mutable",
+      "units": "units.ofcfg",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.configure",
+      "report_contract": {
+        "rust_return": "ApiResult<()>",
+        "scope": "Atomically installs source, canonical document, generated options and receiver policy in an idle session."
+      },
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-OFCFG-02",
+        "REQ-OFCFG-05",
+        "REQ-OFCFG-06"
+      ],
+      "checklist": [
+        "OFCFG-M3"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/basic_project.rs::advanced_edit_and_independent_observation_overrides_round_trip_and_recover",
+          "crates/pnm-input/tests/basic_project.rs::version_direction_template_hash_and_unknown_fields_are_checked"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_both_exact_sources_build_independent_canonical_controls_and_recover",
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_schema_four_preserves_lineage_after_advanced_edit_and_atomic_rejection"
+          ]
+        }
+      },
+      "evidence": "evidence.ofcfg",
+      "status": "status.ofcfg"
+    },
+    {
+      "direction": "upstream",
+      "operation": "merlin::upstream::Simulation::configure_basic_edit",
+      "rust_namespace": "merlin::upstream",
+      "rust_type_method": {
+        "signature": "pub fn configure_basic_edit( &mut self, document: ConfigurationDocument, options: ExperimentOptions, observations: ReceiverObservationPolicy, ) -> ApiResult<()>",
+        "source_file": "crates/ofdma/src/api/session/basic.rs",
+        "rustdoc": "docsis_ofdma/api/struct.Simulation.html"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "native_operation": "merlin.upstream.Simulation.configure_basic_edit",
+        "declaration": "Simulation.configure_basic_edit(self, /, document, options, observations)"
+      },
+      "input_ownership": "ownership.mutable",
+      "units": "units.ofcfg",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.configure",
+      "report_contract": {
+        "rust_return": "ApiResult<()>",
+        "scope": "Validates the entire Advanced replacement while retaining the original recipe and generated base."
+      },
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-OFCFG-02",
+        "REQ-OFCFG-05",
+        "REQ-OFCFG-06",
+        "REQ-OFCFG-08"
+      ],
+      "checklist": [
+        "OFCFG-M3",
+        "OFCFG-M5"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/basic_project.rs::advanced_edit_and_independent_observation_overrides_round_trip_and_recover",
+          "crates/pnm-input/tests/basic_project.rs::version_direction_template_hash_and_unknown_fields_are_checked"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_schema_four_preserves_lineage_after_advanced_edit_and_atomic_rejection",
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_project_rejects_corrupt_basic_and_inequivalent_generated_document"
+          ]
+        }
+      },
+      "evidence": "evidence.ofcfg",
+      "status": "status.ofcfg"
+    },
+    {
+      "direction": "upstream",
+      "operation": "merlin::upstream::Simulation::inspect_profile",
+      "rust_namespace": "merlin::upstream",
+      "rust_type_method": {
+        "signature": "pub fn inspect_profile(&self, iuc: u8) -> ApiResult<BasicProfileInspection>",
+        "source_file": "crates/ofdma/src/configuration/builder/effective.rs",
+        "rustdoc": "docsis_ofdma/api/struct.Simulation.html"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "native_operation": "merlin.upstream.Simulation.inspect_profile",
+        "declaration": "Simulation.inspect_profile(self, /, iuc)"
+      },
+      "input_ownership": "ownership.borrowed",
+      "units": "units.ofcfg",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "report_contract": {
+        "rust_return": "ApiResult<BasicProfileInspection>",
+        "scope": "Reports effective physical spans and loading, per-carrier Hz when known and current options. Source-only provenance is retained only where it applies."
+      },
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-OFCFG-03",
+        "REQ-OFCFG-04",
+        "REQ-OFCFG-06",
+        "REQ-OFCFG-08"
+      ],
+      "checklist": [
+        "OFCFG-M3",
+        "OFCFG-M5",
+        "OFCFG-M6",
+        "OFCFG-M7"
+      ],
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/effective_profile.rs::typed_configuration_exposes_only_native_bin_coordinates",
+          "crates/ofdma/tests/effective_profile.rs::canonical_and_captured_ucd_own_effective_rf_even_when_the_source_context_differs",
+          "crates/ofdma/tests/effective_profile.rs::advanced_edits_display_current_loading_and_only_matching_basic_provenance"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_effective_profile_uses_accepted_loading_and_marks_unknown_source_fields"
+          ]
+        }
+      },
+      "evidence": "evidence.ofcfg",
+      "status": "status.ofcfg"
+    },
+    {
+      "direction": "common",
+      "operation": "pnm_input::project::Project::from_upstream_basic",
+      "rust_namespace": "pnm_input::project",
+      "rust_type_method": {
+        "signature": "pub fn from_upstream_basic( simulation: &Simulation, ) -> Result<Self, ProjectError>",
+        "source_file": "crates/pnm-input/src/project/mod.rs",
+        "rustdoc": "pnm_input/project/struct.Project.html"
+      },
+      "python_namespace": "merlin.common",
+      "python_type_method": {
+        "availability": "installed native method",
+        "native_operation": "merlin.common.Project.from_upstream_basic",
+        "declaration": "Project.from_upstream_basic(simulation)"
+      },
+      "input_ownership": "ownership.borrowed",
+      "units": "units.ofcfg-project",
+      "error_behavior": "errors.uiu-api-05-project",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "report_contract": {
+        "rust_return": "Result<Self, ProjectError>",
+        "scope": "Creates an owned upstream schema-4 project including all three source identities and effective settings."
+      },
+      "compatibility": "compatibility.common",
+      "requirement": [
+        "REQ-OFCFG-02",
+        "REQ-OFCFG-06"
+      ],
+      "checklist": [
+        "OFCFG-M3"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/basic_project.rs::advanced_edit_and_independent_observation_overrides_round_trip_and_recover",
+          "crates/pnm-input/tests/basic_project.rs::regenerated_base_rejects_inconsistent_state_and_preserves_equivalent_source_spelling",
+          "crates/pnm-input/tests/basic_project.rs::version_direction_template_hash_and_unknown_fields_are_checked"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_schema_four_preserves_lineage_after_advanced_edit_and_atomic_rejection",
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_project_rejects_corrupt_basic_and_inequivalent_generated_document"
+          ]
+        }
+      },
+      "evidence": "evidence.ofcfg",
+      "status": "status.ofcfg"
     }
   ],
   "executed_records": [
@@ -36572,7 +37473,8 @@
     "docs/development/features/unified-qt-workbench/file-options-operation-test-results.json",
     "docs/development/features/unified-qt-workbench/project-configuration-edits-operation-test-results.json",
     "docs/development/features/upstream-synthetic-rxmer/test-results.json",
-    "docs/development/features/upstream-synthetic-rxmer/designer-api-results.json"
+    "docs/development/features/upstream-synthetic-rxmer/designer-api-results.json",
+    "docs/development/features/simplified-ofdma/operation-test-results.json"
   ],
   "python_operations": [
     {
@@ -57026,27 +57928,31 @@
       "report_contract": {
         "python_return": "None",
         "rust_type": "merlin::upstream::Simulation",
-        "scope": "Native owned conversion of the declared Rust type/field/result. Optional values remain None; JSON preserves the shared versioned Rust schema. No separate Python scientific result."
+        "scope": "Native owned conversion of the declared Rust type/field/result. Optional values remain None; JSON preserves the shared versioned Rust schema. No separate Python scientific result. A successful replacement clears previously accepted Basic lineage."
       },
       "compatibility": "compatibility.us",
       "requirement": [
         "REQ-COM-API-09",
         "REQ-COM-API-08",
-        "REQ-US-API-02"
+        "REQ-US-API-02",
+        "REQ-OFCFG-02"
       ],
       "checklist": [
-        "INT-PY-01"
+        "INT-PY-01",
+        "OFCFG-M3"
       ],
       "tests": {
         "rust": [
-          "crates/ofdma/tests/experiment.rs::both_numerologies_high_level_exact_source_coverage_and_owned_results"
+          "crates/ofdma/tests/experiment.rs::both_numerologies_high_level_exact_source_coverage_and_owned_results",
+          "crates/pnm-input/tests/basic_project.rs::version_direction_template_hash_and_unknown_fields_are_checked"
         ],
         "python": {
           "status": "installed native availability/signature plus owner behavior regression",
           "cases": [
             "bindings/python/tests/test_namespaces.py::NamespaceImports.test_stub_signatures_and_root_alias",
             "bindings/python/tests/test_upstream_experiment.py::NativeTests.test_actual_native_exports_defaults_errors_and_lifetime",
-            "bindings/python/tests/test_upstream_operations.py::OperationConversions.test_owned_configuration_preview_and_actual_report_field_projections"
+            "bindings/python/tests/test_upstream_operations.py::OperationConversions.test_owned_configuration_preview_and_actual_report_field_projections",
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_schema_four_preserves_lineage_after_advanced_edit_and_atomic_rejection"
           ],
           "scope": "Named owner regressions and exact installed metadata; no assertion of every getter branch or constant being a separate scientific experiment."
         }
@@ -70704,7 +71610,7 @@
       "lifecycle_behavior": "lifecycle.inspect",
       "report_contract": {
         "rust_type": "merlin::common::Project",
-        "scope": "Independent original-preserving direction project. Returned existing public request/session types preserve directional ownership, settings, errors and lifecycle. No execution on load/export. Optional configuration original_document keeps exact source bytes/hash separate from current accepted document values, with independent input bounds; existing omitted shapes and measured inputs remain unchanged."
+        "scope": "Independent original-preserving direction project. Returned existing public request/session types preserve directional ownership, settings, errors and lifecycle. No execution on load/export. Optional configuration original_document keeps exact source bytes/hash separate from current accepted document values, with independent input bounds; existing omitted shapes and measured inputs remain unchanged. Schema 4 charges all three stored source lengths."
       },
       "compatibility": "compatibility.uiu-api-05-project",
       "requirement": [
@@ -70712,11 +71618,13 @@
         "REQ-UIU-13",
         "REQ-UIU-22",
         "REQ-UIU-23",
-        "REQ-UIU-24"
+        "REQ-UIU-24",
+        "REQ-OFCFG-02"
       ],
       "checklist": [
         "UIU-API-05",
-        "UIU-FILE-01"
+        "UIU-FILE-01",
+        "OFCFG-M3"
       ],
       "tests": {
         "rust": [
@@ -70741,7 +71649,8 @@
           "crates/pnm-input/tests/project_configuration_edits.rs::edited_public_fields_runtime_overrides_and_exact_originals_survive_both_mode_runs",
           "crates/pnm-input/tests/project_configuration_edits.rs::absent_original_retains_old_wire_shape_and_admission_behavior",
           "crates/pnm-input/tests/project_configuration_edits.rs::invalid_original_current_or_wrong_family_reject_without_changing_accepted_project",
-          "crates/pnm-input/tests/project_configuration_edits.rs::original_configuration_keeps_the_existing_independent_document_byte_ceiling"
+          "crates/pnm-input/tests/project_configuration_edits.rs::original_configuration_keeps_the_existing_independent_document_byte_ceiling",
+          "crates/pnm-input/tests/basic_project.rs::regenerated_base_rejects_inconsistent_state_and_preserves_equivalent_source_spelling"
         ],
         "python": {
           "status": "Historical baseline cases plus targeted current installed edit/provenance parity; complete native gate remains final acceptance.",
@@ -70969,7 +71878,7 @@
       "lifecycle_behavior": "lifecycle.configure",
       "report_contract": {
         "rust_type": "merlin::common::Project",
-        "scope": "Independent original-preserving direction project. Returned existing public request/session types preserve directional ownership, settings, errors and lifecycle. No execution on load/export. Optional configuration original_document keeps exact source bytes/hash separate from current accepted document values, with independent input bounds; existing omitted shapes and measured inputs remain unchanged."
+        "scope": "Independent original-preserving direction project. Returned existing public request/session types preserve directional ownership, settings, errors and lifecycle. No execution on load/export. Optional configuration original_document keeps exact source bytes/hash separate from current accepted document values, with independent input bounds; existing omitted shapes and measured inputs remain unchanged. Schema 4 validates the Basic recipe, generated base, current document and hashes."
       },
       "compatibility": "compatibility.uiu-api-05-project",
       "requirement": [
@@ -70977,11 +71886,13 @@
         "REQ-UIU-13",
         "REQ-UIU-22",
         "REQ-UIU-23",
-        "REQ-UIU-24"
+        "REQ-UIU-24",
+        "REQ-OFCFG-02"
       ],
       "checklist": [
         "UIU-API-05",
-        "UIU-FILE-01"
+        "UIU-FILE-01",
+        "OFCFG-M3"
       ],
       "tests": {
         "rust": [
@@ -71006,7 +71917,8 @@
           "crates/pnm-input/tests/project_configuration_edits.rs::edited_public_fields_runtime_overrides_and_exact_originals_survive_both_mode_runs",
           "crates/pnm-input/tests/project_configuration_edits.rs::absent_original_retains_old_wire_shape_and_admission_behavior",
           "crates/pnm-input/tests/project_configuration_edits.rs::invalid_original_current_or_wrong_family_reject_without_changing_accepted_project",
-          "crates/pnm-input/tests/project_configuration_edits.rs::original_configuration_keeps_the_existing_independent_document_byte_ceiling"
+          "crates/pnm-input/tests/project_configuration_edits.rs::original_configuration_keeps_the_existing_independent_document_byte_ceiling",
+          "crates/pnm-input/tests/basic_project.rs::regenerated_base_rejects_inconsistent_state_and_preserves_equivalent_source_spelling"
         ],
         "python": {
           "status": "Historical baseline cases plus targeted current installed edit/provenance parity; complete native gate remains final acceptance.",
@@ -71027,7 +71939,8 @@
             "bindings/python/tests/test_namespaces.py::NamespaceImports.test_installed_imports_and_legacy_identity",
             "bindings/python/tests/test_namespaces.py::NamespaceImports.test_stub_signatures_and_root_alias",
             "bindings/python/tests/test_project_configuration_edits.py::ProjectConfigurationEdits.test_edited_projects_preserve_values_originals_and_independent_rust_parity",
-            "bindings/python/tests/test_project_configuration_edits.py::ProjectConfigurationEdits.test_old_shape_and_invalid_original_are_compatible_and_structured"
+            "bindings/python/tests/test_project_configuration_edits.py::ProjectConfigurationEdits.test_old_shape_and_invalid_original_are_compatible_and_structured",
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_project_rejects_corrupt_basic_and_inequivalent_generated_document"
           ],
           "scope": "Actual schema3 downstream FEC/observations, both upstream numerologies, original measured sources, separate Rust-process parity, legacy compatibility, invalid/duplicate fields, input bounds, owned sessions and aggregate input storage."
         }
@@ -71155,7 +72068,7 @@
       "lifecycle_behavior": "lifecycle.inspect",
       "report_contract": {
         "rust_type": "merlin::common::Project",
-        "scope": "Independent original-preserving direction project. Returned existing public request/session types preserve directional ownership, settings, errors and lifecycle. No execution on load/export."
+        "scope": "Independent original-preserving direction project. Returned existing public request/session types preserve directional ownership, settings, errors and lifecycle. No execution on load/export. Schema 4 exposes the unchanged serialized envelope bytes."
       },
       "compatibility": "compatibility.uiu-api-05-project",
       "requirement": [
@@ -71163,10 +72076,12 @@
         "REQ-UIU-13",
         "REQ-UIU-22",
         "REQ-UIU-23",
-        "REQ-UIU-24"
+        "REQ-UIU-24",
+        "REQ-OFCFG-02"
       ],
       "checklist": [
-        "UIU-API-05"
+        "UIU-API-05",
+        "OFCFG-M3"
       ],
       "tests": {
         "rust": [
@@ -71187,7 +72102,8 @@
           "crates/merlin/tests/namespaces.rs::upstream_error_categories_keep_offsets_and_original_domain_causes",
           "crates/merlin/tests/namespaces.rs::upstream_facade_retains_actual_receiver_estimates_through_independent_owner",
           "crates/merlin/tests/namespaces.rs::upstream_facade_exposes_actual_soft_metrics_without_requiring_estimate_retention",
-          "crates/merlin/tests/namespaces.rs::upstream_facade_exposes_compatible_qam_references_and_original_stage_pairs"
+          "crates/merlin/tests/namespaces.rs::upstream_facade_exposes_compatible_qam_references_and_original_stage_pairs",
+          "crates/pnm-input/tests/basic_project.rs::regenerated_base_rejects_inconsistent_state_and_preserves_equivalent_source_spelling"
         ],
         "python": {
           "status": "15 scoped installed native project/saved-plan/namespace cases passed without skips",
@@ -71241,7 +72157,7 @@
       "lifecycle_behavior": "lifecycle.inspect",
       "report_contract": {
         "rust_type": "merlin::common::Project",
-        "scope": "Independent original-preserving direction project. Returned existing public request/session types preserve directional ownership, settings, errors and lifecycle. No execution on load/export. Optional configuration original_document keeps exact source bytes/hash separate from current accepted document values, with independent input bounds; existing omitted shapes and measured inputs remain unchanged."
+        "scope": "Independent original-preserving direction project. Returned existing public request/session types preserve directional ownership, settings, errors and lifecycle. No execution on load/export. Optional configuration original_document keeps exact source bytes/hash separate from current accepted document values, with independent input bounds; existing omitted shapes and measured inputs remain unchanged. Schema 4 retains exact Basic and generated sources across Advanced edits."
       },
       "compatibility": "compatibility.uiu-api-05-project",
       "requirement": [
@@ -71249,11 +72165,13 @@
         "REQ-UIU-13",
         "REQ-UIU-22",
         "REQ-UIU-23",
-        "REQ-UIU-24"
+        "REQ-UIU-24",
+        "REQ-OFCFG-02"
       ],
       "checklist": [
         "UIU-API-05",
-        "UIU-FILE-01"
+        "UIU-FILE-01",
+        "OFCFG-M3"
       ],
       "tests": {
         "rust": [
@@ -71278,7 +72196,8 @@
           "crates/pnm-input/tests/project_configuration_edits.rs::edited_public_fields_runtime_overrides_and_exact_originals_survive_both_mode_runs",
           "crates/pnm-input/tests/project_configuration_edits.rs::absent_original_retains_old_wire_shape_and_admission_behavior",
           "crates/pnm-input/tests/project_configuration_edits.rs::invalid_original_current_or_wrong_family_reject_without_changing_accepted_project",
-          "crates/pnm-input/tests/project_configuration_edits.rs::original_configuration_keeps_the_existing_independent_document_byte_ceiling"
+          "crates/pnm-input/tests/project_configuration_edits.rs::original_configuration_keeps_the_existing_independent_document_byte_ceiling",
+          "crates/pnm-input/tests/basic_project.rs::advanced_edit_and_independent_observation_overrides_round_trip_and_recover"
         ],
         "python": {
           "status": "Historical baseline cases plus targeted current installed edit/provenance parity; complete native gate remains final acceptance.",
@@ -71299,7 +72218,8 @@
             "bindings/python/tests/test_namespaces.py::NamespaceImports.test_installed_imports_and_legacy_identity",
             "bindings/python/tests/test_namespaces.py::NamespaceImports.test_stub_signatures_and_root_alias",
             "bindings/python/tests/test_project_configuration_edits.py::ProjectConfigurationEdits.test_edited_projects_preserve_values_originals_and_independent_rust_parity",
-            "bindings/python/tests/test_project_configuration_edits.py::ProjectConfigurationEdits.test_old_shape_and_invalid_original_are_compatible_and_structured"
+            "bindings/python/tests/test_project_configuration_edits.py::ProjectConfigurationEdits.test_old_shape_and_invalid_original_are_compatible_and_structured",
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_schema_four_preserves_lineage_after_advanced_edit_and_atomic_rejection"
           ],
           "scope": "Actual schema3 downstream FEC/observations, both upstream numerologies, original measured sources, separate Rust-process parity, legacy compatibility, invalid/duplicate fields, input bounds, owned sessions and aggregate input storage."
         }
@@ -71334,7 +72254,7 @@
       "lifecycle_behavior": "lifecycle.configure",
       "report_contract": {
         "rust_type": "merlin::common::Project",
-        "scope": "Independent original-preserving direction project. Returned existing public request/session types preserve directional ownership, settings, errors and lifecycle. No execution on load/export. Optional configuration original_document keeps exact source bytes/hash separate from current accepted document values, with independent input bounds; existing omitted shapes and measured inputs remain unchanged."
+        "scope": "Independent original-preserving direction project. Returned existing public request/session types preserve directional ownership, settings, errors and lifecycle. No execution on load/export. Optional configuration original_document keeps exact source bytes/hash separate from current accepted document values, with independent input bounds; existing omitted shapes and measured inputs remain unchanged. Schema 4 restores effective options, receiver policy and Basic lineage."
       },
       "compatibility": "compatibility.uiu-api-05-project",
       "requirement": [
@@ -71342,11 +72262,13 @@
         "REQ-UIU-13",
         "REQ-UIU-22",
         "REQ-UIU-23",
-        "REQ-UIU-24"
+        "REQ-UIU-24",
+        "REQ-OFCFG-02"
       ],
       "checklist": [
         "UIU-API-05",
-        "UIU-FILE-01"
+        "UIU-FILE-01",
+        "OFCFG-M3"
       ],
       "tests": {
         "rust": [
@@ -71371,7 +72293,8 @@
           "crates/pnm-input/tests/project_configuration_edits.rs::edited_public_fields_runtime_overrides_and_exact_originals_survive_both_mode_runs",
           "crates/pnm-input/tests/project_configuration_edits.rs::absent_original_retains_old_wire_shape_and_admission_behavior",
           "crates/pnm-input/tests/project_configuration_edits.rs::invalid_original_current_or_wrong_family_reject_without_changing_accepted_project",
-          "crates/pnm-input/tests/project_configuration_edits.rs::original_configuration_keeps_the_existing_independent_document_byte_ceiling"
+          "crates/pnm-input/tests/project_configuration_edits.rs::original_configuration_keeps_the_existing_independent_document_byte_ceiling",
+          "crates/pnm-input/tests/basic_project.rs::advanced_edit_and_independent_observation_overrides_round_trip_and_recover"
         ],
         "python": {
           "status": "Historical baseline cases plus targeted current installed edit/provenance parity; complete native gate remains final acceptance.",
@@ -71392,7 +72315,8 @@
             "bindings/python/tests/test_namespaces.py::NamespaceImports.test_installed_imports_and_legacy_identity",
             "bindings/python/tests/test_namespaces.py::NamespaceImports.test_stub_signatures_and_root_alias",
             "bindings/python/tests/test_project_configuration_edits.py::ProjectConfigurationEdits.test_edited_projects_preserve_values_originals_and_independent_rust_parity",
-            "bindings/python/tests/test_project_configuration_edits.py::ProjectConfigurationEdits.test_old_shape_and_invalid_original_are_compatible_and_structured"
+            "bindings/python/tests/test_project_configuration_edits.py::ProjectConfigurationEdits.test_old_shape_and_invalid_original_are_compatible_and_structured",
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_schema_four_preserves_lineage_after_advanced_edit_and_atomic_rejection"
           ],
           "scope": "Actual schema3 downstream FEC/observations, both upstream numerologies, original measured sources, separate Rust-process parity, legacy compatibility, invalid/duplicate fields, input bounds, owned sessions and aggregate input storage."
         }
@@ -76053,6 +76977,640 @@
         "python_return": "ConfigurationDocument",
         "scope": "Immutable synthetic file design. Rust owns frequency effects, original baseline/recipe provenance, missing physical carriers and actual wire values. Configuration application preserves other fields and starts no simulation."
       }
+    },
+    {
+      "direction": "common",
+      "operation": "merlin.common.Project.from_upstream_basic",
+      "rust_namespace": "merlin::common",
+      "rust_type_method": {
+        "export": "merlin::common::Project",
+        "source_file": "bindings/python/src/project.rs",
+        "symbol": "PyProject",
+        "signature": "pub fn from_upstream_basic( simulation: &Simulation, ) -> Result<Project, ProjectError>",
+        "mapping": "Native adapter calls the public Rust operation and returns an owned native projection.",
+        "delegated_operation": "merlin::common::Project::from_upstream_basic"
+      },
+      "python_namespace": "merlin.common",
+      "python_type_method": {
+        "availability": "installed native method",
+        "name": "from_upstream_basic",
+        "kind": "method",
+        "signature": "(simulation)",
+        "declaration": "Project.from_upstream_basic(simulation)"
+      },
+      "input_ownership": "ownership.borrowed",
+      "units": "units.ofcfg-project",
+      "error_behavior": "errors.native",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "report_contract": {
+        "python_return": "Project",
+        "scope": "Creates an owned upstream schema-4 project including all three source identities and effective settings."
+      },
+      "compatibility": "compatibility.common",
+      "requirement": [
+        "REQ-OFCFG-02",
+        "REQ-OFCFG-06"
+      ],
+      "checklist": [
+        "OFCFG-M3"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/basic_project.rs::advanced_edit_and_independent_observation_overrides_round_trip_and_recover",
+          "crates/pnm-input/tests/basic_project.rs::regenerated_base_rejects_inconsistent_state_and_preserves_equivalent_source_spelling",
+          "crates/pnm-input/tests/basic_project.rs::version_direction_template_hash_and_unknown_fields_are_checked"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_schema_four_preserves_lineage_after_advanced_edit_and_atomic_rejection",
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_project_rejects_corrupt_basic_and_inequivalent_generated_document"
+          ]
+        }
+      },
+      "evidence": "evidence.ofcfg",
+      "status": "status.ofcfg"
+    },
+    {
+      "direction": "upstream",
+      "operation": "merlin.upstream.BasicOfdmaConfiguration.document",
+      "rust_namespace": "merlin::upstream",
+      "rust_type_method": {
+        "export": "merlin::upstream::BasicOfdmaConfiguration",
+        "source_file": "bindings/python/src/upstream/basic.rs",
+        "symbol": "PyBasic",
+        "signature": "pub fn document(&self) -> &ConfigurationDocument",
+        "mapping": "Native adapter calls the public Rust operation and returns an owned native projection.",
+        "delegated_operation": "merlin::upstream::BasicOfdmaConfiguration::document"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "name": "document",
+        "kind": "method",
+        "signature": "(self, /)",
+        "declaration": "BasicOfdmaConfiguration.document(self, /)"
+      },
+      "input_ownership": "ownership.borrowed",
+      "units": "units.ofcfg",
+      "error_behavior": "errors.native",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "report_contract": {
+        "python_return": "ConfigurationDocument",
+        "scope": "Returns the generated canonical v1 base, including its typed preset and run settings."
+      },
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-OFCFG-02",
+        "REQ-OFCFG-06"
+      ],
+      "checklist": [
+        "OFCFG-M3"
+      ],
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/basic_configuration.rs::golden_canonical_and_physical_profiles_at_both_spacings",
+          "crates/ofdma/tests/basic_configuration.rs::generated_restore_accepts_reformatting_and_rejects_divergent_science"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_both_exact_sources_build_independent_canonical_controls_and_recover",
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_schema_four_preserves_lineage_after_advanced_edit_and_atomic_rejection"
+          ]
+        }
+      },
+      "evidence": "evidence.ofcfg",
+      "status": "status.ofcfg"
+    },
+    {
+      "direction": "upstream",
+      "operation": "merlin.upstream.BasicOfdmaConfiguration.from_json",
+      "rust_namespace": "merlin::upstream",
+      "rust_type_method": {
+        "export": "merlin::upstream::BasicOfdmaConfiguration",
+        "source_file": "bindings/python/src/upstream/basic.rs",
+        "symbol": "PyBasic",
+        "signature": "pub fn from_json(bytes: &[u8]) -> Result<Self, BasicOfdmaError>",
+        "mapping": "Native adapter calls the public Rust operation and returns an owned native projection.",
+        "delegated_operation": "merlin::upstream::BasicOfdmaConfiguration::from_json"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "name": "from_json",
+        "kind": "method",
+        "signature": "(bytes)",
+        "declaration": "BasicOfdmaConfiguration.from_json(bytes)"
+      },
+      "input_ownership": "ownership.borrowed",
+      "units": "units.bytes",
+      "error_behavior": "errors.ofcfg",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "report_contract": {
+        "python_return": "BasicOfdmaConfiguration",
+        "scope": "Admits both numerologies, validates a native transmitting grant and retains exact source bytes."
+      },
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-OFCFG-02",
+        "REQ-OFCFG-03",
+        "REQ-OFCFG-04",
+        "REQ-OFCFG-05",
+        "REQ-OFCFG-06"
+      ],
+      "checklist": [
+        "OFCFG-M3"
+      ],
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/basic_configuration.rs::golden_canonical_and_physical_profiles_at_both_spacings",
+          "crates/ofdma/tests/basic_configuration.rs::all_contract_patch_and_raw_byte_rejections"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_both_exact_sources_build_independent_canonical_controls_and_recover",
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_each_rejection_has_the_contract_category_field_and_pointer"
+          ]
+        }
+      },
+      "evidence": "evidence.ofcfg",
+      "status": "status.ofcfg"
+    },
+    {
+      "direction": "upstream",
+      "operation": "merlin.upstream.BasicOfdmaConfiguration.inspect_profile",
+      "rust_namespace": "merlin::upstream",
+      "rust_type_method": {
+        "export": "merlin::upstream::BasicOfdmaConfiguration",
+        "source_file": "bindings/python/src/upstream/basic.rs",
+        "symbol": "PyBasic",
+        "signature": "pub fn inspect_profile( &self, iuc: u8, ) -> Result<BasicProfileInspection, BasicOfdmaError>",
+        "mapping": "Native adapter calls the public Rust operation and returns an owned native projection.",
+        "delegated_operation": "merlin::upstream::BasicOfdmaConfiguration::inspect_profile"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "name": "inspect_profile",
+        "kind": "method",
+        "signature": "(self, /, iuc)",
+        "declaration": "BasicOfdmaConfiguration.inspect_profile(self, /, iuc)"
+      },
+      "input_ownership": "ownership.borrowed",
+      "units": "units.ofcfg",
+      "error_behavior": "errors.ofcfg",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "report_contract": {
+        "python_return": "BasicProfileInspection",
+        "scope": "Returns a passive, independently retained inspection of an advertised IUC. The scheduled IUC stays unchanged."
+      },
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-OFCFG-03",
+        "REQ-OFCFG-04",
+        "REQ-OFCFG-06"
+      ],
+      "checklist": [
+        "OFCFG-M3"
+      ],
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/basic_configuration.rs::golden_canonical_and_physical_profiles_at_both_spacings"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_both_exact_sources_build_independent_canonical_controls_and_recover",
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_selecting_an_iuc_creates_a_recipe_and_keeps_an_explicit_assignment_binding"
+          ]
+        }
+      },
+      "evidence": "evidence.ofcfg",
+      "status": "status.ofcfg"
+    },
+    {
+      "direction": "upstream",
+      "operation": "merlin.upstream.BasicOfdmaConfiguration.original_bytes",
+      "rust_namespace": "merlin::upstream",
+      "rust_type_method": {
+        "export": "merlin::upstream::BasicOfdmaConfiguration",
+        "source_file": "bindings/python/src/upstream/basic.rs",
+        "symbol": "PyBasic",
+        "signature": "pub fn original_bytes(&self) -> &[u8] \u24d8",
+        "mapping": "Native adapter calls the public Rust operation and returns an owned native projection.",
+        "delegated_operation": "merlin::upstream::BasicOfdmaConfiguration::original_bytes"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "name": "original_bytes",
+        "kind": "method",
+        "signature": "(self, /)",
+        "declaration": "BasicOfdmaConfiguration.original_bytes(self, /)"
+      },
+      "input_ownership": "ownership.borrowed",
+      "units": "units.bytes",
+      "error_behavior": "errors.native",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "report_contract": {
+        "python_return": "bytes",
+        "scope": "Returns the source bytes including whitespace and final newline."
+      },
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-OFCFG-02",
+        "REQ-OFCFG-06"
+      ],
+      "checklist": [
+        "OFCFG-M3"
+      ],
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/basic_configuration.rs::golden_canonical_and_physical_profiles_at_both_spacings"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_both_exact_sources_build_independent_canonical_controls_and_recover"
+          ]
+        }
+      },
+      "evidence": "evidence.ofcfg",
+      "status": "status.ofcfg"
+    },
+    {
+      "direction": "upstream",
+      "operation": "merlin.upstream.BasicOfdmaConfiguration.original_sha256",
+      "rust_namespace": "merlin::upstream",
+      "rust_type_method": {
+        "export": "merlin::upstream::BasicOfdmaConfiguration",
+        "source_file": "bindings/python/src/upstream/basic.rs",
+        "symbol": "PyBasic",
+        "signature": "pub fn original_sha256(&self) -> String",
+        "mapping": "Native adapter calls the public Rust operation and returns an owned native projection.",
+        "delegated_operation": "merlin::upstream::BasicOfdmaConfiguration::original_sha256"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "name": "original_sha256",
+        "kind": "method",
+        "signature": "(self, /)",
+        "declaration": "BasicOfdmaConfiguration.original_sha256(self, /)"
+      },
+      "input_ownership": "ownership.borrowed",
+      "units": "units.bytes",
+      "error_behavior": "errors.native",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "report_contract": {
+        "python_return": "str",
+        "scope": "Returns the lowercase SHA-256 digest of exact Basic input bytes."
+      },
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-OFCFG-02",
+        "REQ-OFCFG-06"
+      ],
+      "checklist": [
+        "OFCFG-M3"
+      ],
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/basic_configuration.rs::golden_canonical_and_physical_profiles_at_both_spacings"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_both_exact_sources_build_independent_canonical_controls_and_recover"
+          ]
+        }
+      },
+      "evidence": "evidence.ofcfg",
+      "status": "status.ofcfg"
+    },
+    {
+      "direction": "upstream",
+      "operation": "merlin.upstream.BasicOfdmaConfiguration.with_selected_iuc",
+      "rust_namespace": "merlin::upstream",
+      "rust_type_method": {
+        "export": "merlin::upstream::BasicOfdmaConfiguration",
+        "source_file": "bindings/python/src/upstream/basic.rs",
+        "symbol": "PyBasic",
+        "signature": "pub fn with_selected_iuc(&self, iuc: u8) -> Result<Self, BasicOfdmaError>",
+        "mapping": "Native adapter calls the public Rust operation and returns an owned native projection.",
+        "delegated_operation": "merlin::upstream::BasicOfdmaConfiguration::with_selected_iuc"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "name": "with_selected_iuc",
+        "kind": "method",
+        "signature": "(self, /, iuc)",
+        "declaration": "BasicOfdmaConfiguration.with_selected_iuc(self, /, iuc)"
+      },
+      "input_ownership": "ownership.borrowed",
+      "units": "units.ofcfg",
+      "error_behavior": "errors.ofcfg",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "report_contract": {
+        "python_return": "BasicOfdmaConfiguration",
+        "scope": "Changes only the selected IUC token, validates the resulting grant and preserves explicit registered-CM assignment."
+      },
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-OFCFG-04",
+        "REQ-OFCFG-06",
+        "REQ-OFCFG-08"
+      ],
+      "checklist": [
+        "OFCFG-M3",
+        "OFCFG-M5"
+      ],
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/basic_configuration.rs::editing_selection_changes_exactly_one_token_and_respects_explicit_assignment"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_selecting_an_iuc_creates_a_recipe_and_keeps_an_explicit_assignment_binding"
+          ]
+        }
+      },
+      "evidence": "evidence.ofcfg",
+      "status": "status.ofcfg"
+    },
+    {
+      "direction": "upstream",
+      "operation": "merlin.upstream.BasicProfileInspection.to_json",
+      "rust_namespace": "merlin::upstream",
+      "rust_type_method": {
+        "export": "merlin::upstream::BasicProfileInspection",
+        "source_file": "bindings/python/src/upstream/basic.rs",
+        "symbol": "PyInspection",
+        "signature": "pub fn to_json(&self) -> ApiResult<String>",
+        "mapping": "Native adapter calls the public Rust operation and returns an owned native projection.",
+        "delegated_operation": "merlin::upstream::BasicProfileInspection::to_json"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "name": "to_json",
+        "kind": "method",
+        "signature": "(self, /)",
+        "declaration": "BasicProfileInspection.to_json(self, /)"
+      },
+      "input_ownership": "ownership.borrowed",
+      "units": "units.ofcfg",
+      "error_behavior": "errors.native",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "report_contract": {
+        "python_return": "str",
+        "scope": "Serializes the bounded current view with original bin indices, logical groups, physical carrier coordinates, options and provenance."
+      },
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-OFCFG-03",
+        "REQ-OFCFG-04",
+        "REQ-OFCFG-06"
+      ],
+      "checklist": [
+        "OFCFG-M3"
+      ],
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/basic_configuration.rs::golden_canonical_and_physical_profiles_at_both_spacings",
+          "crates/ofdma/tests/effective_profile.rs::advanced_edits_display_current_loading_and_only_matching_basic_provenance"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_both_exact_sources_build_independent_canonical_controls_and_recover",
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_effective_profile_uses_accepted_loading_and_marks_unknown_source_fields"
+          ]
+        }
+      },
+      "evidence": "evidence.ofcfg",
+      "status": "status.ofcfg"
+    },
+    {
+      "direction": "upstream",
+      "operation": "merlin.upstream.Simulation.basic_source",
+      "rust_namespace": "merlin::upstream",
+      "rust_type_method": {
+        "export": "merlin::upstream::Simulation",
+        "source_file": "bindings/python/src/upstream/simulation.rs",
+        "symbol": "PySimulation",
+        "signature": "pub fn basic_source(&self) -> Option<&BasicOfdmaConfiguration>",
+        "mapping": "Native adapter calls the public Rust operation and returns an owned native projection.",
+        "delegated_operation": "merlin::upstream::Simulation::basic_source"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "name": "basic_source",
+        "kind": "method",
+        "signature": "(self, /)",
+        "declaration": "Simulation.basic_source(self, /)"
+      },
+      "input_ownership": "ownership.borrowed",
+      "units": "units.ofcfg",
+      "error_behavior": "errors.native",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "report_contract": {
+        "python_return": "BasicOfdmaConfiguration | None",
+        "scope": "Borrows accepted Basic lineage, including after Advanced edits. Replacing it with a canonical source clears the lineage."
+      },
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-OFCFG-02",
+        "REQ-OFCFG-06"
+      ],
+      "checklist": [
+        "OFCFG-M3"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/basic_project.rs::advanced_edit_and_independent_observation_overrides_round_trip_and_recover",
+          "crates/pnm-input/tests/basic_project.rs::version_direction_template_hash_and_unknown_fields_are_checked"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_both_exact_sources_build_independent_canonical_controls_and_recover",
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_schema_four_preserves_lineage_after_advanced_edit_and_atomic_rejection"
+          ]
+        }
+      },
+      "evidence": "evidence.ofcfg",
+      "status": "status.ofcfg"
+    },
+    {
+      "direction": "upstream",
+      "operation": "merlin.upstream.Simulation.configure_basic",
+      "rust_namespace": "merlin::upstream",
+      "rust_type_method": {
+        "export": "merlin::upstream::Simulation",
+        "source_file": "bindings/python/src/upstream/simulation.rs",
+        "symbol": "PySimulation",
+        "signature": "pub fn configure_basic( &mut self, basic: BasicOfdmaConfiguration, ) -> ApiResult<()>",
+        "mapping": "Native adapter calls the public Rust operation and returns an owned native projection.",
+        "delegated_operation": "merlin::upstream::Simulation::configure_basic"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "name": "configure_basic",
+        "kind": "method",
+        "signature": "(self, /, basic)",
+        "declaration": "Simulation.configure_basic(self, /, basic)"
+      },
+      "input_ownership": "ownership.mutable",
+      "units": "units.ofcfg",
+      "error_behavior": "errors.native",
+      "lifecycle_behavior": "lifecycle.configure",
+      "report_contract": {
+        "python_return": "None",
+        "scope": "Atomically installs source, canonical document, generated options and receiver policy in an idle session."
+      },
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-OFCFG-02",
+        "REQ-OFCFG-05",
+        "REQ-OFCFG-06"
+      ],
+      "checklist": [
+        "OFCFG-M3"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/basic_project.rs::advanced_edit_and_independent_observation_overrides_round_trip_and_recover",
+          "crates/pnm-input/tests/basic_project.rs::version_direction_template_hash_and_unknown_fields_are_checked"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_both_exact_sources_build_independent_canonical_controls_and_recover",
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_schema_four_preserves_lineage_after_advanced_edit_and_atomic_rejection"
+          ]
+        }
+      },
+      "evidence": "evidence.ofcfg",
+      "status": "status.ofcfg"
+    },
+    {
+      "direction": "upstream",
+      "operation": "merlin.upstream.Simulation.configure_basic_edit",
+      "rust_namespace": "merlin::upstream",
+      "rust_type_method": {
+        "export": "merlin::upstream::Simulation",
+        "source_file": "bindings/python/src/upstream/simulation.rs",
+        "symbol": "PySimulation",
+        "signature": "pub fn configure_basic_edit( &mut self, document: ConfigurationDocument, options: ExperimentOptions, observations: ReceiverObservationPolicy, ) -> ApiResult<()>",
+        "mapping": "Native adapter calls the public Rust operation and returns an owned native projection.",
+        "delegated_operation": "merlin::upstream::Simulation::configure_basic_edit"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "name": "configure_basic_edit",
+        "kind": "method",
+        "signature": "(self, /, document, options, observations)",
+        "declaration": "Simulation.configure_basic_edit(self, /, document, options, observations)"
+      },
+      "input_ownership": "ownership.mutable",
+      "units": "units.ofcfg",
+      "error_behavior": "errors.native",
+      "lifecycle_behavior": "lifecycle.configure",
+      "report_contract": {
+        "python_return": "None",
+        "scope": "Validates the entire Advanced replacement while retaining the original recipe and generated base."
+      },
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-OFCFG-02",
+        "REQ-OFCFG-05",
+        "REQ-OFCFG-06",
+        "REQ-OFCFG-08"
+      ],
+      "checklist": [
+        "OFCFG-M3",
+        "OFCFG-M5"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/basic_project.rs::advanced_edit_and_independent_observation_overrides_round_trip_and_recover",
+          "crates/pnm-input/tests/basic_project.rs::version_direction_template_hash_and_unknown_fields_are_checked"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_schema_four_preserves_lineage_after_advanced_edit_and_atomic_rejection",
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_project_rejects_corrupt_basic_and_inequivalent_generated_document"
+          ]
+        }
+      },
+      "evidence": "evidence.ofcfg",
+      "status": "status.ofcfg"
+    },
+    {
+      "direction": "upstream",
+      "operation": "merlin.upstream.Simulation.inspect_profile",
+      "rust_namespace": "merlin::upstream",
+      "rust_type_method": {
+        "export": "merlin::upstream::Simulation",
+        "source_file": "bindings/python/src/upstream/simulation.rs",
+        "symbol": "PySimulation",
+        "signature": "pub fn inspect_profile(&self, iuc: u8) -> ApiResult<BasicProfileInspection>",
+        "mapping": "Native adapter calls the public Rust operation and returns an owned native projection.",
+        "delegated_operation": "merlin::upstream::Simulation::inspect_profile"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "name": "inspect_profile",
+        "kind": "method",
+        "signature": "(self, /, iuc)",
+        "declaration": "Simulation.inspect_profile(self, /, iuc)"
+      },
+      "input_ownership": "ownership.borrowed",
+      "units": "units.ofcfg",
+      "error_behavior": "errors.native",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "report_contract": {
+        "python_return": "BasicProfileInspection",
+        "scope": "Reports effective physical spans and loading, per-carrier Hz when known and current options. Source-only provenance is retained only where it applies."
+      },
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-OFCFG-03",
+        "REQ-OFCFG-04",
+        "REQ-OFCFG-06",
+        "REQ-OFCFG-08"
+      ],
+      "checklist": [
+        "OFCFG-M3",
+        "OFCFG-M5",
+        "OFCFG-M6",
+        "OFCFG-M7"
+      ],
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/effective_profile.rs::typed_configuration_exposes_only_native_bin_coordinates",
+          "crates/ofdma/tests/effective_profile.rs::canonical_and_captured_ucd_own_effective_rf_even_when_the_source_context_differs",
+          "crates/ofdma/tests/effective_profile.rs::advanced_edits_display_current_loading_and_only_matching_basic_provenance"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_effective_profile_uses_accepted_loading_and_marks_unknown_source_fields"
+          ]
+        }
+      },
+      "evidence": "evidence.ofcfg",
+      "status": "status.ofcfg"
     }
   ],
   "native_type_exports": {
@@ -76631,6 +78189,27 @@
         "canonical_name": "ApiError",
         "module": "merlin",
         "signature": null,
+        "constructible": false
+      },
+      {
+        "name": "BasicOfdmaConfiguration",
+        "canonical_name": "BasicOfdmaConfiguration",
+        "module": "merlin.upstream",
+        "signature": "()",
+        "constructible": false
+      },
+      {
+        "name": "BasicOfdmaError",
+        "canonical_name": "BasicOfdmaError",
+        "module": "merlin.upstream",
+        "signature": null,
+        "constructible": false
+      },
+      {
+        "name": "BasicProfileInspection",
+        "canonical_name": "BasicProfileInspection",
+        "module": "merlin.upstream",
+        "signature": "()",
         "constructible": false
       },
       {
@@ -77352,7 +78931,8 @@
       "native_sha256": "50c5a4b4b84b8b9cb87fdaa31c6fa95d94944263d55040164efbb9eddc2c3d1d",
       "scope": "Six additive capture-source methods; installed source, legacy capture, measured admission, namespace and downstream import regressions."
     },
-    "docs/development/local/unified-qt-workbench/file-01-options/native/native-exports.json"
+    "docs/development/local/unified-qt-workbench/file-01-options/native/native-exports.json",
+    "docs/development/local/unified-qt-workbench/file-01-edited-configuration/native/native-exports.json"
   ],
   "historical_rust_export_corrections": [
     {

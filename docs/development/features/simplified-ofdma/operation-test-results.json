@@ -1,0 +1,207 @@
+{
+  "scope": "OFCFG-M3 and M5\u2013M8 backend operations. Scientific geometry and source semantics are validated by the named local Rust and installed Python cases. Visual milestones, platform packaging and the final merged-workspace gate are separate.",
+  "platform": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "python": "Python 3.10.12",
+    "rust": "1.85.1"
+  },
+  "inputs": {
+    "rust_scientific_commit": "a06820fca63f0858574677dc4c528c84922aee46",
+    "project_commit": "1a5db6b076816a53d3523453ba984af4e7cbf69c",
+    "installed_python_source_commit": "8def5214fca6db18c65bacfdb437ff38f51a8981",
+    "wheel": "merlin_ofdm-0.5.1-cp310-cp310-linux_x86_64.whl",
+    "wheel_sha256": "b9af3bfbadfa07b7fc417fe93dd23e05a7acf0c733de972a05a07bc92cb1e6ae",
+    "installed_native_artifact_sha256": "e926690a9308209904b1587c8c501361122b78d3a8c687bbaded0e7a294e616c"
+  },
+  "runs": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "docsis-ofdma",
+        "-p",
+        "pnm-input",
+        "--test",
+        "basic_configuration",
+        "--test",
+        "basic_geometry",
+        "--test",
+        "effective_profile",
+        "--test",
+        "basic_project"
+      ],
+      "isolation": "Dedicated worktree Cargo target directory.",
+      "exit_code": 0,
+      "passed": 20,
+      "cases": [
+        {
+          "test_file": "crates/ofdma/tests/basic_configuration.rs",
+          "qualified_test_case": "bounded_shape_rejects_unknown_duplicate_null_overflow_and_noninteger_input"
+        },
+        {
+          "test_file": "crates/ofdma/tests/basic_configuration.rs",
+          "qualified_test_case": "native_model_options_controls_and_assignment_preserve_independent_owners"
+        },
+        {
+          "test_file": "crates/ofdma/tests/basic_configuration.rs",
+          "qualified_test_case": "partial_grants_invalid_families_and_holes_remain_distinct"
+        },
+        {
+          "test_file": "crates/ofdma/tests/basic_configuration.rs",
+          "qualified_test_case": "table31_encoded_pairs_project_onto_six_physical_minislots"
+        },
+        {
+          "test_file": "crates/ofdma/tests/basic_configuration.rs",
+          "qualified_test_case": "golden_canonical_and_physical_profiles_at_both_spacings"
+        },
+        {
+          "test_file": "crates/ofdma/tests/basic_configuration.rs",
+          "qualified_test_case": "editing_selection_changes_exactly_one_token_and_respects_explicit_assignment"
+        },
+        {
+          "test_file": "crates/ofdma/tests/basic_configuration.rs",
+          "qualified_test_case": "generated_restore_accepts_reformatting_and_rejects_divergent_science"
+        },
+        {
+          "test_file": "crates/ofdma/tests/basic_configuration.rs",
+          "qualified_test_case": "all_contract_patch_and_raw_byte_rejections"
+        },
+        {
+          "test_file": "crates/ofdma/tests/basic_geometry.rs",
+          "qualified_test_case": "one_loaded_minislot_in_a_short_frame_is_a_real_nontransmitting_grant"
+        },
+        {
+          "test_file": "crates/ofdma/tests/basic_geometry.rs",
+          "qualified_test_case": "crossing_a_hole_preserves_two_physical_spans_but_input_overlaps_still_reject"
+        },
+        {
+          "test_file": "crates/ofdma/tests/basic_geometry.rs",
+          "qualified_test_case": "both_fft_ends_rf_edges_and_invalid_unsigned_intervals"
+        },
+        {
+          "test_file": "crates/ofdma/tests/basic_geometry.rs",
+          "qualified_test_case": "true_bandwidth_with_internal_holes_controls_frame_symbol_thresholds"
+        },
+        {
+          "test_file": "crates/ofdma/tests/effective_profile.rs",
+          "qualified_test_case": "typed_configuration_exposes_only_native_bin_coordinates"
+        },
+        {
+          "test_file": "crates/ofdma/tests/effective_profile.rs",
+          "qualified_test_case": "canonical_and_captured_ucd_own_effective_rf_even_when_the_source_context_differs"
+        },
+        {
+          "test_file": "crates/ofdma/tests/effective_profile.rs",
+          "qualified_test_case": "advanced_edits_display_current_loading_and_only_matching_basic_provenance"
+        },
+        {
+          "test_file": "crates/pnm-input/tests/basic_project.rs",
+          "qualified_test_case": "version_direction_template_hash_and_unknown_fields_are_checked"
+        },
+        {
+          "test_file": "crates/pnm-input/tests/basic_project.rs",
+          "qualified_test_case": "regenerated_base_rejects_inconsistent_state_and_preserves_equivalent_source_spelling"
+        },
+        {
+          "test_file": "crates/pnm-input/tests/basic_project.rs",
+          "qualified_test_case": "receiver_policy_only_round_trip_keeps_both_canonical_records_exact"
+        },
+        {
+          "test_file": "crates/pnm-input/tests/basic_project.rs",
+          "qualified_test_case": "advanced_edit_and_independent_observation_overrides_round_trip_and_recover"
+        },
+        {
+          "test_file": "crates/pnm-input/tests/basic_project.rs",
+          "qualified_test_case": "every_embedded_basic_document_obeys_the_source_byte_ceiling"
+        }
+      ]
+    },
+    {
+      "command": [
+        "python",
+        "-I",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "bindings/python/tests",
+        "-p",
+        "test_upstream_basic.py",
+        "-v"
+      ],
+      "installation": "CPython in the isolated wheel installation.",
+      "exit_code": 0,
+      "passed": 6,
+      "cases": [
+        {
+          "test_file": "bindings/python/tests/test_upstream_basic.py",
+          "qualified_test_case": "BasicOfdmaTests.test_both_exact_sources_build_independent_canonical_controls_and_recover"
+        },
+        {
+          "test_file": "bindings/python/tests/test_upstream_basic.py",
+          "qualified_test_case": "BasicOfdmaTests.test_each_rejection_has_the_contract_category_field_and_pointer"
+        },
+        {
+          "test_file": "bindings/python/tests/test_upstream_basic.py",
+          "qualified_test_case": "BasicOfdmaTests.test_effective_profile_uses_accepted_loading_and_marks_unknown_source_fields"
+        },
+        {
+          "test_file": "bindings/python/tests/test_upstream_basic.py",
+          "qualified_test_case": "BasicOfdmaTests.test_project_rejects_corrupt_basic_and_inequivalent_generated_document"
+        },
+        {
+          "test_file": "bindings/python/tests/test_upstream_basic.py",
+          "qualified_test_case": "BasicOfdmaTests.test_schema_four_preserves_lineage_after_advanced_edit_and_atomic_rejection"
+        },
+        {
+          "test_file": "bindings/python/tests/test_upstream_basic.py",
+          "qualified_test_case": "BasicOfdmaTests.test_selecting_an_iuc_creates_a_recipe_and_keeps_an_explicit_assignment_binding"
+        }
+      ]
+    }
+  ],
+  "inventory": {
+    "rustdoc_commands": [
+      "cargo doc --workspace --all-features --locked",
+      "cargo rustdoc -p docsis-ofdm-fec --all-features --lib --locked -- --default-theme dark",
+      "cargo rustdoc -p docsis-ofdma --all-features --lib --locked -- --default-theme dark",
+      "cargo rustdoc -p pnm-input --all-features --lib --locked -- --default-theme dark",
+      "cargo rustdoc -p merlin --all-features --lib --locked -- --default-theme dark",
+      "python3 -B tools/validation/rust_api_inventory.py --docs \"$CARGO_TARGET_DIR/doc\" --output docs/development/local/ofcfg-audit/rust-exports.json"
+    ],
+    "native_command": "python -I -B tools/validation/native_api_inventory.py --output docs/development/local/ofcfg-audit/native-exports.json",
+    "compiler_inventory_sha256": "9b798fc4145167cc96c9b4abab8c4a50bca86f554dcac4bdb751d40c3214eae7",
+    "rust_compiler_operations": {
+      "downstream": 378,
+      "upstream": 134,
+      "common": 14,
+      "native-input": 130
+    },
+    "rust_matrix_operations": 658,
+    "hidden_serde_helper_rows": 2,
+    "native_operations": 622,
+    "added_rust_operations": 18,
+    "added_python_operations": 12,
+    "exported_metadata": [
+      "merlin::upstream::BASIC_OFDMA_FORMAT is the Rust string constant used by the bounded format probe.",
+      "BasicOfdmaError is a Rust diagnostic struct and a native upstream exception class. Its source pointer, field, category, interval, IUC and cause are attached to raised instances.",
+      "BasicOfdmaConfiguration and BasicProfileInspection are returned by public factories and queries. The installed native classes expose no public default constructor."
+    ],
+    "native_inventory_sha256": "d2ff88e3ebcfb0bffefb82e08ea1d6eae4faaff19eed7e3ab324721632b95511",
+    "validation": "api_operation_matrix.py received both actual inventories and all 55 executed records. The 54 earlier records and all prior operation signatures and case references were preserved.",
+    "revised_existing_rows": {
+      "rust": 11,
+      "python": 6,
+      "scope": "Additive schema-4 behavior references for established project operations and canonical session replacement."
+    },
+    "matrix_checker_tests": {
+      "command": "python3 -B -m unittest discover -s tools/validation -p test_api_operation_matrix.py -v",
+      "passed": 7
+    },
+    "repeatability": "Two target directories yielded byte-identical Rust operation inventories. The clean target needed dependency documentation before rebuilding the re-exporting crates to emit source links."
+  }
+}
