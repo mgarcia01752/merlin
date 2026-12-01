@@ -52,6 +52,7 @@
 - [Architecture](architecture.md)
 - [Implementation checklist](development/checklist.md)
 - [Development setup](development/setup.md)
+- [Reusable guarded disk cleanup](user/disk-cleanup.md)
 - [Build and test](development/build.md)
 - [Qt setup and VM validation](development/qt.md)
 - [Logging](development/logging.md)

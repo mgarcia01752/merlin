@@ -3650,6 +3650,50 @@ validation are complete; the user guide includes the current dark capture.
   replay agrees (1,976 bits, zero errors). Formatting, Clippy, boundary and
   traceability pass. [Owners and validation](features/upstream-synthetic-rxmer/designer.md).
 
+## RAVEN upstream RxMER integration
+
+Plan: [authoritative decoder adoption](features/raven-upstream-rxmer/design.md).
+The reviewed source/API plan does not establish implementation acceptance.
+
+<a id="task-raven-rxmer-01"></a>
+- [ ] **RAVEN-RXMER-01** Freeze decoder identity and consumer acceptance vectors.
+  Requirements: [REQ-US-RXMER-RAVEN-01](../requirements.md#req-us-rxmer-raven-01).
+  Dependencies: [CI-SOURCE-01](#task-ci-source-01), [US-RXMER-DESIGN-01](#task-us-rxmer-design-01).
+  Architecture: [planned adoption](../architecture.md#planned-raven-upstream-rxmer-integration).
+  Acceptance: verify immutable source and current upstream checks; retain both
+  literal-vector sets; record CCAP/frequency/grid/error changes, original ownership
+  and exact Rust/Python/Qt consumer expectations. Add targeted runnable-span tests.
+
+<a id="task-raven-rxmer-02"></a>
+- [ ] **RAVEN-RXMER-02** Refresh the coherent repository-owned RAVEN source closure.
+  Requirements: [REQ-US-RXMER-RAVEN-01](../requirements.md#req-us-rxmer-raven-01), [REQ-CI-PNM-01](../requirements.md#req-ci-pnm-01).
+  Dependencies: [RAVEN-RXMER-01](#task-raven-rxmer-01).
+  Architecture/files: [source owner map](features/raven-upstream-rxmer/design.md#exact-owner-and-reuse-map).
+  Acceptance: immutable imported hashes, notices, local version pin/all four locks,
+  complete original decoder tests and affected downstream/Pre-Eq consumers.
+  Include the required InvalidField exhaustive mapping in the buildable update.
+
+<a id="task-raven-rxmer-03"></a>
+- [ ] **RAVEN-RXMER-03** Delegate RxMER decoding and bound measured-grid association.
+  Requirements: [REQ-US-RXMER-RAVEN-01](../requirements.md#req-us-rxmer-raven-01).
+  Dependencies: [RAVEN-RXMER-02](#task-raven-rxmer-02).
+  Architecture/files: [source owner map](features/raven-upstream-rxmer/design.md#exact-owner-and-reuse-map).
+  Acceptance: typed RAVEN parsing, owned public/JSON compatibility, explicit
+  rejection-policy changes, no competing decoder, unchanged synthetic bytes and
+  missing positions; out-of-FFT observations reject before simulation indexing.
+
+<a id="task-raven-rxmer-04"></a>
+- [ ] **RAVEN-RXMER-04** Accept all affected consumers and source independence.
+  Requirements: [REQ-US-RXMER-RAVEN-01](../requirements.md#req-us-rxmer-raven-01), [REQ-CI-PNM-01](../requirements.md#req-ci-pnm-01).
+  Dependencies: [RAVEN-RXMER-03](#task-raven-rxmer-03).
+  Architecture: [planned adoption](../architecture.md#planned-raven-upstream-rxmer-integration).
+  Acceptance: [three-level validation plan](features/raven-upstream-rxmer/design.md#validation-plan),
+  installed Rust/Python parity, actual Qt Designer/export/Apply and saved-WB replay,
+  complete applicable milestone regressions, four-lock audits/notices and extracted
+  clean-source builds without sibling repositories or Git source caches. Reconcile
+  guides, API compatibility, checklist and evidence; never infer MERLIN acceptance
+  or publication from RAVEN's source-only or hosted results.
+
 ## Domain limit ownership
 
 <a id="task-style-domain-01"></a>
@@ -3659,3 +3703,17 @@ validation are complete; the user guide includes the current dark capture.
   Architecture/files: [Designer owner](../architecture.md#rxmer-design-01-designed-rxmer-and-profile-plc-overlays), [exact owner and reuse map](features/domain-limits/design.md#architecture-and-reuse).
   Acceptance: Preserve numerical values, inclusive/finite checks, errors and defaults; document independent equal-valued policies, share proven domains, pass focused existing numerical/admission tests and skill/document checks.
   Evidence: [focused validation](features/domain-limits/design.md#validation): twenty existing numerical/admission cases, warnings-denied Clippy, formatting, analysis-only build and documentation checks pass. Generic foundation validation and 31 tooling tests pass; its unrelated files/index remain intact. Full line-by-line integration audit stays with UIU-QA-01.
+
+## Development maintenance
+
+<a id="task-maint-clean-01"></a>
+- [x] **MAINT-CLEAN-01** Add portable guarded cache cleanup and user commands.
+  Requirements: [REQ-MAINT-CLEAN-01](../requirements.md#req-maint-clean-01).
+  Dependencies: none; development-only tooling, independent of simulation tasks.
+  Architecture: [cleanup owner](../architecture.md#guarded-development-disk-cleanup).
+  Owner/files: [design](features/disk-cleanup/design.md#architecture-and-reuse).
+  Acceptance: isolated preview/apply and refusal cases, active-file/lock checks,
+  protected data/Git preservation, standalone operation, syntax/style and links.
+  Evidence: [33 passing isolated cases and real preview](features/disk-cleanup/validation.json),
+  syntax/standalone checks, whitespace, feature links and traceability pass. Real
+  preview removed nothing; no scientific rebuild was required.

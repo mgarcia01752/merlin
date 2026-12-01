@@ -1,0 +1,93 @@
+{
+  "scope": "MAINT-CLEAN-01 standalone maintenance acceptance; no additional live deletion, scientific rebuild or publication.",
+  "platform": "Ubuntu 22.04, ordinary user, CPython 3.10",
+  "tests": {
+    "command": "python3 -B -m unittest discover -s tools/development/tests -p 'test_disk_cleanup.py' -v",
+    "passed": 33,
+    "failed": 0,
+    "skipped": 0,
+    "cases": [
+      "test_active_path_and_compiler_repository_are_preserved",
+      "test_apply_keeps_dirty_git_work_executable_and_records_removal",
+      "test_audit_write_failure_prevents_deletion",
+      "test_candidate_replacement_after_preflight_is_refused",
+      "test_changed_untracked_work_reports_partial_failure",
+      "test_editor_keeps_active_and_newest_server",
+      "test_editor_option_cannot_bypass_other_repository_source_checks",
+      "test_explicit_keep_and_report_overlap_protect_candidates",
+      "test_fingerprint_json_is_disposable_cargo_metadata",
+      "test_held_real_cargo_lock_stops_apply",
+      "test_internal_symlink_is_unlinked_without_following_its_target",
+      "test_interruption_retains_an_explicit_incomplete_audit",
+      "test_keep_alias_protects_its_real_cache_target",
+      "test_missing_cargo_lock_refuses_removal",
+      "test_nested_git_file_or_directory_is_preserved",
+      "test_outside_target_scope_is_refused",
+      "test_pam_exception_requires_root_owned_metadata_and_trusted_parent",
+      "test_partial_directory_failure_is_recorded_as_attempted_not_removed",
+      "test_preview_has_no_filesystem_or_index_writes",
+      "test_process_inspection_failure_refuses_apply",
+      "test_protected_packages_captures_and_evidence_are_preserved",
+      "test_real_open_file_is_detected_in_owner_processes",
+      "test_release_cleanup_is_opt_in",
+      "test_report_refuses_existing_files_and_source_destinations",
+      "test_root_apply_is_refused_before_inspection",
+      "test_ssh_exception_requires_a_root_owned_monitor",
+      "test_standalone_copy_needs_no_project_python_imports",
+      "test_symlink_candidate_or_parent_cannot_redirect_deletion",
+      "test_tracked_output_is_preserved_even_when_ignored",
+      "test_tree_resource_budget_refuses_incomplete_inspection",
+      "test_user_cache_preset_is_opt_in_and_does_not_wipe_home",
+      "test_virtualenv_package_metadata_is_disposable_but_results_are_not",
+      "test_virtualenv_search_is_explicit_and_respects_keep"
+    ],
+    "note": "Deletion, locks, process/substitution/interrupt and failure cases use isolated temporary repositories and processes."
+  },
+  "real_preview": {
+    "command": "python3 -B tools/maintenance/disk_cleanup.py --repo . --repo ../raven --repo ../morgana --include-release --editor-caches --user-caches --venv-root docs/development/local --keep docs/development/local/upstream-rxmer-designer/installed --keep docs/development/local/directional-workbench-examples/installed-parity/installed --report <new-ignored-report>",
+    "status": "completed",
+    "eligible": 14,
+    "skipped": 3,
+    "attempted": 0,
+    "removed": 0,
+    "skips": [
+      "Qt generated build JSON retained by conservative evidence guard",
+      "Two explicitly kept current native Python environments"
+    ],
+    "source_note": "Generic tool has no sibling names/paths; these explicit CLI arguments exercise selected consumer roots."
+  },
+  "review_checks": {
+    "syntax": "compile(source, filename, exec), without pyc writes: passed for both Python files",
+    "standalone_source": "No workstation/sibling paths or project Python imports; standalone-copy test passed",
+    "prior_completed_checklist_history": "all retained; only MAINT-CLEAN-01 added as complete",
+    "preexisting_raven_planning_files": "all three content hashes unchanged"
+  },
+  "documentation_checks": {
+    "feature_documentation": "passed",
+    "integration_traceability": "passed",
+    "python_integration_guide": "current",
+    "whitespace": "passed"
+  },
+  "known_limits": [
+    "Linux same-owner process visibility; privileged/unrelated-user activity is not fully visible.",
+    "Verified protected PAM/SSH session helpers are recorded separately; other unreadable owner processes stop cleanup.",
+    "Concurrent writers can cause partial failure; no rollback of regenerable data.",
+    "Cache-dependent executables can require a rebuild; keep paths protect required runtime directories.",
+    "Conservative artifact guards can retain generated build metadata."
+  ],
+  "initial_issues_resolved": [
+    "Protected sd-pam and sshd process visibility initially blocked live preview; exact parent/ownership checks and rejection tests added.",
+    "Running processes whose executable was already unlinked must still contribute open-file paths; actual child-process test covers it.",
+    "Report writes precede deletion attempts; audit failures and partial/interrupted deletion are separately recorded.",
+    "Kept symlink aliases and editor cache roots inside other Git repositories preserve source scope."
+  ],
+  "not_required": {
+    "rust_clippy_scientific_workspace_qt_native_python_wheels": "No Rust, Qt, scientific API, serializer, dependency or packaging implementation changed.",
+    "additional_live_apply": "Creation requested; destructive acceptance ran only on temporary fixtures. Earlier manual 48.3 GiB cleanup is separate."
+  },
+  "source_sha256": {
+    "tools/maintenance/disk_cleanup.py": "f32ffd00ff7ea1f9f769baab0e0a47d02d766e9469f6491801ecd1b70e0a269e",
+    "tools/development/tests/test_disk_cleanup.py": "594c47df04677ed7e50072bb0ad36c5e01ff560bd164a823881c4985b83c9ece"
+  },
+  "test_registration": "Existing local push and shared hosted CI tools/development/tests discovery automatically includes this suite; no workflow changes or hosted run claimed."
+}

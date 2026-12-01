@@ -95,6 +95,8 @@ Workbench guides: [channel measurements](../../user/channel-measurements.md),
 
 ## PNM and measurement processing
 
+- **raven-upstream-rxmer**: [planned decoder adoption](raven-upstream-rxmer/design.md), [RAVEN Codex handoff](raven-upstream-rxmer/raven-codex-prompt.md).
+
 - **upstream-synthetic-rxmer**: [generator](upstream-synthetic-rxmer/design.md), [native Designer](upstream-synthetic-rxmer/designer.md).
 
 - **pnm-measurement-inputs**: [README.md](pnm-measurement-inputs/README.md) · [profile-view.md](pnm-measurement-inputs/profile-view.md) · [upstream.md (active functional owner)](pnm-measurement-inputs/upstream.md).
@@ -166,6 +168,7 @@ record the approved execution and its documentation-only acceptance.
 
 ## Development tooling and delivery
 
+- **disk-cleanup**: [design and acceptance](disk-cleanup/design.md).
 - **automatic-updates**: [design.md](automatic-updates/design.md).
 - **build-cache**: [design.md](build-cache/design.md).
 - **command-timing**: [design.md](command-timing/design.md).

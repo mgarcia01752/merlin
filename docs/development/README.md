@@ -20,6 +20,8 @@ This is the working home for ongoing development and its published documentation
 Start with the [status](status.md), [checklist](checklist.md) and
 [architecture](../architecture.md), then use the feature records for design history.
 Start with [development setup](setup.md) for the Ubuntu package/toolchain installer.
+Use [guarded disk cleanup](../user/disk-cleanup.md) to preview regenerable caches;
+its [design and acceptance](features/disk-cleanup/design.md) preserve working data.
 
 The [requirements baseline](../requirements.md) is authoritative for behavior and
 acceptance in both directions. The [unified backend consolidation](features/unified-backend/design.md)
@@ -85,6 +87,11 @@ the channel 193 collection in `multi-rxmer-2`, portable WBs and input bounds.
 
 The [upstream RxMER Designer](features/upstream-synthetic-rxmer/designer.md)
 extends the synthetic CMTS generator through independently accepted API and Qt units.
+
+The [RAVEN upstream RxMER integration plan](features/raven-upstream-rxmer/design.md)
+reviews v0.6.0 adoption, explicit validation changes and the separate
+[RAVEN Codex handoff](features/raven-upstream-rxmer/raven-codex-prompt.md).
+Its four implementation/acceptance tasks remain open.
 
 The [Basic Rust API and Basic Python API](features/high-level-api/design.md) has
 [fixture-backed validation](features/high-level-api/validation.md) and separate

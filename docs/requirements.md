@@ -2388,6 +2388,30 @@ Tasks: [US-RXMER-DESIGN-API-01](development/checklist.md#task-us-rxmer-design-ap
 [US-RXMER-DESIGN-01](development/checklist.md#task-us-rxmer-design-01).
 Owners, API contracts and acceptance: [design](development/features/upstream-synthetic-rxmer/designer.md).
 
+#### REQ-US-RXMER-RAVEN-01
+
+MERLIN SHALL adopt RAVEN's pinned public Rust CMTS RxMER decoder as its binary
+interpretation authority through the existing repository-owned source closure.
+The migration SHALL retain public Rust/Python names, owned original bytes/hashes,
+MERLIN JSON/source envelopes, bounded facade-only Qt consumers and exact synthetic
+generator/Designer outputs. RAVEN's validation and diagnostic differences SHALL
+be documented and tested explicitly, without a silent fallback, input rewriting
+or a claim that the previous parser's acceptance remains current after migration.
+Raw observation admission SHALL remain separate from runnable association; checked
+FFT extent/coverage validation MUST reject incompatible observations before any
+index/copy, preserving accepted sessions. Source licenses/provenance, downstream
+compatibility, independently executed Rust/native Python parity, Qt persistence
+and clean-source independence SHALL pass inside MERLIN before acceptance.
+Architecture: [planned adoption](architecture.md#planned-raven-upstream-rxmer-integration).
+Delivery: [RAVEN-RXMER-01](development/checklist.md#task-raven-rxmer-01),
+[RAVEN-RXMER-02](development/checklist.md#task-raven-rxmer-02),
+[RAVEN-RXMER-03](development/checklist.md#task-raven-rxmer-03),
+[RAVEN-RXMER-04](development/checklist.md#task-raven-rxmer-04).
+Owner/file map, compatibility decisions and planned tests:
+[integration design](development/features/raven-upstream-rxmer/design.md).
+Status: planning only; existing [source independence](#req-ci-pnm-01), generator
+and Designer acceptance remains historical evidence, not acceptance of this pin.
+
 ## Unified Qt Workbench requirements
 
 These are new UI-phase obligations at accepted backend checkpoint `23f63c9`.
@@ -2465,3 +2489,17 @@ screenshots MUST use the same visible endpoint names.
 Architecture: [directional ownership](architecture.md#unified-qt-source-ownership).
 Task: [UI-DS-LABELS-01](development/checklist.md#task-ui-ds-labels-01).
 Owner/tests/evidence: [design](development/features/unified-qt-workbench/design.md#ui-ds-labels-01-directional-downstream-stage-names).
+
+### REQ-MAINT-CLEAN-01
+
+The generic cleanup tool MUST preview without mutation by default and require
+explicit apply for deletion. It MUST restrict discovery to named Git repositories
+and opt-in known cache/environment scopes, refuse tracked/source/Git metadata,
+protected artifacts, redirected paths and active targets, preserve Cargo profile
+executable files and accepted work, and verify state after apply. It MUST record removals,
+skips and partial failures honestly; report paths MUST never overwrite existing
+files. It MUST work without MERLIN/PDE imports or privilege escalation and state
+its Linux/process-visibility and concurrent-writer limitations explicitly.
+Architecture: [cleanup owner](architecture.md#guarded-development-disk-cleanup).
+Task: [MAINT-CLEAN-01](development/checklist.md#task-maint-clean-01).
+Owner/tests/evidence: [design](development/features/disk-cleanup/design.md).

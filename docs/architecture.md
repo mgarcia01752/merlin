@@ -558,8 +558,8 @@ The [synthetic CMTS RxMER generator](development/features/upstream-synthetic-rxm
 adds bounded, explicitly synthetic CCAP-OSSI files under the existing `pnm-input`
 owner. Its Rust request/artifact and native Python adapter retain provenance;
 generation does not associate observations or start simulation. Shared quarter-dB
-conversion is independent of direction-specific file headers. RAVEN's future
-parser remains separate. The [upstream Designer extension](development/features/upstream-synthetic-rxmer/designer.md)
+conversion is independent of direction-specific file headers. RAVEN v0.6.0 now
+provides an upstream parser; its adoption below remains planned. The [upstream Designer extension](development/features/upstream-synthetic-rxmer/designer.md)
 reuses the generic Rust effect kernel through the PNM owner, preserves explicit
 synthetic provenance, and adds a separate native file-design window without PLC
 controls or a new PHY dependency. The thin existing `UpstreamSession` adapter
@@ -571,6 +571,19 @@ retain recipes and CMTS metadata. Its API and Qt tasks retain independent
 acceptance gates under [REQ-US-RXMER-DESIGN-01](requirements.md#req-us-rxmer-design-01).
 Generator acceptance is [REQ-US-RXMER-SYN-01](requirements.md#req-us-rxmer-syn-01)
 through [US-RXMER-SYN-01](development/checklist.md#task-us-rxmer-syn-01).
+
+<a id="planned-raven-upstream-rxmer-integration"></a>
+**Planned RAVEN upstream RxMER integration.** The
+[reviewed adoption plan](development/features/raven-upstream-rxmer/design.md)
+selects RAVEN's public typed Rust parser as the binary authority through the
+existing repository-owned `third-party/pnm` closure. MERLIN retains its owned
+Rust/Python capture contracts, bounded Qt facade consumers, synthetic generator
+and separate measured-plan association. RAVEN validation differences are explicit
+migration changes; do not introduce a permissive decoder fallback or normalize
+original bytes. Before broadening raw observation admission, add checked FFT
+extent validation at association. Source refresh, diagnostics, consumer regression
+and independent-source acceptance remain unchecked under
+[REQ-US-RXMER-RAVEN-01](requirements.md#req-us-rxmer-raven-01).
 
 Active feature detail: [upstream capture admission and measured input](development/features/pnm-measurement-inputs/upstream.md).
 The [Pre-Eq feature](development/features/ofdma/pre-equalization.md) owns the
@@ -4691,3 +4704,17 @@ from existing constellation references. QML renders these in Symbol Decisions,
 Bit Confidence and Decoder Input tabs. Endpoint counts preserve the distinction
 between demapper limits and the display range. No hard decisions feed the FEC
 engine, no LLRs are synthesized, and no saved-workbench/API schema changes.
+
+### Guarded development disk cleanup
+
+The standalone Linux development tool `tools/maintenance/disk_cleanup.py` owns
+explicit-scope cache discovery, read-only previews, opt-in deletion and audit
+reports. It is independent of simulation, Qt, Python bindings and sibling
+repositories. Cargo profile-root executables, Git/source work, deliverables,
+SDKs and source caches remain outside removal. Active-use, Git/ignore,
+marker/lock, symlink, keep-path and artifact checks precede deletion; state and
+preserved-file fingerprints are verified afterwards. Reports distinguish skipped
+paths and partial failure from successful removal. See the
+[design](development/features/disk-cleanup/design.md),
+[requirement](requirements.md#req-maint-clean-01) and
+[user commands](user/disk-cleanup.md).

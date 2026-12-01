@@ -1,0 +1,196 @@
+{
+  "review_date": "2026-11-26",
+  "scope": "Source/API compatibility and planning only. No source import, parser execution, wheel build, commit or publication.",
+  "merlin": {
+    "branch": "master",
+    "head": "74938a67ddd12daf6d943b81425cff67065ed412",
+    "initial_worktree": "clean",
+    "existing_local_commits_preserved": 3,
+    "current_pnm": {
+      "version": "0.3.6",
+      "revision": "5fbd5561f3e06b73486546b5ffa520279080a5eb",
+      "repository": "https://github.com/PyPNMApps/PNM-Viewer-Toolkit"
+    }
+  },
+  "raven": {
+    "repository": "https://github.com/PyPNMApps/raven",
+    "version": "0.6.0",
+    "tag_object": "6145dd1114d4841ded2192a3ba2dd1cd0b8e3823",
+    "revision": "40d88f4ecd0658fb921d70063af000d1bb918d99",
+    "reference_checkout": "Read-only, clean HEAD matching remotely verified peeled tag. Not a required build dependency.",
+    "reviewed_files": [
+      {
+        "path": "crates/core/Cargo.toml",
+        "git_blob": "0ef8fd19a770fa397de2db4c54cd0557f8ac93b4",
+        "sha256": "32a2434e4be31827aa37260fa751d7afbb2f8d49fbe7a3a9a836a715290c2197"
+      },
+      {
+        "path": "crates/core/src/pnm/parser/cmts_us_ofdma_rxmer.rs",
+        "git_blob": "7d8cf6a9cfb275c4b47f9edf3f0765e28ff913ba",
+        "sha256": "782f54df3b73e249e42c32492a8ae36014530dfa95e8c3342a7da8b5b1c4e096"
+      },
+      {
+        "path": "crates/core/src/pnm/parser/pnm_header.rs",
+        "git_blob": "11a5371ded9e967a5f53eb6e583da6567350d1af",
+        "sha256": "cbca038b470c0cb5c597eea853ca1c2e0b601ffd72fcb8e9cb45332736f2a943"
+      },
+      {
+        "path": "crates/core/src/pnm/parser/pnm_file_type.rs",
+        "git_blob": "1daa6d4c2b20b21b8aaa5057a5c2693ad897f500",
+        "sha256": "4ed41cd4b6e24bc2dd353a23a0bd7a22bb9601da9d5376a930bd553695780bb1"
+      },
+      {
+        "path": "crates/core/src/pnm/parser/pnm_file.rs",
+        "git_blob": "71b5814974167c1d964958fe5e0d75a2b65b80a9",
+        "sha256": "23c82fc168f6838dd5897b5561386b234cf9f311bf2931ddc17930c9494db58f"
+      },
+      {
+        "path": "crates/core/src/diagnostic.rs",
+        "git_blob": "3c1857ba42d2fad35963640152ba77eb78eb839a",
+        "sha256": "b5c4f5d373dcf3887385e8f8c5c05bb2212334ba70b9fce3389d046be4760144"
+      },
+      {
+        "path": "crates/core/src/pnm/analysis/cmts_upstream_rxmer.rs",
+        "git_blob": "69b5162222f12714081f76298510a8f253aa50ec",
+        "sha256": "13c5aeb13f8ba2277470ce540f8981e00c70045c7c368bf0277e56c2e4e8e946"
+      },
+      {
+        "path": "crates/core/tests/test_cmts_us_ofdma_rxmer.rs",
+        "git_blob": "89a4718a41f6bfdfaadb9ff49f8f21e1f591d28a",
+        "sha256": "dbf3362aa92e949f9265a8c11b78cfd2a4681fc0156273dd0ccb54d5f0589437"
+      },
+      {
+        "path": "bindings/python/src/lib.rs",
+        "git_blob": "f8f50bd10050b5b0790cd3d9df2f91cb89481b35",
+        "sha256": "e6ef955a0ab1a0aa2b59894e95e2dbfec12841a38cd27b1e082c7a2f0aac7937"
+      },
+      {
+        "path": "bindings/python/python/raven_pnm/__init__.py",
+        "git_blob": "1040139c92859ff8cfa89ee2756aa757d4ce4dc4",
+        "sha256": "680d53c69d0637fa79d0f5294279e8c689f379aeac29d8e62f96f81c5ad7d7c0"
+      },
+      {
+        "path": "bindings/python/python/raven_pnm/_native.pyi",
+        "git_blob": "be824e2f56183a3ee8e5b27085bb790c0be9d391",
+        "sha256": "ba4eaf40b9d81c00c827be52013b452777d12dcfc216f497ca859c70ec189210"
+      },
+      {
+        "path": "bindings/python/tests/test_rxmer.py",
+        "git_blob": "358dc9a9e127a70e3566e522bbc7879f89a8ea73",
+        "sha256": "77445c5fbe27982062ad77f71855f240117625b9e2a4f3c84baa94998ee5c0c6"
+      },
+      {
+        "path": "docs/reference/cmts-upstream-rxmer/api.md",
+        "git_blob": "0b9ea1b3bdc5c3e4ecf5f40d292c812357c251e2",
+        "sha256": "eae25cdc2285f29bacdfbb3dc9d2c2e489a4864f74b2af79a805ca61b9f51c71"
+      },
+      {
+        "path": "docs/reference/cmts-upstream-rxmer/format.md",
+        "git_blob": "16cb3889aadfa65b0dce8a6246f109dff8528424",
+        "sha256": "08bcf398aff8076f3a683f048f235ef4f3dafb5baf80686492f54503538f3d57"
+      },
+      {
+        "path": "docs/reference/cmts-upstream-rxmer/validation.md",
+        "git_blob": "df92db7b215ddec29915de54be1cbf4c20431ab6",
+        "sha256": "7f4939ed007ed77b7148b04726167c8dfdd09c75dfe0430faa36af9a00edab24"
+      }
+    ]
+  },
+  "existing_source_inventory_comparison": {
+    "records": 138,
+    "unchanged": 123,
+    "changed": [
+      "LICENSE",
+      "NOTICE",
+      "crates/core/Cargo.toml",
+      "crates/core/examples/README.md",
+      "crates/core/src/common/signal_processing/channel_response.rs",
+      "crates/core/src/diagnostic.rs",
+      "crates/core/src/pnm/analysis/mod.rs",
+      "crates/core/src/pnm/parser/mod.rs",
+      "crates/core/src/pnm/parser/pnm_file.rs",
+      "crates/core/src/pnm/parser/pnm_file_type.rs",
+      "crates/core/src/pnm/parser/pnm_header.rs",
+      "crates/core/tests/test_pnm_file.rs",
+      "crates/logging/Cargo.toml",
+      "tests/fixtures/Cargo.toml",
+      "tests/fixtures/lib.rs"
+    ],
+    "new_core_rust_files": [
+      "crates/core/src/pnm/analysis/channel_estimation/mod.rs",
+      "crates/core/src/pnm/analysis/cmts_upstream_rxmer.rs",
+      "crates/core/src/pnm/parser/cmts_us_ofdma_rxmer.rs",
+      "crates/core/tests/test_channel_estimation_aggregate.rs",
+      "crates/core/tests/test_cmts_us_ofdma_rxmer.rs",
+      "crates/core/examples/cmts_rxmer.rs",
+      "crates/core/examples/cmts_rxmer_fixtures.rs"
+    ],
+    "limitation": "This comparison is not the completed import/license/fixture closure manifest."
+  },
+  "source_confirmed_findings": [
+    {
+      "owner": "MERLIN",
+      "file": "crates/pnm-input/src/upstream/pre_eq.rs",
+      "symbol": "decoder_error",
+      "finding": "Exhaustive pnm ErrorCode match lacks new RAVEN InvalidField; must adapt in the source-upgrade unit. Not compiled during this review."
+    },
+    {
+      "owner": "MERLIN",
+      "file": "crates/pnm-input/src/upstream/association.rs",
+      "symbol": "MeasuredExperiment::prepare",
+      "finding": "RxMER copy indexes FFT grid using source extent without its own bounds check; currently protected by the local decoder. Requires checked association bounds atomically with broader RAVEN raw admission."
+    },
+    {
+      "owner": "Contract adaptation",
+      "finding": "RAVEN rejects invalid CCAP text and derived u32 frequency overflow; MERLIN currently permits these raw observations. RAVEN is authoritative; no permissive fallback proposed."
+    },
+    {
+      "owner": "Public contracts",
+      "finding": "RAVEN and MERLIN JSON differ; keep MERLIN owned wrappers/source schema and Python imports while delegating binary interpretation."
+    }
+  ],
+  "raven_defects_confirmed": [],
+  "acceptance_status": "All four new integration tasks pending; upstream evidence does not establish MERLIN acceptance.",
+  "upstream_hosted_snapshot": {
+    "ci": {
+      "url": "https://github.com/PyPNMApps/raven/actions/runs/45870321933",
+      "status": "completed",
+      "conclusion": "success",
+      "scope": "Native jobs skipped in this master CI run; not claimed as native decoder acceptance."
+    },
+    "release": {
+      "url": "https://github.com/PyPNMApps/raven/actions/runs/45870321729",
+      "status": "in_progress",
+      "conclusion": null,
+      "observed_updated_at": "2026-11-26T18:04:53Z",
+      "scope": "Snapshot only; refresh before source adoption. No publication claim."
+    }
+  },
+  "executed_review_checks": [
+    {
+      "command": "Tagged Git object / SHA-256 comparison of the 15 reviewed RAVEN files",
+      "result": "passed"
+    },
+    {
+      "command": "python3 tools/validation/feature_documentation.py",
+      "result": "passed; no errors; 483 feature files, 11251 Markdown links"
+    },
+    {
+      "command": "python3 tools/validation/integration_traceability.py",
+      "result": "passed"
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed"
+    },
+    {
+      "command": "Compare every completed checklist line against HEAD",
+      "result": "all preserved exactly"
+    }
+  ],
+  "not_executed": {
+    "parser_workspace_qt_python_cli_tests": "Planning-only documentation; no production dependency or implementation changed.",
+    "new_builds_wheels_installers_publication": "Not required or authorized by this review.",
+    "raven_source_fixes": "No confirmed decoder defect found; handoff requests targeted verification and fixes only for demonstrated failures."
+  }
+}
