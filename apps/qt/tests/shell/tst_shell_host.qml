@@ -51,6 +51,7 @@ Item {
             property bool paused: false
             property bool canStart: true
             property string startError: ""
+            property string asynchronousError: ""
             property bool voidControls: false
             property string reason: ""
             property string resultToken: "original"
@@ -59,7 +60,7 @@ Item {
             property var calls: []
             function state() { return poll() }
             function poll() { return JSON.stringify({configured:true,preparing:false,busy:busy,
-                can_start:canStart && !busy,has_result:false,result:null,error:"",progress:null,
+                can_start:canStart && !busy,has_result:false,result:null,error:asynchronousError,progress:null,
                 reason:reason,result_token:resultToken,timing:timing}) }
             function start() {
                 calls=calls.concat(["start"])
@@ -80,6 +81,8 @@ Item {
     property var upstream: null
     QtObject {
         id: downstreamFixture
+        property var runState: ({})
+        property string progressText: ""
         property bool hasProject: true
         property bool allBlocksComplete: true
         property bool loadingProject: false
@@ -226,6 +229,43 @@ Item {
             compare(value.presentation.feedbackMessage,"Original native admission error")
             verify(value.presentation.feedbackIsError)
         }
+        function test_downstream_worker_failure_keeps_operational_status_on_frame() {
+            const value = host()
+            const errors = []
+            value.errorReported.connect(message => errors.push(message))
+            const failure = "Simulated worker failure"
+            downstreamFixture.progressText = failure
+            downstreamFixture.runState = {run_error:failure}
+            compare(value.downstreamStatus, "Downstream simulation stopped")
+            compare(errors, [failure])
+            downstreamFixture.runState = {run_error:failure}
+            compare(errors.length, 1)
+            downstreamFixture.progressText = "Previous run completed"
+            compare(value.downstreamStatus, downstreamFixture.progressText)
+            downstreamFixture.runState = {run_error:""}
+            downstreamFixture.progressText = ""
+        }
+
+        function test_upstream_error_reports_once_and_preserves_run_status() {
+            const value = host()
+            const errors = []
+            value.errorReported.connect(message => errors.push(message))
+            upstream.asynchronousError = "Actual resource rejection"
+            verify(value.poll())
+            compare(errors, ["Actual resource rejection"])
+            compare(value.presentation.display.upstreamStatus, "Upstream configuration ready")
+            verify(value.poll())
+            compare(errors.length, 1)
+            // The submitted payload editor owns its own error notification.
+            value.upstreamExecutionPending = true
+            upstream.asynchronousError = "Pending payload rejection"
+            verify(value.poll())
+            value.upstreamExecutionPending = false
+            verify(value.poll())
+            compare(errors.length, 1)
+            upstream.asynchronousError = ""
+        }
+
         function test_void_downstream_start_can_complete_before_its_first_poll() {
             const value=host()
             downstream.finishImmediately=true

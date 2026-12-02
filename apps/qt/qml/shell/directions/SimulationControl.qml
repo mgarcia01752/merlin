@@ -23,12 +23,11 @@ ColumnLayout {
     property bool awaitingApply: false
     property bool awaitingPreview: false
     readonly property var snapshot: coverage.value || ({})
-    property PresentationOwner feedbackCoverage: PresentationOwner {
-        id: fieldFeedback
-        theme: panel.theme
-        initialValue: ""
-    }
-    readonly property bool blocksStart: edited || awaitingApply || awaitingPreview || coverage.rejected || fieldFeedback.rejected
+    signal errorReported(string diagnostic)
+    signal policyAccepted()
+    readonly property bool awaitingReply: awaitingApply || awaitingPreview
+    readonly property bool blocksStart: edited || awaitingReply || coverage.rejected
+    property bool initialized: false
     // u64::MAX in decimal has twenty digits. Native Rust performs final admission.
     readonly property int decimalDigits: 20
     readonly property int amountFieldWidth: 125
@@ -43,7 +42,7 @@ ColumnLayout {
 
     /** Display polled facts and only acknowledge a submitted edit after admission. */
     function refresh() {
-        if (!visible || !backend || !identity)
+        if ((!visible && !awaitingReply) || !backend || !identity)
             return
         const state = JSON.parse(backend.execution_status()) || {}
         if (!coverage.replace(state))
@@ -51,14 +50,19 @@ ColumnLayout {
         if (state.pending)
             return
         if (awaitingApply || awaitingPreview) {
-            if (state.error)
-                fieldFeedback.replace(String(state.error))
-            if (awaitingApply && !state.error && state.policy)
+            if (state.error) {
+                edited = true
+                errorReported(state.error)
+            } else if (awaitingApply && state.policy) {
+                // The native configuration revision advances on Apply. Let the shell adopt
+                // that identity while this submitted edit still owns the value and unit.
+                policyAccepted()
                 edited = false
+            }
             awaitingApply = false
             awaitingPreview = false
         }
-        if (!edited && !amount.activeFocus && state.policy) {
+        if (!edited && state.policy) {
             const payload = state.policy.mode === "payload"
             mode.currentIndex = payload ? 1 : 0
             if (payload && amount.text !== String(state.policy.requested_bits) && !keepEnteredUnit) {
@@ -73,7 +77,6 @@ ColumnLayout {
     function resetContext() {
         if (!awaitingApply) {
             edited = false
-            fieldFeedback.replace("")
             keepEnteredUnit = false
             amount.text = ""
             mode.currentIndex = 0
@@ -82,9 +85,10 @@ ColumnLayout {
         }
         Qt.callLater(refresh)
     }
-    onIdentityChanged: Qt.callLater(resetContext)
+    onIdentityChanged: if (initialized) resetContext()
     onVisibleChanged: if (visible) Qt.callLater(refresh)
     Component.onCompleted: {
+        initialized = true
         coverage.reserveTextFields([amount])
         Qt.callLater(refresh)
     }
@@ -96,14 +100,13 @@ ColumnLayout {
         const entry = mode.currentIndex === 0 ? {mode:"allocation"}
             : {mode:"payload", value:amount.text, unit:["bits","bytes","kib","mib"][unit.currentIndex]}
         const response = JSON.parse(backend.execution_control(JSON.stringify(entry), apply)) || {}
-        if (!coverage.replace(response))
-            return
         if (response.error) {
             edited = true
-            fieldFeedback.replace(String(response.error))
+            errorReported(response.error)
             return
         }
-        fieldFeedback.replace("")
+        if (!coverage.replace(response))
+            return
         awaitingPreview = !apply && !!response.pending
         awaitingApply = apply && !!response.pending
         if (apply && !response.pending)
@@ -114,7 +117,6 @@ ColumnLayout {
 
     function edit() {
         edited = true
-        fieldFeedback.replace("")
     }
 
     RowLayout {
@@ -125,7 +127,7 @@ ColumnLayout {
             objectName: "simulationExecutionMode"
             Accessible.name: qsTr("Execution mode")
             model: [qsTr("Allocation"), qsTr("Payload")]
-            enabled: panel.available && !panel.busy
+            enabled: panel.available && !panel.busy && !panel.awaitingReply
             onActivated: panel.edit()
         }
         TextField {
@@ -135,7 +137,7 @@ ColumnLayout {
             placeholderText: qsTr("Amount")
             Layout.preferredWidth: panel.amountFieldWidth
             visible: mode.currentIndex === 1
-            enabled: panel.available && !panel.busy && coverage.textAdmitted
+            enabled: panel.available && !panel.busy && !panel.awaitingReply && coverage.textAdmitted
             maximumLength: panel.decimalDigits
             inputMethodHints: Qt.ImhDigitsOnly
             selectByMouse: true
@@ -177,14 +179,6 @@ ColumnLayout {
         Item { Layout.fillWidth: true }
     }
 
-    Label {
-        text: fieldFeedback.value || ""
-        Layout.fillWidth: true
-        color: panel.theme.statusError
-        visible: !!text
-        wrapMode: Text.Wrap
-    }
-
     ScrollView {
         visible: details.checked
         Layout.fillWidth: true
@@ -202,10 +196,8 @@ ColumnLayout {
                 if (state.pending)
                     return qsTr("Calculating execution plan…")
                 const lines = []
-                if (state.error)
-                    lines.push(String(state.error))
                 if (state.progress)
-                    lines.push(qsTr("Actual run") + (state.progress.profile_id === undefined ? "" : " · Profile " + state.progress.profile_id) + " — " + panel.fields(state.progress, [
+                    lines.push((panel.busy ? qsTr("Current run") : qsTr("Last run")) + (state.progress.profile_id === undefined ? "" : " · Profile " + state.progress.profile_id) + " — " + panel.fields(state.progress, [
                         ["requested_bits","requested bits"], ["generated_bits","generated"], ["transmitted_bits","transmitted"],
                         ["recovered_bits","recovered"], ["compared_bits","compared"], ["error_bits","errors"],
                         ["untransmitted_bits","untransmitted"], ["coding_padding_bits","coding padding"],

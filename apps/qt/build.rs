@@ -109,6 +109,7 @@ fn main() {
                     "qml/shared/presentation/LogicalFootprint.js",
                     "qml/downstream/DownstreamWorkbench.qml",
                     "qml/shared/components/WorkbenchDialog.qml",
+                    "qml/shared/components/WorkbenchErrorDialog.qml",
                     "qml/shared/components/WorkbenchActionButton.qml",
                     "qml/shell/WorkbenchEntryDialog.qml",
                     "qml/shared/components/ApplyCancelFooter.qml",

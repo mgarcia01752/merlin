@@ -192,19 +192,17 @@ Item {
             compare(shell.runRequests[0].direction, "upstream")
             compare(shell.hostObject.executionDirection, "downstream")
             const feedback = findChild(shell, "directionActionFeedback")
-            compare(feedback.text, shell.hostObject.nextFeedback)
-            compare(feedback.color, testTheme.statusError)
-            compare(feedback.visible, true)
+            compare(feedback.text, "")
+            compare(feedback.visible, false)
             shell.hostObject.nextFeedback = "Presentation fixture: Host rejected this action"
             mouseClick(findChild(shell.upstreamItem, "upstreamPauseIntent"))
             compare(shell.runRequests[1].direction, "upstream")
-            compare(feedback.text, shell.hostObject.nextFeedback)
+            compare(feedback.text, "")
             window.width = window.narrowWidth
             for (const dark of [true, false]) {
                 testTheme.dark = dark
                 verify(waitForRendering(shell))
                 verify(status.height >= status.contentHeight)
-                verify(feedback.height >= feedback.contentHeight)
                 verify(shell.upstreamItem.height > 0)
                 grabImage(shell).save("tabs-busy-"
                     + (dark ? "dark" : "light") + "-narrow.png")

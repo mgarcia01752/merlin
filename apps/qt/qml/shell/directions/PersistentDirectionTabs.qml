@@ -377,8 +377,8 @@ FocusScope {
             Layout.rightMargin: root.frameSpacing
             Layout.topMargin: root.frameSpacing
             visible: text.length > 0
-            text: root.feedbackMessage
-            color: root.feedbackIsError ? root.theme.statusError : root.theme.muted
+            text: root.feedbackIsError ? "" : root.feedbackMessage
+            color: root.theme.muted
             wrapMode: Text.WordWrap
             Accessible.name: text
         }

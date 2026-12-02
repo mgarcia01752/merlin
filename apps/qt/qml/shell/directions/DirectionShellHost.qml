@@ -14,6 +14,14 @@ QtObject {
     required property var upstreamBackend
     property var downstreamView: null
     property var upstreamView: null
+    readonly property string downstreamError: downstreamView && downstreamView.runState
+        ? downstreamView.runState.run_error || "" : ""
+    readonly property string downstreamStatus: !downstreamView ? ""
+        : downstreamError && downstreamView.progressText === downstreamError
+            ? qsTr("Downstream simulation stopped") : downstreamView.progressText || ""
+    onDownstreamErrorChanged: if (downstreamError) errorReported(downstreamError)
+    property bool upstreamExecutionPending: false
+    signal errorReported(string diagnostic)
     readonly property var presentation: coverage.value || ({})
     readonly property var upstreamState: presentation.upstreamState || ({})
     readonly property var draftState: upstreamState.draft || ({})
@@ -51,11 +59,11 @@ QtObject {
         if (sameCaptureView(upstreamState.rxmer_designer_view, upstream.rxmer_designer_view)) {
             upstream.rxmer_designer_view = upstreamState.rxmer_designer_view
         }
-        const status = upstream.error || (upstream.execution_view ? upstream.execution_view.status
+        const status = upstream.execution_view ? upstream.execution_view.status
             : upstream.preparing ? "Preparing upstream work"
             : upstream.busy ? (upstream.progress ? "Upstream simulation " + upstream.progress.status : "Upstream simulation active")
             : upstream.has_result ? "Upstream simulation " + upstream.result.status
-            : upstream.configured ? "Upstream configuration ready" : "No accepted upstream configuration")
+            : upstream.configured ? "Upstream configuration ready" : "No accepted upstream configuration"
         return Object.assign({}, metadata, {upstreamState: upstream,
             blocks: upstream.configuration_view ? upstream.configuration_view.blocks : ({}),
             details: upstream.configuration_view ? upstream.configuration_view.details : ({}),
@@ -160,8 +168,12 @@ QtObject {
                 popup.receiveControl(upstream.draft)
             }
         }
+        const changedError = upstream.error && upstream.error !== upstreamState.error
         const accepted = adopt(candidate(JSON.parse(backend.state()), upstream,
             presentation.feedbackMessage || "", !!presentation.feedbackIsError))
+        // An exact-payload request delivers its own terminal error to its editor.
+        if (accepted && changedError && !upstreamExecutionPending)
+            errorReported(upstream.error)
         if (accepted && reopenConfigurationIndex !== noRequestedSection && !upstream.preparing) {
             const section = configurationSections()[reopenConfigurationIndex]
             reopenConfigurationIndex = noRequestedSection
@@ -334,7 +346,10 @@ QtObject {
 
     /** Retain original bounded action errors only after presentation admission. */
     function feedback(message) {
-        return adopt(candidate(JSON.parse(backend.state()), upstreamState, message, !!message))
+        const accepted = adopt(candidate(JSON.parse(backend.state()), upstreamState, message, !!message))
+        if (message)
+            errorReported(message)
+        return accepted
     }
 
     /**

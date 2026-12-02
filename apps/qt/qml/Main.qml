@@ -8,6 +8,7 @@ import QtQuick.Layouts
 import Merlin.Workbench
 import "shell"
 import "shared/theme"
+import "shared/components"
 import "downstream"
 import "upstream"
 import "shell/directions"
@@ -41,11 +42,13 @@ ApplicationWindow {
         upstreamBackend: upstreamSession
         downstreamView: window.workbench
         upstreamView: directionTabs.upstreamItem
+        onErrorReported: diagnostic => workbenchError.report(qsTr("Workbench error"), diagnostic)
     }
     readonly property var workbench: directionTabs.downstreamItem
     property alias tabs: directionTabs
     property alias shellHost: directionHost
     property alias runControls: sharedControls
+    property alias workbenchErrorPopup: workbenchError
     property alias projectDirtyDialog: projectDirty
     readonly property string selectedDirection: directionHost.presentation.selectedDirection || ""
     // Compiled UI cursors only; native adapters retain all paths and revision guards.
@@ -209,6 +212,10 @@ ApplicationWindow {
     }
     WorkbenchFile {
         id: workbenchFile
+    }
+    WorkbenchErrorDialog {
+        id: workbenchError
+        theme: applicationTheme
     }
     ProjectDirtyDialog {
         id: projectDirty
@@ -740,6 +747,13 @@ ApplicationWindow {
                 available: direction === "downstream" ? !!window.workbench && window.workbench.hasProject
                     && !window.workbench.loadingProject : !!directionHost.upstreamState.configured
                 busy: sharedControls.busy
+                onAwaitingReplyChanged: {
+                    if (direction === "upstream") directionHost.upstreamExecutionPending = awaitingReply
+                }
+                onErrorReported: diagnostic => workbenchError.report(
+                    direction === "upstream" ? qsTr("Upstream simulation control") : qsTr("Downstream simulation control"),
+                    diagnostic, amountInput)
+                onPolicyAccepted: directionHost.poll()
             }
             id: executionControls
         }
@@ -764,7 +778,7 @@ ApplicationWindow {
                     && window.workbench.allBlocksComplete && !window.workbench.loadingProject))
             busy: !!currentState.busy
             paused: downstream ? !!currentState.paused : !!currentState.progress && currentState.progress.status === "Paused"
-            status: downstream ? (window.workbench ? window.workbench.progressText : "")
+            status: downstream ? directionHost.downstreamStatus
                 : (directionHost.presentation.display ? directionHost.presentation.display.upstreamStatus : "")
             elapsed: downstream && window.workbench ? window.workbench.elapsedText
                 : currentState.execution_view ? currentState.execution_view.elapsed : ""
@@ -791,8 +805,10 @@ ApplicationWindow {
                 window.workbench.pollRun()
             }
             // Applying an execution policy advances the session revision read by the shell.
-            if (sharedControls.executionEditor)
-                sharedControls.executionEditor.refresh()
+            for (let index = 0; index < executionControls.count; ++index) {
+                const editor = executionControls.itemAt(index)
+                if (editor && (editor.visible || editor.awaitingReply)) editor.refresh()
+            }
             directionHost.poll()
             if (window.saveBeforeFileDecision && window.pendingFileDirection === window.upstreamFileDirection) {
                 const actual = JSON.parse(upstreamSession.state())
