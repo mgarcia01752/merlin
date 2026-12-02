@@ -46,6 +46,31 @@ Timer {
     repeat: true
     running: true
 
+    // The production shell polls and then admits text through Qt.callLater. The
+    // two timers can share a tick, so verify counters at footer publication.
+    property Connections footerPublication: Connections {
+        target: probe.liveFooter ? probe.mainWindow.runControls.presentationCoverage : null
+        function onValueChanged() { probe.observePublishedFooter() }
+    }
+
+    function observePublishedFooter() {
+        if (stage !== "run") return
+        const controls = mainWindow.runControls
+        const held = controls.presentationCoverage.value
+        if (!controls.busy || !held || !held.display.live || !held.display.elapsed) return
+        const state = controls.currentState
+        const counter = downstream ? state.completed_symbols : state.progress && state.progress.emitted_samples
+        const expected = downstream ? "Symbols: " + counter : "Emitted samples: " + counter
+        if (!counter || held.identity !== controls.identity || !held.display.status.includes(expected)
+                || held.display.elapsed !== controls.elapsed) return
+        if (!firstLiveCounter) {
+            firstLiveCounter = String(counter)
+        } else if (firstLiveCounter !== String(counter)) {
+            console.info("Execution live footer", JSON.stringify(held.display))
+            stage = "capture-footer"
+        }
+    }
+
     /** Exercise the same selectors and submission path as the main workbench. */
     function submitAmount(panel, value, unit) {
         panel.modeField.currentIndex = 1
@@ -117,30 +142,8 @@ Timer {
                 const result = panel.snapshot.progress
                 if (!panel.snapshot.pending && !panel.awaitingApply && panel.snapshot.error) throw new Error(panel.snapshot.error)
                 if (liveFooter) {
-                    const state = controls.currentState
                     if (!controls.busy && result && result.requested_bits === receiptBits && result.compared_bits === receiptBits)
                         throw new Error("Run completed before two active footer updates were observed")
-                    if (!controls.busy || !controls.liveProgress || !controls.elapsed) return
-                    const counter = downstream ? state.completed_symbols : state.progress.emitted_samples
-                    if (!counter || String(counter) === firstLiveCounter) return
-                    if (!firstLiveCounter) {
-                        firstLiveCounter = String(counter)
-                        return
-                    }
-                    const held = controls.presentationCoverage.value.display
-                    const expected = downstream ? "Symbols: " + counter : "Emitted samples: " + counter
-                    if (!held.status.includes(expected) || held.elapsed !== controls.elapsed) return
-                    if (panel.detailsPopup.visible) throw new Error("Live footer opened the results popup")
-                    console.info("Execution live footer", JSON.stringify(held))
-                    stage = "saving-footer"
-                    if (!renderRoot.grabToImage(function(image) {
-                        if (!image.saveToFile(png)) {
-                            Qt.exit(1)
-                            return
-                        }
-                        controls.actionRequested("pause", direction, controls.identity)
-                        stage = "pause-footer"
-                    })) throw new Error("Could not capture the running footer")
                     return
                 }
                 if (liveDetails && !liveImageSaved && controls.busy && result && Number(result.grants) > 0
@@ -172,6 +175,15 @@ Timer {
                 }
                 readyAt = Date.now()
                 stage = "capture"
+            } else if (stage === "capture-footer") {
+                if (!controls.busy || panel.detailsPopup.visible)
+                    throw new Error("Live footer capture lost the active main window")
+                stage = "saving-footer"
+                if (!renderRoot.grabToImage(function(image) {
+                    if (!image.saveToFile(png)) { Qt.exit(1); return }
+                    controls.actionRequested("pause", direction, controls.identity)
+                    stage = "pause-footer"
+                })) throw new Error("Could not capture the running footer")
             } else if (stage === "pause-footer" && controls.paused) {
                 const paused = controls.presentationCoverage.value.display
                 if (!paused.status.includes("paused") || !paused.elapsed.length || !controls.liveProgress.length) return

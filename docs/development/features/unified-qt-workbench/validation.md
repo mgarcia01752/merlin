@@ -5543,3 +5543,25 @@ Executed: `scripts/cargo-local.sh clippy --manifest-path apps/qt/Cargo.toml --al
 Executed: `python3 tools/validation/integration_traceability.py` — exit 0 — task, requirement, architecture and implementation chains verified.
 
 Executed: `python3 tools/validation/feature_documentation.py --arc-base e2e6f6c37f9839dfd189cc58f09c6934e10a8615` — exit 0 — the checked task, its governing requirements, architecture backlinks and new execution evidence passed the functional range gate.
+
+### Combined desktop build and footer publication
+
+The final [run-indicator](../../checklist.md#task-us-run-indicators-01) check follows
+the footer's admitted display value. A poll of native progress can precede Qt's
+deferred text update. The initial optimized 1 MiB probe missed two distinct
+visible frames. A 100 MiB desktop capture confirmed the footer continued
+advancing. The probe now verifies two different published counters against the
+current direction, simulation state and elapsed text before requesting a PNG.
+Pause and Stop still run through the ordinary workbench actions.
+
+Executed: `merlin-qt --workbench examples/workbench/upstream/ideal-50khz/workbench.merlin.json --execution-review upstream-1-mib-live-footer-dark <fresh.png>` — exit 0 — verified 51 completed grants, 1,386,108 emitted samples and 100,776 compared bits on the running footer. The paused footer reported 102 grants, and the cancelled footer cleared the counters and clock.
+
+Executed: `merlin-qt --workbench examples/workbench/downstream/single/workbench.merlin.json --execution-review downstream-1-mib-live-footer-light <fresh.png>` — exit 0 — verified profile 0 with 18 symbols and 10 recovered payloads during execution, 37 symbols at pause and a clean cancelled footer.
+
+Both PNGs and logs are under `docs/development/local/ui-review/cm-transmitter/`
+with the prefix `publication-release-`. The optimized build also passed the
+[CM transmitter](../ofdma/transmitter.md#cm-transmitter-workbench-review)
+25/50 kHz desktop, compact, QAM and spectrum checks and opened the
+[loaded RxMER curve](../upstream-synthetic-rxmer/viewer.md#live-designer-checks)
+with a live tilt edit. The integrated shell, upstream workbench and Designer
+QML suites passed 16, 16 and 29 cases.
