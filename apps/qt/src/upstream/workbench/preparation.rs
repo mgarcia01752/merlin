@@ -35,6 +35,7 @@ const CONTROLLER_SLOT_SHARED_ROOTS: usize = 1;
 
 // Content routing selects a public parser; that parser remains authoritative.
 const MEASURED_INPUT_FORMAT: &str = "merlin.upstream.measured-experiment";
+const DERIVED_MEASURED_INPUT_FORMAT: &str = "merlin.upstream.derived-measured-experiment";
 
 #[derive(Deserialize)]
 struct InputFormat {
@@ -378,7 +379,10 @@ fn prepare_input(bytes: &[u8], budget: &RetentionBudget) -> Result<PreparedSessi
         let basic = merlin::upstream::BasicOfdmaConfiguration::from_json(bytes)
             .map_err(crate::upstream::workbench::basic_diagnostic)?;
         PreparedSession::from_basic(basic, budget).map_err(|error| format!("{error:?}"))
-    } else if format == Some(MEASURED_INPUT_FORMAT) {
+    } else if matches!(
+        format,
+        Some(MEASURED_INPUT_FORMAT | DERIVED_MEASURED_INPUT_FORMAT)
+    ) {
         let plan = MeasuredExperiment::from_json(bytes).map_err(|error| error.to_string())?;
         PreparedSession::from_measured(plan, super::observation_policy::instruments()?, budget)
             .map_err(|error| format!("{error:?}"))

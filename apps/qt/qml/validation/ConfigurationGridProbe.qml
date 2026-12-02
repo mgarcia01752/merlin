@@ -122,7 +122,8 @@ Timer {
             if (!plot || !plot.points.length) return
             if (scenario.includes("-effects-") && !effectsRequested) {
                 effectsRequested = true
-                for (const name of ["usDesignerRandom", "usDesignerTilt"]) {
+                const enabledEffects = popup.loadedSource ? ["usDesignerTilt"] : ["usDesignerRandom", "usDesignerTilt"]
+                for (const name of enabledEffects) {
                     const effect = namedChild(popup.contentItem, name)
                     if (!effect || !effect.enabled) { fail("Effect control unavailable: " + name); return }
                     if (!effect.checked) effect.click()
@@ -170,6 +171,7 @@ Timer {
                 width: mainWindow.width, height: mainWindow.height, dialog: popup.title,
                 available: rxmerInput && !downstream ? popup.snapshot.available : undefined,
                 firstCarrier: rxmerInput && !downstream && !emptyInput ? popup.snapshot.viewport.points[0].physical_carrier : undefined,
+                loadedSource: designer && !downstream ? popup.loadedSourceId : undefined,
                 designerFirst: designer && !downstream ? popup.preview.plot.points[0].physical_carrier : undefined,
                 designerLast: designer && !downstream ? popup.preview.plot.points[popup.preview.plot.points.length-1].physical_carrier : undefined,
                 designerCount: designer && !downstream ? popup.preview.plot.count : undefined,

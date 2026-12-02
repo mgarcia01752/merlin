@@ -70,6 +70,42 @@ impl PySyntheticRxmerCapture {
             .map_err(error)
     }
 
+    /// Return an editable JSON design bound to one admitted synthetic source.
+    /// Source identity, grid and floating-point readings are owned by Rust.
+    #[staticmethod]
+    fn configuration_source_design(
+        py: Python<'_>,
+        document: &super::document::PyDocument,
+        source_id: u64,
+    ) -> PyResult<String> {
+        py.detach(|| SyntheticRxmerCapture::configuration_source_design(&document.0, source_id))
+            .map_err(error)
+    }
+
+    /// Preview the bounded native dB readings for a source-bound design.
+    /// Missing bins remain None. Invalid or unsupported designs raise ApiError.
+    #[staticmethod]
+    fn source_design_readings(py: Python<'_>, design: &str) -> PyResult<Vec<Option<f64>>> {
+        py.detach(|| SyntheticRxmerCapture::source_design_readings(design))
+            .map_err(error)
+    }
+
+    /// Return an edited configuration with other sources and playback policy intact.
+    /// Rejects a stale source binding, invalid recipe or incompatible geometry.
+    #[staticmethod]
+    fn apply_to_configuration_source(
+        py: Python<'_>,
+        document: &super::document::PyDocument,
+        source_id: u64,
+        design: &str,
+    ) -> PyResult<super::document::PyDocument> {
+        py.detach(|| {
+            SyntheticRxmerCapture::apply_to_configuration_source(&document.0, source_id, design)
+        })
+        .map(super::document::PyDocument)
+        .map_err(error)
+    }
+
     /// Copies standard-format binary bytes into an independently owned value.
     ///
     /// Returns:

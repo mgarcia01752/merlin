@@ -6,6 +6,7 @@
 use super::*;
 use crate::upstream::workbench::observation_policy;
 use merlin::upstream::{ExperimentOptions, ReceiverObservationPolicy};
+use serde_json::{json, Value};
 
 // Independent (point capacity, selected tap count) oracles from the shipped ideal-50khz project.
 const SAVED_RETENTION: (usize, usize) = (12_288, 6);
@@ -226,4 +227,107 @@ fn basic_load_advanced_edit_save_and_reopen_use_the_schema_four_owner() {
         })
         .unwrap();
     assert!(application.active().is_none());
+}
+
+#[test]
+fn loaded_rxmer_design_edits_only_its_bound_source_and_round_trips_the_measured_project() {
+    // Independent first 50 kHz center and an OSSI-representable edit.
+    const FIRST_CENTER_HZ: u64 = 85_600_000;
+    const EDITED_DB: f64 = 37.25;
+    let fixture = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
+        "../../examples/workbench/upstream/full-width-iuc-performance/50khz/iuc-09.merlin.json",
+    );
+    let original = std::fs::read(&fixture).unwrap();
+    let (app, mut model) = open_idle(&fixture);
+    let accepted = |model: &Model| {
+        model
+            .controller
+            .as_ref()
+            .unwrap()
+            .inspect(|simulation| {
+                (
+                    simulation
+                        .configured_rxmer(Some(0), 0)
+                        .unwrap()
+                        .unwrap()
+                        .readings_db,
+                    simulation.options().clone(),
+                    simulation.receiver_observation_policy(),
+                )
+            })
+            .unwrap()
+    };
+    let baseline = accepted(&model);
+    model.begin_instrument("rxmer_input").unwrap();
+    drain(&mut model);
+    assert!(model.begin_draft("rxmerDesigner/999").is_err());
+    model.begin_draft("rxmerDesigner/1").unwrap();
+    let draft = model.draft_state();
+    assert_eq!(draft["options"]["loaded_rxmer_id"], "1");
+    assert_eq!(draft["can_apply"], true);
+    let mut design: Value =
+        serde_json::from_str(draft["values"]["field/0"].as_str().unwrap()).unwrap();
+    let first = design["request"]["first_active_subcarrier"]
+        .as_u64()
+        .unwrap() as usize;
+    assert_eq!(
+        design["request"]["values"]["readings_db"][0],
+        baseline.0[first].unwrap()
+    );
+    design["recipe"]["edits"] = json!([{"scope":{"mode":"all"}, "first_hz": FIRST_CENTER_HZ,
+        "last_hz":FIRST_CENTER_HZ,"value_db":EDITED_DB}]);
+    let request = design.to_string();
+    model.preview_rxmer_design(request.as_bytes()).unwrap();
+    drain(&mut model);
+    assert_eq!(accepted(&model), baseline);
+    model
+        .cancel_draft(draft["token"].as_str().unwrap())
+        .unwrap();
+    assert_eq!(accepted(&model), baseline);
+    model.begin_draft("rxmerDesigner/1").unwrap();
+    let draft = model.draft_state();
+    model
+        .apply_draft(
+            "rxmerDesigner",
+            draft["token"].as_str().unwrap(),
+            &json!({"field/0":request}).to_string(),
+        )
+        .unwrap();
+    drain(&mut model);
+    assert_eq!(
+        model.draft_state()["outcome"],
+        "accepted",
+        "{}",
+        model.draft_state()["error"]
+    );
+    let mut expected = baseline;
+    expected.0[first] = Some(EDITED_DB);
+    assert_eq!(accepted(&model), expected);
+    let directory = Directory::new();
+    let destination = directory.0.join("derived.merlin.json");
+    model.save_project(Some(destination.clone())).unwrap();
+    drain(&mut model);
+    assert_eq!(
+        model.project_state()["status"],
+        "saved",
+        "{}",
+        model.state()
+    );
+    let (_, mut reopened) = open_idle(&destination);
+    assert_eq!(accepted(&reopened), expected);
+    reopened.begin_instrument("rxmer_input").unwrap();
+    drain(&mut reopened);
+    reopened.begin_draft("rxmerDesigner/1").unwrap();
+    let restored: Value = serde_json::from_str(
+        reopened.draft_state()["values"]["field/0"]
+            .as_str()
+            .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(restored["request"]["values"]["readings_db"][0], EDITED_DB);
+    assert!(restored["recipe"]
+        .get("edits")
+        .is_none_or(|edits| edits.as_array().is_some_and(Vec::is_empty)));
+    assert_eq!(std::fs::read(&fixture).unwrap(), original);
+    assert!(app.active().is_none());
 }

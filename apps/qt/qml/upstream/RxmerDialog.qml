@@ -17,7 +17,7 @@ WorkbenchDialog {
     signal instrumentRequested(string kind, var selection, var context)
     signal initialRequested()
     signal captureRequested(string family)
-    signal designerRequested()
+    signal designerRequested(string section)
 
     readonly property var state: host && host.upstreamState ? host.upstreamState : ({})
     readonly property var incoming: host && host.instrumentState ? host.instrumentState : ({})
@@ -43,6 +43,12 @@ WorkbenchDialog {
     readonly property var viewport: snapshot.viewport || ({})
     readonly property bool canRequest: matched && available && !busy
     readonly property bool effective: selectedIndex < 0
+    // An effective curve assembled from several sources does not identify a capture to edit.
+    readonly property bool chooseDesignSource: matched && available && effective && sources.length > 1
+    readonly property string designSourceId: selectedIndex >= 0 ? sources[selectedIndex]?.id || ""
+        : sources.length === 1 ? sources[0].id : ""
+    readonly property bool canOpenDesigner: directionCurrent && !busy
+        && (!configured || (matched && (!available || designSourceId.length > 0)))
     readonly property bool symbolEditable: effective && (snapshot.policy === "hold" || snapshot.policy === "interpolate")
     readonly property real preferredWidth: 1120
     readonly property real preferredHeight: 720
@@ -121,8 +127,21 @@ WorkbenchDialog {
                 theme: dialog.theme
                 objectName: "upstreamRxmerDesignerOpen"
                 text: "RxMER Designer"
-                enabled: !dialog.busy
-                onClicked: { dialog.close(); dialog.designerRequested() }
+                enabled: dialog.canOpenDesigner
+                onClicked: {
+                    // Capture the native ID before closing releases the viewer’s witness.
+                    const section = dialog.designSourceId ? "rxmerDesigner/" + dialog.designSourceId : "rxmerDesigner"
+                    dialog.close()
+                    dialog.designerRequested(section)
+                }
+            }
+            Label {
+                objectName: "usRxmerChooseDesignSource"
+                visible: dialog.chooseDesignSource
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: "Select a source below to edit its RxMER."
+                color: dialog.theme.text
             }
         }
         ColumnLayout {

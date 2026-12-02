@@ -36,7 +36,7 @@ impl ExportFormat {
     }
 }
 /// Out-of-range conversion policy; nonfinite present readings always fail.
-#[derive(Debug, Default, Clone, Copy, Serialize, Deserialize)]
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum RangePolicy {
     #[default]

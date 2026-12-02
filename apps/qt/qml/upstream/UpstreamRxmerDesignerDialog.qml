@@ -64,8 +64,15 @@ WorkbenchDialog {
     readonly property string currentRequest: coverage.rejected ? "" : form.request || ""
     readonly property bool currentDraft: !!form.token && form.token === draft.token
         && (draft.outcome === "editing" || draft.outcome === "rejected")
+    readonly property string loadedSourceId: form.token && form.token === draft.token ? draft.options?.loaded_rxmer_id || "" : ""
+    readonly property bool loadedSource: loadedSourceId.length > 0
+    readonly property bool initialPreviewAvailable: currentDraft && (loadedSource || cmtsInitialGrid)
     readonly property bool cmtsInitialGrid: currentDraft && draft.options?.initial_grid_from_cmts === true
     readonly property bool previewCurrent: currentDraft && !!currentRequest && preview.request === currentRequest && !busy
+    // A preview from the previous Designer can still be retained in the host at Open.
+    property bool loadedPreviewSeen: false
+    readonly property var visiblePlot: currentDraft && (!loadedSource || loadedPreviewSeen || previewCurrent) ? preview.plot : null
+    onPreviewCurrentChanged: if (previewCurrent && loadedSource) loadedPreviewSeen = true
     readonly property string draftDiagnostic: draft.error || ""
     property PresentationOwner presentationCoverage: PresentationOwner { id: coverage; theme: dialog.theme }
     property int selectedEdit: -1
@@ -83,14 +90,15 @@ WorkbenchDialog {
     function initialize() {
         initialized = false
         initialPreviewPending = false
+        loadedPreviewSeen = false
         if (!draft.values || !draft.values["field/0"] || !limits.request_bytes) { return false }
         const source = JSON.parse(draft.values["field/0"])
         if (!coverage.replace({token:draft.token || "",basis:source,request:"",error:"",status:"",saved:"",
-                edits:[],editRows:[],labels:{sources:["New flat sequence","Explicit readings"],spacings:carrierSpacings.map(value => String(value)),policies:["Reject","Clamp"],scopes:["All captures","Capture 1"]}})) { return false }
+                edits:[],editRows:[],labels:{sources:["New flat sequence","Explicit readings"],spacings:carrierSpacings.map(value => String(value)),policies:["Reject","Clamp"],scopes:draft.options?.loaded_rxmer_id ? ["This source"] : ["All captures","Capture 1"]}})) { return false }
         const request = source.request
         sourceMode.currentIndex = request.values.kind === "flat" ? 0 : 1
         flatDb.text = String(request.values.mer_db === undefined ? exampleFlatDb : request.values.mer_db)
-        explicitReadings.text = JSON.stringify(request.values.readings_db || [])
+        explicitReadings.text = loadedSource ? "" : JSON.stringify(request.values.readings_db || [])
         missing.text = JSON.stringify(request.values.missing_subcarriers || [])
         spacing.currentIndex = carrierSpacings.indexOf(request.subcarrier_spacing_khz)
         first.text = String(request.first_active_subcarrier)
@@ -126,7 +134,7 @@ WorkbenchDialog {
         outputName.text = exampleOutputFolder
         selectedEdit = -1
         editScope.currentIndex = 0
-        editFirst.text = ""; editLast.text = ""; editDb.text = flatDb.text
+        editFirst.text = ""; editLast.text = ""; editDb.text = loadedSource ? "" : flatDb.text
         const restored = (source.recipe && source.recipe.edits) || []
         if (restored.length > maximumEdits) { return false }
         const admitted = coverage.reserveTextFields([flatDb, explicitReadings, missing, first, count, zeroHz,
@@ -145,7 +153,7 @@ WorkbenchDialog {
         return coverage.replace({token:form.token,basis:form.basis,labels:form.labels,request:request,
             edits:nextEdits,editRows:nextEdits.map(edit => editTable.displayRecord(edit, 1)),
             status:busy ? "Preparing upstream work" : preview.request === request
-                ? "Preview ready. Values use quarter-dB file encoding." : "Preview the current design before Apply or Save.",
+                ? (preview.native_model_values ? "Native model precision. PNM export uses quarter-dB encoding." : "Preview ready. Values use quarter-dB file encoding.") : "Preview the current design before Apply or Save.",
             error:(host && host.upstreamState ? host.upstreamState.error : "") || draft.error || "",
             saved:preview.saved_directory ? "Saved: " + preview.saved_directory : ""})
     }
@@ -160,7 +168,8 @@ WorkbenchDialog {
     function makeRequest(valueEdits) {
         if (!coverage.value || !coverage.value.basis.request) { return "" }
         try {
-            const request = Object.assign({}, form.basis.request, {
+            // Loaded wire identity, grid and original readings stay with the native draft.
+            const request = loadedSource ? form.basis.request : Object.assign({}, form.basis.request, {
                 subcarrier_spacing_khz:carrierSpacings[spacing.currentIndex],
                 subcarrier_zero_hz:numberInput(zeroHz.text), first_active_subcarrier:numberInput(first.text),
                 ccap_id:ccap.text, cm_mac:macBytes(cm.text), rpd_id:macBytes(rpd.text),
@@ -182,7 +191,7 @@ WorkbenchDialog {
                 edits:valueEdits.map(edit => ({scope:edit.scope, first_hz:numberInput(edit.first_hz),
                     last_hz:numberInput(edit.last_hz), value_db:numberInput(edit.value_db)}))
             }
-            return JSON.stringify({format:form.basis.format,schema_version:form.basis.schema_version,request:request,recipe:recipe})
+            return JSON.stringify({format:form.basis.format,schema_version:form.basis.schema_version,source:form.basis.source,request:request,recipe:recipe})
         } catch (_) { return "" }
     }
 
@@ -225,14 +234,14 @@ WorkbenchDialog {
         if (!opened || !form.token || value.token !== form.token) { return }
         if (value.outcome === "accepted") { close() }
     }
-    /** Preview the untouched native CMTS grid once, after admission and while this draft owns the editor. */
+    /** Preview the untouched loaded values or CMTS grid once, while this draft owns the editor. */
     function previewInitialGrid() {
         if (!initialPreviewPending || !opened || busy) return
         initialPreviewPending = false
-        if (cmtsInitialGrid && fieldsAdmitted && currentRequest) host.previewRxmerDesign(currentRequest)
+        if (initialPreviewAvailable && fieldsAdmitted && currentRequest) host.previewRxmerDesign(currentRequest)
     }
     onOpened: {
-        if (initialize() && cmtsInitialGrid) {
+        if (initialize() && initialPreviewAvailable) {
             initialPreviewPending = true
             previewInitialGrid()
         }
@@ -323,27 +332,41 @@ WorkbenchDialog {
                     ConfigurationHeader { theme: dialog.theme }
                     ConfigurationRow {
                         theme: dialog.theme; parameter: "Baseline source"
-                        ComboBox { id:sourceMode; objectName:"usDesignerSource"; Accessible.name:"CMTS RxMER baseline source"; Layout.fillWidth:true; model:dialog.form.labels.sources || []; enabled:dialog.fieldsAdmitted;onActivated:dialog.refreshRequest() }
+                        RowLayout {
+                            ComboBox {
+                                id: sourceMode; objectName: "usDesignerSource"
+                                visible: !dialog.loadedSource
+                                Layout.fillWidth: true; model: dialog.form.labels.sources || []
+                                enabled: dialog.fieldsAdmitted; Accessible.name: "CMTS RxMER baseline source"
+                                onActivated: dialog.refreshRequest()
+                            }
+                            Label {
+                                objectName: "usDesignerLoadedSource"
+                                visible: dialog.loadedSource; Layout.fillWidth: true
+                                text: "Loaded RxMER · ID " + dialog.loadedSourceId
+                                color: dialog.theme.text; wrapMode: Text.Wrap
+                            }
+                        }
                     }
                     ConfigurationRow {
-                        theme: dialog.theme; parameter: "Flat RxMER"; unit: "dB"
+                        theme: dialog.theme; parameter: "Flat RxMER"; unit: "dB"; visible: !dialog.loadedSource
                         Input {id:flatDb;objectName:"usDesignerFlatDb";enabled:dialog.fieldsAdmitted && sourceMode.currentIndex === 0;Accessible.name:"Flat RxMER in dB"}
                     }
                     ConfigurationRow {
                         theme: dialog.theme; parameter: "Carrier spacing"; unit: "kHz"
-                        ComboBox {id:spacing;objectName:"usDesignerSpacing";Accessible.name:"Carrier spacing in kHz";Layout.fillWidth:true;model:dialog.form.labels.spacings || [];enabled:dialog.fieldsAdmitted;onActivated:dialog.refreshRequest()}
+                        ComboBox {id:spacing;objectName:"usDesignerSpacing";Accessible.name:"Carrier spacing in kHz";Layout.fillWidth:true;model:dialog.form.labels.spacings || [];enabled:dialog.fieldsAdmitted && !dialog.loadedSource;onActivated:dialog.refreshRequest()}
                     }
                     ConfigurationRow {
                         theme: dialog.theme; parameter: "First physical carrier"
-                        Input {id:first;objectName:"usDesignerFirst";Accessible.name:"First physical carrier"}
+                        Input {id:first;objectName:"usDesignerFirst";readOnly:dialog.loadedSource;Accessible.name:"First physical carrier"}
                     }
                     ConfigurationRow {
                         theme: dialog.theme; parameter: "Reading count"
-                        Input {id:count;objectName:"usDesignerCount";enabled:dialog.fieldsAdmitted && sourceMode.currentIndex === 0;Accessible.name:"Reading count"}
+                        Input {id:count;objectName:"usDesignerCount";enabled:dialog.fieldsAdmitted && (sourceMode.currentIndex === 0 || dialog.loadedSource);readOnly:dialog.loadedSource;Accessible.name:"Reading count"}
                     }
                     ConfigurationRow {
                         theme: dialog.theme; parameter: "Carrier zero"; unit: "Hz"
-                        Input {id:zeroHz;objectName:"usDesignerZeroHz";Accessible.name:"Physical carrier zero frequency in Hz"}
+                        Input {id:zeroHz;objectName:"usDesignerZeroHz";readOnly:dialog.loadedSource;Accessible.name:"Physical carrier zero frequency in Hz"}
                     }
                     Label { text: "Starting variation"; color: dialog.theme.accent; font.bold: true }
                     CheckBox {id:randomVariation;objectName:"usDesignerRandom";text:"Random variation";enabled:dialog.fieldsAdmitted && sourceMode.currentIndex === 0;onToggled:dialog.refreshRequest()}
@@ -454,13 +477,49 @@ WorkbenchDialog {
                             lowerBound: 0; upperBound: Number(notchWidth.text) / 2
                         }
                     }
+                    Label { text: "Exact value edits"; color: dialog.theme.accent; font.bold: true }
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "First carrier center"; unit: "Hz"
+                        Input { id: editFirst; objectName:"usDesignerEditFirst"; Accessible.name: "First carrier center in Hz"; onTextEdited: {} }
+                    }
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Last carrier center"; unit: "Hz"
+                        Input { id: editLast; objectName:"usDesignerEditLast"; Accessible.name: "Last carrier center in Hz"; onTextEdited: {} }
+                    }
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Replacement RxMER"; unit: "dB"
+                        Input { id: editDb; objectName:"usDesignerEditDb"; Accessible.name: "Replacement RxMER in dB"; onTextEdited: {} }
+                    }
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Capture scope"
+                        ComboBox { id:editScope; objectName:"usDesignerEditScope"; Accessible.name:"Exact-value edit capture scope"; model:dialog.form.labels.scopes || []; enabled:dialog.fieldsAdmitted }
+                    }
+                    RowLayout {
+                        WorkbenchActionButton {
+                            theme:dialog.theme; objectName:"usDesignerAddEdit"
+                            text:dialog.selectedEdit < 0 ? "Add value edit" : "Update value edit"
+                            enabled:dialog.fieldsAdmitted && (dialog.selectedEdit >= 0 || dialog.maximumEdits > 0 && (dialog.form.edits || []).length < dialog.maximumEdits)
+                            onClicked:dialog.storeValueEdit()
+                        }
+                        WorkbenchActionButton {
+                            theme:dialog.theme; visible:dialog.selectedEdit >= 0; text:"Cancel edit"
+                            onClicked:dialog.selectedEdit = -1
+                        }
+                    }
+                    RxmerValueEditTable {
+                        id:editTable; theme:dialog.theme; frequencyUnit:"Hz"; objectName:"usDesignerEditTable"
+                        records: dialog.form.editRows || []
+                        visible: records.length > 0
+                        onEditRequested: index => dialog.selectValueEdit(index)
+                        onRemoveRequested: index => dialog.removeValueEdit(index)
+                    }
                     CheckBox {id:metadata;objectName:"usDesignerMetadata";text:"CMTS metadata and advanced inputs";enabled:dialog.fieldsAdmitted}
                     ColumnLayout {
-                        visible:metadata.checked;Layout.fillWidth:true;spacing:0
+                        visible:metadata.checked;enabled:!dialog.loadedSource;Layout.fillWidth:true;spacing:0
                         ConfigurationHeader { theme: dialog.theme }
                         ConfigurationRow {
                             theme: dialog.theme; parameter: "CCAP ID"
-                            Input {id:ccap;objectName:"usDesignerCcap";maximumLength:dialog.limits.metadata_characters || 0;Accessible.name:"Synthetic CCAP identity"}
+                            Input {id:ccap;objectName:"usDesignerCcap";maximumLength:dialog.limits.metadata_characters || 0;placeholderText:dialog.loadedSource && !text.length ? "Original binary identity retained" : "";Accessible.name:"CCAP identity"}
                         }
                         ConfigurationRow {
                             theme: dialog.theme; parameter: "CM MAC"
@@ -495,47 +554,12 @@ WorkbenchDialog {
                             ComboBox {id:rangePolicy;Accessible.name:"Output range policy";Layout.fillWidth:true;model:dialog.form.labels.policies || [];onActivated:dialog.refreshRequest()}
                         }
                         ConfigurationRow {
-                            theme: dialog.theme; parameter: "Missing physical carrier indices (JSON)"
+                            theme: dialog.theme; parameter: "Missing physical carrier indices (JSON)"; visible: !dialog.loadedSource
                             Input {id:missing;objectName:"usDesignerMissing";maximumLength:dialog.limits.request_bytes || 0;Accessible.name:"Missing physical carrier indices as JSON"}
                         }
                         ConfigurationRow {
-                            theme: dialog.theme; parameter: "Explicit readings (JSON)"; unit: "dB"
+                            theme: dialog.theme; parameter: "Explicit readings (JSON)"; unit: "dB"; visible: !dialog.loadedSource
                             Input {id:explicitReadings;objectName:"usDesignerReadings";maximumLength:dialog.limits.request_bytes || 0;enabled:dialog.fieldsAdmitted && sourceMode.currentIndex === 1;Accessible.name:"Explicit dB and null readings as JSON"}
-                        }
-                        ConfigurationRow {
-                            theme: dialog.theme; parameter: "First carrier center"; unit: "Hz"
-                            Input { id: editFirst; objectName:"usDesignerEditFirst"; Accessible.name: "First carrier center in Hz"; onTextEdited: {} }
-                        }
-                        ConfigurationRow {
-                            theme: dialog.theme; parameter: "Last carrier center"; unit: "Hz"
-                            Input { id: editLast; objectName:"usDesignerEditLast"; Accessible.name: "Last carrier center in Hz"; onTextEdited: {} }
-                        }
-                        ConfigurationRow {
-                            theme: dialog.theme; parameter: "Replacement RxMER"; unit: "dB"
-                            Input { id: editDb; objectName:"usDesignerEditDb"; Accessible.name: "Replacement RxMER in dB"; onTextEdited: {} }
-                        }
-                        ConfigurationRow {
-                            theme: dialog.theme; parameter: "Capture scope"
-                            ComboBox { id:editScope; objectName:"usDesignerEditScope"; Accessible.name:"Exact-value edit capture scope"; model:dialog.form.labels.scopes || []; enabled:dialog.fieldsAdmitted }
-                        }
-                        RowLayout {
-                            WorkbenchActionButton {
-                                theme:dialog.theme; objectName:"usDesignerAddEdit"
-                                text:dialog.selectedEdit < 0 ? "Add value edit" : "Update value edit"
-                                enabled:dialog.fieldsAdmitted && (dialog.selectedEdit >= 0 || dialog.maximumEdits > 0 && (dialog.form.edits || []).length < dialog.maximumEdits)
-                                onClicked:dialog.storeValueEdit()
-                            }
-                            WorkbenchActionButton {
-                                theme:dialog.theme; visible:dialog.selectedEdit >= 0; text:"Cancel edit"
-                                onClicked:dialog.selectedEdit = -1
-                            }
-                        }
-                        RxmerValueEditTable {
-                            id:editTable; theme:dialog.theme; frequencyUnit:"Hz"; objectName:"usDesignerEditTable"
-                            records: dialog.form.editRows || []
-                            visible: records.length > 0
-                            onEditRequested: index => dialog.selectValueEdit(index)
-                            onRemoveRequested: index => dialog.removeValueEdit(index)
                         }
                     }
                     ConfigurationRow {
@@ -554,11 +578,11 @@ WorkbenchDialog {
                         objectName: "usDesignerLegend"
                         Layout.fillWidth: true; wrapMode: Text.WordWrap
                         color: dialog.theme.accent
-                        text: "Baseline ┄   Designed ━"
+                        text: dialog.loadedSource ? "Loaded input ┄   Designed ━" : "Baseline ┄   Designed ━"
                     }
                     WorkbenchActionButton {
                         objectName: "usDesignerFullSpan"; theme: dialog.theme
-                        text: "Full Span"; enabled: !!dialog.preview.plot && !dialog.busy
+                        text: "Full Span"; enabled: !!dialog.visiblePlot && !dialog.busy
                         onClicked: dialog.host.plotRxmerDesign(0, 0)
                     }
                 }
@@ -567,14 +591,18 @@ WorkbenchDialog {
                     Layout.minimumWidth: 0; Layout.fillWidth: true; Layout.fillHeight: true
                     Layout.preferredHeight: dialog.plotHeight
                     theme: dialog.theme
-                    viewport: dialog.preview.plot || ({points:[],x_ticks:[],y_ticks:[],bands:[],axis_label:"Designed upstream RxMER (dB)",frequency_label:"Original physical subcarrier index"})
-                    enabled: !!dialog.preview.plot && !dialog.busy
+                    viewport: dialog.visiblePlot || ({points:[],x_ticks:[],y_ticks:[],bands:[],axis_label:"Designed upstream RxMER (dB)",frequency_label:"Original physical subcarrier index"})
+                    enabled: !!dialog.visiblePlot && !dialog.busy
                     onViewportRequested: function(start, count) { dialog.host.plotRxmerDesign(start, count) }
                 }
                 Caption { Layout.fillWidth: true; visible: text.length > 0; text: dialog.form.status }
                 Caption {
+                    objectName: "usDesignerApplyScope"
                     Layout.fillWidth: true
-                    text: dialog.cmtsInitialGrid ? "Synthetic CMTS probe RxMER · Initial grid from the accepted CMTS configuration."
+                    text: dialog.loadedSource && dialog.form.basis?.source?.kind === "measured"
+                        ? "Apply edits this source and preserves the original capture."
+                        : dialog.loadedSource ? "Apply updates this source in the current playback."
+                        : dialog.cmtsInitialGrid ? "Synthetic CMTS probe RxMER · Initial grid from the accepted CMTS configuration."
                         : "Synthetic CMTS probe RxMER · Capture association is validated separately."
                 }
             }

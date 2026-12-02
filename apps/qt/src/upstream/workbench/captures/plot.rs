@@ -57,17 +57,12 @@ pub(super) fn with_comparison(
     let frequencies_hz = comparison
         .map(|_| {
             let header = capture.header();
-            let grid = merlin::downstream::FrequencyGrid {
-                zero_frequency_hz: header.subcarrier_zero_hz,
-                first_subcarrier_index: header.first_active_subcarrier,
-                spacing_hz: u32::from(header.subcarrier_spacing_khz)
-                    * crate::shared::presentation::constants::HERTZ_PER_KILOHERTZ as u32,
-                sample_count: capture.readings_db().len(),
-            };
-            (0..grid.sample_count)
-                .map(|index| grid.frequency(index).map(u64::from))
-                .collect::<Result<Vec<_>, _>>()
-                .map_err(|error| error.to_string())
+            design_frequencies(
+                header.subcarrier_zero_hz,
+                header.first_active_subcarrier,
+                header.subcarrier_spacing_khz,
+                capture.readings_db().len(),
+            )
         })
         .transpose()?;
     let plane = if comparison.is_some() {
@@ -86,6 +81,32 @@ pub(super) fn with_comparison(
         first,
         count,
     )
+}
+
+/// Projects the public physical grid onto the shared Designer RF axis.
+/// # Arguments
+/// * `zero_hz`, `first`, `spacing_khz`, `count` - Exact native baseline origin, extent and units.
+/// # Returns
+/// RF center for each original record, including positions with missing readings.
+/// # Errors
+/// Any frequency outside the public grid's supported index/frequency range.
+pub(super) fn design_frequencies(
+    zero_hz: u32,
+    first: u16,
+    spacing_khz: u8,
+    count: usize,
+) -> Result<Vec<u64>, String> {
+    let grid = merlin::downstream::FrequencyGrid {
+        zero_frequency_hz: zero_hz,
+        first_subcarrier_index: first,
+        spacing_hz: u32::from(spacing_khz)
+            * crate::shared::presentation::constants::HERTZ_PER_KILOHERTZ as u32,
+        sample_count: count,
+    };
+    (0..grid.sample_count)
+        .map(|index| grid.frequency(index).map(u64::from))
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|error| error.to_string())
 }
 
 /// One bounded physical carrier span. RF centers exist only with an authoritative origin.

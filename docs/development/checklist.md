@@ -1087,6 +1087,16 @@ implementation. None earned graphical acceptance.
   Acceptance: Open both full-width measured projects before Start, exercise the navigation controls and the empty state, verify source values and direction isolation, and inspect real desktop screenshots alongside downstream. Verify blank Designer geometry against the effective CMTS UCD at 25 and 50 kHz, including narrower grants, interior exclusions, initial preview, zoom/reset and explicit overrides.
   Evidence: [viewer validation](features/upstream-synthetic-rxmer/viewer.md#validation).
 
+<a id="task-us-rxmer-edit-01"></a>
+- [x] **US-RXMER-EDIT-01** Preload and edit an accepted upstream RxMER.
+  Requirements: [REQ-US-RXMER-EDIT-01](../requirements.md#req-us-rxmer-edit-01), [REQ-US-RXMER-DESIGN-02](../requirements.md#req-us-rxmer-design-02).
+  Architecture: [editing a loaded upstream RxMER](../architecture.md#editing-a-loaded-upstream-rxmer).
+  Dependencies: US-RXMER-VIEW-01.
+  Implementation: [measured inputs](../../crates/pnm-input/src/upstream/association.rs), [native draft](../../apps/qt/src/upstream/workbench/drafts.rs), [Designer](../../apps/qt/qml/upstream/UpstreamRxmerDesignerDialog.qml).
+  Tests: [source-bound preview](../../apps/qt/src/upstream/workbench/captures/designer/tests.rs), [native project round trip](../../apps/qt/src/upstream/workbench/saved_draft_policy_tests.rs), [input fidelity](../../crates/pnm-input/tests/upstream_loaded_rxmer_design.rs), [installed Python](../../bindings/python/tests/test_loaded_rxmer_design.py), [Designer interactions](../../apps/qt/tests/upstream/tst_upstream_rxmer_designer.qml).
+  Acceptance: Open real loaded and blank projects, edit and preview one source, apply, save and reopen. Verify values, missing bins, original capture integrity, other sources, stale/cancel behavior and the README screenshots.
+  Evidence: [validation record](features/upstream-synthetic-rxmer/viewer.md#editing-an-associated-source).
+
 <a id="task-api-us-thirdparty-01"></a>
 - [ ] **API-US-THIRDPARTY-01** Defer standalone third-party upstream integration validation.
   Requirements: [REQ-API-US-THIRDPARTY-01](../requirements.md#req-api-us-thirdparty-01).

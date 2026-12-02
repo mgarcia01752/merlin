@@ -23,7 +23,7 @@ impl Pending {
         draft: SharedDraft,
         changes: Box<Retained<Value>>,
     ) -> Result<Self, (UpstreamController, String)> {
-        if controller.has_measured_input() {
+        if controller.has_measured_input() && draft.value().loaded_rxmer_id.is_none() {
             return Err((
                 controller,
                 super::super::drafts::MEASURED_READ_ONLY_MESSAGE.into(),
@@ -53,10 +53,13 @@ impl Pending {
                     controller
                         .as_ref()
                         .expect("Pending edit retains its accepted controller")
-                        .inspect(|simulation| {
-                            worker_draft
-                                .value()
-                                .prepare(simulation, changes.value(), &budget)
+                        .inspect_with_source(|simulation, measured| {
+                            worker_draft.value().prepare(
+                                simulation,
+                                measured,
+                                changes.value(),
+                                &budget,
+                            )
                         })
                         .map_err(|error| format!("{error:?}"))
                         .and_then(|result| result)

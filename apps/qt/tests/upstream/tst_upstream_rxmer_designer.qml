@@ -28,6 +28,7 @@ Pane {
         property var upstreamState: ({})
         property string submitted: ""
         property int previewRequests: 0
+        property bool delayPreview: false
         property string appliedToken: ""
         property string appliedRequest: ""
         property var plotted: null
@@ -35,6 +36,7 @@ Pane {
         function previewRxmerDesign(request) {
             previewRequests++
             submitted = request
+            if (delayPreview) return true
             const plot = {points:[{x:0,y:0.5,minimum_y:0.5,gap:false,record:0,physical_carrier:128,rxmer_db:35}],comparison:[],bands:[],x_ticks:[],y_ticks:[],start:0,count:8,total:8,maximum_count:4096}
             upstreamState = {preparing:false,busy:false,application_busy:false,error:"",rxmer_designer_view:{family:"rxmer",view:{request:request,plot:plot}}}
             return true
@@ -76,6 +78,7 @@ Pane {
             fixtureHost.submitted = "";fixtureHost.appliedToken = "";fixtureHost.appliedRequest = "";fixtureHost.cancellations = 0
             fixtureHost.plotted = null
             fixtureHost.previewRequests = 0
+            fixtureHost.delayPreview = false
             window.width = 1280;window.height = 780
             budget.maximumBytes = window.fixtureBytes
             popup = factory.createObject(window)
@@ -198,6 +201,89 @@ Pane {
             waitForRendering(window)
             compare(fixtureHost.previewRequests,data.expected)
             verify(!popup.initialPreviewPending)
+        }
+        // Two different currently admitted series model the original and a reopened derived source.
+        function openLoaded(readings, token, previousView, sourceKind) {
+            popup.close(); popup.destroy(); popup = null
+            const draft = initial()
+            draft.token = token
+            draft.options.loaded_rxmer_id = "18446744073709551611"
+            const design = JSON.parse(draft.values["field/0"])
+            design.recipe = {}
+            design.source = {id:draft.options.loaded_rxmer_id,kind:sourceKind || "measured",baseline_sha256:"a".repeat(64)}
+            design.request.values = {kind:"samples",readings_db:readings}
+            draft.values["field/0"] = JSON.stringify(design)
+            fixtureHost.draftState = draft
+            fixtureHost.upstreamState = {preparing:false,busy:false,rxmer_designer_view:previousView}
+            popup = factory.createObject(window)
+            verify(popup.openChecked()); tryCompare(popup,"opened",true)
+            if (!fixtureHost.delayPreview) tryVerify(() => popup.previewCurrent)
+            return design.request
+        }
+        function test_loaded_series_edits_keep_original_and_reopen_current_materialization() {
+            const baseline = openLoaded([35,null,26.25],"upstream-draft/loaded")
+            verify(control("usDesignerApplyScope").text.includes("preserves the original capture"))
+            compare(fixtureHost.previewRequests,1)
+            compare(JSON.parse(fixtureHost.submitted).request,baseline)
+            verify(control("usDesignerLoadedSource").text.includes("18446744073709551611"))
+            verify(!control("usDesignerSource").visible)
+            verify(!control("usDesignerFlatDb").visible)
+            verify(!control("usDesignerRandom").enabled)
+            verify(!control("usDesignerSpacing").enabled)
+            verify(control("usDesignerFirst").readOnly)
+            compare(control("usDesignerCount").text,"3")
+            verify(control("usDesignerCount").readOnly)
+            verify(control("usDesignerZeroHz").readOnly)
+            compare(control("usDesignerReadings").text,"")
+            verify(control("usDesignerLegend").text.includes("Loaded input"))
+            compare(control("usDesignerEditScope").currentText,"This source")
+
+            const first = control("usDesignerEditFirst"), last = control("usDesignerEditLast")
+            verify(first.visible && !control("usDesignerMetadata").checked)
+            first.text = "3200000"; last.text = first.text
+            control("usDesignerEditDb").text = "32.5"
+            control("usDesignerAddEdit").clicked()
+            verify(!popup.previewCurrent)
+            compare(fixtureHost.previewRequests,1)
+            verify(!control("usDesignerApply").enabled)
+            control("usDesignerPreview").clicked()
+            const edited = JSON.parse(fixtureHost.submitted)
+            compare(edited.request,baseline)
+            compare(edited.recipe.edits[0].value_db,32.5)
+            compare(edited.source,{id:"18446744073709551611",kind:"measured",baseline_sha256:"a".repeat(64)})
+            verify(control("usDesignerApply").enabled)
+            control("usDesignerApply").clicked()
+            compare(fixtureHost.appliedToken,"upstream-draft/loaded")
+            compare(fixtureHost.appliedRequest,fixtureHost.submitted)
+            const next = openLoaded([32.5,null,26.25],"upstream-draft/reopened")
+            compare(fixtureHost.previewRequests,3)
+            const fresh = JSON.parse(fixtureHost.submitted)
+            compare(fresh.request,next)
+            compare(fresh.recipe.edits.length,0)
+            compare(fresh.recipe.tilt,null)
+        }
+        function test_loaded_source_waits_for_its_own_preview_before_displaying_a_curve() {
+            const previous = {family:"rxmer",view:{request:"previous draft",plot:{points:[{x:0,y:1}]}}}
+            fixtureHost.delayPreview = true
+            openLoaded([30,null,31],"upstream-draft/loaded",previous)
+            verify(!popup.previewCurrent)
+            compare(control("usDesignerPlot").viewport.points.length,0)
+            verify(!control("usDesignerFullSpan").enabled)
+            fixtureHost.delayPreview = false
+            fixtureHost.previewRxmerDesign(fixtureHost.submitted)
+            tryVerify(() => popup.previewCurrent)
+            compare(control("usDesignerPlot").viewport.points.length,1)
+        }
+        function test_loaded_cancel_preserves_accepted_source() {
+            openLoaded([30,null,31],"upstream-draft/loaded",null,"synthetic")
+            verify(control("usDesignerApplyScope").text.includes("current playback"))
+            control("usDesignerTilt").toggle()
+            control("usDesignerTilt").toggled()
+            verify(!popup.previewCurrent)
+            control("usDesignerCancel").clicked()
+            tryCompare(popup,"visible",false)
+            compare(fixtureHost.appliedRequest,"")
+            compare(fixtureHost.previewRequests,1)
         }
         function test_step_buttons_edit_same_draft_and_respect_published_limits() {
             mouseClick(control("usDesignerRandom"))

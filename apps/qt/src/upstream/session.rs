@@ -312,6 +312,16 @@ impl PreparedSession {
         observations: ReceiverObservationPolicy,
         budget: &RetentionBudget,
     ) -> Result<Self, AdmissionError> {
+        Self::from_measured_with_options(plan, None, observations, budget)
+    }
+
+    /// Admits a measured edit with the current workbench's execution and observation policies.
+    pub(crate) fn from_measured_with_options(
+        plan: MeasuredExperiment,
+        options: Option<merlin::upstream::ExperimentOptions>,
+        observations: ReceiverObservationPolicy,
+        budget: &RetentionBudget,
+    ) -> Result<Self, AdmissionError> {
         let measured = plan.admit().map_err(AdmissionError::Backend)?;
         let measured_source = retain_measured_source(&plan, budget)?;
         let inventory = MeasuredInputInfo {
@@ -327,6 +337,11 @@ impl PreparedSession {
         simulation
             .configure_measured(measured)
             .map_err(AdmissionError::Backend)?;
+        if let Some(options) = options {
+            simulation
+                .set_options(options)
+                .map_err(AdmissionError::Backend)?;
+        }
         simulation
             .set_receiver_observation_policy(observations)
             .map_err(AdmissionError::Backend)?;
@@ -466,6 +481,14 @@ impl UpstreamController {
     /// # Errors
     /// Busy while an operation/terminal is active or another inspector holds the lock.
     pub fn inspect<R>(&self, inspect: impl FnOnce(&Simulation) -> R) -> Result<R, ControllerError> {
+        self.inspect_with_source(|simulation, _| inspect(simulation))
+    }
+
+    /// Borrows both admitted owners under the same idle-session lock for a source-bound operation.
+    pub(crate) fn inspect_with_source<R>(
+        &self,
+        inspect: impl FnOnce(&Simulation, Option<&[u8]>) -> R,
+    ) -> Result<R, ControllerError> {
         if self.active.is_some() {
             return Err(ControllerError::Busy);
         }
@@ -475,7 +498,13 @@ impl UpstreamController {
             Err(TryLockError::WouldBlock) => return Err(ControllerError::Busy),
         };
         let simulation = storage.simulation.as_ref().ok_or(ControllerError::Busy)?;
-        Ok(inspect(simulation))
+        Ok(inspect(
+            simulation,
+            storage
+                .measured_source
+                .as_ref()
+                .map(|source| source.value().as_ref()),
+        ))
     }
 
     /// Preflights and reserves the actual public report target off-GUI while idle.

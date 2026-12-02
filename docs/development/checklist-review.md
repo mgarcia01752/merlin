@@ -97,6 +97,9 @@ Audited the committed master tree at `8b23dca6` on December 1, 2026. The officia
 
 [US-RXMER-VIEW-01](checklist.md#task-us-rxmer-view-01) passed the native input and CMTS full-channel Designer checks. The [viewer evidence](features/upstream-synthetic-rxmer/viewer.md#validation) records both numerologies, test scope and image review.
 
+[US-RXMER-EDIT-01](checklist.md#task-us-rxmer-edit-01) passed the selected-source editing, native project round trip and two closed-loop receiver checks. See the [source-edit receipts and native image review](features/upstream-synthetic-rxmer/viewer.md#editing-an-associated-source).
+
+
 [WB-US-TEST-01](checklist.md#task-wb-us-test-01), [WB-US-TEST-02](checklist.md#task-wb-us-test-02), [WB-US-TEST-03](checklist.md#task-wb-us-test-03), [WB-US-TEST-04](checklist.md#task-wb-us-test-04), [WB-US-TEST-05](checklist.md#task-wb-us-test-05), [WB-US-TEST-06](checklist.md#task-wb-us-test-06), [WB-US-TEST-07](checklist.md#task-wb-us-test-07) passed the [ten-run local full-width validation](features/profile-performance/full-width-validation.md). User implementation review is pending. [API-US-THIRDPARTY-01](checklist.md#task-api-us-thirdparty-01) is explicitly deferred.
 
 [IUC-PERF-COMPARE](checklist.md#task-iuc-perf-compare) is deferred pending a bounded historical archive and matched measurement scope. The [single-IUC acceptance task](checklist.md#task-iuc-perf-accept) tracks the [final local checks and manual visual review](features/profile-performance/iuc-validation.md#accept).

@@ -6,6 +6,7 @@
  * Changes: local ownership; explicit MERLIN schema identities.
  */
 //! Explicit source-preserving measured association and model projection.
+mod derived;
 use super::{
     bounded_json, constants::MAX_CAPTURE_SOURCE_BYTES, reassemble_ucd, PreEqCapture,
     PreEqCaptureKind, RxmerCapture,
@@ -127,6 +128,8 @@ pub struct MeasuredExperiment {
     pub probes: Vec<CaptureProbe>,
     #[serde(skip)]
     original: Option<Arc<[u8]>>,
+    #[serde(skip)]
+    derived: Option<derived::Derived>,
 }
 fn invalid(field: &'static str) -> ApiError {
     PhyError::Association { field }.into()
@@ -134,11 +137,11 @@ fn invalid(field: &'static str) -> ApiError {
 impl MeasuredExperiment {
     /// Parses and fully preflights a finite measured plan, without starting work.
     ///
-    /// `bytes` is schema1 JSON capped at16MiB before allocation. Returns owned
+    /// Accepts a legacy plan or source-preserving derived plan up to 16 MiB. Returns owned
     /// original provenance; bad source, mapping, lineage or composition rejects.
     ///
     /// # Arguments
-    /// * `bytes` - Complete schema1 plan JSON, at most 16 MiB.
+    /// * `bytes` - Complete measured plan or one bounded non-recursive derivative.
     ///
     /// # Returns
     /// An owned fully preflighted plan with exact original JSON retained.
@@ -153,12 +156,12 @@ impl MeasuredExperiment {
             }
             .into());
         }
-        let mut plan: Self = serde_json::from_slice(bytes)?;
+        let mut plan = derived::Derived::parse(bytes)?;
         plan.original = Some(Arc::from(bytes));
         plan.prepare()?;
         Ok(plan)
     }
-    /// Borrows exact originally admitted plan JSON, distinct from resolved values.
+    /// Borrows exact admitted plan JSON, including the complete wrapper for a derived input.
     ///
     /// Returns None only for directly constructed typed candidates.
     ///
@@ -179,6 +182,13 @@ impl MeasuredExperiment {
     /// composition, resource limits or serialization failure before source consumption.
     pub fn to_json(&self) -> ApiResult<String> {
         self.prepare()?;
+        if let Some(wrapper) = &self.derived {
+            return bounded_json(
+                wrapper,
+                crate::common::constants::MAX_MEASURED_EXPERIMENT_BYTES,
+            );
+        }
+
         bounded_json(
             self,
             crate::common::constants::MAX_MEASURED_EXPERIMENT_BYTES,
@@ -250,6 +260,9 @@ impl MeasuredExperiment {
         let (mut config, options) = document.prepare()?;
         let us = &config.us_configuration;
         source_ids(&self.rxmer)?;
+        if let Some(wrapper) = &self.derived {
+            wrapper.validate_inventory(self)?;
+        }
         let n = us.waveform().numerology().fft_len();
         let mut targets = Vec::new();
         let mut pre_eq_flag = None;
@@ -281,8 +294,14 @@ impl MeasuredExperiment {
             pre_eq_flag = Some(h.pre_eq_on_off);
             let mut grid = vec![None; n];
             let first = usize::from(h.first_active_subcarrier);
-            grid[first..first + captured.readings_db().len()]
-                .copy_from_slice(captured.readings_db());
+            let edited = self
+                .derived
+                .as_ref()
+                .map(|plan| plan.capture(source.id, &captured))
+                .transpose()?
+                .flatten();
+            let readings = edited.as_ref().unwrap_or(&captured).readings_db();
+            grid[first..first + readings.len()].copy_from_slice(readings);
             targets.push(SyntheticRxmer::new(us, source.id, grid)?);
         }
         config.rxmer = if targets.is_empty() {
@@ -527,6 +546,8 @@ impl MeasuredExperiment {
             plan: &'plan MeasuredExperiment,
             original_plan_bytes: Option<&'plan [u8]>,
             source_hashes: Vec<SourceDigest>,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            derived_rxmer_edits: Option<&'plan [derived::Edit]>,
             model: &'static str,
         }
         let sources = self
@@ -556,7 +577,12 @@ impl MeasuredExperiment {
                 format: "merlin.upstream.measured-provenance",
                 schema_version: 1,
                 plan: self,
-                original_plan_bytes: self.original_bytes(),
+                original_plan_bytes: self
+                    .derived
+                    .as_ref()
+                    .map(|w| w.original_document.as_bytes())
+                    .or_else(|| self.original_bytes()),
+                derived_rxmer_edits: self.derived.as_ref().map(|w| w.rxmer_edits.as_slice()),
                 source_hashes: hashes,
                 model: "normalized-corrective-bank-and-equalized-probe-target-unity-residual",
             },

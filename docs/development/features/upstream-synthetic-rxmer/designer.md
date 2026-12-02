@@ -56,7 +56,9 @@ explicit; invalid recipes reject before publication and never clip implicitly.
 document with actual exported readings, preserving all other settings and original
 source bytes. Python mirrors this operation. The native editor reuses the existing
 correlated upstream draft worker for Apply, including stale/Busy/Cancel handling.
-Measured plans retain their existing read-only association boundary. Existing
+At the initial Designer milestone, measured plans retained their read-only
+association boundary. The [source-edit contract](viewer.md#editing-an-associated-source)
+adds editing for an individual associated RxMER and preserves its original. Existing
 workbench schemas persist materialized values unchanged; the exported sidecar
 retains the editing recipe and explicit synthetic file metadata separately.
 

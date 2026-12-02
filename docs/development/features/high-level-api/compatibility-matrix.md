@@ -520,3 +520,14 @@ Qt Apply/export consumption and complete FILE01 acceptance remain separate.
 | Rust | Native Python | Contract and evidence |
 | --- | --- | --- |
 | `Simulation::configured_rxmer(source_index, symbol)` | `merlin.upstream.Simulation.configured_rxmer(source_index=None, symbol=0)` | Current idle input, effective playback or one associated source, original physical indices, optional frequencies and unavailable bins. [Viewer validation](../upstream-synthetic-rxmer/viewer.md#validation). |
+
+### Editing an individual upstream RxMER
+
+| Operation | Public Rust | Native Python |
+| --- | --- | --- |
+| Load an associated source | `MeasuredExperiment::rxmer_source_design(id)` | `MeasuredExperiment.from_json(data).rxmer_source_design(id)` |
+| Apply and persist a derived measured source | `plan.with_rxmer_source_design(id, design)?.to_json()?` | `plan.with_rxmer_source_design(id, design).to_json()` |
+| Load or apply a synthetic source | `SyntheticRxmerCapture::{configuration_source_design, apply_to_configuration_source}` | Static methods with the same names |
+| Preview source-bound values | `SyntheticRxmerCapture::source_design_readings(design)` | `SyntheticRxmerCapture.source_design_readings(design)` |
+
+The full design envelope binds the decimal source ID and baseline hash and contains the source readings and editable recipe. Pass the complete envelope back when applying. The measured input envelope retains the original source plan. [Requirement and acceptance](../../../requirements.md#req-us-rxmer-edit-01).

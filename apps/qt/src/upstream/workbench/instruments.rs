@@ -33,6 +33,8 @@ use std::mem::size_of;
 /// One independent final instrument presentation; no report or source is cloned.
 pub(super) struct Display {
     pub(super) snapshot: Value,
+    // Native-only, prepared off the GUI thread with the matching session observation.
+    pub(super) rxmer_edit: Option<(u64, Result<String, String>)>,
 }
 
 /// Explicit public QAM operation, preserving incompatible raw/reference planes.
@@ -123,7 +125,15 @@ pub(super) fn spectrum(
     admit(spectrum::project(report, request)?, budget)
 }
 
-fn admit(mut snapshot: Value, budget: &RetentionBudget) -> Result<Retained<Display>, String> {
+fn admit(snapshot: Value, budget: &RetentionBudget) -> Result<Retained<Display>, String> {
+    admit_with_edit(snapshot, None, budget)
+}
+
+fn admit_with_edit(
+    mut snapshot: Value,
+    edit: Option<(u64, Result<String, String>)>,
+    budget: &RetentionBudget,
+) -> Result<Retained<Display>, String> {
     snapshot["summary"] = snapshot["metadata"]["reference_plane"]
         .as_str()
         .unwrap_or("Original retained upstream observations; missing history is unavailable.")
@@ -148,5 +158,21 @@ fn admit(mut snapshot: Value, budget: &RetentionBudget) -> Result<Retained<Displ
         .payload_bytes
         .checked_add(size_of::<Display>())
         .ok_or("Upstream instrument retained size overflowed.")?;
-    admit_model(Display { snapshot }, resources, budget)
+    if let Some((_, value)) = &edit {
+        let text = match value {
+            Ok(value) | Err(value) => value,
+        };
+        resources.payload_bytes = resources
+            .payload_bytes
+            .checked_add(text.capacity())
+            .ok_or("Upstream Designer source size overflowed.")?;
+    }
+    admit_model(
+        Display {
+            snapshot,
+            rxmer_edit: edit,
+        },
+        resources,
+        budget,
+    )
 }

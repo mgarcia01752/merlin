@@ -142,17 +142,19 @@ the adjacent arrows to step an effect. Compare the baseline and designed curves
 on the same axes. The CMTS metadata fields describe the upstream capture.
 There is no PLC shading, PLC zoom or downstream modulation-profile prerequisite.
 
-Opening a fresh Designer automatically previews the entire configured CMTS channel. **Full Span** returns to those same endpoints after zooming. The channel may include unused carriers and interior exclusions. A shorter grant or associated capture leaves the channel extent intact. A blank Designer uses a synthetic flat starting level.
+When the project contains an RxMER, the Designer opens on its actual readings. A single source opens directly. When several sources contribute to playback, first select the individual source you want to edit in the RxMER viewer. The original source ID, physical grid and missing bins stay bound to the design.
 
-![Blank Designer initialized from the full CMTS channel](../../images/workbench/upstream-rxmer-designer-cmts-default-dark.png)
+![Designer initialized from the associated CMTS source](../../images/workbench/upstream-rxmer-designer-loaded-dark.png)
 
-In the screenshot below, random variation and tilt are enabled on the full-width
-50 kHz example. A measured project allows Preview and Save. Use a synthetic
-configuration to apply a new design directly.
+Change an exact carrier value or enable an effect, then **Preview** to compare the two curves. **Apply** uses the edited source in this workbench. Other sources keep their original playback order and timing. Save the workbench to reopen the edit later. The measured project keeps its original capture bytes and records the derivative separately. **Cancel** discards the draft.
 
-![Upstream CMTS RxMER Designer](../../images/workbench/upstream-rxmer-designer-dark.png)
+![Selected-source tilt preview](../../images/workbench/upstream-rxmer-designer-dark.png)
 
-Choose **New flat sequence** or **Explicit readings**. Set carrier spacing,
+When the project has no configured RxMER, the Designer automatically previews a flat starting level across the entire CMTS channel. **Full Span** restores those endpoints after zooming. The Basic example below includes unused carriers and an interior exclusion. The gap remains visible.
+
+![Blank Designer initialized from the CMTS channel](../../images/workbench/upstream-rxmer-designer-cmts-default-dark.png)
+
+For a new design, choose **New flat sequence** or **Explicit readings**. Set carrier spacing,
 physical first carrier, reading count and carrier-zero frequency. A configured
 workbench supplies its effective UCD carrier spacing, first carrier, full channel
 count and interior excluded positions as editable defaults. Use **CMTS Metadata and Advanced Inputs** for CCAP/CM/RPD
@@ -168,7 +170,7 @@ MHz where labelled; advanced exact edits retain the API's Hz fields. Each previe
 starts from the original baseline and preserves unavailable physical positions.
 
 Press **Preview**. Dashed starting and solid designed curves share one axis and
-show actual quarter-dB file values. Wheel zoom, drag selection and **Full Span**
+show the measured source’s quarter-dB readings or the configured synthetic model’s native precision. Wheel zoom, drag selection and **Full Span**
 operate on original physical records. Changing inputs disables Apply/Save until
 the new design has a successful preview. Invalid requests retain the last plot.
 The CMTS wire range is 0–63.5 dB; **Reject** reports out-of-range values, while
@@ -177,9 +179,8 @@ explicit **Clamp** records clipping in the sidecar.
 **Apply** uses the exact captured upstream configuration draft and validates a
 new synthetic target before adoption, preserving accepted runtime and receiver
 observation settings. Grid/coverage/channel incompatibility,
-stale drafts and Cancel preserve accepted settings. Measured workbenches retain
-their complete-association boundary and do not accept a bare synthetic replacement
-through this editor. Apply starts no simulation; use **Start** afterwards.
+stale drafts and Cancel preserve accepted settings. In a measured workbench, Apply validates a derivative against the specific
+associated capture. Use **Start** to run the updated channel.
 
 **Save** asks for a parent directory and creates the named new output folder with
 the exact preview binary and provenance sidecar. Existing folders and files are

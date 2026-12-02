@@ -99,3 +99,33 @@ pub(super) fn project(
         "contributors":contributors,"viewport":viewport}),
     )
 }
+
+/// Prepares one exact, source-bound editing baseline on the observation worker.
+/// The combined curve of multiple sources has no individual editing identity.
+pub(super) fn edit_source(
+    snapshot: &Value,
+    simulation: &Simulation,
+    measured: Option<&[u8]>,
+) -> Option<(u64, Result<String, String>)> {
+    use merlin::upstream::inputs::{MeasuredExperiment, SyntheticRxmerCapture};
+    let sources = snapshot["sources"].as_array()?;
+    let index = match snapshot["selection"]["source_index"].as_u64() {
+        Some(index) => usize::try_from(index).ok()?,
+        None if sources.len() == 1 => 0,
+        None => return None,
+    };
+    let id = sources.get(index)?["id"].as_str()?.parse().ok()?;
+    let envelope = match measured {
+        Some(bytes) => MeasuredExperiment::from_json(bytes)
+            .and_then(|plan| plan.rxmer_source_design(id))
+            .map_err(|error| error.to_string()),
+        None => simulation
+            .document()
+            .ok_or_else(|| "This source has no editable configuration document.".to_string())
+            .and_then(|document| {
+                SyntheticRxmerCapture::configuration_source_design(document, id)
+                    .map_err(|error| error.to_string())
+            }),
+    };
+    Some((id, envelope))
+}

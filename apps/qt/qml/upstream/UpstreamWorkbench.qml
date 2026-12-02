@@ -735,8 +735,8 @@ Item {
         onInitialRequested: workbench.instrumentOpenRequested("rxmer_input")
         onInstrumentRequested: function(kind, selection, context) { workbench.instrumentRequested(kind, selection, context) }
         onCaptureRequested: function(family) { workbench.openCapture(family); }
-        onDesignerRequested: {
-            if (workbench.host && workbench.host.beginDraft("rxmerDesigner")) {
+        onDesignerRequested: function(section) {
+            if (workbench.host && workbench.host.beginDraft(section)) {
                 rxmerDesignerDialog.openChecked()
             }
         }

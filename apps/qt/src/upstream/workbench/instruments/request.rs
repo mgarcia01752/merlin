@@ -153,16 +153,15 @@ impl Request {
         budget: &RetentionBudget,
     ) -> Result<Retained<Display>, String> {
         if let Self::RxmerInput(request) = self {
-            let snapshot = controller
-                .inspect(|simulation| {
-                    super::rxmer_input::project(
-                        simulation,
-                        request,
-                        controller.has_measured_input(),
-                    )
+            let (snapshot, edit) = controller
+                .inspect_with_source(|simulation, measured| {
+                    let snapshot =
+                        super::rxmer_input::project(simulation, request, measured.is_some())?;
+                    let edit = super::rxmer_input::edit_source(&snapshot, simulation, measured);
+                    Ok::<_, String>((snapshot, edit))
                 })
                 .map_err(|error| format!("{error:?}"))??;
-            return super::admit(snapshot, budget);
+            return super::admit_with_edit(snapshot, edit, budget);
         }
         if let Self::Workspace(request) = self {
             let view = controller

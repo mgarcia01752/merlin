@@ -119,19 +119,49 @@ Pane {
             tryCompare(popup,"available",true)
             nativeHost.presentation = {selectedDirection:"upstream",upstreamIdentity:"upstream/7/5"}
             tryCompare(popup,"available",false)
+            verify(!control("upstreamRxmerDesignerOpen").enabled)
             compare(control("upstreamAcceptedRxmerPlot").viewport.points.length,0)
             nativeHost.presentation = {selectedDirection:"downstream"}
             tryCompare(popup,"visible",false)
         }
-        function test_file_inspector_and_designer_are_independent_actions_data() {
-            return [{tag:"file",fileAction:true}, {tag:"designer",fileAction:false}]
+        function test_loaded_designer_uses_individual_native_id_data() {
+            return [{tag:"sole source on effective view",single:true},{tag:"selected source in multi-source playback",single:false}]
         }
-        function test_file_inspector_and_designer_are_independent_actions(data) {
-            mouseClick(control(data.fileAction ? "upstreamCaptureInspect" : "upstreamRxmerDesignerOpen"))
+        function test_loaded_designer_uses_individual_native_id(data) {
+            const button = control("upstreamRxmerDesignerOpen")
+            verify(!button.enabled)
+            verify(control("usRxmerChooseDesignSource").visible)
+            const value = ready()
+            const sourceId = "18446744073709551611"
+            if (data.single) {
+                value.snapshot.sources = [{id:sourceId,label:"Only input"}]
+            } else {
+                value.snapshot.sources[1].id = sourceId
+                value.snapshot.selection.source_index = 1
+            }
+            nativeHost.instrumentState = value
+            tryCompare(button,"enabled",true)
+            mouseClick(button)
             tryCompare(popup,"visible",false)
-            compare(file.count,data.fileAction ? 1 : 0)
-            compare(designer.count,data.fileAction ? 0 : 1)
-            if (data.fileAction) compare(file.signalArguments[0][0],"rxmer")
+            compare(designer.count,1)
+            compare(designer.signalArguments[0][0],"rxmerDesigner/" + sourceId)
+            compare(file.count,0)
+        }
+        function test_ideal_configuration_uses_cmts_designer() {
+            const value = ready()
+            value.snapshot = {kind:"rxmer_input",available:false,sources:[]}
+            nativeHost.instrumentState = value
+            const button = control("upstreamRxmerDesignerOpen")
+            tryCompare(button,"enabled",true)
+            mouseClick(button)
+            compare(designer.signalArguments[0][0],"rxmerDesigner")
+        }
+        function test_file_inspector_does_not_edit_a_source() {
+            mouseClick(control("upstreamCaptureInspect"))
+            tryCompare(popup,"visible",false)
+            compare(file.count,1)
+            compare(file.signalArguments[0][0],"rxmer")
+            compare(designer.count,0)
         }
     }
 }

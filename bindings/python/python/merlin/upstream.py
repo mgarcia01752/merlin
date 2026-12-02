@@ -14,6 +14,7 @@ Waveform = _upstream.Waveform
 PreEqCapture = _upstream.PreEqCapture
 RxmerCapture = _upstream.RxmerCapture
 SyntheticRxmerCapture = _upstream.SyntheticRxmerCapture
+MeasuredExperiment = _upstream.MeasuredExperiment
 Minislot = _upstream.Minislot
 Profile = _upstream.Profile
 SyntheticGrant = _upstream.SyntheticGrant

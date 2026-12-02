@@ -937,14 +937,23 @@ pub(super) fn designer_template(simulation: Option<&Simulation>) -> Result<Field
     if let Some(simulation) = simulation {
         use_cmts_channel(&mut design["request"], simulation)?;
     }
+    designer_fields(design.to_string(), simulation.is_some(), None)
+}
+
+/// Publishes native Designer inputs with separately charged, direction-specific draft ownership.
+pub(super) fn designer_fields(
+    design: String,
+    inherited_grid: bool,
+    loaded_id: Option<u64>,
+) -> Result<Fields, String> {
     let mut builder = Builder::default();
     builder.add(Binding::RxmerDesign, "design_request", "CMTS RxMER design request",
-        design.to_string().into(), json!({"kind":"text","max_length":merlin::upstream::inputs::MAX_SYNTHETIC_RXMER_REQUEST_BYTES}))?;
+        design.into(), json!({"kind":"text","max_length":merlin::upstream::inputs::MAX_SYNTHETIC_RXMER_REQUEST_BYTES}))?;
     let limits = merlin::downstream::inputs::RxMerDesign::limits();
     Ok(Fields {
         bindings: builder.bindings,
         presentation: json!({"section":"rxmerDesigner",
-        "options":{"fields":builder.descriptors,"initial_grid_from_cmts":simulation.is_some(),"carrier_spacings_khz":[
+        "options":{"fields":builder.descriptors,"initial_grid_from_cmts":inherited_grid,"loaded_rxmer_id":loaded_id.map(|id|id.to_string()),"carrier_spacings_khz":[
             f64::from(merlin::upstream::Numerology::Khz25.spacing_hz()) / crate::shared::presentation::constants::HERTZ_PER_KILOHERTZ,
             f64::from(merlin::upstream::Numerology::Khz50.spacing_hz()) / crate::shared::presentation::constants::HERTZ_PER_KILOHERTZ],"designer_limits":{
             "scalar_characters":MAX_DECIMAL_TEXT_CHARACTERS,

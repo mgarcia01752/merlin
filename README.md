@@ -98,9 +98,9 @@ Open **RxMER** on either workbench to inspect the project’s configured input b
 | :---: | :---: |
 | [<img src="docs/images/workbench/downstream-rxmer-input-dark.png" alt="Downstream saved capture and effective RxMER curve with the PLC marked" width="430">](docs/user/channel-measurements.md#rxmer-captures) | [<img src="docs/images/workbench/upstream-rxmer-input-dark.png" alt="Embedded CMTS RxMER across the upstream channel before Start" width="430">](docs/user/upstream-workbench.md#view-the-projects-rxmer) |
 | **Downstream RxMER Designer** | **Upstream RxMER Designer** |
-| [<img src="docs/images/workbench/rxmer-designer-dark.png" alt="Downstream Designer with effect value fields, step arrows and frequency preview" width="430">](docs/user/measurement-inputs/rxmer-designer.md) | [<img src="docs/images/workbench/upstream-rxmer-designer-cmts-default-dark.png" alt="A fresh upstream Designer fills the plot from the first through the last configured CMTS channel carrier" width="430">](docs/user/upstream/synthetic-rxmer.md#upstream-rxmer-designer) |
+| [<img src="docs/images/workbench/rxmer-designer-dark.png" alt="Downstream Designer with effect value fields, step arrows and frequency preview" width="430">](docs/user/measurement-inputs/rxmer-designer.md) | [<img src="docs/images/workbench/upstream-rxmer-designer-loaded-dark.png" alt="The upstream Designer opens on the actual loaded CMTS capture across 1,896 carriers" width="430">](docs/user/upstream/synthetic-rxmer.md#upstream-rxmer-designer) |
 
-The upstream Designer is shown immediately after opening it with no settings. The 50 kHz CMTS configuration supplies all 1,896 channel carriers, from 85.600 to 180.350 MHz. The flat line is the starting synthetic design.
+The upstream Designer opens on the loaded 50 kHz capture, from 85.600 to 180.350 MHz. Edit a value or add an effect, then choose **Apply** to use the derived curve. A project without RxMER starts with a flat preview across its configured CMTS channel.
 
 ## Measurements and demos
 

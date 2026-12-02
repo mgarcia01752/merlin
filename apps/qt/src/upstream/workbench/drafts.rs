@@ -31,6 +31,7 @@ pub(super) struct Draft {
     id: u64,
     pub(super) base: SessionKey,
     section: &'static str,
+    pub(super) loaded_rxmer_id: Option<u64>,
     fields: fields::Fields,
     has_source: bool,
 }
@@ -74,6 +75,7 @@ impl Draft {
     /// Merges changed fields into a temporary typed candidate off the GUI thread.
     /// # Arguments
     /// * `simulation` - Borrowed accepted source, held by its original controller guard.
+    /// * `measured` - Immutable measured-plan bytes from the same controller lease.
     /// * `changes` - Separately admitted changed strings/ordered selections.
     /// * `budget` - Existing aggregate counter shared by old and candidate owners.
     /// # Returns
@@ -84,9 +86,47 @@ impl Draft {
     pub(super) fn prepare(
         &self,
         simulation: &Simulation,
+        measured: Option<&[u8]>,
         changes: &Value,
         budget: &RetentionBudget,
     ) -> Result<PreparedSession, String> {
+        if let Some(source_id) = self.loaded_rxmer_id {
+            use merlin::upstream::inputs::{MeasuredExperiment, SyntheticRxmerCapture};
+            let field = changes
+                .as_object()
+                .filter(|fields| fields.len() == 1)
+                .and_then(|fields| fields.get("field/0"))
+                .and_then(Value::as_str)
+                .ok_or("Supply one edited RxMER design for this source.")?;
+            let options = simulation.options().clone();
+            let observations = simulation.receiver_observation_policy();
+            if let Some(bytes) = measured {
+                let plan = MeasuredExperiment::from_json(bytes)
+                    .and_then(|plan| plan.with_rxmer_source_design(source_id, field))
+                    .map_err(|error| error.to_string())?;
+                return PreparedSession::from_measured_with_options(
+                    plan,
+                    Some(options),
+                    observations,
+                    budget,
+                )
+                .map_err(|error| format!("{error:?}"));
+            }
+            let document = simulation
+                .document()
+                .ok_or("The source configuration is unavailable.")?;
+            let edited =
+                SyntheticRxmerCapture::apply_to_configuration_source(document, source_id, field)
+                    .map_err(|error| error.to_string())?;
+            return PreparedSession::from_edited_document(
+                edited,
+                simulation.basic_source(),
+                options,
+                observations,
+                budget,
+            )
+            .map_err(|error| format!("{error:?}"));
+        }
         if self.section == "basic" {
             #[derive(serde::Deserialize)]
             #[serde(deny_unknown_fields)]
@@ -128,6 +168,38 @@ impl Draft {
 }
 
 impl Model {
+    /// Verifies that a loaded-source preview still belongs to the current admitted draft.
+    /// The capture worker validates the recipe and computes the observations separately.
+    pub(super) fn check_rxmer_preview_source(&self, bytes: &[u8]) -> Result<(), String> {
+        #[derive(serde::Deserialize)]
+        struct Envelope {
+            source: Option<Value>,
+        }
+        let current = self
+            .draft
+            .as_ref()
+            .map(|draft| draft.value())
+            .filter(|draft| {
+                draft.loaded_rxmer_id.is_some()
+                    && draft.section == "rxmerDesigner"
+                    && draft.base == self.application.snapshot(Direction::Upstream).key
+                    && matches!(self.draft_outcome, Outcome::Editing | Outcome::Rejected)
+            });
+        let supplied = serde_json::from_slice::<Envelope>(bytes)
+            .ok()
+            .and_then(|envelope| envelope.source);
+        let accepted = current
+            .and_then(|draft| draft.fields.presentation["values"]["field/0"].as_str())
+            .and_then(|design| serde_json::from_str::<Envelope>(design).ok())
+            .and_then(|envelope| envelope.source);
+        if supplied != accepted || (current.is_some() && accepted.is_none()) {
+            return Err(
+                "The source selected for this RxMER preview changed. Reopen its Designer.".into(),
+            );
+        }
+        Ok(())
+    }
+
     /// Opens an isolated display draft without changing either accepted direction.
     /// # Arguments
     /// * `section` - One existing upstream configuration window.
@@ -137,7 +209,19 @@ impl Model {
     /// # Errors
     /// Unknown section, owned preparation/run, exhausted identity or DTO admission.
     pub(crate) fn begin_draft(&mut self, section: &str) -> Result<(), String> {
-        let section = section_tag(section).ok_or("Unknown upstream configuration section.")?;
+        let (section, loaded_rxmer_id) = match section.strip_prefix("rxmerDesigner/") {
+            Some(raw) => (
+                "rxmerDesigner",
+                Some(
+                    raw.parse::<u64>()
+                        .map_err(|_| "Invalid upstream RxMER source identity.")?,
+                ),
+            ),
+            None => (
+                section_tag(section).ok_or("Unknown upstream configuration section.")?,
+                None,
+            ),
+        };
         if self.pending.is_some() || self.is_running() {
             return Err(
                 "Wait for upstream work before opening another configuration draft.".into(),
@@ -149,7 +233,18 @@ impl Model {
                 .as_ref()
                 .is_some_and(UpstreamController::has_measured_input);
         let fields = if section == "rxmerDesigner" {
-            let mut fields = if self.current() {
+            let mut fields = if let Some(id) = loaded_rxmer_id {
+                let unavailable = "The RxMER selection changed. Reopen the current source.";
+                if !matches!(self.instrument_status, super::ObservationStatus::Ready) {
+                    return Err(unavailable.into());
+                }
+                let (_, envelope) = self
+                    .current_observation()
+                    .and_then(|value| value.display.value().rxmer_edit.as_ref())
+                    .filter(|(source_id, _)| *source_id == id)
+                    .ok_or(unavailable)?;
+                fields::designer_fields(envelope.clone()?, false, Some(id))?
+            } else if self.current() {
                 self.controller
                     .as_ref()
                     .ok_or("Upstream source is unavailable.")?
@@ -158,7 +253,8 @@ impl Model {
             } else {
                 fields::designer_template(None)?
             };
-            fields.presentation["options"]["read_only"] = measured.into();
+            fields.presentation["options"]["read_only"] =
+                (measured && loaded_rxmer_id.is_none()).into();
             fields
         } else if section == "basic" {
             fields::Fields {
@@ -206,6 +302,7 @@ impl Model {
             id,
             base: self.application.snapshot(Direction::Upstream).key,
             section,
+            loaded_rxmer_id,
             fields,
             has_source: self.current(),
         };

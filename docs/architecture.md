@@ -2315,6 +2315,10 @@ The public upstream Rust session exposes a read-only configured RxMER query, wit
 
 A blank upstream Designer draft takes its frequency domain from the session’s effective CMTS UCD. The span runs from the first through the last eligible or unused channel carrier, including interior holes. Only bounded, synthetic values are generated. The current MAP grant, selected burst profile, capture length and FFT guard padding cannot shorten or extend that domain. The Designer opens with the full channel in view and Full Span restores it after zoom. The Qt plot uses native carrier centers in MHz when the project provides tuning and physical carrier indices otherwise. Explicit design inputs retain their declared geometry. [Requirement](requirements.md#req-us-rxmer-design-02) · [Acceptance](development/checklist.md#task-us-rxmer-view-01).
 
+### Editing a loaded upstream RxMER
+
+With a configured source, the Designer starts from that source’s native readings, missing bins, physical extent and identity. The effective combined curve requires a source selection when several inputs contribute. A loaded capture takes precedence over the blank CMTS channel default. The capture input owner applies edits to a derived source. The measured project retains the original capture and association, plus a bounded edit description tied to that source. Applying an edit is atomic, keeps the playback policy and other sources, and preserves independent receiver results as a separate reference plane. Opening a project revalidates the original and derived input. The Qt adapter submits native draft operations and owns presentation. [Requirement](requirements.md#req-us-rxmer-edit-01) · [Delivery](development/checklist.md#task-us-rxmer-edit-01).
+
 ### Unified Qt shared instruments
 
 Shared scatter/axes/zoom/navigation, spectrum/response plots, FEC tables/charts,

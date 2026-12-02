@@ -7,6 +7,7 @@ mod basic;
 mod capture;
 mod configuration;
 mod document;
+mod measured_experiment;
 mod measurements;
 mod receiver_observations;
 mod reports;
@@ -76,6 +77,7 @@ pub(crate) fn register(parent: &Bound<'_, PyModule>) -> PyResult<()> {
     configuration::register(&module)?;
     document::register(&module)?;
     capture::register(&module)?;
+    measured_experiment::register(&module)?;
     synthetic_rxmer::register(&module)?;
     simulation::register(&module)?;
     reports::register(&module)?;

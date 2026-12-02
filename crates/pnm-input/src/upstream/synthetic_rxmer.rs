@@ -4,6 +4,7 @@
  */
 //! Offline CCAP-OSSI I18 synthetic output, never a field-measurement claim.
 mod design;
+mod source;
 use super::{bounded_json, rxmer_format::*, ApiError, ApiResult, RxmerCapture};
 use crate::{
     common::rxmer::{quantize, MISSING_VALUE},
@@ -11,6 +12,7 @@ use crate::{
 };
 use docsis_ofdma::api::PhyError;
 use serde::{Deserialize, Serialize};
+pub(super) use source::{capture_request, edited_values, source_design};
 use std::collections::BTreeSet;
 
 // Application JSON budgets; binary output separately retains the decoder's cap.
@@ -25,7 +27,7 @@ const REQUEST_FORMAT: &str = "merlin.upstream.synthetic-rxmer-request";
 const NORMATIVE_SOURCE: &str = "CM-SP-CCAP-OSSIv3.1-I18-200610 Table 410 / 7.3.2.5";
 
 /// Requested synthetic values, before wire rounding and explicit range policy.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum SyntheticRxmerValues {
     /// One flat level with unavailable positions specified as physical carriers.
@@ -52,7 +54,7 @@ pub enum SyntheticRxmerValues {
 }
 
 /// Explicit file metadata and synthetic values; no clock, channel or device lookup.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SyntheticRxmerRequest {
     /// Exactly merlin.upstream.synthetic-rxmer-request; not captured input JSON.
@@ -119,29 +121,7 @@ impl SyntheticRxmerCapture {
     /// Rejects nonfinite/invalid values, metadata, grid, missing positions and
     /// exceeded input limits before cloning or building the output.
     pub fn generate(request: &SyntheticRxmerRequest) -> ApiResult<Self> {
-        if request.format != REQUEST_FORMAT || request.schema_version != REQUEST_SCHEMA_VERSION {
-            return Err(PhyError::Unsupported {
-                field: "synthetic_rxmer.request_version",
-            }
-            .into());
-        }
-        if request.ccap_id.is_empty() || request.ccap_id.as_bytes().contains(&0) {
-            return Err(invalid("synthetic_rxmer.ccap_id"));
-        }
-        if request.ccap_id.len() >= CCAP_ID_BYTES {
-            return Err(limit("synthetic_rxmer.ccap_id"));
-        }
-        if request.number_of_averages == 0 {
-            return Err(invalid("synthetic_rxmer.number_of_averages"));
-        }
-        if request.rpd_id == [0; RPD_ID_BYTES] && request.rpd_port != 0 {
-            return Err(invalid("synthetic_rxmer.rpd_port"));
-        }
-        let fft = fft_len(request.subcarrier_spacing_khz).ok_or_else(|| {
-            ApiError::from(PhyError::Unsupported {
-                field: "synthetic_rxmer.subcarrier_spacing",
-            })
-        })?;
+        let fft = request.validated_fft()?;
         let (count, supplied_missing) = match &request.values {
             SyntheticRxmerValues::Flat {
                 count,
@@ -184,6 +164,17 @@ impl SyntheticRxmerCapture {
         bytes.extend_from_slice(&request.first_active_subcarrier.to_be_bytes());
         bytes.push(request.subcarrier_spacing_khz);
         bytes.extend_from_slice(&(count as u32).to_be_bytes());
+        Self::encode_readings(request, bytes, first, count, &missing)
+    }
+
+    /// Encodes values after the declaring synthetic or SHA-bound native header is admitted.
+    fn encode_readings(
+        request: &SyntheticRxmerRequest,
+        mut bytes: Vec<u8>,
+        first: usize,
+        count: usize,
+        missing: &BTreeSet<usize>,
+    ) -> ApiResult<Self> {
         let mut conversion = ExportSummary {
             captures: 1,
             samples: count,
@@ -276,8 +267,44 @@ impl SyntheticRxmerCapture {
             "conversion": self.conversion,
         });
         if let Some(design) = &self.design {
+            if design
+                .source
+                .as_ref()
+                .is_some_and(|binding| binding.kind == source::SourceKind::Measured)
+            {
+                artifact["origin"] = "derived_measured_rxmer".into();
+            }
             artifact["design"] = serde_json::to_value(design)?;
         }
         bounded_json(&artifact, MAX_ARTIFACT_BYTES)
+    }
+}
+
+impl SyntheticRxmerRequest {
+    /// Validates file metadata and returns its physical FFT size before checking readings.
+    pub(super) fn validated_fft(&self) -> ApiResult<usize> {
+        if self.format != REQUEST_FORMAT || self.schema_version != REQUEST_SCHEMA_VERSION {
+            return Err(PhyError::Unsupported {
+                field: "synthetic_rxmer.request_version",
+            }
+            .into());
+        }
+        if self.ccap_id.is_empty() || self.ccap_id.as_bytes().contains(&0) {
+            return Err(invalid("synthetic_rxmer.ccap_id"));
+        }
+        if self.ccap_id.len() >= CCAP_ID_BYTES {
+            return Err(limit("synthetic_rxmer.ccap_id"));
+        }
+        if self.number_of_averages == 0 {
+            return Err(invalid("synthetic_rxmer.number_of_averages"));
+        }
+        if self.rpd_id == [0; RPD_ID_BYTES] && self.rpd_port != 0 {
+            return Err(invalid("synthetic_rxmer.rpd_port"));
+        }
+        fft_len(self.subcarrier_spacing_khz).ok_or_else(|| {
+            ApiError::from(PhyError::Unsupported {
+                field: "synthetic_rxmer.subcarrier_spacing",
+            })
+        })
     }
 }

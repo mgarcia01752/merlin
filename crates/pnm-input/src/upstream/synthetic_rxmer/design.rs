@@ -16,16 +16,18 @@ use serde::{Deserialize, Serialize};
 const DESIGNED_SOURCE_ID: u64 = 1;
 const DESIGN_SCHEMA_VERSION: u32 = 1;
 const DESIGN_FORMAT: &str = "merlin.upstream.rxmer-design";
-const SINGLE_CAPTURE_POSITION: usize = 1;
-const SINGLE_CAPTURE_COUNT: usize = 1;
+pub(super) const SINGLE_CAPTURE_POSITION: usize = 1;
+pub(super) const SINGLE_CAPTURE_COUNT: usize = 1;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Record {
     format: String,
     schema_version: u32,
-    request: SyntheticRxmerRequest,
-    recipe: RxmerRecipe,
+    pub(super) request: SyntheticRxmerRequest,
+    pub(super) recipe: RxmerRecipe,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) source: Option<super::source::Binding>,
 }
 
 impl SyntheticRxmerCapture {
@@ -76,6 +78,7 @@ impl SyntheticRxmerCapture {
             schema_version: DESIGN_SCHEMA_VERSION,
             request: request.clone(),
             recipe: recipe.clone(),
+            source: None,
         }));
         Ok(generated)
     }
@@ -92,17 +95,37 @@ impl SyntheticRxmerCapture {
     /// Rejects excessive bytes, malformed/unknown fields, unsupported versions and
     /// the same scientific domains as `design`; previously accepted inputs survive.
     pub fn design_from_json(input: &str) -> ApiResult<Self> {
-        if input.len() > MAX_SYNTHETIC_RXMER_REQUEST_BYTES {
-            return Err(limit("synthetic_rxmer.design_bytes"));
-        }
-        let record: Record = serde_json::from_str(input)?;
-        if record.format != DESIGN_FORMAT || record.schema_version != DESIGN_SCHEMA_VERSION {
-            return Err(docsis_ofdma::api::PhyError::Unsupported {
-                field: "synthetic_rxmer.design_version",
-            }
-            .into());
-        }
-        Self::design(&record.request, &record.recipe)
+        let record = Record::parse(input)?;
+        let baseline = record
+            .source
+            .as_ref()
+            .map(|source| source.measured_baseline())
+            .transpose()?
+            .flatten();
+        let mut designed = if let Some(capture) = baseline {
+            let SyntheticRxmerValues::Samples { readings_db } = &record.request.values else {
+                return Err(invalid("rxmer.source_designer.explicit_values"));
+            };
+            let values = super::source::native_values(&record, readings_db)?;
+            let count = values.len();
+            let mut materialized = record.request.clone();
+            materialized.values = SyntheticRxmerValues::Samples {
+                readings_db: values,
+            };
+            let header_len = capture.original_bytes().len() - capture.raw_readings().len();
+            let raw_header = capture.original_bytes()[..header_len].to_vec();
+            Self::encode_readings(
+                &materialized,
+                raw_header,
+                usize::from(materialized.first_active_subcarrier),
+                count,
+                &std::collections::BTreeSet::new(),
+            )?
+        } else {
+            Self::design(&record.request, &record.recipe)?
+        };
+        designed.design = Some(Box::new(record));
+        Ok(designed)
     }
 
     /// Applies the actual exported readings as an explicit synthetic session target.
@@ -153,5 +176,46 @@ impl SyntheticRxmerCapture {
         });
         candidate.validate()?;
         Ok(candidate)
+    }
+}
+
+impl Record {
+    /// Parses the existing design envelope and validates any source-bound identity.
+    /// # Arguments
+    /// * `input` - Size-bounded, versioned Designer JSON.
+    /// # Returns
+    /// Its unmodified request, recipe and optional source witness.
+    /// # Errors
+    /// Input limits, unsupported formats, malformed JSON or invalid bindings.
+    pub(super) fn parse(input: &str) -> ApiResult<Self> {
+        if input.len() > MAX_SYNTHETIC_RXMER_REQUEST_BYTES {
+            return Err(limit("synthetic_rxmer.design_bytes"));
+        }
+        let record: Self = serde_json::from_str(input)?;
+        if record.format != DESIGN_FORMAT || record.schema_version != DESIGN_SCHEMA_VERSION {
+            return Err(docsis_ofdma::api::PhyError::Unsupported {
+                field: "synthetic_rxmer.design_version",
+            }
+            .into());
+        }
+        if let Some(source) = &record.source {
+            source.validate(&record.request)?;
+        }
+        Ok(record)
+    }
+
+    /// Creates an editable individual-source request with an identity recipe.
+    /// # Arguments
+    /// * `request`, `source` - Current baseline and verified source identity.
+    /// # Returns
+    /// The versioned record without applying or accumulating effects.
+    pub(super) fn bound(request: SyntheticRxmerRequest, source: super::source::Binding) -> Self {
+        Self {
+            format: DESIGN_FORMAT.to_owned(),
+            schema_version: DESIGN_SCHEMA_VERSION,
+            request,
+            recipe: RxmerRecipe::default(),
+            source: Some(source),
+        }
     }
 }

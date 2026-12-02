@@ -154,7 +154,7 @@ impl Model {
             })
     }
 
-    fn current_observation(&self) -> Option<&Observation> {
+    pub(super) fn current_observation(&self) -> Option<&Observation> {
         let key = self.application.snapshot(Direction::Upstream).key;
         self.instrument.as_ref().filter(|value| {
             self.current()

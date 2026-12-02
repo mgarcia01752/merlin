@@ -325,6 +325,8 @@ See [supported profile files and limits](measurement-inputs/modulation-profile.m
 ## Workbench configuration files
 
 Use **File → Open**, **Save** or **Save As** for self-contained JSON workbenches.
+
+An upstream project saved after editing an associated RxMER keeps the original measured plan and the per-source changes. Reopening restores the edited input, its playback policy and the original capture evidence. Older MERLIN versions that predate derived measured plans can open the original project. Use **Save As** to keep both project files. [Loaded-source Designer](upstream/synthetic-rxmer.md#upstream-rxmer-designer).
 Save and Save As write the active direction's accepted project. Each direction
 keeps its own destination and unsaved state; normal Save does not combine both
 projects. New clears only the selected direction. A blank upstream project must
