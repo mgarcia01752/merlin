@@ -44,7 +44,9 @@ pub mod upstream {
 
 /// Genuinely shared contracts, without universal configurations or reports.
 pub mod common {
-    pub use merlin_api::{Cancellation, ErrorCode, RetainedFootprint, RunControl};
+    pub use merlin_api::{
+        Cancellation, ErrorCode, PayloadAmount, PayloadUnit, RetainedFootprint, RunControl,
+    };
     #[cfg(feature = "native-input")]
     pub use pnm_input::common::constants::MAX_PROJECT_COLLECTION_COUNT;
     #[cfg(feature = "native-input")]

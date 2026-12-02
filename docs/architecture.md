@@ -2328,6 +2328,12 @@ The [shared seed grid](../apps/qt/qml/shared/components/Prbs15Editor.qml) and [s
 
 [Scientific verification contract](requirements.md#req-uiu-20) · [Shared presentation requirement](requirements.md#req-prbs-ui-01) · [TX implementation](development/checklist.md#task-prbs-ui-tx) · [RX implementation](development/checklist.md#task-prbs-ui-rx) · [Integrated acceptance](development/checklist.md#task-prbs-ui-qa).
 
+##### Requested PRBS payload length
+
+Both PRBS-TX adapters accept an optional positive payload amount in bits or bytes. The common Rust amount contract converts units with checked arithmetic. Each PHY owns run admission, source generation and independent comparison. If a source ends inside a coding word or grant, its transport padding is excluded from meaningful payload and BER. The legacy run remains available when the amount is absent. The upstream measured input retains its read-only configuration. Projects carry the amount through their existing direction-specific source contracts.
+
+[Payload-length requirement](requirements.md#req-prbs-length-01) · [Delivery and validation](development/checklist.md#task-prbs-length-01).
+
 ### Unified Qt acceptance
 
 The [final local acceptance](development/features/unified-qt-workbench/validation.md#uiu-qa-01-final-unified-acceptance)

@@ -6,9 +6,11 @@
 #![forbid(unsafe_code)]
 mod control;
 mod error;
+mod payload;
 mod retention;
 pub use control::{Cancellation, RunControl};
 pub use error::ErrorCode;
+pub use payload::{PayloadAmount, PayloadUnit};
 /// Cross-crate ownership-walker support, excluded from the high-level facade.
 #[doc(hidden)]
 pub use retention::support as retention_support;
