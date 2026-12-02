@@ -404,7 +404,7 @@ impl PyOptions {
     /// Returns shared Rust options; negative/overflowing integers reject before
     /// narrowing, and unknown taps never fall back to another reference plane.
     #[new]
-    #[pyo3(signature=(grants=1,maximum_samples=16_777_216,chunk_samples=4096,timeout_ms=30_000,retained_points=4096,retained_taps=None))]
+    #[pyo3(signature=(grants=1,maximum_samples=16_777_216,chunk_samples=4096,timeout_ms=30_000,retained_points=4096,retained_taps=None, *, execution_policy=None))]
     fn new(
         grants: usize,
         maximum_samples: usize,
@@ -412,6 +412,7 @@ impl PyOptions {
         timeout_ms: u64,
         retained_points: usize,
         retained_taps: Option<&Bound<'_, PyList>>,
+        execution_policy: Option<&Bound<'_, pyo3::types::PyDict>>,
     ) -> PyResult<Self> {
         let mut options = api::ExperimentOptions {
             grants,
@@ -419,6 +420,10 @@ impl PyOptions {
             chunk_samples,
             timeout_ms,
             retained_points,
+            execution_policy: execution_policy
+                .map(crate::execution::policy)
+                .transpose()?
+                .unwrap_or_default(),
             ..api::ExperimentOptions::default()
         };
         if let Some(taps) = retained_taps {
@@ -430,6 +435,17 @@ impl PyOptions {
         }
         options.validate().map_err(error)?;
         Ok(Self(options))
+    }
+    /// Reads independent run intent as its canonical direction-neutral dictionary.
+    /// # Returns
+    /// An owned mapping; changing it cannot mutate immutable native options.
+    /// # Errors
+    /// Propagates native serialization or Python object conversion failures.
+    #[getter]
+    fn execution_policy(&self, py: Python<'_>) -> PyResult<Py<PyAny>> {
+        let json = serde_json::to_string(&self.0.execution_policy)
+            .map_err(|cause| error(api::ApiError::Serialization(cause)))?;
+        crate::object_from_json(py, &json)
     }
 }
 

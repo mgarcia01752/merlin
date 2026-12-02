@@ -353,6 +353,39 @@ impl PySimulation {
     fn set_options(&self, options: PyRef<'_, PyOptions>) -> PyResult<()> {
         self.access(|session| session.set_options(options.0.clone()))
     }
+    /// Plans a policy dictionary against the frozen grant and returns native scalar counts.
+    /// # Arguments
+    /// * `policy` - An allocation or payload policy with an exact positive requested_bits integer.
+    /// # Returns
+    /// A dictionary of native schedule and overhead counts, including TX duration in ns.
+    /// # Errors
+    /// Invalid shape, missing configuration, competing work or native resource limits.
+    fn execution_plan(
+        &self,
+        py: Python<'_>,
+        policy: &Bound<'_, pyo3::types::PyDict>,
+    ) -> PyResult<Py<PyAny>> {
+        let policy = crate::execution::policy(policy)?;
+        let plan = self.access_long(py, |session| session.execution_plan(policy))?;
+        let json = serde_json::to_string(&plan)
+            .map_err(|cause| error(api::ApiError::Serialization(cause)))?;
+        crate::object_from_json(py, &json)
+    }
+    /// Admits an independent execution intent without altering science inputs or prior results.
+    /// # Arguments
+    /// * `policy` - The same dictionary accepted by execution_plan.
+    /// # Returns
+    /// None after the native session accepts the new policy.
+    /// # Errors
+    /// Preserves existing options on busy, shape, or native admission failures.
+    fn set_execution_policy(
+        &self,
+        py: Python<'_>,
+        policy: &Bound<'_, pyo3::types::PyDict>,
+    ) -> PyResult<()> {
+        let policy = crate::execution::policy(policy)?;
+        self.access_long(py, |session| session.set_execution_policy(policy))
+    }
     /// Returns an owned immutable snapshot of the actual accepted runtime options.
     ///
     /// The snapshot can configure another session and survives later changes or
