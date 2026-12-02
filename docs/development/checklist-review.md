@@ -1,5 +1,7 @@
 # Unchecked-item review
 
+For the current priorities and audit procedure see the [current reconciliation](#current-checklist-reconciliation).
+
 Reviewed on 2026-11-08 against the current checkout. This is an evidence snapshot;
 the [official checklist](checklist.md) remains the source of completion status.
 This historical snapshot predates the complete RUN and ARCH-05/06/07 milestone; see the
@@ -75,3 +77,58 @@ interleaving. These tests validate the cited foundations; they do not complete
 the missing adapter, duration runner or broader PHY support. Documentation links,
 code fences, original parent IDs/statuses and whitespace are checked separately.
 Linux is the verified host; no new platform/runtime claim follows from this audit.
+
+## Current checklist reconciliation
+
+Audited the committed master tree at `8b23dca6` on December 1, 2026. The official checklist contained 381 top-level tasks and 60 substeps. Of those, 345 tasks and 57 substeps were checked. The historical [downstream backfill](features/downstream-requirements/traceability.json) links 290 distinct official task anchors to the existing owners, tests, records and coverage gaps. The remaining 91 use their direct canonical records. Nested steps inherit their parent route. Stable anchors disambiguate the two historical UI-DOC-02 labels and distinguish the Windows implementation from its native verification. These counts describe the reviewed revision.
+
+**Previously open items with existing acceptance evidence.** Six parent tasks and two substeps meet their original criteria. This brings the reviewed inventory to 351 checked parents, 30 open parents, 59 checked substeps and one open substep. The changes below record earlier runs. See the [hosted job results, asset identities and scope](features/security-checks/design.md#patch-051-hosted-acceptance) for release commit `31a67e63`.
+
+| Checklist item | Evidence used for the change |
+| --- | --- |
+| [QA-06](checklist.md#task-qa-06) and its hosted-run substep | The pinned workflows ran science and CLI checks successfully on Ubuntu 22.04, 24.04 and 26.04 x64. |
+| [REQ-DS-SEC-HOSTED-01](checklist.md#task-req-ds-sec-hosted-01) | The required Rust CodeQL analyze/upload job and the four dependency audits passed. The release record retains the existing maintenance warning. |
+| [CI-DESKTOP-QA-01](checklist.md#task-ci-desktop-qa-01) | Master and Release passed, including APT installation, DEB reinstall/removal, Windows MSI repair/removal and publication of eight assets. The historical Windows interactive upgrade has its own gate. |
+| [UBUNTU-COMPAT-01](checklist.md#task-ubuntu-compat-01) | The original Ubuntu 22.04 wheel and desktop package installed and executed on both 24.04 and 26.04. |
+| [REQ-DS-PY-INSTALL-HOST-01](checklist.md#task-req-ds-py-install-host-01), [REQ-DS-PY-INSTALL-CI-01](checklist.md#task-req-ds-py-install-ci-01) | All four native source-installer jobs passed across Ubuntu and Windows. Both release wheels also executed the installed API example. |
+| [UI-03, channel/RX SA taps](checklist.md#task-ui-03) | The [receiver data](ui-checklist.md#task-ui-sa-05-detail-2) and [channel output](ui-checklist.md#task-ui-03-detail-2) already feed the shared native instrument. The broader waveform-trace parent remains open. |
+
+### Active delivery in dependency order
+
+| Priority and owner | Current implementation and evidence | Remaining criterion |
+| --- | --- | --- |
+| 1. [PRBS-LENGTH-01](checklist.md#task-prbs-length-01), exact source | Common Rust/Python quantity validation and continuous source prefix are committed. Both engines execute finite payloads. | Verify DS source observation at the partial BCH boundary, file/fill and independent prefix comparison. |
+| 2. [EXEC-PLAN](checklist.md#task-exec-plan), directional Rust packers | Downstream uses eligible carriers and selected profile. Upstream uses the admitted grant, IUC and FEC configuration. Actual 25/50 kHz and fixed-MAP rejection have focused tests. | Finish DS planner bounds and cancellation checks alongside plan versus physical output. Record the 1 MiB upstream resource rejection explicitly. |
+| 3. [EXEC-RESULTS](checklist.md#task-exec-results), native runtime | Final payload counts exist. The [execution matrix](features/simulation-control/design.md#execution-traceability) identifies the report owners and direct tests. | Verify partial DS interleaved transmission, receiver attribution, pause/resume and early stop in both directions. |
+| 4. [EXEC-CLIENTS](checklist.md#task-exec-clients), Qt, Python and project adapters | Upstream Rust/Python preview and policy persistence have scoped results. Main-shell work was uncommitted at the audit revision. | Verify both native clients, Save/Open, original example replays and shipped payload examples, plus inspected native renders at supported viewport sizes. |
+
+### Other partial, blocked and deferred work
+
+| Tasks | Disposition and next acceptance criterion |
+| --- | --- |
+| [UI-01](checklist.md#task-ui-01), [UI-02](checklist.md#task-ui-02) | Partial historical workspace and input gates. Unified sessions, PRBS/file source and independent recovery are accepted. Remaining details are [OCD pilot/timing configuration](ui-checklist.md#task-ui-01-detail-5), [input-role picker coverage](ui-checklist.md#task-ui-02-detail-3) and [next-run replacement](ui-checklist.md#task-ui-02-detail-10). |
+| [UI-03](checklist.md#task-ui-03), [UI-04](checklist.md#task-ui-04) | Partial. Separate the outstanding [raw I/Q trace](ui-checklist.md#task-ui-03) from the accepted spectrum taps. Broad UI-04 still requires a criterion-by-criterion account of observation invariance, accessibility and native platform coverage. The [unified Qt completion record](features/unified-qt-workbench/completion-report.md) establishes the scoped UIU gates. |
+| [INSTALL-EXAMPLES-01](checklist.md#task-install-examples-01), [QA-07](checklist.md#task-qa-07) including its open installer-lifecycle substep | Partial. The [workbench staging and hash checks](features/workbench-examples/design.md) and release installation jobs exist. Record installed Open/offline restore and relocation on each desktop, then the missing cross-version interactive upgrade cases. |
+| [UI-DEB-02](checklist.md#task-ui-deb-02), [UI-UPDATE-QA-01](checklist.md#task-ui-update-qa-01) | Blocked on real installed Ubuntu desktop interaction. Capture the VM UI, authenticated upgrade, cancellation/failure and recovery/restart using the [desktop design](features/ubuntu-desktop/design.md). |
+| [UI-MSI-09](checklist.md#task-ui-msi-09), [UI-WIN-UPDATE-02](checklist.md#task-ui-win-update-02), [WIN-UPDATE-03 native verification](checklist.md#task-req-ds-win-update-verify-01) | Blocked on an interactive installed Windows host. The [Windows contract](features/windows-desktop/design.md) requires the wizard, pickers, native UAC handoff, cancellation, failure reports and recovery. Hosted repair/uninstall proves the narrower packaging lifecycle. |
+| [DEV-03](checklist.md#task-dev-03) | Blocked on pristine development hosts for Ubuntu 22.04/24.04/26.04. Run the complete developer provisioning path and verify its dependencies. Source Python installation on those releases has separate evidence. |
+| [RAVEN-RXMER-01](checklist.md#task-raven-rxmer-01), [02](checklist.md#task-raven-rxmer-02), [03](checklist.md#task-raven-rxmer-03), [04](checklist.md#task-raven-rxmer-04) | Planned, in this order. The [decoder review](features/raven-upstream-rxmer/review.json) pins the v0.6.0 candidate. Freeze acceptance vectors, import the reviewed licensed closure, delegate decoding and verify association, then execute consumer and clean-source regressions. MERLIN still vendors pnm 0.3.6 at the audited revision. |
+| [CH-EST-PLAYBACK-01](checklist.md#task-ch-est-playback-01) | Deferred. The [multiple-estimate design](features/workbench-examples/design.md#ch-est-playback-01-multiple-channel-estimate-inputs-deferred) requires associated varying H captures and verified playback before enabling the reserved case. |
+| [RF-POWER-01](checklist.md#task-rf-power-01), [REQ-DS-FIELD-FEC-01](checklist.md#task-req-ds-field-fec-01) | Partial scientific scope. [Scalar RF conditioning](features/rf-power-budget/design.md) is available. Subband loading/overload and calibration need implementation and vectors. Field FEC additionally requires profile-relative counts, matched capture scope and an independent field denominator. |
+| [BUILD-01](checklist.md#task-build-01), [02](checklist.md#task-build-02), [03](checklist.md#task-build-03), [04](checklist.md#task-build-04) | Deferred [cache proposal](features/build-cache/design.md). Dependencies run from content fingerprints to reusable verified artifacts, affected-consumer mapping, then reproducible invalidation/concurrency and measured warm-run savings. Existing nextest parallelism addresses a different criterion. |
+| [INT-DEFER-01](checklist.md#int-defer-01), [LATER-01](checklist.md#task-later-01), [LATER-02](checklist.md#task-later-02) | Historical roadmap and deferred science. [Unified backend acceptance](checklist.md#int-accept-01) and UIU cover the admitted single-channel upstream backend and GUI. Wider acquisition, ranging/probing, upstream finite-file transport, bonding and FDX require separate design, scope and evidence. |
+
+The [simplified OFDMA validation](features/simplified-ofdma/validation.md) records the approved configuration milestones, including M0 planning and M1–M9 delivery. The previously proposed burst-profile UI supplies historical design input. Downstream has an accepted [Receiver Profile Performance instrument](features/profile-performance/design.md) and [dialog](../../apps/qt/qml/downstream/instruments/profile_performance/ProfilePerformanceDialog.qml). The upstream [profile view](../../apps/qt/qml/upstream/OfdmaProfileView.qml) and [burst profiles dialog](../../apps/qt/qml/upstream/BurstProfilesDialog.qml) display configured allocations. No upstream *receiver Profile Performance* operation, result contract or approved delivery task was found. A future request for that instrument needs a scientific observation contract before any UI implementation.
+
+## Repeatable audit
+
+Use the existing official checklist and requirement register as owners. The backfill retains the original marks and coverage gaps at its historical revision. Current acceptance and dated superseding receipts belong to the owning checklist item. The full-document validator traverses local Markdown links and anchors, the historical routes, task/requirement return links and the current dispositions. The integration validator also checks the pinned source inventory, implementation evidence and OFCFG contracts. Presence of a record alone cannot establish the scientific result recorded in it.
+
+```bash
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
+python3 tools/validation/integration_traceability.py &&
+python3 tools/validation/feature_documentation.py &&
+python3 -m unittest discover -s tools/validation -p 'test_*traceability.py'
+```
+
+For a new or changed milestone, verify affected modules, exact test cases, executed command, revision and outcome. Link the record from both the requirement and the task. State what remains pending and why. The lead reviews specialist evidence, actual Qt renders, normative clauses, applicable examples and consumer regressions before changing an acceptance state. Preserve superseded results, accepted states and uncovered historical assertions with their original scope.

@@ -53,3 +53,18 @@ changed. Simulation tests, Qt builds, installation, native platform behavior,
 hosted CI and hardware interoperability were not exercised by this task.
 The PDE checkout was read locally; latest remote/publication status was not
 checked. No commit, push or merge is part of this adoption.
+
+## December 1 checklist reconciliation
+
+The [current audit](../../checklist-review.md#current-checklist-reconciliation) compares the 381 parent tasks and 60 substeps on master at `8b23dca6` with their recorded implementation and acceptance. It routes the six newly checked historical parents to release `31a67e63`, traces both newly checked substeps and gives a disposition for each remaining open owner. [Architecture](../../../architecture.md#requirements-and-historical-evidence-ownership) · [REQ-COM-TRACE-01](../../../requirements.md#req-com-trace-01) · [DEV-GUIDE-01](../../checklist.md#task-dev-guide-01).
+
+The [existing feature-documentation entry point](../../../../tools/validation/feature_documentation.py) now also calls the [canonical checklist check](../../../../tools/validation/checklist_traceability.py). Its [independent test fixtures](../../../../tools/validation/test_checklist_traceability.py) exercise open and checked routes, missing and external links, duplicate IDs, nested tasks and historical dispositions. It checks recorded relationships. The lead still has to inspect what the tests demonstrated and whether that covers the acceptance criteria.
+
+| Executed in the isolated reconciliation checkout | Outcome |
+| --- | --- |
+| `python3 tools/validation/integration_traceability.py --root .` | Passed task, requirement, architecture and recorded implementation-chain checks. |
+| `python3 tools/validation/feature_documentation.py --root .` | Passed the existing Markdown and functional-document checks and the extended checklist scan. The extended scanner covered 585 requirement definitions, 381 top-level tasks and 60 substeps. All 127 historical downstream routes resolved. |
+| `python3 -m unittest discover -s tools/validation -p 'test_*traceability.py'` | Passed. The extended governance checker alone passed 18 positive and negative fixtures, including deliberate broken links and false completeness claims. |
+| Development-workflow skill metadata validation and `git diff --check` | Both passed. |
+
+The audit reuses the recorded release and scientific evidence at their original revisions. It performed no new hosted release, installation, UI interaction or PHY simulation for the historical status changes.

@@ -853,9 +853,10 @@ Closed-loop execution/persistence: [design](features/qt-closed-loop/design.md) Â
   Requirements: [CI-DESKTOP-APT-01](../requirements.md#ds-ci-desktop-apt-01).
 
 <a id="task-ci-desktop-qa-01"></a>
-- [ ] **CI-DESKTOP-QA-01** Verify shared hosted validation, successful APT setup,
+- [x] **CI-DESKTOP-QA-01** Verify shared hosted validation, successful APT setup,
   release packaging/installed lifecycle and publication on a new authorized tag.
 
+  Accepted on the [v0.5.1 hosted results](features/security-checks/design.md#patch-051-hosted-acceptance).
   Requirements: [CI-DESKTOP-QA-01](../requirements.md#ds-ci-desktop-qa-01).
 
 

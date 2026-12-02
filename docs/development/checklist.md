@@ -37,6 +37,8 @@ direct requirement and architecture links, explicit prerequisite IDs, acceptance
 evidence and reverse requirement-to-task navigation. Preserve existing IDs/history
 and declared status owners rather than duplicating or renumbering old tasks.
 
+The [current audit and priority review](checklist-review.md#current-checklist-reconciliation) distinguishes active delivery, inherited acceptance gaps, hosted evidence and deferred work. Recheck the full chain at each milestone. Execution in another worktree is recorded separately from integrated acceptance.
+
 ## Terminology
 
 **Cell = QAM symbol**: one complex I/Q point on one subcarrier during one OFDM
@@ -61,7 +63,7 @@ the [architecture definition](../architecture.md#terminology-cell-and-symbol).
   added file/fragment/discovery links, validate skill metadata and identify the
   dirty source candidate. Evidence: [validation record](features/engineering-guidance/validation.md).
 
-  Requirements: [DEV-GUIDE-01](../requirements.md#ds-dev-guide-01).
+  Requirements: [DEV-GUIDE-01](../requirements.md#ds-dev-guide-01), [REQ-COM-TRACE-01](../requirements.md#req-com-trace-01). The [current review](checklist-review.md#current-checklist-reconciliation) extends the existing guidance to all functional changes.
 
 
 <a id="task-dev-commands-01"></a>
@@ -176,7 +178,7 @@ architecture owner identifies concrete implementation/test paths and disposition
   Requirements: [REQ-COM-DOC-01](../requirements.md#req-com-doc-01).
   Architecture/owners/tests: [canonical placement](../architecture.md#unified-backend-integration).
   Depends on: SKILL-US-01.
-  Acceptance: Complete all source document/requirement/task dispositions, preserve downstream IDs/statuses/API clauses, resolve local links and dependency/coverage checks. Documentation only; final runtime correspondence remains INT-DOC-02.
+  Acceptance: Complete all source document/requirement/task dispositions, preserve downstream IDs/statuses/API clauses, resolve local links and dependency/coverage checks. The [source disposition record](features/unified-backend/source-inventory.json) and [documentation validation](features/unified-backend/validation.md) record this documentation gate. Final runtime correspondence belongs to INT-DOC-02.
 
 <a id="doc-org-01"></a>
 - [x] **DOC-ORG-01** Establish functional feature-documentation ownership.
@@ -529,7 +531,6 @@ The strategy's risk expansion applies to every level; preserve all criteria belo
   Current acceptance: the [receiver/dependency exit](features/unified-qt-workbench/validation.md#uiu-ds-01-receiver-public-api-and-dependency-exit) completes downstream adoption with zero direct scientific dependencies/frozen exceptions. Level 2 and downstream milestone Level 3 pass: 105 Qt Rust/91 QML, 784 workspace/four fixture-generator/14 API example/139 analysis cases and doctests, 179 installed-native tests, Clippy, package/boundary checks and six native probes. Earlier frontier counts below remain historical. Continue with UIU-SESSION-01; unified session/shell/upstream and final numeric acceptance remain separate.
   Evidence: [accepted placement prerequisite](features/unified-qt-workbench/validation.md#uiu-ds-01-downstream-placement-prerequisite-accepted), [exact source/case/native record](features/unified-qt-workbench/downstream-placement-evidence.json). 104 moves preserve values, operations and existing 87 Rust/89 QML cases; 16 boundary cases, optimized build and six native smokes pass. The [OFDM settings facade unit](features/unified-qt-workbench/validation.md#uiu-ds-01-ofdm-settings-facade-accepted) adds public configuration/timing adoption with 88 Qt Rust/89 QML cases, 16 boundary cases, optimized build and six native smokes passing. The [decision-region facade unit](features/unified-qt-workbench/validation.md#uiu-ds-01-decision-region-facade-accepted) removes Qt clipping through the accepted public query; scoped geometry/QML/boundary, Clippy and native build/smokes pass. The confidence histogram still awaits result-backed adoption. The [lifecycle/receiver contract unit](features/unified-qt-workbench/validation.md#uiu-ds-01-adapter-contracts-facade-accepted) adopts public configuration/stage contracts and separate named receiver-option/OCD limits; scoped Rust/QML, boundary, Clippy and native checks pass. The [verification chart contract unit](features/unified-qt-workbench/validation.md#uiu-ds-01-verification-contract-facade-accepted) uses the public report and one named display cap, with exact source-preservation/scoped Qt/boundary/native acceptance. The [source-catalog OCD compatibility prerequisite](features/unified-qt-workbench/validation.md#uiu-ds-01-source-profile-compatibility-api-accepted) passes 11 Rust/13 installed native cases, Clippy and exact 564/537 operation tracing; Qt adoption remains pending. The [idle replay-capacity prerequisite](features/unified-qt-workbench/validation.md#uiu-ds-01-idle-replay-capacity-api-accepted) passes six Rust/13 installed native cases, Clippy and exact 565/538 operation tracing before Qt adoption. The [minimum-window timing prerequisite](features/unified-qt-workbench/validation.md#uiu-ds-01-minimum-observation-timing-api-accepted) passes ten Rust/14 installed native cases, Clippy and exact 566/539 operation tracing before Qt timing-help adoption. The [relative channel-power prerequisite](features/unified-qt-workbench/validation.md#uiu-ds-01-relative-channel-power-api-accepted) passes ten Rust/12 installed native cases, with separate Rust process parity and all 566/539 operation rows unchanged, before idle preview adoption. The [unnamed file-source compatibility prerequisite](features/unified-qt-workbench/validation.md#uiu-ds-01-unnamed-file-source-api-accepted) passes 20 Rust/16 installed native cases and exact 567/540 operation tracing before restoring the idle TX consumer. The [idle TX facade unit](features/unified-qt-workbench/validation.md#uiu-ds-01-idle-transmitter-preview-facade-accepted) passes 11 targeted Rust/89 QML cases, 16 boundary regressions, Clippy, optimized build and six native checks. Original source/file-label/timing/spectrum behavior is retained through public operations and named presentation policies. Three scientific dependencies and 37 frozen files remain; the [resource build-cache follow-up](features/unified-qt-workbench/validation.md#uiu-ds-01-resource-build-cache-accepted) passes real Cargo cache/invalidation checks, 20 boundary regressions, Clippy and six native checks. The [public progress-phase prerequisite](features/unified-qt-workbench/validation.md#uiu-ds-01-public-progress-phase-accepted) passes four Rust/ten installed native compatibility cases and exact operation tracing; its earlier fresh-source-wheel claim is corrected in the evidence, with new-artifact revalidation in the worker prerequisite. The [wall-time facade unit](features/unified-qt-workbench/validation.md#uiu-ds-01-wall-time-adapter-facade-accepted) passes three Rust cases, targeted elapsed/pause/completion QML, 20 boundary cases, Clippy and six native checks with named shared clock units. The [worker budget/progress-age prerequisite](features/unified-qt-workbench/validation.md#uiu-ds-01-worker-budget-and-progress-age-accepted) passes six Rust/twelve exact-archive installed native cases, 38 metadata cases, root/native Clippy and strict 569/542 operation tracing before worker adoption. Earlier phase-wheel provenance is explicitly corrected; all prior cases and receipts are preserved. The [typed diagnostic prerequisite](features/unified-qt-workbench/validation.md#uiu-ds-01-structured-engine-diagnostic-accepted) passes ten Rust/thirteen exact-archive native cases, 38 metadata cases, root/native Clippy and strict 570/544 tracing before help/worker consumption. The [controlled worker facade unit](features/unified-qt-workbench/validation.md#uiu-ds-01-controlled-worker-facade-accepted) replaces direct engine/probe execution with public typed requests, serial controls and actual bounded stage queries. Its focused acceptance includes original scientific/instrument assertions, file recovery, pause/cancellation, stale-result rejection, independent H tolerance and saved-project admission. Four full source exceptions retire; the single Designer regression update preserves every production/other-test byte and leaves its remaining debt frozen. After that worker unit, 33 frozen files/105 reference sites remained. The [transmitted PLC message viewer unit](features/unified-qt-workbench/validation.md#uiu-ds-01-transmitted-plc-message-viewer-facade-accepted) replaces private frame/MAC/descriptor and completion-time decoding with public typed inspection, preserving labels, original byte coordinates and explicit unsupported presentation states. Shared hex formatting and purpose-specific byte-layout/display policies replace duplicate literals. Existing backend tests retain the retired Qt boundary/overflow oracles; focused Qt/API/QML checks pass. Two further entries retired, leaving 31 files/103 sites. The [pre-channel physical-bin scatter unit](features/unified-qt-workbench/validation.md#uiu-ds-01-pre-channel-physical-bin-scatter-facade-accepted) now uses actual public physical-bin I/Q/frequency/role metadata and public selector admission, preserving independent range/measurement oracles and named drawing policies. One more whole entry retires: 30 frozen files/102 reference sites/three scientific dependencies remain. Physical-power/spectrum consumers remain frozen pending their own compatibility gates. The [spectrum sample-budget prerequisite](features/unified-qt-workbench/validation.md#uiu-ds-01-spectrum-sample-budget-api-accepted) adds one passive public Rust/native capacity operation, preserving the existing query shape/defaults and scientific window-count owner. Independent boundaries, actual long-CP retained-prefix compatibility, exact-archive installed native parity and complete operation tracing precede Qt adoption. No frozen entry retires in this API unit. The [retained TX stage/physical-power unit](features/unified-qt-workbench/validation.md#uiu-ds-01-retained-transmitter-views-facade-accepted) replaces Qt power/interleaver reconstruction with public actual observations while preserving stage pages, graph/rare-role assertions and backend numerical anchors. Three whole-file entries retire, leaving 27 files/96 sites/three dependencies; the two TX spectrum functions are preserved byte-for-byte under a focused review and remain frozen pending ordered-frame electrical calibration. The [calibrated ordered-frame API prerequisite](features/unified-qt-workbench/validation.md#uiu-ds-01-calibrated-ordered-frame-api-accepted) composes existing normalized metadata and calibrated power through one estimate with ten focused Rust/eleven exact-wheel native cases and additive export tracing. Qt adoption remains separate for that API prerequisite. The [TX spectrum facade unit](features/unified-qt-workbench/validation.md#uiu-ds-01-tx-spectrum-facade-accepted) now uses accepted sequence/continuous spectra and named legacy sample budgets, preserving actual three-/seven-average and zoom/power/error behavior. Level 1 targeted Qt checks/build pass; one whole entry retires, leaving 26 files/94 sites/three dependencies. The [RxMER animation preview unit](features/unified-qt-workbench/validation.md#uiu-ds-01-rxmer-animation-preview-facade-accepted) uses the existing public immutable measurement owner while preserving sparse order, exact source/frame/hash metadata and bounded chart output. Level 1 targeted Rust/QML, Clippy, boundary, build and traceability checks pass; one whole exception retires, leaving 25 files/93 sites/three dependencies. The [source-verified FEC recovery prerequisite](features/unified-qt-workbench/validation.md#uiu-ds-01-source-verified-fec-recovery-api-accepted) adds a paired immutable whole-run query before Qt adoption. Six Rust/eight exact-wheel native cases, scoped Clippy and strict additive inventories pass; the five-word independent oracle and all prior rows/history remain intact. Qt boundary debt is unchanged for this API unit. The [FEC monitor facade unit](features/unified-qt-workbench/validation.md#uiu-ds-01-fec-monitor-recovery-facade-accepted) formats the accepted backend recovery counts, preserving original chart/partial/retention behavior and the backend classification oracle. Four targeted Qt Rust/two QML behavior cases, Clippy, boundary, build and traceability pass. One complete exception retires, leaving 24 files/91 sites/three dependencies. The [profile plot facade unit](features/unified-qt-workbench/validation.md#uiu-ds-01-profile-plot-inspection-facade-accepted) replaces Qt scientific profile summaries/Shannon/extrema with authoritative public inspection. Five Rust/three QML behaviors, Clippy, boundary, build and traceability pass; raw byte IDs, original values/markers and separate named drawing policies remain compatible. One whole entry retires; a test-only neighbor review preserves all production/other-test bytes and original assertions. The boundary retains 23 files/88 sites/three dependencies. The [source-file admission prerequisite](features/unified-qt-workbench/validation.md#uiu-ds-01-source-file-admission-api-accepted) adds paired limits/metadata and shared-buffer fill replacement before source-editor adoption. Six Rust/ten exact-wheel native cases, scoped Clippy and complete additive inventories pass; original byte/fill policies and every previous row/history remain intact. No Qt boundary entry retires in this API unit. The [source editor facade unit](features/unified-qt-workbench/validation.md#uiu-ds-01-source-editor-admission-facade-accepted) adopts public source admission/limits/counts/shared fill and typed accepted snapshots. Six Qt Rust/one QML behavior, two Rust/two reused-artifact native saved-project cases, Clippy, boundary, build and traceability pass. Exact export/default/dormant/byte-buffer behavior is retained; two whole entries retire and a source-type-only session review leaves all other bytes/private sites frozen. The boundary retains 21 files/85 sites/three dependencies. This parent and the final numeric audit stay open.
 
-<a id="task-uiu-session-01"></a>
   The [raw source-catalog prerequisite](features/unified-qt-workbench/validation.md#uiu-ds-01-raw-source-catalog-api-accepted) records paired passive frame/measurement/response/Designer acceptance before Qt adoption. Existing run-ID limits and original input/provenance semantics remain unchanged; parent acceptance remains incomplete.
 
   The [profile input owner facade](features/unified-qt-workbench/validation.md#uiu-ds-01-profile-input-owner-facade-accepted) records shared-catalog/public decoder/geometry/tree adoption and targeted Qt/QML/persistence acceptance. Two whole exceptions retire, leaving 19 files/79 sites/three dependencies; the parent remains unchecked.
@@ -546,6 +547,7 @@ The strategy's risk expansion applies to every level; preserve all criteria belo
 
   The [measured-input prerequisite contracts](features/unified-qt-workbench/validation.md#uiu-ds-01-measured-input-prerequisite-apis-accepted) add explicit synthetic-unity views and authoritative Designer domain reports before Qt adoption. Frozen inventory and parent acceptance stay unchanged.
 
+<a id="task-uiu-session-01"></a>
 - [x] **UIU-SESSION-01** Make direction sessions explicit and serialize initial dispatch.
   Requirements: [REQ-UIU-03](../requirements.md#req-uiu-03), [REQ-UIU-06](../requirements.md#req-uiu-06), [REQ-UIU-07](../requirements.md#req-uiu-07).
   Dependencies: [UIU-DS-01](#task-uiu-ds-01).
@@ -699,7 +701,7 @@ The strategy's risk expansion applies to every level; preserve all criteria belo
 
 <a id="task-prbs-ui-rx"></a>
 - [x] **PRBS-UI-RX** Share recovered-data metrics and charts. Verify comparison policy, absent and zero counts, full and partial outcomes, scopes and FEC navigation against the direction reports. [Architecture](../architecture.md#shared-prbs-transmit-and-recovered-data-dialogs) · [Requirement](../requirements.md#req-prbs-ui-01).
-  The [shared panel](../../apps/qt/qml/shared/instruments/RecoveredDataPanel.qml) matched the native totals on the downstream single-profile example (1,779,000 bits), upstream ideal 25 kHz and measured 25 kHz (4,216 each), and upstream ideal 50 kHz (1,976). Each had zero errors. Both directions opened the existing FEC instrument directly. Both showed unavailable counts before a run and unavailable BER at zero compared bits. A real upstream Stop retained 3,952 compared bits with zero errors and incomplete reference recovery. The empty downstream file completed with zero compared bits. [Downstream results](../images/workbench/verification-results-dark.png) · [Measured upstream](../images/workbench/upstream-example-verification-dark.png) · [Cancelled upstream](../images/workbench/upstream-prbs-partial-light.png).
+  The [shared panel](../../apps/qt/qml/shared/instruments/RecoveredDataPanel.qml) matched the native totals on the downstream single-profile example (1,779,000 bits), upstream ideal 25 kHz and measured 25 kHz (4,216 each), and upstream ideal 50 kHz (1,976). Each had zero errors. Both directions opened the existing FEC instrument directly. Both showed unavailable counts before a run and unavailable BER at zero compared bits. A real upstream Stop retained 3,952 compared bits with zero errors and incomplete reference recovery. The empty downstream file completed with zero compared bits. [Downstream results](../images/workbench/verification-results-dark.png) · [Measured upstream](../images/workbench/upstream-example-verification-dark.png) · [Cancelled upstream](../images/workbench/upstream-prbs-partial-light.png). See the [native validation probe](../../apps/qt/qml/validation/PrbsReviewProbe.qml) and [cross-direction validation results](#task-prbs-ui-qa).
 
 <a id="task-prbs-ui-qa"></a>
 - [x] **PRBS-UI-QA** After [TX](#task-prbs-ui-tx) and [RX](#task-prbs-ui-rx), compare actual downstream and both upstream numerologies against their native reports, verify independent source vectors, Save/Open and cross-direction isolation. Inspect native screenshots in both themes including the minimum viewport. [Architecture](../architecture.md#shared-prbs-transmit-and-recovered-data-dialogs) · [Requirement](../requirements.md#req-prbs-ui-01) · [Scientific contract](../requirements.md#req-uiu-20).
@@ -711,12 +713,15 @@ The strategy's risk expansion applies to every level; preserve all criteria belo
 
 <a id="task-exec-plan"></a>
 - [ ] **EXEC-PLAN** Validate DS packer and US grant previews against actual allocations and limits. Verify represented fixed MAP inputs preserve admission rules. [Architecture](../architecture.md#requested-prbs-payload-length) · [REQ-EXEC-PLAN](../requirements.md#req-exec-plan) · [Acceptance](features/simulation-control/design.md#validation).
+  Acceptance depends on [PRBS-LENGTH-01](#task-prbs-length-01).
 
 <a id="task-exec-results"></a>
 - [ ] **EXEC-RESULTS** Validate meaningful runtime counters, BER, pause, cancellation and separate physical overhead in both directions. [Architecture](../architecture.md#requested-prbs-payload-length) · [REQ-EXEC-RESULTS](../requirements.md#req-exec-results) · [Acceptance](features/simulation-control/design.md#validation).
+  Acceptance depends on [EXEC-PLAN](#task-exec-plan).
 
 <a id="task-exec-clients"></a>
 - [ ] **EXEC-CLIENTS** Integrate main-workbench controls, public Rust and native Python, direction-specific Save/Open and examples. Exercise legacy examples and compare real reports and native renders. [Architecture](../architecture.md#requested-prbs-payload-length) · [REQ-EXEC-CLIENTS](../requirements.md#req-exec-clients) · [Acceptance](features/simulation-control/design.md#validation).
+  Acceptance depends on [EXEC-RESULTS](#task-exec-results).
 
 <a id="task-uiu-file-01"></a>
 - [x] **UIU-FILE-01** Wire per-direction project Save/Open and dirty guards.
@@ -1976,15 +1981,16 @@ and the
 ### Ubuntu builds and deferred cross-platform runtime
 
 <a id="task-qa-06"></a>
-- [ ] **QA-06** Validate Ubuntu 22.04, 24.04 and 26.04 x64 in CI.
-  Windows desktop validation is configured under UI-MSI-01; native evidence
-  remains pending. macOS is deferred; Linux checks do not establish support.
+- [x] **QA-06** Validate Ubuntu 22.04, 24.04 and 26.04 x64 in CI.
+  The hosted Ubuntu run covered science and CLI on all three releases. Windows
+  desktop acceptance has its own [installer gate](#task-ui-msi-09). macOS remains deferred.
 
+  Accepted for release commit `31a67e63` from the [v0.5.1 hosted results](features/security-checks/design.md#patch-051-hosted-acceptance).
   Requirements: [QA-06](../requirements.md#ds-qa-06).
 
   - [x] Prepare lean preflight, science tests and CLI smoke jobs for all three
     Ubuntu releases with pinned Rust and separate caches.
-  - [ ] Push/run the workflows later and retain actual native results.
+  - [x] Push/run the workflows and retain actual native results for the three Ubuntu runners.
   Guide: [native validation and delivery](native-delivery.md).
 
 ### Native packaging and release automation
@@ -2286,7 +2292,7 @@ other initial Ubuntu targets.
   Implemented: PRBS-TX source editor with continuous PRBS15 or exact-byte File selection,
   explicit seeds and optional finite total-bit fill. Options and readiness are
   defined in the [architecture](../architecture.md#prbs-tx-source-configuration);
-  source acceptance/readiness is implemented; run integration remains pending.
+  source acceptance/readiness and [independent recovered-data runs](#task-prbs-ui-qa) are implemented. The [remaining input roles](ui-checklist.md#task-ui-02-detail-3) retain their own gate.
 
   Requirements: [UI-02](../requirements.md#ds-ui-02).
 
@@ -2298,7 +2304,7 @@ other initial Ubuntu targets.
 
   - [x] **UI-TX-01/02** Shared Spectrum Analyzer at actual TX overlap-add samples,
     derived readiness, Rust FFT/averaging, bounded viewports and cancellable worker.
-  - [ ] Connect additional channel/RX SA taps.
+  - [x] Connect additional channel/RX SA taps. See the [retained sample test points](ui-checklist.md#task-ui-03-detail-2) and [RX sample and FFT acceptance](ui-checklist.md#task-ui-sa-05-detail-2).
   See [SA design](features/transmitter-spectrum/design.md).
 <a id="task-ui-04"></a>
 - [ ] **UI-04** Validate responsive jobs, cancellation, observation invariance and
@@ -2409,11 +2415,12 @@ integration. It does not mean all the broader product items above are complete.
   Requirements: [SEC-01](../requirements.md#ds-sec-01).
 
 <a id="task-req-ds-sec-hosted-01"></a>
-- [ ] Verify CodeQL analysis/upload and dependency checks in GitHub Actions
+- [x] Verify CodeQL analysis/upload and dependency checks in GitHub Actions
   after pushing; resolve findings without treating successful scans as proof
   that the engine has no vulnerabilities.
   Evidence: [design and validation](features/security-checks/design.md).
 
+  Accepted for release commit `31a67e63` from the [v0.5.1 hosted results](features/security-checks/design.md#patch-051-hosted-acceptance).
   Requirements: [REQ-DS-SEC-HOSTED-01](../requirements.md#ds-req-ds-sec-hosted-01).
 
 
@@ -2635,9 +2642,10 @@ validation are complete; the user guide includes the current dark capture.
   Requirements: [CI-DESKTOP-APT-01](../requirements.md#ds-ci-desktop-apt-01).
 
 <a id="task-ci-desktop-qa-01"></a>
-- [ ] **CI-DESKTOP-QA-01** Verify shared hosted validation, successful APT setup,
+- [x] **CI-DESKTOP-QA-01** Verify shared hosted validation, successful APT setup,
   release packaging/installed lifecycle and publication on a new authorized tag.
 
+  Accepted for release commit `31a67e63` from the [v0.5.1 hosted results](features/security-checks/design.md#patch-051-hosted-acceptance).
   Requirements: [CI-DESKTOP-QA-01](../requirements.md#ds-ci-desktop-qa-01).
 
 <a id="task-ci-source-01"></a>
@@ -3517,10 +3525,11 @@ validation are complete; the user guide includes the current dark capture.
 
 
 <a id="task-ubuntu-compat-01"></a>
-- [ ] **UBUNTU-COMPAT-01** Validate original 22.04 desktop/wheel assets on
+- [x] **UBUNTU-COMPAT-01** Validate original 22.04 desktop/wheel assets on
   Ubuntu 24.04 and 26.04 before release. Matrix and Ubuntu 22.04+ documentation
-  implemented; local workflow/tooling checks pass, hosted execution pending.
+  implemented. The original 22.04 assets passed on both later releases.
 
+  Accepted for release commit `31a67e63` from the [v0.5.1 hosted results](features/security-checks/design.md#patch-051-hosted-acceptance).
   Requirements: [UBUNTU-COMPAT-01](../requirements.md#ds-ubuntu-compat-01).
 
 
@@ -3595,8 +3604,9 @@ validation are complete; the user guide includes the current dark capture.
   Requirements: [API-INSTALL-01](../requirements.md#ds-api-install-01).
 
 <a id="task-req-ds-py-install-host-01"></a>
-- [ ] Validate Python installer end to end on native Windows and clean Ubuntu hosts.
+- [x] Validate Python installer end to end on native Windows and clean Ubuntu hosts.
 
+  Accepted for release commit `31a67e63` from the [v0.5.1 hosted results](features/security-checks/design.md#patch-051-hosted-acceptance).
   Requirements: [REQ-DS-PY-INSTALL-HOST-01](../requirements.md#ds-req-ds-py-install-host-01).
 
 
@@ -3607,8 +3617,9 @@ validation are complete; the user guide includes the current dark capture.
   Requirements: [API-INSTALL-02](../requirements.md#ds-api-install-02).
 
 <a id="task-req-ds-py-install-ci-01"></a>
-- [ ] Observe hosted installer results across the configured platform matrix.
+- [x] Observe hosted installer results across the configured platform matrix.
 
+  Accepted for release commit `31a67e63` from the [v0.5.1 hosted results](features/security-checks/design.md#patch-051-hosted-acceptance).
   Requirements: [REQ-DS-PY-INSTALL-CI-01](../requirements.md#ds-req-ds-py-install-ci-01).
 
 
@@ -3812,7 +3823,7 @@ The reviewed source/API plan does not establish implementation acceptance.
 - [ ] **RAVEN-RXMER-02** Refresh the coherent repository-owned RAVEN source closure.
   Requirements: [REQ-US-RXMER-RAVEN-01](../requirements.md#req-us-rxmer-raven-01), [REQ-CI-PNM-01](../requirements.md#req-ci-pnm-01).
   Dependencies: [RAVEN-RXMER-01](#task-raven-rxmer-01).
-  Architecture/files: [source owner map](features/raven-upstream-rxmer/design.md#exact-owner-and-reuse-map).
+  Architecture/files: [planned adoption](../architecture.md#planned-raven-upstream-rxmer-integration), [source owner map](features/raven-upstream-rxmer/design.md#exact-owner-and-reuse-map).
   Acceptance: immutable imported hashes, notices, local version pin/all four locks,
   complete original decoder tests and affected downstream/Pre-Eq consumers.
   Include the required InvalidField exhaustive mapping in the buildable update.
@@ -3821,7 +3832,7 @@ The reviewed source/API plan does not establish implementation acceptance.
 - [ ] **RAVEN-RXMER-03** Delegate RxMER decoding and bound measured-grid association.
   Requirements: [REQ-US-RXMER-RAVEN-01](../requirements.md#req-us-rxmer-raven-01).
   Dependencies: [RAVEN-RXMER-02](#task-raven-rxmer-02).
-  Architecture/files: [source owner map](features/raven-upstream-rxmer/design.md#exact-owner-and-reuse-map).
+  Architecture/files: [planned adoption](../architecture.md#planned-raven-upstream-rxmer-integration), [source owner map](features/raven-upstream-rxmer/design.md#exact-owner-and-reuse-map).
   Acceptance: typed RAVEN parsing, owned public/JSON compatibility, explicit
   rejection-policy changes, no competing decoder, unchanged synthetic bytes and
   missing positions; out-of-FFT observations reject before simulation indexing.

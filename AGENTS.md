@@ -22,6 +22,18 @@ Apply [external-change-review](skills/external-change-review/SKILL.md) when
 adopting unfamiliar work from other sessions, developers or tools; preserve the
 index/unrelated changes and inspect untracked contents explicitly.
 
+For every functional change, read the canonical documents above, the
+[current status](docs/development/status.md), applicable feature design and
+validation. Confirm the approved architecture, requirement IDs, checklist IDs,
+dependencies, file ownership and acceptance criteria before implementing.
+Each requirement must lead to the task, source owner, tests and execution
+evidence, or carry an explicit pending/deferred disposition. Tasks link back
+to requirements, architecture and applicable pinned scientific sources. The
+integration lead owns the canonical records and acceptance. Specialists report
+their assigned IDs, changed files, actual tests, artifacts and outstanding gaps.
+Run the [documentation checks](docs/development/checklist-review.md#repeatable-audit)
+and record scoped evidence before checking an item. Preserve historical evidence.
+
 These additions clarify the repository-specific rules below. Foundation defaults
 do not replace MERLIN's scope, pinned evidence, licensing, Rust/Python contracts,
 Qt conventions, validation gates or Git/release helpers. Keep evidence and

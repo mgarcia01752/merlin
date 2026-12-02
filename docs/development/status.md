@@ -28,6 +28,10 @@ The downstream milestone narratives below retain their historical scope and
 experiment values. Current directional ownership is defined by the architecture;
 old platform/publication statements do not establish new runtime acceptance.
 
+## Current development priority
+
+Exact payload control is the next milestone. Shared Rust policy, native Python input conversion and the first two direction-specific planners are committed. Remaining acceptance covers meaningful source observations, partial runs, native client parity and saved-project execution. The [task-by-task review](checklist-review.md#current-checklist-reconciliation) separates this work from historical roadmap items and installed-platform gates. See the [execution matrix](features/simulation-control/design.md#execution-traceability) for owners and tests. The [v0.5.1 release receipt](features/security-checks/design.md#patch-051-hosted-acceptance) identifies the systems and revisions that actually ran.
+
 ## Completed milestones
 
 | Milestone | What is available | Design / evidence |

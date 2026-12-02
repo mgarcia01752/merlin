@@ -291,6 +291,9 @@ def audit(root, migration=False):
     markdown = sorted(p for p in files if p.endswith('.md') and '/local/' not in p and '/references/sections/' not in p and (root / p).is_file())
     errors, edges, link_count = markdown_audit(root, markdown)
     errors.extend(integration_audit(root))
+    # Shared Markdown/link helpers live here and are reused by the current governance audit.
+    from checklist_traceability import audit as checklist_audit
+    errors.extend(checklist_audit(root))
     backfill = json.loads((root / FEATURES / 'downstream-requirements/traceability.json').read_text())
     groups = ['requirements', 'api_requirements', 'feature_scoped_requirements', 'engineering_requirements', 'retained_named_requirements', 'broad_preservation_requirements']
     identities = [(r['id'], r['anchor']) for group in groups for r in backfill[group]]

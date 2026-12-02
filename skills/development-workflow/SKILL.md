@@ -8,7 +8,7 @@ description: Plan MERLIN changes through architecture, requirements and dependen
 Start from the user's goal and constraints, the active branch/worktree, and the
 current [architecture](../../docs/architecture.md),
 [requirements baseline](../../docs/requirements.md),
-[official checklist](../../docs/development/checklist.md) and relevant feature
+[official checklist](../../docs/development/checklist.md), [development status](../../docs/development/status.md) and relevant feature
 records. A new feature in MERLIN follows the **existing-codebase** path: inspect
 current owners before choosing a design. A genuinely new standalone component
 still needs an explicit boundary and dependency justification.
@@ -37,6 +37,19 @@ companion index when their labels cannot navigate reliably. Keep IDs and anchors
 stable and describe placeholders explicitly. When materially revising an older
 stage, clarify its owner/file map without duplicating its design or rewriting
 unrelated historical records.
+
+### Milestone handoff and acceptance
+
+Before dispatch, give each specialist the architecture section, requirement IDs,
+checklist IDs, dependencies, exact file boundaries and acceptance criteria.
+Only the integration lead updates canonical task status. For a fix, reuse its
+existing requirement and add the missing regression to that task. Record commands
+and actual outcomes, including unexecuted gates, the applicable specification
+edition/clauses and inspected native Qt images where relevant. Link architecture,
+requirements, checklist, source, tests and evidence in both directions. Check
+affected examples and compatibility. Run the [repository audit](../../docs/development/checklist-review.md#repeatable-audit).
+The handoff identifies these links, changed files, limitations, traceability
+result and next eligible task. A worktree pass remains scoped to that revision.
 
 ## Reuse decisions
 

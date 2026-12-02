@@ -98,6 +98,8 @@ Implementation records must carry all fourteen evidence fields described in the
 review. Existing historical acceptance is retained with its original evidence
 precision; missing candidate/test/command details remain gaps, never invented passes.
 
+These ownership and evidence rules extend to every functional change, including scientific algorithms, Qt, headless APIs, serialization and supporting tools. The integration lead verifies both directions of the requirement and task links and records actual test evidence before accepting a milestone. [Permanent process requirement](requirements.md#req-com-trace-01) · [Engineering guidance](development/checklist.md#task-dev-guide-01) · [Recurring audit](development/checklist-review.md#repeatable-audit).
+
 ## Unified backend integration
 
 Delivery gates: [INT-DOC-01](development/checklist.md#int-doc-01).
@@ -2334,7 +2336,7 @@ The main workbench owns execution intent. PRBS-TX continues to own source identi
 
 Downstream uses the actual symbol packer, codeword and profile owners. Upstream uses the admitted resource visits and grant FEC decision. Repetition is allowed only for simulator-generated scheduling under its native limits. Both return planned allocation separately from observed run counters. The Qt and Python consumers use the same Rust facade. See [execution contracts, owners and scientific validation](development/features/simulation-control/design.md).
 
-[Payload requirement](requirements.md#req-prbs-length-01) · [Planning](requirements.md#req-exec-plan) · [Runtime](requirements.md#req-exec-results) · [Consumers](requirements.md#req-exec-clients) · [Delivery](development/checklist.md#task-prbs-length-01).
+[Payload requirement](requirements.md#req-prbs-length-01) · [Planning](requirements.md#req-exec-plan) · [Runtime](requirements.md#req-exec-results) · [Consumers](requirements.md#req-exec-clients) · [Source and length](development/checklist.md#task-prbs-length-01) · [Plan](development/checklist.md#task-exec-plan) · [Runtime acceptance](development/checklist.md#task-exec-results) · [Client acceptance](development/checklist.md#task-exec-clients).
 
 ### Unified Qt acceptance
 
