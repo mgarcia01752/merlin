@@ -2248,6 +2248,16 @@ recipe. The [project owner](../crates/pnm-input/src/project/upstream/basic.rs)
 checks each source digest, regenerates the base, then admits the current canonical
 document and effective policies together. [M3 component evidence](development/features/simplified-ofdma/implementation.md#basic-builder-and-projects).
 
+The Qt overview, UCD and burst-profile views read the effective geometry from
+[`Simulation::inspect_profile`](../crates/ofdma/src/configuration/builder/effective.rs).
+The grant map joins that profile with the public
+[resource grid](../crates/ofdma/src/api/session.rs) for the scheduled IUC and
+current session. The native observations carry the physical indices, frequency
+alignment when available, per-cell bits and frame and grant capacities. The
+[workspace](../apps/qt/qml/upstream/OfdmaWorkspace.qml) renders those observations
+and sends validated draft operations through the upstream adapter.
+[Implemented workflows and validation](development/features/simplified-ofdma/implementation.md).
+
 [Design and owners](development/features/simplified-ofdma/design.md) · [DOCSIS clauses, oracles and applicability](development/features/simplified-ofdma/compliance.md#compliance-matrix).
 
 Requirements: [REQ-OFCFG-01](requirements.md#req-ofcfg-01), [REQ-OFCFG-02](requirements.md#req-ofcfg-02), [REQ-OFCFG-03](requirements.md#req-ofcfg-03), [REQ-OFCFG-04](requirements.md#req-ofcfg-04), [REQ-OFCFG-05](requirements.md#req-ofcfg-05), [REQ-OFCFG-06](requirements.md#req-ofcfg-06), [REQ-OFCFG-07](requirements.md#req-ofcfg-07), [REQ-OFCFG-08](requirements.md#req-ofcfg-08), [REQ-OFCFG-09](requirements.md#req-ofcfg-09), [REQ-OFCFG-10](requirements.md#req-ofcfg-10).

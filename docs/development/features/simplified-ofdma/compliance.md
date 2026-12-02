@@ -58,9 +58,9 @@ can pass this gate before the builder exists.
 
 M1 supplies source findings and test oracles for ordinary upstream scheduled data.
 The [M2 contract](m2-contract.md) and [field ledger](m2-field-ledger.md)
-apply these checks to the ordinary 3.1 template. M3 must validate generated
-canonical documents and errors against the independent 25/50 kHz controls.
+apply these checks to the ordinary 3.1 template. M3 validated the generated canonical documents and errors against independent
+25/50 kHz controls. [Executed scientific and consumer checks](implementation.md#basic-builder-and-projects).
 DOCSIS 4.0 MAC-specific acceptance requires the exact M40 I09 source and
-applicable clauses. M9 release acceptance requires passing
-independent expectations plus full generated-waveform and compatibility checks.
+applicable clauses. The [M9 integration record](implementation.md#integrated-acceptance) covers
+independent expectations, full generated-waveform and compatibility checks.
 This matrix supplies no equipment certification or field interoperability evidence.

@@ -791,11 +791,11 @@ Each graphical gate requires lead inspection and presentation of actual renders 
   Status: Complete. [Executed results](features/simplified-ofdma/validation.md#executed-ofcfg-m8).
 
 <a id="task-ofcfg-m9"></a>
-- [ ] **OFCFG-M9** Accept the integrated workflow.
+- [x] **OFCFG-M9** Accept the integrated workflow.
   Requirements: [REQ-OFCFG-01](../requirements.md#req-ofcfg-01), [REQ-OFCFG-02](../requirements.md#req-ofcfg-02), [REQ-OFCFG-03](../requirements.md#req-ofcfg-03), [REQ-OFCFG-04](../requirements.md#req-ofcfg-04), [REQ-OFCFG-05](../requirements.md#req-ofcfg-05), [REQ-OFCFG-06](../requirements.md#req-ofcfg-06), [REQ-OFCFG-07](../requirements.md#req-ofcfg-07), [REQ-OFCFG-08](../requirements.md#req-ofcfg-08), [REQ-OFCFG-09](../requirements.md#req-ofcfg-09), [REQ-OFCFG-10](../requirements.md#req-ofcfg-10).
   Architecture: [Architecture](../architecture.md#simplified-upstream-ofdma-configuration). Dependencies: OFCFG-M8 including rendered visual review.
   Owners and acceptance: Lead, E and F. Meet both specification and integrated numerical gates for each supported mode. Verify every documented example through its intended load/inspect/run/Save/Open path. Run full applicable workspace, CLI, installed native Python, Qt/QML, downstream and packaging regressions. Check delivered examples, guides, skills, links and platform limitations. Present the inspected final rendered PNGs.
-  Status: Not started. [Acceptance plan](features/simplified-ofdma/compatibility.md#independent-acceptance-plan), [scientific release gate](features/simplified-ofdma/compliance.md#acceptance-boundary).
+  Status: Complete. [Executed results](features/simplified-ofdma/validation.md#executed-ofcfg-m9).
 
 <a id="upstream-iuc-designer"></a>
 The [original IUC checklist](features/upstream-burst-profile-designer/retired-baseline.md#upstream-iuc-designer)

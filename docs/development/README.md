@@ -95,6 +95,8 @@ covers Basic input, the canonical builder and the read-only graphics. See the
 [Basic v1 contract and field ledger](features/simplified-ofdma/m2-contract.md),
 [specification evidence](features/simplified-ofdma/compliance.md) and
 [example inventory](features/simplified-ofdma/examples.json). The
+[implementation commits](features/simplified-ofdma/execution-history.md) link each
+change to its checklist item, requirements and tests. The
 [earlier manual designer review](features/upstream-burst-profile-designer/design.md)
 preserves the source audit and baseline captures.
 

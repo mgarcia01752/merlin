@@ -69,9 +69,8 @@ executable also opened all four shipped upstream projects.
 ## Requirement to evidence matrix
 
 The requirement and checklist links point to the canonical bidirectional mapping.
-The status column reports this checkpoint. The official checklist owns subsequent
-changes. Paths for new owners are proposed. Current test files supply regression
-oracles, and each future row describes the additional acceptance needed.
+The official checklist owns completion status. The rows link each implementation
+owner to its independent checks and executed evidence. The [local commit record](execution-history.md) preserves messages and their requirement links.
 
 | Architecture | Requirement | Checklist | Code or document owner | Test or independent check | Evidence | Status |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -84,7 +83,7 @@ oracles, and each future row describes the additional acceptance needed.
 | [UCD](design.md#qt-checkpoints) | [03](../../../requirements.md#req-ofcfg-03), [08](../../../requirements.md#req-ofcfg-08), [09](../../../requirements.md#req-ofcfg-09) | [M6](../../checklist.md#task-ofcfg-m6) | Typed Rust source spans and Qt frequency view | Full FFT, guard provenance, original indices, pan/zoom, exact centers and edges | [Geometry oracles](design.md#frequency-and-group-acceptance-examples) · [Executed results](validation.md#executed-ofcfg-m6) | Complete |
 | [IUC](design.md#qt-checkpoints) | [04](../../../requirements.md#req-ofcfg-04), [08](../../../requirements.md#req-ofcfg-08), [09](../../../requirements.md#req-ofcfg-09) | [M7](../../checklist.md#task-ofcfg-m7) | Rust group projection and QML inspection | Independent mixed loading, channel-wide pilot family, known/compl./data cells, read-only selection | [Group oracle](compliance.md#independent-conversion-checks-and-policy-decisions) · [Executed results](validation.md#executed-ofcfg-m7) | Complete |
 | [Allocation](design.md#qt-checkpoints) | [05](../../../requirements.md#req-ofcfg-05), [08](../../../requirements.md#req-ofcfg-08), [09](../../../requirements.md#req-ofcfg-09) | [M8](../../checklist.md#task-ofcfg-m8) | Public resource_grid and Qt grid adapter | Independent grant/epoch/cell cross-check, bounded viewport and actual render | [Qt checkpoint](design.md#qt-checkpoints) · [Executed results](validation.md#executed-ofcfg-m8) | Complete |
-| [Integration](design.md#ownership-and-integration-order) | [01](../../../requirements.md#req-ofcfg-01), [02](../../../requirements.md#req-ofcfg-02), [03](../../../requirements.md#req-ofcfg-03), [04](../../../requirements.md#req-ofcfg-04), [05](../../../requirements.md#req-ofcfg-05), [06](../../../requirements.md#req-ofcfg-06), [07](../../../requirements.md#req-ofcfg-07), [08](../../../requirements.md#req-ofcfg-08), [09](../../../requirements.md#req-ofcfg-09), [10](../../../requirements.md#req-ofcfg-10) | [M9](../../checklist.md#task-ofcfg-m9) | All affected public consumers, docs, skills, installed payloads | Full applicable regressions, independent scientific oracles, all compatible workflows and final visual review | [Release checks](compatibility.md#independent-acceptance-plan) | Planned |
+| [Integration](design.md#ownership-and-integration-order) | [01](../../../requirements.md#req-ofcfg-01), [02](../../../requirements.md#req-ofcfg-02), [03](../../../requirements.md#req-ofcfg-03), [04](../../../requirements.md#req-ofcfg-04), [05](../../../requirements.md#req-ofcfg-05), [06](../../../requirements.md#req-ofcfg-06), [07](../../../requirements.md#req-ofcfg-07), [08](../../../requirements.md#req-ofcfg-08), [09](../../../requirements.md#req-ofcfg-09), [10](../../../requirements.md#req-ofcfg-10) | [M9](../../checklist.md#task-ofcfg-m9) | All affected public consumers, docs, skills, installed payloads | Full applicable regressions, independent scientific oracles, all compatible workflows and final visual review | [Release checks](compatibility.md#independent-acceptance-plan) · [Executed results](validation.md#executed-ofcfg-m9) | Complete |
 
 ## Runtime acceptance
 
@@ -96,22 +95,22 @@ oracles, and each future row describes the additional acceptance needed.
 | <a id="executed-ofcfg-m6"></a>OFCFG-M6 | The native application renders both FFT spacings, physical bounds, exclusions, unused bands and stable selected carriers during pan and zoom. A typed-only Qt component render verifies original indices with unavailable RF. All four 1600×900 captures were inspected. | [Implementation and review](implementation.md#ucd-frequency-plan). |
 | <a id="executed-ofcfg-m7"></a>OFCFG-M7 | Real mixed, unscheduled and zero-loaded profile views matched public native group spans. Inspection remained passive. The scheduled grid returned the expected pilot role, original bin, frame symbol and coded bit. Four native PNGs were inspected. | [Implementation and review](implementation.md#iuc-modulation-groups). |
 | <a id="executed-ofcfg-m8"></a>OFCFG-M8 | Three inspected native renders verified physical UCD context, grant identity, exact cell timing, coded capacity and independent repetition counts. Native model and QML lifecycle and resource-bound tests passed. | [Implementation and review](implementation.md#synthetic-map-grant-allocation). |
+| <a id="executed-ofcfg-m9"></a>OFCFG-M9 | Final Rust, CLI, native Python, Qt and Ubuntu package checks passed. All 21 shipped saved projects opened with the extracted desktop. Independent 3.1 vectors, both spacings, legacy regressions and the optimized application renders were verified. | [Implementation and review](implementation.md#integrated-acceptance). |
 
 The [graphical acceptance oracles](graphical-oracles.md) give fixture-specific physical spans, pilot roles and grant timing. The [operation evidence inventory](operation-test-results.json) maps native Rust and installed Python operations to their executed acceptance cases.
 
 ## Later gates
 
-M2 records the approved input and persistence contracts. The [continuous authorization](execution-authorization.md) covers M3 through M9. Each milestone requires independent runtime coverage of its affected consumers.
-The unverified I09 source blocks 4.0 MAC-specific acceptance. Keep the ordinary
-3.1 path available for independent development.
+M2 froze the Basic input and persistence contracts. The
+[continuous authorization](execution-authorization.md) covers M3–M9 and
+delegates the graphical reviews to the integration lead. The lead inspected
+renders at each graphical milestone and checked the final optimized application
+and extracted package. See [integrated acceptance](implementation.md#integrated-acceptance)
+and the [three-level validation strategy](../unified-qt-workbench/testing-strategy.md).
+The [earlier numeric-form screenshots](../upstream-burst-profile-designer/validation.md#actual-rendered-baseline-and-inspection)
+document the historical interface.
 
-At M5–M8 and M9 record the executable revision, real inputs, requested screen size
-and scale, PNG path, actual inspection, limitations and the lead's review under continuous authorization.
-The preceding [numeric-form screenshot record](../upstream-burst-profile-designer/validation.md#actual-rendered-baseline-and-inspection)
-remains a baseline. M0/M1 did not alter a visible application milestone.
-
-The M0/M1 runtime evidence used existing project-local builds and the previously
-installed native wheel. Formatting, Clippy, fresh wheel builds, full workspace,
-hosted CI, package installs and graphical acceptance were outside this
-documentation change. M3/M4 require affected executable checks. M9 requires the
-[three-level strategy's final regression gate](../unified-qt-workbench/testing-strategy.md).
+The locally verified scope is ordinary DOCSIS 3.1 scheduled data. DOCSIS 4.0
+MAC-specific acceptance still requires the exact MULPI I09 source. Equipment
+interoperability, hosted CI and native Windows installation have separate
+evidence requirements.
