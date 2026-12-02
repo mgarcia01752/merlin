@@ -90,3 +90,28 @@ Related delivery gates: [INT-US-TX-01](../../checklist.md#int-us-tx-01), [INT-FE
 Normative lookup: [pinned PHY 3.1 I20 guidance](../../../../skills/docsis-phy-3-1-i20/SKILL.md).
 Retained source records describe their original checkout and limitations; test
 paths above do not claim a new pass. Final integrated backend acceptance stays open.
+
+## CM Transmitter Workbench review
+
+[US-CM-TX-UI-01](../../checklist.md#task-us-cm-tx-ui-01) applies the ordered
+stage boundaries above to Qt. Validate with the accepted 25 and 50 kHz example
+projects, compare available views against public report queries and exercise
+absent history and keyboard navigation. The complete instrument projection and native view groups passed (27 and 11
+tests). They compare the original QAM coordinates and FFT bins to the small
+cards in both numerologies, verify a missing capture, and check that the four TX
+shortcuts select their requested planes with RX data present. QML startup,
+drafts and instruments passed 16, 53 and 24 cases. The Qt dependency boundary
+has zero direct scientific dependencies. Four native source-QML screenshots were inspected. The 25 kHz workbench
+shows 4,216 generated bits and one planned word. The 50 kHz workbench shows
+1,976 and three. Both projects retained the grid, corrected grid and burst
+output. Their useful-IFFT history was absent. The dark 1600×900 and light
+960×640 layouts show all eight stages and the instrument actions. The compact
+view wraps into two rows. The follow-up full QAM and Spectrum windows displayed
+`TxGrid` and `TxOutput` respectively, including the 4,096-bin PSD for 25 kHz.
+[Published native view](../../../images/workbench/upstream-cm-transmitter-dark.png).
+The original full-window captures and command logs are under ignored
+`docs/development/local/ui-review/cm-transmitter/`. Workspace, Python and
+packaging suites were outside this Qt-only change. The shared public run
+contracts and saved examples were read without modification.
+
+Executed: `cargo test --manifest-path apps/qt/Cargo.toml --locked transmitter_ -- --test-threads=2` — exit 0 — 3 tests passed, including native launch selection and comparison with real public report values at both numerologies.

@@ -2168,6 +2168,18 @@ in the stage windows and technical documentation; the startup canvas omits the
 three inline reference-plane notes under
 [UI-US-LAYOUT-04](development/checklist.md#task-ui-us-layout-04).
 
+<a id="upstream-cm-transmitter-workbench"></a>
+**CM Transmitter Workbench.** The upstream window follows the
+[eight OFDMA transmitter stages](development/features/ofdma/transmitter.md#ordered-stage-boundaries)
+using the shared stage chips and existing source, allocation, QAM and spectrum instruments.
+A passive Qt worker reads the current public `merlin::upstream::BatchReport`
+to show whole-run counts and bounded thumbnails. The physical grid before C and
+after C, useful IFFT samples and assembled burst output have separate selectors.
+Early stages without a public capture show their representation or documented
+count. Selecting a stage cannot regenerate a burst.
+[Requirement](requirements.md#req-us-cm-tx-ui-01) ·
+[Checklist](development/checklist.md#task-us-cm-tx-ui-01).
+
 Reuse the downstream dark theme, dotted canvas, WorkbenchBlock, Connection,
 status/focus/hover behavior, WorkbenchDialog and shared run controls. Preserve
 File, Settings and About, persistent direction tabs and bottom Configure, Start,

@@ -123,6 +123,25 @@ pub(super) fn project(report: &BatchReport, request: QamRequest) -> Result<Value
     Ok(display)
 }
 
+/// Projects a bounded raw transmitter grid into the same screen plane as the full QAM view.
+/// # Arguments
+/// * `source` - The actual public tap and its retained points, in original order.
+/// # Returns
+/// Only the two drawing coordinates per point for the small stage card.
+/// # Errors
+/// Nonfinite samples and screen extent overflow propagate to the worker.
+pub(super) fn thumbnail(source: &merlin::upstream::QamSnapshot) -> Result<Value, String> {
+    let values = source.points.iter().map(|point| point.value);
+    let extent = scatter_extent(values.clone())?;
+    let points: Vec<_> = values
+        .map(|value| {
+            let (x, y) = scatter_position(value, extent);
+            json!({"x":x, "y":y})
+        })
+        .collect();
+    Ok(json!({"extent":extent, "points":points}))
+}
+
 fn choices(report: &BatchReport, selected: Tap) -> Result<Value, String> {
     let taps: Vec<_> = report
         .options
@@ -205,13 +224,13 @@ fn marker(point: &QamPoint, value: Iq, series: &'static str) -> Result<Marker, S
     })
 }
 
-fn scatter(points: Vec<Marker>, references: Vec<Marker>) -> Result<Value, String> {
+fn scatter_extent(values: impl Iterator<Item = Iq>) -> Result<f64, String> {
     let mut extent = 0.0_f64;
-    for point in points.iter().chain(&references) {
-        if !point.value.re.is_finite() || !point.value.im.is_finite() {
+    for value in values {
+        if !value.re.is_finite() || !value.im.is_finite() {
             return Err("Nonfinite upstream scatter value.".into());
         }
-        extent = extent.max(point.value.re.abs()).max(point.value.im.abs());
+        extent = extent.max(value.re.abs()).max(value.im.abs());
     }
     if extent == 0.0 {
         extent = ZERO_SCATTER_DISPLAY_EXTENT;
@@ -220,9 +239,21 @@ fn scatter(points: Vec<Marker>, references: Vec<Marker>) -> Result<Value, String
     if !extent.is_finite() {
         return Err("Upstream scatter screen extent overflowed.".into());
     }
+    Ok(extent)
+}
+
+fn scatter_position(value: Iq, extent: f64) -> (f64, f64) {
+    (
+        SCATTER_AXIS_CENTER + (value.re / extent) * SCATTER_AXIS_CENTER,
+        SCATTER_AXIS_CENTER - (value.im / extent) * SCATTER_AXIS_CENTER,
+    )
+}
+
+fn scatter(points: Vec<Marker>, references: Vec<Marker>) -> Result<Value, String> {
+    let extent = scatter_extent(points.iter().chain(&references).map(|point| point.value))?;
     let project = |point: Marker| {
-        json!({"x":SCATTER_AXIS_CENTER+(point.value.re/extent)*SCATTER_AXIS_CENTER,
-        "y":SCATTER_AXIS_CENTER-(point.value.im/extent)*SCATTER_AXIS_CENTER,
+        let (x, y) = scatter_position(point.value, extent);
+        json!({"x":x, "y":y,
         "role":point.role,"series":point.series,"readout":point.readout,"detail":point.detail})
     };
     Ok(

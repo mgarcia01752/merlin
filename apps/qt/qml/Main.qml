@@ -229,6 +229,7 @@ ApplicationWindow {
         onCancelled: window.resolveFileDecision(false, true)
     }
     TransmitterAnalyzer { id: transmitterAnalyzer }
+    property Component cmTransmitterReviewComponent: Component { CmTransmitterReviewProbe {} }
     property Component ofdmaReviewComponent: Component { OfdmaWorkspaceProbe {} }
     property Component executionReviewComponent: Component { ExecutionReviewProbe {} }
     property Component gridReviewComponent: Component { ConfigurationGridProbe {} }
@@ -242,7 +243,7 @@ ApplicationWindow {
             Qt.exit(1)
             return
         }
-        const probe = flag === "--iuc-performance-review" ? iucPerformanceReviewComponent : flag === "--execution-review" ? executionReviewComponent : flag === "--prbs-review" ? prbsReviewComponent : args[index+1].startsWith("grid-") ? gridReviewComponent : ofdmaReviewComponent
+        const probe = args[index+1].startsWith("cm-transmitter-") ? cmTransmitterReviewComponent : flag === "--iuc-performance-review" ? iucPerformanceReviewComponent : flag === "--execution-review" ? executionReviewComponent : flag === "--prbs-review" ? prbsReviewComponent : args[index+1].startsWith("grid-") ? gridReviewComponent : ofdmaReviewComponent
         probe.createObject(window, {mainWindow:window, host:directionHost,
             theme:applicationTheme, renderRoot:window.contentItem.parent, scenario:args[index+1], png:args[index+2]})
     }

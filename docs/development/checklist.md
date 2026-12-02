@@ -1109,6 +1109,16 @@ implementation. None earned graphical acceptance.
 
 ## Unified Qt presentation refinements
 
+<a id="task-us-cm-tx-ui-01"></a>
+- [x] **US-CM-TX-UI-01** Present the CM transmitter stages and their actual observations.
+  Requirements: [REQ-US-CM-TX-UI-01](../requirements.md#req-us-cm-tx-ui-01).
+  Architecture: [CM Transmitter Workbench](../architecture.md#upstream-cm-transmitter-workbench).
+  Dependencies: [UIU-US-01](#task-uiu-us-01), [UIU-US-04](#task-uiu-us-04), [UIU-SHARED-01](#task-uiu-shared-01).
+  Implementation: [dialog](../../apps/qt/qml/upstream/TransmitterDialog.qml), [instrument requests](../../apps/qt/src/upstream/workbench/instruments/request.rs).
+  Tests: [Qt navigation](../../apps/qt/tests/upstream/tst_upstream_workbench.qml), [actual upstream reports](../../apps/qt/src/upstream/workbench/instruments/tests.rs).
+  Acceptance: Inspect real 25 and 50 kHz runs, correct-plane and missing observations, navigation, dark/light rendering and a narrow window.
+  Evidence: [transmitter review](features/ofdma/transmitter.md#cm-transmitter-workbench-review).
+
 <a id="task-ui-ds-labels-01"></a>
 - [x] **UI-DS-LABELS-01** Identify downstream CMTS Transmitter and CM Receiver.
   Requirements: [REQ-UI-DS-LABELS-01](../requirements.md#req-ui-ds-labels-01),

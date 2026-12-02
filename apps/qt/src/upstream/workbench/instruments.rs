@@ -16,6 +16,7 @@ mod soft;
 mod spectrum;
 #[cfg(test)]
 mod tests;
+mod transmitter;
 mod workspace;
 
 use crate::{

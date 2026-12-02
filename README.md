@@ -80,6 +80,10 @@ Select either native workspace image to view it full size. See the
 [workbench guide](docs/user/workbench.md) and
 [saved examples](examples/workbench/README.md) for configuration and execution.
 
+| CMTS Transmitter · downstream | CM Transmitter · upstream |
+| :---: | :---: |
+| [<img src="docs/images/workbench/transmitter-workbench-dark.png" alt="Downstream OFDM transmitter stages and instruments" width="430">](docs/user/transmitter-workbench.md) | [<img src="docs/images/workbench/upstream-cm-transmitter-dark.png" alt="Upstream OFDMA transmitter stages with actual retained grid and output spectrum" width="430">](docs/user/upstream-workbench.md#cm-transmitter-signal-path) |
+
 ## Signal analyzers and RxMER Designer
 
 Select a screenshot to open its instrument guide.

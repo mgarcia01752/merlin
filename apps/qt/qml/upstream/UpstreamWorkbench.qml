@@ -157,7 +157,7 @@ Item {
     }
 
     /** Open a direction-specific scientific consumer and request its native default. */
-    function openInstrument(kind) {
+    function openInstrument(kind, initialDestination = kind) {
         if (kind === "iuc_performance" && !receiverDialog.performanceReady) {
             return false;
         }
@@ -165,7 +165,7 @@ Item {
         if (!popup || !popup.openChecked()) {
             return false;
         }
-        instrumentOpenRequested(kind);
+        instrumentOpenRequested(initialDestination);
         return true;
     }
 
@@ -658,15 +658,21 @@ Item {
         id: transmitterDialog
         objectName: "upstreamTransmitterDialog"
         theme: workbench.theme
+        host: workbench.host
         presentation: workbench.detailPresentation("transmitter")
         onClosed: transmitterBlock.forceActiveFocus()
         onResourceGridRequested: {
             transmitterDialog.close();
             workbench.openResourceGrid();
         }
-        onInstrumentRequested: function(kind) {
+        onInspectionRequested: workbench.instrumentOpenRequested("tx_path")
+        onConfigurationRequested: function(section) {
             transmitterDialog.close();
-            workbench.openInstrument(kind);
+            workbench.openConfigurationWorkspace(section);
+        }
+        onInstrumentRequested: function(kind, destination) {
+            transmitterDialog.close();
+            workbench.openInstrument(kind, destination);
         }
         onSourceConfigurationRequested: {
             transmitterDialog.close();

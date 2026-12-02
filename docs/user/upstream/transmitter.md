@@ -1,5 +1,8 @@
 # OFDMA transmitter
 
+Open the [CM Transmitter Workbench](../upstream-workbench.md#cm-transmitter-signal-path)
+to inspect the transmit stages, retained physical QAM cells and burst spectrum.
+
 The typed transmitter accepts immutable [configuration](configuration.md), a
 validated grant identity, a continuous source and a transmitter correction bank.
 It returns indexed complex-baseband frame samples. Source positions advance once

@@ -21,6 +21,7 @@ use merlin::upstream::{
 pub(in crate::upstream::workbench) enum Request {
     Workspace(super::workspace::Request),
     RxmerInput(super::rxmer_input::Request),
+    Transmitter,
     Qam(QamRequest),
     Spectrum(SpectrumRequest),
     Response(ResponseRequest),
@@ -85,6 +86,25 @@ impl Request {
             .ok_or("Run upstream before inspecting actual observations.")?;
         let report = retained.value();
         match kind {
+            "tx_path" => Ok(Self::Transmitter),
+            "tx_grid" | "tx_corrected" => Ok(Self::Qam(QamRequest::Raw {
+                tap: if kind == "tx_grid" {
+                    Tap::TxGrid
+                } else {
+                    Tap::TxPreEq
+                },
+                loading: None,
+                maximum_points: MAX_SCATTER_PLOT_POINTS,
+            })),
+            "tx_useful" | "tx_output" => Ok(Self::Spectrum(SpectrumRequest {
+                tap: if kind == "tx_useful" {
+                    Tap::TxUseful
+                } else {
+                    Tap::TxOutput
+                },
+                first: 0,
+                count: 0,
+            })),
             "iuc_performance" if report.has_iuc_performance() => {
                 Ok(Self::Performance(Default::default()))
             }
@@ -178,6 +198,7 @@ impl Request {
             .report()
             .ok_or("No upstream report is available.")?;
         match self {
+            Self::Transmitter => super::admit(super::transmitter::project(report.value())?, budget),
             Self::Qam(request) => super::qam(report.value(), request, budget),
             Self::Spectrum(request) => super::spectrum(report.value(), request, budget),
             Self::Performance(request) => super::admit(

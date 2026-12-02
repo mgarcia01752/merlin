@@ -351,3 +351,42 @@ fn exact_current_payload_admission_overlaps_and_final_drop_release_only_the_view
     assert_eq!(budget.usage(), RetainedResources::default());
     assert_eq!(report.to_json().unwrap(), original);
 }
+
+#[test]
+fn transmitter_stage_cards_follow_the_public_run_and_keep_absent_planes_empty() {
+    for source in [SOURCE_25, SOURCE_50] {
+        let report = actual_report(source);
+        let view = transmitter::project(&report).unwrap();
+        assert_eq!(
+            view["generated_bits"],
+            report.generated_source_bits.to_string()
+        );
+        assert_eq!(view["planned_words"], report.planned.codewords.to_string());
+        assert!(view["plots"]["TxUseful"].is_null());
+        for tap in [Tap::TxGrid, Tap::TxPreEq] {
+            let raw = report.qam(tap, None, 1).unwrap().points[0].value;
+            let graph = &view["plots"][format!("{tap:?}")];
+            let extent = graph["extent"].as_f64().unwrap();
+            close(&graph["points"][0]["x"], (1.0 + raw.re / extent) / 2.0);
+            close(&graph["points"][0]["y"], (1.0 - raw.im / extent) / 2.0);
+        }
+        let mode = report
+            .configuration
+            .us_configuration
+            .waveform()
+            .numerology();
+        let native = report.spectrum(Tap::TxOutput, mode).unwrap();
+        let peak = native.power_per_hz.iter().copied().fold(0.0_f64, f64::max);
+        let points = view["plots"]["TxOutput"]["points"].as_array().unwrap();
+        assert!(!points.is_empty());
+        assert!(points.iter().any(|point| point["y"] == 0.0));
+        for point in points {
+            let bin = (point["x"].as_f64().unwrap() * (native.fft_len - 1) as f64).round() as usize;
+            close(&point["y"], 1.0 - native.power_per_hz[bin] / peak);
+        }
+    }
+    let absent = transmitter::project(&report_with_observations(SOURCE_50, false)).unwrap();
+    for tap in ["TxGrid", "TxPreEq", "TxUseful", "TxOutput"] {
+        assert!(absent["plots"][tap].is_null());
+    }
+}

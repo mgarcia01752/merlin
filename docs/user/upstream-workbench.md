@@ -302,7 +302,26 @@ current observation and cell inspection without advancing source or run state.
 
 ## Inspect scientific observations
 
-Use **CM Transmitter → QAM / Spectrum** for actual retained observations.
+### CM transmitter signal path
+
+Open **CM Transmitter** to follow the eight OFDMA transmit stages from PRBS15
+grant packing through upstream LDPC, randomization, mapping, resource placement,
+CM Pre-Eq, IFFT and final burst assembly. Select a stage for its description
+and instrument or configuration action. **Resource Grid** opens the configured
+allocation before a run. After Start finishes, **QAM · TX Grid** opens retained
+physical cells before CM correction. Select **CM Pre-Eq** to inspect the cells
+after C. **Spectrum · TX Output** opens the assembled waveform entering the
+channel. The useful-IFFT spectrum requires its own retained sample window.
+
+The source card counts whole-run generated bits. The LDPC card gives the planned
+word count. The randomizer and mapper have no raw bit or label capture. The
+graph cards show retained samples. **No capture** means the reported plane has
+insufficient history. Completed and partial runs preserve these distinctions.
+
+![CM Transmitter Workbench after a 25 kHz run](../images/workbench/upstream-cm-transmitter-dark.png)
+
+### Other upstream instruments
+
 **Inspect Response** in Channel Simulator, CM Pre-Eq and CMTS Receiver separates
 configured H/C/C×H from actual received estimates. **RxMER → Inspect File…** also
 plots original dB/null readings on their physical-carrier grid. See the

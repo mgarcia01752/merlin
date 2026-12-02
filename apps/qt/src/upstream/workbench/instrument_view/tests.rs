@@ -544,3 +544,31 @@ fn configured_rxmer_source_navigation_and_power_playback_are_passive() {
     assert!(model.report.is_none());
     assert!(application.active().is_none());
 }
+
+#[test]
+fn transmitter_shortcuts_keep_exact_taps_even_when_only_receiver_qam_is_retained() {
+    let mut model = configured(ApplicationSessions::desktop().unwrap());
+    assert!(model.begin_instrument("tx_path").is_err());
+    model.start().unwrap();
+    wait_for(|| model.poll()["busy"] == false);
+    for (destination, kind, tap) in [
+        ("tx_grid", "qam", "TxGrid"),
+        ("tx_corrected", "qam", "TxPreEq"),
+        ("tx_useful", "spectrum", "TxUseful"),
+        ("tx_output", "spectrum", "TxOutput"),
+    ] {
+        model.begin_instrument(destination).unwrap();
+        let view = settle(&mut model);
+        let snapshot = &view["snapshot"];
+        assert_eq!(snapshot["kind"], kind);
+        assert_eq!(snapshot["selection"]["tap"], tap);
+        if tap == "TxGrid" || tap == "TxPreEq" || tap == "TxUseful" {
+            assert_eq!(snapshot["status"], "unavailable");
+        }
+    }
+    model.begin_instrument("qam").unwrap();
+    assert_eq!(
+        settle(&mut model)["snapshot"]["selection"]["tap"],
+        "RxEqualized"
+    );
+}

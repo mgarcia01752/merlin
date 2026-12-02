@@ -41,6 +41,8 @@ Pane {
     QtObject {
         id: host
         property var presentation: ({})
+        property var upstreamState: ({})
+        property var instrumentState: ({})
     }
     UpstreamWorkbench {
         id: workbench
@@ -52,6 +54,11 @@ Pane {
         id: navigationSpy
         target: workbench
         signalName: "sectionRequested"
+    }
+    SignalSpy {
+        id: instrumentSpy
+        target: workbench
+        signalName: "instrumentOpenRequested"
     }
     TestCase {
         id: tests
@@ -78,7 +85,10 @@ Pane {
             window.height = desktopHeight;
             theme.dark = true;
             host.presentation = ({});
+            host.upstreamState = ({});
+            host.instrumentState = ({});
             navigationSpy.clear();
+            instrumentSpy.clear();
             workbench.configurationWorkspace.close();
             const viewport = findChild(workbench, "upstreamViewport");
             viewport.contentX = 0;
@@ -138,6 +148,39 @@ Pane {
                 tryCompare(primaryPopup(key), "opened", false);
                 tryCompare(block, "activeFocus", true);
             }
+        }
+
+        function test_cm_transmitter_stages_and_exact_instrument_routes() {
+            host.presentation = {upstreamIdentity: "accepted"};
+            host.upstreamState = {has_result: true, result: {run: "7"}};
+            const popup = workbench.sectionDialogs.transmitter;
+            const expected = ["Source /", "LDPC", "Grant", "QAM", "Pilots / Joint", "CM", "Useful", "CP / Window /"];
+            workbench.openSection("transmitter");
+            tryCompare(popup, "opened", true);
+            compare(instrumentSpy.signalArguments[0][0], "tx_path");
+            host.instrumentState = {session_token: "accepted", run: "7", status: "ready",
+                snapshot: {kind: "tx_path", generated_bits: "237", planned_words: "1", plots: {}}};
+            verify(popup.currentPath);
+            for (let index = 0; index < expected.length; ++index) {
+                const chip = popup.stageRepeater.itemAt(index).stageButton;
+                verify(chip.text.startsWith(expected[index]));
+                chip.forceActiveFocus(Qt.TabFocusReason);
+                keyClick(Qt.Key_Space);
+                compare(popup.selectedStage, index);
+            }
+            compare(popup.stageValue(popup.stagesByPlane[0]), "237 bits generated");
+            host.instrumentState = Object.assign({}, host.instrumentState, {run: "6"});
+            verify(!popup.currentPath);
+            for (const route of ["tx_grid", "tx_corrected", "tx_useful", "tx_output"]) {
+                popup.openDestination(route);
+                compare(instrumentSpy.signalArguments[instrumentSpy.count - 1][0], route);
+                const instrument = findChild(workbench, route === "tx_grid" || route === "tx_corrected" ? "upstreamQamDialog" : "upstreamSpectrumDialog");
+                tryCompare(instrument, "opened", true);
+                instrument.close();
+                workbench.openSection("transmitter");
+                tryCompare(popup, "opened", true);
+            }
+            closeWithX(popup);
         }
 
         function test_host_readiness_and_observations_are_display_only() {

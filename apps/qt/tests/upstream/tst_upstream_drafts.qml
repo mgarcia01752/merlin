@@ -545,10 +545,16 @@ Pane {
 
         function test_transmitter_navigation_preserves_processing_stages() {
             const transmitter = popupFor("transmitter");
-            compare(transmitter.stages.join(" | "), "PRBS source → FEC encoder → QAM mapper | Pilot / resource allocation → frequency interleaving | CM Pre-Eq C → IFFT → waveform output");
+            compare(transmitter.stagesByPlane.map(stage => stage.title.replace(/\n/g, " ")).join(" → "),
+                "Source / Grant Packing → LDPC Encoder → Grant Randomizer → QAM Mapper → Pilots / Joint Interleaving → CM Pre-Eq → Useful IFFT → CP / Window / Burst Output");
             workbench.openSection("transmitter");
             tryCompare(transmitter, "opened", true);
-            mouseClick(controlFor(transmitter, "upstreamTransmitterConfigureSource"));
+            const sourceButton = controlFor(transmitter, "upstreamTransmitterConfigureSource");
+            tryVerify(() => {
+                const y = sourceButton.mapToItem(transmitter.contentItem, 0, 0).y;
+                return y >= 0 && y + sourceButton.height <= transmitter.contentItem.height;
+            });
+            mouseClick(sourceButton);
             tryCompare(transmitter, "opened", false);
             const source = popupFor("source");
             tryCompare(source, "opened", true);
