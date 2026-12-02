@@ -50,6 +50,27 @@ class UpstreamExecutionPolicyTests(unittest.TestCase):
                     provenance = json.loads(report["measurement_provenance_json"])
                     self.assertEqual(bytes(provenance["original_plan_bytes"]), original.read_bytes())
 
+    def test_reported_million_bit_request_recovers_after_an_oversized_draft(self):
+        saved = ROOT / "examples/workbench/upstream/ideal-50khz/workbench.merlin.json"
+        session = Project.from_file(str(saved)).upstream_simulation()
+        with self.assertRaises(upstream.ApiError):
+            session.set_execution_policy(payload_policy(1, "MiB"))
+        self.assertEqual(session.options().execution_policy, ALLOCATION)
+
+        # The reported request is decimal bits. The saved grant carries 1,976 meaningful bits.
+        requested = 1_000_000
+        policy = payload_policy(requested, "bits")
+        self.assertEqual(session.execution_plan(policy)["grants"], 507)
+        session.set_execution_policy(policy)
+        control = upstream.RunControl()
+        session.run_with_control(control)
+        actual = json.loads(control.progress_json())["execution"]
+        self.assertEqual(actual["requested_bits"], requested)
+        self.assertEqual(actual["transmitted_bits"], requested)
+        self.assertEqual(actual["compared_bits"], requested)
+        self.assertEqual(actual["error_bits"], 0)
+        self.assertEqual(actual["untransmitted_bits"], 0)
+
     def test_basic_project_session_roundtrip_and_atomic_failed_policy(self):
         session = upstream.Simulation()
         session.configure_basic(upstream.BasicOfdmaConfiguration.from_json(BASIC.read_bytes()))

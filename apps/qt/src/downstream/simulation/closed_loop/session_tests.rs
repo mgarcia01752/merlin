@@ -210,6 +210,11 @@ fn actual_engines_share_paused_and_cancelling_admission_without_overwriting_resu
     assert!(application.begin(key, control.clone()).is_err());
     wait_for(|| downstream.poll()["busy"] == false);
     assert!(application.active().is_none());
+    assert_eq!(
+        downstream.state()["run_error"],
+        "",
+        "A requested Stop is a lifecycle outcome"
+    );
     let old_downstream =
         latest(&context).expect("Cancellation preserves its actual partial report");
     assert_eq!(
@@ -240,6 +245,7 @@ fn actual_engines_share_paused_and_cancelling_admission_without_overwriting_resu
         .error
         .message()
         .contains("upstream simulation is already active"));
+    assert_eq!(downstream.state()["run_error"], downstream.error.message());
     assert_eq!(backend.progress().status, RunStatus::Paused);
 
     application.cancel(token).unwrap();

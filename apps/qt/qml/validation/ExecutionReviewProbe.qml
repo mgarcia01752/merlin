@@ -21,14 +21,31 @@ Timer {
     readonly property int reviewPollMs: 100
     readonly property int screenshotSettleMs: 250
     // Independent acceptance vector checked against both native reports.
+    readonly property bool reviewRejection: scenario.includes("popup") || scenario.includes("retry")
+    readonly property bool popupOnly: scenario.includes("popup")
+    readonly property bool millionBitRun: reviewRejection && !downstream
+    readonly property string reportedAmountBits: "1000000"
+    // One MiB exceeds this upstream example's resource limits; zero is invalid in both PHYs.
+    readonly property string invalidAmount: downstream ? "0" : "8388608"
     readonly property string inputBytes: "1500"
-    readonly property string receiptBits: "12000"
+    readonly property string receiptBits: millionBitRun ? reportedAmountBits : "12000"
     property double startedAt: Date.now()
     property double readyAt: 0
     property string stage: "load"
     interval: reviewPollMs
     repeat: true
     running: true
+
+    /** Exercise the same selectors and submission path as the main workbench. */
+    function submitAmount(panel, value, unit) {
+        panel.modeField.currentIndex = 1
+        panel.modeField.activated(1)
+        panel.unitField.currentIndex = panel.unitField.find(unit)
+        panel.unitField.activated(panel.unitField.currentIndex)
+        panel.amountInput.text = value
+        panel.amountInput.textEdited()
+        panel.submit(true)
+    }
 
     onTriggered: {
         try {
@@ -43,16 +60,36 @@ Timer {
                 theme.dark = !scenario.includes("light")
                 mainWindow.width = scenario.includes("narrow") ? mainWindow.minimumWidth : desktopWidth
                 mainWindow.height = scenario.includes("narrow") ? mainWindow.minimumHeight : desktopHeight
-                panel.modeField.currentIndex = 1
-                panel.modeField.activated(1)
-                panel.amountInput.text = inputBytes
-                panel.amountInput.textEdited()
-                panel.unitField.currentIndex = 1
-                panel.unitField.activated(1)
-                panel.submit(true)
+                if (reviewRejection) {
+                    submitAmount(panel, invalidAmount, "bits")
+                    stage = "rejection"
+                } else {
+                    submitAmount(panel, inputBytes, "bytes")
+                    stage = "plan"
+                }
+            } else if (stage === "rejection") {
+                const popup = mainWindow.workbenchErrorPopup
+                if (!popup.visible || !popup.message) return
+                if (panel.amountInput.text !== invalidAmount || controls.canStart)
+                    throw new Error("The rejected draft was lost or enabled Start")
+                console.info("Execution rejection", popup.message)
+                readyAt = Date.now()
+                if (popupOnly) {
+                    stage = "capture"
+                } else {
+                    popup.close()
+                    stage = "correct"
+                }
+            } else if (stage === "correct") {
+                // Allow ordinary shell polling after dismissal before correcting the draft.
+                if (Date.now() - readyAt < theme.sessionPollIntervalMs * 2) return
+                if (mainWindow.workbenchErrorPopup.visible || panel.amountInput.text !== invalidAmount)
+                    throw new Error("Polling repeated the error or replaced the draft")
+                submitAmount(panel, millionBitRun ? reportedAmountBits : inputBytes,
+                             millionBitRun ? "bits" : "bytes")
                 stage = "plan"
             } else if (stage === "plan") {
-                if (panel.snapshot.error) throw new Error(panel.snapshot.error)
+                if (!panel.snapshot.pending && !panel.awaitingApply && panel.snapshot.error) throw new Error(panel.snapshot.error)
                 if (panel.blocksStart || panel.busy || !panel.snapshot.plans.length || !controls.canStart
                         || !controls.contextCurrent || !host.accepts(direction, controls.identity)) return
                 if (panel.snapshot.plans[0].policy.requested_bits !== receiptBits)
@@ -62,10 +99,10 @@ Timer {
                 stage = "run"
             } else if (stage === "run") {
                 const result = panel.snapshot.progress
-                if (panel.snapshot.error) throw new Error(panel.snapshot.error)
+                if (!panel.snapshot.pending && !panel.awaitingApply && panel.snapshot.error) throw new Error(panel.snapshot.error)
                 if (controls.busy || !result || result.compared_bits !== receiptBits) return
                 if (result.error_bits !== "0" || result.transmitted_bits !== receiptBits)
-                    throw new Error("Actual run disagrees with the 1500-byte test input")
+                    throw new Error("Actual run disagrees with the requested " + receiptBits + " bits")
                 readyAt = Date.now()
                 stage = "capture"
             } else if (stage === "capture" && Date.now() - readyAt >= screenshotSettleMs) {

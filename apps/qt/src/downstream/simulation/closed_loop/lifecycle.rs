@@ -145,6 +145,7 @@ impl Model {
         self.request = None;
         self.plan = None;
         self.generation = None;
+        self.run_failed = false;
         self.error = WorkerFailure::default();
         if let Some(guard) = replacement_guard {
             self.options_guard = guard;
@@ -193,6 +194,7 @@ impl Model {
         let plan = request_retention::admit_plan(plan, budget).map_err(owner_error)?;
         self.request = Some(request);
         self.plan = Some(plan);
+        self.run_failed = false;
         self.error = Default::default();
         if let Some(guard) = fixed_guard {
             self.fixed_guard = guard;
@@ -427,6 +429,7 @@ impl Model {
     }
 
     fn accept_prepared(&mut self, prepared: PreparedConfiguration<WorkerFailure>) {
+        self.run_failed = false;
         match prepared {
             Some(Ok((plan, request))) => {
                 self.request = Some(request);
@@ -453,6 +456,7 @@ impl Model {
         self.request = None;
         self.plan = None;
         self.timing = None;
+        self.run_failed = false;
         self.error = WorkerFailure::default();
         publish(&self.context, None);
         crate::downstream::instruments::receiver::performance::clear(&self.context);

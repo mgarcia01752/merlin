@@ -2338,6 +2338,8 @@ Downstream uses the actual symbol packer, codeword and profile owners. Upstream 
 
 The [shared Qt control](../apps/qt/qml/shell/directions/SimulationControl.qml) submits decimal text to the active [downstream](../apps/qt/src/downstream/simulation/closed_loop/execution.rs) or [upstream](../apps/qt/src/upstream/workbench/execution_control.rs) adapter. Preview leaves the accepted project intact. Apply adopts the validated policy for the original session revision. Start waits for that revision. Restored projects expose their canonical bit count. The [execution guide](user/simulation/execution-control.md) shows the same operation through native Python and Rust.
 
+Execution validation failures are presented once per user action in a dismissible workbench popup. Polling keeps run progress and the last accepted project visible. The upstream planner bounds a simulator-generated payload schedule by its physical sample, processing and result limits. The configured allocation-mode grant limit applies to explicit allocation requests.
+
 [Payload requirement](requirements.md#req-prbs-length-01) · [Planning](requirements.md#req-exec-plan) · [Runtime](requirements.md#req-exec-results) · [Consumers](requirements.md#req-exec-clients) · [Source and length](development/checklist.md#task-prbs-length-01) · [Plan](development/checklist.md#task-exec-plan) · [Runtime acceptance](development/checklist.md#task-exec-results) · [Client acceptance](development/checklist.md#task-exec-clients).
 
 ### Unified Qt acceptance

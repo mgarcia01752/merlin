@@ -14,6 +14,41 @@ pub(super) struct Candidate {
     session: Option<PreparedSession>,
 }
 
+/// Explain a rejected native plan at the editor using the original public diagnostic field.
+fn planning_error(
+    error: merlin::upstream::ApiError,
+    policy: merlin::common::ExecutionPolicy,
+) -> String {
+    use merlin::upstream::{ApiError, PhyError};
+
+    let Some(bits) = policy.requested_bits() else {
+        return error.to_string();
+    };
+    let ApiError::Domain(cause) = &error else {
+        return error.to_string();
+    };
+    match cause {
+        PhyError::ResourceLimit { field } => {
+            let resource = match *field {
+                "experiment.payload_grants" => "the synthetic grant limit",
+                "experiment.samples" | "experiment.received_samples" => {
+                    "the waveform sample budget"
+                }
+                "experiment.result_decisions" => "the retained decoder decision budget",
+                "experiment.demapper_work" => "the demapper processing budget",
+                _ => return error.to_string(),
+            };
+            format!("The requested {bits} bits exceed {resource} for this configuration. Enter a smaller amount or select Allocation to use the configured grants. ({field})")
+        }
+        PhyError::InvalidInput {
+            field: "experiment.payload_capacity",
+        } => {
+            format!("The current grant carries no payload. Select a transmitting grant before requesting {bits} bits. (experiment.payload_capacity)")
+        }
+        _ => error.to_string(),
+    }
+}
+
 impl Model {
     /// Calculates an upstream preview and optionally prepares its accepted project revision.
     /// # Arguments
@@ -46,12 +81,13 @@ impl Model {
                 let (accepted, plan) = controller
                     .inspect(|simulation| {
                         let accepted = simulation.options().execution_policy;
+                        let proposed = policy.unwrap_or(accepted);
                         simulation
-                            .execution_plan(policy.unwrap_or(accepted))
+                            .execution_plan(proposed)
                             .map(|plan| (accepted, plan))
+                            .map_err(|error| planning_error(error, proposed))
                     })
-                    .map_err(|error| format!("{error:?}"))?
-                    .map_err(|error| error.to_string())?;
+                    .map_err(|error| format!("{error:?}"))??;
                 let session = if apply && accepted != plan.policy {
                     // Reuse public project restoration to preserve original measured and Basic lineage.
                     let document = controller.project_document()?;
@@ -169,6 +205,32 @@ mod tests {
     use crate::upstream::workbench::tests::{configured, wait_for};
     use merlin::common::ExecutionPolicy;
     const ENTRY: &str = r#"{"mode":"payload","value":"1500","unit":"bytes"}"#;
+
+    #[test]
+    fn rejected_payload_explains_the_native_limit_and_accepts_a_corrected_entry() {
+        let mut model = configured(ApplicationSessions::desktop().unwrap());
+        let original = model.key;
+        model
+            .execution_control(r#"{"mode":"payload","value":"1","unit":"mib"}"#, true)
+            .unwrap();
+        wait_for(|| model.poll()["preparing"] == false);
+        let status = model.execution_status();
+        let message = status["error"].as_str().unwrap();
+        assert!(
+            message.contains("8388608 bits") && message.contains("smaller amount"),
+            "{message}"
+        );
+        assert_eq!(model.key, original);
+        assert_eq!(status["policy"]["mode"], "allocation");
+
+        model.execution_control(ENTRY, true).unwrap();
+        wait_for(|| model.poll()["preparing"] == false);
+        assert_eq!(model.execution_status()["error"], "");
+        assert_eq!(
+            model.execution_status()["policy"]["requested_bits"],
+            "12000"
+        );
+    }
 
     #[test]
     fn preview_apply_save_reopen_and_run_match_actual_meaningful_bits() {

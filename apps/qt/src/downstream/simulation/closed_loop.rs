@@ -131,6 +131,8 @@ pub(crate) struct Model {
     worker: Option<Worker>,
     timing: Option<Arc<RunTiming>>,
     error: WorkerFailure,
+    // The same retained status owner also carries readiness and cooperative cancellation.
+    run_failed: bool,
     token: u64,
     generation: Option<SessionKey>,
 
@@ -169,6 +171,7 @@ impl Model {
             worker: None,
             timing: None,
             error: WorkerFailure::default(),
+            run_failed: false,
             token: Default::default(),
             generation: None,
             options_guard: None,
@@ -200,6 +203,12 @@ impl Model {
         let Some(settings) = self.request.clone() else {
             return;
         };
+        self.start_prepared(settings);
+        self.run_failed = self.worker.is_none() && !self.error.message().is_empty();
+    }
+
+    /// Dispatches the prepared request and retains the native cause of any rejected Start.
+    fn start_prepared(&mut self, settings: SharedRequest) {
         let Some(key) = self.generation else {
             self.set_static_message("Configure the receiver before starting this session.");
             return;
@@ -368,6 +377,7 @@ impl Model {
                                         crate::downstream::help::catalog_diagnostic(error.code)
                                     })
                                     .map(Box::new);
+                                self.run_failed = !message.is_empty();
                                 self.error = if message.is_empty() && diagnostic.is_none() {
                                     WorkerFailure::default()
                                 } else {
@@ -402,6 +412,7 @@ impl Model {
                                     );
                                 }
                                 self.set_queued_error(error);
+                                self.run_failed = true;
                                 self.token = self.token.wrapping_add(1);
                             }
                         }
@@ -419,10 +430,12 @@ impl Model {
                         match terminal.status() {
                             WorkerStatus::Completed => {}
                             WorkerStatus::Failed(error) => {
-                                self.set_message(error.message().to_owned())
+                                self.set_message(error.message().to_owned());
+                                self.run_failed = true;
                             }
                             WorkerStatus::Panicked => {
-                                self.set_static_message("Receiver worker stopped unexpectedly.")
+                                self.set_static_message("Receiver worker stopped unexpectedly.");
+                                self.run_failed = true;
                             }
                         }
                     }
@@ -439,6 +452,7 @@ impl Model {
                     }
                     self.worker = None;
                     self.set_static_message("Receiver worker disconnected.");
+                    self.run_failed = true;
                 }
                 Err(mpsc::TryRecvError::Empty) => {}
             }
@@ -469,6 +483,7 @@ impl Model {
             "plc_frames":r.job.summary.plc_frames,"unrecovered":r.job.unrecovered_generated_payloads,"observation_warnings":r.observation_warnings()}));
         json!({"receiver_status":if ready {"complete"} else {"attention"},"verify_status":if self.verify {"complete"} else {"attention"},
             "reason":if !self.error.message().is_empty(){self.error.message()} else if let Some(message) = result.as_ref().and_then(|result|result.observation_error) {message} else if ready {"Validated source/channel/receiver configuration ready."} else {"Configure WB and Receiver after accepting OCD, DPD, PRBS-TX and RxMER."},
+            "run_error":if self.run_failed { self.error.message() } else { "" },
             "diagnostic":self.error.diagnostic(),"timing":self.timing.as_ref().map(|timing|timing.snapshot()),
             "busy":self.worker.is_some(),"paused":progress.is_some_and(|value| value.0),
             "profile_index":progress.map_or(0, |value| value.1 + 1),

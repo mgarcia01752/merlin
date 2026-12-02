@@ -88,12 +88,23 @@ order by their displayed term, ignoring case and comparing digit groups
 numerically (2 before 10). Preserve section groupings, definitions and links
 when sorting; insert new terms in their sorted position.
 
+## Workbench error popups
+
+Report an action or validation failure in a dismissible, themed error popup. Name
+the action and give the engineer a concrete way to correct the input when the
+backend identifies the cause. Keep the entered value, unit and last accepted
+settings. Give the popup keyboard focus and return focus to the editor on dismissal.
+Keep normal progress and completed results on the frame. Present an error once
+per failed action, including asynchronous validation. Polling must not reopen a
+dismissed error, and the frame must not repeat its message. Test dismissal,
+retrying the same input and applying a corrected value.
+
 ## Contextual help and optional chart details
 
 Known warning/error states must provide actionable hover and keyboard-focus
 help, linked by stable diagnostic code to the shared
 [help catalog](../../resources/help/diagnostics.json) and bundled
-[FAQ](../../docs/user/faq.md). Keep the original message visible; unknown
+[FAQ](../../docs/user/faq.md). Preserve the original diagnostic in the popup or its help details; unknown
 errors must not receive guessed advice. Support click and Enter/Space/F1
 access to offline details through About → FAQ. Compute context and valid
 recommendations in Rust from the actual accepted settings, including boundary

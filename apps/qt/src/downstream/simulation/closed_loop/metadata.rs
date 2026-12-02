@@ -117,6 +117,7 @@ impl Model {
     /// # Returns
     /// Unit after normal detailed admission or borrowed fallback, without science changes.
     pub(super) fn set_message(&mut self, message: String) {
+        self.run_failed = false;
         self.error = self.error.replace_message(
             message,
             self.context.application.budget(),
@@ -129,6 +130,7 @@ impl Model {
     /// # Returns
     /// Unit after replacing status while retaining original help when admitted.
     pub(super) fn set_static_message(&mut self, message: &'static str) {
+        self.run_failed = false;
         self.error = self.error.replace_static_message(
             message,
             self.context.application.budget(),

@@ -15,6 +15,23 @@ Generated, transmitted, recovered, compared and erroneous bits describe differen
 
 [Downstream 1,500-byte example](../../../examples/workbench/downstream/single/payload-1500-bytes.merlin.json) · [Upstream 1,500-byte example](../../../examples/workbench/upstream/ideal-50khz/payload-1500-bytes.merlin.json)
 
+## How much data can I send?
+
+With the **ideal 50 kHz upstream** project, enter **1000000**, choose **bits**, and select **Apply**, then **Start**. This sends 125,000 bytes in 507 simulator-generated grants. Selecting **bytes** for the same number requests eight times as much data.
+
+| Shipped upstream project | Maximum meaningful bits per run with its saved settings | Equivalent bytes | Grants at the limit |
+| --- | ---: | ---: | ---: |
+| Ideal 50 kHz | 1,229,072 | 153,634 | 622 |
+| Ideal 25 kHz | 1,370,200 | 171,275 | 325 |
+
+Both projects allow 16,777,216 waveform samples. One more meaningful bit at either limit requires a whole additional grant and exceeds that budget. Other configurations have different limits because grant geometry, loading, processing and retained results differ. Downstream has a 16 MiB source ceiling per selected profile. The profile must also fit its symbol-placement and execution budgets.
+
+If **Preview** or **Apply** rejects a request, the workbench opens an error popup. Dismiss it with **OK** or **Esc**, edit the amount or unit, and apply again. The last accepted policy and previous run counters remain available. **Start** waits for the corrected policy to be accepted.
+
+![Upstream workbench after independently comparing one million bits](../../images/workbench/payload-million-upstream-dark.png)
+
+[View the error popup for an oversized request](../../images/workbench/payload-limit-popup-dark.png).
+
 ## Run the same policy from Python or Rust
 
 From the repository root, these examples use the shipped projects and MERLIN’s installed native Python API. The downstream example uses the first selected profile. The upstream example uses the grant geometry in the 50 kHz project.
