@@ -251,12 +251,23 @@ print("partial retained")
                         actual = inspect.signature(target)
                     except (ValueError, TypeError):
                         self.fail(f"Missing inspectable native signature: {node.name}.{item.name}")
-                    expected = list(item.args.args)
+                    positional = item.args.posonlyargs + item.args.args
                     if item.name == "__init__":
-                        expected = expected[1:]
-                    self.assertEqual(list(actual.parameters), [argument.arg for argument in expected], (node.name, item.name))
-                    defaults = [inspect.Parameter.empty] * (len(expected) - len(item.args.defaults)) + [ast.literal_eval(value) for value in item.args.defaults]
-                    self.assertEqual([parameter.default for parameter in actual.parameters.values()], defaults, (node.name, item.name))
+                        positional = positional[1:]
+                    keywords = item.args.kwonlyargs
+                    member = (node.name, item.name)
+                    self.assertEqual(list(actual.parameters), [arg.arg for arg in positional + keywords], member)
+                    self.assertEqual(
+                        [p.name for p in actual.parameters.values() if p.kind == inspect.Parameter.KEYWORD_ONLY],
+                        [arg.arg for arg in keywords], member,
+                    )
+                    defaults = [inspect.Parameter.empty] * (len(positional) - len(item.args.defaults))
+                    defaults.extend(ast.literal_eval(value) for value in item.args.defaults)
+                    defaults.extend(
+                        inspect.Parameter.empty if value is None else ast.literal_eval(value)
+                        for value in item.args.kw_defaults
+                    )
+                    self.assertEqual([parameter.default for parameter in actual.parameters.values()], defaults, member)
 
 
 if __name__ == "__main__":
