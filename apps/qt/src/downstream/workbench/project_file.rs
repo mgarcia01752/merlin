@@ -259,6 +259,62 @@ mod check_tests;
 mod tests {
     use super::*;
     #[test]
+    fn execution_preview_saved_policy_reopens_for_each_selected_profile() {
+        use merlin::common::ExecutionPolicy;
+        // A non-byte-aligned source prefix tests exact bit persistence independently
+        // of the receiver's physical modulation or a filename's implied unit.
+        const REQUESTED_BITS: u64 = 13;
+        let original = include_bytes!(
+            "../../../../../examples/workbench/downstream/single/workbench.merlin.json"
+        );
+        let mut project: Project = serde_json::from_slice(original).unwrap();
+        let old_source = project.sections["source"].clone();
+        assert!(serde_json::to_value(&project.receiver)
+            .unwrap()
+            .get("execution_policy")
+            .is_none());
+        project.schema_version = 2;
+        let policy = ExecutionPolicy::Payload {
+            requested_bits: REQUESTED_BITS,
+        };
+        let options = project.receiver.as_mut().unwrap();
+        options.selected_profile_ids = Some(vec![1, 3]);
+        options.execution_policy = policy;
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../docs/development/local/workbench-configuration");
+        std::fs::create_dir_all(&root).unwrap();
+        let destination = root.join(format!(
+            "payload-roundtrip-{}.merlin.json",
+            std::process::id()
+        ));
+        let application = crate::shell::ApplicationSessions::desktop().unwrap();
+        project.write(&destination, &application).unwrap();
+        let bytes = std::fs::read(&destination).unwrap();
+        std::fs::remove_file(&destination).unwrap();
+        let saved: Project = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(saved.sections["source"], old_source);
+        let plan = crate::downstream::simulation::closed_loop::prepare_sweep(
+            &saved.transmission,
+            &saved.validate().unwrap(),
+            saved.receiver.as_ref().unwrap(),
+            &saved.sections,
+        )
+        .unwrap();
+        let ids = plan.info().selected_profile_ids;
+        assert_eq!(ids.iter().map(|id| id.value()).collect::<Vec<_>>(), [1, 3]);
+        for index in 0..ids.len() {
+            assert_eq!(
+                plan.request(index)
+                    .unwrap()
+                    .execution_plan()
+                    .unwrap()
+                    .policy,
+                policy
+            );
+        }
+    }
+
+    #[test]
     fn version_two_profile_selection_roundtrips_and_legacy_remains_explicit() {
         let original = std::fs::read(
             Path::new(env!("CARGO_MANIFEST_DIR"))

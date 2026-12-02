@@ -46,6 +46,24 @@ impl FullLoopRequest {
         options: FullLoopOptions,
         response_tolerance: Option<AssociationTolerance>,
     ) -> ApiResult<Self> {
+        Self::prepare_until(inputs, options, response_tolerance, &|| false)
+    }
+
+    /// Prepares an admitted request under a caller's finite placement budget.
+    /// # Arguments
+    /// * `inputs`, `options` - Owned accepted inputs and scientific run options.
+    /// * `response_tolerance` - Optional independent channel-response admission.
+    /// * `stop` - Host cancellation or deadline checked during physical placement.
+    /// # Returns
+    /// A frozen request with the complete accepted payload placement.
+    /// # Errors
+    /// Returns admission, resource-limit or cancelled preflight errors before execution.
+    pub(super) fn prepare_until(
+        inputs: FullLoopInputs,
+        options: FullLoopOptions,
+        response_tolerance: Option<AssociationTolerance>,
+        stop: &impl Fn() -> bool,
+    ) -> ApiResult<Self> {
         options.validate()?;
         inputs.transmission.check_profile(&inputs.profile)?;
         let playback = inputs
@@ -113,7 +131,7 @@ impl FullLoopRequest {
         run.protected_constellation = options.protected_constellation.clone();
         run.validate_until(
             std::time::Duration::from_millis(super::options::MAX_FULL_LOOP_DURATION_MS),
-            &|| false,
+            stop,
         )?;
         Ok(Self {
             settings: Arc::new(run),

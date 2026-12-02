@@ -140,14 +140,37 @@ impl FullLoopSweepPlan {
     /// # Errors
     /// Preserves source and profile-specific admission failures.
     pub fn with_execution_policy(&self, policy: merlin_api::ExecutionPolicy) -> ApiResult<Self> {
+        self.with_execution_policy_until(policy, &|| false)
+    }
+
+    /// Revalidates the existing selection with a cooperative work deadline.
+    /// # Arguments
+    /// * `policy` - Candidate execution policy for every existing selected profile.
+    /// * `stop` - Checked at profile boundaries and within each placement schedule.
+    /// # Returns
+    /// Independent plan preserving current or captured profile semantics.
+    /// # Errors
+    /// Reports cancellation, resource or profile admission errors before installation.
+    pub fn with_execution_policy_until(
+        &self,
+        policy: merlin_api::ExecutionPolicy,
+        stop: &impl Fn() -> bool,
+    ) -> ApiResult<Self> {
         if policy == self.base.options.execution_policy {
             return Ok(self.clone());
         }
-        Self::new(
-            &self.base.with_execution_policy(policy)?,
-            &self.catalog,
-            self.selection.clone(),
-        )
+        let mut candidate = self.clone();
+        candidate.base = self.base.with_execution_policy_until(policy, stop)?;
+        for index in 0..candidate.selected.len() {
+            if stop() {
+                return Err(ApiError::new(
+                    ErrorCode::ResourceLimit,
+                    "Profile planning stopped.",
+                ));
+            }
+            candidate.request_until(index, stop)?;
+        }
+        Ok(candidate)
     }
 
     /// Measures this complete immutable root and all reachable retained payloads.
@@ -199,6 +222,22 @@ impl FullLoopSweepPlan {
     /// # Errors
     /// Rejects an invalid index or propagates original admission with the selected source ID.
     pub fn request(&self, index: usize) -> ApiResult<FullLoopRequest> {
+        self.request_until(index, &|| false)
+    }
+
+    /// Prepares one selected profile with a cooperative placement stop condition.
+    /// # Arguments
+    /// * `index` - Original position in the admitted selection.
+    /// * `stop` - Cancellation/deadline predicate used by the native packer.
+    /// # Returns
+    /// The original request for Current, or the validated source-profile request.
+    /// # Errors
+    /// Reports index, cancellation or scientific admission failures.
+    pub fn request_until(
+        &self,
+        index: usize,
+        stop: &impl Fn() -> bool,
+    ) -> ApiResult<FullLoopRequest> {
         let id = self.selected.get(index).ok_or_else(|| {
             ApiError::new(
                 ErrorCode::InvalidIdentifier,
@@ -211,12 +250,13 @@ impl FullLoopSweepPlan {
         let prepare = || {
             let mut inputs = self.base.inputs.clone();
             inputs.profile = self.catalog.simulation_profile(*id)?;
-            let request = FullLoopRequest::prepare_with_response_tolerance(
+            let request = FullLoopRequest::prepare_until(
                 inputs,
                 self.base.options.clone(),
                 self.base
                     .independent_response
                     .then_some(self.base.response_tolerance),
+                stop,
             )?;
             if let Some(policy) = &self.base.observation_policy {
                 request.with_observations(policy.clone())

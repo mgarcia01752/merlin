@@ -57,6 +57,7 @@ pub(super) fn charts(result: &ResultData) -> Value {
             .saturating_sub(MAX_VERIFICATION_WORD_BARS) as u64,
     );
     let file = job.summary.file_source.as_ref();
+    let counts = backend.execution_progress();
     let source_label = match file {
         Some(file) => format!(
             "File: {} · {} original bytes",
@@ -66,6 +67,9 @@ pub(super) fn charts(result: &ResultData) -> Value {
                 .unwrap_or("Unnamed"),
             file.original_bytes
         ),
+        None if counts.requested_bits.is_some() => {
+            format!("PRBS15 · seed {}", job.summary.prbs_seed)
+        }
         None => format!("Continuous PRBS15 · seed {}", job.summary.prbs_seed),
     };
     let coverage = if job.status != ChannelJobStatus::Complete {
@@ -74,6 +78,9 @@ pub(super) fn charts(result: &ResultData) -> Value {
         "No compared bits"
     } else if totals.generated == totals.recovered
         && comparison.bit_errors == 0
+        && counts.requested_bits.is_none_or(|requested| {
+            counts.compared_bits == Some(requested) && counts.untransmitted_bits == Some(0)
+        })
         && file.is_none_or(|file| file.fully_compared)
     {
         "All generated payloads matched"
@@ -86,6 +93,22 @@ pub(super) fn charts(result: &ResultData) -> Value {
         json!({"label":"Accepted payloads with source mismatch","value":totals.mismatched.to_string()}),
         json!({"label":"Independent recovery","value":coverage}),
     ];
+    if counts.requested_bits.is_some() {
+        for (label, count) in [
+            ("Requested payload bits", counts.requested_bits),
+            ("Generated source bits", counts.generated_bits),
+            ("Transmitted source bits", counts.transmitted_bits),
+            ("Recovered source bits", counts.recovered_bits),
+            ("Independently compared bits", counts.compared_bits),
+            ("Untransmitted source bits", counts.untransmitted_bits),
+            ("Coding padding bits", counts.coding_padding_bits),
+            ("Other observed overhead bits", counts.other_overhead_bits),
+        ] {
+            if let Some(count) = count {
+                rows.push(json!({"label":label,"value":count.to_string()}));
+            }
+        }
+    }
     if let Some(file) = file {
         rows.push(json!({"label":"Original file comparison (errors / bits)",
             "value":format!("{} / {}",file.file.bit_errors,file.file.bits_tested)}));

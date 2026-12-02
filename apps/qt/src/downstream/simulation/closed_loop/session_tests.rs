@@ -450,3 +450,96 @@ fn initial_unconfigured_refresh_keeps_both_blank_projects_clean_for_startup_open
     assert!(model.generation.is_none() && model.request.is_none());
     assert!(!downstream.dirty && !upstream.dirty);
 }
+
+fn await_execution_preview(model: &mut Model) -> serde_json::Value {
+    let deadline = Instant::now() + ASYNC_DEADLINE;
+    loop {
+        let status = model.execution_status();
+        if status["pending"] == false {
+            return status;
+        }
+        assert!(Instant::now() < deadline, "{status}");
+        std::thread::sleep(POLL_INTERVAL);
+    }
+}
+
+#[test]
+fn execution_preview_and_apply_preserve_policy_until_all_selected_profiles_are_admitted() {
+    let application = crate::shell::ApplicationSessions::desktop().unwrap();
+    let mut model =
+        prepared_model_with_duration(Context::for_application(application.clone()).unwrap(), 1);
+    let original = model.generation;
+    let before_us = application.snapshot(Direction::Upstream);
+    let bits = 13;
+    let request = json!({"mode":"payload","requested_bits":bits}).to_string();
+    assert_eq!(model.execution_control(&request, false)["pending"], true);
+    let preview = await_execution_preview(&mut model);
+    assert_eq!(preview["error"], "");
+    assert_eq!(
+        preview["plans"][0]["policy"]["requested_bits"],
+        bits.to_string()
+    );
+    assert_eq!(preview["policy"]["mode"], "allocation");
+    assert_eq!(model.generation, original);
+    assert_eq!(model.execution_control(&request, true)["pending"], true);
+    let accepted = await_execution_preview(&mut model);
+    assert_eq!(accepted["error"], "");
+    assert_eq!(accepted["policy"]["requested_bits"], bits.to_string());
+    assert_ne!(model.generation, original);
+    assert_eq!(application.snapshot(Direction::Upstream), before_us);
+    let saved = serde_json::to_value(model.options.as_ref().unwrap()).unwrap();
+    assert_eq!(saved["execution_policy"]["requested_bits"], bits);
+    let restored: Options = serde_json::from_value(saved).unwrap();
+    assert_eq!(
+        restored.execution_policy,
+        model.options.as_ref().unwrap().execution_policy
+    );
+    let current = model.generation;
+    let invalid = model.execution_control(r#"{"mode":"payload","requested_bits":0}"#, true);
+    assert!(!invalid["error"].as_str().unwrap().is_empty());
+    assert_eq!(model.generation, current);
+    model.start();
+    wait_for(|| model.poll()["busy"] == false);
+    let state = model.execution_status();
+    assert_eq!(
+        state["progress"]["compared_bits"],
+        bits.to_string(),
+        "{state}"
+    );
+    assert_eq!(state["progress"]["untransmitted_bits"], "0");
+    let result = latest(&model.context).unwrap();
+    let receipt = crate::downstream::instruments::receiver::fec::snapshot(&result);
+    let rows = receipt["verification_charts"]["rows"].as_array().unwrap();
+    let display_bits = bits.to_string();
+    for label in [
+        "Requested payload bits",
+        "Transmitted source bits",
+        "Recovered source bits",
+        "Independently compared bits",
+    ] {
+        assert!(
+            rows.iter()
+                .any(|row| row["label"] == label
+                    && row["value"].as_str() == Some(display_bits.as_str())),
+            "{label}: {rows:?}"
+        );
+    }
+}
+
+#[test]
+fn execution_preview_never_installs_across_a_reconfigured_generation() {
+    let application = crate::shell::ApplicationSessions::desktop().unwrap();
+    let mut model =
+        prepared_model_with_duration(Context::for_application(application.clone()).unwrap(), 1);
+    let original = model.options.as_ref().unwrap().execution_policy;
+    assert_eq!(
+        model.execution_control(r#"{"mode":"payload","requested_bits":13}"#, true)["pending"],
+        true
+    );
+    model.invalidate();
+    let key = application.snapshot(Direction::Downstream).key;
+    let terminal = await_execution_preview(&mut model);
+    assert_eq!(model.options.as_ref().unwrap().execution_policy, original);
+    assert_eq!(application.snapshot(Direction::Downstream).key, key);
+    assert_eq!(terminal["plans"], json!([]));
+}

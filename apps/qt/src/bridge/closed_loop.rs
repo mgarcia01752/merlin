@@ -25,6 +25,12 @@ pub mod bridge {
         /// Bounded next-run readiness and progress state.
         #[qinvokable]
         fn configure(self: Pin<&mut ClosedLoop>, settings: &QString) -> QString;
+        /// Previews or applies a bounded execution entry to the selected downstream profiles.
+        #[qinvokable]
+        fn execution_control(self: Pin<&mut ClosedLoop>, entry: &QString, apply: bool) -> QString;
+        /// Polls the admitted profile plan and actual downstream progress.
+        #[qinvokable]
+        fn execution_status(self: Pin<&mut ClosedLoop>) -> QString;
         /// Accepts receiver/run options atomically through shared Rust validation.
         /// # Arguments
         /// * `options` - Finite receiver/iteration/duration/runtime JSON.
@@ -159,6 +165,43 @@ impl bridge::ClosedLoop {
         };
         QString::from(state.to_string())
     }
+    /// Submits a bounded candidate to the native background planning worker.
+    /// # Arguments
+    /// * `entry` - Canonical policy, supported display units or empty for inspection.
+    /// * `apply` - Install only after every selected profile is admitted.
+    /// # Returns
+    /// JSON snapshot with pending status, native rows or an admission error.
+    pub fn execution_control(
+        mut self: core::pin::Pin<&mut Self>,
+        entry: &QString,
+        apply: bool,
+    ) -> QString {
+        use crate::shared::presentation::execution::MAX_ENTRY_BYTES;
+        if entry.len() > MAX_ENTRY_BYTES as isize {
+            return QString::from(
+                serde_json::json!({"error":"Execution entry exceeds the input limit."}).to_string(),
+            );
+        }
+        let mut rust = self.as_mut().rust_mut();
+        let response = rust.ensure_model().map_or_else(
+            || serde_json::json!({"error":"Downstream simulation is unavailable."}),
+            |model| model.execution_control(&entry.to_string(), apply),
+        );
+        QString::from(response.to_string())
+    }
+
+    /// Polls completed planning work and the active or retained selected profile.
+    /// # Returns
+    /// Bounded JSON with the accepted policy and native plan/progress receipts.
+    pub fn execution_status(mut self: core::pin::Pin<&mut Self>) -> QString {
+        let mut rust = self.as_mut().rust_mut();
+        let state = rust.ensure_model().map_or_else(
+            || serde_json::json!({"error":"Downstream simulation is unavailable."}),
+            model::Model::execution_status,
+        );
+        QString::from(state.to_string())
+    }
+
     /// Projects the current accepted channel model independently of retained runs.
     /// # Arguments
     /// * `settings` - Bounded OCD JSON; no capture arrays cross this boundary.
@@ -221,8 +264,15 @@ impl bridge::ClosedLoop {
             {
                 return Err("Options too large".into());
             }
-            let options = serde_json::from_str::<model::Options>(&options.to_string())
+            let mut options = serde_json::from_str::<model::Options>(&options.to_string())
                 .map_err(|e| e.to_string())?;
+            // An already-open receiver/channel draft may predate an accepted
+            // Simulation Control change. The run-policy editor owns this field.
+            options.execution_policy = model
+                .options
+                .as_ref()
+                .map(|accepted| accepted.execution_policy)
+                .unwrap_or_default();
             let transmission =
                 TransmissionConfiguration::from_json(settings.to_string().as_bytes())
                     .map_err(|error| error.message().to_owned())?;

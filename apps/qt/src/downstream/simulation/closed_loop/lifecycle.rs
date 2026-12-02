@@ -275,6 +275,7 @@ impl Model {
     /// Unit after stamping the detached candidate; no allocation or host mutation.
     /// Call only after checking its idle state and target scientific owners.
     pub(crate) fn commit_prepared_generation(&mut self, key: SessionKey) {
+        self.execution.invalidate();
         self.generation = Some(key);
     }
 
@@ -370,6 +371,7 @@ impl Model {
             .map_err(application_error)?;
         publish(&context, None);
         crate::downstream::instruments::receiver::performance::clear(&context);
+        self.execution.invalidate();
         self.context = context;
         if let Some(guard) = fixed_guard {
             self.fixed_guard = guard;
@@ -416,7 +418,7 @@ impl Model {
     }
 
     fn check_prepared_idle(&self) -> Result<(), String> {
-        if self.worker.is_some() || self.timing.is_some() {
+        if self.worker.is_some() || self.timing.is_some() || self.execution.is_pending() {
             return Err(
                 "Only a receiver without tracked execution can transfer preparation.".into(),
             );
@@ -436,7 +438,13 @@ impl Model {
             None => {}
         }
     }
-    fn accept_generation(&mut self, key: SessionKey) {
+    /// Invalidates old run, preview and instrument state after host admission.
+    /// # Arguments
+    /// * `key` - Newly accepted generation in the current downstream session.
+    /// # Returns
+    /// An unprepared model ready to take the accepted generation's guarded owners.
+    pub(super) fn accept_generation(&mut self, key: SessionKey) {
+        self.execution.invalidate();
         self.generation = Some(key);
         if let Some(worker) = &mut self.worker {
             worker.cancel();
@@ -514,7 +522,12 @@ fn prepare_admitted(
     }
 }
 
-fn owner_error(error: request_retention::OwnerError) -> String {
+/// Maps public metadata or host retention rejection into the native admission message.
+/// # Arguments
+/// * `error` - Original request or sweep owner failure.
+/// # Returns
+/// The existing diagnostic for the request, preserving its scientific message.
+pub(super) fn owner_error(error: request_retention::OwnerError) -> String {
     match error {
         request_retention::OwnerError::Metadata(error) => error.message().to_owned(),
         request_retention::OwnerError::Retention(error) => {

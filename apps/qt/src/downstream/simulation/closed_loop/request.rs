@@ -26,6 +26,11 @@ pub(crate) struct Options {
     #[serde(default = "legacy_all_profiles")]
     pub all_profiles: bool,
     pub selected_profile_ids: Option<Vec<u8>>,
+    #[serde(
+        default,
+        skip_serializing_if = "merlin::common::ExecutionPolicy::is_allocation"
+    )]
+    pub execution_policy: merlin::common::ExecutionPolicy,
     pub duration_ms: u64,
     pub max_iterations: usize,
     pub max_runtime_ms: u64,
@@ -46,6 +51,7 @@ impl Default for Options {
             all_profiles: false,
             selected_profile_ids: None,
             duration_ms: backend.duration_ms,
+            execution_policy: backend.execution_policy,
             max_iterations: backend.max_iterations,
             max_runtime_ms: backend.max_runtime_ms,
             noise_seed: backend.noise_seed,
@@ -95,6 +101,7 @@ impl Options {
     fn backend(&self) -> FullLoopOptions {
         FullLoopOptions {
             duration_ms: self.duration_ms,
+            execution_policy: self.execution_policy,
             max_iterations: self.max_iterations,
             max_runtime_ms: self.max_runtime_ms,
             noise_seed: self.noise_seed,

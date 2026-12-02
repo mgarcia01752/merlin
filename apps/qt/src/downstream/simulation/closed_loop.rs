@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 //! Public-request admission and bounded downstream workbench lifecycle.
+mod execution;
 mod lifecycle;
 mod metadata;
 mod observations;
@@ -123,6 +124,7 @@ fn publish(context: &Context, result: Option<Arc<ResultData>>) {
 pub(crate) struct Model {
     pub(crate) context: Context,
     pub options: Option<Options>,
+    execution: execution::Editor,
     pub verify: bool,
     request: Option<SharedRequest>,
     plan: Option<SharedPlan>,
@@ -160,6 +162,7 @@ impl Model {
         Ok(Box::new(Self {
             context,
             options: None,
+            execution: Default::default(),
             verify: false,
             request: None,
             plan: None,

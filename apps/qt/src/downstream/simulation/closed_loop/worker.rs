@@ -495,6 +495,15 @@ impl Worker {
         self.control.pause();
     }
 
+    /// Borrows the active profile's latest completed native step.
+    /// # Returns
+    /// Scoped profile ID and native observed counters, or None before the first step.
+    pub(super) fn execution_progress(&self) -> Option<(u8, merlin::common::ExecutionProgress)> {
+        let dispatch = lock(&self.control.state);
+        let current = dispatch.active.as_ref()?.value().snapshot().progress?;
+        Some((dispatch.id, current.execution))
+    }
+
     /// Reads actual pause acknowledgement for the canonical gate.
     ///
     /// # Returns

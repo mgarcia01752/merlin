@@ -22,6 +22,7 @@ use merlin::downstream::{ChannelFilterSettings, EchoPath, MceSettings, ReceiverM
 /// Checked actual buffer arithmetic, without mutation or scientific execution.
 pub(super) fn options_children(options: &Options) -> Result<RetainedResources, String> {
     let Options {
+        execution_policy: _, // Scalar policy is covered by the fixed Options layout.
         receiver_mode,
         channel_filter,
         mce,
@@ -155,6 +156,7 @@ impl Model {
     /// Missing/foreign witnesses or detailed status, without mutations or fallback.
     pub(super) fn check_metadata_target(&self, budget: &RetentionBudget) -> Result<(), String> {
         if !self.error.owns(budget)
+            || !self.execution.owns(budget)
             || match (&self.options, &self.options_guard) {
                 (Some(_), Some(guard)) => !budget.owns(guard),
                 (None, None) => false,
