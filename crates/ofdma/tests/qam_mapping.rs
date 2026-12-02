@@ -130,3 +130,44 @@ fn maxlog_reference_variance_ties_erasures_and_finite_rejection() {
     )
     .is_err());
 }
+
+#[test]
+fn grouped_maxlog_matches_independent_label_partitions_at_all_orders() {
+    const INTERIOR_IQ: Iq = Iq {
+        re: 0.137,
+        im: -0.411,
+    };
+    const OUTER_IQ: Iq = Iq { re: -2.7, im: 1.91 };
+    const VARIANCE: f64 = 0.37;
+    const CLIP: f64 = 50.0;
+    for bits in 1..=12 {
+        let points: Vec<_> = (0..1_u16 << bits)
+            .map(|label| map_symbol(bits, label).unwrap())
+            .collect();
+        let tie = (points[0] + points[1]) * 0.5;
+        for received in [
+            Iq::default(),
+            INTERIOR_IQ,
+            OUTER_IQ,
+            tie,
+            points[points.len() - 1],
+        ] {
+            let actual = max_log(bits, Some(received), VARIANCE).unwrap();
+            for (index, result) in actual.iter().enumerate() {
+                // Full independent binary-label scan, MSB first, retaining each class.
+                let mask = 1 << (usize::from(bits) - 1 - index);
+                let mut minima = [f64::INFINITY; 2];
+                for (label, point) in points.iter().enumerate() {
+                    let class = usize::from(label & mask != 0);
+                    minima[class] = minima[class].min((received - *point).power());
+                }
+                let expected = ((minima[1] - minima[0]) / VARIANCE).clamp(-CLIP, CLIP);
+                assert_eq!(
+                    result.to_bits(),
+                    expected.to_bits(),
+                    "loading {bits}, bit {index}"
+                );
+            }
+        }
+    }
+}

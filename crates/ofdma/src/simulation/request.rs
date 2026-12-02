@@ -336,7 +336,7 @@ pub fn preview(
         .iter()
         .filter(|cell| cell.loading > 0)
         .try_fold(0_usize, |sum, cell| {
-            sum.checked_add((1_usize << cell.loading) * (cell.loading as usize + 1))
+            sum.checked_add(crate::signal_processing::max_log_work(cell.loading))
         })
         .and_then(|work| work.checked_mul(us.grant().frames))
         .ok_or_else(|| limit("experiment.demapper_work"))?;

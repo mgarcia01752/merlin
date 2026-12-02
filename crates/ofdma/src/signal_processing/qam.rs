@@ -39,12 +39,16 @@ pub fn reference_energy(bits: u8) -> PhyResult<f64> {
 pub fn map_symbol(bits: u8, label: u16) -> PhyResult<Iq> {
     let energy = reference_energy(bits)?;
     let table = coordinates(bits).ok_or(PhyError::Unsupported { field: "qam.table" })?;
-    let [i, q] = *table
+    let coordinates = *table
         .get(label as usize)
         .ok_or_else(|| invalid("qam.label"))?;
-    let scale = energy.sqrt().recip();
-    Ok(Iq {
+    Ok(normalized_point(coordinates, energy.sqrt().recip()))
+}
+
+/// Applies the same Table 54 normalization to a transmitted or reference point.
+pub(super) fn normalized_point([i, q]: [i16; 2], scale: f64) -> Iq {
+    Iq {
         re: f64::from(i) * scale,
         im: f64::from(q) * scale,
-    })
+    }
 }

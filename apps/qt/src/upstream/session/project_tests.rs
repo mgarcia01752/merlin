@@ -324,3 +324,52 @@ fn public_project_owns_source_after_all_encoder_inputs_and_output_drop() {
     );
     assert!(simulation.preview().is_ok());
 }
+
+/// Reproduces the example files with the production desktop Save encoder.
+/// Both roots are explicit; the destination must be a new directory.
+#[test]
+#[ignore = "example export requires an explicit measured-input root and fresh output directory"]
+fn export_full_width_iuc_projects() {
+    use merlin::{
+        common::ExecutionPolicy,
+        upstream::{inputs::MeasuredExperiment, Simulation},
+    };
+    use std::{env, fs, path::PathBuf};
+
+    const ONE_MIB_BITS: u64 = 8 * 1024 * 1024;
+    let inputs = PathBuf::from(env::var_os("MERLIN_FULL_WIDTH_INPUTS").unwrap());
+    let output = PathBuf::from(env::var_os("MERLIN_FULL_WIDTH_PROJECTS").unwrap());
+    fs::create_dir(&output).unwrap();
+    for spacing in ["50khz", "25khz"] {
+        let target = output.join(spacing);
+        fs::create_dir(&target).unwrap();
+        for iuc in 9..=13 {
+            let stem = format!("iuc-{iuc:02}");
+            let source =
+                fs::read(inputs.join(spacing).join(format!("{stem}.measured.json"))).unwrap();
+            let measured = MeasuredExperiment::from_json(&source).unwrap();
+            assert_eq!(measured.configuration.simulation.selected_iuc, iuc);
+            let mut session = Simulation::new(ExperimentOptions::default()).unwrap();
+            session
+                .configure_measured(measured.admit().unwrap())
+                .unwrap();
+            let policy = ExecutionPolicy::Payload {
+                requested_bits: ONE_MIB_BITS,
+            };
+            session.set_execution_policy(policy).unwrap();
+            let settings = observations();
+            let bytes = encode(Input::Measured(&source), session.options(), settings).unwrap();
+            let restored = Project::from_bytes(&bytes)
+                .unwrap()
+                .upstream_simulation()
+                .unwrap();
+            assert_eq!(restored.options(), session.options());
+            assert_eq!(
+                restored.receiver_observation_policy().info(),
+                settings.info()
+            );
+            assert_eq!(restored.preview().unwrap(), session.preview().unwrap());
+            fs::write(target.join(format!("{stem}.merlin.json")), bytes).unwrap();
+        }
+    }
+}

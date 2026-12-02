@@ -95,6 +95,8 @@ Audited the committed master tree at `8b23dca6` on December 1, 2026. The officia
 
 ### Active delivery in dependency order
 
+[WB-US-TEST-01](checklist.md#task-wb-us-test-01), [WB-US-TEST-02](checklist.md#task-wb-us-test-02), [WB-US-TEST-03](checklist.md#task-wb-us-test-03), [WB-US-TEST-04](checklist.md#task-wb-us-test-04), [WB-US-TEST-05](checklist.md#task-wb-us-test-05), [WB-US-TEST-06](checklist.md#task-wb-us-test-06), [WB-US-TEST-07](checklist.md#task-wb-us-test-07) passed the [ten-run local full-width validation](features/profile-performance/full-width-validation.md). User implementation review is pending. [API-US-THIRDPARTY-01](checklist.md#task-api-us-thirdparty-01) is explicitly deferred.
+
 [IUC-PERF-COMPARE](checklist.md#task-iuc-perf-compare) is deferred pending a bounded historical archive and matched measurement scope. The [single-IUC acceptance task](checklist.md#task-iuc-perf-accept) tracks the [final local checks and manual visual review](features/profile-performance/iuc-validation.md#accept).
 
 [US-PILOT-SPEC](checklist.md#task-us-pilot-spec), [US-PILOT-API](checklist.md#task-us-pilot-api), [US-PILOT-SCI](checklist.md#task-us-pilot-sci), [US-PILOT-QT](checklist.md#task-us-pilot-qt), [US-PILOT-NAV](checklist.md#task-us-pilot-nav), [US-PILOT-VIS](checklist.md#task-us-pilot-vis), [US-PILOT-ACCEPT](checklist.md#task-us-pilot-accept) passed the [local scientific, API, Qt and native graphical checks](features/simplified-ofdma/pilot-viewer-validation.md). The user visual-design review is pending.

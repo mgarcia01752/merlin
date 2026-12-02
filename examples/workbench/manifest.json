@@ -227,7 +227,14 @@
       "workbench": "upstream/synthetic-rxmer-50khz/workbench.merlin.json",
       "provenance": "upstream/synthetic-rxmer-50khz/provenance.json",
       "source_document": "upstream/synthetic-rxmer-50khz/measured-experiment.json",
-      "mode": "measured"
+      "mode": "measured",
+      "companions": [
+        "upstream/full-width-iuc-performance/50khz/iuc-09.merlin.json",
+        "upstream/full-width-iuc-performance/50khz/iuc-10.merlin.json",
+        "upstream/full-width-iuc-performance/50khz/iuc-11.merlin.json",
+        "upstream/full-width-iuc-performance/50khz/iuc-12.merlin.json",
+        "upstream/full-width-iuc-performance/50khz/iuc-13.merlin.json"
+      ]
     },
     {
       "id": "upstream-synthetic-rxmer-25khz",
@@ -235,7 +242,14 @@
       "workbench": "upstream/synthetic-rxmer-25khz/workbench.merlin.json",
       "provenance": "upstream/synthetic-rxmer-25khz/provenance.json",
       "source_document": "upstream/synthetic-rxmer-25khz/measured-experiment.json",
-      "mode": "measured"
+      "mode": "measured",
+      "companions": [
+        "upstream/full-width-iuc-performance/25khz/iuc-09.merlin.json",
+        "upstream/full-width-iuc-performance/25khz/iuc-10.merlin.json",
+        "upstream/full-width-iuc-performance/25khz/iuc-11.merlin.json",
+        "upstream/full-width-iuc-performance/25khz/iuc-12.merlin.json",
+        "upstream/full-width-iuc-performance/25khz/iuc-13.merlin.json"
+      ]
     },
     {
       "id": "upstream-basic-mixed-50khz",

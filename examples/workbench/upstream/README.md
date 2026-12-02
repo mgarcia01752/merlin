@@ -1,6 +1,6 @@
 # Upstream workbenches
 
-Open `workbench.merlin.json` from one of these folders. The Upstream tab restores
+Open a saved `.merlin.json` file from one of these folders. The Upstream tab restores
 an idle configuration; Start runs the native MERLIN transmitter → channel →
 receiver loop. PRBS-RX shows the actual recovered-source comparison and FEC result.
 
@@ -17,6 +17,7 @@ remains explicit.
 
 | Bundle | Channel spacing | Input |
 | --- | --- | --- |
+| [Full-width IUC Performance](full-width-iuc-performance/README.md) | 25 and 50 kHz | Ten independent 1 MiB runs with a tilted 32 dB RxMER target on one nominal 85–181 MHz channel. |
 | [basic-mixed-50khz](basic-mixed-50khz/README.md) | 50 kHz | Basic recipe with two frequency overrides, independent IUC inspection and an ideal waveform run. |
 | [ideal-50khz](ideal-50khz/README.md) | 50 kHz | Ideal synthetic channel. |
 | [ideal-25khz](ideal-25khz/README.md) | 25 kHz | Ideal synthetic channel. |

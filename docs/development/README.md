@@ -194,3 +194,7 @@ focused local commits and continuous integration, with no push or release.
 The [numerical configuration grid inventory](features/configuration-grids/design.md) tracks shared desktop editors, their direction-specific owners and visual acceptance.
 
 [Workbench Simulation Control](features/simulation-control/design.md) tracks exact payload planning and execution in both directions.
+
+## Full-width upstream experiments
+
+The [full-width workbench validation record](features/profile-performance/full-width-validation.md) traces the native 1 MiB experiments to the scientific inputs, receiver evidence and canonical checklist.

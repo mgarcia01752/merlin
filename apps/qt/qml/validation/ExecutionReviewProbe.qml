@@ -37,6 +37,8 @@ Timer {
     property double startedAt: Date.now()
     property double readyAt: 0
     property string stage: "load"
+    readonly property bool liveDetails: scenario.includes("live-details")
+    property bool liveImageSaved: false
     onStageChanged: console.info("Execution review stage", scenario, stage)
     interval: reviewPollMs
     repeat: true
@@ -112,6 +114,13 @@ Timer {
             } else if (stage === "run") {
                 const result = panel.snapshot.progress
                 if (!panel.snapshot.pending && !panel.awaitingApply && panel.snapshot.error) throw new Error(panel.snapshot.error)
+                if (liveDetails && !liveImageSaved && controls.busy && result && Number(result.grants) > 0
+                        && Number(result.transmitted_bits) < Number(receiptBits)) {
+                    panel.detailsPopup.openChecked()
+                    readyAt = Date.now()
+                    stage = "live"
+                    return
+                }
                 if (controls.busy || !result) return
                 if (result.compared_bits !== receiptBits) {
                     if (result.requested_bits === receiptBits && !controls.currentState.preparing)
@@ -120,6 +129,13 @@ Timer {
                 }
                 if (result.error_bits !== "0" || result.transmitted_bits !== receiptBits)
                     throw new Error("Actual run disagrees with the requested " + receiptBits + " bits")
+                if (liveDetails) {
+                    if (!liveImageSaved) throw new Error("No actual in-progress result was captured")
+                    console.info("Execution review", JSON.stringify(panel.snapshot))
+                    stop()
+                    Qt.exit(0)
+                    return
+                }
                 if (panel.detailsPopup.visible) throw new Error("Apply or completion opened the results")
                 if (captureDetails) {
                     console.info("Opening execution results", scenario)
@@ -127,6 +143,16 @@ Timer {
                 }
                 readyAt = Date.now()
                 stage = "capture"
+            } else if (stage === "live" && Date.now() - readyAt >= screenshotSettleMs) {
+                if (!panel.detailsPopup.visible || !controls.busy)
+                    throw new Error("Live Plan/progress dialog unavailable")
+                console.info("Execution live progress", JSON.stringify(panel.snapshot.progress))
+                stage = "saving-live"
+                if (!panel.detailsPopup.contentItem.parent.grabToImage(function(result) {
+                    liveImageSaved = result.saveToFile(png)
+                    panel.detailsPopup.close()
+                    stage = "run"
+                })) throw new Error("Could not render the live Plan/progress dialog")
             } else if (stage === "capture" && Date.now() - readyAt >= screenshotSettleMs) {
                 stop()
                 console.info("Execution review", JSON.stringify(panel.snapshot))

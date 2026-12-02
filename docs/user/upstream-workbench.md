@@ -311,3 +311,7 @@ destination. Settings and About are shared.
 Shared FEC/verification presentation and final integration retain their separate
 acceptance tasks. See the
 [workbench overview](workbench.md) for shared controls and presentation limits.
+
+## Full-width IUC comparison
+
+Choose a spacing and IUC in the [full-width collection](../../examples/workbench/upstream/full-width-iuc-performance/README.md). In **File → Open**, select the saved project, press **Start**, then open **CMTS Receiver → IUC Performance**. All five profiles share the same allocation and embedded RxMER within a spacing. Each file selects one profile and requests exactly 1 MiB. Compare verified bits and UFEC alongside BER to see how much traffic the receiver recovered.

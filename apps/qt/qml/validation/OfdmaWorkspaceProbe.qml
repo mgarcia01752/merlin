@@ -23,6 +23,11 @@ Timer {
     readonly property bool inspectAlternate: scenario === "map-schedule-profile-light"
     readonly property bool cellCase: scenario === "profile-cells"
     // Literal independent expectations for the shipped 25 kHz zero-loading example.
+    // Original full-width 85.600 MHz carrier centers and unboosted saved pilot selections.
+    readonly property var fullWidthAnchors: ({
+        2048: {first:76, pattern:1},
+        4096: {first:152, pattern:8}
+    })
     readonly property int firstZeroExampleCarrier: 256
     readonly property int zeroExampleCarrierCount: 129
     readonly property int complementarySymbol: 3
@@ -95,7 +100,14 @@ Timer {
                 // Full FFT and full frame stay visible while the second exact viewport moves.
                 if (v.grid.first_carrier !== 0 || v.grid.carrier_count !== v.grid.fft_samples ||
                         v.grid.symbol_count !== v.grid.frame_symbols) { fail("Opening did not fit the channel and frame"); return }
-                if (scenario.includes("unscheduled")) {
+                if (scenario.includes("full-width")) {
+                    const anchor = fullWidthAnchors[v.grid.fft_samples]
+                    const mode = scenario.includes("scheduled") ? "scheduled" : "configured"
+                    if (!anchor || !v.request(v.viewedIuc, mode, 0, 0, 0, 0, 0, {detail_carrier:anchor.first})) {
+                        fail("Full-width allocation detail refused")
+                        return
+                    }
+                } else if (scenario.includes("unscheduled")) {
                     v.request(13, "configured", 0, 0, 0, 0, 0, {detail_carrier:74})
                 } else if (scenario.includes("scheduled")) {
                     v.request(v.viewedIuc, "scheduled", 0, 0, 1, 0, 0, {detail_carrier:firstZeroExampleCarrier})
@@ -148,7 +160,19 @@ Timer {
                 if (!d || !v.grid || v.grid.first_carrier !== 0 || v.grid.carrier_count !== v.grid.fft_samples ||
                         d.bin_width !== 1 || d.symbol_count !== v.grid.frame_symbols) return
                 let bin, symbol, role, pattern
-                if (scenario.includes("unscheduled")) {
+                if (scenario.includes("full-width")) {
+                    const anchor = fullWidthAnchors[v.grid.fft_samples]
+                    const mode = scenario.includes("scheduled") ? "scheduled" : "configured"
+                    if (v.grid.mode !== mode || d.first_carrier !== anchor.first) return
+                    if (v.grid.iuc !== workspace.snapshot.selected_iuc || v.grid.allocation_first_carrier !== anchor.first) {
+                        fail("Scheduled IUC or first physical allocation differs from the file")
+                        return
+                    }
+                    bin = anchor.first
+                    symbol = 0
+                    role = "known_pilot"
+                    pattern = anchor.pattern
+                } else if (scenario.includes("unscheduled")) {
                     if (v.grid.iuc !== 13 || v.grid.mode !== "configured") return
                     bin=74; symbol=0; role="known_pilot"; pattern=1
                     if (v.grid.grant_id != null || v.grantAvailable) { fail("Unscheduled IUC acquired a grant"); return }

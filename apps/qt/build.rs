@@ -106,6 +106,7 @@ fn main() {
                     "qml/validation/ConfigurationGridProbe.qml",
                     "qml/validation/PrbsReviewProbe.qml",
                     "qml/validation/IucPerformanceReviewProbe.qml",
+                    "qml/validation/FullWidthProjectReview.qml",
                     "qml/validation/ExecutionReviewProbe.qml",
                     "qml/validation/OfdmaWorkspaceProbe.qml",
                     "qml/validation/UpstreamExecutionProbe.qml",

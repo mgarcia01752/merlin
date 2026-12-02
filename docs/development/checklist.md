@@ -1004,6 +1004,89 @@ implementation. None earned graphical acceptance.
   Acceptance: Future comparison requires admitted independent historical run identities, matching observation scopes and separate memory bounds.
   Evidence: [validation](features/profile-performance/iuc-validation.md#compare).
 
+### Full-width upstream workbench experiment
+
+<a id="task-wb-us-test-01"></a>
+- [x] **WB-US-TEST-01** Admit the nominal high-split envelope and both physical carrier grids.
+  Requirements: [REQ-WB-US-TEST-01](../requirements.md#req-wb-us-test-01).
+  Architecture: [Full-width experiment](../architecture.md#full-width-upstream-workbench-experiment).
+  Dependencies: OFCFG-M9.
+  Implementation: [Basic geometry](../../crates/ofdma/src/configuration/builder/geometry.rs) and [bounded max-log reduction](../../crates/ofdma/src/signal_processing/demapping.rs).
+  Tests: [geometry](../../crates/ofdma/tests/basic_geometry.rs), [independent LLR partitions](../../crates/ofdma/tests/qam_mapping.rs), [full-width inputs](../../crates/pnm-input/examples/full_width_iuc_inputs.rs).
+  Acceptance: Independently verify the 96 MHz nominal envelope, legal encompassed span, complete minislots, advertised loading and pilots at both spacings.
+  Evidence: [experiment record](features/profile-performance/full-width-validation.md#case-01).
+
+<a id="task-wb-us-test-02"></a>
+- [x] **WB-US-TEST-02** Generate and decode the two calibrated synthetic CMTS RxMER captures.
+  Requirements: [REQ-WB-US-TEST-01](../requirements.md#req-wb-us-test-01).
+  Architecture: [Full-width experiment](../architecture.md#full-width-upstream-workbench-experiment).
+  Dependencies: WB-US-TEST-01.
+  Implementation: [owner](../../crates/pnm-input/src/upstream/synthetic_rxmer.rs).
+  Tests: [acceptance checks](../../crates/pnm-input/tests/upstream_synthetic_rxmer.rs), [full-width PNM fixtures](../../crates/pnm-input/examples/full_width_iuc_inputs.rs).
+  Acceptance: Check deterministic 32 dB mean, 0.5 dB population residual SD, −4 dB active-band tilt, quarter-dB deviations, physical grid, provenance and hashes.
+  Evidence: [experiment record](features/profile-performance/full-width-validation.md#case-02).
+
+<a id="task-wb-us-test-03"></a>
+- [x] **WB-US-TEST-03** Serialize and reopen ten independent measured upstream projects.
+  Requirements: [REQ-WB-US-TEST-02](../requirements.md#req-wb-us-test-02).
+  Architecture: [Full-width experiment](../architecture.md#full-width-upstream-workbench-experiment).
+  Dependencies: WB-US-TEST-02.
+  Implementation: [owner](../../crates/pnm-input/src/project/mod.rs).
+  Tests: [acceptance checks](../../crates/pnm-input/tests/directional_workbench_examples.rs), [desktop exporter](../../apps/qt/src/upstream/session/project_tests.rs) and [native File/Open](../../apps/qt/tests/full_width_review.py).
+  Acceptance: Each file independently opens with all five advertised IUCs, its selected IUC, embedded measurement and 8,388,608-bit request ready for Start.
+  Evidence: [experiment record](features/profile-performance/full-width-validation.md#case-03).
+
+<a id="task-wb-us-test-04"></a>
+- [x] **WB-US-TEST-04** Execute all ten independent 1 MiB runs through the native upstream worker.
+  Requirements: [REQ-WB-US-TEST-02](../requirements.md#req-wb-us-test-02).
+  Architecture: [Full-width experiment](../architecture.md#full-width-upstream-workbench-experiment).
+  Dependencies: WB-US-TEST-03.
+  Implementation: [owner](../../apps/qt/src/upstream/workbench/mod.rs).
+  Tests: [finite payload admission](../../crates/ofdma/tests/execution_policy.rs), [independent demapper reference](../../crates/ofdma/tests/qam_mapping.rs), [ten native executions](../../apps/qt/tests/full_width_review.py).
+  Scientific owner: [max-log demapper](../../crates/ofdma/src/signal_processing/demapping.rs) and [work admission](../../crates/ofdma/src/simulation/request.rs).
+  Acceptance: Verify exact LLRs and resource rejection at every supported order. Record every real terminal outcome and actual meaningful-bit coverage. Preserve impairments, loading, pilot and decoder settings across profiles.
+  Evidence: [experiment record](features/profile-performance/full-width-validation.md#case-04).
+
+<a id="task-wb-us-test-05"></a>
+- [x] **WB-US-TEST-05** Verify the receiver measurements, LDPC, meaningful BER and run identities.
+  Requirements: [REQ-WB-US-TEST-03](../requirements.md#req-wb-us-test-03).
+  Architecture: [Full-width experiment](../architecture.md#full-width-upstream-workbench-experiment).
+  Dependencies: WB-US-TEST-04.
+  Implementation: [owner](../../crates/ofdma/src/instruments/iuc_performance/projection.rs).
+  Tests: [acceptance checks](../../crates/ofdma/tests/iuc_performance.rs), [native report reconciliation](../../tools/validation/full_width_iuc_evidence.py).
+  Acceptance: Match the actual selected IUC, RF grid, observed MER, FEC partition, iterations and independently compared bits for every native run.
+  Evidence: [experiment record](features/profile-performance/full-width-validation.md#case-05).
+
+<a id="task-wb-us-test-06"></a>
+- [x] **WB-US-TEST-06** Validate the native file and instrument workflow for the full-width collection.
+  Requirements: [REQ-WB-US-TEST-03](../requirements.md#req-wb-us-test-03).
+  Architecture: [Full-width experiment](../architecture.md#full-width-upstream-workbench-experiment).
+  Dependencies: WB-US-TEST-03.
+  Implementation: [owner](../../apps/qt/qml/upstream/UpstreamIucPerformanceDialog.qml).
+  Tests: [acceptance checks](../../apps/qt/tests/upstream/tst_iuc_performance.qml), [native dialogs and file handling](../../apps/qt/qml/validation/FullWidthProjectReview.qml).
+  Acceptance: Use real File/Open, Save As/reopen, Start/Stop, configuration and result views. Inspect captures in light/dark themes and at minimum viewport.
+  Evidence: [experiment record](features/profile-performance/full-width-validation.md#case-06).
+
+<a id="task-wb-us-test-07"></a>
+- [x] **WB-US-TEST-07** Reconcile local full-width acceptance and compatibility evidence.
+  Requirements: [REQ-WB-US-TEST-03](../requirements.md#req-wb-us-test-03).
+  Architecture: [Full-width experiment](../architecture.md#full-width-upstream-workbench-experiment).
+  Dependencies: WB-US-TEST-04, WB-US-TEST-05, WB-US-TEST-06.
+  Implementation: [owner](../../apps/qt/src/upstream/workbench/mod.rs).
+  Tests: [acceptance checks](../../tools/validation/feature_documentation.py), [installed project admission regressions](../../bindings/python/tests/test_full_width_workbenches.py).
+  Acceptance: Exercise invalid inputs, stale state and downstream compatibility, validate ARC history and report actual pass, partial and blocked cases.
+  Evidence: [experiment record](features/profile-performance/full-width-validation.md#case-07).
+
+<a id="task-api-us-thirdparty-01"></a>
+- [ ] **API-US-THIRDPARTY-01** Defer standalone third-party upstream integration validation.
+  Requirements: [REQ-API-US-THIRDPARTY-01](../requirements.md#req-api-us-thirdparty-01).
+  Architecture: [Standalone scope](../architecture.md#full-width-upstream-workbench-experiment).
+  Dependencies: WB-US-TEST-07.
+  Implementation: [project loader](../../crates/pnm-input/src/project/mod.rs).
+  Tests: [native API runner](../../tools/testing/native_api.py).
+  Acceptance: Separately authorize and verify both configuration paths in Rust and installed Python, input fidelity, IUC Performance, units, limits, errors, documentation, examples and compatibility.
+  Evidence: [deferred scope](features/profile-performance/full-width-validation.md#third-party).
+
 ## Unified Qt presentation refinements
 
 <a id="task-ui-ds-labels-01"></a>

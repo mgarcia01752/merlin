@@ -151,6 +151,21 @@
       "round_trip": "not_a_saved_project",
       "baseline": "Source and reference registrations inspected. Programs in this category were not rerun for M0."
     },
+    "payload_project": {
+      "class": "saved_workbench_project", "format": "MERLIN upstream project",
+      "loader": "Qt File / Open or common.Project.from_file", "admission": "accept_idle",
+      "inspection": "restored byte-count policy", "execution": "verified 1500-byte payload",
+      "round_trip": "preserve exact-bit policy with original inputs"
+    },
+    "full_width_project": {
+      "class": "saved_workbench_project",
+      "format": "MERLIN measured upstream project with finite execution policy",
+      "loader": "Qt File / Open or common.Project.from_file",
+      "admission": "accept_idle",
+      "inspection": "inspect five advertised profiles, selected IUC, embedded PNM, carrier placement and finite planning",
+      "execution": "single_IUC_MiB_verify_decoder_and_independent_comparison",
+      "round_trip": "native_Save_As_reopen_and_compare_effective_inputs"
+    },
     "api_generator": {
       "class": "api_specific_example",
       "format": "Rust or Python generator source",
@@ -163,6 +178,13 @@
     }
   },
   "groups": [
+    {"workflow":"payload_project","directory":"examples/workbench/upstream/ideal-50khz","files":["payload-1500-bytes.merlin.json"]},
+    {"workflow":"full_width_project","directory":"examples/workbench/upstream/full-width-iuc-performance/25khz","files":["iuc-09.merlin.json","iuc-10.merlin.json","iuc-11.merlin.json","iuc-12.merlin.json","iuc-13.merlin.json"]},
+    {"workflow":"full_width_project","directory":"examples/workbench/upstream/full-width-iuc-performance/50khz","files":["iuc-09.merlin.json","iuc-10.merlin.json","iuc-11.merlin.json","iuc-12.merlin.json","iuc-13.merlin.json"]},
+    {"workflow":"rxmer","directory":"examples/measurements/upstream/full-width-iuc-performance","files":["25khz/synthetic-cmts-rxmer.bin","50khz/synthetic-cmts-rxmer.bin"]},
+    {"workflow":"sidecar","directory":"examples/measurements/upstream/full-width-iuc-performance","files":["25khz/provenance.json","25khz/verification.json","50khz/provenance.json","50khz/verification.json"]},
+    {"workflow":"api_generator","package":"pnm-input","directory":"crates/pnm-input/examples","files":["full_width_iuc_inputs.rs"]},
+    {"workflow":"api_run","package":"docsis-ofdma","directory":"crates/ofdma/examples","files":["upstream_iuc_performance.rs"]},
     {"workflow":"basic","directory":"examples/cli/upstream","files":["basic-mixed-25khz.json","basic-mixed-50khz.json","basic-uniform-25khz.json","basic-uniform-50khz.json"]},
     {"workflow":"basic","directory":"examples/workbench/upstream","files":["basic-mixed-50khz/basic.json"]},
     {"workflow":"basic_project","directory":"examples/workbench/upstream","files":["basic-mixed-50khz/workbench.merlin.json"]},
@@ -201,8 +223,10 @@
       "examples/api/README.md",
       "examples/cli/upstream/README.md",
       "examples/measurements/upstream/README.md",
+      "examples/measurements/upstream/full-width-iuc-performance/README.md",
       "examples/measurements/upstream/synthetic-rxmer/README.md",
-      "examples/workbench/upstream/README.md"
+      "examples/workbench/upstream/README.md",
+      "examples/workbench/upstream/full-width-iuc-performance/README.md"
     ],
     "every_saved_project_directory": ["README.md","LICENSE","NOTICE"]
   },
