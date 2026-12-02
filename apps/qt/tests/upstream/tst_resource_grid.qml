@@ -47,6 +47,8 @@ Pane {
         id: host
         property var resourceGridState: ({})
     }
+    Component { id: unopenedGrid; ResourceGridView {} }
+    QtObject { id: newHost; property var resourceGridState: ({}) }
     ResourceGridView {
         id: view
         anchors.left: parent.left
@@ -142,6 +144,9 @@ Pane {
             window.width = desktopWidth;
             window.height = desktopHeight;
             theme.dark = true;
+            view.allocationProfile = null;
+            view.allocationSessionToken = "";
+            view.repetitions = null;
             restoreOriginal(0);
             querySpy.clear();
             grantSpy.clear();
@@ -416,6 +421,131 @@ Pane {
             compare(querySpy.count, 0);
             compare(view.grid, grid);
             compare(selector.value, grid.frame_index);
+        }
+
+        // Exact public grid fields from the ideal-25khz Workbench, queried with a one-cell viewport.
+        // All windows share the frame/base grant. Their original counts and cells are kept separately.
+        function mapInput() {
+            const input = {"profile":{"iuc":5,"selected_iuc":5,"fft_bins":4096,"spacing_hz":25000,"spans":[{"first":0,"last":147,"role":"fixed_guard","source":"phy.fixed_fft_guard"},
+                    {"first":148,"last":255,"role":"excluded","source":"unknown_exclusion_provenance"},
+                    {"first":256,"last":383,"role":"eligible","source":"effective.profile"},
+                    {"first":384,"last":1055,"role":"unused","source":"effective_ucd.unused_bands"},
+                    {"first":1056,"last":3947,"role":"excluded","source":"unknown_exclusion_provenance"},
+                    {"first":3948,"last":4095,"role":"fixed_guard","source":"phy.fixed_fft_guard"}]},"samples":{"0":0,"148":3700000,"256":6400000,"320":8000000,"383":9575000,"384":9600000},"reference":{"format":"merlin.upstream.resource_grid","schema_version":1,"configuration_generation":2,"transmission_planned":true,"grid":{"reference_plane":"configured_cm_transmit_resources","grant_id":1,"grant_epoch_sample":0,"grant_first_frame":0,"grant_frames":2,"profile_id":5,"iuc":5,"frame_index":0,"absolute_frame":0,"frame_prefix_sample":0,"frame_symbols":6,"fft_samples":4096,"sample_rate_hz":102400000,"spacing_hz":25000,"prefix_samples":192,"rolloff_samples":64,"symbol_stride_samples":4288,"first_symbol":0,"symbol_count":1,"first_carrier":384,"carrier_count":1,"frame_bits":2558,"grant_bits":5116,"full_frame_visits":576,"counts":{"data":0,"complementary":0,"known_pilot":0,"zero_loaded":0,"excluded":0,"unallocated":1},"cells":[{"frame_symbol":0,"grant_symbol":0,"physical_carrier":384,"prefix_start_sample":0,"useful_start_sample":192,"role":"unallocated","minislot_index":null,"pilot_pattern":null,"configured_data_loading":null,"grant_selected":false,"visit_index":null,"cell_loading":null,"amplitude_gain":null,"frame_bit_offset":null,"grant_bit_offset":null}]}},"windows":{"0":[{"data":0,"complementary":0,"known_pilot":0,"zero_loaded":0,"excluded":1,"unallocated":0},
+                    {"frame_symbol":0,"grant_symbol":0,"physical_carrier":0,"prefix_start_sample":0,"useful_start_sample":192,"role":"excluded","minislot_index":null,"pilot_pattern":null,"configured_data_loading":null,"grant_selected":false,"visit_index":null,"cell_loading":null,"amplitude_gain":null,"frame_bit_offset":null,"grant_bit_offset":null}],"148":[{"data":0,"complementary":0,"known_pilot":0,"zero_loaded":0,"excluded":1,"unallocated":0},
+                    {"frame_symbol":0,"grant_symbol":0,"physical_carrier":148,"prefix_start_sample":0,"useful_start_sample":192,"role":"excluded","minislot_index":null,"pilot_pattern":null,"configured_data_loading":null,"grant_selected":false,"visit_index":null,"cell_loading":null,"amplitude_gain":null,"frame_bit_offset":null,"grant_bit_offset":null}],"256":[{"data":0,"complementary":0,"known_pilot":1,"zero_loaded":0,"excluded":0,"unallocated":0},
+                    {"frame_symbol":0,"grant_symbol":0,"physical_carrier":256,"prefix_start_sample":0,"useful_start_sample":192,"role":"known_pilot","minislot_index":0,"pilot_pattern":8,"configured_data_loading":4,"grant_selected":true,"visit_index":0,"cell_loading":0,"amplitude_gain":1,"frame_bit_offset":0,"grant_bit_offset":0}],"320":[{"data":0,"complementary":0,"known_pilot":0,"zero_loaded":1,"excluded":0,"unallocated":0},
+                    {"frame_symbol":0,"grant_symbol":0,"physical_carrier":320,"prefix_start_sample":0,"useful_start_sample":192,"role":"zero_loaded","minislot_index":4,"pilot_pattern":0,"configured_data_loading":0,"grant_selected":true,"visit_index":null,"cell_loading":0,"amplitude_gain":null,"frame_bit_offset":null,"grant_bit_offset":null}],"384":[{"data":0,"complementary":0,"known_pilot":0,"zero_loaded":0,"excluded":0,"unallocated":1},
+                    {"frame_symbol":0,"grant_symbol":0,"physical_carrier":384,"prefix_start_sample":0,"useful_start_sample":192,"role":"unallocated","minislot_index":null,"pilot_pattern":null,"configured_data_loading":null,"grant_selected":false,"visit_index":null,"cell_loading":null,"amplitude_gain":null,"frame_bit_offset":null,"grant_bit_offset":null}]}};
+            input.profile.carrier_centers_hz = new Array(input.profile.fft_bins);
+            for (const bin in input.samples)
+                input.profile.carrier_centers_hz[Number(bin)] = input.samples[bin];
+            return input;
+        }
+        function oneCellState(input, bin) {
+            const snapshot = input.reference;
+            const grid = Object.assign({}, snapshot.grid, {first_carrier:bin, counts:input.windows[bin][0],
+                cells:[input.windows[bin][1]]});
+            return Object.assign({}, stateFor(0), {configuration_generation:String(snapshot.configuration_generation),
+                snapshot:Object.assign({}, snapshot, {grid:grid})});
+        }
+
+        function test_map_selected_cell_ucd_provenance_and_capacity_data() {
+            return [{tag:"guard", bin:0, mask:"FFT guard", role:"excluded", bits:"unavailable"},
+                {tag:"unknown-cause", bin:148, mask:"Excluded · cause unknown", role:"excluded", bits:"unavailable"},
+                {tag:"pilot", bin:256, mask:"Eligible", role:"known_pilot", bits:"0"},
+                {tag:"zero", bin:320, mask:"Eligible", role:"zero_loaded", bits:"0"},
+                {tag:"unused", bin:384, mask:"Unused", role:"unallocated", bits:"unavailable"}];
+        }
+        function test_map_selected_cell_ucd_provenance_and_capacity(data) {
+            const input = mapInput();
+            const envelope = oneCellState(input, data.bin);
+            view.allocationProfile = input.profile;
+            view.allocationSessionToken = envelope.session_token;
+            // Native ExperimentOptions.grants = 2 preserves this base-grant snapshot.
+            view.repetitions = 2;
+            host.resourceGridState = envelope;
+            tryVerify(() => !!view.mapDetails && view.displayable);
+            const cell = envelope.snapshot.grid.cells[0];
+            const rectangle = view.cellRectangle(cell);
+            view.inspectAt(rectangle.x + rectangle.width / 2, rectangle.y + rectangle.height / 2);
+            compare(view.inspectedCell.role, data.role);
+            verify(view.mapDetails.selection.includes("Prefix sample " + cell.prefix_start_sample));
+            verify(view.mapDetails.scope.includes("Repetitions 2"));
+            verify(view.mapDetails.scope.includes("2 frames/base grant"));
+            verify(view.mapDetails.capacity.includes("Viewport 1 cell   ·"));
+            verify(view.mapDetails.capacity.includes("Full frame 2558 coded bits"));
+            verify(view.mapDetails.capacity.includes("Base grant 5116 coded bits"));
+            verify(view.mapDetails.selection.includes("Cell coded bits " + data.bits));
+            verify(view.mapDetails.selection.includes("UCD " + data.mask));
+            verify(view.mapDetails.selection.includes(String(input.samples[data.bin] / 1000000) + " MHz"));
+            compare(view.mapDetails.legend[0].name, data.mask);
+            compare(view.mapDetails.spans[0].first, data.bin);
+            compare(view.mapDetails.spans[0].last, data.bin);
+            compare(inspectionSpy.count, 1);
+        }
+
+        function test_map_rejects_foreign_profile_and_preserves_unaligned_resource_roles() {
+            // Original typed-only 50 kHz fixture from api_resource_grid.rs / effective_profile.rs.
+            const typed = {fft_bins:2048, spacing_hz:50000, iuc:9, selected_iuc:9, carrier_centers_hz:null,
+                spans:[{first:0,last:98,role:"unallocated",source:"typed.profile"},
+                    {first:99,last:99,role:"excluded",source:"unknown_exclusion_provenance"},
+                    {first:100,last:131,role:"eligible",source:"effective.profile"},
+                    {first:132,last:2047,role:"unallocated",source:"typed.profile"}]};
+            view.allocationProfile = typed;
+            view.allocationSessionToken = "foreign";
+            compare(view.mapDetails, null);
+            view.allocationSessionToken = stateFor(0).session_token;
+            tryVerify(() => !!view.mapDetails);
+            const cell = originals[0].grid.cells.find(cell => cell.physical_carrier === 99);
+            const area = view.cellRectangle(cell);
+            view.inspectAt(area.x + area.width / 2, area.y + area.height / 2);
+            verify(view.mapDetails.selection.includes("UCD Excluded · cause unknown"));
+            verify(!view.mapDetails.selection.includes("MHz"));
+            compare(view.inspectedCell.role, "excluded");
+            view.allocationSessionToken = "another-project";
+            compare(view.mapDetails, null);
+            compare(view.inspectedCell.role, "excluded");
+            view.allocationSessionToken = stateFor(0).session_token;
+            view.allocationProfile = Object.assign({}, typed, {iuc:13});
+            compare(view.mapDetails, null);
+        }
+        function test_map_draws_ucd_strip_and_actual_resource_color_separately_data() {
+            return [{tag:"dark",dark:true},{tag:"light",dark:false}];
+        }
+        function test_map_draws_ucd_strip_and_actual_resource_color_separately(data) {
+            theme.dark = data.dark;
+            const input = mapInput();
+            const envelope = oneCellState(input, 384);
+            view.allocationProfile = input.profile;
+            view.allocationSessionToken = envelope.session_token;
+            host.resourceGridState = envelope;
+            tryVerify(() => !!view.mapDetails);
+            const canvas = findChild(view, "resourceGridCanvas");
+            const cell = view.cellRectangle(view.grid.cells[0]);
+            const y = cell.y + cell.height / 2;
+            const stripe = canvas.mapToItem(window, view.leftAxisMargin - view.allocationStripeGap - view.allocationStripeWidth / 2, y);
+            const resource = canvas.mapToItem(window, cell.x + cell.width / 2, y);
+            tryVerify(() => {
+                const image = grabImage(window);
+                return Qt.colorEqual(image.pixel(stripe.x,stripe.y),view.maskColor("unused"))
+                    && Qt.colorEqual(image.pixel(resource.x,resource.y),view.roleColor("unallocated"));
+            });
+        }
+
+        function test_frame_text_matches_the_admitted_original_value_data() {
+            return [{tag: "dark", dark: true}, {tag: "light", dark: false}];
+        }
+        function test_frame_text_matches_the_admitted_original_value(data) {
+            theme.dark = data.dark;
+            newHost.resourceGridState = {};
+            const opened = createTemporaryObject(unopenedGrid, window.contentItem, {theme: view.theme, host: newHost});
+            verify(opened !== null);
+            newHost.resourceGridState = oneCellState(mapInput(), 384);
+            tryCompare(opened, "displayable", true);
+            const field = findChild(opened, "resourceFrameChoice");
+            compare(field.value, opened.grid.frame_index);
+            tryCompare(field.contentItem, "text", String(opened.grid.frame_index));
         }
 
         function test_wide_identity_tokens_never_use_numeric_conversion() {

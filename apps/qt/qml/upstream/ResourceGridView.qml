@@ -16,6 +16,17 @@ ColumnLayout {
     id: view
     required property var theme
     required property var host
+    // Only the embedded MAP supplies its same-session passive UCD inspection.
+    property var allocationProfile: null
+    property string allocationSessionToken: ""
+    property var repetitions: null
+    readonly property bool mapMode: allocationProfile !== null
+    readonly property real allocationStripeWidth: 8
+    readonly property real allocationStripeGap: 2
+    readonly property real mapChartHeight: 288
+    readonly property int hzPerMHz: 1000000
+    readonly property var mapDetails: presentationOwner.value && allocationMatches(state, grid)
+            ? presentationOwner.value.mapDetails || null : null
     signal viewRequested(var request, var context)
     signal grantRequested(var grantId, var context)
     signal cellInspected(var cell, var context)
@@ -30,7 +41,8 @@ ColumnLayout {
     property Binding frameTextBinding: Binding {
         target: frameChoice.contentItem
         property: "text"
-        value: presentationOwner.textAdmitted ? frameChoice.displayText : ""
+        // The native style can initially adopt the blank pre-admission content as displayText.
+        value: presentationOwner.textAdmitted ? frameChoice.textFromValue(frameChoice.value, frameChoice.locale) : ""
     }
     property bool presentationReady: false
     Component.onCompleted: {
@@ -368,6 +380,86 @@ ColumnLayout {
         return value === null || value === undefined ? "Unavailable" : String(value);
     }
 
+    // Profile and configured grid are delivered by separate passive workers.
+    function allocationMatches(envelope, region) {
+        return mapMode && !!region && allocationSessionToken.length > 0
+                && sameIdentity(allocationSessionToken, envelope.snapshot_session_token)
+                && sameIdentity(envelope.session_token, envelope.snapshot_session_token)
+                && allocationProfile.iuc === region.iuc && allocationProfile.selected_iuc === region.iuc
+                && allocationProfile.fft_bins === region.fft_samples && allocationProfile.spacing_hz === region.spacing_hz;
+    }
+    function maskKey(span) {
+        return span.role === "excluded" && span.source === "unknown_exclusion_provenance" ? "unknown_exclusion" : span.role;
+    }
+    function maskName(key) {
+        switch (key) {
+        case "unknown_exclusion": return "Excluded · cause unknown";
+        case "excluded": return "Excluded";
+        case "fixed_guard": return "FFT guard";
+        case "eligible": return "Eligible";
+        case "unused": return "Unused";
+        case "out_of_span": return "Outside channel";
+        case "unallocated": return "Unallocated";
+        default: return key;
+        }
+    }
+    function maskColor(key) {
+        switch (key) {
+        case "fixed_guard": return theme.muted;
+        case "excluded": return theme.statusError;
+        case "unknown_exclusion": return theme.txScatteredPilot;
+        case "eligible": return theme.accent;
+        case "unused": return theme.statusAttention;
+        case "out_of_span": return theme.line;
+        case "unallocated": return theme.txPlc;
+        default: return theme.button;
+        }
+    }
+    function allocationDetails(envelope, region, cell) {
+        if (!allocationMatches(envelope, region))
+            return null;
+        const first = region.first_carrier;
+        const last = first + region.carrier_count - 1;
+        const visibleRoles = [];
+        const maskSpans = [];
+        let selected = null;
+        for (const span of allocationProfile.spans) {
+            if (span.first > last)
+                break;
+            if (span.last < first)
+                continue;
+            const key = maskKey(span);
+            maskSpans.push({first: Math.max(first, span.first), last: Math.min(last, span.last), key: key});
+            if (!visibleRoles.some(item => item.key === key))
+                visibleRoles.push({key: key, name: maskName(key)});
+            if (cell && cell.physical_carrier >= span.first && cell.physical_carrier <= span.last)
+                selected = span;
+        }
+        const frequency = cell && allocationProfile.carrier_centers_hz ? allocationProfile.carrier_centers_hz[cell.physical_carrier] : null;
+        const bitCount = cell && cell.cell_loading != null ? String(cell.cell_loading) : "unavailable";
+        return {spans: maskSpans, legend: visibleRoles,
+            scope: "Grant " + scalar(region.grant_id) + "   ·   Scheduled IUC " + scalar(region.iuc)
+                    + "   ·   Absolute frame " + scalar(region.absolute_frame) + "   ·   " + scalar(region.grant_frames)
+                    + " frames/base grant   ·   Repetitions " + scalar(repetitions),
+            capacity: "Viewport " + region.cells.length + (region.cells.length === 1 ? " cell" : " cells") + "   ·   Full frame " + scalar(region.frame_bits)
+                    + " coded bits   ·   Base grant " + scalar(region.grant_bits) + " coded bits",
+            selection: cell ? "Symbol " + scalar(cell.frame_symbol) + "   ·   Grant symbol " + scalar(cell.grant_symbol)
+                    + "   ·   Prefix sample " + scalar(cell.prefix_start_sample) + "   ·   Bin " + scalar(cell.physical_carrier)
+                    + (frequency == null ? "" : " (" + frequency / hzPerMHz + " MHz)")
+                    + "   ·   Resource " + cell.role.replace(/_/g, " ") + "   ·   Cell coded bits " + bitCount
+                    + (selected ? "   ·   UCD " + maskName(maskKey(selected)) + " (" + selected.source + ")" : "") : inspectionPrompt
+        };
+    }
+    function refreshAllocation() {
+        if (presentationReady && incomingState === state && (mapMode || mapDetails)) {
+            replaceState(state, {});
+            canvas.requestPaint();
+        }
+    }
+    onAllocationProfileChanged: Qt.callLater(refreshAllocation)
+    onAllocationSessionTokenChanged: Qt.callLater(refreshAllocation)
+    onRepetitionsChanged: Qt.callLater(refreshAllocation)
+
     /**
      * Admit the existing DTO, interaction state and independent display strings.
      * @param nextState Unchanged host resource-grid presentation DTO.
@@ -388,10 +480,13 @@ ColumnLayout {
         const roleRows = roleDefinitions().map(role => Object.assign({}, role, {
             availableText: role.label + ": " + scalar(nextGrid ? (nextGrid.counts || {})[role.key] : null),
             unavailableText: role.label + ": Unavailable"}));
-        return presentationOwner.replace(Object.assign({state: nextState, grantChoices: choices, roles: roleRows,
+        const candidate = Object.assign({state: nextState, grantChoices: choices, roles: roleRows,
             metadataText: metadataText(nextSnapshot, nextGrid),
             inspectedText: local.inspectedCell ? JSON.stringify(local.inspectedCell, null, inspectionJsonIndentSpaces) : inspectionPrompt,
-            hoverText: local.hoveredCell ? "Symbol " + local.hoveredCell.frame_symbol + ", physical carrier " + local.hoveredCell.physical_carrier + ": " + local.hoveredCell.role : ""}, local));
+            hoverText: local.hoveredCell ? "Symbol " + local.hoveredCell.frame_symbol + ", physical carrier " + local.hoveredCell.physical_carrier + ": " + local.hoveredCell.role : ""}, local);
+        if (mapMode)
+            candidate.mapDetails = allocationDetails(nextState, nextGrid, local.inspectedCell);
+        return presentationOwner.replace(candidate);
     }
 
     /** Return the existing metadata label from original reported values only. */
@@ -513,11 +608,20 @@ ColumnLayout {
         wrapMode: Text.WordWrap
         color: view.displayable ? view.theme.accent : view.theme.muted
     }
+    ColumnLayout {
+        objectName: "mapScopeSummary"
+        visible: view.mapMode && view.displayable
+        Layout.fillWidth: true
+        spacing: view.toolbarSpacing / 2
+        Label { objectName: "mapScope"; text: view.mapDetails ? view.mapDetails.scope : "Current UCD association unavailable"; color: view.theme.text; font.bold: true; Layout.fillWidth: true; wrapMode: Text.Wrap; textFormat: Text.PlainText }
+        Label { objectName: "mapCapacity"; text: view.mapDetails ? view.mapDetails.capacity : ""; color: view.theme.muted; Layout.fillWidth: true; wrapMode: Text.Wrap; textFormat: Text.PlainText }
+        Label { objectName: "mapSelection"; text: view.mapDetails ? view.mapDetails.selection : ""; color: view.theme.text; Layout.fillWidth: true; wrapMode: Text.Wrap; textFormat: Text.PlainText }
+    }
     Canvas {
         id: canvas
         objectName: "resourceGridCanvas"
         Layout.fillWidth: true
-        Layout.preferredHeight: view.chartHeight
+        Layout.preferredHeight: view.mapMode ? view.mapChartHeight : view.chartHeight
         readonly property real plotWidth: Math.max(1, width - view.leftAxisMargin - view.rightAxisMargin)
         readonly property real plotHeight: Math.max(1, height - view.topAxisMargin - view.bottomAxisMargin)
         readonly property real cellWidth: view.grid && view.grid.symbol_count > 0 ? plotWidth / view.grid.symbol_count : 0
@@ -552,6 +656,15 @@ ColumnLayout {
                 drawnCells += 1;
             }
             paintedCellCount = drawnCells;
+            if (view.mapMode && view.mapDetails) {
+                const right = view.leftAxisMargin - view.allocationStripeGap;
+                for (const span of view.mapDetails.spans) {
+                    const top = view.topAxisMargin + (view.grid.first_carrier + view.grid.carrier_count - span.last - 1) * cellHeight;
+                    context.fillStyle = view.maskColor(span.key);
+                    context.fillRect(right - view.allocationStripeWidth, top, view.allocationStripeWidth,
+                                     (span.last - span.first + 1) * cellHeight);
+                }
+            }
             if (view.inspectedCell) {
                 const rectangle = view.cellRectangle(view.inspectedCell);
                 context.strokeStyle = view.theme.text;
@@ -568,7 +681,9 @@ ColumnLayout {
             }
             context.textAlign = "right";
             context.fillText(String(view.grid.first_carrier), view.leftAxisMargin - view.axisLabelInset, height - view.bottomAxisMargin - cellHeight / 2);
-            context.fillText(String(view.grid.first_carrier + view.grid.carrier_count - 1), view.leftAxisMargin - view.axisLabelInset, view.topAxisMargin + cellHeight / 2);
+            if (view.grid.carrier_count > 1) {
+                context.fillText(String(view.grid.first_carrier + view.grid.carrier_count - 1), view.leftAxisMargin - view.axisLabelInset, view.topAxisMargin + cellHeight / 2);
+            }
             context.save();
             context.translate(view.axisLabelInset, view.topAxisMargin + plotHeight / 2);
             context.rotate(-Math.PI / 2);
@@ -643,8 +758,24 @@ ColumnLayout {
         }
     }
     Flow {
+        visible: view.mapMode && view.displayable && !!view.mapDetails
         Layout.fillWidth: true
         spacing: view.sectionSpacing
+        Label { text: "UCD strip"; color: view.theme.text; font.bold: true }
+        Repeater {
+            model: view.mapMode && view.mapDetails ? view.mapDetails.legend : []
+            delegate: Row {
+                required property var modelData
+                spacing: view.toolbarSpacing / 2
+                Rectangle { width: view.legendMarkerSize; height: width; color: view.maskColor(parent.modelData.key); border.color: view.theme.muted; anchors.verticalCenter: parent.verticalCenter }
+                Label { text: parent.modelData.name; color: view.theme.text }
+            }
+        }
+    }
+    Flow {
+        Layout.fillWidth: true
+        spacing: view.sectionSpacing
+        Label { visible: view.mapMode; text: "Viewport counts"; color: view.theme.text; font.bold: true }
         Repeater {
             model: view.roles
             Row {
