@@ -20,12 +20,22 @@ use merlin_api::{retention_support::RetainedPayload, RetainedFootprint};
 use std::time::Duration;
 /// Application work bound, not a DOCSIS transmission-duration limit.
 pub const MAX_CHANNEL_DURATION_SECONDS: u64 = 3600;
+pub(crate) const PLANNING_CANCELLED: &str = "Downstream execution planning cancelled or timed out.";
 /// Payload/control receiver work limit, matching the current codec admission policy.
 pub const MAX_CHANNEL_DECODER_ITERATIONS: usize = 100;
 /// Supply enough queued words for the maximum fixed256-QAM physical domain.
 pub(crate) const QUEUED_PAYLOAD_TARGET: usize = 8;
 pub(crate) const MAX_ACQUISITION_SYMBOLS: u64 = 8 * crate::types::PLC_FRAME_SYMBOLS;
 pub(crate) const MAX_COMPLETION_SYMBOLS: u64 = 4096;
+/// Exact schedule calculated against one immutable set of validated settings.
+#[derive(Clone, Copy)]
+pub(crate) struct ChannelSchedule {
+    pub(crate) timing: DurationTiming,
+    // Allocation-driven raw runs never pay the optional preview cost.
+    #[cfg(feature = "high-level-api")]
+    pub(crate) payload_plan: Option<merlin_api::ExecutionPlan>,
+}
+
 /// Independent settings snapshot; callers may edit it before creating a session.
 #[derive(Clone, serde::Serialize)]
 pub struct ChannelRunSettings {
@@ -104,14 +114,24 @@ impl ChannelRunSettings {
     /// Rejects invalid settings, less than one symbol, duration above one hour,
     /// invalid PRBS seed/LLRs/iterations or unsupported sample block sizes.
     pub fn validate(&self) -> Result<DurationTiming, SimulationError> {
-        self.validate_until(Duration::from_secs(MAX_CHANNEL_DURATION_SECONDS), &|| false)
+        Ok(self
+            .admit_until(Duration::from_secs(MAX_CHANNEL_DURATION_SECONDS), &|| false)?
+            .timing)
     }
 
-    pub(crate) fn validate_until(
+    /// Admits exact source timing and the already-computed finite placement together.
+    /// # Arguments
+    /// * `limit` - Maximum modeled payload time for this owner.
+    /// * `stop` - Cancellation or host deadline checked during physical placement.
+    /// # Returns
+    /// Source timing, plus the finite payload receipt where one was requested.
+    /// # Errors
+    /// Preserves scientific validation, resource limits and cooperative cancellation.
+    pub(crate) fn admit_until(
         &self,
         limit: Duration,
         stop: &impl Fn() -> bool,
-    ) -> Result<DurationTiming, SimulationError> {
+    ) -> Result<ChannelSchedule, SimulationError> {
         self.mce.validate()?;
         self.channel_filter.validate()?;
         if matches!(
@@ -140,14 +160,16 @@ impl ChannelRunSettings {
             return Err(invalid("Invalid channel duration or receiver work limits."));
         }
         self.meaningful_target()?;
-        let observation_duration = match self.execution_policy {
-            merlin_api::ExecutionPolicy::Allocation => self.duration,
-            merlin_api::ExecutionPolicy::Payload { .. } => Duration::from_nanos(
-                self.plan_until(limit, stop)?
-                    .duration_ns
-                    .expect("downstream has sample-clock timing"),
-            ),
+        let payload_plan = match self.execution_policy {
+            merlin_api::ExecutionPolicy::Allocation => None,
+            merlin_api::ExecutionPolicy::Payload { .. } => Some(self.plan_until(limit, stop)?),
         };
+        let observation_duration = payload_plan.map_or(self.duration, |plan| {
+            Duration::from_nanos(
+                plan.duration_ns
+                    .expect("downstream has sample-clock timing"),
+            )
+        });
         let timing = self.transmission.duration_timing(observation_duration)?;
         if matches!(
             self.source,
@@ -289,7 +311,11 @@ impl ChannelRunSettings {
             .and_then(|symbols| symbols.checked_mul(u64::from(timing.symbol_period_samples)))
             .and_then(|samples| samples.checked_add(u64::from(self.transmission.roll_off_samples)))
             .ok_or_else(|| invalid("Channel sample plan exceeds64-bit accounting."))?;
-        Ok(timing)
+        Ok(ChannelSchedule {
+            timing,
+            #[cfg(feature = "high-level-api")]
+            payload_plan,
+        })
     }
 }
 

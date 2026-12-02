@@ -180,3 +180,61 @@ fn querying_control_preserves_real_complete_and_precancelled_request_behavior() 
     assert_eq!(cancelled.snapshot().state, FullLoopState::Cancelled);
     assert_eq!(request.retained_footprint().unwrap(), original);
 }
+
+#[test]
+fn admitted_payload_placement_is_reused_by_preview_and_both_run_paths() {
+    use crate::simulation::channel::ChannelRunSettings;
+    use merlin_api::ExecutionPolicy;
+    // Deliberately end inside the first coding word and its second source byte.
+    const REQUESTED_BITS: u64 = 13;
+    let original = request();
+    let first = ChannelRunSettings::placement_passes();
+    let policy = ExecutionPolicy::Payload {
+        requested_bits: REQUESTED_BITS,
+    };
+    let request = crate::api::Simulation::prepare_full_loop(
+        original.inputs.clone(),
+        crate::api::FullLoopOptions {
+            execution_policy: policy,
+            ..original.options().clone()
+        },
+    )
+    .unwrap();
+    assert_eq!(ChannelRunSettings::placement_passes(), first + 1);
+    let changed = original.with_execution_policy(policy).unwrap();
+    let admitted = ChannelRunSettings::placement_passes();
+    assert_eq!(admitted, first + 2);
+    assert!(request.execution_plan_until(&|| true).is_err());
+    assert_eq!(
+        request.execution_plan().unwrap(),
+        changed.execution_plan().unwrap()
+    );
+    let receipt = request.execution_plan().unwrap();
+    assert_eq!(receipt.policy, policy);
+    let complete = request.run(&FullLoopControl::new()).unwrap();
+    assert_eq!(
+        complete.execution_progress().compared_bits,
+        Some(REQUESTED_BITS)
+    );
+    assert_eq!(
+        Some(complete.report().summary.timing.complete_symbols),
+        receipt.symbols
+    );
+    let stopped = FullLoopControl::new();
+    stopped.cancel();
+    let partial = request
+        .run_bounded(&stopped, request.result_retained_bound().unwrap())
+        .unwrap();
+    let counts = partial.execution_progress();
+    assert_eq!(partial.report().status, ChannelJobStatus::Cancelled);
+    assert_eq!(counts.untransmitted_bits, Some(REQUESTED_BITS));
+    assert_eq!(counts.generated_bits, Some(0));
+    assert_eq!(
+        partial.report().summary.timing,
+        complete.report().summary.timing
+    );
+    assert_eq!(ChannelRunSettings::placement_passes(), admitted);
+    // Unprepared settings still perform their full independent validation.
+    request.settings().validate().unwrap();
+    assert_eq!(ChannelRunSettings::placement_passes(), admitted + 1);
+}

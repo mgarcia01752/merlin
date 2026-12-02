@@ -25,12 +25,26 @@ use std::time::Duration;
 /// legacy allocation runs do not invoke the optional planning operation.
 const MAX_PLANNING_CELL_VISITS: u64 = 64 * 1024 * 1024;
 
+#[cfg(all(test, feature = "high-level-api"))]
+std::thread_local! {
+    // Thread-local to make native startup regressions independent of test scheduling.
+    static PLACEMENT_PASSES: std::cell::Cell<usize> = const {std::cell::Cell::new(0)};
+}
+
 /// Translates a complete-word count into meaningful source bits with a partial last word.
 pub(super) fn meaningful_bits(words: u64, target: Option<u64>) -> u64 {
     (words * BCH_INPUT_BITS as u64).min(target.unwrap_or(u64::MAX))
 }
 
 impl ChannelRunSettings {
+    /// Reads the actual number of placement passes on the current test thread.
+    /// # Returns
+    /// A deterministic work counter independent of wall time and compiler optimization.
+    #[cfg(all(test, feature = "high-level-api"))]
+    pub(crate) fn placement_passes() -> usize {
+        PLACEMENT_PASSES.get()
+    }
+
     /// Resolves the exact meaningful source length without consuming input.
     ///
     /// # Returns
@@ -80,6 +94,8 @@ impl ChannelRunSettings {
         maximum_duration: Duration,
         stop: &impl Fn() -> bool,
     ) -> Result<ExecutionPlan, SimulationError> {
+        #[cfg(all(test, feature = "high-level-api"))]
+        PLACEMENT_PASSES.set(PLACEMENT_PASSES.get() + 1);
         let original_timing = self.transmission.duration_timing(self.duration)?;
         let maximum_symbols = self
             .transmission
@@ -115,9 +131,7 @@ impl ChannelRunSettings {
         let mut mapper_bits = 0u64;
         loop {
             if stop() {
-                return Err(invalid(
-                    "Downstream execution planning cancelled or timed out.",
-                ));
+                return Err(invalid(super::config::PLANNING_CANCELLED));
             }
             let admitting = !allocation || symbols < original_timing.complete_symbols;
             while admitting

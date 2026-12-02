@@ -17,6 +17,29 @@ use std::{
     sync::atomic::{AtomicBool, Ordering},
     time::Instant,
 };
+/// Raw callers need full admission. Prepared owners supply the exact immutable source clock.
+#[derive(Clone, Copy)]
+pub(crate) enum JobInput<'a> {
+    Raw(&'a ChannelRunSettings),
+    #[cfg(feature = "high-level-api")]
+    Prepared(&'a ChannelRunSettings, crate::transmission::DurationTiming),
+}
+impl JobInput<'_> {
+    fn start(&self) -> Result<ChannelRun, SimulationError> {
+        match self {
+            Self::Raw(settings) => ChannelRun::new(settings),
+            #[cfg(feature = "high-level-api")]
+            Self::Prepared(settings, timing) => ChannelRun::from_timing(settings, *timing),
+        }
+    }
+    fn settings(&self) -> &ChannelRunSettings {
+        match self {
+            Self::Raw(settings) => settings,
+            #[cfg(feature = "high-level-api")]
+            Self::Prepared(settings, _) => settings,
+        }
+    }
+}
 /// Maximum retained detailed comparisons; scalar scientific totals always continue.
 pub const MAX_RETAINED_WORDS: usize = 10_000;
 /// Application host-runtime ceiling, checked between bounded OFDM steps.
@@ -166,13 +189,21 @@ pub fn run_channel_controlled(
     observer: &mut impl ProbeObserver,
     progress: impl FnMut(ChannelProgress),
 ) -> Result<ChannelJobResult, SimulationError> {
-    run_controlled_with_cancellation(settings, limits, cancel, paused, probe, observer, progress)
+    run_controlled_with_cancellation(
+        JobInput::Raw(settings),
+        limits,
+        cancel,
+        paused,
+        probe,
+        observer,
+        progress,
+    )
 }
 
 /// Runs a public controller through the same scientific job loop.
 ///
 /// # Arguments
-/// * `settings`, `limits` - Frozen scientific input and finite job budgets.
+/// * `input`, `limits` - Frozen scientific input and finite job budgets.
 /// * `cancel` - Read-only shared stop query, checked at existing step boundaries.
 /// * `probe`, `observer` - Existing bounded passive observation owners.
 /// * `progress` - Existing after-step progress sink.
@@ -184,7 +215,7 @@ pub fn run_channel_controlled(
 /// Propagates the same admission/construction failures as run_channel.
 #[cfg(feature = "high-level-api")]
 pub(crate) fn run_channel_with_cancellation(
-    settings: &ChannelRunSettings,
+    input: JobInput<'_>,
     limits: &ChannelJobLimits,
     cancel: &impl Cancellation,
     probe: &mut TestPointProbe,
@@ -192,7 +223,7 @@ pub(crate) fn run_channel_with_cancellation(
     progress: impl FnMut(ChannelProgress),
 ) -> Result<ChannelJobResult, SimulationError> {
     run_controlled_with_cancellation(
-        settings,
+        input,
         limits,
         cancel,
         &AtomicBool::new(false),
@@ -204,7 +235,7 @@ pub(crate) fn run_channel_with_cancellation(
 
 #[allow(clippy::too_many_arguments)]
 fn run_controlled_with_cancellation(
-    settings: &ChannelRunSettings,
+    input: JobInput<'_>,
     limits: &ChannelJobLimits,
     cancel: &impl Cancellation,
     paused: &AtomicBool,
@@ -213,7 +244,7 @@ fn run_controlled_with_cancellation(
     progress: impl FnMut(ChannelProgress),
 ) -> Result<ChannelJobResult, SimulationError> {
     run_notified_with_cancellation(
-        settings,
+        input,
         limits,
         cancel,
         paused,
@@ -227,7 +258,7 @@ fn run_controlled_with_cancellation(
 /// Internal API bridge over the same safe-boundary pause loop; notifications observe only.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn run_notified_with_cancellation(
-    settings: &ChannelRunSettings,
+    input: JobInput<'_>,
     limits: &ChannelJobLimits,
     cancel: &impl Cancellation,
     paused: &AtomicBool,
@@ -239,7 +270,7 @@ pub(crate) fn run_notified_with_cancellation(
     let started = Instant::now();
     let pause_time = std::cell::Cell::new(std::time::Duration::ZERO);
     run_with_clock(
-        settings,
+        input,
         limits,
         cancel,
         probe,
@@ -267,7 +298,7 @@ pub(crate) fn run_notified_with_cancellation(
 }
 #[allow(clippy::too_many_arguments)]
 fn run_with_clock(
-    settings: &ChannelRunSettings,
+    input: JobInput<'_>,
     limits: &ChannelJobLimits,
     cancel: &impl Cancellation,
     probe: &mut TestPointProbe,
@@ -277,7 +308,8 @@ fn run_with_clock(
     mut wait: impl FnMut(),
 ) -> Result<ChannelJobResult, SimulationError> {
     limits.validate()?;
-    let mut session = ChannelRun::new(settings)?;
+    let mut session = input.start()?;
+    let settings = input.settings();
     let mut retained_words = Vec::new();
     let mut omitted_word_details = 0;
     let mut error = None;
@@ -456,7 +488,7 @@ mod tests {
         };
         let settings = ChannelRunSettings::new(transmission, layout);
         let result = run_with_clock(
-            &settings,
+            JobInput::Raw(&settings),
             &ChannelJobLimits {
                 max_runtime_ms: 1,
                 max_retained_words: 0,

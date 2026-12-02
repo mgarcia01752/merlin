@@ -58,7 +58,21 @@ impl ChannelRun {
     /// # Errors
     /// Rejects invalid geometry, work limits, duration, source or codec setup.
     pub fn new(settings: &ChannelRunSettings) -> Result<Self, SimulationError> {
-        let timing = settings.validate()?;
+        Self::from_timing(settings, settings.validate()?)
+    }
+
+    /// Constructs the original scientific stages from their already-admitted source clock.
+    /// # Arguments
+    /// * `settings` - Frozen settings used to admit this exact schedule.
+    /// * `timing` - Result of physical admission for those settings.
+    /// # Returns
+    /// A fresh acquisition session with untouched source, independent verifier and counters.
+    /// # Errors
+    /// Preserves scientific/link/codec construction failures before the first transmitted step.
+    pub(super) fn from_timing(
+        settings: &ChannelRunSettings,
+        timing: crate::transmission::DurationTiming,
+    ) -> Result<Self, SimulationError> {
         let mut link = WaveformLink::new(
             &settings.transmission,
             &settings.layout,

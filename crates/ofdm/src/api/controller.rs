@@ -10,7 +10,8 @@ use crate::{
     signal_processing::channel::impairments::{ChannelImpairments, NoiseModel},
     simulation::{
         channel::{
-            job::run_channel_with_cancellation,
+            config::{ChannelSchedule, MAX_CHANNEL_DURATION_SECONDS},
+            job::{run_channel_with_cancellation, JobInput},
             measurement_playback::{MeasurementPlayback, PlaybackMode},
             ChannelJobLimits, ChannelRunSettings,
         },
@@ -199,6 +200,7 @@ impl MeasurementSources {
 #[derive(Clone)]
 pub struct PreparedExperiment {
     pub(crate) settings: ChannelRunSettings,
+    schedule: ChannelSchedule,
     pub(crate) sources: MeasurementSources,
 }
 impl PreparedExperiment {
@@ -529,7 +531,10 @@ impl Merlin {
     ) -> ApiResult<Vec<merlin_api::ExecutionPlan>> {
         self.prepare_for_policy(policy)?
             .into_iter()
-            .map(|experiment| Ok(experiment.settings.execution_plan()?))
+            .map(|experiment| match experiment.schedule.payload_plan {
+                Some(plan) => Ok(plan),
+                None => Ok(experiment.settings.execution_plan()?),
+            })
             .collect()
     }
 
@@ -740,7 +745,10 @@ impl Merlin {
                 additional_loss: self.options.processing.additional_loss.clone(),
                 power: self.options.processing.power.clone(),
             };
-            settings.validate()?;
+            let schedule = settings.admit_until(
+                std::time::Duration::from_secs(MAX_CHANNEL_DURATION_SECONDS),
+                &|| false,
+            )?;
             let weights = if mode == PlaybackMode::Average {
                 vec![Weight(1.0 / group.len() as f64); group.len()]
             } else if mode == PlaybackMode::Interpolate {
@@ -773,7 +781,11 @@ impl Merlin {
                 missing_policy: "missing if any contributing reading is missing; no resampling"
                     .into(),
             };
-            prepared.push(PreparedExperiment { settings, sources });
+            prepared.push(PreparedExperiment {
+                settings,
+                schedule,
+                sources,
+            });
         }
         Ok(prepared)
     }
@@ -827,7 +839,7 @@ impl Merlin {
                 max_retained_words: self.options.limits.retained_words.0,
             };
             let result = run_channel_with_cancellation(
-                &experiment.settings,
+                JobInput::Prepared(&experiment.settings, experiment.schedule.timing),
                 &limits,
                 control,
                 &mut TestPointProbe::disabled(),

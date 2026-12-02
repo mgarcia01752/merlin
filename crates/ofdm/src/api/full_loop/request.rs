@@ -9,7 +9,8 @@ use crate::{
     scenario::document::ScenarioDocument,
     simulation::{
         channel::{
-            job::run_notified_with_cancellation,
+            config::ChannelSchedule,
+            job::{run_notified_with_cancellation, JobInput},
             measurement::{captured_layout, MeasurementSelection},
             ChannelJobLimits, ChannelRunSettings,
         },
@@ -22,6 +23,7 @@ use merlin_api::{retention_support::RetainedPayload, RetainedFootprint};
 #[derive(Clone)]
 pub struct FullLoopRequest {
     pub(super) settings: Arc<ChannelRunSettings>,
+    pub(super) schedule: ChannelSchedule,
     pub(super) options: FullLoopOptions,
     pub(super) inputs: FullLoopInputs,
     pub(super) observation_policy: Option<FullLoopObservationPolicy>,
@@ -83,7 +85,6 @@ impl FullLoopRequest {
             captured_layout(&inputs.profile.profile, settings)?,
         );
         run.source = inputs.source.configuration.clone();
-        run.execution_policy = options.execution_policy;
         // File mode never clocks this fallback; finite fill keeps its independently chosen seed.
         run.prbs_seed = inputs
             .source
@@ -129,12 +130,16 @@ impl FullLoopRequest {
         run.playback = Some(playback);
         run.constellation = options.constellation.clone();
         run.protected_constellation = options.protected_constellation.clone();
-        run.validate_until(
+        // MeasurementSelection also validates its intermediate configuration. Admit
+        // the payload policy once, after all source/profile/measurement choices are final.
+        run.execution_policy = options.execution_policy;
+        let schedule = run.admit_until(
             std::time::Duration::from_millis(super::options::MAX_FULL_LOOP_DURATION_MS),
             stop,
         )?;
         Ok(Self {
             settings: Arc::new(run),
+            schedule,
             options,
             inputs,
             observation_policy: None,
@@ -177,12 +182,13 @@ impl FullLoopRequest {
         options.validate()?;
         let mut settings = (*self.settings).clone();
         settings.execution_policy = policy;
-        settings.validate_until(
+        let schedule = settings.admit_until(
             std::time::Duration::from_millis(super::options::MAX_FULL_LOOP_DURATION_MS),
             stop,
         )?;
         Ok(Self {
             settings: Arc::new(settings),
+            schedule,
             options,
             ..self.clone()
         })
@@ -209,6 +215,15 @@ impl FullLoopRequest {
         &self,
         stop: &impl Fn() -> bool,
     ) -> ApiResult<merlin_api::ExecutionPlan> {
+        if let Some(admitted) = self.schedule.payload_plan {
+            if stop() {
+                return Err(crate::error::invalid(
+                    crate::simulation::channel::config::PLANNING_CANCELLED,
+                )
+                .into());
+            }
+            return Ok(admitted);
+        }
         Ok(self.settings.plan_until(
             std::time::Duration::from_millis(super::options::MAX_FULL_LOOP_DURATION_MS),
             stop,
@@ -305,7 +320,7 @@ impl FullLoopRequest {
             max_retained_words: self.options.max_retained_words,
         };
         let job = run_notified_with_cancellation(
-            &self.settings,
+            JobInput::Prepared(&self.settings, self.schedule.timing),
             &limits,
             &control.stop(),
             control.pause_gate(),
@@ -332,6 +347,7 @@ impl RetainedPayload for FullLoopRequest {
     fn retained_children(&self) -> Option<RetainedFootprint> {
         let Self {
             settings,
+            schedule,
             options,
             inputs,
             observation_policy,
@@ -340,6 +356,8 @@ impl RetainedPayload for FullLoopRequest {
         } = self;
         merlin_api::retention_support::sum([
             settings.retained_children(),
+            schedule.timing.retained_children(),
+            schedule.payload_plan.retained_children(),
             options.retained_children(),
             inputs.retained_children(),
             observation_policy.retained_children(),

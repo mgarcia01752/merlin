@@ -8,7 +8,10 @@ pub(in crate::api) mod normalize;
 mod output;
 use super::*;
 use crate::simulation::{
-    channel::{job::run_notified_with_cancellation, ChannelJobLimits, ChannelRunSettings},
+    channel::{
+        job::{run_notified_with_cancellation, JobInput},
+        ChannelJobLimits, ChannelRunSettings,
+    },
     test_points::TestPointProbe,
 };
 use merlin_api::{
@@ -25,6 +28,7 @@ impl Frozen {
     fn new(request: &FullLoopRequest) -> Self {
         let FullLoopRequest {
             settings,
+            schedule: _,
             options: _,
             inputs,
             observation_policy,
@@ -141,7 +145,7 @@ impl FullLoopRequest {
             max_retained_words: self.options.max_retained_words,
         };
         let job = run_notified_with_cancellation(
-            &self.settings,
+            JobInput::Prepared(&self.settings, self.schedule.timing),
             &limits,
             &control.stop(),
             control.pause_gate(),
