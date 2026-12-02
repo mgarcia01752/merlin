@@ -61,6 +61,8 @@ WorkbenchDialog {
     readonly property bool previewCurrent: !!currentRequest && preview.request === currentRequest && !busy
     readonly property string draftDiagnostic: draft.error || ""
     property PresentationOwner presentationCoverage: PresentationOwner { id: coverage; theme: dialog.theme }
+    property int selectedEdit: -1
+    readonly property int maximumEdits: limits.maximum_value_edits || 0
     property bool initialized: false
     onPreviewChanged: if (initialized) { refreshRequest() }
     onBusyChanged: if (initialized) { refreshRequest() }
@@ -72,7 +74,7 @@ WorkbenchDialog {
         if (!draft.values || !draft.values["field/0"] || !limits.request_bytes) { return false }
         const source = JSON.parse(draft.values["field/0"])
         if (!coverage.replace({token:draft.token || "",basis:source,request:"",error:"",status:"",saved:"",
-                labels:{sources:["New flat sequence","Explicit readings"],spacings:carrierSpacings.map(value => value + " kHz"),policies:["Reject","Clamp"]}})) { return false }
+                edits:[],editRows:[],labels:{sources:["New flat sequence","Explicit readings"],spacings:carrierSpacings.map(value => String(value)),policies:["Reject","Clamp"],scopes:["All captures","Capture 1"]}})) { return false }
         const request = source.request
         sourceMode.currentIndex = request.values.kind === "flat" ? 0 : 1
         flatDb.text = String(request.values.mer_db === undefined ? exampleFlatDb : request.values.mer_db)
@@ -91,33 +93,44 @@ WorkbenchDialog {
         averages.text = String(request.number_of_averages)
         preEq.checked = request.pre_eq_enabled === true
         rangePolicy.currentIndex = request.range_policy === "clamp" ? 1 : 0
-        randomVariation.checked = false; tilt.checked = false; ripple.checked = false; notch.checked = false
-        deviation.text = String(exampleDeviationDb)
-        seed.text = String(exampleRandomSeed)
-        tiltDb.text = String(exampleTiltDb)
-        rippleDb.text = String(exampleRippleDb)
-        rippleSpacing.text = String(exampleRippleSpacingMhz)
-        distance.text = String(exampleEchoDistanceMetres)
-        velocityFactor.text = String(exampleVelocityFactor)
-        notchCenter.text = String(exampleNotchCenterMhz)
-        notchWidth.text = String(exampleNotchWidthMhz)
-        notchDepth.text = String(exampleNotchDepthDb)
-        notchEdge.text = String(exampleNotchEdgeMhz)
+        const rules = source.recipe || {}
+        randomVariation.checked = !!rules.random_variation
+        tilt.checked = !!rules.tilt
+        ripple.checked = !!rules.ripple
+        notch.checked = !!rules.notch
+        echoMode.checked = rules.ripple?.spacing?.mode === "echo_distance"
+        deviation.text = String(rules.random_variation?.standard_deviation_db ?? exampleDeviationDb)
+        seed.text = String(rules.random_variation?.seed ?? exampleRandomSeed)
+        tiltDb.text = String(rules.tilt?.tilt_db ?? exampleTiltDb)
+        rippleDb.text = String(rules.ripple?.peak_to_peak_db ?? exampleRippleDb)
+        rippleSpacing.text = String(rules.ripple?.spacing?.mode === "frequency"
+                ? rules.ripple.spacing.spacing_hz / hertzPerMegahertz : exampleRippleSpacingMhz)
+        distance.text = String(rules.ripple?.spacing?.distance_metres ?? exampleEchoDistanceMetres)
+        velocityFactor.text = String(rules.ripple?.spacing?.velocity_factor ?? exampleVelocityFactor)
+        notchCenter.text = String(rules.notch ? rules.notch.center_hz / hertzPerMegahertz : exampleNotchCenterMhz)
+        notchWidth.text = String(rules.notch ? rules.notch.bandwidth_hz / hertzPerMegahertz : exampleNotchWidthMhz)
+        notchDepth.text = String(rules.notch?.depth_db ?? exampleNotchDepthDb)
+        notchEdge.text = String(rules.notch ? rules.notch.edge_hz / hertzPerMegahertz : exampleNotchEdgeMhz)
         outputName.text = exampleOutputFolder
-        edits.text = "[]"
+        selectedEdit = -1
+        editScope.currentIndex = 0
+        editFirst.text = ""; editLast.text = ""; editDb.text = flatDb.text
+        const restored = (source.recipe && source.recipe.edits) || []
+        if (restored.length > maximumEdits) { return false }
         const admitted = coverage.reserveTextFields([flatDb, explicitReadings, missing, first, count, zeroHz,
             ccap, cm, rpd, port, interfaceIndex, epoch, averages, deviation, seed, tiltDb,
             rippleDb, rippleSpacing, distance, velocityFactor, notchCenter, notchWidth,
-            notchDepth, notchEdge, edits, outputName])
+            notchDepth, notchEdge, editFirst, editLast, editDb, outputName])
         initialized = admitted
-        return admitted && refreshRequest()
+        return admitted && refreshRequest(restored.map(edit => ({scope:edit.scope, first_hz:String(edit.first_hz), last_hz:String(edit.last_hz), value_db:String(edit.value_db)})))
     }
 
     /** Admit serialized edits and derived feedback before keeping persistent copies. */
-    function refreshRequest() {
+    function refreshRequest(nextEdits = form.edits) {
         if (!initialized) { return false }
-        const request = makeRequest()
+        const request = makeRequest(nextEdits)
         return coverage.replace({token:form.token,basis:form.basis,labels:form.labels,request:request,
+            edits:nextEdits,editRows:nextEdits.map(edit => editTable.displayRecord(edit, 1)),
             status:busy ? "Preparing upstream work" : preview.request === request
                 ? "Preview ready. Values use quarter-dB file encoding." : "Preview the current design before Apply or Save.",
             error:(host && host.upstreamState ? host.upstreamState.error : "") || draft.error || "",
@@ -131,7 +144,7 @@ WorkbenchDialog {
     /** Preserve empty/invalid decimal drafts for native rejection instead of coercing zero. */
     function numberInput(text) { return text.trim().length ? Number(text) : NaN }
     /** Serialize explicit input fields; this performs no RxMER or resource calculations. */
-    function makeRequest() {
+    function makeRequest(valueEdits) {
         if (!coverage.value || !coverage.value.basis.request) { return "" }
         try {
             const request = Object.assign({}, form.basis.request, {
@@ -144,18 +157,49 @@ WorkbenchDialog {
                 values:sourceMode.currentIndex === 0 ? {kind:"flat",mer_db:numberInput(flatDb.text),count:numberInput(count.text),missing_subcarriers:JSON.parse(missing.text)}
                     : {kind:"samples",readings_db:JSON.parse(explicitReadings.text)}
             })
+            const original = form.basis.recipe || {}
             const all = {mode:"all"}
             const recipe = {
                 random_variation:randomVariation.checked && sourceMode.currentIndex === 0 ? {standard_deviation_db:numberInput(deviation.text),seed:numberInput(seed.text)} : null,
-                tilt:tilt.checked ? {scope:all,tilt_db:numberInput(tiltDb.text)} : null,
-                ripple:ripple.checked ? {scope:all,peak_to_peak_db:numberInput(rippleDb.text),spacing:echoMode.checked
+                tilt:tilt.checked ? {scope:original.tilt?.scope || all,tilt_db:numberInput(tiltDb.text)} : null,
+                ripple:ripple.checked ? {scope:original.ripple?.scope || all,peak_to_peak_db:numberInput(rippleDb.text),spacing:echoMode.checked
                     ? {mode:"echo_distance",distance_metres:numberInput(distance.text),velocity_factor:numberInput(velocityFactor.text)}
                     : {mode:"frequency",spacing_hz:Math.round(numberInput(rippleSpacing.text)*hertzPerMegahertz)}} : null,
-                notch:notch.checked ? {scope:all,center_hz:Math.round(numberInput(notchCenter.text)*hertzPerMegahertz),bandwidth_hz:Math.round(numberInput(notchWidth.text)*hertzPerMegahertz),depth_db:numberInput(notchDepth.text),edge_hz:Math.round(numberInput(notchEdge.text)*hertzPerMegahertz)} : null,
-                edits:JSON.parse(edits.text)
+                notch:notch.checked ? {scope:original.notch?.scope || all,center_hz:Math.round(numberInput(notchCenter.text)*hertzPerMegahertz),bandwidth_hz:Math.round(numberInput(notchWidth.text)*hertzPerMegahertz),depth_db:numberInput(notchDepth.text),edge_hz:Math.round(numberInput(notchEdge.text)*hertzPerMegahertz)} : null,
+                edits:valueEdits.map(edit => ({scope:edit.scope, first_hz:numberInput(edit.first_hz),
+                    last_hz:numberInput(edit.last_hz), value_db:numberInput(edit.value_db)}))
             }
             return JSON.stringify({format:form.basis.format,schema_version:form.basis.schema_version,request:request,recipe:recipe})
         } catch (_) { return "" }
+    }
+
+    // A CMTS design represents one capture. Keep an explicitly selected one-based
+    // scope in a restored or edited record even when it addresses that same capture.
+    function selectValueEdit(index) {
+        const edit = form.edits[index]
+        if (!fieldsAdmitted || !edit) { return }
+        editScope.currentIndex = edit.scope.mode === "range" ? 1 : 0
+        editFirst.text = edit.first_hz; editLast.text = edit.last_hz; editDb.text = edit.value_db
+        selectedEdit = index
+        editFirst.forceActiveFocus()
+    }
+    function storeValueEdit() {
+        if (!fieldsAdmitted || (selectedEdit < 0 && form.edits.length >= maximumEdits)) { return }
+        const next = form.edits.slice()
+        const edit = {scope:editScope.currentIndex === 1 ? {mode:"range",first:1,last:1} : {mode:"all"},
+                      first_hz:editFirst.text, last_hz:editLast.text, value_db:editDb.text}
+        if (selectedEdit < 0) { next.push(edit) }
+        else { next[selectedEdit] = edit }
+        if (refreshRequest(next)) { selectedEdit = -1 }
+    }
+    function removeValueEdit(index) {
+        if (!fieldsAdmitted || index < 0 || index >= form.edits.length) { return }
+        const next = form.edits.slice()
+        next.splice(index, 1)
+        if (refreshRequest(next)) {
+            if (selectedEdit === index) { selectedEdit = -1 }
+            else if (selectedEdit > index) { selectedEdit-- }
+        }
     }
 
     /** Forward an exact accepted preview request through the original draft token. */
@@ -202,62 +246,92 @@ WorkbenchDialog {
                 columnSpacing: dialog.sectionSpacing
                 ColumnLayout {
                     Layout.fillWidth: true
-                    Layout.minimumWidth: dialog.minimumEditorWidth
+                    Layout.minimumWidth: 0
+                    Layout.preferredWidth: dialog.minimumEditorWidth
                     spacing: dialog.fieldSpacing
-                    ComboBox { id:sourceMode; objectName:"usDesignerSource"; Layout.fillWidth:true; model:dialog.form.labels.sources || []; enabled:dialog.fieldsAdmitted;onActivated:dialog.refreshRequest() }
-                    GridLayout {
-                        Layout.fillWidth:true; columns:2; columnSpacing:dialog.fieldSpacing
-                        Caption {text:"Flat RxMER (dB)"}
+                    ConfigurationHeader { theme: dialog.theme }
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Baseline source"
+                        ComboBox { id:sourceMode; objectName:"usDesignerSource"; Accessible.name:"CMTS RxMER baseline source"; Layout.fillWidth:true; model:dialog.form.labels.sources || []; enabled:dialog.fieldsAdmitted;onActivated:dialog.refreshRequest() }
+                    }
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Flat RxMER"; unit: "dB"
                         Input {id:flatDb;objectName:"usDesignerFlatDb";enabled:dialog.fieldsAdmitted && sourceMode.currentIndex === 0;Accessible.name:"Flat RxMER in dB"}
-                        Caption {text:"Carrier spacing"}
-                        ComboBox {id:spacing;objectName:"usDesignerSpacing";Layout.fillWidth:true;model:dialog.form.labels.spacings || [];enabled:dialog.fieldsAdmitted;onActivated:dialog.refreshRequest()}
-                        Caption {text:"First physical carrier"}
+                    }
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Carrier spacing"; unit: "kHz"
+                        ComboBox {id:spacing;objectName:"usDesignerSpacing";Accessible.name:"Carrier spacing in kHz";Layout.fillWidth:true;model:dialog.form.labels.spacings || [];enabled:dialog.fieldsAdmitted;onActivated:dialog.refreshRequest()}
+                    }
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "First physical carrier"
                         Input {id:first;objectName:"usDesignerFirst";Accessible.name:"First physical carrier"}
-                        Caption {text:"Reading count"}
+                    }
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Reading count"
                         Input {id:count;objectName:"usDesignerCount";enabled:dialog.fieldsAdmitted && sourceMode.currentIndex === 0;Accessible.name:"Reading count"}
-                        Caption {text:"Carrier zero (Hz)"}
+                    }
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Carrier zero"; unit: "Hz"
                         Input {id:zeroHz;objectName:"usDesignerZeroHz";Accessible.name:"Physical carrier zero frequency in Hz"}
                     }
                     CheckBox {id:randomVariation;objectName:"usDesignerRandom";text:"Random variation";enabled:dialog.fieldsAdmitted && sourceMode.currentIndex === 0;onToggled:dialog.refreshRequest()}
-                    GridLayout {
-                        Layout.fillWidth:true;columns:4;enabled:randomVariation.checked && randomVariation.enabled
-                        Caption {text:"Std dev (dB)"}
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Standard deviation"; unit: "dB"
+                        enabled:randomVariation.checked && randomVariation.enabled
                         Input {id:deviation;objectName:"usDesignerDeviation";text:String(dialog.exampleDeviationDb);Accessible.name:"Random standard deviation in dB"}
-                        Caption {text:"Seed"}
+                    }
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Random seed"
+                        enabled:randomVariation.checked && randomVariation.enabled
                         Input {id:seed;objectName:"usDesignerSeed";text:String(dialog.exampleRandomSeed);Accessible.name:"Independent random seed"}
                     }
-                    RowLayout {
-                        Layout.fillWidth:true
-                        CheckBox {id:tilt;objectName:"usDesignerTilt";text:"RxMER tilt";enabled:dialog.fieldsAdmitted;onToggled:dialog.refreshRequest()}
+                    CheckBox {id:tilt;objectName:"usDesignerTilt";text:"RxMER tilt";enabled:dialog.fieldsAdmitted;onToggled:dialog.refreshRequest()}
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "High minus low tilt"; unit: "dB"
+                        enabled:tilt.checked
                         Input {id:tiltDb;objectName:"usDesignerTiltDb";text:String(dialog.exampleTiltDb);enabled:dialog.fieldsAdmitted && tilt.checked;Accessible.name:"Signed high minus low frequency tilt in dB"}
-                        Caption {text:"dB"}
                     }
                     CheckBox {id:ripple;objectName:"usDesignerRipple";text:"Ripple";enabled:dialog.fieldsAdmitted;onToggled:dialog.refreshRequest()}
-                    GridLayout {
-                        Layout.fillWidth:true;columns:2;enabled:ripple.checked
-                        Caption {text:"Peak-to-peak (dB)"}
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Peak-to-peak ripple"; unit: "dB"
+                        enabled:ripple.checked
                         Input {id:rippleDb;objectName:"usDesignerRippleDb";text:String(dialog.exampleRippleDb);Accessible.name:"Ripple peak to peak in dB"}
-                        Caption {text:"Crest spacing (MHz)"}
+                    }
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Crest spacing"; unit: "MHz"
+                        enabled:ripple.checked
                         Input {id:rippleSpacing;objectName:"usDesignerRippleSpacing";text:String(dialog.exampleRippleSpacingMhz);enabled:dialog.fieldsAdmitted && !echoMode.checked;Accessible.name:"Ripple crest spacing in MHz"}
                     }
                     CheckBox {id:echoMode;objectName:"usDesignerEchoMode";text:"Use echo-distance spacing helper";enabled:dialog.fieldsAdmitted && ripple.checked;onToggled:dialog.refreshRequest()}
-                    GridLayout {
-                        visible:echoMode.checked;Layout.fillWidth:true;columns:4;enabled:ripple.checked
-                        Caption {text:"Distance (m)"}
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Echo distance"; unit: "m"
+                        visible:echoMode.checked;enabled:ripple.checked
                         Input {id:distance;text:String(dialog.exampleEchoDistanceMetres);Accessible.name:"Echo helper distance in metres"}
-                        Caption {text:"VF"}
+                    }
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Velocity factor"
+                        visible:echoMode.checked;enabled:ripple.checked
                         Input {id:velocityFactor;text:String(dialog.exampleVelocityFactor);Accessible.name:"Echo helper velocity factor"}
                     }
                     CheckBox {id:notch;objectName:"usDesignerNotch";text:"LTE / 5G-style notch";enabled:dialog.fieldsAdmitted;onToggled:dialog.refreshRequest()}
-                    GridLayout {
-                        Layout.fillWidth:true;columns:4;enabled:notch.checked
-                        Caption {text:"Center (MHz)"}
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Notch center"; unit: "MHz"
+                        enabled:notch.checked
                         Input {id:notchCenter;objectName:"usDesignerNotchCenter";text:String(dialog.exampleNotchCenterMhz);Accessible.name:"Notch center in MHz"}
-                        Caption {text:"Width (MHz)"}
+                    }
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Notch width"; unit: "MHz"
+                        enabled:notch.checked
                         Input {id:notchWidth;objectName:"usDesignerNotchWidth";text:String(dialog.exampleNotchWidthMhz);Accessible.name:"Notch width in MHz"}
-                        Caption {text:"Depth (dB)"}
+                    }
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Notch depth"; unit: "dB"
+                        enabled:notch.checked
                         Input {id:notchDepth;objectName:"usDesignerNotchDepth";text:String(dialog.exampleNotchDepthDb);Accessible.name:"Notch depth in dB"}
-                        Caption {text:"Edge (MHz)"}
+                    }
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Notch edge"; unit: "MHz"
+                        enabled:notch.checked
                         Input {id:notchEdge;objectName:"usDesignerNotchEdge";text:String(dialog.exampleNotchEdgeMhz);Accessible.name:"Notch edge width in MHz"}
                     }
                 }
@@ -274,35 +348,91 @@ WorkbenchDialog {
                     Caption {objectName:"usDesignerLegend";text:"Dashed: starting values · Solid: designed"}
                     Label {Layout.fillWidth:true;wrapMode:Text.WordWrap;color:dialog.theme.muted;text:dialog.form.status}
                     CheckBox {id:metadata;objectName:"usDesignerMetadata";text:"CMTS Metadata and Advanced Inputs";enabled:dialog.fieldsAdmitted}
-                    GridLayout {
-                        visible:metadata.checked;Layout.fillWidth:true;columns:2
-                        Caption {text:"CCAP ID"}
-                        Input {id:ccap;objectName:"usDesignerCcap";maximumLength:dialog.limits.metadata_characters || 0;Accessible.name:"Synthetic CCAP identity"}
-                        Caption {text:"CM MAC"}
-                        Input {id:cm;objectName:"usDesignerCm";Accessible.name:"CM MAC in hexadecimal"}
-                        Caption {text:"RPD ID"}
-                        Input {id:rpd;Accessible.name:"RPD identity in hexadecimal"}
-                        Caption {text:"RPD port"}
-                        Input {id:port;Accessible.name:"RPD port"}
-                        Caption {text:"Interface index"}
-                        Input {id:interfaceIndex;Accessible.name:"Upstream interface index"}
-                        Caption {text:"Epoch seconds"}
-                        Input {id:epoch;Accessible.name:"Synthetic capture epoch seconds"}
-                        Caption {text:"Averages metadata"}
-                        Input {id:averages;Accessible.name:"Number of averages metadata"}
-                        CheckBox {id:preEq;text:"Pre-Eq enabled";Layout.columnSpan:2;onToggled:dialog.refreshRequest()}
-                        Caption {text:"Range policy"}
-                        ComboBox {id:rangePolicy;Layout.fillWidth:true;model:dialog.form.labels.policies || [];onActivated:dialog.refreshRequest()}
-                        Caption {text:"Missing carrier indices (JSON)"}
-                        Input {id:missing;objectName:"usDesignerMissing";maximumLength:dialog.limits.request_bytes || 0;Accessible.name:"Missing physical carrier indices as JSON"}
-                        Caption {text:"Explicit readings (JSON)"}
-                        Input {id:explicitReadings;objectName:"usDesignerReadings";maximumLength:dialog.limits.request_bytes || 0;enabled:dialog.fieldsAdmitted && sourceMode.currentIndex === 1;Accessible.name:"Explicit dB and null readings as JSON"}
-                        Caption {text:"Exact value edits (JSON)"}
-                        Input {id:edits;objectName:"usDesignerEdits";maximumLength:dialog.limits.request_bytes || 0;Accessible.name:"Exact frequency value edits as JSON"}
+                    ColumnLayout {
+                        visible:metadata.checked;Layout.fillWidth:true;spacing:0
+                        ConfigurationHeader { theme: dialog.theme }
+                        ConfigurationRow {
+                            theme: dialog.theme; parameter: "CCAP ID"
+                            Input {id:ccap;objectName:"usDesignerCcap";maximumLength:dialog.limits.metadata_characters || 0;Accessible.name:"Synthetic CCAP identity"}
+                        }
+                        ConfigurationRow {
+                            theme: dialog.theme; parameter: "CM MAC"
+                            Input {id:cm;objectName:"usDesignerCm";Accessible.name:"CM MAC in hexadecimal"}
+                        }
+                        ConfigurationRow {
+                            theme: dialog.theme; parameter: "RPD ID"
+                            Input {id:rpd;Accessible.name:"RPD identity in hexadecimal"}
+                        }
+                        ConfigurationRow {
+                            theme: dialog.theme; parameter: "RPD port"
+                            Input {id:port;Accessible.name:"RPD port"}
+                        }
+                        ConfigurationRow {
+                            theme: dialog.theme; parameter: "Interface index"
+                            Input {id:interfaceIndex;Accessible.name:"Upstream interface index"}
+                        }
+                        ConfigurationRow {
+                            theme: dialog.theme; parameter: "Capture epoch"; unit: "s"
+                            Input {id:epoch;Accessible.name:"Synthetic capture epoch seconds"}
+                        }
+                        ConfigurationRow {
+                            theme: dialog.theme; parameter: "Number of averages"
+                            Input {id:averages;Accessible.name:"Number of averages metadata"}
+                        }
+                        ConfigurationRow {
+                            theme: dialog.theme; parameter: "Pre-Eq enabled"
+                            CheckBox {id:preEq;Accessible.name:"Pre-Eq enabled";onToggled:dialog.refreshRequest()}
+                        }
+                        ConfigurationRow {
+                            theme: dialog.theme; parameter: "Range policy"
+                            ComboBox {id:rangePolicy;Accessible.name:"Output range policy";Layout.fillWidth:true;model:dialog.form.labels.policies || [];onActivated:dialog.refreshRequest()}
+                        }
+                        ConfigurationRow {
+                            theme: dialog.theme; parameter: "Missing physical carrier indices (JSON)"
+                            Input {id:missing;objectName:"usDesignerMissing";maximumLength:dialog.limits.request_bytes || 0;Accessible.name:"Missing physical carrier indices as JSON"}
+                        }
+                        ConfigurationRow {
+                            theme: dialog.theme; parameter: "Explicit readings (JSON)"; unit: "dB"
+                            Input {id:explicitReadings;objectName:"usDesignerReadings";maximumLength:dialog.limits.request_bytes || 0;enabled:dialog.fieldsAdmitted && sourceMode.currentIndex === 1;Accessible.name:"Explicit dB and null readings as JSON"}
+                        }
+                        ConfigurationRow {
+                            theme: dialog.theme; parameter: "First carrier center"; unit: "Hz"
+                            Input { id: editFirst; objectName:"usDesignerEditFirst"; Accessible.name: "First carrier center in Hz"; onTextEdited: {} }
+                        }
+                        ConfigurationRow {
+                            theme: dialog.theme; parameter: "Last carrier center"; unit: "Hz"
+                            Input { id: editLast; objectName:"usDesignerEditLast"; Accessible.name: "Last carrier center in Hz"; onTextEdited: {} }
+                        }
+                        ConfigurationRow {
+                            theme: dialog.theme; parameter: "Replacement RxMER"; unit: "dB"
+                            Input { id: editDb; objectName:"usDesignerEditDb"; Accessible.name: "Replacement RxMER in dB"; onTextEdited: {} }
+                        }
+                        ConfigurationRow {
+                            theme: dialog.theme; parameter: "Capture scope"
+                            ComboBox { id:editScope; objectName:"usDesignerEditScope"; Accessible.name:"Exact-value edit capture scope"; model:dialog.form.labels.scopes || []; enabled:dialog.fieldsAdmitted }
+                        }
+                        RowLayout {
+                            WorkbenchActionButton {
+                                theme:dialog.theme; objectName:"usDesignerAddEdit"
+                                text:dialog.selectedEdit < 0 ? "Add value edit" : "Update value edit"
+                                enabled:dialog.fieldsAdmitted && (dialog.selectedEdit >= 0 || dialog.maximumEdits > 0 && (dialog.form.edits || []).length < dialog.maximumEdits)
+                                onClicked:dialog.storeValueEdit()
+                            }
+                            WorkbenchActionButton {
+                                theme:dialog.theme; visible:dialog.selectedEdit >= 0; text:"Cancel edit"
+                                onClicked:dialog.selectedEdit = -1
+                            }
+                        }
+                        RxmerValueEditTable {
+                            id:editTable; theme:dialog.theme; frequencyUnit:"Hz"; objectName:"usDesignerEditTable"
+                            records: dialog.form.editRows || []
+                            visible: records.length > 0
+                            onEditRequested: index => dialog.selectValueEdit(index)
+                            onRemoveRequested: index => dialog.removeValueEdit(index)
+                        }
                     }
-                    RowLayout {
-                        Layout.fillWidth:true
-                        Caption {text:"New output folder"}
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "New output folder"
                         Input {id:outputName;objectName:"usDesignerOutputName";text:dialog.exampleOutputFolder;maximumLength:dialog.limits.output_name_characters || 0;Accessible.name:"New output bundle folder name"}
                     }
                     Label {visible:!!dialog.form.saved;Layout.fillWidth:true;wrapMode:Text.WrapAnywhere;color:dialog.theme.accent;text:dialog.form.saved}

@@ -61,6 +61,8 @@ WorkbenchDialog {
     property int viewStart: 0
     property int viewCount: 0
     readonly property var valueEdits: presentation.value ? presentation.value.valueEdits : []
+    property int selectedEdit: -1
+    readonly property int twoPaneWidth: 760
     property bool initializing: false
     property bool working: false
     readonly property string errorMessage: presentation.value ? presentation.value.errorMessage : ""
@@ -193,7 +195,7 @@ WorkbenchDialog {
         return presentation.replace({information: nextInformation, viewport: nextViewport,
             valueEdits: nextEdits, errorMessage: nextError, diagnostic: nextDiagnostic,display:{
                 sources:["Imported captures","New flat sequence"],captures:(nextInformation.imported_count || 0)+" captures",
-                edits:nextEdits.map(function(edit){return (edit.first_hz/dialog.hertzPerMegahertz)+"–"+(edit.last_hz/dialog.hertzPerMegahertz)+" MHz: "+edit.value_db+" dB"})}})
+                edits:nextEdits.map(edit => editTable.displayRecord(edit, dialog.hertzPerMegahertz))}})
     }
     function document() { return JSON.stringify({source:source.currentIndex === 0 ? "imported":"flat",capture_count:captureCount,baseline_db:Number(baseline.text),recipe:recipe()}) }
     function refresh() {
@@ -224,6 +226,7 @@ WorkbenchDialog {
             if (!replaceState(nextInformation, nextViewport, nextEdits, nextError, nextDiagnostic)) {
                 return false
             }
+            selectedEdit = -1
             viewStart = fullSpanStart
             viewCount = fullSpanCount
             if (information.request) {
@@ -258,15 +261,37 @@ WorkbenchDialog {
         if (!editorTextAdmitted) {
             return false
         }
-        const next = valueEdits.concat([editText({scope:editScope.value(),first_hz:Math.round(Number(editFirst.text)*dialog.hertzPerMegahertz),last_hz:Math.round(Number(editLast.text)*dialog.hertzPerMegahertz),value_db:Number(editDb.text)})])
-        if (replaceState(information, viewport, next, errorMessage, diagnostic)) {
-            refresh()
+        const next = valueEdits.slice()
+        const edit = editText({scope:editScope.value(),
+            first_hz:Math.round(Number(editFirst.text)*hertzPerMegahertz),
+            last_hz:Math.round(Number(editLast.text)*hertzPerMegahertz),value_db:Number(editDb.text)})
+        if (selectedEdit >= 0) {
+            next[selectedEdit] = edit
+        } else {
+            if (!limitsAvailable || next.length >= domainLimits.maximum_value_edits) { return false }
+            next.push(edit)
         }
+        if (replaceState(information, viewport, next, errorMessage, diagnostic)) {
+            selectedEdit = -1
+            return refresh()
+        }
+        return false
+    }
+    function selectValueEdit(index) {
+        const edit = valueEdits[index]
+        if (!edit || !editorTextAdmitted || !editScope.restore(edit.scope)) { return }
+        editFirst.text = String(Number(edit.first_hz) / hertzPerMegahertz)
+        editLast.text = String(Number(edit.last_hz) / hertzPerMegahertz)
+        editDb.text = edit.value_db
+        selectedEdit = index
+        editFirst.forceActiveFocus()
     }
     function removeValueEdit(index) {
         const next = valueEdits.slice()
         next.splice(index, 1)
         if (replaceState(information, viewport, next, errorMessage, diagnostic)) {
+            if (selectedEdit === index) { selectedEdit = -1 }
+            else if (selectedEdit > index) { selectedEdit-- }
             refresh()
         }
     }
@@ -317,25 +342,36 @@ WorkbenchDialog {
     }
     contentItem:ColumnLayout {
         spacing:10
-        RowLayout {
-            enabled:!dialog.working
-            Label {text:"Baseline";color:theme.text}
-            ComboBox {id:source;objectName:"designerSource";model:presentation.value ? presentation.value.display.sources : [];Layout.preferredWidth:200;onActivated:dialog.refresh()}
-            Label {text:source.currentIndex === 0 && presentation.value ? presentation.value.display.captures : "Captures";color:theme.muted}
-            TextField {id:count;objectName:"designerCount";visible:source.currentIndex === 1;text:presentation.textAdmitted ? String(dialog.exampleFlatCaptureCount) : "";enabled:presentation.textAdmitted;Layout.preferredWidth:65;validator:IntValidator {bottom:1;top:dialog.maximumCaptures}
- onEditingFinished:dialog.refresh()}
-            Label {visible:source.currentIndex === 1;text:"Flat RxMER (dB)";color:theme.text}
-            TextField {id:baseline;visible:source.currentIndex === 1;text:presentation.textAdmitted ? String(dialog.exampleFlatBaselineDb) : "";enabled:presentation.textAdmitted;Layout.preferredWidth:65;onEditingFinished:dialog.refresh()}
-            Item {Layout.fillWidth:true}
-        }
-        RowLayout {
-            Layout.fillWidth:true;Layout.fillHeight:true;spacing:18
+        GridLayout {
+            Layout.fillWidth:true; Layout.fillHeight:true; columnSpacing:18
+            columns: width >= dialog.twoPaneWidth ? 2 : 1
             ScrollView {
                 id:effectsScroll;objectName:"designerEffectsScroll"
-                Layout.preferredWidth:400;Layout.fillHeight:true;clip:true;enabled:!dialog.working
+                Layout.preferredWidth:420;Layout.minimumWidth:0;Layout.fillWidth:parent.columns === 1;Layout.fillHeight:true;clip:true;enabled:!dialog.working
                 contentWidth:availableWidth
                 ColumnLayout {
                     width:effectsScroll.availableWidth;spacing:8
+                    ConfigurationHeader { theme: dialog.theme }
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Baseline source"
+                        ComboBox {id:source;objectName:"designerSource";Accessible.name:"Designer baseline source";model:presentation.value ? presentation.value.display.sources : [];onActivated:dialog.refresh()}
+                    }
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Capture count"
+                        visible: source.currentIndex === 1
+                        TextField {id:count;objectName:"designerCount";Accessible.name:"Synthetic capture count";text:presentation.textAdmitted ? String(dialog.exampleFlatCaptureCount) : "";enabled:presentation.textAdmitted;Layout.preferredWidth:65;validator:IntValidator {bottom:1;top:dialog.maximumCaptures}
+                            onEditingFinished:dialog.refresh()}
+                    }
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Imported captures"
+                        visible: source.currentIndex === 0
+                        Label { text:presentation.value ? presentation.value.display.captures : ""; color:dialog.theme.text; verticalAlignment:Text.AlignVCenter }
+                    }
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Flat RxMER"; unit: "dB"
+                        visible: source.currentIndex === 1
+                        TextField {id:baseline;Accessible.name:"Flat RxMER in dB";text:presentation.textAdmitted ? String(dialog.exampleFlatBaselineDb) : "";enabled:presentation.textAdmitted;Layout.preferredWidth:65;onEditingFinished:dialog.refresh()}
+                    }
                     Label {text:"Starting variation";color:theme.accent;font.bold:true}
                     CheckBox {
                         id:randomVariation;objectName:"designerRandomVariation";text:"Random variation";enabled:source.currentIndex === 1
@@ -343,22 +379,24 @@ WorkbenchDialog {
                         ToolTip.delay: theme.tooltipDelayMs; ToolTip.visible:hovered || visualFocus
                         ToolTip.text:"Independent normally distributed dB offsets across all subcarriers. Available only for a new flat sequence; applied before tilt, ripple and notch."
                     }
-                    RowLayout {
-                        enabled:source.currentIndex === 1 && randomVariation.checked;opacity:enabled ? 1:0.5
-                        Label {text:"Std deviation (dB)";color:theme.text}
-                        TextField {id:randomDeviation;objectName:"designerRandomDeviation";text:presentation.textAdmitted ? String(dialog.exampleRandomStandardDeviationDb) : "";enabled:presentation.textAdmitted;Layout.preferredWidth:65;onEditingFinished:dialog.refresh();Accessible.name:"Random variation standard deviation in dB"}
-                        StepButtons {
-                            theme:dialog.theme;namePrefix:"designerRandomDeviation"
-                            canIncrease:dialog.limitsAvailable && randomDeviation.text.trim().length>0 && Number.isFinite(Number(randomDeviation.text)) && Number(randomDeviation.text)>=0 && Number(randomDeviation.text)<=dialog.domainLimits.maximum_random_standard_deviation_db-dialog.randomDeviationStepDb
-                            canDecrease:dialog.limitsAvailable && randomDeviation.text.trim().length>0 && Number.isFinite(Number(randomDeviation.text)) && Number(randomDeviation.text)>=dialog.randomDeviationStepDb && Number(randomDeviation.text)<=dialog.domainLimits.maximum_random_standard_deviation_db
-                            increaseDescription:"Increase standard deviation by 0.5 dB";decreaseDescription:"Decrease standard deviation by 0.5 dB"
-                            onIncreaseRequested:{randomDeviation.text=String(Number(randomDeviation.text)+dialog.randomDeviationStepDb);dialog.refresh()}
-                            onDecreaseRequested:{randomDeviation.text=String(Number(randomDeviation.text)-dialog.randomDeviationStepDb);dialog.refresh()}
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Standard deviation"; unit: "dB"
+                        enabled:source.currentIndex === 1 && randomVariation.checked
+                        RowLayout {
+                            TextField {id:randomDeviation;objectName:"designerRandomDeviation";text:presentation.textAdmitted ? String(dialog.exampleRandomStandardDeviationDb) : "";enabled:presentation.textAdmitted;Layout.fillWidth:true;Layout.minimumWidth:0;Layout.preferredWidth:65;onEditingFinished:dialog.refresh();Accessible.name:"Random variation standard deviation in dB"}
+                            StepButtons {
+                                theme:dialog.theme;namePrefix:"designerRandomDeviation"
+                                canIncrease:dialog.limitsAvailable && randomDeviation.text.trim().length>0 && Number.isFinite(Number(randomDeviation.text)) && Number(randomDeviation.text)>=0 && Number(randomDeviation.text)<=dialog.domainLimits.maximum_random_standard_deviation_db-dialog.randomDeviationStepDb
+                                canDecrease:dialog.limitsAvailable && randomDeviation.text.trim().length>0 && Number.isFinite(Number(randomDeviation.text)) && Number(randomDeviation.text)>=dialog.randomDeviationStepDb && Number(randomDeviation.text)<=dialog.domainLimits.maximum_random_standard_deviation_db
+                                increaseDescription:"Increase standard deviation by 0.5 dB";decreaseDescription:"Decrease standard deviation by 0.5 dB"
+                                onIncreaseRequested:{randomDeviation.text=String(Number(randomDeviation.text)+dialog.randomDeviationStepDb);dialog.refresh()}
+                                onDecreaseRequested:{randomDeviation.text=String(Number(randomDeviation.text)-dialog.randomDeviationStepDb);dialog.refresh()}
+                            }
                         }
                     }
-                    RowLayout {
-                        enabled:source.currentIndex === 1 && randomVariation.checked;opacity:enabled ? 1:0.5
-                        Label {text:"Random seed";color:theme.text}
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Random seed"
+                        enabled:source.currentIndex === 1 && randomVariation.checked
                         TextField {id:randomSeed;objectName:"designerRandomSeed";text:presentation.textAdmitted ? String(dialog.exampleRandomSeed) : "";enabled:presentation.textAdmitted;Layout.preferredWidth:110;onEditingFinished:dialog.refresh();Accessible.name:"Designer random seed"
                             ToolTip.delay: theme.tooltipDelayMs; ToolTip.visible:hovered || (activeFocus && (focusReason === Qt.TabFocusReason || focusReason === Qt.BacktabFocusReason || focusReason === Qt.ShortcutFocusReason));ToolTip.text:"Use the same seed to reproduce the same pattern. Each capture has a different pattern. This is separate from simulation Noise Seed."}
                     }
@@ -366,7 +404,30 @@ WorkbenchDialog {
                     Rectangle {Layout.fillWidth:true;height:1;color:theme.line}
                     Label {text:"Frequency effects";color:theme.accent;font.bold:true}
                     CheckBox {id:tilt;objectName:"designerTilt";text:"RxMER tilt";onToggled:dialog.refresh()}
-                    RowLayout {enabled:tilt.checked;opacity:enabled ? 1:0.5
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "High minus low tilt"; unit: "dB"
+                        enabled:tilt.checked
+                        RowLayout {
+                            TextField {
+                                id:tiltDb;objectName:"designerTiltDb";text:presentation.textAdmitted ? String(dialog.exampleTiltDb) : "";enabled:presentation.textAdmitted;Layout.fillWidth:true;Layout.minimumWidth:0;Layout.preferredWidth:80
+                                Accessible.name:"High minus low edge tilt in dB"
+                                onEditingFinished:dialog.refresh()
+                                Keys.onUpPressed:dialog.stepTilt(dialog.tiltStepDb)
+                                Keys.onDownPressed:dialog.stepTilt(-dialog.tiltStepDb)
+                            }
+                            StepButtons {
+                                theme:dialog.theme;namePrefix:"designerTilt"
+                                canIncrease:dialog.canStepTilt(dialog.tiltStepDb);canDecrease:dialog.canStepTilt(-dialog.tiltStepDb)
+                                increaseDescription:"Increase RxMER tilt by 1 dB"
+                                decreaseDescription:"Decrease RxMER tilt by 1 dB"
+                                onIncreaseRequested:dialog.stepTilt(dialog.tiltStepDb)
+                                onDecreaseRequested:dialog.stepTilt(-dialog.tiltStepDb)
+                            }
+                        }
+                    }
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Tilt direction"
+                        enabled:tilt.checked
                         WorkbenchActionButton {
                             theme:dialog.theme;objectName:"designerTiltDirection";text:Number(tiltDb.text)<0 ? "Low ← High":"Low → High";compact:true
                             enabled:dialog.canStepTilt(0) && Number(tiltDb.text)!==0
@@ -376,162 +437,182 @@ WorkbenchDialog {
                             ToolTip.text:"The arrow points toward the higher MER edge. Click to reverse direction, keeping the same magnitude. Positive dB raises the high-frequency edge; negative dB lowers it."
                             Accessible.description:ToolTip.text
                         }
-                        TextField {
-                            id:tiltDb;objectName:"designerTiltDb";text:presentation.textAdmitted ? String(dialog.exampleTiltDb) : "";enabled:presentation.textAdmitted;Layout.preferredWidth:80
-                            Accessible.name:"High minus low edge tilt in dB"
-                            onEditingFinished:dialog.refresh()
-                            Keys.onUpPressed:dialog.stepTilt(dialog.tiltStepDb)
-                            Keys.onDownPressed:dialog.stepTilt(-dialog.tiltStepDb)
-                        }
-                        Label {text:"dB";color:theme.text}
-                        StepButtons {
-                            theme:dialog.theme;namePrefix:"designerTilt"
-                            canIncrease:dialog.canStepTilt(dialog.tiltStepDb);canDecrease:dialog.canStepTilt(-dialog.tiltStepDb)
-                            increaseDescription:"Increase RxMER tilt by 1 dB"
-                            decreaseDescription:"Decrease RxMER tilt by 1 dB"
-                            onIncreaseRequested:dialog.stepTilt(dialog.tiltStepDb)
-                            onDecreaseRequested:dialog.stepTilt(-dialog.tiltStepDb)
-                        }
-
                     }
                     RxmerDesignScope {id:tiltScope;objectName:"designerTiltScope";enabled:tilt.checked;opacity:enabled ? 1:0.5;theme:dialog.theme;captureCount:dialog.captureCount;maximumCaptures:dialog.maximumCaptures;onEdited:dialog.refresh()}
                     Rectangle {Layout.fillWidth:true; height:1;color:theme.line}
                     CheckBox {id:ripple;objectName:"designerRipple";text:"Ripple";onToggled:dialog.refresh()}
-                    RowLayout {
-                        Label {text:"Peak-to-peak (dB)";color:theme.text}
-                        TextField {
-                            id:rippleDb;objectName:"designerRippleDb";text:presentation.textAdmitted ? String(dialog.exampleRippleDepthDb) : "";enabled:presentation.textAdmitted;Layout.preferredWidth:80
-                            Accessible.name:"Ripple peak-to-peak depth in dB"
-                            onEditingFinished:dialog.refresh()
-                            Keys.onUpPressed:dialog.stepRipple(rippleDb,dialog.rippleDepthStepDb)
-                            Keys.onDownPressed:dialog.stepRipple(rippleDb,-dialog.rippleDepthStepDb)
-                        }
-                        StepButtons {
-                            theme:dialog.theme;namePrefix:"designerRippleDepth"
-                            canIncrease:dialog.canStepRipple(rippleDb,dialog.rippleDepthStepDb);canDecrease:dialog.canStepRipple(rippleDb,-dialog.rippleDepthStepDb)
-                            increaseDescription:"Increase ripple peak-to-peak by 1 dB"
-                            decreaseDescription:"Decrease ripple peak-to-peak by 1 dB"
-                            onIncreaseRequested:dialog.stepRipple(rippleDb,dialog.rippleDepthStepDb)
-                            onDecreaseRequested:dialog.stepRipple(rippleDb,-dialog.rippleDepthStepDb)
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Peak-to-peak ripple"; unit: "dB"
+                        RowLayout {
+                            TextField {
+                                id:rippleDb;objectName:"designerRippleDb";text:presentation.textAdmitted ? String(dialog.exampleRippleDepthDb) : "";enabled:presentation.textAdmitted;Layout.fillWidth:true;Layout.minimumWidth:0;Layout.preferredWidth:80
+                                Accessible.name:"Ripple peak-to-peak depth in dB"
+                                onEditingFinished:dialog.refresh()
+                                Keys.onUpPressed:dialog.stepRipple(rippleDb,dialog.rippleDepthStepDb)
+                                Keys.onDownPressed:dialog.stepRipple(rippleDb,-dialog.rippleDepthStepDb)
+                            }
+                            StepButtons {
+                                theme:dialog.theme;namePrefix:"designerRippleDepth"
+                                canIncrease:dialog.canStepRipple(rippleDb,dialog.rippleDepthStepDb);canDecrease:dialog.canStepRipple(rippleDb,-dialog.rippleDepthStepDb)
+                                increaseDescription:"Increase ripple peak-to-peak by 1 dB"
+                                decreaseDescription:"Decrease ripple peak-to-peak by 1 dB"
+                                onIncreaseRequested:dialog.stepRipple(rippleDb,dialog.rippleDepthStepDb)
+                                onDecreaseRequested:dialog.stepRipple(rippleDb,-dialog.rippleDepthStepDb)
+                            }
                         }
                     }
                     CheckBox {id:distanceMode;objectName:"designerRippleDistanceMode";text:"Use echo-distance spacing helper";onToggled:dialog.refresh();ToolTip.delay: theme.tooltipDelayMs; ToolTip.visible:hovered || visualFocus;ToolTip.text:"Assumes a round-trip cable cavity: crest spacing = c × velocity factor / (2 × distance). Depth is an independent MER edit; no RF phase is modeled."}
-                    RowLayout {
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Crest spacing"; unit: "MHz"
                         visible:!distanceMode.checked
-                        Label {text:"Crest spacing (MHz)";color:theme.text}
-                        TextField {
-                            id:spacing;objectName:"designerRippleSpacing";text:presentation.textAdmitted ? String(dialog.exampleRippleSpacingHz/dialog.hertzPerMegahertz) : "";enabled:presentation.textAdmitted;Layout.preferredWidth:80
-                            Accessible.name:"Ripple crest spacing in MHz"
-                            onEditingFinished:dialog.refresh()
-                            Keys.onUpPressed:dialog.stepRipple(spacing,dialog.rippleSpacingStepMhz)
-                            Keys.onDownPressed:dialog.stepRipple(spacing,-dialog.rippleSpacingStepMhz)
-                        }
-                        StepButtons {
-                            theme:dialog.theme;namePrefix:"designerRippleSpacing"
-                            canIncrease:dialog.canStepRipple(spacing,dialog.rippleSpacingStepMhz);canDecrease:dialog.canStepRipple(spacing,-dialog.rippleSpacingStepMhz)
-                            increaseDescription:"Increase ripple crest spacing by 1 MHz"
-                            decreaseDescription:"Decrease ripple crest spacing by 1 MHz"
-                            onIncreaseRequested:dialog.stepRipple(spacing,dialog.rippleSpacingStepMhz)
-                            onDecreaseRequested:dialog.stepRipple(spacing,-dialog.rippleSpacingStepMhz)
+                        RowLayout {
+                            TextField {
+                                id:spacing;objectName:"designerRippleSpacing";text:presentation.textAdmitted ? String(dialog.exampleRippleSpacingHz/dialog.hertzPerMegahertz) : "";enabled:presentation.textAdmitted;Layout.fillWidth:true;Layout.minimumWidth:0;Layout.preferredWidth:80
+                                Accessible.name:"Ripple crest spacing in MHz"
+                                onEditingFinished:dialog.refresh()
+                                Keys.onUpPressed:dialog.stepRipple(spacing,dialog.rippleSpacingStepMhz)
+                                Keys.onDownPressed:dialog.stepRipple(spacing,-dialog.rippleSpacingStepMhz)
+                            }
+                            StepButtons {
+                                theme:dialog.theme;namePrefix:"designerRippleSpacing"
+                                canIncrease:dialog.canStepRipple(spacing,dialog.rippleSpacingStepMhz);canDecrease:dialog.canStepRipple(spacing,-dialog.rippleSpacingStepMhz)
+                                increaseDescription:"Increase ripple crest spacing by 1 MHz"
+                                decreaseDescription:"Decrease ripple crest spacing by 1 MHz"
+                                onIncreaseRequested:dialog.stepRipple(spacing,dialog.rippleSpacingStepMhz)
+                                onDecreaseRequested:dialog.stepRipple(spacing,-dialog.rippleSpacingStepMhz)
+                            }
                         }
                     }
-                    RowLayout {visible:distanceMode.checked;Label {text:"Distance (m)";color:theme.text}
-TextField {id:distance;text:presentation.textAdmitted ? String(dialog.exampleEchoDistanceMetres) : "";enabled:presentation.textAdmitted;Layout.preferredWidth:70;onEditingFinished:dialog.refresh()}
-Label {text:"VF";color:theme.text}
-TextField {id:vf;text:presentation.textAdmitted ? String(dialog.exampleVelocityFactor) : "";enabled:presentation.textAdmitted;Layout.preferredWidth:65;onEditingFinished:dialog.refresh()} }
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Echo distance"; unit: "m"
+                        visible:distanceMode.checked
+                        TextField {id:distance;Accessible.name:"Echo distance in metres";text:presentation.textAdmitted ? String(dialog.exampleEchoDistanceMetres) : "";enabled:presentation.textAdmitted;Layout.preferredWidth:70;onEditingFinished:dialog.refresh()}
+                    }
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Velocity factor"
+                        visible:distanceMode.checked
+                        TextField {id:vf;Accessible.name:"Velocity factor";text:presentation.textAdmitted ? String(dialog.exampleVelocityFactor) : "";enabled:presentation.textAdmitted;Layout.preferredWidth:65;onEditingFinished:dialog.refresh()}
+                    }
                     RxmerDesignScope {id:rippleScope;theme:dialog.theme;captureCount:dialog.captureCount;maximumCaptures:dialog.maximumCaptures;onEdited:dialog.refresh()}
                     Rectangle {Layout.fillWidth:true;height:1;color:theme.line}
                     CheckBox {id:notch;objectName:"designerNotch";text:"LTE / 5G-style notch";onToggled:dialog.refresh();ToolTip.delay: theme.tooltipDelayMs; ToolTip.visible:hovered || visualFocus;ToolTip.text:"Synthetic reduction in MER over a frequency band, not an LTE or 5G waveform simulation."}
-                    GridLayout {
-                        id:notchFields;objectName:"designerNotchFields"
-                        Layout.fillWidth:true
-
-                        // Native font metrics can make two groups exceed the editor's clip.
-                        readonly property real pairedWidth: Math.max(notchCenterLabel.implicitWidth,notchDepthLabel.implicitWidth)
-                            + center.Layout.preferredWidth + notchCenterSteps.implicitWidth
-                            + Math.max(notchWidthLabel.implicitWidth,notchEdgeLabel.implicitWidth)
-                            + bandwidth.Layout.preferredWidth + notchWidthSteps.implicitWidth + 5*columnSpacing
-                        columns:effectsScroll.availableWidth>=pairedWidth ? 6:3
-                        Label {id:notchCenterLabel;text:"Center MHz";color:theme.text}
-                        TextField {
-                            id:center;objectName:"designerNotchCenter";text:"";enabled:presentation.textAdmitted;Layout.preferredWidth:75
-                            Accessible.name:"Notch center in MHz"
-                            onEditingFinished:dialog.refresh()
-                            Keys.onUpPressed:dialog.stepNotch(center,dialog.notchCenterStepMhz)
-                            Keys.onDownPressed:dialog.stepNotch(center,-dialog.notchCenterStepMhz)
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Notch center"; unit: "MHz"
+                        RowLayout {
+                            TextField {
+                                id:center;objectName:"designerNotchCenter";text:"";enabled:presentation.textAdmitted;Layout.fillWidth:true;Layout.minimumWidth:0;Layout.preferredWidth:75
+                                Accessible.name:"Notch center in MHz"
+                                onEditingFinished:dialog.refresh()
+                                Keys.onUpPressed:dialog.stepNotch(center,dialog.notchCenterStepMhz)
+                                Keys.onDownPressed:dialog.stepNotch(center,-dialog.notchCenterStepMhz)
+                            }
+                            StepButtons {
+                                id:notchCenterSteps;theme:dialog.theme;namePrefix:"designerNotchCenter"
+                                canIncrease:dialog.canStepNotch(center,dialog.notchCenterStepMhz);canDecrease:dialog.canStepNotch(center,-dialog.notchCenterStepMhz)
+                                increaseDescription:"Increase notch center by 1 MHz"
+                                decreaseDescription:"Decrease notch center by 1 MHz"
+                                onIncreaseRequested:dialog.stepNotch(center,dialog.notchCenterStepMhz)
+                                onDecreaseRequested:dialog.stepNotch(center,-dialog.notchCenterStepMhz)
+                            }
                         }
-                        StepButtons {
-                            id:notchCenterSteps;theme:dialog.theme;namePrefix:"designerNotchCenter"
-                            canIncrease:dialog.canStepNotch(center,dialog.notchCenterStepMhz);canDecrease:dialog.canStepNotch(center,-dialog.notchCenterStepMhz)
-                            increaseDescription:"Increase notch center by 1 MHz"
-                            decreaseDescription:"Decrease notch center by 1 MHz"
-                            onIncreaseRequested:dialog.stepNotch(center,dialog.notchCenterStepMhz)
-                            onDecreaseRequested:dialog.stepNotch(center,-dialog.notchCenterStepMhz)
+                    }
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Notch width"; unit: "MHz"
+                        RowLayout {
+                            TextField {
+                                id:bandwidth;objectName:"designerNotchWidth";text:presentation.textAdmitted ? String(dialog.exampleNotchBandwidthHz/dialog.hertzPerMegahertz) : "";enabled:presentation.textAdmitted;Layout.fillWidth:true;Layout.minimumWidth:0;Layout.preferredWidth:65
+                                Accessible.name:"Notch width in MHz"
+                                onEditingFinished:dialog.refresh()
+                                Keys.onUpPressed:dialog.stepNotch(bandwidth,dialog.notchWidthStepMhz)
+                                Keys.onDownPressed:dialog.stepNotch(bandwidth,-dialog.notchWidthStepMhz)
+                            }
+                            StepButtons {
+                                id:notchWidthSteps;theme:dialog.theme;namePrefix:"designerNotchWidth"
+                                canIncrease:dialog.canStepNotch(bandwidth,dialog.notchWidthStepMhz);canDecrease:dialog.canStepNotch(bandwidth,-dialog.notchWidthStepMhz)
+                                increaseDescription:"Increase notch width by 1 MHz"
+                                decreaseDescription:"Decrease notch width by 1 MHz"
+                                onIncreaseRequested:dialog.stepNotch(bandwidth,dialog.notchWidthStepMhz)
+                                onDecreaseRequested:dialog.stepNotch(bandwidth,-dialog.notchWidthStepMhz)
+                            }
                         }
-                        Label {id:notchWidthLabel;text:"Width MHz";color:theme.text}
-                        TextField {
-                            id:bandwidth;objectName:"designerNotchWidth";text:presentation.textAdmitted ? String(dialog.exampleNotchBandwidthHz/dialog.hertzPerMegahertz) : "";enabled:presentation.textAdmitted;Layout.preferredWidth:65
-                            Accessible.name:"Notch width in MHz"
-                            onEditingFinished:dialog.refresh()
-                            Keys.onUpPressed:dialog.stepNotch(bandwidth,dialog.notchWidthStepMhz)
-                            Keys.onDownPressed:dialog.stepNotch(bandwidth,-dialog.notchWidthStepMhz)
+                    }
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Notch depth"; unit: "dB"
+                        RowLayout {
+                            TextField {
+                                id:depth;objectName:"designerNotchDepth";text:presentation.textAdmitted ? String(dialog.exampleNotchDepthDb) : "";enabled:presentation.textAdmitted;Layout.fillWidth:true;Layout.minimumWidth:0;Layout.preferredWidth:75
+                                Accessible.name:"Notch depth in dB"
+                                onEditingFinished:dialog.refresh()
+                                Keys.onUpPressed:dialog.stepNotch(depth,dialog.notchDepthStepDb)
+                                Keys.onDownPressed:dialog.stepNotch(depth,-dialog.notchDepthStepDb)
+                            }
+                            StepButtons {
+                                theme:dialog.theme;namePrefix:"designerNotchDepth"
+                                canIncrease:dialog.canStepNotch(depth,dialog.notchDepthStepDb);canDecrease:dialog.canStepNotch(depth,-dialog.notchDepthStepDb)
+                                increaseDescription:"Increase notch depth by 1 dB"
+                                decreaseDescription:"Decrease notch depth by 1 dB"
+                                onIncreaseRequested:dialog.stepNotch(depth,dialog.notchDepthStepDb)
+                                onDecreaseRequested:dialog.stepNotch(depth,-dialog.notchDepthStepDb)
+                            }
                         }
-                        StepButtons {
-                            id:notchWidthSteps;theme:dialog.theme;namePrefix:"designerNotchWidth"
-                            canIncrease:dialog.canStepNotch(bandwidth,dialog.notchWidthStepMhz);canDecrease:dialog.canStepNotch(bandwidth,-dialog.notchWidthStepMhz)
-                            increaseDescription:"Increase notch width by 1 MHz"
-                            decreaseDescription:"Decrease notch width by 1 MHz"
-                            onIncreaseRequested:dialog.stepNotch(bandwidth,dialog.notchWidthStepMhz)
-                            onDecreaseRequested:dialog.stepNotch(bandwidth,-dialog.notchWidthStepMhz)
-                        }
-                        Label {id:notchDepthLabel;text:"Depth dB";color:theme.text}
-                        TextField {
-                            id:depth;objectName:"designerNotchDepth";text:presentation.textAdmitted ? String(dialog.exampleNotchDepthDb) : "";enabled:presentation.textAdmitted;Layout.preferredWidth:75
-                            Accessible.name:"Notch depth in dB"
-                            onEditingFinished:dialog.refresh()
-                            Keys.onUpPressed:dialog.stepNotch(depth,dialog.notchDepthStepDb)
-                            Keys.onDownPressed:dialog.stepNotch(depth,-dialog.notchDepthStepDb)
-                        }
-                        StepButtons {
-                            theme:dialog.theme;namePrefix:"designerNotchDepth"
-                            canIncrease:dialog.canStepNotch(depth,dialog.notchDepthStepDb);canDecrease:dialog.canStepNotch(depth,-dialog.notchDepthStepDb)
-                            increaseDescription:"Increase notch depth by 1 dB"
-                            decreaseDescription:"Decrease notch depth by 1 dB"
-                            onIncreaseRequested:dialog.stepNotch(depth,dialog.notchDepthStepDb)
-                            onDecreaseRequested:dialog.stepNotch(depth,-dialog.notchDepthStepDb)
-                        }
-                        Label {id:notchEdgeLabel;text:"Edge MHz";color:theme.text}
-                        TextField {
-                            id:edge;objectName:"designerNotchEdge";text:presentation.textAdmitted ? String(dialog.exampleNotchEdgeHz/dialog.hertzPerMegahertz) : "";enabled:presentation.textAdmitted;Layout.preferredWidth:65
-                            Accessible.name:"Notch edge in MHz"
-                            onEditingFinished:dialog.refresh()
-                            Keys.onUpPressed:dialog.stepNotch(edge,dialog.notchEdgeStepMhz)
-                            Keys.onDownPressed:dialog.stepNotch(edge,-dialog.notchEdgeStepMhz)
-                        }
-                        StepButtons {
-                            theme:dialog.theme;namePrefix:"designerNotchEdge"
-                            canIncrease:dialog.canStepNotch(edge,dialog.notchEdgeStepMhz);canDecrease:dialog.canStepNotch(edge,-dialog.notchEdgeStepMhz)
-                            increaseDescription:"Increase notch edge by 1 MHz"
-                            decreaseDescription:"Decrease notch edge by 1 MHz"
-                            onIncreaseRequested:dialog.stepNotch(edge,dialog.notchEdgeStepMhz)
-                            onDecreaseRequested:dialog.stepNotch(edge,-dialog.notchEdgeStepMhz)
+                    }
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Notch edge"; unit: "MHz"
+                        RowLayout {
+                            TextField {
+                                id:edge;objectName:"designerNotchEdge";text:presentation.textAdmitted ? String(dialog.exampleNotchEdgeHz/dialog.hertzPerMegahertz) : "";enabled:presentation.textAdmitted;Layout.fillWidth:true;Layout.minimumWidth:0;Layout.preferredWidth:65
+                                Accessible.name:"Notch edge in MHz"
+                                onEditingFinished:dialog.refresh()
+                                Keys.onUpPressed:dialog.stepNotch(edge,dialog.notchEdgeStepMhz)
+                                Keys.onDownPressed:dialog.stepNotch(edge,-dialog.notchEdgeStepMhz)
+                            }
+                            StepButtons {
+                                theme:dialog.theme;namePrefix:"designerNotchEdge"
+                                canIncrease:dialog.canStepNotch(edge,dialog.notchEdgeStepMhz);canDecrease:dialog.canStepNotch(edge,-dialog.notchEdgeStepMhz)
+                                increaseDescription:"Increase notch edge by 1 MHz"
+                                decreaseDescription:"Decrease notch edge by 1 MHz"
+                                onIncreaseRequested:dialog.stepNotch(edge,dialog.notchEdgeStepMhz)
+                                onDecreaseRequested:dialog.stepNotch(edge,-dialog.notchEdgeStepMhz)
+                            }
                         }
                     }
                     RxmerDesignScope {id:notchScope;objectName:"designerNotchScope";theme:dialog.theme;captureCount:dialog.captureCount;maximumCaptures:dialog.maximumCaptures;onEdited:dialog.refresh()}
                     Rectangle {Layout.fillWidth:true;height:1;color:theme.line}
                     Label {text:"Replace subcarrier values";color:theme.accent;font.bold:true}
                     Label {text:"Use exact carrier-center frequencies. Equal endpoints edit one subcarrier. Missing values stay missing.";color:theme.muted;Layout.fillWidth:true;wrapMode:Text.WordWrap;font.pixelSize:11}
-                    RowLayout {Label {text:"First / last MHz";color:theme.text}
-TextField {id:editFirst;enabled:presentation.textAdmitted;Layout.preferredWidth:85}
-TextField {id:editLast;enabled:presentation.textAdmitted;Layout.preferredWidth:85} }
-                    RowLayout {Label {text:"RxMER dB";color:theme.text}
-TextField {id:editDb;text:presentation.textAdmitted ? String(dialog.exampleEditValueDb) : "";enabled:presentation.textAdmitted;Layout.preferredWidth:75} }
-                    RxmerDesignScope {id:editScope;theme:dialog.theme;captureCount:dialog.captureCount;maximumCaptures:dialog.maximumCaptures}
-                    WorkbenchActionButton {theme:dialog.theme;objectName:"designerAddValueEdit";text:"Add Value Edit";enabled:dialog.limitsAvailable && dialog.valueEdits.length<dialog.domainLimits.maximum_value_edits;onClicked:dialog.addValueEdit() }
-                    Repeater {model:dialog.valueEdits;delegate:RowLayout {required property var modelData;required property int index
-                        Label {text:presentation.value ? presentation.value.display.edits[index] || "" : "";color:theme.text;Layout.fillWidth:true;elide:Text.ElideRight}
-                        WorkbenchActionButton {theme:dialog.theme;text:"Remove";compact:true;onClicked:dialog.removeValueEdit(index) }
-                    } }
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "First carrier center"; unit: "MHz"
+                        TextField {id:editFirst;objectName:"designerEditFirst";Accessible.name:"First carrier center in MHz";enabled:presentation.textAdmitted;Layout.preferredWidth:85}
+                    }
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Last carrier center"; unit: "MHz"
+                        TextField {id:editLast;objectName:"designerEditLast";Accessible.name:"Last carrier center in MHz";enabled:presentation.textAdmitted;Layout.preferredWidth:85}
+                    }
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Replacement RxMER"; unit: "dB"
+                        TextField {id:editDb;objectName:"designerEditDb";Accessible.name:"Replacement RxMER in dB";text:presentation.textAdmitted ? String(dialog.exampleEditValueDb) : "";enabled:presentation.textAdmitted;Layout.preferredWidth:75}
+                    }
+                    RxmerDesignScope {id:editScope;objectName:"designerEditScope";theme:dialog.theme;captureCount:dialog.captureCount;maximumCaptures:dialog.maximumCaptures}
+                    RowLayout {
+                        WorkbenchActionButton {
+                            theme: dialog.theme; objectName: "designerAddValueEdit"
+                            text: dialog.selectedEdit < 0 ? "Add value edit" : "Update value edit"
+                            enabled: dialog.editorTextAdmitted && dialog.limitsAvailable
+                                     && (dialog.selectedEdit >= 0 || dialog.valueEdits.length < dialog.domainLimits.maximum_value_edits)
+                            onClicked: dialog.addValueEdit()
+                        }
+                        WorkbenchActionButton {
+                            theme: dialog.theme; visible: dialog.selectedEdit >= 0; text: "Cancel edit"
+                            onClicked: dialog.selectedEdit = -1
+                        }
+                    }
+                    RxmerValueEditTable {
+                        id: editTable; theme: dialog.theme; frequencyUnit: "MHz"; objectName: "designerEditTable"
+                        visible: dialog.valueEdits.length > 0
+                        records: presentation.value ? presentation.value.display.edits : []
+                        onEditRequested: index => dialog.selectValueEdit(index)
+                        onRemoveRequested: index => dialog.removeValueEdit(index)
+                    }
                 }
             }
             ColumnLayout {

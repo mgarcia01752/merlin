@@ -49,9 +49,14 @@ Pane {
         function cleanup(){dialog.close();findChild(dialog,"designerEffectsScroll").contentItem.contentY=0;wait(100)}
         function revealEffect(item){
             const scroll=findChild(dialog,"designerEffectsScroll"), flick=scroll.contentItem
-            const point=item.mapToItem(scroll,0,0)
-            flick.contentY=Math.max(0,Math.min(flick.contentHeight-flick.height,flick.contentY+point.y-flick.height/2))
             verify(waitForRendering(dialog.contentItem))
+            tryVerify(function() {
+                const center = item.mapToItem(scroll,item.width/2,item.height/2)
+                if (center.y >= 0 && center.y <= scroll.availableHeight) { return true }
+                flick.contentY = Math.max(0, Math.min(flick.contentHeight-flick.height,
+                                                       flick.contentY+center.y-flick.height/2))
+                return false
+            })
         }
         function test_retained_edit_text_preserves_exact_json_numeric_errors() {
             // Independent invalid-input anchors; these must reach Rust as the same
@@ -105,9 +110,10 @@ Pane {
                 backend.limits=Object.assign({},original,{maximum_captures:8,maximum_value_edits:3,maximum_absolute_tilt_db:12,maximum_ripple_peak_to_peak_db:7,maximum_notch_depth_db:9,maximum_random_standard_deviation_db:2})
                 dialog.openChecked();tryCompare(dialog,"visible",true)
                 compare(findChild(dialog,"designerCount").validator.top,8)
-                verify(dialog.replaceState(dialog.information,dialog.viewport,[{},{}],dialog.errorMessage,dialog.diagnostic))
+                const edit = dialog.editText({scope:{mode:"all"},first_hz:740000000,last_hz:740000000,value_db:30.25})
+                verify(dialog.replaceState(dialog.information,dialog.viewport,[edit,edit],dialog.errorMessage,dialog.diagnostic))
                 verify(findChild(dialog,"designerAddValueEdit").enabled)
-                verify(dialog.replaceState(dialog.information,dialog.viewport,[{},{},{}],dialog.errorMessage,dialog.diagnostic))
+                verify(dialog.replaceState(dialog.information,dialog.viewport,[edit,edit,edit],dialog.errorMessage,dialog.diagnostic))
                 verify(!findChild(dialog,"designerAddValueEdit").enabled)
                 verify(dialog.replaceState(dialog.information,dialog.viewport,[],dialog.errorMessage,dialog.diagnostic))
                 findChild(dialog,"designerTilt").checked=true
@@ -283,11 +289,20 @@ Pane {
                 dialog.font.pixelSize=12;scroll.Layout.preferredWidth=600
                 dialog.openChecked();tryCompare(dialog,"visible",true)
                 verify(waitForRendering(dialog.contentItem))
-                compare(findChild(dialog,"designerNotchFields").columns,6)
+                const fieldNames = ["Center","Width","Depth","Edge"]
+                function verifyValueColumn() {
+                    const fields = fieldNames.map(name => findChild(dialog,"designerNotch"+name))
+                    const start = fields[0].mapToItem(scroll,0,0).x
+                    for (const field of fields) {
+                        compare(field.mapToItem(scroll,0,0).x, start)
+                        verify(field.width > 0)
+                    }
+                }
+                verifyValueColumn()
                 dialog.font.pixelSize=18;scroll.Layout.preferredWidth=350
                 findChild(dialog,"designerNotch").checked=true
                 verify(waitForRendering(dialog.contentItem))
-                compare(findChild(dialog,"designerNotchFields").columns,3)
+                verifyValueColumn()
                 for (const name of ["Center","Width","Depth","Edge"]) {
                     const field=findChild(dialog,"designerNotch"+name)
                     const up=findChild(dialog,"designerNotch"+name+"Up")
@@ -360,6 +375,43 @@ Pane {
             mouseClick(findChild(dialog,"designerZoomPlc"))
             mouseClick(findChild(dialog,"designerFullSpan"))
             compare(dialog.viewCount,0)
+        }
+        function test_exact_bands_keep_order_scope_and_fractional_values_data() {
+            return [{tag:"narrow dark",dark:true},{tag:"narrow light",dark:false}]
+        }
+        function test_exact_bands_keep_order_scope_and_fractional_values(data) {
+            const oldWidth = window.width, oldTheme = theme.dark
+            try {
+                theme.dark = data.dark
+                window.width = 610
+                dialog.openChecked(); tryCompare(dialog,"opened",true)
+                const first = findChild(dialog,"designerEditFirst"), last = findChild(dialog,"designerEditLast")
+                const level = findChild(dialog,"designerEditDb"), scope = findChild(dialog,"designerEditScope")
+                const add = findChild(dialog,"designerAddValueEdit"), table = findChild(dialog,"designerEditTable")
+                first.text = "740.025"; last.text = "740.05"; level.text = "31.125"
+                scope.restore({mode:"range", first:3, last:9})
+                revealEffect(add); add.forceActiveFocus(); keyClick(Qt.Key_Space)
+                compare(table.records.length,1)
+                compare(table.records[0].scope,"3–9"); compare(table.records[0].level,"31.125")
+                first.text = "740.1"; last.text = "740.1"; level.text = "29.75"
+                scope.restore({mode:"all"}); revealEffect(add); mouseClick(add)
+                compare(backend.lastRequest.recipe.edits.length,2)
+                compare(table.records[1].scope,"All")
+                const editButton = findChild(findChild(table, "rxmerBandRecord"), "editRxmerBand")
+                revealEffect(editButton); mouseClick(editButton); compare(first.text,"740.025")
+                compare(scope.value().first,3); compare(scope.value().last,9)
+                level.text = "30.875"; revealEffect(add); mouseClick(add)
+                compare(backend.lastRequest.recipe.edits[0].value_db,30.875)
+                compare(backend.lastRequest.recipe.edits[1].first_hz,740100000)
+                revealEffect(table)
+                verify(table.width > 0 && table.width <= window.width)
+                const removeButton = findChild(findChild(table,"rxmerBandRecord"),"removeRxmerBand")
+                revealEffect(removeButton); mouseClick(removeButton); compare(table.records.length,1)
+                compare(backend.lastRequest.recipe.edits[0].scope.mode,"all")
+                compare(backend.lastRequest.recipe.edits[0].value_db,29.75)
+            } finally {
+                window.width = oldWidth; theme.dark = oldTheme
+            }
         }
         function test_restore_switches_between_range_and_all(){
             scopeProbe.restore({mode:"range",first:10,last:20})

@@ -139,15 +139,21 @@ WorkbenchDialog {
     contentItem:ColumnLayout {
         spacing:12
         Label {text:"Choose a format, then a destination in the file manager.";color:root.theme.text;Layout.fillWidth:true;wrapMode:Text.WordWrap}
-        GridLayout {
-            columns:2;Layout.fillWidth:true;enabled:!root.saving || !root.busy
-            Label {text:"Captures";color:root.theme.text}
-            ComboBox {id:scope;objectName:"pnmExportScope";model:presentation.value ? presentation.value.scopes : [];Layout.fillWidth:true;onCurrentIndexChanged:root.queueCheck()}
-            Label {visible:scope.currentIndex===2;text:"First / last";color:root.theme.text}
-            RowLayout {visible:scope.currentIndex===2
-                TextField {id:first;objectName:"pnmExportFirst";text:presentation.textAdmitted ? "1" : "";enabled:presentation.textAdmitted;Layout.preferredWidth:75;onTextChanged:root.queueCheck();Accessible.name:"First exported capture"}
-                TextField {id:last;objectName:"pnmExportLast";text:presentation.textAdmitted ? "1" : "";enabled:presentation.textAdmitted;Layout.preferredWidth:75;onTextChanged:root.queueCheck();Accessible.name:"Last exported capture"}
-            }
+        ConfigurationHeader { theme: root.theme }
+        ConfigurationRow {
+            theme: root.theme; parameter: "Captures"
+            enabled:!root.saving || !root.busy
+            ComboBox {id:scope;objectName:"pnmExportScope";Accessible.name:"Exported capture scope";model:presentation.value ? presentation.value.scopes : [];Layout.fillWidth:true;onCurrentIndexChanged:root.queueCheck()}
+        }
+        ConfigurationRow {
+            theme: root.theme; parameter: "First capture"
+            visible:scope.currentIndex === 2; enabled:!root.saving || !root.busy
+            TextField {id:first;objectName:"pnmExportFirst";text:presentation.textAdmitted ? "1" : "";enabled:presentation.textAdmitted;Layout.preferredWidth:75;onTextChanged:root.queueCheck();Accessible.name:"First exported capture"}
+        }
+        ConfigurationRow {
+            theme: root.theme; parameter: "Last capture"
+            visible:scope.currentIndex === 2; enabled:!root.saving || !root.busy
+            TextField {id:last;objectName:"pnmExportLast";text:presentation.textAdmitted ? "1" : "";enabled:presentation.textAdmitted;Layout.preferredWidth:75;onTextChanged:root.queueCheck();Accessible.name:"Last exported capture"}
         }
         CheckBox {id:clamp;objectName:"pnmExportClamp";text:"Clamp to PNM range";enabled:!root.busy || !root.saving;onToggled:root.queueCheck()
             ToolTip.delay: theme.tooltipDelayMs; ToolTip.visible:hovered || visualFocus;ToolTip.text:"Off: values outside 0–63.5 dB block export. On: Rust explicitly clamps and reports changed samples. Nonfinite values always fail."}

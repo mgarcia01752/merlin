@@ -63,7 +63,7 @@ Pane {
             return {section:"rxmerDesigner",token:"upstream-draft/fixture",can_apply:true,outcome:"editing",error:"",
                 values:{"field/0":JSON.stringify({format:"merlin.upstream.rxmer-design",schema_version:1,request:request,recipe:{}})},
                 options:{carrier_spacings_khz:[25,50],designer_limits:{scalar_characters:window.fixtureTextCharacters,
-                    metadata_characters:window.fixtureTextCharacters,request_bytes:window.fixtureRequestCharacters,
+                    metadata_characters:window.fixtureTextCharacters,maximum_value_edits:2,request_bytes:window.fixtureRequestCharacters,
                     output_name_characters:window.fixtureTextCharacters}}}
         }
         function init() {
@@ -132,6 +132,23 @@ Pane {
             compare(design.request.values.kind,"flat")
             verify(design.request.values.readings_db === undefined)
         }
+        function test_existing_frequency_recipe_keeps_original_scope_and_precision() {
+            popup.close(); popup.destroy(); popup = null
+            const draft = initial(), design = JSON.parse(draft.values["field/0"])
+            const selected = {mode:"range",first:1,last:1}
+            design.recipe = {tilt:{scope:selected,tilt_db:-1.875},
+                ripple:{scope:selected,peak_to_peak_db:1.625,spacing:{mode:"frequency",spacing_hz:312500}},
+                edits:[{scope:selected,first_hz:3200000,last_hz:3225000,value_db:27.125}]}
+            draft.values["field/0"] = JSON.stringify(design)
+            fixtureHost.draftState = draft
+            popup = factory.createObject(window)
+            verify(popup.openChecked()); tryCompare(popup,"opened",true)
+            const restored = JSON.parse(popup.currentRequest).recipe
+            compare(restored.tilt.tilt_db,-1.875); compare(restored.tilt.scope.mode,"range")
+            compare(restored.ripple.spacing.spacing_hz,312500)
+            compare(restored.edits.length,1); compare(restored.edits[0].value_db,27.125)
+            compare(control("usDesignerEditTable").records[0].scope,"1–1")
+        }
         function test_persistent_dialog_created_before_a_draft_restores_effect_presets() {
             popup.close();popup.destroy();popup=null
             fixtureHost.draftState={}
@@ -165,6 +182,37 @@ Pane {
             verify(left.x < origin.x)
             verify(origin.x < right.x)
             verify(right.x+cancel.width<=window.width)
+        }
+        function test_banded_edits_are_ordered_bounded_and_invalidate_preview_data() {
+            return [{tag:"dark",dark:true},{tag:"light",dark:false}]
+        }
+        function test_banded_edits_are_ordered_bounded_and_invalidate_preview(data) {
+            fixtureTheme.dark = data.dark
+            window.width = 640; window.height = 600
+            control("usDesignerMetadata").checked = true
+            const first = control("usDesignerEditFirst"), last = control("usDesignerEditLast")
+            const level = control("usDesignerEditDb"), scope = control("usDesignerEditScope")
+            const action = control("usDesignerAddEdit"), table = control("usDesignerEditTable")
+            first.text = "3200000"; last.text = "3225000"; level.text = "32.125"
+            scope.currentIndex = 1
+            action.clicked()
+            compare(table.records[0].scope,"1–1")
+            compare(JSON.parse(popup.currentRequest).recipe.edits[0].value_db,32.125)
+            first.text = "3250000"; last.text = first.text; level.text = "29.75"; scope.currentIndex = 0
+            action.clicked()
+            compare(table.records.length,2); verify(!action.enabled)
+            control("usDesignerPreview").clicked(); tryVerify(() => popup.previewCurrent)
+            table.editRequested(0); verify(action.enabled)
+            compare(first.text,"3200000"); compare(scope.currentIndex,1)
+            level.text = "31.875"; action.clicked(); verify(!popup.previewCurrent)
+            const records = JSON.parse(popup.currentRequest).recipe.edits
+            compare(records[0].value_db,31.875); compare(records[1].value_db,29.75)
+            compare(records[0].scope.first,1); compare(records[0].scope.last,1)
+            table.removeRequested(0)
+            compare(table.records.length,1); verify(action.enabled)
+            compare(JSON.parse(popup.currentRequest).recipe.edits[0].first_hz,3250000)
+            compare(table.records[0].scope,"All")
+            verify(table.visible); verify(table.width > 0 && table.width < window.width)
         }
         function test_cancel_never_calls_simulation_stop() {
             mouseClick(control("usDesignerCancel"))
