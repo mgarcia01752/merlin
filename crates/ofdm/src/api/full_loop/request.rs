@@ -65,6 +65,7 @@ impl FullLoopRequest {
             captured_layout(&inputs.profile.profile, settings)?,
         );
         run.source = inputs.source.configuration.clone();
+        run.execution_policy = options.execution_policy;
         // File mode never clocks this fallback; finite fill keeps its independently chosen seed.
         run.prbs_seed = inputs
             .source
@@ -119,6 +120,16 @@ impl FullLoopRequest {
             response_tolerance,
             independent_response,
         })
+    }
+
+    /// Plans payload placement for this frozen downstream profile without running TX or RX.
+    ///
+    /// # Returns
+    /// Meaningful capacity, word accounting and source-domain symbol time.
+    /// # Errors
+    /// Rejects payload or timing limits and incompatible accepted sources.
+    pub fn execution_plan(&self) -> ApiResult<merlin_api::ExecutionPlan> {
+        Ok(self.settings.execution_plan()?)
     }
 
     /// Measures this complete immutable root and all reachable retained payloads.

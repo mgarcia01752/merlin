@@ -726,3 +726,96 @@ fn sweep_rejects_complete_invalid_selection_atomically_and_keeps_current_edited_
     );
     assert_eq!(serde_json::to_value(request.settings()).unwrap(), original);
 }
+
+#[test]
+fn payload_policy_plans_and_recovers_only_requested_prbs_bits() {
+    use fec_codec::parameters::BCH_INPUT_BITS;
+    use merlin_api::ExecutionPolicy;
+    // Cover a single bit, partial octet, Ethernet-sized payload and a crossing word.
+    for requested_bits in [1, 13, 1500 * 8, BCH_INPUT_BITS as u64 + 5] {
+        let mut run = options();
+        run.execution_policy = ExecutionPolicy::Payload { requested_bits };
+        let request = Simulation::prepare_full_loop(inputs(), run).unwrap();
+        let plan = request.execution_plan().unwrap();
+        let words = requested_bits.div_ceil(BCH_INPUT_BITS as u64);
+        assert_eq!(plan.codewords, words);
+        assert_eq!(
+            plan.coding_padding_bits,
+            Some(words * BCH_INPUT_BITS as u64 - requested_bits)
+        );
+        let result = request.run(&FullLoopControl::new()).unwrap();
+        assert_eq!(result.report().status, ChannelJobStatus::Complete);
+        let actual = result.execution_progress();
+        assert_eq!(actual.requested_bits, Some(requested_bits));
+        assert_eq!(actual.generated_bits, Some(requested_bits));
+        assert_eq!(actual.transmitted_bits, Some(requested_bits));
+        assert_eq!(actual.recovered_bits, Some(requested_bits));
+        assert_eq!(actual.compared_bits, Some(requested_bits));
+        assert_eq!(actual.error_bits, Some(0));
+        assert_eq!(actual.untransmitted_bits, Some(0));
+        assert_eq!(actual.codewords, Some(words));
+        assert_eq!(actual.symbols, plan.symbols);
+        assert_eq!(result.inputs().source.kind(), "prbs15");
+        assert!(result.inputs().source.original_bytes().is_none());
+    }
+}
+
+#[test]
+fn payload_policy_one_mib_extends_geometry_and_precancel_preserves_requested_count() {
+    let requested_bits = 1024 * 1024 * u64::from(u8::BITS);
+    let mut run = options();
+    run.execution_policy = merlin_api::ExecutionPolicy::Payload { requested_bits };
+    let request = Simulation::prepare_full_loop(inputs(), run).unwrap();
+    let plan = request.execution_plan().unwrap();
+    assert!(
+        plan.duration_ns.unwrap() > Duration::from_millis(options().duration_ms).as_nanos() as u64
+    );
+    assert!(plan.symbols.unwrap() > 1);
+    let control = FullLoopControl::new();
+    control.cancel();
+    let result = request.run(&control).unwrap();
+    assert_eq!(result.report().status, ChannelJobStatus::Cancelled);
+    let actual = result.execution_progress();
+    assert_eq!(actual.requested_bits, Some(requested_bits));
+    assert_eq!(actual.untransmitted_bits, Some(requested_bits));
+    assert_eq!(actual.generated_bits, Some(0));
+    assert_eq!(actual.compared_bits, Some(0));
+    let complete = request.run(&FullLoopControl::new()).unwrap();
+    assert_eq!(complete.report().status, ChannelJobStatus::Complete);
+    let delivered = complete.execution_progress();
+    for count in [
+        delivered.generated_bits,
+        delivered.transmitted_bits,
+        delivered.recovered_bits,
+        delivered.compared_bits,
+    ] {
+        assert_eq!(count, Some(requested_bits));
+    }
+    assert_eq!(delivered.untransmitted_bits, Some(0));
+    assert_eq!(delivered.symbols, plan.symbols);
+    assert_eq!(delivered.error_bits, Some(0));
+}
+
+#[test]
+fn payload_policy_rejects_truncated_or_repeated_file_and_keeps_its_independent_fill() {
+    let original = b"\0\xff";
+    let filled_bits = 19;
+    let mut file = inputs();
+    file.source = SourceInput::unnamed_file(
+        original,
+        Some(FileFillPolicy::new(filled_bits, PrbsSeed::new(17).unwrap()).unwrap()),
+    )
+    .unwrap();
+    let mut run = options();
+    for requested_bits in [1, 16, 20] {
+        run.execution_policy = merlin_api::ExecutionPolicy::Payload { requested_bits };
+        assert!(Simulation::prepare_full_loop(file.clone(), run.clone()).is_err());
+    }
+    run.execution_policy = merlin_api::ExecutionPolicy::Payload {
+        requested_bits: filled_bits,
+    };
+    let request = Simulation::prepare_full_loop(file, run).unwrap();
+    let result = request.run(&FullLoopControl::new()).unwrap();
+    assert_eq!(result.recovered_bytes(), Some(original.as_slice()));
+    assert_eq!(result.execution_progress().compared_bits, Some(filled_bits));
+}

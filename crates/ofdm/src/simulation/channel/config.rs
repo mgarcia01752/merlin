@@ -29,6 +29,11 @@ pub(crate) const MAX_COMPLETION_SYMBOLS: u64 = 4096;
 /// Independent settings snapshot; callers may edit it before creating a session.
 #[derive(Clone, serde::Serialize)]
 pub struct ChannelRunSettings {
+    #[serde(
+        default,
+        skip_serializing_if = "merlin_api::ExecutionPolicy::is_allocation"
+    )]
+    pub execution_policy: merlin_api::ExecutionPolicy,
     pub source: crate::simulation::source::PayloadSourceConfig,
     pub data_bit_loading: Option<Vec<u8>>,
     pub impairment_timeline: Vec<super::timeline::ImpairmentEpoch>,
@@ -70,6 +75,7 @@ impl ChannelRunSettings {
     /// Editable settings; validation occurs before any session processing.
     pub fn new(transmission: TransmissionSettings, layout: CarrierLayoutSettings) -> Self {
         Self {
+            execution_policy: Default::default(),
             source: Default::default(),
             data_bit_loading: None,
             impairment_timeline: Vec::new(),
@@ -125,7 +131,16 @@ impl ChannelRunSettings {
         {
             return Err(invalid("Invalid channel duration or receiver work limits."));
         }
-        let timing = self.transmission.duration_timing(self.duration)?;
+        self.meaningful_target()?;
+        let observation_duration = match self.execution_policy {
+            merlin_api::ExecutionPolicy::Allocation => self.duration,
+            merlin_api::ExecutionPolicy::Payload { .. } => Duration::from_nanos(
+                self.execution_plan()?
+                    .duration_ns
+                    .expect("downstream has sample-clock timing"),
+            ),
+        };
+        let timing = self.transmission.duration_timing(observation_duration)?;
         if matches!(
             self.source,
             crate::simulation::source::PayloadSourceConfig::Prbs15
@@ -277,6 +292,7 @@ impl RetainedPayload for ChannelRunSettings {
     /// Complete passive child metadata, or None on checked arithmetic overflow.
     fn retained_children(&self) -> Option<RetainedFootprint> {
         let Self {
+            execution_policy: _, // Fixed scalar policy lives in the counted settings layout.
             source,
             data_bit_loading,
             impairment_timeline,

@@ -44,6 +44,14 @@ impl FullLoopResult {
         &self.job
     }
 
+    /// Reads actual generation, TX, recovered and compared-bit counters.
+    ///
+    /// # Returns
+    /// Complete or partial execution progress from the existing native result.
+    pub fn execution_progress(&self) -> merlin_api::ExecutionProgress {
+        self.job.summary.execution
+    }
+
     /// Reads whole-run source-verified recovery separately from decoder outcome categories.
     /// # Returns
     /// Owned constant-size counts for this actual complete, cancelled or failed result.

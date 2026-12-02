@@ -24,7 +24,9 @@ impl<CellValue: Clone> TimeInterleaver<CellValue> {
         let branches = (0..settings.depth())
             .map(|branch| {
                 let delay = match direction {
-                    InterleaverDirection::Transmit => branch,
+                    InterleaverDirection::Transmit => {
+                        super::transmit_delay(branch, settings.depth())
+                    }
                     InterleaverDirection::Receive => settings.depth() - 1 - branch,
                 };
                 std::iter::repeat_with(|| None)

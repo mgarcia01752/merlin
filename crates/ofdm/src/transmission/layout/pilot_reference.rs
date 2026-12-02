@@ -60,7 +60,10 @@ impl PilotReference {
                 // TX delay at rank p is p mod M whole symbols. Advance the known
                 // periodic output reference by that delay, rather than shifting
                 // its PLC phase by the matched receiver's extra delay.
-                let branch_delay = position % settings.depth();
+                let branch_delay = crate::signal_processing::interleaving::transmit_delay(
+                    position,
+                    settings.depth(),
+                );
                 if before_frequency[(phase + branch_delay) % period][position] {
                     *role = PreInterleavingRole::ScatteredPilotPlaceholder;
                 }

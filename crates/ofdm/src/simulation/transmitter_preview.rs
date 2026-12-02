@@ -120,7 +120,7 @@ impl TransmitterPreviewRequest {
             ncp_bits: 2,
         };
         FixedPlcDescriptors::with_data_loading(settings, &layout, identity, Some(&loading))?;
-        source.stages(seed)?;
+        source.stages(seed, None)?;
         Ok(Self {
             settings: settings.clone(),
             layout: layout_settings,
@@ -200,7 +200,7 @@ impl TransmitterPreviewRequest {
             &self.loading,
         )?;
         let mut waveform = WaveformTransmitter::new(&geometry, 0, 0);
-        let (mut source, _) = self.source.stages(self.seed)?;
+        let (mut source, _) = self.source.stages(self.seed, None)?;
         let mut exhausted = false;
         let mut plc = None;
         let mut samples = Vec::with_capacity(needed);

@@ -223,6 +223,7 @@ pub struct Merlin {
     rxmer: Vec<RxMer>,
     channels: Vec<ChannelEstimate>,
     options: EvaluationOptions,
+    execution_policy: merlin_api::ExecutionPolicy,
     scope: u64,
     retained: usize,
     runs: usize,
@@ -241,11 +242,33 @@ impl Merlin {
             rxmer: vec![],
             channels: vec![],
             options: EvaluationOptions::default(),
+            execution_policy: Default::default(),
             scope: NEXT_SCOPE.fetch_add(1, Ordering::Relaxed),
             retained: 0,
             runs: 0,
         }
     }
+    /// Chooses the execution policy used by subsequently prepared profile runs.
+    ///
+    /// # Arguments
+    /// * `policy` - Existing allocation or a positive meaningful payload.
+    /// # Returns
+    /// Unit after accepting the policy. Source and captures stay unchanged.
+    /// # Errors
+    /// Rejects zero/excessive payloads before replacing the current policy.
+    pub fn set_execution_policy(&mut self, policy: merlin_api::ExecutionPolicy) -> ApiResult<()> {
+        if policy.requested_bits().is_some_and(|count| {
+            count == 0 || count > crate::simulation::source::file::MAX_FILE_BITS
+        }) {
+            return Err(ApiError::new(
+                ErrorCode::InvalidInput,
+                "Payload exceeds the downstream finite source range",
+            ));
+        }
+        self.execution_policy = policy;
+        Ok(())
+    }
+
     /// Borrows the accepted OCD.
     /// # Returns
     /// Immutable controller-scoped configuration.
@@ -664,6 +687,7 @@ impl Merlin {
             let mut settings =
                 ChannelRunSettings::new(self.ocd.transmission.clone(), self.ocd.layout.clone());
             settings.duration = std::time::Duration::from_millis(self.options.observation.0);
+            settings.execution_policy = self.execution_policy;
             settings.prbs_seed = self.options.prbs_seed.0;
             settings.receiver_mode = self.options.receiver_mode;
             settings.mce = self.options.processing.mce.clone();

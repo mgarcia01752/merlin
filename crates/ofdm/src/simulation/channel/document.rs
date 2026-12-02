@@ -41,6 +41,11 @@ pub struct ChannelDocument {
     pub layout: CarrierLayoutSettings,
     #[serde(default = "default_duration_ms")]
     pub duration_ms: u64,
+    #[serde(
+        default,
+        skip_serializing_if = "merlin_api::ExecutionPolicy::is_allocation"
+    )]
+    pub execution_policy: merlin_api::ExecutionPolicy,
     #[serde(default = "default_seed")]
     pub prbs_seed: PrbsSeed,
     #[serde(default = "default_ncp")]
@@ -128,6 +133,7 @@ impl ChannelDocument {
         };
         let mut settings = ChannelRunSettings {
             source,
+            execution_policy: self.execution_policy,
             data_bit_loading: self.data_bit_loading.clone(),
             impairment_timeline: self.impairment_timeline.clone(),
             playback: self.playback.clone(),

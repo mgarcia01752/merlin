@@ -165,6 +165,35 @@ impl SymbolPacker {
         self.next_word_id = next;
         Ok(id)
     }
+    /// Reports the active data bit width at one admitted pre-interleaving rank.
+    ///
+    /// # Arguments
+    /// * `rank` - Index within this packer's geometry.
+    /// # Returns
+    /// Profile loading, including true zero-width cells, or the uniform payload width.
+    #[cfg(feature = "simulation")]
+    pub(crate) fn data_width(&self, rank: usize) -> u64 {
+        self.bit_loading.as_ref().map_or_else(
+            || u64::from(crate::transmission::symbols::PAYLOAD_ORDER.ilog2()),
+            |loading| u64::from(loading[rank]),
+        )
+    }
+
+    /// Queues one inert word of the active mapper width for passive placement planning.
+    ///
+    /// # Returns
+    /// The same queue identity consumed by the normal pilot/NCP-aware packer.
+    /// # Errors
+    /// Preserves normal queue, geometry and identity bounds.
+    #[cfg(feature = "simulation")]
+    pub(crate) fn enqueue_planning_word(&mut self) -> Result<CodewordId, SimulationError> {
+        if self.bit_loading.is_some() {
+            self.enqueue_bits(vec![0; self.coded_bits])
+        } else {
+            self.enqueue(vec![0; QAM256_CODEWORD_CELLS])
+        }
+    }
+
     /// Queues an already bit-processed shortened word for sequential profile grouping.
     /// # Arguments
     /// * `bits` - Binary K+1968 mapper-order bits, with no final-cell padding yet.

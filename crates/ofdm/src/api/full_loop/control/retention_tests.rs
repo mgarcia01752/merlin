@@ -73,6 +73,7 @@ fn requested_acknowledged_and_terminal_progress_are_not_advanced_by_metadata() {
     control.begin().unwrap();
     control.acknowledge_pause(true);
     control.progress(ChannelProgress {
+        execution: Default::default(),
         receiver_reliability: None,
         phase: ChannelPhase::Observation,
         completed_source_symbols: 0,

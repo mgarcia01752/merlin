@@ -265,6 +265,7 @@ fn progress_children(value: &ProgressState) -> Option<RetainedFootprint> {
 
 fn channel_progress_children(value: &ChannelProgress) -> Option<RetainedFootprint> {
     let ChannelProgress {
+        execution: _, // Scalar counters have no separate allocations.
         receiver_reliability,
         phase,
         completed_source_symbols,

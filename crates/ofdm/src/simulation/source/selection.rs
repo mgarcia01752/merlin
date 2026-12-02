@@ -12,6 +12,9 @@ use super::{
 };
 #[cfg(feature = "simulation")]
 use crate::SimulationError;
+#[cfg(feature = "simulation")]
+use fec_codec::parameters::BCH_INPUT_BITS;
+
 use merlin_api::{retention_support::RetainedPayload, RetainedFootprint};
 /// Immutable shared source configuration; raw file bytes never enter JSON output.
 #[derive(Clone, Default, serde::Serialize)]
@@ -25,12 +28,18 @@ pub enum PayloadSourceConfig {
 }
 #[cfg(feature = "simulation")]
 pub(crate) enum PayloadSource {
-    Prbs(Prbs15),
+    Prbs {
+        generator: Prbs15,
+        target: Option<u64>,
+    },
     File(FileSource),
 }
 #[cfg(feature = "simulation")]
 pub(crate) enum PayloadVerifier {
-    Prbs(PrbsVerifier),
+    Prbs {
+        verifier: PrbsVerifier,
+        target: Option<u64>,
+    },
     File(FileVerifier),
 }
 #[cfg(feature = "simulation")]
@@ -38,6 +47,7 @@ impl PayloadSourceConfig {
     /// Builds independently owned generation and truth state for a new run.
     /// # Arguments
     /// * `seed` - Continuous PRBS seed; file fill has its own explicit seed.
+    /// * `target` - Optional admitted meaningful payload limit for this run.
     /// # Returns
     /// Private source/verifier stages sharing only immutable original file bytes.
     /// # Errors
@@ -45,11 +55,18 @@ impl PayloadSourceConfig {
     pub(crate) fn stages(
         &self,
         seed: PrbsSeed,
+        target: Option<u64>,
     ) -> Result<(PayloadSource, PayloadVerifier), SimulationError> {
         Ok(match self {
             Self::Prbs15 => (
-                PayloadSource::Prbs(Prbs15::new(seed)?),
-                PayloadVerifier::Prbs(PrbsVerifier::new(seed)?),
+                PayloadSource::Prbs {
+                    generator: Prbs15::new(seed)?,
+                    target,
+                },
+                PayloadVerifier::Prbs {
+                    verifier: PrbsVerifier::new(seed)?,
+                    target,
+                },
             ),
             Self::File { payload } => (
                 PayloadSource::File(FileSource::new(payload.clone())?),
@@ -67,7 +84,22 @@ impl PayloadSource {
     /// Propagates bounded source failures.
     pub(crate) fn next_payload(&mut self) -> Result<Option<Vec<u8>>, SimulationError> {
         match self {
-            Self::Prbs(source) => source.next_payload().map(Some),
+            Self::Prbs {
+                generator,
+                target: None,
+            } => generator.next_payload().map(Some),
+            Self::Prbs {
+                generator,
+                target: Some(target),
+            } => {
+                let count = (*target - generator.position()).min(BCH_INPUT_BITS as u64) as usize;
+                if count == 0 {
+                    return Ok(None);
+                }
+                let mut bits = generator.generate(count)?;
+                bits.resize(BCH_INPUT_BITS, 0);
+                Ok(Some(bits))
+            }
             Self::File(source) => source.next_payload(),
         }
     }
@@ -76,7 +108,7 @@ impl PayloadSource {
     /// Cursor independent of coding padding.
     pub(crate) fn position(&self) -> u64 {
         match self {
-            Self::Prbs(source) => source.position(),
+            Self::Prbs { generator, .. } => generator.position(),
             Self::File(source) => source.position(),
         }
     }
@@ -92,7 +124,12 @@ impl PayloadVerifier {
     /// Propagates malformed decision/sequence or work-bound failures.
     pub(crate) fn compare(&mut self, bits: &[u8]) -> Result<PrbsComparison, SimulationError> {
         match self {
-            Self::Prbs(verifier) => verifier.compare(bits),
+            Self::Prbs { verifier, target } => {
+                let remaining =
+                    target.map_or(u64::MAX, |total| total - verifier.totals().bits_tested);
+                let meaningful = remaining.min(bits.len() as u64) as usize;
+                verifier.compare(&bits[..meaningful])
+            }
             Self::File(verifier) => verifier.compare_payload(bits),
         }
     }
@@ -101,7 +138,7 @@ impl PayloadVerifier {
     /// Source-ordered file/fill or continuous PRBS totals.
     pub(crate) fn totals(&self) -> &PrbsComparison {
         match self {
-            Self::Prbs(verifier) => verifier.totals(),
+            Self::Prbs { verifier, .. } => verifier.totals(),
             Self::File(verifier) => verifier.totals(),
         }
     }
@@ -124,7 +161,7 @@ impl PayloadVerifier {
     pub(crate) fn recovered_file(&self) -> Option<RecoveredFile> {
         match self {
             Self::File(verifier) => Some(verifier.recovered_file()),
-            Self::Prbs(_) => None,
+            Self::Prbs { .. } => None,
         }
     }
 }

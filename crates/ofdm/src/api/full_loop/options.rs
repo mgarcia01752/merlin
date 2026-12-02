@@ -36,6 +36,11 @@ const DEFAULT_FULL_LOOP_PROTECTED_PAIRS: usize = 8192;
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct FullLoopOptions {
+    #[serde(
+        default,
+        skip_serializing_if = "merlin_api::ExecutionPolicy::is_allocation"
+    )]
+    pub execution_policy: merlin_api::ExecutionPolicy,
     pub duration_ms: u64,
     pub max_iterations: usize,
     pub max_runtime_ms: u64,
@@ -53,6 +58,7 @@ impl Default for FullLoopOptions {
     fn default() -> Self {
         Self {
             duration_ms: DEFAULT_FULL_LOOP_DURATION_MS,
+            execution_policy: Default::default(),
             max_iterations: DEFAULT_FULL_LOOP_ITERATIONS,
             max_runtime_ms: DEFAULT_FULL_LOOP_RUNTIME_MS,
             max_retained_words: DEFAULT_FULL_LOOP_RETAINED_WORDS,
@@ -125,6 +131,7 @@ impl RetainedPayload for FullLoopOptions {
     /// Complete passive child metadata, or None on checked arithmetic overflow.
     fn retained_children(&self) -> Option<RetainedFootprint> {
         let Self {
+            execution_policy: _, // Fixed scalar in the counted options layout.
             duration_ms,
             max_iterations,
             max_runtime_ms,

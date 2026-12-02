@@ -5,6 +5,7 @@
 //! Duration-planned single-channel orchestration; DSP remains in stage modules.
 pub mod config;
 pub mod constellation;
+mod execution;
 mod impairment;
 pub(crate) mod link;
 pub mod measurement;

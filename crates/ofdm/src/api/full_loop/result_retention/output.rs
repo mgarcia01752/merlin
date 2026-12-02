@@ -101,6 +101,7 @@ pub(super) fn normalize(value: &mut ChannelJobResult) {
         vector(ncp_pairs);
     }
     let crate::simulation::channel::ChannelSummary {
+        execution: _,
         fec: _,
         file_source: _,
         measured_mer_db: _,

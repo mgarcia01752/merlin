@@ -51,6 +51,8 @@ pub struct ChannelStep {
 /// Constant-size totals; completed words belong to returned steps, not this history.
 #[derive(Debug, Clone, Serialize)]
 pub struct ChannelSummary {
+    /// Observed source, physical transport and independent recovery for this run.
+    pub execution: merlin_api::ExecutionProgress,
     /// All completed payload attempts; observation-only totals live in window.fec.
     pub fec: FecCounters,
     /// Finite file/fill progress; absent for the unchanged continuous PRBS path.
@@ -185,6 +187,7 @@ impl RetainedPayload for ChannelSummary {
     /// Complete passive child metadata, or None on checked arithmetic overflow.
     fn retained_children(&self) -> Option<RetainedFootprint> {
         let Self {
+            execution: _, // Scalar counts are part of the enclosing fixed storage.
             fec,
             file_source,
             measured_mer_db,

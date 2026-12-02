@@ -122,6 +122,7 @@ pub(crate) fn prepare(
             response,
         },
         FullLoopOptions {
+            execution_policy: receiver.execution_policy,
             duration_ms: receiver.duration_ms,
             max_iterations: receiver.max_iterations,
             max_runtime_ms: receiver.max_runtime_ms,

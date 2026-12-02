@@ -66,6 +66,8 @@ pub enum ChannelJobStatus {
 /// Small notification; callback latency counts toward the host-runtime budget.
 #[derive(Debug, Clone, Serialize)]
 pub struct ChannelProgress {
+    /// Actual execution counts at this completed native step.
+    pub execution: merlin_api::ExecutionProgress,
     /// Received-only MCE training/tracking state; absent for reference modes.
     pub receiver_reliability:
         Option<crate::signal_processing::receiver::channel_estimation::ReceiverReliability>,
@@ -298,6 +300,7 @@ fn run_with_clock(
                 }
                 let summary = session.summary();
                 progress(ChannelProgress {
+                    execution: summary.execution,
                     receiver_reliability: session.receiver_reliability().cloned(),
                     phase: summary.phase,
                     completed_source_symbols: summary.observation_symbols,

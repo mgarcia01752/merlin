@@ -11,3 +11,14 @@ pub use frequency::FrequencyInterleaver;
 pub use settings::{InterleaverDirection, InterleaverSettings};
 pub use symbol::SymbolInterleaver;
 pub use time::TimeInterleaver;
+
+/// Physical symbol delay of a transmit-side cell rank in the admitted convolutional interleaver.
+///
+/// # Arguments
+/// * `rank` - Cell position before frequency interleaving.
+/// * `depth` - Previously validated nonzero interleaver depth.
+/// # Returns
+/// Whole symbols between this source cell and its TX emission.
+pub(crate) fn transmit_delay(rank: usize, depth: usize) -> usize {
+    rank % depth
+}

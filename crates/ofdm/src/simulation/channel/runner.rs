@@ -34,6 +34,8 @@ pub struct ChannelRun {
     receiver: Option<PayloadReceiver>,
     grid: Option<CellProbeGrid>,
     source: PayloadSource,
+    target: Option<u64>,
+    transmitted: super::execution::TransmittedWords,
     verifier: PayloadVerifier,
     next_symbol: u64,
     next_impairment_epoch: usize,
@@ -101,7 +103,9 @@ impl ChannelRun {
             timing.observation_samples,
             timing.complete_symbols
         );
-        let (source, verifier) = settings.source.stages(settings.prbs_seed)?;
+        let (source, verifier) = settings
+            .source
+            .stages(settings.prbs_seed, settings.meaningful_target()?)?;
         let file_source = verifier.file_summary(&source);
         Ok(Self {
             constellation: settings.constellation.as_ref().map(|selection| {
@@ -113,11 +117,27 @@ impl ChannelRun {
             receiver: None,
             grid: None,
             source,
+            target: settings.meaningful_target()?,
+            transmitted: Default::default(),
             verifier,
             next_symbol: 0,
             next_impairment_epoch: 0,
             playback,
             summary: ChannelSummary {
+                execution: merlin_api::ExecutionProgress {
+                    requested_bits: settings.execution_policy.requested_bits(),
+                    untransmitted_bits: settings.execution_policy.requested_bits(),
+                    generated_bits: Some(0),
+                    transmitted_bits: Some(0),
+                    recovered_bits: Some(0),
+                    compared_bits: Some(0),
+                    error_bits: Some(0),
+                    coding_padding_bits: Some(0),
+                    other_overhead_bits: Some(0),
+                    symbols: Some(0),
+                    codewords: Some(0),
+                    ..Default::default()
+                },
                 fec: Default::default(),
                 file_source,
                 measured_mer_db: None,
@@ -260,6 +280,27 @@ impl ChannelRun {
             ));
         }
         let outcome = self.advance_inner(probe, observer);
+        let generated = self.source.position();
+        let transmitted = self.transmitted.bits();
+        let progress = &mut self.summary.execution;
+        progress.generated_bits = Some(generated);
+        progress.transmitted_bits = Some(transmitted);
+        progress.untransmitted_bits = progress
+            .requested_bits
+            .map(|requested| requested - transmitted);
+        progress.recovered_bits = Some(super::execution::meaningful_bits(
+            self.summary.recovered_payloads,
+            self.target,
+        ));
+        progress.compared_bits = Some(self.verifier.totals().bits_tested);
+        progress.error_bits = Some(self.verifier.totals().bit_errors);
+        progress.coding_padding_bits = Some(
+            (self.summary.generated_payloads * BCH_INPUT_BITS as u64).saturating_sub(generated),
+        );
+        progress.other_overhead_bits =
+            Some(self.transmitted.words() * fec_codec::parameters::PAYLOAD_PARITY_BITS as u64);
+        progress.symbols = Some(self.summary.observation_symbols + self.summary.completion_symbols);
+        progress.codewords = Some(self.transmitted.words());
         self.summary.file_source = self.verifier.file_summary(&self.source);
         // Each frame's small iteration list is consumed immediately, never retained per run.
         self.summary.plc_ldpc_iterations += self
@@ -326,6 +367,11 @@ impl ChannelRun {
                         observation::observe_encoded(&encoded, grid, &context, probe, observer)?;
                     }
                     let transmitted = tx.transmit()?;
+                    self.transmitted.placed(
+                        &transmitted,
+                        self.summary.generated_payloads - tx.queued_codewords() as u64,
+                        usize::from(self.settings.transmission.time_interleaver_depth),
+                    );
                     observation::observe_transmit(&transmitted, grid, &context, probe, observer)?;
                     let step = self.exchange(
                         &transmitted.channel,
@@ -333,6 +379,8 @@ impl ChannelRun {
                         probe,
                         observer,
                     )?;
+                    self.transmitted
+                        .emitted(transmitted.channel.channel_symbol_index, self.target);
                     self.summary.observation_symbols += 1;
                     if self.summary.observation_symbols == self.summary.timing.complete_symbols {
                         self.summary.phase = ChannelPhase::Completion;
@@ -354,6 +402,11 @@ impl ChannelRun {
                         ));
                     }
                     let transmitted = tx.transmit()?;
+                    self.transmitted.placed(
+                        &transmitted,
+                        self.summary.generated_payloads - tx.queued_codewords() as u64,
+                        usize::from(self.settings.transmission.time_interleaver_depth),
+                    );
                     let grid = self
                         .grid
                         .ok_or_else(|| invalid("Missing channel cell grid."))?;
@@ -370,6 +423,8 @@ impl ChannelRun {
                         probe,
                         observer,
                     )?;
+                    self.transmitted
+                        .emitted(transmitted.channel.channel_symbol_index, self.target);
                     self.summary.completion_symbols += 1;
                     return Ok(Some(step));
                 }
@@ -385,6 +440,8 @@ impl ChannelRun {
                             probe,
                             observer,
                         )?;
+                        self.transmitted
+                            .emitted(transmitted.channel_symbol_index, self.target);
                         self.summary.interleaver_drain_symbols += 1;
                         return Ok(Some(step));
                     }

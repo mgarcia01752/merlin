@@ -143,6 +143,7 @@ fn impairments(value: &mut ChannelImpairments) {
 /// Unit with exact destination capacities and unchanged scientific values.
 pub(in crate::api) fn settings(value: &mut ChannelRunSettings) {
     let ChannelRunSettings {
+        execution_policy: _,
         source: _,
         data_bit_loading,
         impairment_timeline,

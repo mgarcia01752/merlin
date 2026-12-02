@@ -116,6 +116,8 @@ struct Receiver {
     #[serde(default = "legacy_all")]
     all_profiles: bool,
     selected_profile_ids: Option<Vec<u8>>,
+    #[serde(default)]
+    execution_policy: merlin_api::ExecutionPolicy,
     duration_ms: u64,
     max_iterations: usize,
     max_runtime_ms: u64,
@@ -133,6 +135,7 @@ impl Default for Receiver {
             all_profiles: false,
             selected_profile_ids: None,
             duration_ms: 3,
+            execution_policy: Default::default(),
             max_iterations: 50,
             max_runtime_ms: 300_000,
             noise_seed: 41,
@@ -445,6 +448,7 @@ impl Workbench {
                     ..Default::default()
                 },
             })?;
+            sim.set_execution_policy(receiver.execution_policy)?;
             sim.prepare()?;
             controllers.push(sim);
         }
