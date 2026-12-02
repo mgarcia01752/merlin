@@ -11,6 +11,7 @@ use serde::{Deserialize, Serialize};
 
 /// A termination policy, independent of source and channel configuration.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(try_from = "WirePolicy")]
 #[serde(tag = "mode", rename_all = "snake_case", deny_unknown_fields)]
 pub enum ExecutionPolicy {
     /// Use the original configured allocation.
@@ -21,6 +22,27 @@ pub enum ExecutionPolicy {
         /// Positive source bits before transport or coding padding.
         requested_bits: u64,
     },
+}
+
+// Struct variants make unknown allocation fields reject as strictly as payload fields.
+#[derive(Deserialize)]
+#[serde(tag = "mode", rename_all = "snake_case", deny_unknown_fields)]
+enum WirePolicy {
+    Allocation {},
+    Payload { requested_bits: std::num::NonZeroU64 },
+}
+
+impl TryFrom<WirePolicy> for ExecutionPolicy {
+    type Error = std::convert::Infallible;
+
+    fn try_from(policy: WirePolicy) -> Result<Self, Self::Error> {
+        Ok(match policy {
+            WirePolicy::Allocation {} => Self::Allocation,
+            WirePolicy::Payload { requested_bits } => Self::Payload {
+                requested_bits: requested_bits.get(),
+            },
+        })
+    }
 }
 
 impl ExecutionPolicy {
@@ -98,6 +120,18 @@ pub struct ExecutionProgress {
     pub codewords: Option<u64>,
 }
 
+impl RetainedPayload for ExecutionPlan {
+    fn retained_children(&self) -> Option<RetainedFootprint> {
+        fixed_children(self)
+    }
+}
+
+impl RetainedPayload for ExecutionProgress {
+    fn retained_children(&self) -> Option<RetainedFootprint> {
+        fixed_children(self)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -116,6 +150,8 @@ mod tests {
         for invalid in [
             r#"{"mode":"payload","requested_bits":1.5}"#,
             r#"{"mode":"payload","requested_bits":-1}"#,
+            r#"{"mode":"allocation","requested_bits":10}"#,
+            r#"{"mode":"payload","requested_bits":0}"#,
             r#"{"mode":"payload"}"#,
             r#"{"mode":"continuous"}"#,
         ] {
