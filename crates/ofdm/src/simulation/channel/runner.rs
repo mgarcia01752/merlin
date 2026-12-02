@@ -342,15 +342,18 @@ impl ChannelRun {
                         .as_mut()
                         .ok_or_else(|| invalid("Missing channel TX."))?;
                     while tx.queued_codewords() < QUEUED_PAYLOAD_TARGET {
+                        let first_source_bit = self.source.position();
                         let Some(payload) = self.source.next_payload()? else {
                             break;
                         };
+                        // The source cursor advances only over meaningful bits in this BCH word.
+                        let meaningful = (self.source.position() - first_source_bit) as usize;
                         let mut source_context = context.clone();
                         source_context.reference =
                             crate::simulation::test_points::SignalReference::NotApplicable;
                         source_context.codeword_index = Some(self.summary.generated_payloads);
                         crate::simulation::source::observation::source_payload(
-                            &payload,
+                            &payload[..meaningful],
                             &source_context,
                             probe,
                             observer,

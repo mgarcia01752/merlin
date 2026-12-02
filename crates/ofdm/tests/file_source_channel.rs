@@ -207,3 +207,60 @@ fn file_observation_on_off_and_exhaustion_preserve_future_recovery_and_noise() {
     {}
     assert_eq!(stepper.recovered_file().unwrap().bytes(), bytes);
 }
+
+#[test]
+fn source_probe_excludes_final_bch_padding_for_exact_prbs_and_file_bits() {
+    use docsis_ofdm_fec::simulation::test_points::ProbeData;
+    use fec_codec::parameters::BCH_INPUT_BITS;
+    use merlin_api::ExecutionPolicy;
+
+    #[derive(Default)]
+    struct ObservedSource(Vec<u8>);
+
+    impl ProbeObserver for ObservedSource {
+        fn observe(&mut self, event: &ProbeEvent<'_>) -> Result<(), SimulationError> {
+            let ProbeData::Bits(bits) = event.data else {
+                panic!("expected binary source payload");
+            };
+            assert_eq!(event.total_elements, bits.len());
+            self.0.extend_from_slice(bits);
+            Ok(())
+        }
+    }
+
+    // The file byte is serialized MSB first. Seed 1 emits its low bit first.
+    let file = settings(SubcarrierSpacing::Khz50, &[0b1001_0110], None);
+    let mut prbs = file.clone();
+    prbs.source = PayloadSourceConfig::Prbs15;
+    prbs.prbs_seed = 1;
+    prbs.execution_policy = ExecutionPolicy::Payload { requested_bits: 1 };
+    for (config, expected) in [(prbs, &[1][..]), (file, &[1, 0, 0, 1, 0, 1, 1, 0][..])] {
+        let mut probe = TestPointProbe::new(ProbeConfig {
+            selections: vec![ProbeSelection {
+                stage: TestPointId::SourcePayload,
+                elements: 0..BCH_INPUT_BITS,
+                source_symbols: None,
+                channel_symbols: None,
+            }],
+            max_events: 1,
+            max_elements_per_event: BCH_INPUT_BITS,
+            max_total_elements: BCH_INPUT_BITS,
+        })
+        .unwrap();
+        let mut observed = ObservedSource::default();
+        let actual = run_channel(
+            &config,
+            &ChannelJobLimits::default(),
+            &AtomicBool::new(false),
+            &mut probe,
+            &mut observed,
+            |_| {},
+        )
+        .unwrap();
+        assert_eq!(observed.0.len(), expected.len());
+        assert_eq!(observed.0, expected);
+        assert_eq!(actual.status, ChannelJobStatus::Complete);
+        assert_eq!(actual.summary.comparison.bits_tested, expected.len() as u64);
+        assert_eq!(actual.summary.comparison.bit_errors, 0);
+    }
+}
