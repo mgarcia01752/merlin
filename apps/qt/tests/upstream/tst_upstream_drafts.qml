@@ -409,6 +409,54 @@ Pane {
             tryCompare(popup, "opened", false);
         }
 
+        function test_shared_source_editor_cancel_preserves_accepted_seed() {
+            const popup = openDraft("source");
+            tryCompare(popup, "prbsSeedReady", true);
+            compare(popup.title, "PRBS-TX");
+            const original = popup.prbsSeedInput.text;
+            compare(popup.prbsSeedInput, controlFor(popup, "draftField_source/opaque/source_seed"));
+            enterText(popup.prbsSeedInput, "123");
+            compare(popup.canApply, true);
+            keyClick(Qt.Key_Escape);
+            tryCompare(popup, "visible", false);
+            compare(applied.count, 0);
+            compare(cancelled.count, 1);
+            const reopened = openDraft("source");
+            tryCompare(reopened, "prbsSeedReady", true);
+            compare(reopened.prbsSeedInput.text, original);
+            compare(reopened.canApply, false);
+        }
+
+        function test_shared_source_editor_measured_or_absent_data() {
+            return [{tag:"measured", observed:"1843"}, {tag:"absent", observed:""}];
+        }
+
+        function test_shared_source_editor_measured_or_absent(data) {
+            replyToRequests = false;
+            const popup = openDraft("source");
+            deliverDraft("source", true);
+            reply("editing", false, "", {
+                options: {fields: [], read_only: true, read_only_values: data.observed ? {source_seed: data.observed} : {}},
+                values: {},
+                can_apply: false
+            });
+            tryCompare(popup, "valuesLoaded", true);
+            tryVerify(() => popup.prbsSeedInput !== null);
+            compare(popup.prbsSeedReady, !!data.observed);
+            compare(popup.prbsSeedInput.readOnly, true);
+            compare(popup.prbsSeedInput.text, data.observed);
+            if (data.observed) {
+                verify(popup.prbsSeedInput.enabled);
+                enterText(popup.prbsSeedInput, "0");
+                compare(popup.prbsSeedInput.text, data.observed);
+            } else {
+                compare(popup.prbsSeedInput.enabled, false);
+            }
+            compare(controlFor(popup, "upstreamDraftApply").enabled, false);
+            compare(Object.keys(popup.changes).length, 0);
+            compare(applied.count, 0);
+        }
+
         function test_decimal_text_is_lossless_until_native_validation_data() {
             return [
                 {

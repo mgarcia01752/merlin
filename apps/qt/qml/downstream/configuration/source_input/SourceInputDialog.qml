@@ -21,16 +21,18 @@ WorkbenchDialog {
     property bool contextCurrent:false
     property PresentationOwner presentationCoverage: PresentationOwner {
         id:coverage;theme:dialog.theme
-        initialValue:dialog.candidate({mode:"prbs15",seed:32767,append:false,target_bits:0,fill_seed:32767},{selected:false,name:"",bytes:null,bits:null,sha256:""},{error:"",fill_bits:null},"","Transmit source","Choose continuous PRBS15 or exact text/binary file bytes. Apply accepts the source for the next run.")
+        initialValue:dialog.candidate({},{selected:false,name:"",bytes:null,bits:null,sha256:""},{error:"",fill_bits:null},"","Transmit source","Choose continuous PRBS15 or exact text/binary file bytes. Apply accepts the source for the next run.")
     }
     readonly property bool fileMode: draft.mode === "file"
+    readonly property alias prbsSeedInput: prbsEditor.textInput
+    readonly property bool prbsSeedReady: !fileMode && prbsEditor.hasSeed
     signal sourceApplied()
     parent: Overlay.overlay
     anchors.centerIn: parent
     width: Math.min(900, parent ? parent.width - 40 : 900)
     height: Math.min(720, parent ? parent.height - 40 : 720)
     modal: true
-    title: "Transmit Source (PRBS-TX)"
+    title: "PRBS-TX"
     /**
      * Couple source options/metadata/summary with all retained display strings.
      * @param options Existing presentation draft; numerical wire conversion is below.
@@ -68,7 +70,7 @@ WorkbenchDialog {
      * @returns False gates dynamic text and editing; every open retries.
      */
     function prepareText() {
-        return coverage.reserveTextFields([seedText,targetText,fillSeedText,hashText])
+        return coverage.reserveTextFields([prbsSeedInput,targetText,fillSeedText,hashText])
     }
 
     /**
@@ -217,52 +219,19 @@ WorkbenchDialog {
                     }
                 }
                 Branch { id: prbsBranch; label: "PRBS15 generator"; visible: !dialog.fileMode }
-                ColumnLayout {
-                    Layout.fillWidth: true; visible: !dialog.fileMode && prbsBranch.checked
-                    spacing: 0
-                    ConfigurationRow {
-                        theme: dialog.theme
-                        parameter: "Seed"
-                        TextField {
-                            id: seedText
-                            objectName: "sourceSeed"
-                            enabled: dialog.contextCurrent && coverage.textAdmitted
-                            text: coverage.textAdmitted ? String(dialog.draft.seed) : ""
-                            selectByMouse: true
-                            inputMethodHints: Qt.ImhDigitsOnly
-                            Accessible.name: "PRBS15 seed, 1 through 32767"
-                            onTextEdited: if (!dialog.edit("seed", Number(text))) {
-                                text = Qt.binding(function () {
-                                    return coverage.textAdmitted ? String(dialog.draft.seed) : "";
-                                });
-                            }
-                            onActiveFocusChanged: if (activeFocus) {
-                                dialog.help("PRBS15 seed", "Nonzero 15-bit seed: 1–32767. Initial value 32767 (0x7fff). Codeword boundaries do not restart the sequence.");
-                            }
-                        }
+                Prbs15Editor {
+                    id: prbsEditor
+                    Layout.fillWidth: true
+                    visible: !dialog.fileMode && prbsBranch.checked
+                    theme: dialog.theme
+                    inputName: "sourceSeed"
+                    seedValue: dialog.contextCurrent ? dialog.draft.seed : undefined
+                    inputAvailable: dialog.contextCurrent
+                    textAdmitted: coverage.textAdmitted
+                    onSeedEdited: value => {
+                        if (!dialog.edit("seed", Number(value))) restoreSeed()
                     }
-                    ConfigurationRow {
-                        theme: dialog.theme
-                        parameter: "Polynomial"
-                        ValueLabel {
-                            text: "x¹⁵ + x¹⁴ + 1"
-                        }
-                    }
-                    ConfigurationRow {
-                        theme: dialog.theme
-                        parameter: "Sequence period"
-                        unit: "bits"
-                        ValueLabel {
-                            text: "32,767"
-                        }
-                    }
-                    ConfigurationRow {
-                        theme: dialog.theme
-                        parameter: "Operation"
-                        ValueLabel {
-                            text: "Continuous for the run"
-                        }
-                    }
+                    onSeedFocused: dialog.help("PRBS15 seed", "Use a nonzero 15-bit seed (1–32767). Codeword boundaries do not restart the sequence.")
                 }
                 Branch { id: fileBranch; label: "Payload file"; visible: dialog.fileMode }
                 ColumnLayout {
@@ -333,7 +302,7 @@ WorkbenchDialog {
                             objectName: "sourceAppend"
                             enabled: dialog.contextCurrent
                             text: "Enable PRBS15 fill"
-                            checked: dialog.draft.append
+                            checked: dialog.draft.append === true
                             onToggled: if (!dialog.edit("append", checked)) {
                                 checked = Qt.binding(function () {
                                     return !!dialog.draft.append;
@@ -352,13 +321,13 @@ WorkbenchDialog {
                             id: targetText
                             objectName: "sourceTarget"
                             enabled: dialog.contextCurrent && coverage.textAdmitted && dialog.draft.append
-                            text: coverage.textAdmitted ? String(dialog.draft.target_bits) : ""
+                            text: coverage.textAdmitted && dialog.draft.target_bits !== undefined ? String(dialog.draft.target_bits) : ""
                             selectByMouse: true
                             inputMethodHints: Qt.ImhDigitsOnly
                             Accessible.name: "Total meaningful bits including original file"
                             onTextEdited: if (!dialog.edit("target_bits", Number(text))) {
                                 text = Qt.binding(function () {
-                                    return coverage.textAdmitted ? String(dialog.draft.target_bits) : "";
+                                    return coverage.textAdmitted && dialog.draft.target_bits !== undefined ? String(dialog.draft.target_bits) : "";
                                 });
                             }
                             onActiveFocusChanged: if (activeFocus) {
@@ -373,13 +342,13 @@ WorkbenchDialog {
                             id: fillSeedText
                             objectName: "sourceFillSeed"
                             enabled: dialog.contextCurrent && coverage.textAdmitted && dialog.draft.append
-                            text: coverage.textAdmitted ? String(dialog.draft.fill_seed) : ""
+                            text: coverage.textAdmitted && dialog.draft.fill_seed !== undefined ? String(dialog.draft.fill_seed) : ""
                             selectByMouse: true
                             inputMethodHints: Qt.ImhDigitsOnly
                             Accessible.name: "Independent fill seed, 1 through 32767"
                             onTextEdited: if (!dialog.edit("fill_seed", Number(text))) {
                                 text = Qt.binding(function () {
-                                    return coverage.textAdmitted ? String(dialog.draft.fill_seed) : "";
+                                    return coverage.textAdmitted && dialog.draft.fill_seed !== undefined ? String(dialog.draft.fill_seed) : "";
                                 });
                             }
                             onActiveFocusChanged: if (activeFocus) {

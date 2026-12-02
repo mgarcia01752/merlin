@@ -72,6 +72,40 @@ fn source_apply_publishes_matching_original_bytes_and_validation_failure_preserv
     assert_eq!(&*session::saved(&context, "source"), &before);
 }
 #[test]
+fn exact_file_and_independent_partial_byte_fill_survive_save_open() {
+    let context = context();
+    let original = b"\0\xff\r\n";
+    let fill_bits = 3; // Deliberately stop partway through the next octet.
+    let target_bits = original.len() as u64 * u64::from(u8::BITS) + fill_bits;
+    let continuous_seed = 29;
+    let file_fill_seed = 17;
+    let options = json!({"mode":"file","seed":continuous_seed,"append":true,
+        "target_bits":target_bits,"fill_seed":file_fill_seed});
+    let mut source = SourceModel::default();
+    source
+        .stage("binary.dat".into(), original.to_vec())
+        .unwrap();
+    source
+        .apply_transactional(&context, &options.to_string())
+        .unwrap();
+    let saved = session::saved(&context, "source");
+    let mut reopened = SourceModel::from_saved(&saved).unwrap();
+    assert_eq!(reopened.export(), *saved);
+    assert_eq!(reopened.begin()["options"], options);
+    let accepted = reopened.snapshot().unwrap();
+    assert_eq!(accepted.config.original_bytes(), Some(original.as_slice()));
+    let info = accepted.config.file_info().unwrap();
+    assert_eq!(accepted.seed, continuous_seed);
+    assert_eq!(info.fill.unwrap().seed.value(), file_fill_seed);
+    assert_eq!(info.target_bits, target_bits);
+    assert_eq!(info.fill_bits, fill_bits);
+    assert_eq!(
+        reopened.describe(&options.to_string())["fill_bits"],
+        fill_bits
+    );
+}
+
+#[test]
 fn source_host_rejection_in_every_dimension_preserves_editor_inputs_section_and_staged_draft() {
     for dimension in 0..3 {
         // Payload bytes, ordered entries, shared roots independently.

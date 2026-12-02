@@ -161,9 +161,23 @@ impl Model {
                 presentation: json!({"options":{"fields":[],"read_only":measured},"values":{}}),
             }
         } else if measured {
+            let mut options = json!({"fields":[],"read_only":true});
+            if section == "source" {
+                let seed = self
+                    .controller
+                    .as_ref()
+                    .ok_or("Upstream source is unavailable.")?
+                    .inspect(|simulation| {
+                        simulation.configuration().map(|config| config.source_seed)
+                    })
+                    .map_err(|error| format!("{error:?}"))?;
+                if let Some(seed) = seed {
+                    options["read_only_values"] = json!({"source_seed":seed.to_string()});
+                }
+            }
             fields::Fields {
                 bindings: Vec::new(),
-                presentation: json!({"section":section,"options":{"fields":[],"read_only":true},
+                presentation: json!({"section":section,"options":options,
                     "values":{},"summary":MEASURED_READ_ONLY_MESSAGE}),
             }
         } else if self.current() {

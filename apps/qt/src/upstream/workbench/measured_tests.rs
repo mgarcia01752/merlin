@@ -165,6 +165,31 @@ fn actual_25khz_measured_run_keeps_full_plan_sources_and_recovery() {
 }
 
 #[test]
+fn measured_tx_draft_projects_its_admitted_seed_without_an_editable_field() {
+    let application = ApplicationSessions::desktop().unwrap();
+    let mut model = Model::new(application).unwrap();
+    let mut plan: Value = serde_json::from_slice(PLAN_50).unwrap();
+    // Independent of both the fixture's original seed and the downstream default.
+    let edited_plan_seed = 1843;
+    *plan
+        .pointer_mut("/configuration/simulation/source_seed")
+        .unwrap() = json!(edited_plan_seed);
+    model.apply(&serde_json::to_vec(&plan).unwrap()).unwrap();
+    wait_for(|| model.poll()["preparing"] == false);
+    assert!(model.current(), "{}", model.state());
+    model.begin_draft("source").unwrap();
+    let draft = model.draft_state();
+    assert_eq!(
+        draft["options"]["read_only_values"]["source_seed"],
+        edited_plan_seed.to_string()
+    );
+    assert_eq!(draft["options"]["fields"], json!([]));
+    assert_eq!(draft["values"], json!({}));
+    assert_eq!(draft["can_apply"], false);
+    assert!(model.report.is_none());
+}
+
+#[test]
 fn all_seven_measured_drafts_are_read_only_and_forged_edits_preserve_science() {
     let application = ApplicationSessions::desktop().unwrap();
     let mut model = Model::new(application.clone()).unwrap();

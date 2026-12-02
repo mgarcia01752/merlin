@@ -20,6 +20,10 @@ WorkbenchDialog {
     required property var approvedFields
     property var presentation: ({})
     property var stages: []
+    // A direction-specific section can supply its complete scalar grid. Its
+    // actual numeric TextField must join the same reservation as generic fields.
+    property Component sectionEditor
+    readonly property Item sectionEditorItem: sectionLoader.item
     property string purpose: ""
     property string referencePlane: ""
     property string captureFamily: ""
@@ -202,6 +206,13 @@ WorkbenchDialog {
             return false;
         }
         const editors = [];
+        if (sectionEditor) {
+            if (!sectionEditorItem || !sectionEditorItem.textInput) {
+                textCapacityCurrent = false;
+                return false;
+            }
+            editors.push(sectionEditorItem.textInput);
+        }
         for (let index = 0; index < fieldRepeater.count; index++) {
             const row = fieldRepeater.itemAt(index);
             if (!row || !row.collectTextEditors(editors)) {
@@ -281,6 +292,9 @@ WorkbenchDialog {
                     candidate.gridRows.push({indices: [index], scalarHeader: !preset && firstScalar});
                     if (!preset) firstScalar = false;
                 }
+            }
+            if (sectionEditor) {
+                candidate.readOnlyValues = (hostState.options || {}).read_only_values || {};
             }
             candidate.originalValues = {};
             for (const field of candidate.fields) {
@@ -604,9 +618,21 @@ WorkbenchDialog {
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 0
+                ConfigurationHeader {
+                    visible: sectionLoader.active
+                    theme: dialog.theme
+                }
+                Loader {
+                    id: sectionLoader
+                    active: !!dialog.sectionEditor && dialog.valuesLoaded
+                    visible: active
+                    Layout.fillWidth: true
+                    sourceComponent: dialog.sectionEditor
+                    onLoaded: Qt.callLater(dialog.refreshTextAdmission)
+                }
                 Repeater {
                     id: fieldRepeater
-                    model: dialog.draft.gridRows || []
+                    model: dialog.sectionEditor ? [] : dialog.draft.gridRows || []
                     onItemAdded: Qt.callLater(dialog.refreshTextAdmission)
                     onItemRemoved: Qt.callLater(dialog.refreshTextAdmission)
                     ColumnLayout {
@@ -706,7 +732,7 @@ WorkbenchDialog {
                 wrapMode: Text.WordWrap
             }
             Repeater {
-                model: dialog.sectionId === "ucd" && dialog.fields.length ? [] : dialog.displayedRows
+                model: dialog.sectionEditor || (dialog.sectionId === "ucd" && dialog.fields.length) ? [] : dialog.displayedRows
                 Label {
                     required property var modelData
                     Layout.fillWidth: true
