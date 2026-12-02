@@ -109,7 +109,7 @@ editing, capture inspection and instrument limits.
 ## Expected results with the saved settings
 
 The saved seeds, observation durations and decoder limits are reproducible.
-All 21 saved workbenches execute; these are the observed outcomes for their saved
+The original 21 saved workbenches were exercised with these observed outcomes for their saved
 profiles. A stress example remains a working simulation when its decoder rejects
 corrupted codewords. Inspect PRBS-RX and FEC rather than inferring recovery from
 configuration readiness.
@@ -180,3 +180,5 @@ and source checkout include `examples/cli/README.md` for running requests with
 `ofdm-fec`. [Shared measurements](../../examples/measurements/README.md) contain
 capture inputs/provenance used by imports and tests. See the
 [examples index](../../examples/README.md) for each folder's purpose.
+
+See [Send an exact payload](simulation/execution-control.md) for the two 1,500-byte workbench companions.

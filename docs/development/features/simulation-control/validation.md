@@ -68,3 +68,28 @@ The combined native science run on `49c14e20` passed all 978 executed workspace 
 | `scripts/cargo-local.sh test --release --locked -p docsis-ofdma --test report_retention no_transmission_grants_preserve_legacy_source_and_unavailable_observations` | Positive payload rejection, intact allocation-mode zero-data result and unavailable BER |
 
 Combined development logs are in `docs/development/local/simulation-control/`. The earlier debug run with the narrow test timeout is recorded above. The runs establish local simulator behavior under the admitted PHY configurations.
+
+## Client acceptance
+
+[Execution architecture](../../../architecture.md#requested-prbs-payload-length) · [REQ-EXEC-CLIENTS](../../../requirements.md#req-exec-clients) · [EXEC-CLIENTS](../../checklist.md#task-exec-clients) · [Workbench and API guide](../../../user/simulation/execution-control.md)
+
+### Native Qt workbenches
+
+The production Qt 6.8.3 release binary opened the legacy downstream single-capture and upstream ideal 50 kHz workbenches. In each window the [render probe](../../../../apps/qt/qml/validation/ExecutionReviewProbe.qml) entered 1,500 bytes, applied the change, waited for the updated session, started the actual simulation and read the native counters before capturing the window. Each of four runs reported 12,000 bits requested, generated, transmitted, recovered and independently compared, zero errors and zero outstanding bits.
+
+| Visible result | Downstream single-capture | Upstream ideal 50 kHz |
+| --- | --- | --- |
+| Native allocation | Four independent profile plans. The displayed terminal result was profile 3. | Seven simulator-generated grants across 14 frames and 84 symbols. |
+| Coding and results | One fully emitted TX word and 2,232 coding padding bits on the displayed profile. | 21 receiver codeword decisions, 28 coding padding bits and 1,832 planned transport padding bits. |
+| Inspected dark capture, 1600 × 900 | `execution-control-downstream-dark-wide.png` | `execution-control-upstream-dark-wide.png` |
+| Inspected light capture, 960 × 640 logical at 125% | `execution-control-downstream-light-narrow.png` | `execution-control-upstream-light-narrow.png` |
+
+The PNGs are local artifacts under `docs/development/local/ui-review/`. All four show the controls, terminal counts and separate calculated plan. The downstream detail pane scrolls through the four profile plans. The narrow upstream view shows part of its pannable diagram while keeping the full control row visible. Native rendering used Qt's offscreen platform and software scene graph.
+
+| Executed command | Result |
+| --- | --- |
+| `scripts/qt-desktop.sh build` | Optimized Qt application built with the repository-local SDK. |
+| `qmltestrunner -input apps/qt/tests` | 515 passed, including [exact decimal editing and admission](../../../../apps/qt/tests/shell/tst_simulation_control.qml), navigation and lifecycle coverage. |
+| `merlin-qt --workbench <shipped-project> --execution-review <direction-theme-layout> <new-png>` | Four release-binary captures. The probe asserted the exact independent comparison and transmission counts for each. |
+| `python3 tools/validation/qt_api_boundary.py --final` | Zero direct scientific-engine dependencies and zero frozen legacy files. |
+| `scripts/cargo-local.sh test --manifest-path apps/qt/Cargo.toml --locked -- --test-threads=1` | 667 passed. One artifact-dependent GUI consumer test is selected separately. The suite includes downstream proposal rejection, all-profile Save/Open and upstream preview, Apply, fresh restore and execution. |

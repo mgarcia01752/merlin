@@ -219,10 +219,31 @@ impl PreparedSession {
         basic: merlin::upstream::BasicOfdmaConfiguration,
         budget: &RetentionBudget,
     ) -> Result<Self, AdmissionError> {
-        let mut simulation =
-            Simulation::new(basic.options().clone()).map_err(AdmissionError::Backend)?;
+        let options = basic.options().clone();
+        Self::from_basic_with_options(basic, options, Default::default(), budget)
+    }
+
+    /// Applies a Basic source selection while retaining independently accepted run settings.
+    /// # Arguments
+    /// * `basic`, `options`, `observations` - Accepted source, execution and receiver contracts.
+    /// * `budget` - Canonical budget for the old and new session.
+    /// # Returns
+    /// An admitted candidate, or the original public error before adoption.
+    pub(crate) fn from_basic_with_options(
+        basic: merlin::upstream::BasicOfdmaConfiguration,
+        options: merlin::upstream::ExperimentOptions,
+        observations: ReceiverObservationPolicy,
+        budget: &RetentionBudget,
+    ) -> Result<Self, AdmissionError> {
+        let mut simulation = Simulation::new(options.clone()).map_err(AdmissionError::Backend)?;
         simulation
             .configure_basic(basic)
+            .map_err(AdmissionError::Backend)?;
+        simulation
+            .set_options(options)
+            .map_err(AdmissionError::Backend)?;
+        simulation
+            .set_receiver_observation_policy(observations)
             .map_err(AdmissionError::Backend)?;
         Self::retain_simulation(simulation, budget, None, None)
     }

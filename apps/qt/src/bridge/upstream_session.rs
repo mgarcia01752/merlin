@@ -23,6 +23,18 @@ pub mod bridge {
         #[qml_element]
         type UpstreamSession = super::UpstreamSessionRust;
 
+        /// Requests a bounded public execution preview or a validated policy edit.
+        #[qinvokable]
+        fn execution_control(
+            self: Pin<&mut UpstreamSession>,
+            entry: &QString,
+            apply: bool,
+        ) -> QString;
+
+        /// Reads exact planning and observed progress scalars for the current session.
+        #[qinvokable]
+        fn execution_status(self: &UpstreamSession) -> QString;
+
         /// Queues a bounded synthetic CMTS design through the public Rust API.
         /// # Arguments
         /// * `request` - Versioned design JSON; no computed data comes from QML.
@@ -284,6 +296,48 @@ impl UpstreamSessionRust {
 }
 
 impl bridge::UpstreamSession {
+    /// Queues finite public execution planning and returns its immediate state.
+    /// # Arguments
+    /// * `entry`, `apply` - Exact input JSON and whether to adopt the validated revision.
+    /// # Returns
+    /// Pending status or the original preparation/input error.
+    pub fn execution_control(
+        mut self: core::pin::Pin<&mut Self>,
+        entry: &QString,
+        apply: bool,
+    ) -> QString {
+        let error =
+            if entry.len() > crate::shared::presentation::execution::MAX_ENTRY_BYTES as isize {
+                Some("Execution control request exceeds the input limit.".into())
+            } else {
+                let mut owner = self.as_mut().rust_mut();
+                let result = owner
+                    .ensure_model()
+                    .ok_or_else(|| {
+                        crate::shared::presentation::constants::RUNTIME_MODEL_ADMISSION_MESSAGE
+                            .to_owned()
+                    })
+                    .and_then(|model| model.execution_control(&entry.to_string(), apply));
+                result.err()
+            };
+        if let Some(error) = error {
+            return QString::from(serde_json::json!({"error":error}).to_string());
+        }
+        self.execution_status()
+    }
+
+    /// Returns the native model's current bounded execution projection.
+    /// # Returns
+    /// JSON with actual observations or unavailable fields before a model exists.
+    pub fn execution_status(&self) -> QString {
+        let value = self
+            .rust()
+            .model
+            .as_ref()
+            .map(|model| model.execution_status());
+        QString::from(serde_json::to_string(&value).expect("Execution projection is serializable"))
+    }
+
     /// Forwards finite original design input to the existing asynchronous owner.
     /// # Arguments
     /// * `request` - Request checked before Qt copying and exact byte admission.

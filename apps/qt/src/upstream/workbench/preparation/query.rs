@@ -20,7 +20,7 @@ type QueryCompletion<T> = (
 /// before adopting a result. No run lease, source clone or new transport is added.
 /// # Errors
 /// Admission/spawn failure returns the exact original controller and diagnostic.
-pub(super) fn controller_query<T: Send + 'static>(
+pub(in crate::upstream::workbench) fn controller_query<T: Send + 'static>(
     controller: UpstreamController,
     budget: RetentionBudget,
     name: &'static str,

@@ -60,9 +60,30 @@ impl PreparedSession {
         project: &Project,
         budget: &RetentionBudget,
     ) -> Result<Self, String> {
-        let simulation = project
+        Self::from_project_with_policy(project, budget, None)
+    }
+
+    /// Restores the complete admitted project and optionally changes only execution intent.
+    /// # Arguments
+    /// * `project`, `budget` - Immutable original inputs and shared retention owner.
+    /// * `policy` - New policy validated on a private candidate before adoption.
+    /// # Returns
+    /// An idle fully admitted replacement, or an error preserving the prior session.
+    pub(crate) fn from_project_with_policy(
+        project: &Project,
+        budget: &RetentionBudget,
+        policy: Option<merlin::common::ExecutionPolicy>,
+    ) -> Result<Self, String> {
+        let mut simulation = project
             .upstream_simulation()
             .map_err(|error| error.to_string())?;
+        if let Some(policy) = policy {
+            let mut options = simulation.options().clone();
+            options.execution_policy = policy;
+            simulation
+                .set_options(options)
+                .map_err(|error| error.to_string())?;
+        }
         let envelope: ProjectEnvelope = serde_json::from_slice(project.original_document())
             .map_err(|error| error.to_string())?;
         let (inventory, source) = match envelope.contents.input {

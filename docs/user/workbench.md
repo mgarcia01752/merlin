@@ -481,3 +481,5 @@ received pilots. The separate [Waveform Channel](impairments/waveform-filter.md)
 models static sample delays and bounded CM-response reconstruction. Both remain
 explicit choices; default workbenches retain supplied-H reference correction and
 the per-subcarrier channel model.
+
+Use the [Simulation Control](simulation/execution-control.md) next to Start to select allocation-driven execution or an exact amount of meaningful payload.

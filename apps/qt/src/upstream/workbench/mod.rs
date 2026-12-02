@@ -7,6 +7,7 @@ mod acquisition;
 mod captures;
 mod configuration_view;
 mod drafts;
+mod execution_control;
 mod execution_view;
 mod grid;
 mod grid_view;
@@ -74,6 +75,7 @@ pub(crate) struct Model {
     instrument_status: ObservationStatus,
     instrument_sequence: u64,
     project: project::Files,
+    execution_plan: Option<(SessionKey, merlin::common::ExecutionPlan)>,
 
     // Drop controllers, pending slots and data aliases before this containing charge.
     _fixed_guard: Retained<()>,
@@ -115,6 +117,7 @@ impl Model {
             instrument_status: ObservationStatus::default(),
             instrument_sequence: 0,
             project: project::Files::default(),
+            execution_plan: None,
             _fixed_guard: fixed_guard,
         }))
     }
@@ -281,6 +284,20 @@ impl Model {
 
     fn adopt_prepared(&mut self, prepared: Prepared) -> Result<(), WorkerFailure> {
         match prepared {
+            Prepared::Execution {
+                expected,
+                controller,
+                candidate,
+                delivery: _delivery_guard,
+            } => {
+                self.controller = Some(controller);
+                if self.preparation_cancelled {
+                    return Err(WorkerFailure::Static(
+                        "Execution planning was cancelled. The previous policy is still active.",
+                    ));
+                }
+                self.adopt_execution(expected, candidate?)?;
+            }
             Prepared::ProjectSaved {
                 expected,
                 controller,

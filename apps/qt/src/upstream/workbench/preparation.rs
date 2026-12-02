@@ -8,7 +8,7 @@ mod edit;
 mod grid;
 mod instrument;
 mod project;
-mod query;
+pub(super) mod query;
 use super::captures::CaptureDisplay;
 use super::drafts::SharedDraft;
 use super::grid::Display as GridDisplay;
@@ -60,6 +60,12 @@ pub(super) enum Pending {
         receiver: DeliveryReceiver<Result<Retained<super::instruments::Display>, WorkerFailure>>,
         owner: ControllerSlot,
     },
+    Execution {
+        expected: SessionKey,
+        receiver:
+            DeliveryReceiver<Result<Retained<super::execution_control::Candidate>, WorkerFailure>>,
+        owner: ControllerSlot,
+    },
     Grid {
         expected: SessionKey,
         receiver: DeliveryReceiver<Result<Retained<GridDisplay>, WorkerFailure>>,
@@ -103,6 +109,12 @@ pub(super) enum Prepared {
         run: Option<crate::shell::RunToken>,
         controller: UpstreamController,
         candidate: Result<Retained<super::instruments::Display>, WorkerFailure>,
+        delivery: Option<RetentionReservation>,
+    },
+    Execution {
+        expected: SessionKey,
+        controller: UpstreamController,
+        candidate: Result<Retained<super::execution_control::Candidate>, WorkerFailure>,
         delivery: Option<RetentionReservation>,
     },
     Grid {
@@ -297,6 +309,16 @@ impl Pending {
             } => receive(receiver).map(|(delivery, candidate)| Prepared::Instrument {
                 expected: *expected,
                 run: *run,
+                controller: take_controller(owner),
+                candidate,
+                delivery,
+            }),
+            Self::Execution {
+                expected,
+                receiver,
+                owner,
+            } => receive(receiver).map(|(delivery, candidate)| Prepared::Execution {
+                expected: *expected,
                 controller: take_controller(owner),
                 candidate,
                 delivery,

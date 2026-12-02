@@ -223,6 +223,7 @@ ApplicationWindow {
     }
     TransmitterAnalyzer { id: transmitterAnalyzer }
     property Component ofdmaReviewComponent: Component { OfdmaWorkspaceProbe {} }
+    property Component executionReviewComponent: Component { ExecutionReviewProbe {} }
     property Component gridReviewComponent: Component { ConfigurationGridProbe {} }
     property Component prbsReviewComponent: Component { PrbsReviewProbe {} }
     function startNativeReview(flag) {
@@ -233,7 +234,7 @@ ApplicationWindow {
             Qt.exit(1)
             return
         }
-        const probe = flag === "--prbs-review" ? prbsReviewComponent : args[index+1].startsWith("grid-") ? gridReviewComponent : ofdmaReviewComponent
+        const probe = flag === "--execution-review" ? executionReviewComponent : flag === "--prbs-review" ? prbsReviewComponent : args[index+1].startsWith("grid-") ? gridReviewComponent : ofdmaReviewComponent
         probe.createObject(window, {mainWindow:window, host:directionHost,
             theme:applicationTheme, renderRoot:window.contentItem.parent, scenario:args[index+1], png:args[index+2]})
     }
@@ -566,7 +567,9 @@ ApplicationWindow {
         } else {
             Qt.callLater(function() { workbench.beginOpen(JSON.parse(workbenchFile.startup())) })
         }
-        if (Qt.application.arguments.includes("--prbs-review")) {
+        if (Qt.application.arguments.includes("--execution-review")) {
+            Qt.callLater(startNativeReview, "--execution-review")
+        } else if (Qt.application.arguments.includes("--prbs-review")) {
             Qt.callLater(startNativeReview, "--prbs-review")
         } else if (Qt.application.arguments.includes("--ofcfg-review")) {
             Qt.callLater(startNativeReview, "--ofcfg-review")
@@ -656,6 +659,10 @@ ApplicationWindow {
             }
         }
     }
+    Rectangle {
+        anchors.fill: parent
+        color: applicationTheme.background
+    }
     ColumnLayout {
         id: unifiedFrame
         anchors.fill: parent
@@ -718,6 +725,24 @@ ApplicationWindow {
             }
             onOpenRequested: window.routeFile("open", false)
         }
+        Repeater {
+            model: ["downstream", "upstream"]
+            SimulationControl {
+                required property string modelData
+                direction: modelData
+                visible: window.selectedDirection === direction
+                Layout.fillWidth: true
+                Layout.leftMargin: unifiedFrame.shellEdgeMargin
+                Layout.rightMargin: unifiedFrame.shellEdgeMargin
+                theme: applicationTheme
+                backend: direction === "downstream" ? closedLoop : upstreamSession
+                identity: directionTabs.identityFor(direction) || ""
+                available: direction === "downstream" ? !!window.workbench && window.workbench.hasProject
+                    && !window.workbench.loadingProject : !!directionHost.upstreamState.configured
+                busy: sharedControls.busy
+            }
+            id: executionControls
+        }
         DirectionRunControls {
             id: sharedControls
             Layout.fillWidth: true
@@ -733,7 +758,8 @@ ApplicationWindow {
             canConfigure: !!directionTabs.downstreamItem && !!directionTabs.upstreamItem
                 && !currentState.busy && !directionHost.presentationRejected
                 && (!downstream || !window.workbench.loadingProject)
-            canStart: !!currentState.can_start && !directionHost.presentationRejected
+            readonly property var executionEditor: executionControls.itemAt(downstream ? 0 : 1)
+            canStart: directionHost.accepts(direction, identity) && (!executionEditor || !executionEditor.blocksStart) && !!currentState.can_start && !directionHost.presentationRejected
                 && (!downstream || (window.workbench && window.workbench.hasProject
                     && window.workbench.allBlocksComplete && !window.workbench.loadingProject))
             busy: !!currentState.busy
@@ -764,6 +790,9 @@ ApplicationWindow {
                 window.workbench.adoptTransmitterState(JSON.parse(transmitterAnalyzer.poll()))
                 window.workbench.pollRun()
             }
+            // Applying an execution policy advances the session revision read by the shell.
+            if (sharedControls.executionEditor)
+                sharedControls.executionEditor.refresh()
             directionHost.poll()
             if (window.saveBeforeFileDecision && window.pendingFileDirection === window.upstreamFileDirection) {
                 const actual = JSON.parse(upstreamSession.state())

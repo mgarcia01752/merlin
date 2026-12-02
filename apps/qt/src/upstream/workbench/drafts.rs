@@ -101,8 +101,13 @@ impl Draft {
             let candidate = source
                 .with_selected_iuc(selection.selected_iuc)
                 .map_err(crate::upstream::workbench::basic_diagnostic)?;
-            return PreparedSession::from_basic(candidate, budget)
-                .map_err(|error| format!("{error:?}"));
+            return PreparedSession::from_basic_with_options(
+                candidate,
+                simulation.options().clone(),
+                simulation.receiver_observation_policy(),
+                budget,
+            )
+            .map_err(|error| format!("{error:?}"));
         }
         let mut document = simulation
             .document()
