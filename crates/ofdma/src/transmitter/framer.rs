@@ -6,7 +6,7 @@
  * Changes: local crate ownership and shared DSP/FEC imports.
  */
 //! TX composition: one pending physical frame; continuous source, per-grant mask.
-use super::{encode_grant, BurstAssembler};
+use super::{framing::encode_prefix, BurstAssembler};
 use crate::{
     bit_processing::{pilot_reference, Randomizer23},
     configuration::UsConfiguration,
@@ -67,6 +67,24 @@ impl Transmitter {
         source: &mut Prbs15,
         bank: PreEqBank,
     ) -> PhyResult<Self> {
+        Self::with_source_limit(config, identity, source, bank, None)
+    }
+
+    /// Builds one admitted grant with only the remaining meaningful source prefix.
+    /// # Arguments
+    /// * `remaining` - Optional remaining source bits; allocation mode fills transport capacity.
+    /// * `config`, `identity`, `source`, `bank` - Original grant, source stream and TX correction.
+    /// # Returns
+    /// Real transmitter and original-source range after successful complete admission.
+    /// # Errors
+    /// Same transactional validation and finite limits as the full-capacity constructor.
+    pub(crate) fn with_source_limit(
+        config: Arc<UsConfiguration>,
+        identity: Identity,
+        source: &mut Prbs15,
+        bank: PreEqBank,
+        remaining: Option<usize>,
+    ) -> PhyResult<Self> {
         identity.validate()?;
         if identity.grant != config.grant().id {
             return Err(PhyError::Association {
@@ -78,8 +96,9 @@ impl Transmitter {
         let mode = config.waveform().numerology();
         bank.apply(&config, &vec![Iq::default(); mode.fft_len()])?;
         let mut candidate = source.clone();
-        let payload = candidate.generate(identity, plan.source_bits)?;
-        let encoded = encode_grant(&plan, &payload.bits)?;
+        let meaningful = remaining.map_or(plan.source_bits, |count| count.min(plan.source_bits));
+        let payload = candidate.generate(identity, meaningful)?;
+        let encoded = encode_prefix(&plan, &payload.bits)?;
         let bits = Randomizer23::new(config.selected_profile().seed())?.apply_bits(&encoded)?;
         let assembler = if plan.transmit {
             Some(BurstAssembler::new(

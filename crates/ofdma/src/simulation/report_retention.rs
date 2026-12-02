@@ -98,6 +98,7 @@ impl PreparedReport {
             configuration: _,
             options: _,
             planned: _,
+            execution,
             status,
             grants,
             not_started_grants,
@@ -133,6 +134,7 @@ impl PreparedReport {
             options,
             planned,
             status: _,
+            execution: _,
             grants: _,
             not_started_grants: _,
             generated_source_bits: _,
@@ -156,6 +158,7 @@ impl PreparedReport {
             configuration,
             options,
             planned,
+            execution,
             status,
             grants: exact_vec(grants),
             not_started_grants: exact_vec(not_started_grants),
@@ -196,7 +199,8 @@ fn additional_bound(
     report: &BatchReport,
     policy: ReceiverObservationPolicy,
 ) -> Option<RetainedFootprint> {
-    let grants = report.options.grants;
+    report.options.validate().ok()?;
+    let grants = report.planned.scheduled_grants().ok()?;
     let plan = &report.planned.grant_plan;
     let words = plan.codewords.len().checked_mul(grants)?;
     let frames = report
@@ -239,6 +243,15 @@ fn compact_grant(mut grant: GrantReport) -> GrantReport {
     let GrantReport {
         identity: _,
         generated_source: _,
+        transport_padding_bits: _,
+        parity_bits: _,
+        grant_padding_bits: _,
+        recovered_bits: _,
+        transmitted_bits: _,
+        coding_padding_bits: _,
+        other_overhead_bits: _,
+        transmitted_symbols: _,
+        transmitted_frames: _,
         emitted_samples: _,
         received_samples: _,
         compared_bits: _,
@@ -257,6 +270,7 @@ fn compact_grant(mut grant: GrantReport) -> GrantReport {
         let DecodedWord {
             ordinal: _,
             payload_offset: _,
+            transport_padding_bits: _,
             payload,
             information_fill_valid: _,
             decoded,
@@ -289,6 +303,7 @@ pub(crate) fn snapshots(
 ) -> (ExperimentConfig, ExperimentOptions, ExperimentPreview) {
     configuration.compact_report_payload();
     let ExperimentOptions {
+        execution_policy: _,
         grants: _,
         maximum_samples: _,
         chunk_samples: _,
@@ -298,6 +313,7 @@ pub(crate) fn snapshots(
     } = &mut options;
     *retained_taps = exact_vec(std::mem::take(retained_taps));
     let ExperimentPreview {
+        execution: _,
         grant_plan,
         scheduled_samples: _,
         received_samples: _,

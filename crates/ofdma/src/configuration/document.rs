@@ -383,6 +383,7 @@ impl RunSettings {
             })
             .collect::<Result<Vec<_>, _>>()?;
         let options = ExperimentOptions {
+            execution_policy: Default::default(),
             grants: self.grants,
             maximum_samples: self.maximum_samples,
             chunk_samples: self.chunk_samples,

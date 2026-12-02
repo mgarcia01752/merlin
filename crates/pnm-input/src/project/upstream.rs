@@ -21,7 +21,7 @@ pub(super) struct UpstreamContents {
 #[derive(Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 enum Input {
-    BasicOfdma(BasicInput),
+    BasicOfdma(Box<BasicInput>),
     Configuration {
         document: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -34,6 +34,11 @@ enum Input {
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Options {
+    #[serde(
+        default,
+        skip_serializing_if = "merlin_api::ExecutionPolicy::is_allocation"
+    )]
+    execution_policy: merlin_api::ExecutionPolicy,
     grants: usize,
     maximum_samples: usize,
     chunk_samples: usize,
@@ -87,8 +92,9 @@ impl UpstreamContents {
         let options = simulation.options();
         let policy = simulation.receiver_observation_policy().info();
         Ok(Self {
-            input: Input::BasicOfdma(BasicInput::capture(simulation)?),
+            input: Input::BasicOfdma(Box::new(BasicInput::capture(simulation)?)),
             options: Options {
+                execution_policy: options.execution_policy,
                 grants: options.grants,
                 maximum_samples: options.maximum_samples,
                 chunk_samples: options.chunk_samples,
@@ -115,6 +121,7 @@ impl UpstreamContents {
     /// Preserves source, association, execution-budget and observation-policy failures.
     pub(super) fn simulation(&self) -> Result<(api::Simulation, usize), ProjectError> {
         let options = api::ExperimentOptions {
+            execution_policy: self.options.execution_policy,
             grants: self.options.grants,
             maximum_samples: self.options.maximum_samples,
             chunk_samples: self.options.chunk_samples,
@@ -122,7 +129,7 @@ impl UpstreamContents {
             retained_points: self.options.retained_points,
             retained_taps: self.options.retained_taps.clone(),
         };
-        let mut simulation = api::Simulation::new(options.clone())?;
+        let mut simulation = api::Simulation::new(api::ExperimentOptions::default())?;
         let original_bytes = match &self.input {
             Input::BasicOfdma(saved) => {
                 return saved.restore(simulation, options, self.receiver_observations.policy()?);

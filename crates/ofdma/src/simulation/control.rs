@@ -41,6 +41,8 @@ pub enum RunStatus {
 /// Small owned lifecycle progress, safe to poll while a session is busy.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ProgressSnapshot {
+    /// Actual scalar coverage through this cooperative checkpoint.
+    pub execution: merlin_api::ExecutionProgress,
     /// Run lifecycle state, independent of BER/convergence.
     pub status: RunStatus,
     /// Unique run identity, absent before a job starts.
@@ -127,6 +129,7 @@ impl RunControl {
                 }),
                 wake: Condvar::new(),
                 progress: Mutex::new(ProgressSnapshot {
+                    execution: Default::default(),
                     status: RunStatus::Idle,
                     run: None,
                     completed_grants: 0,
@@ -376,6 +379,7 @@ impl RetainedPayload for State {
 
 fn progress_children(value: &ProgressSnapshot) -> Option<RetainedFootprint> {
     let ProgressSnapshot {
+        execution,
         status,
         run,
         completed_grants,
@@ -384,6 +388,7 @@ fn progress_children(value: &ProgressSnapshot) -> Option<RetainedFootprint> {
         elapsed_ms,
     } = value;
     retention::sum([
+        execution.retained_children(),
         status.retained_children(),
         run.retained_children(),
         completed_grants.retained_children(),

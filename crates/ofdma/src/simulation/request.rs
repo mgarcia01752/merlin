@@ -19,7 +19,7 @@ use crate::{
 };
 use merlin_api::{
     retention_support::{sum, RetainedPayload},
-    RetainedFootprint,
+    ExecutionPlan, ExecutionPolicy, RetainedFootprint,
 };
 use serde::Serialize;
 
@@ -106,9 +106,16 @@ impl ExperimentConfig {
     }
 }
 
+/// Bounded sequential grant work in a single experiment.
+pub(crate) const MAX_EXPERIMENT_GRANTS: usize = 256;
+const NANOS_PER_SECOND: u64 = 1_000_000_000;
+
 /// Finite caller budgets; maxima are application policy, not modem requirements.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ExperimentOptions {
+    /// Independent run intent. Allocation preserves the explicit repeated grant count.
+    #[serde(default, skip_serializing_if = "ExecutionPolicy::is_allocation")]
+    pub execution_policy: ExecutionPolicy,
     /// Explicit sequential grants; never a capture Cartesian product.
     pub grants: usize,
     /// Cumulative emitted sample budget, at most 16,777,216.
@@ -129,6 +136,7 @@ impl Default for ExperimentOptions {
     /// Returned settings do not execute work or implicitly load configuration.
     fn default() -> Self {
         Self {
+            execution_policy: ExecutionPolicy::Allocation,
             grants: 1,
             maximum_samples: MAX_JOB_SAMPLES,
             chunk_samples: 4096,
@@ -148,7 +156,13 @@ impl ExperimentOptions {
     /// Returns unit; rejects zero/oversized counts and unsupported durations.
     pub fn validate(&self) -> PhyResult<()> {
         crate::instruments::ObservationStore::new(self.retained_points, &self.retained_taps)?;
-        if !(1..=256).contains(&self.grants)
+        if matches!(
+            self.execution_policy,
+            ExecutionPolicy::Payload { requested_bits: 0 }
+        ) {
+            return Err(invalid("experiment.requested_bits"));
+        }
+        if !(1..=MAX_EXPERIMENT_GRANTS).contains(&self.grants)
             || !(1..=MAX_JOB_SAMPLES).contains(&self.maximum_samples)
             || !(1..=65536).contains(&self.chunk_samples)
             || !(1..=300_000).contains(&self.timeout_ms)
@@ -163,6 +177,8 @@ impl ExperimentOptions {
 /// Pure admission/readiness snapshot, not a completed experiment.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ExperimentPreview {
+    /// Direction-neutral passive schedule, overhead and duration at the TX sample plane.
+    pub execution: ExecutionPlan,
     /// Shared complete single-grant FEC/bit-role layout.
     pub grant_plan: GrantPlan,
     /// Finite cumulative emitted waveform samples including tails.
@@ -175,6 +191,17 @@ pub struct ExperimentPreview {
     pub codewords: usize,
     /// All retained profile identifiers, without hardcoded catalogs.
     pub profile_ids: Vec<u16>,
+}
+
+impl ExperimentPreview {
+    /// Obtains the finite admitted grant count for execution and report audit.
+    pub(crate) fn scheduled_grants(&self) -> PhyResult<usize> {
+        self.execution
+            .grants
+            .and_then(|n| usize::try_from(n).ok())
+            .filter(|n| (1..=MAX_EXPERIMENT_GRANTS).contains(n))
+            .ok_or_else(|| invalid("experiment.scheduled_grants"))
+    }
 }
 
 /// Performs aggregate frozen-request admission without source/RNG progress.
@@ -190,6 +217,21 @@ pub fn preview(
     let us = &config.us_configuration;
     let resources = ResourcePlan::new(us)?;
     let plan = select(resources.grant_bits)?;
+    let (grants, source_bits) = match options.execution_policy {
+        ExecutionPolicy::Allocation => (options.grants, plan.source_bits * options.grants),
+        ExecutionPolicy::Payload { requested_bits } => {
+            let bits =
+                usize::try_from(requested_bits).map_err(|_| limit("experiment.requested_bits"))?;
+            if plan.source_bits == 0 {
+                return Err(invalid("experiment.payload_capacity"));
+            }
+            let required = bits.div_ceil(plan.source_bits);
+            if required > MAX_EXPERIMENT_GRANTS {
+                return Err(limit("experiment.payload_grants"));
+            }
+            (required, bits)
+        }
+    };
     let support = if plan.transmit {
         us.grant().frames * us.waveform().frame_symbols() * us.waveform().stride()
             + us.waveform().rolloff()
@@ -198,14 +240,14 @@ pub fn preview(
         0
     };
     let samples = support
-        .checked_mul(options.grants)
+        .checked_mul(grants)
         .ok_or_else(|| limit("experiment.samples"))?;
     let received = samples
         .checked_add(if plan.transmit {
             config
                 .channel
                 .extra_samples()?
-                .checked_mul(options.grants)
+                .checked_mul(grants)
                 .ok_or_else(|| limit("experiment.channel_tail"))?
         } else {
             0
@@ -219,11 +261,11 @@ pub fn preview(
         .ok_or_else(|| limit("experiment.end"))?;
     us.grant()
         .id
-        .checked_add(options.grants as u64)
+        .checked_add(grants as u64)
         .ok_or_else(|| limit("experiment.grant_ids"))?;
     us.grant()
         .first_frame
-        .checked_add((us.grant().frames * options.grants) as u64)
+        .checked_add((us.grant().frames * grants) as u64)
         .ok_or_else(|| limit("experiment.frame_ids"))?;
     let retained: usize = plan
         .codewords
@@ -231,7 +273,7 @@ pub fn preview(
         .map(|word| word.code.parameters().codeword_bits + word.information_bits * 2)
         .sum();
     if retained
-        .checked_mul(options.grants)
+        .checked_mul(grants)
         .is_none_or(|count| count > 16_777_216)
     {
         return Err(limit("experiment.result_decisions"));
@@ -246,19 +288,36 @@ pub fn preview(
         .ok_or_else(|| limit("experiment.demapper_work"))?;
     if work
         .checked_mul(us.grant().frames)
-        .and_then(|v| v.checked_mul(options.grants))
+        .and_then(|v| v.checked_mul(grants))
         .is_none_or(|count| count > 268_435_456)
     {
         return Err(limit("experiment.demapper_work"));
     }
-    if options.grants == 0 {
-        return Err(invalid("experiment.grants"));
-    }
+    let capacity = plan.source_bits * grants;
+    let frames = if plan.transmit {
+        us.grant().frames * grants
+    } else {
+        0
+    };
+    // Round the TX support (including guards/rolloff) up to the next nanosecond.
+    let duration_ns = (samples as u64 * NANOS_PER_SECOND)
+        .div_ceil(u64::from(crate::configuration::SAMPLE_RATE_HZ));
     Ok(ExperimentPreview {
+        execution: ExecutionPlan {
+            policy: options.execution_policy,
+            capacity_bits: capacity as u64,
+            symbols: Some((frames * us.waveform().frame_symbols()) as u64),
+            frames: Some(frames as u64),
+            grants: Some(grants as u64),
+            codewords: (plan.codewords.len() * grants) as u64,
+            duration_ns: Some(duration_ns),
+            coding_padding_bits: Some((plan.information_fill_bits * grants) as u64),
+            transport_padding_bits: Some((capacity - source_bits) as u64),
+        },
         scheduled_samples: samples,
         received_samples: received,
-        source_bits: plan.source_bits * options.grants,
-        codewords: plan.codewords.len() * options.grants,
+        source_bits,
+        codewords: plan.codewords.len() * grants,
         profile_ids: us.profiles().iter().map(|profile| profile.id()).collect(),
         grant_plan: plan,
     })
@@ -300,6 +359,7 @@ impl RetainedPayload for ExperimentOptions {
     /// Checked additional payload/entry/shared-root quantities; no cloning or science.
     fn retained_children(&self) -> Option<RetainedFootprint> {
         let Self {
+            execution_policy,
             grants,
             maximum_samples,
             chunk_samples,
@@ -308,6 +368,7 @@ impl RetainedPayload for ExperimentOptions {
             retained_taps,
         } = self;
         sum([
+            execution_policy.retained_children(),
             grants.retained_children(),
             maximum_samples.retained_children(),
             chunk_samples.retained_children(),
@@ -325,6 +386,7 @@ impl RetainedPayload for ExperimentPreview {
     /// Checked additional payload/entry/shared-root quantities; no cloning or science.
     fn retained_children(&self) -> Option<RetainedFootprint> {
         let Self {
+            execution,
             grant_plan,
             scheduled_samples,
             received_samples,
@@ -333,6 +395,7 @@ impl RetainedPayload for ExperimentPreview {
             profile_ids,
         } = self;
         sum([
+            execution.retained_children(),
             grant_plan.retained_children(),
             scheduled_samples.retained_children(),
             received_samples.retained_children(),

@@ -125,6 +125,35 @@ fn schema3_downstream_observations_and_actual_fec_use_the_existing_owner() {
 }
 
 #[test]
+fn upstream_policy_roundtrip_honors_measured_and_canonical_lineage() {
+    let target = 7;
+    let policy = json!({"mode":"payload","requested_bits":target});
+    for (kind, original) in [("configuration", UPSTREAM_25), ("measured", MEASURED_50)] {
+        let mut saved = upstream(kind, original);
+        saved["contents"]["options"]["execution_policy"] = policy.clone();
+        let accepted = admit(&saved);
+        let encoded: Value = serde_json::from_str(&accepted.to_json().unwrap()).unwrap();
+        assert_eq!(encoded["contents"]["options"]["execution_policy"], policy);
+        assert_eq!(encoded["contents"]["input"], saved["contents"]["input"]);
+        let mut runtime = admit(&encoded).upstream_simulation().unwrap();
+        let result = runtime.run().unwrap();
+        assert_eq!(result.execution.compared_bits, Some(target));
+        assert_eq!(result.execution.transmitted_bits, Some(target));
+        assert_eq!(result.execution.untransmitted_bits, Some(0));
+        assert_eq!(result.execution.error_bits, Some(0));
+        assert_eq!(result.verification().unwrap().ber, Some(0.0));
+        if kind == "measured" {
+            let provenance: Value =
+                serde_json::from_str(result.measurement_provenance_json.as_ref().unwrap()).unwrap();
+            assert_eq!(
+                provenance["original_plan_bytes"],
+                json!(original.as_bytes())
+            );
+        }
+    }
+}
+
+#[test]
 fn both_upstream_numerologies_and_measured_lineage_survive_owned_round_trips() {
     for (kind, original) in [
         ("configuration", UPSTREAM_50),

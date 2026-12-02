@@ -216,7 +216,7 @@ impl BatchReport {
             bit_errors: self.bit_errors,
             ber: self.ber,
             reference_recovered: self.reference_recovered,
-            planned_grants: self.options.grants,
+            planned_grants: self.planned.scheduled_grants()?,
             started_grants: self.grants.len(),
             completed_grants: self.grants.iter().filter(|grant| grant.completed).count(),
             not_started_grants: self.not_started_grants.len(),
@@ -380,9 +380,10 @@ fn validate_structure(report: &BatchReport) -> PhyResult<()> {
     if words_per_grant > MAX_CODEWORDS {
         return Err(limit("fec_view.planned_words"));
     }
-    if words_per_grant.checked_mul(report.options.grants) != Some(report.planned.codewords)
-        || report.grants.len() > report.options.grants
-        || report.not_started_grants.len() != report.options.grants - report.grants.len()
+    let grants = report.planned.scheduled_grants()?;
+    if words_per_grant.checked_mul(grants) != Some(report.planned.codewords)
+        || report.grants.len() > grants
+        || report.not_started_grants.len() != grants - report.grants.len()
         || report
             .grants
             .iter()
@@ -406,8 +407,13 @@ fn word_plan<'report>(
         .get(ordinal)
         .ok_or_else(|| invalid("fec_view.word_ordinal"))?;
     let dimensions = plan.code.parameters();
-    if word.ordinal != ordinal
-        || word.payload_offset != plan.information_offset
+    if grant.generated_source.length() > report.planned.grant_plan.source_bits
+        || word.ordinal != ordinal
+        || word.payload_offset != plan.information_offset.min(grant.generated_source.length())
+        || word.payload.len() != plan.prefix_bits(grant.generated_source.length())
+        || word.transport_padding_bits
+            != plan.prefix_bits(report.planned.grant_plan.source_bits)
+                - plan.prefix_bits(grant.generated_source.length())
         || plan.information_bits == 0
         || plan.information_bits > dimensions.information_bits
         || plan.transmitted_bits

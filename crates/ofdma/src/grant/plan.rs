@@ -48,6 +48,18 @@ pub struct GrantPlan {
     pub unused_capacity_bits: usize,
 }
 
+impl CodewordPlan {
+    /// Counts this word's information coordinates within an admitted prefix.
+    /// # Arguments
+    /// * `end` - Exclusive grant-relative information-coordinate boundary.
+    /// # Returns
+    /// The intersection size, including zero for words wholly beyond the boundary.
+    pub(crate) fn prefix_bits(&self, end: usize) -> usize {
+        end.saturating_sub(self.information_offset)
+            .min(self.information_bits)
+    }
+}
+
 impl RetainedPayload for CodewordPlan {
     /// Visits all owned children, including spare capacity and private caches.
     ///

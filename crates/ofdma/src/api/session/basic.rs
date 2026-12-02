@@ -22,6 +22,7 @@ impl Simulation {
         let mut candidate = Self::new(basic.options().clone())?;
         candidate.set_receiver_observation_policy(basic.receiver_observation_policy())?;
         candidate.configure_document(basic.document().clone())?;
+        candidate.set_execution_policy(self.options.execution_policy)?;
         candidate.basic_source = Some(basic);
         *self = candidate;
         Ok(())
@@ -52,7 +53,7 @@ impl Simulation {
         observations: ReceiverObservationPolicy,
     ) -> ApiResult<()> {
         let basic = self.basic_source.as_ref().ok_or(ApiError::MissingSetting)?;
-        let mut candidate = Self::new(options.clone())?;
+        let mut candidate = Self::new(ExperimentOptions::default())?;
         candidate.set_receiver_observation_policy(observations)?;
         candidate.configure_document(document)?;
         candidate.set_options(options)?;

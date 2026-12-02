@@ -7,6 +7,7 @@
  */
 //! Bounded frozen requests, lifecycle and source comparison outside normal RX.
 mod control;
+mod payload;
 mod report;
 pub(crate) mod report_retention;
 mod request;

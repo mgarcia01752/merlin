@@ -36,10 +36,28 @@ pub struct GrantReport {
     pub identity: Identity,
     /// Source actually generated when transmitter admission committed.
     pub generated_source: BitRange,
+    /// Meaningful systematic bits in fully emitted physical symbols.
+    pub transmitted_bits: usize,
+    /// Normative information-fill bits in those symbols.
+    pub coding_padding_bits: usize,
+    /// Other emitted coded positions including transport padding, parity and outer grant pad.
+    pub other_overhead_bits: usize,
+    /// Complete physical symbol windows delivered to the channel.
+    pub transmitted_symbols: usize,
+    /// Complete physical frames delivered to the channel.
+    pub transmitted_frames: usize,
     /// Emitted waveform sample count including the delivered tail prefix.
     pub emitted_samples: usize,
     /// Actual received support, including model drain beyond transmitter output.
     pub received_samples: usize,
+    /// Emitted transport zeros used to complete the final logical source region.
+    pub transport_padding_bits: usize,
+    /// Actually emitted parity positions from selected systematic mother codes.
+    pub parity_bits: usize,
+    /// Emitted outer grant padding beyond the final transmitted FEC word.
+    pub grant_padding_bits: usize,
+    /// Meaningful source decisions emitted by the RX before independent comparison.
+    pub recovered_bits: usize,
     /// Actual source decisions compared, including failed words.
     pub compared_bits: usize,
     /// Generated source positions without completed decoded decisions.
@@ -87,13 +105,15 @@ pub struct BatchReport {
     pub options: ExperimentOptions,
     /// Original pure admitted schedule, not retroactively reduced on cancellation.
     pub planned: ExperimentPreview,
+    /// Actual scalar coverage at the TX, receiver decision and independent verification planes.
+    pub execution: merlin_api::ExecutionProgress,
     /// Actual lifecycle terminal state.
     pub status: RunStatus,
     /// All started grants with owned partial/failed science.
     pub grants: Vec<GrantReport>,
     /// Explicit scheduled grant IDs that never began source admission.
     pub not_started_grants: Vec<u64>,
-    /// Actual whole-byte source generated across started grants.
+    /// Actual meaningful source generated across started grants.
     pub generated_source_bits: usize,
     /// Actual source decisions independently compared.
     pub compared_source_bits: usize,
@@ -163,6 +183,15 @@ impl RetainedPayload for GrantReport {
         let Self {
             identity,
             generated_source,
+            transmitted_bits,
+            transport_padding_bits,
+            parity_bits,
+            grant_padding_bits,
+            recovered_bits,
+            coding_padding_bits,
+            other_overhead_bits,
+            transmitted_symbols,
+            transmitted_frames,
             emitted_samples,
             received_samples,
             compared_bits,
@@ -180,6 +209,15 @@ impl RetainedPayload for GrantReport {
         sum([
             identity.retained_children(),
             generated_source.retained_children(),
+            transmitted_bits.retained_children(),
+            transport_padding_bits.retained_children(),
+            parity_bits.retained_children(),
+            grant_padding_bits.retained_children(),
+            recovered_bits.retained_children(),
+            coding_padding_bits.retained_children(),
+            other_overhead_bits.retained_children(),
+            transmitted_symbols.retained_children(),
+            transmitted_frames.retained_children(),
             emitted_samples.retained_children(),
             received_samples.retained_children(),
             compared_bits.retained_children(),
@@ -214,6 +252,7 @@ impl RetainedPayload for BatchReport {
             configuration,
             options,
             planned,
+            execution,
             status,
             grants,
             not_started_grants,
@@ -236,6 +275,7 @@ impl RetainedPayload for BatchReport {
             configuration.retained_children(),
             options.retained_children(),
             planned.retained_children(),
+            execution.retained_children(),
             status.retained_children(),
             grants.retained_children(),
             not_started_grants.retained_children(),

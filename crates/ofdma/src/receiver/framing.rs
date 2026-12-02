@@ -33,9 +33,11 @@ pub struct DecodedWord {
     pub ordinal: usize,
     /// Meaningful source-region offset known from the shared byte/fill plan.
     pub payload_offset: usize,
-    /// Decisions only for the whole-byte payload region; includes failed words.
+    /// Decisions for meaningful source positions only, including failed words.
     pub payload: Vec<u8>,
-    /// Fill-one consistency, distinct from decoder parity/source comparison.
+    /// Transport payload coordinates padded after the final meaningful bit, before PHY fill.
+    pub transport_padding_bits: usize,
+    /// Fill-one consistency, distinct from transport padding and decoder parity/source comparison.
     pub information_fill_valid: bool,
     /// Actual codec decisions, convergence, parity, known zeros and iterations.
     pub decoded: DecodeResult,
@@ -58,6 +60,7 @@ pub struct Receiver {
     policy: ReceiverConfig,
     resources: Arc<ResourcePlan>,
     plan: GrantPlan,
+    meaningful_bits: usize,
     transform: Arc<Transform>,
     mask: Randomizer23,
     next_tick: u64,
@@ -110,6 +113,7 @@ impl Receiver {
             identity,
             policy,
             resources: Arc::new(resources),
+            meaningful_bits: plan.source_bits,
             plan,
             transform: Arc::new(Transform::new(mode)),
             mask: Randomizer23::new(seed)?,
@@ -154,6 +158,19 @@ impl Receiver {
         receiver.observation_end = end;
         Ok(receiver)
     }
+    /// Binds the admitted meaningful length before this private run receiver accepts samples.
+    /// # Arguments
+    /// * `bits` - Grant-relative logical extent from the scheduler; no source data or TX state.
+    /// # Errors
+    /// An extent beyond this receiver's independently generated normative transport plan.
+    pub(crate) fn set_meaningful_bits(&mut self, bits: usize) -> PhyResult<()> {
+        if bits > self.plan.source_bits {
+            return Err(crate::error::invalid("receiver.payload_extent"));
+        }
+        self.meaningful_bits = bits;
+        Ok(())
+    }
+
     /// Admits actual contiguous indexed `block` and returns newly completed words.
     ///
     /// Rejects nonfinite/oversized (>65536) data, gaps, duplicates, stale IDs and
@@ -406,17 +423,15 @@ impl Receiver {
                             self.policy.iterations(),
                         )?;
                         let decoded = LdpcCodec::new(settings)?.decode(&self.word_llrs)?;
-                        let payload_count = self
-                            .plan
-                            .source_bits
-                            .saturating_sub(word.information_offset)
-                            .min(word.information_bits);
-                        let fill_valid = decoded.information_bits[payload_count..]
+                        let transport_count = word.prefix_bits(self.plan.source_bits);
+                        let payload_count = word.prefix_bits(self.meaningful_bits);
+                        let fill_valid = decoded.information_bits[transport_count..]
                             .iter()
                             .all(|bit| *bit == 1);
                         let decoded_word = DecodedWord {
                             ordinal: self.next_word,
-                            payload_offset: word.information_offset,
+                            payload_offset: word.information_offset.min(self.meaningful_bits),
+                            transport_padding_bits: transport_count - payload_count,
                             payload: decoded.information_bits[..payload_count].to_vec(),
                             information_fill_valid: fill_valid,
                             decoded,
@@ -471,6 +486,7 @@ impl RetainedPayload for DecodedWord {
             ordinal,
             payload_offset,
             payload,
+            transport_padding_bits,
             information_fill_valid,
             decoded,
         } = self;
@@ -487,6 +503,7 @@ impl RetainedPayload for DecodedWord {
             ordinal.retained_children(),
             payload_offset.retained_children(),
             payload.retained_children(),
+            transport_padding_bits.retained_children(),
             information_fill_valid.retained_children(),
             information_bits.retained_children(),
             mother_codeword.retained_children(),

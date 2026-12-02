@@ -85,7 +85,9 @@ pub(crate) fn run_observed(
     let timeout = Duration::from_millis(options.timeout_ms);
     let mut source = Prbs15::new(config.source_seed)?;
     let mut verifier = PrbsVerifier::new(config.source_seed)?;
+    let scheduled_grants = planned.scheduled_grants()?;
     let mut report = BatchReport {
+        execution: super::payload::initial_progress(options.execution_policy),
         format: UPSTREAM_BATCH_REPORT_FORMAT,
         schema_version: UPSTREAM_BATCH_REPORT_SCHEMA_VERSION,
         source_configuration_json: None,
@@ -113,7 +115,7 @@ pub(crate) fn run_observed(
     publish(control, &report, run_id, started);
     let mut next_epoch =
         config.us_configuration.grant().epoch_sample - config.guards.leading as u64;
-    for ordinal in 0..options.grants {
+    for ordinal in 0..scheduled_grants {
         if let Some(status) = stop_status(control, started, timeout) {
             report.status = status;
             break;
@@ -128,13 +130,34 @@ pub(crate) fn run_observed(
             generation,
             grant: us.grant().id,
         };
-        let mut tx = Transmitter::new(us.clone(), identity, &mut source, config.pre_eq.clone())?;
+        // Both ends know the admitted layout. The receiver never receives generated bits or TX decisions.
+        let meaningful = report
+            .planned
+            .source_bits
+            .saturating_sub(ordinal * report.planned.grant_plan.source_bits)
+            .min(report.planned.grant_plan.source_bits);
+        let mut tx = Transmitter::with_source_limit(
+            us.clone(),
+            identity,
+            &mut source,
+            config.pre_eq.clone(),
+            Some(meaningful),
+        )?;
         tx.set_guards(config.guards)?;
         if let Some(updates) = &config.pre_eq_updates {
             tx.set_pre_eq_updates(updates.clone())?;
         }
         let source_range = tx.source_range();
         let mut outcome = GrantReport {
+            transmitted_bits: 0,
+            transport_padding_bits: 0,
+            parity_bits: 0,
+            grant_padding_bits: 0,
+            recovered_bits: 0,
+            coding_padding_bits: 0,
+            other_overhead_bits: 0,
+            transmitted_symbols: 0,
+            transmitted_frames: 0,
             identity,
             generated_source: source_range,
             emitted_samples: 0,
@@ -190,6 +213,7 @@ pub(crate) fn run_observed(
             next_epoch,
             next_epoch + channel_support as u64,
         )?;
+        receiver.set_meaningful_bits(meaningful)?;
         receiver.replace_estimate_store(report.observations.receiver_estimates.take());
         let resources = ResourcePlan::new(&us)?;
         let mut observed_frames = 0;
@@ -226,6 +250,14 @@ pub(crate) fn run_observed(
                         samples: frame.useful.clone(),
                     },
                 );
+                let frame_index = (frame.frame - us.grant().first_frame) as usize;
+                let coverage = super::payload::symbol_coverage(
+                    &resources,
+                    tx.plan(),
+                    meaningful,
+                    frame_index,
+                    us.waveform().frame_symbols(),
+                );
                 let quantum = options
                     .chunk_samples
                     .min(1_048_576 / config.channel.taps.len());
@@ -250,6 +282,13 @@ pub(crate) fn run_observed(
                         .record_samples(Tap::ChannelOutput, &received);
                     report.observations.record_samples(Tap::RxInput, &received);
                     outcome.emitted_samples += samples.len();
+                    super::payload::record_emission(
+                        &mut outcome,
+                        frame_index,
+                        &coverage,
+                        config.guards.leading,
+                        us.waveform().stride(),
+                    );
                     let batch = receiver.push_with_control(&received, &mut || {
                         stop_status(control, started, timeout).is_some()
                     })?;
@@ -337,6 +376,7 @@ pub(crate) fn run_observed(
         next_epoch = next_epoch
             .checked_add(outcome.received_samples as u64)
             .ok_or_else(|| limit("run.epoch"))?;
+        report.execution = super::payload::with_grant(report.execution, &outcome);
         report.grants.push(outcome);
         if let Err(error) = processing {
             report.status = RunStatus::Failed;
@@ -363,7 +403,7 @@ pub(crate) fn run_observed(
     if report.status == RunStatus::Running {
         report.status = RunStatus::Completed;
     }
-    for ordinal in report.grants.len()..options.grants {
+    for ordinal in report.grants.len()..scheduled_grants {
         report
             .not_started_grants
             .push(config.us_configuration.grant().id + ordinal as u64);
@@ -375,6 +415,7 @@ pub(crate) fn run_observed(
         Some(report.bit_errors as f64 / report.compared_source_bits as f64)
     };
     report.reference_recovered = report.status == RunStatus::Completed
+        && report.generated_source_bits == report.planned.source_bits
         && report.generated_source_bits > 0
         && report.compared_source_bits == report.generated_source_bits
         && report.bit_errors == 0
@@ -402,6 +443,7 @@ fn compare_words(
     verifier: &mut PrbsVerifier,
     outcome: &mut GrantReport,
 ) -> PhyResult<()> {
+    outcome.recovered_bits += words.iter().map(|word| word.payload.len()).sum::<usize>();
     for word in words {
         if word.payload_offset != outcome.compared_bits {
             return Err(crate::PhyError::Association {
@@ -430,6 +472,7 @@ fn stop_status(control: &RunControl, started: Instant, timeout: Duration) -> Opt
 
 fn publish(control: &RunControl, report: &BatchReport, run_id: u64, started: Instant) {
     control.publish(ProgressSnapshot {
+        execution: report.execution,
         status: report.status,
         run: Some(run_id),
         completed_grants: report.grants.iter().filter(|grant| grant.completed).count(),
@@ -454,6 +497,7 @@ fn publish_partial(
     started: Instant,
 ) {
     control.publish(ProgressSnapshot {
+        execution: super::payload::with_grant(report.execution, outcome),
         status: RunStatus::Running,
         run: Some(run_id),
         completed_grants: report.grants.iter().filter(|grant| grant.completed).count(),

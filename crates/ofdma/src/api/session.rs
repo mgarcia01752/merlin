@@ -95,7 +95,11 @@ impl Simulation {
     /// Returns unit; all preserved inventory/control fields remain inspectable.
     /// Unsupported selected execution modes reject before changing accepted state.
     pub fn configure_document(&mut self, document: super::ConfigurationDocument) -> ApiResult<()> {
-        let (configuration, options) = document.prepare()?;
+        let (configuration, mut options) = document.prepare()?;
+        if !self.options.execution_policy.is_allocation() {
+            options.execution_policy = self.options.execution_policy;
+            preview(&configuration, &options)?;
+        }
         self.receiver_observations
             .validate_mode(configuration.us_configuration.waveform().numerology())?;
         let generation = next_id()?;
@@ -121,7 +125,16 @@ impl Simulation {
     /// # Errors
     /// Returns a resource error if no new session identity can be allocated;
     /// failure preserves all previously accepted input and settings.
-    pub fn configure_measured(&mut self, prepared: super::MeasuredConfiguration) -> ApiResult<()> {
+    pub fn configure_measured(
+        &mut self,
+        mut prepared: super::MeasuredConfiguration,
+    ) -> ApiResult<()> {
+        if prepared.options.execution_policy.is_allocation()
+            && !self.options.execution_policy.is_allocation()
+        {
+            prepared.options.execution_policy = self.options.execution_policy;
+            preview(&prepared.configuration, &prepared.options)?;
+        }
         self.receiver_observations.validate_mode(
             prepared
                 .configuration
@@ -171,6 +184,18 @@ impl Simulation {
         self.options = options;
         Ok(())
     }
+    /// Replaces only the run intent, preserving channel configuration and all execution budgets.
+    /// # Arguments
+    /// * `policy` - The original allocation or a positive meaningful-bit target.
+    /// # Returns
+    /// Unit after the existing option validator admits this change.
+    /// # Errors
+    /// Invalid or unaffordable requests preserve the previously accepted options.
+    pub fn set_execution_policy(&mut self, policy: merlin_api::ExecutionPolicy) -> ApiResult<()> {
+        let mut options = self.options.clone();
+        options.execution_policy = policy;
+        self.set_options(options)
+    }
     /// Atomically replaces optional completed receiver-estimate retention budgets.
     /// # Arguments
     /// * `policy` - Validated aggregate frame/scalar policy, independent of runtime options.
@@ -207,6 +232,28 @@ impl Simulation {
             &self.options,
         )?)
     }
+    /// Plans independent run intent against the current upstream allocation and resource caps.
+    /// # Arguments
+    /// * `policy` - Full configured allocation or a positive meaningful payload target in bits.
+    /// # Returns
+    /// Passive native counts and TX waveform duration including guards and rolloff.
+    /// # Errors
+    /// Missing configuration, unsupported schedule or the same admission limit as Start.
+    pub fn execution_plan(
+        &self,
+        policy: merlin_api::ExecutionPolicy,
+    ) -> ApiResult<merlin_api::ExecutionPlan> {
+        let mut options = self.options.clone();
+        options.execution_policy = policy;
+        Ok(preview(
+            self.configuration
+                .as_ref()
+                .ok_or(ApiError::MissingSetting)?,
+            &options,
+        )?
+        .execution)
+    }
+
     /// Inspects the authoritative configured base-grant allocation without executing science.
     /// # Arguments
     /// * `request` - Original frame/symbol/carrier viewport and at-most-16384 cell budget.

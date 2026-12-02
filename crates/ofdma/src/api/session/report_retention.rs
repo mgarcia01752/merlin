@@ -120,6 +120,7 @@ impl Simulation {
             ObservationStore::new(options.retained_points, &options.retained_taps)?;
         observations.receiver_estimates = ReceiverEstimateStore::new(self.receiver_observations);
         let template = BatchReport {
+            execution: Default::default(),
             format: UPSTREAM_BATCH_REPORT_FORMAT,
             schema_version: UPSTREAM_BATCH_REPORT_SCHEMA_VERSION,
             source_configuration_json,
@@ -335,6 +336,36 @@ mod tests {
     #[test]
     fn synthetic_time_limit_terminal_fixture_normalizes_without_losing_completed_science() {
         assert_synthetic_terminal_finalization(RunStatus::TimeLimit);
+    }
+
+    #[test]
+    fn fixed_payload_cancelled_after_one_grant_preserves_native_prefix_and_remainder() {
+        let mut session = observed_linear_session(FINALIZATION_FIXTURE_GRANTS);
+        let base = session.preview().unwrap().grant_plan.source_bits as u64;
+        let final_suffix = 7;
+        session
+            .set_execution_policy(merlin_api::ExecutionPolicy::Payload {
+                requested_bits: base + final_suffix,
+            })
+            .unwrap();
+        let control = RunControl::new();
+        control.cancel_after_completed_grants_for_test(COMPLETED_GRANTS_BEFORE_CANCELLATION);
+        let required = session.batch_report_retained_bound().unwrap();
+        let partial = session
+            .run_with_control_bounded(&control, required)
+            .unwrap();
+        assert_eq!(partial.status, RunStatus::Cancelled);
+        assert!(!partial.reference_recovered);
+        assert_eq!(partial.execution, control.progress().execution);
+        assert_eq!(partial.execution.generated_bits, Some(base));
+        assert_eq!(partial.execution.transmitted_bits, Some(base));
+        assert_eq!(partial.execution.compared_bits, Some(base));
+        assert_eq!(partial.execution.untransmitted_bits, Some(final_suffix));
+        assert_eq!(
+            partial.execution.grants,
+            Some(COMPLETED_GRANTS_BEFORE_CANCELLATION as u64)
+        );
+        assert_eq!(partial.not_started_grants.len(), 1);
     }
 
     #[test]
