@@ -29,7 +29,9 @@ pub enum ExecutionPolicy {
 #[serde(tag = "mode", rename_all = "snake_case", deny_unknown_fields)]
 enum WirePolicy {
     Allocation {},
-    Payload { requested_bits: std::num::NonZeroU64 },
+    Payload {
+        requested_bits: std::num::NonZeroU64,
+    },
 }
 
 impl TryFrom<WirePolicy> for ExecutionPolicy {

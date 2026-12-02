@@ -43,3 +43,28 @@ A downstream symbol earns transmission credit when the modeled channel accepts i
 At revision `518a6b0b`, the first payload-bearing symbol in the 50 kHz real-waveform fixture carried 185 meaningful bits. A failure injected into the restored-cell observer returned zero transmitted bits for that same symbol. The new regression takes its expected values from the clean run at the same physical index. It injects failures at the channel-input observation before the transfer, at the channel-output observation after the transfer and at the restored-cell observation after payload RX. Each failed job must preserve the applicable transmission, overhead, pending and independent receiver counts.
 
 The scoped Rust run passed all five channel-runner tests, six channel-job tests and five file-source channel tests, including cancellation, failed observers and each subcarrier spacing. Three payload-waveform and two shortened-transport cases also passed against the existing reference transfer entry point. Rust formatting, focused Clippy with warnings denied and all 19 links in this validation record passed. This change exercises the native downstream runtime. Installed client and cross-direction acceptance remain with their separate checklist gates.
+
+## Directional scientific acceptance evidence
+
+[Source and bit counts](../../../requirements.md#req-prbs-length-01) · [Allocation](../../../requirements.md#req-exec-plan) · [Partial and terminal counters](../../../requirements.md#req-exec-results) · [Execution task sequence](../../checklist.md#task-prbs-length-01) · [Specification scope](design.md#scientific-references)
+
+| Direction and reference plane | Executed cases and observations |
+| --- | --- |
+| DS source and independent comparison | The [native loop](../../../../crates/ofdm/tests/api_full_loop.rs) rejected zero and recovered 1, 7, 8, 13, 12,000, 14,232 and 14,237 meaningful PRBS bits. Finite file/fill requires the exact configured count and preserves the original bytes. The [source observation](#downstream-meaningful-source-observation) excludes final coding padding. |
+| DS allocation and partial transmission | Each selected profile uses its admitted per-position bit loading, pilot/control reservations and actual symbol packer. The 1 MiB run generated, transmitted and independently compared 8,388,608 bits. The interleaved systematic-position case checks the count before an entire word leaves TX. The [receiver-failure case](#downstream-transmission-credit-on-receiver-failure) verifies the actual TX reference plane. |
+| DS prepared requests | `49c14e20` retains immutable admitted timing. Its deterministic placement-pass test observed one placement for initial admission and policy replacement, then zero further placements for preview, ordinary execution or the precancelled bounded run. Raw settings still execute their own validation. |
+| US resource and FEC accounting | The [real grant suite](../../../../crates/ofdma/tests/execution_policy.rs) covers 25/50 kHz, mixed loading, small non-byte targets, multiple words/grants, original input relocation and fixed MAP rejection. For 12,000 bits the two ideal fixtures use respectively 3 and 7 grants, 6 and 14 frames, and 36 and 84 physical symbols. The 50 kHz case uses 21 codewords, 1,832 transport padding bits and 28 coding fill bits. |
+| US admission and partial runs | The [no-transmission regression](../../../../crates/ofdma/tests/report_retention.rs) verifies typed rejection on a positive target, unchanged accepted options, zero meaningful transmission and unavailable BER for the original empty schedule. Existing finite grant and decision-retention bounds reject oversized requests including 1 MiB. The before-first-grant and one-completed-grant cancellation cases retain the exact outstanding meaningful prefix. |
+
+These receipts cover the admitted simulator configurations. The DS waveform uses its existing full BCH information-word padding convention. US repeats only admitted simulator-generated schedules. The source and padding policies add no independent DOCSIS compliance or external interoperability claim.
+
+The combined native science run on `49c14e20` passed all 978 executed workspace cases, with four existing skipped cases, followed by the workspace doctests. The analysis-only phase passed 140 cases and its doctests. The separate example phase passed four preparation-example cases and its API example invocations. A targeted additional downstream control test ran in both allocation and exact-payload modes. After a midstream pause, resume and stop, both returned independently compared partial data. The exact-payload case retained the original target and reported outstanding bits equal to the target less actual transmitted bits.
+
+| Command | Scope |
+| --- | --- |
+| `scripts/test-local.sh workspace` | Combined Rust workspace and doctests |
+| `scripts/test-local.sh example` and `scripts/test-local.sh analysis` | Existing API and preparation examples, analysis-only regressions and doctests |
+| `scripts/cargo-local.sh test --release --locked -p docsis-ofdm-fec --all-features --test api_full_loop pause_resume` | Both native downstream pause, resume and early-stop cases passed |
+| `scripts/cargo-local.sh test --release --locked -p docsis-ofdma --test report_retention no_transmission_grants_preserve_legacy_source_and_unavailable_observations` | Positive payload rejection, intact allocation-mode zero-data result and unavailable BER |
+
+Combined development logs are in `docs/development/local/simulation-control/`. The earlier debug run with the narrow test timeout is recorded above. The runs establish local simulator behavior under the admitted PHY configurations.

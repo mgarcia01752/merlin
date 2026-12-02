@@ -30,7 +30,7 @@ old platform/publication statements do not establish new runtime acceptance.
 
 ## Current development priority
 
-Exact payload control is the next milestone. Shared Rust policy, native Python input conversion and the first two direction-specific planners are committed. Remaining acceptance covers meaningful source observations, partial runs, native client parity and saved-project execution. The [task-by-task review](checklist-review.md#current-checklist-reconciliation) separates this work from historical roadmap items and installed-platform gates. See the [execution matrix](features/simulation-control/design.md#execution-traceability) for owners and tests. The [v0.5.1 release receipt](features/security-checks/design.md#patch-051-hosted-acceptance) identifies the systems and revisions that actually ran.
+The [exact source](checklist.md#task-prbs-length-01), [allocation planning](checklist.md#task-exec-plan) and [runtime counters](checklist.md#task-exec-results) passed directional Rust acceptance. The [scientific results](features/simulation-control/validation.md#directional-scientific-acceptance-evidence) include partial transmission, unaligned lengths, configured resource rejection and independent receiver comparison. [EXEC-CLIENTS](checklist.md#task-exec-clients) owns the remaining installed-client, native Qt and saved-project acceptance. The [December 1 audit](checklist-review.md#current-checklist-reconciliation) retains the earlier inventory and distinguishes historical roadmap items from interactive installed-platform gates.
 
 ## Completed milestones
 

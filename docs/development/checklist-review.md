@@ -95,6 +95,8 @@ Audited the committed master tree at `8b23dca6` on December 1, 2026. The officia
 
 ### Active delivery in dependency order
 
+These dispositions describe the audit snapshot. Subsequent [directional science acceptance](features/simulation-control/validation.md#directional-scientific-acceptance-evidence) closes the first three rows. Current delivery states remain in the linked official checklist.
+
 | Priority and owner | Current implementation and evidence | Remaining criterion |
 | --- | --- | --- |
 | 1. [PRBS-LENGTH-01](checklist.md#task-prbs-length-01), exact source | Common Rust/Python quantity validation and continuous source prefix are committed. Both engines execute finite payloads. | Verify DS source observation at the partial BCH boundary, file/fill and independent prefix comparison. |

@@ -168,9 +168,23 @@ fn complete_request_matches_existing_job_and_preserves_originals_and_fec() {
 }
 #[test]
 fn acknowledged_pause_resume_cancel_retains_completed_comparisons() {
+    check_interrupted_recovery(merlin_api::ExecutionPolicy::Allocation);
+}
+
+#[test]
+fn exact_payload_pause_resume_and_stop_preserve_the_remaining_source_count() {
+    // The large target allows acknowledged midstream pause and stop at real symbol boundaries.
+    const ONE_MIB_BITS: u64 = 1024 * 1024 * u8::BITS as u64;
+    check_interrupted_recovery(merlin_api::ExecutionPolicy::Payload {
+        requested_bits: ONE_MIB_BITS,
+    });
+}
+
+fn check_interrupted_recovery(execution_policy: merlin_api::ExecutionPolicy) {
     let request = Simulation::prepare_full_loop(
         inputs(),
         FullLoopOptions {
+            execution_policy,
             duration_ms: 1000,
             max_retained_words: 2,
             ..options()
@@ -219,6 +233,17 @@ fn acknowledged_pause_resume_cancel_retains_completed_comparisons() {
     assert!(result.report().retained_words.len() <= 2);
     assert!(!result.report().retained_words.is_empty());
     assert!(result.report().summary.recovered_payloads >= before.recovered_payloads);
+    if let Some(requested) = execution_policy.requested_bits() {
+        let actual = result.execution_progress();
+        let transmitted = actual.transmitted_bits.unwrap();
+        assert_eq!(actual.requested_bits, Some(requested));
+        assert!(transmitted > 0 && transmitted < requested);
+        assert_eq!(actual.untransmitted_bits, Some(requested - transmitted));
+        assert_eq!(
+            actual.compared_bits,
+            Some(result.report().summary.comparison.bits_tested)
+        );
+    }
     assert!(control.pause().is_err());
     assert_clean_recovery_is_passive(&result);
 }
