@@ -60,11 +60,18 @@ Real application screenshots live under `docs/development/local/ui-review/` in t
 
 The upstream Designer screenshot shows the newly opened draft before Preview. No synthetic plot is displayed until the user requests backend generation.
 
-- The native seven-section configuration probe exercised actual field changes, canceled edits, valid Apply, rejected Apply, original diagnostics and downstream isolation. The profile case selected a modulation index in the real dropdown and submitted an out-of-range additional minislot count. Receipt: `docs/development/local/configuration-grids/transactions-debug/results.json`.
-- The native project-file probe exercised 28 checkpoints, including downstream noise-seed edits, upstream edits, actual pickers, Save/Open, dirty decisions, protected input preservation and reopening both directions. Receipt: `docs/development/local/configuration-grids/file-rerun/results.json`.
+- The native seven-section configuration probe exercised actual field changes, canceled edits, valid Apply, rejected Apply, original diagnostics and downstream isolation. The profile case selected a modulation index in the real dropdown and submitted an out-of-range additional minislot count. Receipt: `docs/development/local/configuration-grids/transactions-release/results.json`.
+- The native project-file probe exercised 28 checkpoints, including downstream noise-seed edits, upstream edits, actual pickers, Save/Open, dirty decisions, protected input preservation and reopening both directions. Receipt: `docs/development/local/configuration-grids/release-files-final/results.json`.
 - Independent Rust cases for waveform configuration, configuration JSON, pilots, UCD decoding and UCD projection passed (18 tests). Clippy passed for all targets of the OFDMA and PNM crates. The Qt draft transport regression compares the two pilot catalogs, field units and frozen group coordinates against the shipped 25/50 kHz documents.
 - The Qt tests exercise keyboard editing and choice activation, range record order and capture scopes, exact fractional values, retained storage rejection, theme geometry and compact playback. Evidence and build logs reside under `docs/development/local/configuration-grids/`.
 - Python wheel builds, unrelated PHY sweeps, hosted operating-system jobs and installer lifecycles fall outside this Qt presentation change. The persisted project format and Python contracts have no changes.
+
+### Integrated results
+
+- The complete Qt Quick Test directory passed **502** checks including setup and cleanup, with zero failures or skips. The narrow playback control, unchanged spin-box defaults, locale formatting, keyboard focus, and edit and validation tests ran in this suite.
+- The Qt Rust binary contains **660** tests. The concurrent execution passed 656, hit three existing 20-second downstream worker watchdogs and skipped the fixture-dependent project-consumer test. All three watchdog cases passed serially using the same binary and unchanged limits. The project-consumer case then passed using the three actual projects produced by the optimized app’s final Save/Open probe. All 660 cases have individual passing evidence. See `qt-check.log`, `qt-retries.log` and `saved-project-consumers.log` under the local evidence directory.
+- Workspace and Qt rustfmt, Qt all-target Clippy, OFDMA/PNM all-target Clippy, the Qt API dependency boundary, integration traceability and seven OFCFG traceability regressions passed. The optimized executable built, and all nine PNGs were recaptured from its embedded QML. The image receipt records dimensions, palette, scenario, image hashes and executable hash in `release-screenshots.json`.
+- Inspected images showed all requested UCD unit and choice cells, one preset name, readable group ordinals and aligned record headers. The downstream primary example visibly shows its 300,000 ms budget and noise seed 41. Long forms scroll within the dialog while their footer stays reachable. The inventoried numerical configuration editors have no remaining stacked label/value forms.
 
 ## Changed files
 

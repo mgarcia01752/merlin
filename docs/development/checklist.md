@@ -3860,4 +3860,4 @@ The reviewed source/API plan does not establish implementation acceptance.
   registered root; unchanged startup bytes/indexes are verified.
 
 <a id="task-uigrid-01"></a>
-- [ ] **UIGRID-01** Convert and verify the numerical editor inventory. [REQ-UIGRID-01](../requirements.md#req-uigrid-01) · [Architecture](../architecture.md#numerical-configuration-editors) · [Owners, dependencies and acceptance](features/configuration-grids/design.md).
+- [x] **UIGRID-01** Convert and verify the numerical editor inventory. [REQ-UIGRID-01](../requirements.md#req-uigrid-01) · [Architecture](../architecture.md#numerical-configuration-editors) · [Owners and development plan](features/configuration-grids/design.md) · [Executed acceptance](features/configuration-grids/design.md#integrated-results).
