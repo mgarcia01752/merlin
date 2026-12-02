@@ -9,6 +9,8 @@ use docsis_ofdma::api::{
 };
 use merlin_api::ExecutionPolicy;
 
+const WORKBENCH_50: &[u8] =
+    include_bytes!("../../../examples/workbench/upstream/ideal-50khz/configuration.json");
 const CANONICAL_25: &[u8] = include_bytes!("../../../examples/cli/upstream/us-25khz.json");
 const CANONICAL_50: &[u8] = include_bytes!("../../../examples/cli/upstream/us-50khz.json");
 const MIXED_50: &[u8] =
@@ -149,6 +151,91 @@ fn mixed_profile_word_crossing_and_oversize_or_zero_reject_without_session_chang
         assert!(session.set_execution_policy(policy).is_err());
         assert_eq!(session.options(), &before);
     }
+}
+
+#[test]
+fn million_bit_workbench_payload_uses_bounded_synthetic_grants() {
+    // Regression input from the desktop, an exact decimal megabit (125,000 bytes).
+    const REQUESTED_BITS: u64 = 1_000_000;
+    // This test measures bit recovery. Allow for unoptimized builds on shared CI workers.
+    const RECOVERY_TIMEOUT_MS: u64 = 180_000;
+    let mut session = synthetic(WORKBENCH_50);
+    let mut options = session.options().clone();
+    options.timeout_ms = RECOVERY_TIMEOUT_MS;
+    session.set_options(options).unwrap();
+    let one_grant = session.preview().unwrap();
+    let bits_per_grant = one_grant.grant_plan.source_bits as u64;
+    let required_grants = REQUESTED_BITS.div_ceil(bits_per_grant);
+    let policy = ExecutionPolicy::Payload {
+        requested_bits: REQUESTED_BITS,
+    };
+    let plan = session.execution_plan(policy).unwrap();
+    assert_eq!(plan.grants, Some(required_grants));
+    assert_eq!(plan.capacity_bits, required_grants * bits_per_grant);
+    assert_eq!(
+        session.options().execution_policy,
+        ExecutionPolicy::Allocation
+    );
+
+    // The explicit allocation before this change still rejects the same manual count.
+    let mut manual = session.options().clone();
+    manual.grants = required_grants as usize;
+    assert!(manual.validate().is_err());
+
+    session.set_execution_policy(policy).unwrap();
+    let bound = session.batch_report_retained_bound().unwrap();
+    let report = session
+        .run_with_control_bounded(&RunControl::new(), bound)
+        .unwrap();
+    let actual = report.retained_footprint().unwrap();
+    assert!(actual.payload_bytes <= bound.payload_bytes);
+    assert!(actual.ordered_entries <= bound.ordered_entries);
+    assert!(actual.shared_roots <= bound.shared_roots);
+    assert_eq!(report.status, RunStatus::Completed);
+    assert_eq!(report.planned.execution, plan);
+    assert_eq!(report.execution.grants, Some(required_grants));
+    assert_eq!(report.execution.generated_bits, Some(REQUESTED_BITS));
+    assert_eq!(report.execution.transmitted_bits, Some(REQUESTED_BITS));
+    assert_eq!(report.execution.recovered_bits, Some(REQUESTED_BITS));
+    assert_eq!(report.execution.compared_bits, Some(REQUESTED_BITS));
+    assert_eq!(report.execution.untransmitted_bits, Some(0));
+    assert_eq!(report.execution.error_bits, Some(0));
+    assert!(report.reference_recovered);
+    println!("million-bit schedule: {required_grants} grants, {} received samples, {} codewords, retained {actual:?} / {bound:?}", report.planned.received_samples, plan.codewords);
+}
+
+#[test]
+fn synthetic_payload_respects_the_callers_exact_received_sample_budget() {
+    let mut session = synthetic(WORKBENCH_50);
+    let single = session.preview().unwrap();
+    let capacity_bits = single.grant_plan.source_bits as u64;
+    let mut options = session.options().clone();
+    // The user's explicit resource budget allows exactly one grant with this channel and guards.
+    options.maximum_samples = single.received_samples;
+    session.set_options(options).unwrap();
+    let accepted = ExecutionPolicy::Payload {
+        requested_bits: capacity_bits,
+    };
+    session.set_execution_policy(accepted).unwrap();
+    let needs_next_grant = ExecutionPolicy::Payload {
+        requested_bits: capacity_bits + 1,
+    };
+    for error in [
+        session.execution_plan(needs_next_grant).unwrap_err(),
+        session.set_execution_policy(needs_next_grant).unwrap_err(),
+    ] {
+        assert!(matches!(
+            error,
+            ApiError::Domain(PhyError::ResourceLimit {
+                field: "experiment.samples"
+            })
+        ));
+    }
+    assert_eq!(session.options().execution_policy, accepted);
+    assert_eq!(
+        session.preview().unwrap().received_samples,
+        single.received_samples
+    );
 }
 
 #[test]

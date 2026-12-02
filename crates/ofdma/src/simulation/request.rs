@@ -8,7 +8,7 @@
  */
 //! Whole-job admission, separate from normative per-stage geometry.
 use crate::{
-    configuration::{ReceiverConfig, UsConfiguration, MAX_JOB_SAMPLES},
+    configuration::{Numerology, ReceiverConfig, UsConfiguration, MAX_JOB_SAMPLES},
     error::{invalid, limit},
     grant::{select, GrantPlan},
     resources::ResourcePlan,
@@ -106,9 +106,19 @@ impl ExperimentConfig {
     }
 }
 
-/// Bounded sequential grant work in a single experiment.
-pub(crate) const MAX_EXPERIMENT_GRANTS: usize = 256;
+/// Maximum explicit allocation repetitions admitted from a caller or saved project.
+const MAX_CONFIGURED_GRANTS: usize = 256;
 const NANOS_PER_SECOND: u64 = 1_000_000_000;
+
+/// Gives a finite count bound before multiplying samples, decisions or demapper work.
+/// A payload grant must transmit at least one useful symbol of the smallest admitted
+/// FFT. Actual geometry, guards and received channel support further constrain the run.
+fn grant_count_limit(policy: ExecutionPolicy) -> usize {
+    match policy {
+        ExecutionPolicy::Allocation => MAX_CONFIGURED_GRANTS,
+        ExecutionPolicy::Payload { .. } => MAX_JOB_SAMPLES / Numerology::Khz50.fft_len(),
+    }
+}
 
 /// Finite caller budgets; maxima are application policy, not modem requirements.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -162,7 +172,7 @@ impl ExperimentOptions {
         ) {
             return Err(invalid("experiment.requested_bits"));
         }
-        if !(1..=MAX_EXPERIMENT_GRANTS).contains(&self.grants)
+        if !(1..=MAX_CONFIGURED_GRANTS).contains(&self.grants)
             || !(1..=MAX_JOB_SAMPLES).contains(&self.maximum_samples)
             || !(1..=65536).contains(&self.chunk_samples)
             || !(1..=300_000).contains(&self.timeout_ms)
@@ -199,7 +209,7 @@ impl ExperimentPreview {
         self.execution
             .grants
             .and_then(|n| usize::try_from(n).ok())
-            .filter(|n| (1..=MAX_EXPERIMENT_GRANTS).contains(n))
+            .filter(|n| (1..=grant_count_limit(self.execution.policy)).contains(n))
             .ok_or_else(|| invalid("experiment.scheduled_grants"))
     }
 }
@@ -226,7 +236,7 @@ pub fn preview(
                 return Err(invalid("experiment.payload_capacity"));
             }
             let required = bits.div_ceil(plan.source_bits);
-            if required > MAX_EXPERIMENT_GRANTS {
+            if required > grant_count_limit(options.execution_policy) {
                 return Err(limit("experiment.payload_grants"));
             }
             (required, bits)
