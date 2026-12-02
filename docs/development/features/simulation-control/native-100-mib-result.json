@@ -1,0 +1,47 @@
+{
+  "scenario": "upstream-dark-wide-100-mib",
+  "example": "examples/workbench/upstream/ideal-50khz/workbench.merlin.json",
+  "example_sha256": "7156e5f4be94ac96fcacaa9d8fee117340c5e6982d6e4fc34ef82b7109eb6460",
+  "native_qt_executable_sha256": "d1dca98dd422fdb31c945952b2534b7f04a8f663d46548883a46841284f5ec30",
+  "result": {
+    "error": "",
+    "pending": false,
+    "plans": [
+      {
+        "capacity_bits": "838861400",
+        "codewords": "1273575",
+        "coding_padding_bits": "1698100",
+        "duration_ns": "111703140625",
+        "frames": "849050",
+        "grants": "424525",
+        "policy": {
+          "mode": "payload",
+          "requested_bits": "838860800"
+        },
+        "requested_bytes": "104857600",
+        "symbols": "5094300",
+        "throughput_bps": "7509733.35",
+        "transport_padding_bits": "600"
+      }
+    ],
+    "policy": {
+      "mode": "payload",
+      "requested_bits": "838860800"
+    },
+    "progress": {
+      "codewords": "1273575",
+      "coding_padding_bits": "1698100",
+      "compared_bits": "838860800",
+      "error_bits": "0",
+      "frames": "849050",
+      "generated_bits": "838860800",
+      "grants": "424525",
+      "other_overhead_bits": "356601600",
+      "recovered_bits": "838860800",
+      "requested_bits": "838860800",
+      "symbols": "5094300",
+      "transmitted_bits": "838860800",
+      "untransmitted_bits": "0"
+    }
+  }
+}

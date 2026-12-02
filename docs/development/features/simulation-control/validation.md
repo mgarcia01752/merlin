@@ -141,6 +141,9 @@ Local captures, payload counters, exact bound probes and test logs are retained 
 | [Native Python recovery views](../../../../bindings/python/tests/test_upstream_recovery_views.py) | Five installed-wheel tests passed, including separate Rust-produced 25 and 50 kHz references. |
 | Project, project configuration edits and directional workbench examples in `pnm-input` | All 15 release integration tests passed. |
 | Qt `upstream::` native adapter and session tests | All 184 passed, including lifecycle, report reservations, retained observations and large-payload Apply. |
+| Native Ubuntu Qt release executable, `--execution-review upstream-dark-wide-100-mib`, [ideal 50 kHz workbench](../../../../examples/workbench/upstream/ideal-50khz/workbench.merlin.json) | The main controls accepted 100 MiB. The transmitter generated and sent 838,860,800 meaningful bits. The receiver recovered and independently compared all of them, with zero bit errors and zero unsent bits. Observed counts matched the plan for 424,525 grants, 849,050 frames, 5,094,300 symbols and 1,273,575 codewords. The completed 1600 × 900 capture showed the amount and lifecycle state with the results popup closed. [Native execution receipt](native-100-mib-result.json). |
+
+The 100 MiB run and the 1 MiB popup check below used the same scientific grant loop. The desktop executable was rebuilt during the longer run to correct popup rendering. The 1 MiB and downstream popup captures used that rebuilt executable.
 
 ## Plan and progress popup on the desktop
 

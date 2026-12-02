@@ -95,6 +95,8 @@ Audited the committed master tree at `8b23dca6` on December 1, 2026. The officia
 
 ### Active delivery in dependency order
 
+The subsequent [EXEC-US-LONG](checklist.md#task-exec-us-long) extension passed. The native Qt run independently verified all 100 MiB across 424,525 upstream grants. Its [acceptance record](features/simulation-control/validation.md#long-finite-upstream-execution) also covers partial work and bounded grant detail.
+
 These dispositions describe the audit snapshot. Subsequent [directional science acceptance](features/simulation-control/validation.md#directional-scientific-acceptance-evidence) closes the first three rows. [Native client acceptance](features/simulation-control/validation.md#client-acceptance) closes the fourth. The linked official checklist records all four completions. After this December 2 acceptance, 355 of 381 top-level tasks and 59 of 60 substeps are checked. The remaining roadmap and platform gates are listed below.
 
 | Priority and owner | Current implementation and evidence | Remaining criterion |
