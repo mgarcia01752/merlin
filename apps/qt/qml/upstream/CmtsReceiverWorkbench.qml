@@ -24,39 +24,29 @@ UpstreamDetailDialog {
         && !!instrument.snapshot && instrument.snapshot.kind === "rx_path" && !!run.result
         && instrument.run === run.result.run && instrument.session_token === host.presentation.upstreamIdentity
     readonly property var observation: currentPath ? instrument.snapshot : ({})
-    readonly property real desktopWidth: 1500
-    readonly property real desktopHeight: 560
-    readonly property real minimumStageWidth: 138
-    readonly property int compactColumns: Math.ceil(stagesByPlane.length / 2)
+    readonly property real preferredPathWidth: 1260
+    readonly property real connectorWidth: 14
     readonly property real graphInset: 6
     readonly property real markerSize: 3
-    readonly property real pathHeadingSize: 19
-    readonly property real chipHeight: compact ? 46 : 74
-    readonly property real cardHeight: compact ? 78 : 104
-    readonly property bool compact: availableWidth < (minimumStageWidth + rowSpacing) * stagesByPlane.length + panelPadding * 2
+    readonly property real chipHeight: 46
+    readonly property real cardHeight: 84
     property int selectedStage: 0
 
     readonly property var stagesByPlane: [
-        {title: "RX Waveform /\nBurst Input", field: "Input spectrum", tap: "RxInput", missing: "No RX window", detail: "Power spectral density of a contiguous received waveform window, before timing and equalization.", action: "RX Spectrum", kind: "spectrum", destination: "rx_input"},
-        {title: "Burst Framing /\nTiming", field: "Symbol windows", missing: "No timing trace", detail: "Configured burst intervals and prefix geometry locate the useful symbol windows. This receiver does not perform blind timing acquisition.", action: "Configure Receiver", destination: "receiver_configuration"},
+        {title: "RX input", field: "Input spectrum", tap: "RxInput", missing: "No RX window", detail: "Power spectral density of a contiguous received waveform window, before timing and equalization.", action: "RX Spectrum", kind: "spectrum", destination: "rx_input"},
+        {title: "Burst\ntiming", field: "Windows", missing: "No timing trace", detail: "Configured burst intervals and prefix geometry locate the useful symbol windows. This receiver does not perform blind timing acquisition.", action: "Configure Receiver", destination: "receiver_configuration"},
         {title: "FFT", field: "Received bins", tap: "RxFft", missing: "No FFT bins retained", detail: "Raw received physical FFT bins before pilot-based correction. Inspect a bin for its original symbol, carrier and role.", action: "Inspect FFT Bins", kind: "qam", destination: "rx_fft"},
-        {title: "Pilot Channel\nEstimation", field: "Channel estimate", tap: "RxEstimate", missing: "No estimate retained", detail: "The receiver estimates the effective response from received pilots. The instrument exposes the estimate at its original frequencies.", action: "Pilot Estimate", kind: "response", destination: "rx_estimate"},
-        {title: "Equalization", field: "Equalized I/Q", tap: "RxEqualized", missing: "No equalized cells", detail: "Received data cells after equalization and role-gain removal, for the transmitted profile.", action: "RX QAM", kind: "qam", destination: "rx_equalized"},
-        {title: "Resource Demap /\nDeinterleave", field: "Grant order", missing: "No separate capture", detail: "The receiver restores physical data cells to grant order. No separate deinterleaver trace is retained.", action: "Grant Map", destination: "resource_grid"},
-        {title: "Soft Demap /\nLLR", field: "Data-cell LLRs", tap: "RxSoft", missing: "No soft cells retained", detail: "MSB-first soft decisions precede inverse randomization. The FEC instrument also exposes the distinct decoder-input plane when retained.", action: "Inspect LLR", kind: "fec", destination: "rx_soft"},
-        {title: "LDPC\nDecoding", field: "Decoder outcomes", tap: "RxLdpc", missing: "No decisions retained", detail: "LDPC decisions and iterations follow inverse randomization and shortening restoration. Open FEC for the selected grant and word.", action: "FEC Monitor", kind: "fec", destination: "fec"},
-        {title: "Data Recovery /\nVerification", field: "Source comparison", tap: "RxRecovery", missing: "No comparison", detail: "The independent verifier compares recovered meaningful bits with their source. BER uses the compared-bit count.", action: "PRBS-RX", destination: "verification"}
+        {title: "Pilot\nestimate", field: "Channel estimate", tap: "RxEstimate", missing: "No estimate retained", detail: "The receiver estimates the effective response from received pilots. The instrument exposes the estimate at its original frequencies.", action: "Pilot Estimate", kind: "response", destination: "rx_estimate"},
+        {title: "Equalize", field: "Equalized I/Q", tap: "RxEqualized", missing: "No equalized cells", detail: "Received data cells after equalization and role-gain removal, for the transmitted profile.", action: "RX QAM", kind: "qam", destination: "rx_equalized"},
+        {title: "Grant\norder", field: "Cell order", missing: "No separate capture", detail: "Resource demapping and deinterleaving restore physical data cells to grant order. No separate deinterleaver trace is retained.", action: "Grant Map", destination: "resource_grid"},
+        {title: "Soft\ndemap", field: "LLRs", tap: "RxSoft", missing: "No soft cells retained", detail: "MSB-first soft decisions precede inverse randomization. The FEC instrument also exposes the distinct decoder-input plane when retained.", action: "Inspect LLR", kind: "fec", destination: "rx_soft"},
+        {title: "LDPC\ndecode", field: "Codewords", tap: "RxLdpc", missing: "No decisions retained", detail: "LDPC decisions and iterations follow inverse randomization and shortening restoration. Open FEC for the selected grant and word.", action: "FEC Monitor", kind: "fec", destination: "fec"},
+        {title: "Verify\nsource", field: "Compared bits", tap: "RxRecovery", missing: "No comparison", detail: "The independent verifier compares recovered meaningful bits with their source. BER uses the compared-bit count.", action: "PRBS-RX", destination: "verification"}
     ]
     readonly property string runReadout: currentPath ? "Run " + instrument.run + " · " + observation.run_status
                     + (observation.iuc === null ? "" : " · IUC " + observation.iuc)
                     : instrument.status === "error" ? instrument.reason || "Receiver observations unavailable."
                     : run.has_result ? "Loading receiver observations…" : "Run upstream to inspect received samples."
-    readonly property var instruments: [
-        {label: "RX Spectrum", destination: "rx_input"}, {label: "RX QAM", destination: "rx_equalized"},
-        {label: "Pilot Estimate", destination: "rx_estimate"}, {label: "LLR", destination: "rx_soft"},
-        {label: "FEC Monitor", destination: "fec", name: "upstreamFecInspect"},
-        {label: "IUC Performance", destination: "iuc_performance", name: "upstreamIucPerformanceOpen"}
-    ]
     readonly property var selected: stagesByPlane[selectedStage]
     readonly property var counts: observation.counts || ({})
     readonly property string decoderReadout: "TotalCW " + counts.total_cw + " · CleanCW " + counts.clean_cw
@@ -87,9 +77,8 @@ UpstreamDetailDialog {
 
     title: "CMTS Receiver Workbench"
     referencePlane: "The CMTS processes received observations at the upstream receiver."
-    width: Math.min(desktopWidth, parent ? parent.width - windowMargin * 2 : desktopWidth)
-    height: parent && compact ? parent.height - windowMargin * 2
-        : Math.min(desktopHeight, parent ? parent.height - windowMargin * 2 : desktopHeight)
+    width: Math.min(preferredPathWidth, parent ? parent.width - windowMargin * 2 : preferredPathWidth)
+    height: parent ? Math.min(implicitHeight, parent.height - windowMargin * 2) : implicitHeight
     onAboutToShow: {
         selectedStage = 0
         if (canInspect) inspectionRequested()
@@ -99,24 +88,29 @@ UpstreamDetailDialog {
         id: scroll
         clip: true
         contentWidth: availableWidth
+        contentHeight: body.implicitHeight
+        // Keep the final wrapped detail above the footer at fractional text metrics.
+        implicitHeight: Math.ceil(contentHeight) + dialog.graphInset
+        ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
         ColumnLayout {
+            id: body
             width: scroll.availableWidth
-            spacing: dialog.compact ? dialog.graphInset : dialog.panelPadding
+            spacing: dialog.rowSpacing
             RowLayout {
                 Layout.fillWidth: true
                 Label {
-                    text: "CMTS Receiver Signal Path"
-                    color: dialog.theme.text
-                    font.bold: true
-                    font.pixelSize: dialog.pathHeadingSize
+                    objectName: "upstreamObservationSummary"
                     Layout.fillWidth: true
-                }
-                Label {
-                    visible: dialog.compact
                     text: dialog.runReadout
                     color: dialog.theme.muted
-                    Layout.maximumWidth: dialog.minimumStageWidth * 2
                     wrapMode: Text.WordWrap
+                }
+                WorkbenchActionButton {
+                    objectName: "upstreamIucPerformanceOpen"
+                    text: "IUC Performance"
+                    theme: dialog.theme
+                    enabled: dialog.performanceReady
+                    onClicked: dialog.openDestination("iuc_performance")
                 }
                 WorkbenchActionButton {
                     text: "Configure Receiver…"
@@ -127,13 +121,12 @@ UpstreamDetailDialog {
             }
             Frame {
                 Layout.fillWidth: true
-                padding: dialog.compact ? dialog.graphInset : dialog.panelPadding
+                padding: dialog.graphInset
                 background: Rectangle { color: dialog.theme.background; radius: dialog.panelRadius; border.color: dialog.theme.line }
-                GridLayout {
+                RowLayout {
                     anchors.fill: parent
-                    columns: dialog.compact ? dialog.compactColumns : dialog.stagesByPlane.length
-                    columnSpacing: dialog.rowSpacing
-                    rowSpacing: dialog.graphInset
+                    layoutDirection: Qt.RightToLeft
+                    spacing: dialog.connectorWidth
                     Repeater {
                         id: stages
                         model: dialog.stagesByPlane
@@ -145,29 +138,37 @@ UpstreamDetailDialog {
                             readonly property var plot: dialog.observation.plots && modelData.tap ? dialog.observation.plots[modelData.tap] : null
                             readonly property bool hasPlot: !!plot && !!plot.points && plot.points.length > 0
                             Layout.fillWidth: true
-                            Layout.preferredWidth: dialog.minimumStageWidth
+                            Layout.preferredWidth: 1
                             Layout.minimumWidth: 0
                             spacing: dialog.graphInset
-                            RowLayout {
+                            Item {
                                 Layout.fillWidth: true
-                                spacing: 0
+                                Layout.preferredHeight: dialog.chipHeight
                                 StageChip {
                                     id: chip
+                                    anchors.fill: parent
                                     theme: dialog.theme
                                     text: stage.modelData.title
+                                    highlighted: dialog.selectedStage === stage.index
+                                    padding: dialog.graphInset
                                     Accessible.description: stage.modelData.detail
-                                    Layout.preferredHeight: dialog.chipHeight
                                     onClicked: dialog.selectedStage = stage.index
-                                    Keys.onRightPressed: dialog.selectStage(Math.min(stage.index + 1, stages.count - 1))
-                                    Keys.onLeftPressed: dialog.selectStage(Math.max(stage.index - 1, 0))
+                                    Keys.onLeftPressed: dialog.selectStage(Math.min(stage.index + 1, stages.count - 1))
+                                    Keys.onRightPressed: dialog.selectStage(Math.max(stage.index - 1, 0))
                                 }
                                 Label {
+                                    anchors.right: parent.left
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: dialog.connectorWidth
+                                    horizontalAlignment: Text.AlignHCenter
                                     visible: stage.index < stages.count - 1
-                                    text: "→"
+                                    text: "←"
                                     color: dialog.theme.muted
                                 }
                             }
                             WorkbenchActionButton {
+                                objectName: stage.modelData.destination === "fec" ? "upstreamFecInspect" : ""
+                                visible: dialog.run.has_result === true
                                 theme: dialog.theme
                                 Layout.fillWidth: true
                                 Layout.minimumWidth: 0
@@ -237,7 +238,7 @@ UpstreamDetailDialog {
                                         Label {
                                             anchors.fill: parent
                                             visible: !stage.hasPlot
-                                            text: !stage.modelData.tap ? stage.modelData.missing : !dialog.run.has_result ? "Awaiting run" : !dialog.currentPath ? "Unavailable" : stage.modelData.missing
+                                            text: !stage.modelData.tap ? stage.modelData.missing : !dialog.currentPath ? "Unavailable" : stage.modelData.missing
                                             color: dialog.theme.muted
                                             horizontalAlignment: Text.AlignHCenter
                                             verticalAlignment: Text.AlignVCenter
@@ -283,35 +284,6 @@ UpstreamDetailDialog {
                 color: dialog.theme.muted
                 wrapMode: Text.WordWrap
                 text: dialog.selected.tap === "RxLdpc" ? dialog.decoderReadout : dialog.recoveryReadout
-            }
-            Label {
-                text: "Diagnostic Instruments"
-                color: dialog.theme.accent
-                font.bold: true
-            }
-            RowLayout {
-                Layout.fillWidth: true
-                Repeater {
-                    model: dialog.instruments
-                    WorkbenchActionButton {
-                        required property var modelData
-                        objectName: modelData.name || ""
-                        theme: dialog.theme
-                        text: modelData.label
-                        Layout.fillWidth: true
-                        Layout.preferredWidth: 1
-                        enabled: dialog.available(modelData.destination)
-                        onClicked: dialog.openDestination(modelData.destination)
-                    }
-                }
-            }
-            Label {
-                objectName: "upstreamObservationSummary"
-                Layout.fillWidth: true
-                color: dialog.theme.muted
-                wrapMode: Text.WordWrap
-                visible: !dialog.compact
-                text: dialog.runReadout
             }
         }
     }

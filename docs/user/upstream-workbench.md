@@ -323,7 +323,7 @@ insufficient history. Completed and partial runs preserve these distinctions.
 ### CMTS receiver signal path
 
 Open **CMTS Receiver** before a run to inspect the stage order or choose **Configure Receiver…**.
-After a run, select a stage chip for its description. Click its observation card to open the corresponding instrument. Use the left and right arrow keys to move between stage chips. Opening an instrument reads the retained run.
+Read the receiver path from right to left, starting at **RX input** and ending at **Verify source**. Select a stage for its description. After a run its observation card opens the corresponding instrument. The left arrow advances to the next processing stage and the right arrow moves back. Opening an instrument reads the retained run.
 
 | Receiver stage | What you can inspect |
 | --- | --- |

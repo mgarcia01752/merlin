@@ -78,7 +78,7 @@ def run(case, output, binary):
                 process.wait()
             if picker:
                 picker.close()
-    views = EXPECTED_VIEWS[:3] if case.endswith("-no-history") else EXPECTED_VIEWS
+    views = ("-before-start",) + (EXPECTED_VIEWS[:3] if case.endswith("-no-history") else EXPECTED_VIEWS)
     for view in views:
         png = output / (stem + view + ".png")
         with png.open("rb") as image:

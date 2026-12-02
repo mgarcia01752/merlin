@@ -2191,6 +2191,10 @@ input, FFT uses raw physical bins, channel estimation uses the received estimate
 and QAM uses equalized data. The demapper and decoder expose separate soft-bit
 planes. Source comparison belongs to the independent verifier. Absent history
 has a visible reason. Project replacement invalidates the displayed run.
+The receiver path occupies one horizontal row from RX input on the right to
+independent verification on the left, including at the minimum desktop width.
+Observation cards appear beneath their stages after a run. Before Start the
+window shows one availability message. Arrow keys follow the visible direction.
 [Requirement](requirements.md#req-us-cmts-rx-ui-01) ·
 [Checklist](development/checklist.md#task-us-cmts-rx-ui-01).
 

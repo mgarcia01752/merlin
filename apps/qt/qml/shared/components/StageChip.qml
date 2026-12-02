@@ -23,8 +23,8 @@ Button {
             anchors.leftMargin: 5
             anchors.rightMargin: 5
             radius: 12
-            color: chip.down || chip.hovered ? chip.theme.accentSoft : chip.theme.button
-            border.color: chip.visualFocus || chip.hovered ? chip.theme.accent : chip.theme.line
+            color: chip.down || chip.hovered || chip.highlighted ? chip.theme.accentSoft : chip.theme.button
+            border.color: chip.visualFocus || chip.hovered || chip.highlighted ? chip.theme.accent : chip.theme.line
             border.width: chip.visualFocus ? 2 : 1
             Rectangle {
                 anchors.fill: parent; anchors.margins: 4

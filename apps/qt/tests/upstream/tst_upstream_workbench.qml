@@ -185,30 +185,55 @@ Pane {
 
         function test_cmts_receiver_planes_and_passive_navigation() {
             host.presentation = {upstreamIdentity: "session"}
-            host.upstreamState = {has_result: true, result: {run: "4", iuc_performance_available: true}}
             const popup = workbench.sectionDialogs.receiver
+            host.upstreamState = {}
+            verify(workbench.openSection("receiver"))
+            tryCompare(popup, "opened", true)
+            verify(!findChild(popup.contentItem, "upstreamFecInspect").visible)
+            verify(popup.stageRepeater.itemAt(0).stageButton.highlighted)
+            verify(popup.runReadout.includes("Run upstream"))
+            compare(instrumentSpy.count, 0)
+            closeWithX(popup)
+            host.upstreamState = {has_result: true, result: {run: "4", iuc_performance_available: true}}
             verify(workbench.openSection("receiver"))
             tryCompare(popup, "opened", true)
             compare(instrumentSpy.signalArguments[0][0], "rx_path")
             host.instrumentState = {session_token: "session", run: "4", status: "ready",
                 snapshot: {kind: "rx_path", run_status: "Completed", iuc: 9, plots: {}, counts: {}}}
             verify(popup.currentPath)
+            verify(findChild(popup.contentItem, "upstreamFecInspect").visible)
             compare(popup.stageRepeater.count, 9)
-            // The supported minimum keeps run identity readable when the path wraps.
-            window.width = 960
-            window.height = 640
-            tryVerify(() => popup.compact)
-            const labels = popup.contentItem.contentChildren[0].children[0].children
-            const identity = Array.from(labels).find(item => item.text === popup.runReadout)
+            // The retained stage order is scientific. The visible path starts on the right.
+            for (const width of [960, 1177, desktopWidth]) {
+                window.width = width
+                window.height = 640
+                tryCompare(popup.parent, "width", width)
+                tryVerify(() => {
+                    let previous = null
+                    for (let index = 0; index < popup.stageRepeater.count; ++index) {
+                        const chip = popup.stageRepeater.itemAt(index).stageButton
+                        const position = chip.mapToItem(popup.contentItem, 0, 0)
+                        if (chip.width <= 0 || position.x < 0 || position.x + chip.width > popup.contentItem.width
+                                || chip.contentItem.paintedHeight > chip.height
+                                || (previous && (previous.y !== position.y || previous.x <= position.x + chip.width))) return false
+                        previous = position
+                    }
+                    return true
+                })
+            }
+            const identity = findChild(popup.contentItem, "upstreamObservationSummary")
             verify(identity && identity.visible)
             const corner = identity.mapToItem(popup.contentItem, 0, 0)
             verify(corner.y >= 0 && corner.y + identity.height <= popup.contentItem.height)
 
             popup.stageRepeater.itemAt(0).stageButton.forceActiveFocus(Qt.TabFocusReason)
+            for (let index = 1; index < popup.stageRepeater.count; ++index) {
+                keyClick(Qt.Key_Left)
+                compare(popup.selectedStage, index)
+                verify(popup.stageRepeater.itemAt(index).stageButton.highlighted)
+            }
             keyClick(Qt.Key_Right)
-            compare(popup.selectedStage, 1)
-            keyClick(Qt.Key_Left)
-            compare(popup.selectedStage, 0)
+            compare(popup.selectedStage, popup.stageRepeater.count - 2)
             host.instrumentState = Object.assign({}, host.instrumentState, {session_token: "old"})
             verify(!popup.currentPath)
             for (const [route, consumer] of [["rx_input","upstreamSpectrumDialog"],["rx_fft","upstreamQamDialog"],

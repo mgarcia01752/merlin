@@ -1127,7 +1127,8 @@ implementation. None earned graphical acceptance.
   Implementation: [receiver workbench](../../apps/qt/qml/upstream/CmtsReceiverWorkbench.qml), [public report adapter](../../apps/qt/src/upstream/workbench/instruments/receiver.rs).
   Tests: [navigation](../../apps/qt/tests/upstream/tst_upstream_workbench.qml), [adapter tests](../../apps/qt/src/upstream/workbench/instruments/receiver_tests.rs).
   Acceptance: Inspect real full-width runs at both spacings, clean and high-UFEC outcomes, partial history, replacement, stage routes, native dark/light and compact screenshots. User implementation review required.
-  Evidence: [stage mapping](features/ofdma/receiver.md#graphical-cmts-receiver) and [native results](features/ofdma/receiver.md#native-receiver-review). User implementation review pending.
+  Revision: 2026-12-02. Verify a single right-to-left row, physical arrow-key navigation, compact pre-run state and aligned observation cards at 960 px and the reviewed intermediate width.
+  Evidence: [stage mapping](features/ofdma/receiver.md#graphical-cmts-receiver) and [native results](features/ofdma/receiver.md#native-receiver-review). The [single-row revision](features/ofdma/receiver.md#single-row-receiver-layout-revision) tracks the updated visual checkpoint. User implementation review pending.
 
 <a id="task-us-cm-tx-ui-01"></a>
 - [x] **US-CM-TX-UI-01** Present the CM transmitter stages and their actual observations.

@@ -24,6 +24,7 @@ Timer {
     // Independent full-width fixture anchors in profile-performance/full-width-results.json.
     readonly property int carrierZeroHz: 81800000
     readonly property int requestedBits: 8 * 1024 * 1024
+    readonly property int reviewWindowWidth: 1177
     readonly property int desktopWidth: 1600
     readonly property int desktopHeight: 900
     readonly property int pollMs: 100
@@ -65,6 +66,19 @@ Timer {
         stop()
         console.error("CMTS receiver review failed", scenario, phase, destination[0], error)
         Qt.exit(1)
+    }
+
+    function checkSingleRow() {
+        let previous = null
+        for (let index = 0; index < receiver.stageRepeater.count; ++index) {
+            const chip = receiver.stageRepeater.itemAt(index).stageButton
+            const pos = chip.mapToItem(receiver.contentItem, 0, 0)
+            check(chip.width > 0 && pos.x >= 0 && pos.x + chip.width <= receiver.contentItem.width,
+                  "Receiver stage outside the viewport: " + chip.text)
+            if (previous) check(pos.y === previous.y && pos.x + chip.width < previous.x,
+                                "Receiver path must advance to the left on the same row")
+            previous = pos
+        }
     }
 
     function readyForImage() {
@@ -196,16 +210,23 @@ Timer {
                 check(Date.now() - settled < instrumentLimitMs, "Timed out on instrument navigation")
             if (phase === "load" && receiver && state.can_start && state.project && state.project.status === "opened") {
                 check(host.selectDirection("upstream"), "Could not switch to upstream")
-                mainWindow.width = desktopWidth
+                mainWindow.width = reviewWindowWidth
                 mainWindow.height = desktopHeight
                 theme.dark = true
                 check(view.openSection("receiver"), "Could not open before Start")
                 phase = "empty"
             } else if (phase === "empty" && receiver.opened) {
                 check(!receiver.currentPath && !state.has_result, "Unrun project has stale observations")
-                receiver.close()
-                check(host.runAction("start", "upstream", host.presentation.upstreamIdentity), "Start refused")
-                phase = "run"
+                settled = Date.now()
+                phase = "emptyImage"
+            } else if (phase === "emptyImage" && readyForImage()) {
+                checkSingleRow()
+                snapshot("before-start", () => {
+                    receiver.close()
+                    mainWindow.width = desktopWidth
+                    check(host.runAction("start", "upstream", host.presentation.upstreamIdentity), "Start refused")
+                    phase = "run"
+                })
             } else if (phase === "run") {
                 if (partial && !stopRequested && state.progress && Number(state.progress.completed_grants) > 0) {
                     check(host.runAction("stop", "upstream", host.presentation.upstreamIdentity), "Stop refused")
@@ -229,7 +250,7 @@ Timer {
                     phase = "compact"
                 })
             } else if (phase === "compact" && readyForImage()) {
-                check(receiver.compact, "Minimum width failed to wrap the signal path")
+                checkSingleRow()
                 snapshot("light-compact", () => {
                     mainWindow.width = desktopWidth
                     mainWindow.height = desktopHeight
