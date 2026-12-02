@@ -331,7 +331,12 @@ Item {
         refreshTransmitterState()
         refreshMeasurements()
     }
-    Component.onCompleted: { refreshProfileState(); refreshSourceState() }
+    // The initial snapshot belongs to the child PresentationOwner. Complete its
+    // admission before replacing it with the first native input snapshots.
+    Component.onCompleted: Qt.callLater(function() {
+        refreshProfileState()
+        refreshSourceState()
+    })
     property alias ofdmPopup: ofdmDialog
     property alias sectionPopup: sectionDialog
     property string iconRoot: "qrc:/branding/"

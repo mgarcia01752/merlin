@@ -234,6 +234,22 @@ Item {
             compare(downstream.resultToken,"new run")
             compare(value.presentation.feedbackMessage,"")
         }
+        function test_absent_identity_and_optional_diagnostic_admit_without_enabling_actions() {
+            fixtureTheme.presentationAdmissionRejected = false
+            const controls = createTemporaryObject(controlsFactory, window,
+                {identity: undefined, diagnostic: undefined})
+            verify(controls !== null)
+            tryVerify(() => controls.presentationCoverage.value !== null)
+            compare(controls.presentationCoverage.value.identity, null)
+            compare(controls.presentationCoverage.value.diagnostic, null)
+            verify(!controls.contextCurrent)
+            verify(!findChild(controls, "directionStart").enabled)
+            verify(!fixtureTheme.presentationAdmissionRejected)
+            controls.identity = metadata.downstreamIdentity
+            tryCompare(controls, "contextCurrent", true)
+            verify(findChild(controls, "directionStart").enabled)
+            verify(!fixtureTheme.presentationAdmissionRejected)
+        }
         function test_controls_keep_live_stop_but_reject_a_new_context_under_pressure() {
             const controls=createTemporaryObject(controlsFactory,window)
             verify(controls!==null)

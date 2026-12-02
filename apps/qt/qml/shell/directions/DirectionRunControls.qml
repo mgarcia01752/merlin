@@ -28,21 +28,22 @@ RowLayout {
     signal helpRequested(string code, string direction, var identity)
     spacing: controlGap
 
-    readonly property bool contextCurrent: !!coverage.value
+    readonly property bool contextCurrent: !!identity && !!coverage.value
         && coverage.value.direction === direction && coverage.value.identity === identity
     property PresentationOwner presentationCoverage: PresentationOwner {
         id: coverage
         theme: controls.theme
-        initialValue: ({direction: controls.direction, identity: controls.identity,
-            status: controls.status, elapsed: controls.elapsed,
-            diagnostic: controls.diagnostic, activity: controls.activityTooltip,
-            display: {status: controls.status, elapsed: controls.elapsed}})
+        initialValue: controls.textCandidate()
+    }
+    /** Represent unavailable startup identity and optional help as JSON null for admission. */
+    function textCandidate() {
+        return {direction: direction, identity: identity ?? null, status: status, elapsed: elapsed,
+            diagnostic: diagnostic ?? null, activity: activityTooltip,
+            display: {status: status, elapsed: elapsed}}
     }
     /** Admit independent native text copies before their visible replacement. */
     function refreshText() {
-        if (!coverage.replace({direction:direction,identity:identity,status:status,elapsed:elapsed,
-                diagnostic:diagnostic,activity:activityTooltip,
-                display:{status:status,elapsed:elapsed}})) {
+        if (!coverage.replace(textCandidate())) {
             theme.presentationAdmissionRejected = true
         }
     }

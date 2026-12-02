@@ -740,12 +740,16 @@ Pane {
             }
         }
         function test_start_requires_every_block_complete() {
+            theme.presentationAdmissionRejected = false
             const isolated = createTemporaryObject(gatingWorkbenchComponent, window, {
                 theme: theme, settingsBackend: backend, profileBackend: profileBackend,
                 sourceBackend: sourceBackend, transmitterBackend: transmitterBackend, measurementBackend: measurementBackend, aboutBackend: aboutBackend, receiverBackend: receiverBackend, runBackend: runBackend, fileBackend: fileBackend,
                 iconRoot: Qt.resolvedUrl("../../../docs/images/logo/").toString()
             })
             verify(isolated !== null)
+            // Native snapshots replace the admitted startup state after child construction.
+            tryVerify(() => isolated.runState.reason === runBackend.data().reason)
+            verify(!theme.presentationAdmissionRejected)
             const blocks = isolated.diagramBlocks
             const previous = blocks.map(block => block.blockStatus)
             try {
