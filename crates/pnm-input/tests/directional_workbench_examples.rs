@@ -13,8 +13,11 @@ use std::path::PathBuf;
 const DOWNSTREAM_BUNDLES: usize = 4;
 // Four canonical/measured bundles plus the schema-4 Basic starter.
 const UPSTREAM_BUNDLES: usize = 5;
-// Independent delivered-file inventory, including twelve downstream companions.
-const DOWNSTREAM_PROJECTS: usize = 16;
+const DOWNSTREAM_NOTCH_COMPARISONS: usize = 12;
+const PAYLOAD_EXAMPLES_PER_DIRECTION: usize = 1;
+const DOWNSTREAM_PROJECTS: usize =
+    DOWNSTREAM_BUNDLES + DOWNSTREAM_NOTCH_COMPARISONS + PAYLOAD_EXAMPLES_PER_DIRECTION;
+const UPSTREAM_PROJECTS: usize = UPSTREAM_BUNDLES + PAYLOAD_EXAMPLES_PER_DIRECTION;
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/workbench")
@@ -59,7 +62,7 @@ fn manifest_includes_every_delivered_saved_workbench_without_duplicates() {
         .collect();
     actual.sort();
     advertised.sort();
-    assert_eq!(advertised.len(), DOWNSTREAM_PROJECTS + UPSTREAM_BUNDLES);
+    assert_eq!(advertised.len(), DOWNSTREAM_PROJECTS + UPSTREAM_PROJECTS);
     assert_eq!(advertised, actual);
 }
 
@@ -105,6 +108,55 @@ fn complete_directional_inventory_loads_idle_and_preserves_original_documents() 
     }
     assert_eq!(downstream, DOWNSTREAM_BUNDLES);
     assert_eq!(upstream, UPSTREAM_BUNDLES);
+}
+
+#[test]
+fn shipped_payload_workbenches_reopen_and_verify_the_requested_bytes() {
+    const REQUESTED_BYTES: u64 = 1500;
+    const REQUESTED_BITS: u64 = REQUESTED_BYTES * u8::BITS as u64;
+    for relative in [
+        "downstream/single/payload-1500-bytes.merlin.json",
+        "upstream/ideal-50khz/payload-1500-bytes.merlin.json",
+    ] {
+        let saved = Project::from_file(root().join(relative)).unwrap();
+        let reopened = Project::from_bytes(saved.to_json().unwrap().as_bytes()).unwrap();
+        let actual = match reopened.direction() {
+            ProjectDirection::Downstream => {
+                let sweep = reopened.downstream_plan().unwrap();
+                (0..sweep.info().selected_profile_ids.len())
+                    .map(|index| {
+                        sweep
+                            .request(index)
+                            .unwrap()
+                            .run(&FullLoopControl::new())
+                            .unwrap()
+                            .execution_progress()
+                    })
+                    .collect()
+            }
+            ProjectDirection::Upstream => {
+                vec![
+                    reopened
+                        .upstream_simulation()
+                        .unwrap()
+                        .run()
+                        .unwrap()
+                        .execution,
+                ]
+            }
+        };
+        assert!(!actual.is_empty());
+        for progress in actual {
+            assert_eq!(progress.requested_bits, Some(REQUESTED_BITS), "{relative}");
+            assert_eq!(
+                progress.transmitted_bits,
+                Some(REQUESTED_BITS),
+                "{relative}"
+            );
+            assert_eq!(progress.compared_bits, Some(REQUESTED_BITS), "{relative}");
+            assert_eq!(progress.error_bits, Some(0), "{relative}");
+        }
+    }
 }
 
 #[test]

@@ -40,6 +40,12 @@
       "synthetic": false,
       "source_provenance": "../../measurements/single-channel/provenance.json",
       "source_binary_name": "rxmer.bin"
+    },
+    {
+      "file": "payload-1500-bytes.merlin.json",
+      "bytes": 54078,
+      "sha256": "61fcaf604d9f07a32c3b08233f13cf5fe01723032df57527046d7c9c76369559",
+      "description": "MERLIN payload example, same scientific inputs as workbench.merlin.json."
     }
   ]
 }

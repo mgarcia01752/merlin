@@ -28,6 +28,12 @@
       "file": "README.md",
       "bytes": 1744,
       "sha256": "3fa7766c2aa7c9d669137682b56d93d7d5cf269cf1d503b315d5a8a68b5ab0ae"
+    },
+    {
+      "file": "payload-1500-bytes.merlin.json",
+      "bytes": 4505,
+      "sha256": "4b8c80c8f65481d1071f838f88343174c7fb01589f0de7ad66c6d32941a3d635",
+      "description": "MERLIN payload example, same scientific inputs as workbench.merlin.json."
     }
   ],
   "limitations": [

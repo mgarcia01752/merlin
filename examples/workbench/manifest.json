@@ -12,7 +12,10 @@
       ],
       "mode": "single",
       "provenance": "downstream/single/provenance.json",
-      "direction": "downstream"
+      "direction": "downstream",
+      "companions": [
+        "downstream/single/payload-1500-bytes.merlin.json"
+      ]
     },
     {
       "id": "multi-rxmer",
@@ -205,7 +208,10 @@
       "workbench": "upstream/ideal-50khz/workbench.merlin.json",
       "provenance": "upstream/ideal-50khz/provenance.json",
       "source_document": "upstream/ideal-50khz/configuration.json",
-      "mode": "configuration"
+      "mode": "configuration",
+      "companions": [
+        "upstream/ideal-50khz/payload-1500-bytes.merlin.json"
+      ]
     },
     {
       "id": "upstream-ideal-25khz",

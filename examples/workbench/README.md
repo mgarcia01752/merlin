@@ -9,8 +9,9 @@ self-contained and require no device, network or Python process.
 | [Downstream](downstream/README.md) | Single/multiple RxMER captures, channel 193 collection and 192 MHz notch comparison. |
 | [Upstream](upstream/README.md) | 25/50 kHz ideal and synthetic measured-RxMER projects, plus a 50 kHz mixed-IUC Basic starter. |
 
-The manifest lists nine primary projects and twelve downstream notch companions,
-for 21 saved workbenches. Its `companions` entries list each additional
+For a 1,500-byte run open the [downstream](downstream/single/payload-1500-bytes.merlin.json) or [upstream](upstream/ideal-50khz/payload-1500-bytes.merlin.json) payload workbench. Each uses the same accepted scientific inputs as its bundle’s primary project.
+
+The manifest lists nine primary projects, twelve downstream notch companions and two payload-driven companions, for 23 saved workbenches. Its `companions` entries list each additional
 `.merlin.json` file. [Workbench manifest](manifest.json)
 
 Each bundle includes provenance and applicable LICENSE/NOTICE files. Original downstream
