@@ -8,6 +8,7 @@ mod channel;
 mod constants;
 mod controller;
 mod designer;
+mod execution;
 mod full_loop;
 mod inputs;
 mod measurement;
@@ -81,6 +82,11 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
             .get_type::<ApiError>()
             .setattr(name, module.py().None())?;
     }
+    module.add_function(wrap_pyfunction!(
+        execution::validate_execution_policy,
+        module
+    )?)?;
+    module.add_function(wrap_pyfunction!(execution::payload_policy, module)?)?;
     quantities::register(module)?;
     admission::register(module)?;
     channel::register(module)?;

@@ -5,4 +5,6 @@
 """Shared native error categories and one-way cooperative cancellation."""
 from ._native import ErrorCode, Project, RetainedFootprint, RunControl, __version__
 
-__all__ = ["ErrorCode", "RunControl", "Project", "RetainedFootprint"]
+from ._native import payload_policy, validate_execution_policy
+
+__all__ = ["ErrorCode", "RunControl", "Project", "RetainedFootprint", "payload_policy", "validate_execution_policy"]
