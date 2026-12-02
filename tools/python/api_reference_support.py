@@ -15,24 +15,29 @@ SECTIONS = {"# Arguments": "Parameters", "# Returns": "Returns",
             "# Errors": "Raises", "# Panics": "Panics"}
 
 
-def public_classes(module):
-    """Read exported class identities without constructing instances or running jobs.
+def public_exports(module):
+    """Read public class and native module-function identities without executing them.
 
     Args:
         module: Imported native extension, exposing its real public namespace.
     Returns:
-        Sorted (export name, class) pairs; aliases remain visible as exports.
+        A pair of sorted (name, value) lists for classes and native module functions.
+        Aliases retain the names actually exposed by the module.
     Raises:
-        ValueError if a public export cannot be documented as a class.
+        ValueError for a public value outside the supported native export kinds.
     """
     classes = []
+    functions = []
     for name, value in vars(module).items():
         if name.startswith("_"):
             continue
-        if not inspect.isclass(value):
+        if inspect.isclass(value):
+            classes.append((name, value))
+        elif inspect.isbuiltin(value):
+            functions.append((name, value))
+        else:
             raise ValueError(f"Undocumented public export kind: {name}")
-        classes.append((name, value))
-    return sorted(classes)
+    return sorted(classes), sorted(functions)
 
 
 def public_members(value):

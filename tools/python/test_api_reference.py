@@ -11,7 +11,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from api_reference_support import public_classes, public_members, public_operations, sphinx_docstring
+from api_reference_support import public_exports, public_members, public_operations, sphinx_docstring
 from build_api_reference import native_inventory, validate_pages, reference_entries, generate_sources
 
 
@@ -24,10 +24,33 @@ class ApiReferenceTests(unittest.TestCase):
             def __init__(self):
                 raise AssertionError("Documentation must not construct controllers")
         module = SimpleNamespace(Merlin=Controller, Alias=Controller, __version__="test")
-        self.assertEqual([name for name, _ in public_classes(module)], ["Alias", "Merlin"])
+        self.assertEqual([name for name, _ in public_exports(module)[0]], ["Alias", "Merlin"])
         module.unhandled_function = lambda: None
         with self.assertRaisesRegex(ValueError, "unhandled_function"):
-            public_classes(module)
+            public_exports(module)
+
+    def test_native_functions_keep_the_actual_namespace_and_signature(self):
+        """One native module function has one actual import through common; no call is made."""
+        native = SimpleNamespace(__file__="fixture" + importlib.machinery.EXTENSION_SUFFIXES[0],
+                                 count=len, CommonOnly=type("CommonOnly", (), {}))
+        common = SimpleNamespace(count=native.count, CommonOnly=native.CommonOnly)
+        package = SimpleNamespace(__version__="1.0", _native=native, common=common)
+        inventory = native_inventory(package, "1.0")
+        self.assertEqual(inventory["functions"], [{"namespace": "merlin.common", "name": "count",
+                         "module": "builtins", "canonical_name": "len", "kind": "function",
+                         "signature": "(obj, /)"}])
+        self.assertEqual([item["name"] for item in inventory["classes"]], ["CommonOnly"])
+        self.assertEqual(inventory["root_class_names"], [])
+        with tempfile.TemporaryDirectory() as directory:
+            with patch("build_api_reference.OUTPUT", Path(directory)):
+                source = generate_sources(inventory)
+                self.assertIn(".. autofunction:: merlin.common.count", (source/"common/count.rst").read_text())
+                self.assertFalse((source/"count.rst").exists())
+                self.assertFalse((source/"CommonOnly.rst").exists())
+                self.assertIn("   count", (source/"common/index.rst").read_text())
+        del common.count
+        with self.assertRaisesRegex(ValueError, "no public import: count"):
+            native_inventory(package, "1.0")
 
     def test_member_discovery_does_not_evaluate_getters(self):
         """Read descriptor names statically, including the exposed collection protocol."""

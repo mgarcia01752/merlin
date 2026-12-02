@@ -28,7 +28,10 @@ def verify_legacy(current, legacy):
         ValueError for any lost export, alias, default, descriptor or signature.
     """
     classes = {item['name']: item for item in current['classes']}
+    public_names = set(current.get('root_class_names', classes))
     for old in legacy['classes']:
+        if old['name'] not in public_names:
+            raise ValueError(f"Legacy native root import disappeared: {old['name']}")
         new = classes.get(old['name'])
         keys = ('canonical_name', 'signature', 'constructible')
         if new is None or any(new[key] != old[key] for key in keys):
@@ -77,7 +80,8 @@ def main():
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(inventory, indent=2) + '\n', encoding='utf-8')
     count = sum(len(item['operations']) for items in inventory['namespaces'].values() for item in items)
-    print(f'Installed native inventory: {count} constructors/methods/properties/constants')
+    functions = len(inventory['functions'])
+    print(f'Installed native inventory: {count} class operations and {functions} module functions')
 
 
 if __name__ == '__main__':

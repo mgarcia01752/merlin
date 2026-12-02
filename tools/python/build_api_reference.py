@@ -17,7 +17,7 @@ import subprocess
 import sys
 import time
 
-from api_reference_support import public_classes, public_members, public_operations
+from api_reference_support import public_exports, public_members, public_operations
 
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "local/api-reference"
@@ -43,37 +43,54 @@ def native_inventory(module, expected_version):
         raise ValueError("Documentation requires the real native merlin extension")
     if module.__version__ != expected_version:
         raise ValueError("Installed merlin version differs from checkout VERSION; rebuild/install the wheel")
-    classes = []
-    for name, value in public_classes(native):
-        try:
-            signature = str(inspect.signature(value))
-        except (TypeError, ValueError):
-            signature = None
-        classes.append({"name": name, "canonical_name": value.__name__,
-                        "module": value.__module__, "signature": signature, "constructible": "__new__" in vars(value),
-                        "members": public_members(value), "operations": public_operations(value)})
+
+    def class_records(exports):
+        records = []
+        for name, value in exports:
+            try:
+                signature = str(inspect.signature(value))
+            except (TypeError, ValueError):
+                signature = None
+            records.append({"name": name, "canonical_name": value.__name__,
+                            "module": value.__module__, "signature": signature,
+                            "constructible": "__new__" in vars(value),
+                            "members": public_members(value), "operations": public_operations(value)})
+        return records
+
+    native_classes, native_functions = public_exports(native)
+    functions = []
+    seen = set()
+
+    def add_functions(namespace, exports):
+        for name, value in exports:
+            functions.append({"namespace": namespace, "name": name, "kind": "function",
+                              "canonical_name": value.__name__, "module": value.__module__,
+                              "signature": str(inspect.signature(value))})
+            seen.add(value)
+
+    # A mixed wheel may expose a native function only through a direction or common.
+    # Enumerate the public root itself to retain actual aliases and avoid private imports.
+    add_functions("merlin", sorted((name, value) for name, value in vars(module).items()
+                                   if not name.startswith("_") and inspect.isbuiltin(value)))
     namespaces = {}
     for name in ("downstream", "upstream", "common"):
         direction = getattr(module, name, None)
         if direction is None:
             continue
-        exported = []
-        for public, value in public_classes(direction):
-            try:
-                signature = str(inspect.signature(value))
-            except (TypeError, ValueError):
-                signature = None
-            exported.append({"name": public, "canonical_name": value.__name__,
-                             "module": value.__module__, "signature": signature,
-                             "constructible": "__new__" in vars(value),
-                             "members": public_members(value), "operations": public_operations(value)})
-        namespaces[name] = exported
+        exported, callables = public_exports(direction)
+        namespaces[name] = class_records(exported)
+        add_functions("merlin." + name, callables)
+    for name, value in native_functions:
+        if value not in seen:
+            raise ValueError(f"Native function has no public import: {name}")
+    root_classes = [name for name, value in native_classes if getattr(module, name, None) is value]
     return {"version": expected_version, "native_artifact": str(artifact),
-            "classes": classes, "namespaces": namespaces}
+            "classes": class_records(native_classes), "root_class_names": root_classes,
+            "namespaces": namespaces, "functions": functions}
 
 
 def reference_entries(inventory):
-    """Resolve each exported import name to one canonical documented class.
+    """Resolve actual public class and module-function imports for searchable pages.
 
     Args:
         inventory: Root and directional class metadata from the installed wheel.
@@ -81,9 +98,15 @@ def reference_entries(inventory):
         Entries with full import names, page paths and canonical member targets.
         Aliases retain their own class anchor and link to the owning class page.
     """
-    groups = [("merlin", inventory["classes"])]
+    root_names = inventory.get("root_class_names")
+    root_classes = inventory["classes"]
+    if root_names is not None:
+        root_classes = [item for item in root_classes if item["name"] in root_names]
+    groups = [("merlin", root_classes)]
     groups.extend(("merlin." + name, items)
                   for name, items in inventory.get("namespaces", {}).items())
+    for function in inventory.get("functions", []):
+        groups.append((function["namespace"], [function]))
     entries = {}
     for module, items in groups:
         for item in items:
@@ -118,17 +141,19 @@ def generate_sources(inventory):
     for entry in reference_entries(inventory):
         item, name = entry["item"], entry["full_name"]
         listings.setdefault(entry["module"], []).append(item["name"])
-        notice = ""
-        if not item["constructible"]:
-            notice = "Use the documented factory methods or returned results; no public constructor is provided.\n\n"
-        text = (f"{name}\n{'=' * len(name)}\n\n{notice}"
-                f".. autoclass:: {name}\n   :members:\n   :undoc-members:\n"
-                "   :special-members: __iter__, __len__, __getitem__\n")
-        if entry["target_name"] != name:
-            text = (f"{name}\n{'=' * len(name)}\n\n"
-                    f"Alias for :class:`{entry['target_name']}`; both imports name the same native class.\n\n"
+        heading = f"{name}\n{'=' * len(name)}\n\n"
+        if item.get("kind") == "function":
+            text = heading + f".. autofunction:: {name}\n"
+        elif entry["target_name"] != name:
+            text = (heading + f"Alias for :class:`{entry['target_name']}`; both imports name the same native class.\n\n"
                     f".. autoclass:: {name}\n\n"
                     f"See :doc:`/{entry['target_page']}` for all methods and properties.\n")
+        else:
+            notice = ""
+            if not item["constructible"]:
+                notice = "Use the documented factory methods or returned results; no public constructor is provided.\n\n"
+            text = (heading + notice + f".. autoclass:: {name}\n   :members:\n   :undoc-members:\n"
+                    "   :special-members: __iter__, __len__, __getitem__\n")
         path = source / (entry["page"] + ".rst")
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
@@ -155,10 +180,11 @@ def validate_pages(inventory):
         name = entry["full_name"]
         page = (OUTPUT / "python" / (entry["page"] + ".html")).read_text(encoding="utf-8")
         if f'id="{name}"' not in page:
-            raise ValueError(f"Missing generated API class: {name}")
+            kind = entry["item"].get("kind", "class")
+            raise ValueError(f"Missing generated API {kind}: {name}")
         member_page = (OUTPUT / "python" / (entry["target_page"] + ".html")).read_text(encoding="utf-8")
         target_name = entry["target_name"]
-        for member in entry["item"]["members"]:
+        for member in entry["item"].get("members", []):
             if f'id="{target_name}.{member}"' not in member_page:
                 raise ValueError(f"Missing generated API member: {name}.{member}")
         if "Interpreter token" in page or "* `py`" in page:
@@ -237,7 +263,7 @@ def main():
         f'<p>Version {html.escape(inventory["version"])}; generated locally from Rust and the native extension.</p>'
         f'<ul>{body}</ul></html>\n', encoding="utf-8")
     print(f"API reference: {OUTPUT / 'index.html'}")
-    print(f"Documented {len(reference_entries(inventory))} Python class imports across root and namespaces")
+    print(f"Documented {len(reference_entries(inventory))} Python imports across root and namespaces")
     print(f"Total API reference build time: {time.perf_counter() - started:.2f}s")
 
 

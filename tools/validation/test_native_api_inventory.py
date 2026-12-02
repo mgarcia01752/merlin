@@ -37,6 +37,8 @@ class LegacyNativeInventoryTests(unittest.TestCase):
         current['operations'] = [{'name': 'read', 'signature': '(self, /)', 'kind': 'method'},
                                  {'name': 'added', 'signature': None, 'kind': 'property'}]
         self.assertEqual(verify_legacy({'classes': [current]}, {'classes': [old]}), 1)
+        with self.assertRaisesRegex(ValueError, 'root import disappeared'):
+            verify_legacy({'classes': [current], 'root_class_names': []}, {'classes': [old]})
         for field, value in [('signature', '(count=8)'), ('canonical_name', 'Other')]:
             changed = deepcopy(current)
             changed[field] = value

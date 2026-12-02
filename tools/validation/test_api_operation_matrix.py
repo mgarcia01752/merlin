@@ -134,6 +134,24 @@ class OperationMatrixTests(unittest.TestCase):
         data['python_operations'][0]['rust_type_method']['delegated_operation'] = None
         self.assertEqual(validate_native(self.root, data, native, executions), [])
 
+    def test_native_module_function_requires_its_own_row_and_exact_signature(self):
+        """Free functions have no artificial class or constructor in their import path."""
+        data, native, executions = self.native_fixture()
+        function = {'namespace': 'merlin.upstream', 'kind': 'function',
+                    'name': 'inspect_value', 'signature': '(value, /)'}
+        native['functions'] = [function]
+        path = 'merlin.upstream.inspect_value'
+        self.assertIn(f'{path}: native export lacks a matrix row',
+                      validate_native(self.root, data, native, executions))
+        row = deepcopy(data['python_operations'][0])
+        row['operation'] = path
+        row['python_type_method'] = {k: function[k] for k in ('kind', 'name', 'signature')}
+        data['python_operations'].append(row)
+        self.assertEqual(validate_native(self.root, data, native, executions), [])
+        row['python_type_method']['signature'] = '(value=1)'
+        self.assertIn(f'{path}: stale native signature/descriptor',
+                      validate_native(self.root, data, native, executions))
+
     def test_native_omission_drift_and_unexecuted_evidence_are_rejected(self):
         """New exports, stale defaults, wrong owners and declared-only tests fail."""
         for mutation in ('omitted', 'signature', 'alias', 'owner', 'core', 'composed', 'duplicate'):

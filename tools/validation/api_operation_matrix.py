@@ -197,6 +197,11 @@ def validate_native(root, data, native, executions=None):
                 ('name', 'canonical_name', 'module', 'signature', 'constructible')})
             for item in cls['operations']:
                 actual[f"merlin.{direction}.{cls['name']}.{item['name']}"] = item
+    for function in native.get('functions', []):
+        operation = f"{function['namespace']}.{function['name']}"
+        if operation in actual:
+            errors.append(f'{operation}: duplicate installed native function')
+        actual[operation] = function
     if data.get('native_type_exports') != expected_types:
         errors.append('Native class/alias/constructor/module inventory differs from matrix')
     declared, rust_rows = set(), {row['operation']: row for row in data['operations']}
@@ -215,8 +220,9 @@ def validate_native(root, data, native, executions=None):
         if item is None:
             errors.append(f'{operation}: no actual native export')
             continue
-        direction = operation.split('.')[1]
-        if row['direction'] != direction or row['python_namespace'] != 'merlin.' + direction:
+        namespace = item.get('namespace', '.'.join(operation.split('.')[:2]))
+        direction = namespace.removeprefix('merlin.') if namespace != 'merlin' else 'root'
+        if row['direction'] != direction or row['python_namespace'] != namespace:
             errors.append(f'{operation}: stale native namespace/direction')
         python = row['python_type_method']
         if any(python.get(key) != item[key] for key in ('name', 'kind', 'signature')):
