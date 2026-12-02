@@ -2,7 +2,7 @@
 
 ## Additive engineering workflow
 
-During backend integration, `docs/architecture.md`, `docs/requirements.md` and
+For all MERLIN development, `docs/architecture.md`, `docs/requirements.md` and
 `docs/development/checklist.md` are the canonical architecture, requirements
 baseline and delivery checklist. Reconcile both source repositories through the
 [unified documentation record](docs/development/features/unified-backend/design.md).
@@ -14,8 +14,8 @@ states separate from current support.
 
 Use the [local skill catalog](skills/README.md) for task-specific guidance.
 Apply [development-workflow](skills/development-workflow/SKILL.md) to planning
-and changes to existing owners: Architecture → Requirements → Developer checklist
-→ Implementation → Validation. Link new or materially revised requirements,
+and changes to existing owners: Architecture → Requirements → Checklist →
+Implementation → Tests → Evidence → Acceptance. Link new or materially revised requirements,
 task dependencies, owner/file maps and acceptance evidence while preserving
 existing IDs and status owners. A planning record does not authorize implementation.
 Apply [external-change-review](skills/external-change-review/SKILL.md) when
@@ -33,6 +33,17 @@ integration lead owns the canonical records and acceptance. Specialists report
 their assigned IDs, changed files, actual tests, artifacts and outstanding gaps.
 Run the [documentation checks](docs/development/checklist-review.md#repeatable-audit)
 and record scoped evidence before checking an item. Preserve historical evidence.
+
+Every agent and subagent follows the [ARC change rules](skills/development-workflow/SKILL.md#arc-change-rules).
+Every functional addition, modification or removal updates the affected original
+architecture, requirements and official checklist. The integration lead exclusively
+edits and reconciles these three records and records acceptance. Specialists work
+in assigned source/test/evidence files and report architecture anchors, requirement
+and task IDs, changed files, executed tests, evidence, gaps and deprecations.
+The subordinate Qt checklist provides details under its official parent.
+Preserve IDs, prior completion and executed evidence when behavior changes.
+Use the [functional range gate](docs/development/checklist-review.md#repeatable-audit)
+from the pre-planning revision before accepting delivery.
 
 These additions clarify the repository-specific rules below. Foundation defaults
 do not replace MERLIN's scope, pinned evidence, licensing, Rust/Python contracts,

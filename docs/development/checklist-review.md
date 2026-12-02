@@ -95,6 +95,8 @@ Audited the committed master tree at `8b23dca6` on December 1, 2026. The officia
 
 ### Active delivery in dependency order
 
+[DEV-ARC-01](checklist.md#task-dev-arc-01) passed its local governance tests. The [execution record](features/checklist-audit/validation.md#arc-governance) also identifies a pre-existing example-inventory failure in broader testing.
+
 The subsequent [EXEC-US-LONG](checklist.md#task-exec-us-long) extension passed. The native Qt run independently verified all 100 MiB across 424,525 upstream grants. Its [acceptance record](features/simulation-control/validation.md#long-finite-upstream-execution) also covers partial work and bounded grant detail.
 
 These dispositions describe the audit snapshot. Subsequent [directional science acceptance](features/simulation-control/validation.md#directional-scientific-acceptance-evidence) closes the first three rows. [Native client acceptance](features/simulation-control/validation.md#client-acceptance) closes the fourth. The linked official checklist records all four completions. After this December 2 acceptance, 355 of 381 top-level tasks and 59 of 60 substeps are checked. The remaining roadmap and platform gates are listed below.
@@ -136,3 +138,5 @@ python3 -m unittest discover -s tools/validation -p 'test_*traceability.py'
 ```
 
 For a new or changed milestone, verify affected modules, exact test cases, executed command, revision and outcome. Link the record from both the requirement and the task. State what remains pending and why. The lead reviews specialist evidence, actual Qt renders, normative clauses, applicable examples and consumer regressions before changing an acceptance state. Preserve superseded results, accepted states and uncovered historical assertions with their original scope.
+
+For functional acceptance, pass `--arc-base <pre-planning-commit>` to the existing `tools/validation/feature_documentation.py` command. Include all planning, implementation and evidence commits in that range. The default gate compares stable ARC records with the integrated first-parent Git history from `381fe796`; CI and local audits need that history available. The lead determines which behavior changed, verifies the meaning of the linked records and confirms the applicable tests actually ran. Scientific and release gates retain their existing scope.

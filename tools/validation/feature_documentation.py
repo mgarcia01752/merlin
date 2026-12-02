@@ -271,12 +271,13 @@ def feature_errors(root, record, requirement_anchors):
     return errors
 
 
-def audit(root, migration=False):
+def audit(root, migration=False, arc_base=None):
     """Audit current functional documentation and optionally its approved migration.
 
     Args:
         root: MERLIN checkout directory.
         migration: Compare exact approved file/ID/state history and mutation scope.
+        arc_base: Optional pre-planning Git revision for a functional acceptance.
     Returns:
         A JSON-serializable result with actual counts and diagnostics.
     Raises:
@@ -294,6 +295,8 @@ def audit(root, migration=False):
     # Shared Markdown/link helpers live here and are reused by the current governance audit.
     from checklist_traceability import audit as checklist_audit
     errors.extend(checklist_audit(root))
+    from arc_history import history_errors
+    errors.extend(history_errors(root, files, functional_base=arc_base))
     backfill = json.loads((root / FEATURES / 'downstream-requirements/traceability.json').read_text())
     groups = ['requirements', 'api_requirements', 'feature_scoped_requirements', 'engineering_requirements', 'retained_named_requirements', 'broad_preservation_requirements']
     identities = [(r['id'], r['anchor']) for group in groups for r in backfill[group]]
@@ -492,8 +495,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=ROOT)
     parser.add_argument('--migration', action='store_true')
+    parser.add_argument('--arc-base', help='Verify a functional change range from its pre-planning Git revision through the working tree')
     args = parser.parse_args()
-    result = audit(args.root.resolve(), args.migration)
+    result = audit(args.root.resolve(), args.migration, args.arc_base)
     print(json.dumps(result, indent=2))
     return int(bool(result['errors']))
 

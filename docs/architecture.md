@@ -22,8 +22,18 @@ dependencies and current priority determine the next item to implement.
 
 ## Engineering guidance ownership
 
+The integration lead reconciles the three original ARC documents for every
+functional addition, modification and removal. The architecture owns boundaries
+and decisions, the requirements register owns contracts, and the official
+checklist owns delivery state. Detailed Qt tasks, designs and validation
+receipts support these records. Preserve the original identities, executed
+evidence and completion history through compatible revisions and retirement.
+[REQ-COM-TRACE-01](requirements.md#req-com-trace-01) governs these changes.
+[DEV-ARC-01](development/checklist.md#task-dev-arc-01) extends the existing
+[documentation audit](development/checklist-review.md#repeatable-audit).
+
 The [development-workflow skill](../skills/development-workflow/SKILL.md) owns
-the Architecture → Requirements → Developer checklist → Implementation → Validation
+the Architecture → Requirements → Checklist → Implementation → Tests → Evidence → Acceptance
 procedure and semantic reuse audit. For new or materially revised stages, link
 overview labels to their canonical sections, name concrete implementation/test/
 registration files as Add (planned), Edit or Reuse, and connect requirements to

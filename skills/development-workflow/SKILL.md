@@ -19,11 +19,11 @@ user's requested scope. Preserve prior accepted constraints when the task evolve
 
 ## Architecture before implementation
 
-Use **Architecture → Requirements → Developer checklist → Implementation →
-Validation**, then reconcile the records. Maintain a proportional
+Use **Architecture → Requirements → Checklist → Implementation → Tests →
+Evidence → Acceptance**. Reconcile the three canonical records before acceptance. Maintain a proportional
 `docs/development/features/<feature>/design.md`, following
 [coding-style](../coding-style/SKILL.md#per-task-design-records).
-Small changes may keep all these sections in one design document.
+Small changes may reuse existing requirements, official tasks and supporting design records.
 
 Name owners, inputs/outputs, units, missing/unsupported values, lifecycle,
 failure/cancellation behavior, resource bounds and consumers where applicable.
@@ -42,7 +42,7 @@ unrelated historical records.
 
 Before dispatch, give each specialist the architecture section, requirement IDs,
 checklist IDs, dependencies, exact file boundaries and acceptance criteria.
-Only the integration lead updates canonical task status. For a fix, reuse its
+The integration lead alone edits and reconciles canonical ARC and records acceptance. For a fix, reuse its
 existing requirement and add the missing regression to that task. Record commands
 and actual outcomes, including unexecuted gates, the applicable specification
 edition/clauses and inspected native Qt images where relevant. Link architecture,
@@ -50,6 +50,23 @@ requirements, checklist, source, tests and evidence in both directions. Check
 affected examples and compatibility. Run the [repository audit](../../docs/development/checklist-review.md#repeatable-audit).
 The handoff identifies these links, changed files, limitations, traceability
 result and next eligible task. A worktree pass remains scoped to that revision.
+
+## ARC change rules
+
+Use the three original records linked above for every functional addition, modification and removal. Feature designs, the existing detailed Qt checklist, test fixtures and validation receipts support the canonical decisions. Preserve original record identities and their historical meaning.
+
+| Change | Lead action before implementation |
+| --- | --- |
+| Addition | Extend the owning architecture section, add the testable requirement and official delivery task where needed, and connect them in both directions. Name the source owner, prerequisites, tests and acceptance criteria. |
+| Compatible modification | Keep the IDs. Update the affected contract and task criteria, append a dated `Revision:` with the rationale, and retain earlier acceptance and evidence alongside the new result. |
+| Incompatible modification | Create successor IDs and link the original records to their replacements. Preserve the former contract, completion and validation scope. Route active dependencies to the successor. |
+| Removal or deferral | At the original record add `Lifecycle: Deprecated`, `Superseded`, `Removed from active implementation` or `Deferred`. Include `Reason:` and `Change:` with the decision/issue/revision. Use `Successor:` with a local link to the replacement in the same canonical document, or `Disposition:` with the outcome or reactivation condition. Superseded requires a successor. Separate inline fields with semicolons or table cells. Preserve the past evidence and checkbox. |
+
+For new or materially revised official tasks, use `Dependencies:` (stable task links/IDs or `none`), `Implementation:`, `Tests:`, `Acceptance:` and `Evidence:` fields. Link the actual owner and test file. Open tasks can use an explicitly planned path in backticks. Identify exact cases in the linked record. The corresponding architecture section links back to the requirement. The requirement and official task link to each other. Record any requirement prerequisites in a `Dependencies:` field. Use `Historical:` or `Historical references:` for citations to retired records.
+
+At acceptance, link `Evidence:` to a scoped validation heading with a return link to the official task and a line beginning with literal `Executed:`, followed by the actual command in backticks, an em dash, `exit 0`, an em dash and the observed passing result. A JSON receipt can instead carry the official task ID in `task`, the executed `command`, integer `exit_code` and `outcome`. Include the tested revision in the result when repeating an identical run. Append fresh evidence for revised acceptance and retain earlier commands, outcomes, failed attempts and known gaps. The lead verifies the command, tested revision and scientific scope before checking the task.
+
+Run the [repository audit](../../docs/development/checklist-review.md#repeatable-audit), including `--arc-base` for the whole functional change from its pre-planning Git revision. The normal gate follows integrated Git history to protect stable records and completed states while allowing additive text. Do not create another architecture, requirement register or feature checklist. Every specialist reports the affected architecture sections, requirement/task IDs, modified files, executed tests, evidence and any retired records to the lead. Coordinate a single canonical writer.
 
 ## Reuse decisions
 
@@ -93,10 +110,10 @@ For new or materially revised scope:
    Include cancellation, limits, compatibility and documentation where affected.
 4. Preserve existing IDs and completion history. The
    [official checklist](../../docs/development/checklist.md) owns overall status;
-   the [UI checklist](../../docs/development/ui-checklist.md) owns its detailed Qt
-   tasks. Declare the owner for a scoped feature checklist and link it rather than
-   maintaining competing status copies. Keep parent milestones open until all
-   mandatory parts pass. Reopen invalidated acceptance with its reason.
+   the [UI checklist](../../docs/development/ui-checklist.md) supplies subordinate Qt
+   detail. Keep new delivery tasks in the official checklist. Keep parent milestones open until all
+   mandatory parts pass. When a past acceptance is invalidated, retain the old
+   result and open a linked corrective task with the reason and new criteria.
 
 For example, a cancellation change first names the accepted-result owner and
 candidate/commit boundary in architecture. Requirement `CANCEL-R1` then requires

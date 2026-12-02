@@ -66,6 +66,16 @@ the [architecture definition](../architecture.md#terminology-cell-and-symbol).
   Requirements: [DEV-GUIDE-01](../requirements.md#ds-dev-guide-01), [REQ-COM-TRACE-01](../requirements.md#req-com-trace-01). The [current review](checklist-review.md#current-checklist-reconciliation) extends the existing guidance to all functional changes.
 
 
+<a id="task-dev-arc-01"></a>
+- [x] **DEV-ARC-01** Enforce append-preserving governance in the original ARC.
+  Requirements: [REQ-COM-TRACE-01](../requirements.md#req-com-trace-01).
+  Architecture: [engineering guidance ownership](../architecture.md#engineering-guidance-ownership).
+  Dependencies: [DEV-GUIDE-01](#task-dev-guide-01).
+  Implementation: [workflow skill](../../skills/development-workflow/SKILL.md), [checklist audit](../../tools/validation/checklist_traceability.py), [history checks](../../tools/validation/arc_history.py). See the [design](features/checklist-audit/plan.md#dev-arc-01-governance-audit).
+  Tests: [canonical routes and governance regressions](../../tools/validation/test_checklist_traceability.py).
+  Acceptance: validate both navigation directions, dependency cycles, retirement, historical preservation and observed acceptance. Run the repository audit and isolated negative fixtures.
+  Evidence: [governance acceptance](features/checklist-audit/validation.md#arc-governance).
+
 <a id="task-dev-commands-01"></a>
 - [x] **DEV-COMMANDS-01** Maintain commonly requested shell commands.
   Requirements: [REQ-DEV-COMMANDS-01](../requirements.md#req-dev-commands-01).

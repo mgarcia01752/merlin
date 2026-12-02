@@ -6,8 +6,9 @@ from pathlib import Path
 import tempfile
 import unittest
 
+from arc_history import CANONICAL, changed_record_errors, functional_range_errors, git, history_errors, successful_receipt
 from checklist_traceability import (
-    ARCHITECTURE, BACKFILL, CHECKLIST, REQUIREMENTS, REVIEW, UI, audit,
+    ARCHITECTURE, BACKFILL, CHECKLIST, REQUIREMENTS, REVIEW, UI, audit, checklist_tasks, governance_errors,
 )
 
 ARCH_LINK = "[design](architecture.md#signal)"
@@ -169,6 +170,181 @@ class ChecklistGovernanceTests(unittest.TestCase):
         errors = self.errors()
         self.assertIn("missing canonical document", errors)
         self.assertIn("req-lost: canonical anchor has no matching requirement", errors)
+
+    def test_dependencies_use_ids_links_and_multiline_continuations(self):
+        other = TASK.replace("TASK-A", "TASK-B").replace("task-a", "task-b")
+        self.set(CHECKLIST, TASK + other + "  Dependencies: [first](#task-a).\n")
+        self.assertNotIn("prerequisite", self.errors())
+        self.set(CHECKLIST, TASK + "  Dependencies: TASK-B,\n    UNKNOWN-ID.\n" + other
+                 + "  Dependencies: [first](#task-a).\n")
+        errors = self.errors()
+        self.assertIn("Dependency cycle:", errors)
+        self.assertIn("Unknown prerequisite: task-a -> UNKNOWN-ID", errors)
+        self.set(CHECKLIST, TASK + "  Dependencies: [wrong document](../architecture.md#signal).")
+        self.assertIn("Unknown prerequisite", self.errors())
+
+    def test_missing_visible_task_identifier(self):
+        self.set(CHECKLIST, TASK.replace("**TASK-A**", "Delivery"))
+        self.assertIn("official task lacks a stable identifier", self.errors())
+
+    def test_lifecycle_requires_reason_decision_and_disposition(self):
+        for state in ("Deferred", "Deprecated", "Removed from active implementation", "Superseded"):
+            with self.subTest(state=state):
+                block = f"Lifecycle: {state}; Reason: ; Change: ;"
+                errors = governance_errors({"req-old": block}, {}, "# Signal")
+                self.assertTrue(any("reason and change" in err for err in errors))
+                self.assertTrue(any("needs a successor" in err for err in errors))
+        reason = "Reason:\nChange: review 17; Disposition: retired without replacement."
+        errors = governance_errors({"req-old": "Lifecycle: Deprecated; " + reason}, {}, "")
+        self.assertTrue(any("reason and change" in err for err in errors))
+        retired = "Lifecycle: Removed from active implementation; Reason: withdrawn; Change: review 17; Disposition: no replacement."
+        self.assertEqual(governance_errors({"req-old": retired}, {}, ""), [])
+
+    def test_successors_must_be_distinct_local_records_with_acyclic_history(self):
+        base = "Status: Superseded; Reason: incompatible units; Change: review 18; Successor: "
+        for target in ("#req-old", "#absent", "architecture.md#signal", "https://example.invalid/#req-new"):
+            with self.subTest(target=target):
+                errors = governance_errors({"req-old": base + f"[next]({target})", "req-new": ""}, {}, "")
+                self.assertIn("req-old: invalid successor", errors)
+        records = {"req-a": base + "[next](#req-b)", "req-b": base + "[next](#req-c)", "req-c": ""}
+        self.assertEqual(governance_errors(records, {}, ""), [])
+        records["req-c"] = base + "[next](#req-a)"
+        self.assertTrue(any("successor Dependency cycle" in err for err in governance_errors(records, {}, "")))
+
+    def test_retired_dependencies_and_explicit_historical_citations(self):
+        retired = "Lifecycle: Deprecated; Reason: replaced; Change: review 17; Disposition: retired."
+        tasks = checklist_tasks(TASK + "  Dependencies: TASK-B.\n" +
+                               TASK.replace("TASK-A", "TASK-B").replace("task-a", "task-b") + retired, [], {})
+        architecture = '<a id="old-section"></a>\n## Old design\n' + retired + "\n## Signal\n"
+        records = {"req-a": "Dependencies: REQ-OLD; [old](architecture.md#old-section)", "req-old": retired}
+        errors = governance_errors(records, tasks, architecture)
+        self.assertIn("task-a: active dependency on retired task task-b", errors)
+        self.assertIn("req-a: invalid or retired requirement dependency REQ-OLD", errors)
+        self.assertIn("req-a: active requirement uses retired owner old-section", errors)
+        tasks["task-a"]["body"] = TASK + "Historical references: [previous](../requirements.md#req-old)."
+        records["req-a"] = "Historical: [previous](development/checklist.md#task-b)."
+        self.assertEqual(governance_errors(records, tasks, architecture), [])
+
+    def commit_fixture(self):
+        """Commit only in this test's disposable repository."""
+        git(self.root, "add", ".")
+        git(self.root, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+            "-c", "commit.gpgSign=false", "commit", "-qm", "fixture revision")
+        return git(self.root, "rev-parse", "HEAD").strip()
+
+    def documents(self):
+        return {path: (self.root / path).read_text() for path in CANONICAL}
+
+    def test_git_preserves_ids_sections_completions_and_evidence(self):
+        git(self.root, "init", "-q")
+        self.set(CHECKLIST, TASK.replace("[ ]", "[x]") + "  - [x] Confirm vectors.\n"
+                 + "  Evidence: [result](features/fixture/report.md#proof).\n")
+        baseline = self.commit_fixture()
+        self.set(CHECKLIST, TASK)
+        self.set(REQUIREMENTS, "")
+        self.set(ARCHITECTURE, "# New scope")
+        errors = "\n".join(history_errors(self.root, [], baseline))
+        for expected in ("removed historical completed: task-a", "removed historical completed substep",
+                         "removed historical evidence: task-a", "removed historical section: signal",
+                         "removed historical requirement: req-a"):
+            self.assertIn(expected, errors)
+        self.set(CHECKLIST, "")
+        self.assertIn("removed historical task: task-a TASK-A", "\n".join(history_errors(self.root, [], baseline)))
+
+    def test_history_includes_intervening_committed_records(self):
+        git(self.root, "init", "-q")
+        baseline = self.commit_fixture()
+        self.set(ARCHITECTURE, "# Signal\n## Later design\nDetailed decision.\n")
+        self.commit_fixture()
+        self.set(ARCHITECTURE, "# Signal\nMore details.\n")
+        self.commit_fixture()
+        self.assertIn("removed historical section: later-design", "\n".join(history_errors(self.root, [], baseline)))
+
+    def test_parallel_arc_names_and_unavailable_git_history(self):
+        git(self.root, "init", "-q")
+        self.set(Path("docs/development/ui-checklist.md"), "# Existing subordinate")
+        baseline = self.commit_fixture()
+        names = ["docs/architecture-v2.md", "docs/requirements-new.md", "docs/feature-checklist.md",
+                 "docs/development/ui-checklist.md", "docs/development/features/fixture/validation.md"]
+        errors = history_errors(self.root, names, baseline)
+        self.assertEqual({err.split(":")[0] for err in errors}, set(names[:3]))
+        self.assertTrue(any("Cannot verify original ARC history" in err
+                            for err in history_errors(self.root, [], "missing-revision")))
+
+    def test_receipt_edits_preserve_recorded_outcomes_behind_existing_link(self):
+        git(self.root, "init", "-q")
+        self.set(CHECKLIST, TASK + "  Evidence: [proof](features/fixture/validation.md#result).")
+        original = "## Result\nExecuted: `check-one` — exit 0 — 2 tests passed.\n"
+        self.set(LOCAL_VALIDATION, original)
+        baseline = self.commit_fixture()
+        extra = "Executed: `check-two` — exit 1 — 1 failed.\n"
+        self.set(LOCAL_VALIDATION, original + extra)
+        self.assertEqual(history_errors(self.root, [], baseline), [])
+        self.commit_fixture()
+        self.set(LOCAL_VALIDATION, original)
+        self.assertTrue(any("removed historical execution result" in err
+                            for err in history_errors(self.root, [], baseline)))
+
+    def test_functional_range_requires_every_changed_requirement_and_task(self):
+        git(self.root, "init", "-q")
+        baseline = self.commit_fixture()
+        self.set(Path("src/engine.rs"), "// code-only change")
+        self.assertTrue(functional_range_errors(self.root, baseline, {}))
+        self.set(ARCHITECTURE, "# Signal\n[contract](requirements.md#req-a)\n")
+        self.set(REQUIREMENTS, DEFINITION.replace(" |", " Revision: support new source units. |", 1))
+        self.set(CHECKLIST, TASK + "  Acceptance: check accepted units.\n")
+        self.assertEqual(functional_range_errors(self.root, baseline, {}), [])
+        self.set(REQUIREMENTS, self.documents()[REQUIREMENTS] + DEFINITION.replace("req-a", "req-b").replace("REQ-A", "REQ-B"))
+        self.assertTrue(any("req-b:" in err for err in functional_range_errors(self.root, baseline, {})))
+        self.set(CHECKLIST, self.documents()[CHECKLIST] + TASK.replace("task-a", "task-b").replace("TASK-A", "TASK-B"))
+        self.assertTrue(any("task-b:" in err for err in functional_range_errors(self.root, baseline, {})))
+
+    def test_new_or_revised_task_has_owners_tests_acceptance_and_receipt(self):
+        before = self.documents()
+        self.set(REQUIREMENTS, DEFINITION.replace(" |", " New units. |", 1))
+        self.set(CHECKLIST, TASK.replace("[ ]", "[x]"))
+        errors = "\n".join(changed_record_errors(self.root, before, self.documents(), {}))
+        for phrase in ("architecture section lacks", "revision and rationale", "declare prerequisites",
+                       "missing Implementation", "missing Tests", "missing acceptance", "requires task-linked executed"):
+            self.assertIn(phrase, errors)
+        self.set(ARCHITECTURE, "# Signal\n[governs](requirements.md#req-a)\n")
+        self.set(REQUIREMENTS, DEFINITION.replace(" |", " Revision: 2026-12-02 to support new units. |", 1))
+        self.set(Path("tests/test_units.py"), "# Test fixture.")
+        self.set(Path("src/units.rs"), "// Source fixture.")
+        fields = ("  Dependencies: none\n  Implementation: [units](../../src/units.rs)\n"
+                  "  Tests: [units](../../tests/test_units.py)\n  Acceptance: preserves source units.\n"
+                  "  Evidence: [proof](features/fixture/validation.md#result)\n")
+        self.set(LOCAL_VALIDATION, "## Result\n[TASK-A](../../checklist.md#task-a)\n"
+                 "Executed: `python3 tests/test_units.py` — exit 0 — 2 tests passed.\n")
+        self.set(CHECKLIST, TASK.replace("[ ]", "[x]") + fields)
+        self.assertEqual(changed_record_errors(self.root, before, self.documents(), {}), [])
+        self.set(CHECKLIST, TASK + fields.replace("[units](../../src/units.rs)", "planned `src/new.rs`"))
+        self.assertEqual(changed_record_errors(self.root, before, self.documents(), {}), [])
+
+    def test_passing_receipt_must_record_execution_and_link_exact_task(self):
+        header = "## Result\n[task](../../checklist.md#task-a)\n"
+        task = {"anchor": "task-a", "id": "TASK-A"}
+        valid = "Executed: `python3 -m unittest` — exit 0 — 2 tests passed."
+        for report in ("Not executed.", valid.replace("exit 0", "exit 1"), valid.replace("2 tests", "0 tests"),
+                       valid.replace("2 tests passed", "2 tests passed, 1 failed"), valid.replace("`python3 -m unittest`", "` `"),
+                       "## Other task\n" + valid):
+            with self.subTest(report=report):
+                self.set(LOCAL_VALIDATION, header + report)
+                self.assertFalse(successful_receipt(self.root, LOCAL_VALIDATION, "result", task))
+        self.set(LOCAL_VALIDATION, header.replace("task-a", "task-b") + valid)
+        self.assertFalse(successful_receipt(self.root, LOCAL_VALIDATION, "result", task))
+        self.set(LOCAL_VALIDATION, header + valid)
+        self.assertTrue(successful_receipt(self.root, LOCAL_VALIDATION, "result", task))
+        self.assertFalse(successful_receipt(self.root, LOCAL_VALIDATION, "result", task, header + valid))
+        self.set(LOCAL_VALIDATION, header + valid + "\n" + valid.replace("2 tests passed", "3 tests passed"))
+        self.assertTrue(successful_receipt(self.root, LOCAL_VALIDATION, "result", task, header + valid))
+        receipt = LOCAL_VALIDATION.with_suffix(".json")
+        data = {"task": "TASK-A", "command": "cargo test", "exit_code": 0, "outcome": "passed"}
+        self.set(receipt, json.dumps(data))
+        self.assertTrue(successful_receipt(self.root, receipt, "", task))
+        for overrides in ({"task": "TASK-B"}, {"command": ""}, {"exit_code": False}, {"outcome": "failed"}):
+            self.set(receipt, json.dumps(data | overrides))
+            self.assertFalse(successful_receipt(self.root, receipt, "", task))
 
 
 if __name__ == "__main__":

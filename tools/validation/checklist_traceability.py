@@ -8,7 +8,7 @@ import posixpath
 import re
 from urllib.parse import unquote, urlsplit
 
-from feature_documentation import LINK, _slug, _visible, anchors
+from feature_documentation import LINK, _slug, _visible, anchors, dependency_errors
 from integration_traceability import ARCHITECTURE, CHECKLIST, REQUIREMENTS
 
 BACKFILL = Path("docs/development/features/downstream-requirements/traceability.json")
@@ -168,6 +168,8 @@ def checklist_tasks(text, errors, historical_ids):
         # A handful of old tasks reused a display label. The frozen mapping gives
         # them distinct canonical identities without renaming accepted history.
         identifier = historical_ids.get(anchor, identity[0] if identity else anchor)
+        if not identity and anchor not in historical_ids:
+            errors.append(f"{anchor}: official task lacks a stable identifier")
         if anchor in parents or identifier in displayed:
             errors.append(f"{anchor}: duplicate official task {identifier}")
         displayed[identifier] = anchor
@@ -176,6 +178,7 @@ def checklist_tasks(text, errors, historical_ids):
             "complete": match["state"].lower() == "x",
             "start": match.start(),
             "id": identifier,
+            "display_id": identity[0] if identity else None,
             "open_children": [],
         }
     next_start = len(text)
@@ -184,7 +187,10 @@ def checklist_tasks(text, errors, historical_ids):
         # Evidence and requirements under a subsequent section belong to that section.
         heading = HEADING.search(text, task["start"], next_start)
         end = heading.start() if heading else next_start
-        task["body"] = text[task["start"]:end]
+        lines = text[task["start"]:end].rstrip().splitlines()
+        while lines and (not lines[-1].strip() or MARKER.fullmatch(lines[-1].strip())):
+            lines.pop()
+        task["body"] = "\n".join(lines)
         next_start = task.pop("start")
     return parents
 
@@ -342,6 +348,141 @@ def disposition_errors(anchor, task, rows):
     return errors
 
 
+# Match dependency clauses in old task prose as well as labeled fields.
+DEPENDENCIES = re.compile(r"\b(?:dependencies:|prerequisites:|depends on:?)\**[ \t]*([^\n]+(?:(?<=,)\n[ \t]+[^\n]+)*)", re.I)
+LIFECYCLE = re.compile(r"\b(?:lifecycle|status):\**[ \t]*\**(deprecated|superseded|removed from active implementation|deferred)\b", re.I)
+RETIRED = {"deprecated", "superseded", "removed from active implementation"}
+
+
+def field(block, name):
+    """Read a field from a Markdown table cell or a single checklist line.
+
+    A blank field or an unresolved placeholder yields an empty string.
+    """
+    # In 'Reason: replaced; Change: review', group 1 ends before the semicolon.
+    match = re.search(rf"\b{re.escape(name)}:\**[ \t]*([^|;\n]+)", block, re.I)
+    value = match[1].strip().rstrip(".") if match else ""
+    return "" if value.casefold() in ("tbd", "todo", "n/a", "none") else value
+
+
+def active_fields(body):
+    """Return the fields that establish current delivery and ownership.
+
+    A Historical: or Historical references: field retains its links in
+    Markdown and the preservation audit without creating active dependencies.
+    """
+    return re.sub(r"\bHistorical(?: references?)?:\**[^|;\n]*", "", body, flags=re.I)
+
+
+def lifecycle(block):
+    """Read lifecycle metadata from a canonical Markdown record.
+
+    An empty result indicates an ordinary record. The pre-existing IUC
+    retirement convention supplies its shared historical disposition.
+    """
+    match = LIFECYCLE.search(block)
+    if match:
+        return match[1].casefold()
+    if "They remain historical references." in block and "retired-baseline.md" in block:
+        return "superseded"
+    return ""
+
+
+def dependencies(block, source, destination):
+    """Yield declared prerequisites from labeled fields in a canonical record.
+
+    Resolve local fragments relative to source. Expose incorrect destinations
+    and unknown IDs to the same graph validator as valid prerequisites.
+    """
+    for match in DEPENDENCIES.finditer(block):
+        # Stop before the next prose sentence, preserving full Markdown link destinations.
+        clause = re.split(r"\.\s+|[;|]|\s+·\s+", match[1], maxsplit=1)[0]
+        for link in LINK.finditer(clause):
+            refs = list(local_links(link[0], source))
+            if refs and refs[0][0] == destination and refs[0][1]:
+                yield refs[0][1]
+            else:
+                yield link[2]
+        yield from IDENTIFIER.findall(LINK.sub("", clause))
+
+
+def governance_errors(records, tasks, architecture):
+    """Return diagnostics for the lifecycle and dependencies of canonical records.
+
+    Requirements and tasks are parsed mappings. The architecture text supplies
+    section owners and lifecycle entries for checking active references.
+    """
+    errors = []
+    blocks = {CHECKLIST: {k: t["body"] for k, t in tasks.items()}, REQUIREMENTS: records}
+    arch_sections = anchors(architecture)[0]
+    arch_records = {}
+    # An architecture disposition belongs to its own heading, never to a parent subtree.
+    headings = list(HEADING.finditer(architecture))
+    slug_counts = {}
+    for index, heading in enumerate(headings):
+        slug = _slug(heading[1])
+        occurrence = slug_counts.get(slug, 0)
+        slug_counts[slug] = occurrence + 1
+        key = f"{slug}-{occurrence}" if occurrence else slug
+        end = headings[index + 1].start() if index + 1 < len(headings) else len(architecture)
+        section = architecture[heading.start():end]
+        if LIFECYCLE.search(section):
+            arch_records[key] = section
+            preceding = architecture[:heading.start()].rstrip().splitlines()
+            if preceding and MARKER.fullmatch(preceding[-1].strip()):
+                arch_records[MARKER.fullmatch(preceding[-1].strip())[1]] = section
+    blocks[ARCHITECTURE] = arch_records
+    destinations = {CHECKLIST: tasks.keys(), REQUIREMENTS: records.keys(), ARCHITECTURE: arch_sections}
+    states = {path: {k: lifecycle(body) for k, body in mapping.items()}
+              for path, mapping in blocks.items()}
+    for path, mapping in blocks.items():
+        successors = {key: set() for key in destinations[path]}
+        for key, body in mapping.items():
+            if not LIFECYCLE.search(body):
+                continue
+            status = states[path][key]
+            if not field(body, "Reason") or not field(body, "Change"):
+                errors.append(f"{key}: {status} requires a reason and change reference")
+            successor = field(body, "Successor")
+            if successor:
+                targets = list(local_links(successor, path))
+                if len(targets) != 1 or targets[0][0] != path or targets[0][1] == key or targets[0][1] not in destinations[path]:
+                    errors.append(f"{key}: invalid successor")
+                else:
+                    successors[key].add(targets[0][1])
+            elif status == "superseded" or not field(body, "Disposition"):
+                errors.append(f"{key}: {status} needs a successor or explicit disposition")
+        errors.extend(f"{path}: successor {error}" for error in dependency_errors(successors))
+
+    graph = {}
+    by_id = {task["id"]: key for key, task in tasks.items()}
+    for key, task in tasks.items():
+        body = active_fields(task["body"])
+        refs = dependencies(body, CHECKLIST, CHECKLIST)
+        graph[key] = {by_id.get(ref, ref) for ref in refs}
+        if states[CHECKLIST][key] in RETIRED:
+            continue
+        for target in graph[key]:
+            if states[CHECKLIST].get(target) in RETIRED:
+                errors.append(f"{key}: active dependency on retired task {target}")
+        for path, target in local_links(body, CHECKLIST):
+            if path in (REQUIREMENTS, ARCHITECTURE) and states[path].get(target) in RETIRED:
+                errors.append(f"{key}: active task uses retired owner {target}")
+    errors.extend(dependency_errors(graph))
+    for key, body in records.items():
+        if states[REQUIREMENTS][key] in RETIRED:
+            continue
+        body = active_fields(body)
+        for ref in dependencies(body, REQUIREMENTS, REQUIREMENTS):
+            target = ref if ref in records else ref.lower()
+            if target not in records or states[REQUIREMENTS][target] in RETIRED:
+                errors.append(f"{key}: invalid or retired requirement dependency {ref}")
+        for path, target in local_links(body, REQUIREMENTS):
+            if path in (CHECKLIST, ARCHITECTURE) and states[path].get(target) in RETIRED:
+                errors.append(f"{key}: active requirement uses retired owner {target}")
+    return errors
+
+
 def audit(root):
     """Return structural diagnostics for current delivery routes, evidence and open dispositions.
 
@@ -378,10 +519,11 @@ def audit(root):
     if not tasks:
         errors.append("No official checklist tasks found")
 
-    requirement_links = {key: set(local_links(block, REQUIREMENTS)) for key, block in records.items()}
+    errors.extend(governance_errors(records, tasks, read(ARCHITECTURE)))
+    requirement_links = {key: set(local_links(active_fields(block), REQUIREMENTS)) for key, block in records.items()}
     requirements_by_task = {}
     for anchor, task in tasks.items():
-        links = set(local_links(task["body"], CHECKLIST))
+        links = set(local_links(active_fields(task["body"]), CHECKLIST))
         cited = {target for path, target in links if path == REQUIREMENTS and target}
         for target in sorted(cited - fragments(REQUIREMENTS)):
             errors.append(f"{anchor}: unknown canonical requirement {target}")
@@ -397,17 +539,19 @@ def audit(root):
                                 for path, fragment in links)
         if not owns_architecture and not any(route.get("architecture") for route in routes):
             errors.append(f"{anchor}: missing architecture owner")
+        if not task["complete"] and lifecycle(task["body"]):
+            continue
         if not task["complete"]:
             errors.extend(disposition_errors(anchor, task, review))
         elif not any(historical_evidence(route) for route in routes):
-            if not task_evidence(root, task, links, read):
+            if not task_evidence(root, task, local_links(task["body"], CHECKLIST), read):
                 errors.append(f"{anchor}: completed task lacks linked validation evidence or a historical evidence gap")
 
     for key, block in records.items():
         links = requirement_links[key]
         has_architecture = any(path == ARCHITECTURE and fragment in fragments(ARCHITECTURE)
                                for path, fragment in links)
-        gap = recorded_gap(block, links, root)
+        gap = recorded_gap(block, links, root) or bool(lifecycle(block))
         if not has_architecture and not historic.get(key, {}).get("architecture") and not gap:
             errors.append(f"{key}: requirement lacks an architecture or documented gap")
         delivered = {target for path, target in links if path == CHECKLIST and target in tasks}
