@@ -86,6 +86,98 @@ fn facade_workbench_load_is_idle_owned_and_keeps_legacy_validation() {
 }
 
 #[test]
+fn downstream_controllers_preview_apply_and_preserve_the_last_valid_policy() {
+    use merlin::common::ExecutionPolicy;
+
+    let workbench = downstream::inputs::Workbench::from_bytes(WORKBENCH).unwrap();
+    let mut controller = workbench.into_controllers().into_iter().next().unwrap();
+    // A sub-octet source exercises a different termination boundary from the legacy allocation.
+    let sub_octet = ExecutionPolicy::Payload {
+        requested_bits: u64::from(u8::BITS - 1),
+    };
+    let empty = ExecutionPolicy::Payload { requested_bits: 0 };
+    let original = controller.prepare().unwrap();
+    assert!(!original.is_empty());
+    assert_eq!(
+        original[0].engine_settings().execution_policy,
+        ExecutionPolicy::Allocation
+    );
+    assert_eq!(
+        controller.plan_execution(sub_octet).unwrap()[0].policy,
+        sub_octet
+    );
+    assert_eq!(
+        controller.prepare().unwrap()[0]
+            .engine_settings()
+            .execution_policy,
+        ExecutionPolicy::Allocation
+    );
+    controller.set_execution_policy(sub_octet).unwrap();
+    assert!(controller.set_execution_policy(empty).is_err());
+    assert_eq!(
+        controller.prepare().unwrap()[0]
+            .engine_settings()
+            .execution_policy,
+        sub_octet
+    );
+
+    let mut simulation = downstream::Simulation::from(controller);
+    let octet = ExecutionPolicy::Payload {
+        requested_bits: u64::from(u8::BITS),
+    };
+    assert_eq!(simulation.plan_execution(octet).unwrap()[0].policy, octet);
+    assert_eq!(
+        simulation.prepare().unwrap()[0]
+            .engine_settings()
+            .execution_policy,
+        sub_octet
+    );
+    simulation.set_execution_policy(octet).unwrap();
+    assert!(simulation.set_execution_policy(empty).is_err());
+    assert_eq!(
+        simulation.prepare().unwrap()[0]
+            .engine_settings()
+            .execution_policy,
+        octet
+    );
+}
+
+#[test]
+fn downstream_sweep_execution_policy_preserves_all_original_profile_requests() {
+    use merlin::common::{ExecutionPolicy, Project};
+
+    let project = Project::from_bytes(WORKBENCH).unwrap();
+    let original = project.downstream_plan().unwrap();
+    let octet = ExecutionPolicy::Payload {
+        requested_bits: u64::from(u8::BITS),
+    };
+    let selected = original.with_execution_policy(octet).unwrap();
+    let profiles = original.info().selected_profile_ids;
+    assert!(!profiles.is_empty());
+    assert_eq!(selected.info().selected_profile_ids, profiles);
+    for index in 0..profiles.len() {
+        assert_eq!(
+            selected
+                .request(index)
+                .unwrap()
+                .execution_plan()
+                .unwrap()
+                .policy,
+            octet
+        );
+        assert_eq!(
+            original
+                .request(index)
+                .unwrap()
+                .execution_plan()
+                .unwrap()
+                .policy,
+            ExecutionPolicy::Allocation
+        );
+    }
+}
+
+#[test]
 fn facade_upstream_ucd_keeps_literal_header_and_source_identity() {
     let original = hex(include_str!(
         "../../../examples/measurements/upstream/ucd/scheduled-50khz.hex"
