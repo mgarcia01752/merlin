@@ -24,6 +24,8 @@ Try the [mixed 50 kHz workbench](../../examples/workbench/upstream/basic-mixed-5
 
 Known pilots carry a reference. Complementary pilots carry data at reduced loading. The legend also distinguishes ordinary data, zero loading, excluded, unused and unallocated positions. These are planner assignments. For the scope of the figure checks see the [scientific evidence](../development/features/simplified-ofdma/pilot-pattern-evidence.md).
 
+To compare edge and body minislots across all 14 ordinary data patterns, see the [pilot pattern diagrams and worked MULPI IUC 5 example](upstream/pilot-patterns.md).
+
 ## Load a configuration
 
 Open **Configure** for the channel overview. **UCD / OFDMA Configuration**,
