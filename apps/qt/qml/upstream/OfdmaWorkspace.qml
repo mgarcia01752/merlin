@@ -20,6 +20,10 @@ WorkbenchDialog {
     readonly property alias frequencyView: frequencyLoader.item
     readonly property bool showingProfiles: !advanced && entrySection === "profiles"
     readonly property alias profileView: profileLoader.item
+    readonly property bool showingGrant: !advanced && entrySection === "grants"
+    readonly property alias grantView: grantLoader.item
+    property string grantContext: ""
+    property bool grantOpenFailed: false
     readonly property var runtime: host.upstreamState || ({})
     readonly property var observation: host.instrumentState || ({})
     // Read directly from the shell's admitted presentation. Scientific arrays have one display owner.
@@ -154,6 +158,24 @@ WorkbenchDialog {
             session_token: observation.session_token, run: observation.run}
         return host.requestInstrument("workspace", selection, context)
     }
+    function inspectGrant() {
+        if (!opened || !showingGrant || !ready || !identityCurrent || grantOpenFailed)
+            return
+        if (viewed !== snapshot.selected_iuc) {
+            query({iuc: snapshot.selected_iuc})
+            return
+        }
+        if (grantContext === observation.session_token)
+            return
+        grantContext = observation.session_token
+        grantOpenFailed = !host.beginResourceGrid()
+    }
+    onShowingGrantChanged: {
+        grantContext = ""
+        grantOpenFailed = false
+        if (showingGrant) Qt.callLater(inspectGrant)
+    }
+    onReadyChanged: { if (ready && showingGrant) Qt.callLater(inspectGrant) }
     function openAdvanced(section) {
         close()
         advancedRequested(section)
@@ -166,6 +188,8 @@ WorkbenchDialog {
     onSnapshotChanged: Qt.callLater(updateDisplay)
     onAdvancedChanged: Qt.callLater(updateDisplay)
     onClosed: {
+        grantContext = ""
+        grantOpenFailed = false
         if (ownsDraft && draft.outcome !== "accepted")
             host.cancelDraft(ownedToken)
         ownedToken = ""
@@ -193,9 +217,10 @@ WorkbenchDialog {
         spacing: workspace.gutter
         RowLayout {
             Layout.fillWidth: true
-            Action { text: "Overview"; primary: !workspace.advanced && !workspace.showingFrequency && !workspace.showingProfiles; onClicked: { workspace.advanced = false; workspace.entrySection = "overview" } }
+            Action { text: "Overview"; primary: !workspace.advanced && !workspace.showingFrequency && !workspace.showingProfiles && !workspace.showingGrant; onClicked: { workspace.advanced = false; workspace.entrySection = "overview" } }
             Action { text: "Frequency plan"; primary: workspace.showingFrequency; enabled: !!workspace.snapshot; onClicked: { workspace.advanced = false; workspace.entrySection = "ucd" } }
             Action { text: "Burst profiles"; primary: workspace.showingProfiles; enabled: !!workspace.snapshot; onClicked: { workspace.advanced = false; workspace.entrySection = "profiles" } }
+            Action { text: "Grant map"; primary: workspace.showingGrant; enabled: !!workspace.snapshot; onClicked: { workspace.advanced = false; workspace.entrySection = "grants" } }
             Action {
                 text: "Advanced"; primary: workspace.advanced; enabled: workspace.ready
                 onClicked: {
@@ -217,7 +242,7 @@ WorkbenchDialog {
             ColumnLayout {
                 width: scroll.availableWidth
                 spacing: workspace.gutter
-                Heading { text: workspace.advanced ? "Advanced configuration" : workspace.showingFrequency ? "UCD frequency plan" : workspace.showingProfiles ? "IUC burst profiles" : "Basic channel overview" }
+                Heading { text: workspace.advanced ? "Advanced configuration" : workspace.showingFrequency ? "UCD frequency plan" : workspace.showingProfiles ? "IUC burst profiles" : workspace.showingGrant ? "Synthetic MAP grant allocation" : "Basic channel overview" }
                 Caption {
                     visible: !workspace.snapshot
                     Layout.fillWidth: true
@@ -248,8 +273,28 @@ WorkbenchDialog {
                         }
                     }
                 }
+                Action {
+                    visible: workspace.showingGrant && workspace.grantOpenFailed
+                    text: "Retry grant map"
+                    onClicked: { workspace.grantContext = ""; workspace.grantOpenFailed = false; workspace.inspectGrant() }
+                }
+                Loader {
+                    id: grantLoader
+                    Layout.fillWidth: true
+                    active: workspace.opened && workspace.showingGrant
+                    visible: active
+                    sourceComponent: ResourceGridView {
+                        theme: workspace.theme
+                        host: workspace.host
+                        allocationProfile: workspace.snapshot && workspace.profile && workspace.viewed === workspace.snapshot.selected_iuc ? workspace.profile : null
+                        repetitions: workspace.snapshot ? workspace.snapshot.repetitions : null
+                        allocationSessionToken: workspace.observation.session_token || ""
+                        onViewRequested: (request, context) => workspace.host.requestResourceGrid(request, context)
+                        onGrantRequested: (grantId, context) => workspace.host.selectResourceGrant(grantId, context)
+                    }
+                }
                 ColumnLayout {
-                    visible: workspace.snapshot !== null && !workspace.advanced && !workspace.showingFrequency && !workspace.showingProfiles
+                    visible: workspace.snapshot !== null && !workspace.advanced && !workspace.showingFrequency && !workspace.showingProfiles && !workspace.showingGrant
                     Layout.fillWidth: true
                     spacing: workspace.gutter
                     GridLayout {

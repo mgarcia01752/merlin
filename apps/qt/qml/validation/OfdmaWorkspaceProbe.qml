@@ -17,6 +17,7 @@ Timer {
     property int phase: 0
     property int gridStep: 0
     readonly property bool profileCase: scenario.startsWith("profile")
+    readonly property bool mapCase: scenario.startsWith("map")
     readonly property bool cellCase: scenario === "profile-cells"
     // Literal independent expectations for the shipped 25 kHz zero-loading example.
     readonly property int firstZeroExampleCarrier: 256
@@ -41,13 +42,17 @@ Timer {
                 fail("PNG could not be written")
                 return
             }
-            const inspected = cellCase ? host.upstreamView.scheduledGridView.inspectedCell : null
+            const gridView = mapCase ? workspace.grantView : cellCase ? host.upstreamView.scheduledGridView : null
+            const inspected = gridView ? gridView.inspectedCell : null
             const selectedGroup = workspace.profileView ? workspace.profileView.currentGroup : null
             console.info("OFCFG review", JSON.stringify({scenario:scenario,
                 width:mainWindow.width,height:mainWindow.height,
                 scheduled:workspace.snapshot.selected_iuc,viewed:workspace.viewed,
                 input:workspace.snapshot.metadata.input_mode,generation:acceptedGeneration,
                 group:selectedGroup ? selectedGroup.first_minislot : null,
+                baseGrantBits:gridView && gridView.grid ? gridView.grid.grant_bits : null,
+                frameBits:gridView && gridView.grid ? gridView.grid.frame_bits : null,
+                repetitions:workspace.snapshot.repetitions,
                 cell:inspected ? {symbol:inspected.frame_symbol,bin:inspected.physical_carrier,role:inspected.role,bits:inspected.cell_loading} : null}))
             Qt.exit(0)
         }))
@@ -66,7 +71,7 @@ Timer {
         } else if (phase === 1 && host.upstreamState.configured && !host.upstreamState.preparing) {
             host.selectDirection("upstream")
             acceptedGeneration = String(host.upstreamState.generation)
-            if (host.upstreamView && host.upstreamView.openConfigurationWorkspace(scenario.startsWith("ucd") ? "ucd" : profileCase ? "profiles" : "overview"))
+            if (host.upstreamView && host.upstreamView.openConfigurationWorkspace(scenario.startsWith("ucd") ? "ucd" : profileCase ? "profiles" : mapCase ? "grants" : "overview"))
                 phase++
         } else if (phase === 2 && workspace && workspace.ready) {
             if (scenario === "profile-alt") {
@@ -101,11 +106,18 @@ Timer {
             if (scenario === "profile-zero-light" && (!workspace.profileView.currentGroup || workspace.profileView.currentGroup.modulation_index !== 0)) {
                 fail("The zero group selection did not survive the poll"); return
             }
-            if (cellCase) {
-                const view = host.upstreamView.scheduledGridView
+            if (mapCase && scenario !== "map-cell-light") {
+                const view = workspace.grantView
+                if (!view || !view.actionsEnabled) return
+                if (view.grid.iuc !== workspace.snapshot.selected_iuc) { fail("Mismatched grant IUC"); return }
+            }
+            if (cellCase || scenario === "map-cell-light") {
+                const detail = scenario === "map-cell-light"
+                const view = detail ? workspace.grantView : host.upstreamView.scheduledGridView
                 if (!view || !view.actionsEnabled) return
                 if (!gridStep) {
-                    if (!view.requestWindow(0, view.grid.frame_symbols, firstZeroExampleCarrier, zeroExampleCarrierCount, 0)) {
+                    if (!view.requestWindow(detail ? complementarySymbol : 0, detail ? 1 : view.grid.frame_symbols,
+                                            firstZeroExampleCarrier, detail ? 1 : zeroExampleCarrierCount, detail ? 1 : 0)) {
                         fail("Native resource viewport was rejected"); return
                     }
                     gridStep++
@@ -114,6 +126,11 @@ Timer {
                 if (view.grid.first_carrier !== firstZeroExampleCarrier) return
                 const cell = view.grid.cells.find(c => c.frame_symbol === complementarySymbol && c.physical_carrier === firstZeroExampleCarrier)
                 if (!cell || cell.role !== "complementary") { fail("Expected the original complementary cell"); return }
+                if (detail && (view.grid.frame_bits !== 2558 || view.grid.grant_bits !== 5116
+                    || cell.grant_symbol !== 9 || String(cell.prefix_start_sample) !== "38592"
+                    || String(cell.useful_start_sample) !== "38784" || cell.cell_loading !== 1)) {
+                    fail("Grant timing or capacity disagrees with the independent 25 kHz fixture"); return
+                }
                 const rect = view.cellRectangle(cell)
                 view.inspectAt(rect.x + rect.width/2, rect.y + rect.height/2)
             }

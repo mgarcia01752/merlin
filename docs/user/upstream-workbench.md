@@ -79,6 +79,22 @@ For the scheduled IUC, open the resource grid to inspect the configured allocati
 plan for known pilots, complementary pilots and data, including the original coded
 loading of each cell. Other IUCs remain available for profile inspection.
 
+## Inspect the synthetic MAP grant
+
+Choose **Grant map** or the **MAP / Grants** block. The workbench shows the
+configured base grant on the CM transmit side. Read the frame symbol across
+the chart and the original physical carrier up the chart. Select a cell to
+inspect its original role, sample timing and bit loading. The UCD overlay
+identifies source exclusions and unused bands independently of a cell’s grant
+role. Use the frame selector and plot controls to inspect a bounded window.
+
+The role counts describe the visible window. Frame and base-grant coded-bit
+capacities describe the entire frame and grant. The session's grant repetitions
+repeat the experiment. They do not add frame indices to the base grant.
+One reproducible check in the [ideal 25 kHz project](../../examples/workbench/upstream/ideal-25khz/workbench.merlin.json)
+is relative frame 1, symbol 3, carrier 256. Its complementary pilot carries
+one coded bit. The complete two-frame grant has 5,116 coded bits.
+
 ## Save, reopen and close
 
 Use **File → Save** or **Save As** while the Upstream tab is selected. The first

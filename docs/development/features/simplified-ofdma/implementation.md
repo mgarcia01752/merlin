@@ -110,3 +110,30 @@ coded bit. Rechecking the native renders found no control overlaps or loss of
 cursor state after polling. Both issues were corrected before acceptance.
 The profile, workspace, resource-grid and startup suites reported 9, 9, 24 and
 15 passing Qt records respectively, with no skips. These images show Linux Qt.
+
+## Synthetic MAP grant allocation
+
+[OFCFG-M8](../../checklist.md#task-ofcfg-m8) embeds the existing
+[resource grid](../../../../apps/qt/qml/upstream/ResourceGridView.qml) in the
+scheduled grant view. The native grid supplies the frame, cell role and coded
+bits. The profile supplies physical UCD occupancy and its source. The UI joins
+them only for the same admitted session and scheduled IUC. It shows repetitions
+separately from the base grant. [Independent numerical references](graphical-oracles.md#m8--grant-extent-and-viewport).
+
+The lead inspected three native 1600×900 Linux PNGs under
+`docs/development/local/ui-review/`. In `ofcfg-m8-grant-50khz.png` and
+`ofcfg-m8-repeat-50khz.png`, the mixed Basic example reported 12,692 coded
+bits per frame and 25,384 per base grant at both one and two repetitions.
+The second project came from the installed native API with only the Basic
+repetition setting changed. The light-theme `ofcfg-m8-one-cell-25khz.png`
+shows one complementary bit at bin 256, frame symbol 3, grant symbol 9,
+and prefix sample 38,592. The native snapshot also reported useful sample
+38,784. Its full frame and base grant remained 2,558 and 5,116 coded bits.
+The frame selector now displays zero on first open in both palettes. The
+legend, selected cell and capacity labels fit the viewport. Additional
+timing and origin details are available by scrolling.
+
+All 15 native Qt grid-model cases passed. The grid, workspace and upstream
+startup QML suites reported 34, 9 and 15 passing records with zero skips.
+Coverage includes request bounds, wrong-session suppression, all native cell
+roles, UCD overlay colors, index-only input and frame-zero display.
