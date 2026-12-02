@@ -9,6 +9,9 @@ use crate::{
 };
 use serde::{Deserialize, Serialize};
 
+const BYTES_PER_KIBIBYTE: u64 = 1024;
+const BYTES_PER_MEBIBYTE: u64 = BYTES_PER_KIBIBYTE * BYTES_PER_KIBIBYTE;
+
 /// Unit chosen by the caller for a payload request.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -17,9 +20,15 @@ pub enum PayloadUnit {
     Bits,
     /// Whole eight-bit bytes before coding or transport padding.
     Bytes,
+    /// Binary kibibytes (1024 bytes each).
+    #[serde(rename = "kib")]
+    KiB,
+    /// Binary mebibytes (1024 kibibytes each).
+    #[serde(rename = "mib")]
+    MiB,
 }
 
-/// Requested source length with the original display unit retained for Save/Open.
+/// Requested source length in the caller’s chosen entry unit.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PayloadAmount {
@@ -39,10 +48,13 @@ impl PayloadAmount {
         if self.value == 0 {
             return None;
         }
-        match self.unit {
-            PayloadUnit::Bits => Some(self.value),
-            PayloadUnit::Bytes => self.value.checked_mul(u64::from(u8::BITS)),
-        }
+        let bits_per_unit = match self.unit {
+            PayloadUnit::Bits => 1,
+            PayloadUnit::Bytes => u64::from(u8::BITS),
+            PayloadUnit::KiB => BYTES_PER_KIBIBYTE * u64::from(u8::BITS),
+            PayloadUnit::MiB => BYTES_PER_MEBIBYTE * u64::from(u8::BITS),
+        };
+        self.value.checked_mul(bits_per_unit)
     }
 }
 
@@ -59,6 +71,13 @@ mod tests {
     #[test]
     fn payload_units_preserve_bit_precision_and_reject_overflow() {
         for (value, unit, bits) in [
+            (1, PayloadUnit::Bits, Some(1)),
+            (7, PayloadUnit::Bits, Some(7)),
+            (1, PayloadUnit::Bytes, Some(8)),
+            (1500, PayloadUnit::Bytes, Some(12000)),
+            (1, PayloadUnit::KiB, Some(8192)),
+            (1, PayloadUnit::MiB, Some(8388608)),
+            (u64::MAX, PayloadUnit::MiB, None),
             (13, PayloadUnit::Bits, Some(13)),
             (13, PayloadUnit::Bytes, Some(104)),
             (0, PayloadUnit::Bits, None),

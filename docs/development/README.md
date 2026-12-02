@@ -186,3 +186,5 @@ focused local commits and continuous integration, with no push or release.
 - [Persistent checkout-root environment](project-environment.md) · [Common commands](commands.md)
 
 The [numerical configuration grid inventory](features/configuration-grids/design.md) tracks shared desktop editors, their direction-specific owners and visual acceptance.
+
+[Workbench Simulation Control](features/simulation-control/design.md) tracks exact payload planning and execution in both directions.

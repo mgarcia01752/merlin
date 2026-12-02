@@ -2330,9 +2330,11 @@ The [shared seed grid](../apps/qt/qml/shared/components/Prbs15Editor.qml) and [s
 
 ##### Requested PRBS payload length
 
-Both PRBS-TX adapters accept an optional positive payload amount in bits or bytes. The common Rust amount contract converts units with checked arithmetic. Each PHY owns run admission, source generation and independent comparison. If a source ends inside a coding word or grant, its transport padding is excluded from meaningful payload and BER. The legacy run remains available when the amount is absent. The upstream measured input retains its read-only configuration. Projects carry the amount through their existing direction-specific source contracts.
+The main workbench owns execution intent. PRBS-TX continues to own source identity, seed, exact file bytes and explicit fill. The shared Simulation Control beside Start selects the accepted allocation or a positive meaningful bit count. Bytes, KiB and MiB are exact entry units. Rust validates before accepting the policy. A missing project field selects the historical allocation. Each direction stores its own runtime options and does its own planning, execution and independent recovery verification.
 
-[Payload-length requirement](requirements.md#req-prbs-length-01) · [Delivery and validation](development/checklist.md#task-prbs-length-01).
+Downstream uses the actual symbol packer, codeword and profile owners. Upstream uses the admitted resource visits and grant FEC decision. Repetition is allowed only for simulator-generated scheduling under its native limits. Both return planned allocation separately from observed run counters. The Qt and Python consumers use the same Rust facade. See [execution contracts, owners and scientific validation](development/features/simulation-control/design.md).
+
+[Payload requirement](requirements.md#req-prbs-length-01) · [Planning](requirements.md#req-exec-plan) · [Runtime](requirements.md#req-exec-results) · [Consumers](requirements.md#req-exec-clients) · [Delivery](development/checklist.md#task-prbs-length-01).
 
 ### Unified Qt acceptance
 

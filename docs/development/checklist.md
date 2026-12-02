@@ -707,7 +707,16 @@ The strategy's risk expansion applies to every level; preserve all criteria belo
   Inspected 18 rendered cases at 1600×900 or 960×640 logical at 125% (1200×800 pixels). The seed fields, chart scopes and footers remained readable. Long receipt details scroll inside the result panel. The [native probe](../../apps/qt/qml/validation/PrbsReviewProbe.qml) accepts `--workbench <project> --prbs-review <case> <new.png>`, for example `upstream-rx-light-narrow` with the shipped 50 kHz workbench. Per-case PNGs are under `docs/development/local/ui-review/prbs-*.png`. Native totals and screenshot paths are in `local/prbs-ui/inspected-captures.txt` relative to this checklist, with run, persistence and test logs in the same local directory. Python wheels, packaging and hosted OS suites were outside this Qt-only change. Public simulation APIs, on-disk project formats and scientific algorithms were unchanged.
 
 <a id="task-prbs-length-01"></a>
-- [ ] **PRBS-LENGTH-01** Add a bits/bytes amount to PRBS-TX in both directions. Verify native source and recovery totals, transport padding, invalid inputs and bounded execution, legacy project behavior and a fixed-length project round trip in the UI and headless consumers. [Architecture](../architecture.md#requested-prbs-payload-length) · [Requirement](../requirements.md#req-prbs-length-01).
+- [ ] **PRBS-LENGTH-01** Establish shared execution policy and quantity conversions. Verify each direction supplies exactly the meaningful source prefix through the real loop, including finite file/fill. [Architecture](../architecture.md#requested-prbs-payload-length) · [REQ-PRBS-LENGTH-01](../requirements.md#req-prbs-length-01) · [Acceptance](features/simulation-control/design.md#validation).
+
+<a id="task-exec-plan"></a>
+- [ ] **EXEC-PLAN** Validate DS packer and US grant previews against actual allocations and limits. Verify represented fixed MAP inputs preserve admission rules. [Architecture](../architecture.md#requested-prbs-payload-length) · [REQ-EXEC-PLAN](../requirements.md#req-exec-plan) · [Acceptance](features/simulation-control/design.md#validation).
+
+<a id="task-exec-results"></a>
+- [ ] **EXEC-RESULTS** Validate meaningful runtime counters, BER, pause, cancellation and separate physical overhead in both directions. [Architecture](../architecture.md#requested-prbs-payload-length) · [REQ-EXEC-RESULTS](../requirements.md#req-exec-results) · [Acceptance](features/simulation-control/design.md#validation).
+
+<a id="task-exec-clients"></a>
+- [ ] **EXEC-CLIENTS** Integrate main-workbench controls, public Rust and native Python, direction-specific Save/Open and examples. Exercise legacy examples and compare real reports and native renders. [Architecture](../architecture.md#requested-prbs-payload-length) · [REQ-EXEC-CLIENTS](../requirements.md#req-exec-clients) · [Acceptance](features/simulation-control/design.md#validation).
 
 <a id="task-uiu-file-01"></a>
 - [x] **UIU-FILE-01** Wire per-direction project Save/Open and dirty guards.

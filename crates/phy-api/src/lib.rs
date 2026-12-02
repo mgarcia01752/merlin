@@ -6,10 +6,12 @@
 #![forbid(unsafe_code)]
 mod control;
 mod error;
+mod execution;
 mod payload;
 mod retention;
 pub use control::{Cancellation, RunControl};
 pub use error::ErrorCode;
+pub use execution::{ExecutionPlan, ExecutionPolicy, ExecutionProgress};
 pub use payload::{PayloadAmount, PayloadUnit};
 /// Cross-crate ownership-walker support, excluded from the high-level facade.
 #[doc(hidden)]
