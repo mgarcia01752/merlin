@@ -10,6 +10,7 @@ import "../qml/shared/components"
 import "../qml/shell"
 import "../qml/shared/theme"
 import "../qml/downstream"
+import "../qml/downstream/configuration"
 
 Pane {
     id: window
@@ -299,6 +300,8 @@ Pane {
         id: gatingWorkbenchComponent
         DownstreamWorkbench { width: 1240; height: 780; visible: false }
     }
+    Component { id: runConfigurationComponent; WorkbenchConfigurationDialog {} }
+    Component { id: admittedNumberComponent; AdmittedSpinBox {} }
     TestCase {
         name: "Workbench"
         when: windowShown
@@ -547,6 +550,47 @@ Pane {
                     return item
             }
             return null
+        }
+        function test_spin_box_admission_locale_and_keyboard_commit() {
+            const groupedInteger = 12345
+            const field = createTemporaryObject(admittedNumberComponent, window, {
+                textAdmitted: false, from: 0, to: groupedInteger, value: groupedInteger,
+                locale: Qt.locale("de_DE")
+            })
+            verify(field !== null)
+            compare(field.contentItem.text, "")
+            compare(field.editable, false)
+            field.textAdmitted = true
+            compare(field.contentItem.text, Number(groupedInteger).toLocaleString(field.locale, "f", 0))
+            field.locale = Qt.locale("en_US")
+            compare(field.contentItem.text, Number(groupedInteger).toLocaleString(field.locale, "f", 0))
+            field.contentItem.forceActiveFocus()
+            field.contentItem.selectAll()
+            keyClick(Qt.Key_4)
+            keyClick(Qt.Key_2)
+            keyClick(Qt.Key_Return)
+            compare(field.value, 42)
+            field.textAdmitted = false
+            compare(field.contentItem.text, "")
+            compare(field.value, 42)
+            field.textAdmitted = true
+            compare(field.contentItem.text, "42")
+        }
+        function test_run_spin_boxes_show_unchanged_defaults_after_admission() {
+            const dialog = createTemporaryObject(runConfigurationComponent, window, {
+                theme: theme, backend: runBackend, settingsBackend: backend,
+                runState: { options: {}, available_profile_ids: [], busy: false }
+            })
+            verify(dialog !== null)
+            dialog.openChecked()
+            tryCompare(dialog, "opened", true)
+            verify(dialog.presentationCoverage.textAdmitted)
+            for (const name of ["wbRunDuration", "wbActiveRunBudget", "wbNoiseSeed"]) {
+                const editor = findChild(dialog.contentItem, name)
+                verify(editor !== null, name)
+                tryCompare(editor.contentItem, "text", Number(editor.value).toLocaleString(editor.locale, "f", 0))
+            }
+            closeWithX(dialog)
         }
         function test_downstream_configuration_columns_and_keyboard_data() {
             return [{tag: "dark", dark: true}, {tag: "light", dark: false}]
@@ -1851,7 +1895,9 @@ Pane {
             tryVerify(function(){return findVisualItem(qam.contentItem,"receiverRawMer")!==null})
             compare(findVisualItem(qam.contentItem,"receiverRawMer").text,"MER (TX reference): 30.00 dB · 1 cells")
             const first=findChild(qam,"receiverFirstBin")
+            compare(first.contentItem.text, "All")
             first.value=400;first.valueModified()
+            compare(first.contentItem.text, "400")
             compare(receiverBackend.lastQuery.first_bin,400)
             compare(qam.observation.points.length,0)
             compare(findVisualItem(qam.contentItem,"receiverRawMer").text,"TX-reference MER unavailable")

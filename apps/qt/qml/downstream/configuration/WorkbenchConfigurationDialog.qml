@@ -148,18 +148,14 @@ WorkbenchDialog {
                     theme: dialog.theme
                     parameter: "Duration per profile"
                     unit: "ms"
-                    SpinBox {
+                    AdmittedSpinBox {
                         id: durationSpin
                         objectName: "wbRunDuration"
                         from: dialog.minimumProfileDurationMs
                         to: dialog.maximumProfileDurationMs
                         enabled: dialog.contextCurrent && coverage.textAdmitted
-                        editable: coverage.textAdmitted
-                        textFromValue: coverage.textAdmitted ? function (v, locale) {
-                            return Number(v).toLocaleString(locale, "f", 0);
-                        } : function (v, locale) {
-                            return "";
-                        }
+                        textAdmitted: coverage.textAdmitted
+
                         value: dialog.draft.duration_ms || dialog.initialProfileDurationMs
                         onValueModified: dialog.numberChanged("duration_ms", value)
                     }
@@ -168,18 +164,15 @@ WorkbenchDialog {
                     theme: dialog.theme
                     parameter: "Total active run budget"
                     unit: "ms"
-                    SpinBox {
+                    AdmittedSpinBox {
                         id: runtimeSpin
+                        objectName: "wbActiveRunBudget"
                         from: dialog.minimumActiveRunBudgetMs
                         to: dialog.maximumActiveRunBudgetMs
                         stepSize: dialog.activeRunBudgetStepMs
                         enabled: dialog.contextCurrent && coverage.textAdmitted
-                        editable: coverage.textAdmitted
-                        textFromValue: coverage.textAdmitted ? function (v, locale) {
-                            return Number(v).toLocaleString(locale, "f", 0);
-                        } : function (v, locale) {
-                            return "";
-                        }
+                        textAdmitted: coverage.textAdmitted
+
                         value: dialog.draft.max_runtime_ms || dialog.initialActiveRunBudgetMs
                         onValueModified: dialog.numberChanged("max_runtime_ms", value)
                     }
@@ -200,18 +193,14 @@ WorkbenchDialog {
                         ToolTip.visible: noiseSeedLabelHover.hovered
                         ToolTip.text: dialog.noiseSeedHelp
                     }
-                    SpinBox {
+                    AdmittedSpinBox {
                         id: noiseSpin
                         objectName: "wbNoiseSeed"
                         from: dialog.minimumNoiseSeed
                         to: dialog.maximumNoiseSeed
                         enabled: dialog.contextCurrent && coverage.textAdmitted
-                        editable: coverage.textAdmitted
-                        textFromValue: coverage.textAdmitted ? function (v, locale) {
-                            return Number(v).toLocaleString(locale, "f", 0);
-                        } : function (v, locale) {
-                            return "";
-                        }
+                        textAdmitted: coverage.textAdmitted
+
                         value: dialog.draft.noise_seed === undefined ? dialog.initialNoiseSeed : dialog.draft.noise_seed
                         onValueModified: dialog.numberChanged("noise_seed", value)
                         ToolTip.delay: theme.tooltipDelayMs

@@ -112,18 +112,14 @@ WorkbenchDialog {
             parameter: "Velocity factor"
             unit: "%"
             visible: dialog.viewIndex === 4
-            SpinBox {
+            AdmittedSpinBox {
                 id: velocitySpin
                 objectName: "receiverVelocity"
                 from: dialog.minimumVelocityPercent
                 to: dialog.maximumVelocityPercent
                 enabled: presentation.textAdmitted
-                editable: presentation.textAdmitted
-                textFromValue: presentation.textAdmitted ? function (value, locale) {
-                    return Number(value).toLocaleString(locale, "f", 0);
-                } : function (value, locale) {
-                    return "";
-                }
+                textAdmitted: presentation.textAdmitted
+
                 value: dialog.velocityPercent
                 onValueModified: {
                     dialog.velocityPercent = value;

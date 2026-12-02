@@ -11,3 +11,11 @@ const ALL_PHYSICAL_BINS = -1;
 const ALL_RECEIVER_SYMBOLS = -1;
 const MAXIMUM_PHYSICAL_BIN_HINT = 8191;
 const MAXIMUM_RX_SYMBOL_HINT = 1000000;
+
+/** Format an original physical bin or symbol index, including the All sentinel.
+ * @param value Coordinate supplied by the spin box.
+ * @returns The existing ungrouped index or the shared selection label.
+ */
+function formatCoordinate(value) {
+    return value < 0 ? "All" : value.toString();
+}

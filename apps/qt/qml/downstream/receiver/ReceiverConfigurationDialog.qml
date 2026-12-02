@@ -83,18 +83,14 @@ WorkbenchDialog {
                 parameter: "MCE averaging"
                 unit: "symbols"
                 visible: dialog.draft.receiver_mode === "merlin_estimated"
-                SpinBox {
+                AdmittedSpinBox {
                     id: averaging
                     objectName: "receiverMceAveraging"
                     from: dialog.minimumMceAveragingSymbols
                     to: dialog.maximumMceAveragingSymbols
                     enabled: presentation.textAdmitted
-                    editable: presentation.textAdmitted
-                    textFromValue: presentation.textAdmitted ? function (value, locale) {
-                        return Number(value).toLocaleString(locale, "f", 0);
-                    } : function (value, locale) {
-                        return "";
-                    }
+                    textAdmitted: presentation.textAdmitted
+
                     value: dialog.draft.mce ? dialog.draft.mce.averaging_symbols : dialog.initialMceAveragingSymbols
                     onValueModified: dialog.adoptDraft(Object.assign({}, dialog.draft, {
                         mce: Object.assign({}, dialog.draft.mce, {
@@ -110,18 +106,14 @@ WorkbenchDialog {
                 theme: dialog.theme
                 parameter: "Decoder iteration limit"
                 unit: "iterations"
-                SpinBox {
+                AdmittedSpinBox {
                     id: iterations
                     from: dialog.minimumDecoderIterations
                     to: dialog.maximumDecoderIterations
                     enabled: presentation.textAdmitted
-                    editable: presentation.textAdmitted
+                    textAdmitted: presentation.textAdmitted
                     value: dialog.draft.max_iterations || dialog.initialDecoderIterations
-                    textFromValue: presentation.textAdmitted ? function (value, locale) {
-                        return Number(value).toLocaleString(locale, "f", 0);
-                    } : function (value, locale) {
-                        return "";
-                    }
+
                     onValueModified: dialog.adoptDraft(Object.assign({}, dialog.draft, {
                         max_iterations: value
                     }), dialog.errorMessage, dialog.diagnostic)
