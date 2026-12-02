@@ -105,8 +105,12 @@ fn busy(identities: &mut Identities, worker: &Worker) {
     ));
 }
 
-fn data(worker: &Worker) -> Retained<WorkerMessage> {
-    match worker.receiver.recv_timeout(CONTROL_ACK_TIMEOUT).unwrap() {
+fn data(worker: &Worker, timeout: Duration) -> Retained<WorkerMessage> {
+    match worker
+        .receiver
+        .recv_timeout(timeout)
+        .unwrap_or_else(|error| panic!("Expected worker data within {timeout:?}: {error}"))
+    {
         WorkerEvent::Message { token, value } => {
             assert_eq!(token, worker.token());
             value
@@ -185,7 +189,7 @@ fn paused_public_worker_cancels_and_retains_its_actual_partial_report() {
     assert_eq!(worker.acknowledged_pause(), None);
     assert_eq!(gate.active().unwrap().phase, DispatchPhase::Cancelling);
     busy(&mut identities, &worker);
-    let delivery = data(&worker);
+    let delivery = data(&worker, CONTROL_ACK_TIMEOUT);
     let WorkerMessage::Profile(result) = delivery.value() else {
         panic!("Cancellation must preserve the actual partial public report");
     };
@@ -195,7 +199,7 @@ fn paused_public_worker_cancels_and_retains_its_actual_partial_report() {
         result.job.summary.comparison.bits_tested
     );
     assert_eq!(control.value().snapshot().state, FullLoopState::Cancelled);
-    let delivery = data(&worker);
+    let delivery = data(&worker, CONTROL_ACK_TIMEOUT);
     let WorkerMessage::Finished(reason) = delivery.value() else {
         panic!("Cancelled single-profile worker must finish without another run");
     };
@@ -219,15 +223,20 @@ fn finished_data_keeps_real_completion_busy_until_terminal_disposal() {
     let adapter = DownstreamControl::new(&budget).unwrap();
     let timing = RunTiming::new(RunTiming::prepare(&budget).unwrap());
     let (budget, gate, mut identities, lease) = admit(&adapter, &budget);
+    let request = request(COMPLETE_OBSERVATION_MS, &budget);
+    // The first data message requires real science to finish within its admitted
+    // runtime, followed by normal worker delivery. Later messages need only delivery.
+    let profile_wait =
+        Duration::from_millis(request.value().options().max_runtime_ms) + CONTROL_ACK_TIMEOUT;
     let worker = spawned(Worker::spawn(
-        request(COMPLETE_OBSERVATION_MS, &budget),
+        request,
         None,
         timing,
         adapter,
         lease,
         budget.clone(),
     ));
-    let delivery = data(&worker);
+    let delivery = data(&worker, profile_wait);
     let WorkerMessage::Profile(result) = delivery.value() else {
         panic!("Genuine completion must retain its public report");
     };
@@ -236,7 +245,7 @@ fn finished_data_keeps_real_completion_busy_until_terminal_disposal() {
         result.backend().report().summary.comparison.bits_tested,
         result.job.summary.comparison.bits_tested
     );
-    let delivery = data(&worker);
+    let delivery = data(&worker, CONTROL_ACK_TIMEOUT);
     let WorkerMessage::Finished(reason) = delivery.value() else {
         panic!("Finished remains an ordinary data event");
     };
