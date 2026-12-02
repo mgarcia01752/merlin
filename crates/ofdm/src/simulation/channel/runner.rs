@@ -377,9 +377,6 @@ impl ChannelRun {
                         probe,
                         observer,
                     )?;
-                    self.transmitted
-                        .emitted(transmitted.channel.channel_symbol_index);
-                    self.summary.observation_symbols += 1;
                     if self.summary.observation_symbols == self.summary.timing.complete_symbols {
                         self.summary.phase = ChannelPhase::Completion;
                     }
@@ -423,9 +420,6 @@ impl ChannelRun {
                         probe,
                         observer,
                     )?;
-                    self.transmitted
-                        .emitted(transmitted.channel.channel_symbol_index);
-                    self.summary.completion_symbols += 1;
                     return Ok(Some(step));
                 }
                 ChannelPhase::InterleaverDrain => {
@@ -440,8 +434,6 @@ impl ChannelRun {
                             probe,
                             observer,
                         )?;
-                        self.transmitted.emitted(transmitted.channel_symbol_index);
-                        self.summary.interleaver_drain_symbols += 1;
                         return Ok(Some(step));
                     }
                     self.summary.waveform_tail_samples = self.link.finish(probe, observer)?;
@@ -493,10 +485,16 @@ impl ChannelRun {
         }
         let index = self.next_symbol;
         let reduced = self.link.acquisition_cells(index);
-        self.link
-            .transfer(index, &reduced, RunPhase::Warmup, probe, observer)?;
-        self.advance_clock();
-        self.summary.acquisition_symbols += 1;
+        self.link.transfer_with_emission(
+            index,
+            &reduced,
+            RunPhase::Warmup,
+            probe,
+            observer,
+            || {
+                Self::record_transferred_symbol(&mut self.summary, &mut self.next_symbol);
+            },
+        )?;
         if self.next_symbol % PLC_FRAME_SYMBOLS == 0 && self.link.state().require_ready().is_ok() {
             let received = self.link.state().require_ready()?;
             self.grid = Some(CellProbeGrid {
@@ -575,14 +573,17 @@ impl ChannelRun {
                 }
             }
         }
-        let received = self.link.transfer(
+        let received = self.link.transfer_with_emission(
             channel.channel_symbol_index,
             &channel.reduced,
             interval,
             probe,
             observer,
+            || {
+                self.transmitted.emitted(channel.channel_symbol_index);
+                Self::record_transferred_symbol(&mut self.summary, &mut self.next_symbol);
+            },
         )?;
-        self.advance_clock();
         let rx = self
             .receiver
             .as_mut()
@@ -743,10 +744,16 @@ impl ChannelRun {
         })
     }
 
-    fn advance_clock(&mut self) {
-        // The validated one-hour plan plus bounded acquisition/completion/drain fits u64.
-        self.next_symbol += 1;
-        self.summary.total_transmitted_samples +=
-            u64::from(self.summary.timing.symbol_period_samples);
+    fn record_transferred_symbol(summary: &mut ChannelSummary, next_symbol: &mut u64) {
+        let phase_symbols = match summary.phase {
+            ChannelPhase::Acquisition => &mut summary.acquisition_symbols,
+            ChannelPhase::Observation => &mut summary.observation_symbols,
+            ChannelPhase::Completion => &mut summary.completion_symbols,
+            ChannelPhase::InterleaverDrain => &mut summary.interleaver_drain_symbols,
+            ChannelPhase::Finished | ChannelPhase::Failed => return,
+        };
+        *phase_symbols += 1;
+        *next_symbol += 1;
+        summary.total_transmitted_samples += u64::from(summary.timing.symbol_period_samples);
     }
 }

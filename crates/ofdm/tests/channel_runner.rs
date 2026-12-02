@@ -145,17 +145,18 @@ fn invalid_configuration_rejects_before_processing_and_long_plan_is_bounded() {
     assert!(ChannelRun::new(&config).is_err());
 }
 
+struct Failure;
+impl ProbeObserver for Failure {
+    fn observe(&mut self, _event: &ProbeEvent<'_>) -> Result<(), SimulationError> {
+        Err(SimulationError::new(
+            "TestObserverFailure",
+            "Injected observer failure.",
+        ))
+    }
+}
+
 #[test]
 fn observer_failure_closes_session_without_claiming_finished_or_zero_ber() {
-    struct Failure;
-    impl ProbeObserver for Failure {
-        fn observe(&mut self, _event: &ProbeEvent<'_>) -> Result<(), SimulationError> {
-            Err(SimulationError::new(
-                "TestObserverFailure",
-                "Injected observer failure.",
-            ))
-        }
-    }
     let (settings, layout) =
         acquisition_support::acquisition_setup(SubcarrierSpacing::Khz50, false);
     let mut run = ChannelRun::new(&ChannelRunSettings::new(settings, layout)).unwrap();
@@ -182,4 +183,72 @@ fn observer_failure_closes_session_without_claiming_finished_or_zero_ber() {
         run.advance(&mut probe, &mut Failure).unwrap_err().code,
         "ChannelSessionClosed"
     );
+}
+
+#[test]
+fn transferred_symbol_survives_receive_failure_but_pretransfer_failure_stays_unsent() {
+    use docsis_ofdm_fec::simulation::channel::{run_channel, ChannelJobLimits, ChannelJobStatus};
+    use std::sync::atomic::AtomicBool;
+
+    let (settings, layout) =
+        acquisition_support::acquisition_setup(SubcarrierSpacing::Khz50, false);
+    let mut config = ChannelRunSettings::new(settings, layout);
+    config.execution_policy = merlin_api::ExecutionPolicy::Payload {
+        requested_bits: fec_codec::parameters::BCH_INPUT_BITS as u64,
+    };
+
+    // Identify the first actual payload-bearing symbol in a clean, identically seeded run.
+    let mut reference = ChannelRun::new(&config).unwrap();
+    let (symbol, before_transfer, after_transfer) = loop {
+        let before = reference.summary().execution;
+        let step = reference
+            .advance(&mut TestPointProbe::disabled(), &mut Unused)
+            .unwrap()
+            .expect("a finite complete word must reach the channel");
+        let after = reference.summary().execution;
+        if after.transmitted_bits.unwrap() > before.transmitted_bits.unwrap() {
+            break (step.channel_symbol_index.unwrap(), before, after);
+        }
+    };
+    for (stage, expected) in [
+        (TestPointId::ChannelInput, before_transfer),
+        (TestPointId::ChannelOutput, after_transfer),
+        (TestPointId::PayloadRestored, after_transfer),
+    ] {
+        let mut probe = TestPointProbe::new(ProbeConfig {
+            selections: vec![ProbeSelection {
+                stage,
+                elements: 0..1,
+                channel_symbols: Some(symbol..symbol + 1),
+                source_symbols: None,
+            }],
+            max_events: 1,
+            max_elements_per_event: 1,
+            max_total_elements: 1,
+        })
+        .unwrap();
+        let result = run_channel(
+            &config,
+            &ChannelJobLimits::default(),
+            &AtomicBool::new(false),
+            &mut probe,
+            &mut Failure,
+            |_| {},
+        )
+        .unwrap();
+        assert_eq!(result.status, ChannelJobStatus::Failed);
+        assert_eq!(result.error.unwrap().code, "TestObserverFailure");
+        let actual = result.summary.execution;
+        assert_eq!(
+            actual.transmitted_bits, expected.transmitted_bits,
+            "{stage:?}"
+        );
+        assert_eq!(actual.untransmitted_bits, expected.untransmitted_bits);
+        assert_eq!(actual.coding_padding_bits, expected.coding_padding_bits);
+        assert_eq!(actual.other_overhead_bits, expected.other_overhead_bits);
+        assert_eq!(actual.codewords, expected.codewords);
+        assert_eq!(actual.symbols, expected.symbols);
+        assert_eq!(actual.recovered_bits, expected.recovered_bits);
+        assert_eq!(actual.compared_bits, expected.compared_bits);
+    }
 }

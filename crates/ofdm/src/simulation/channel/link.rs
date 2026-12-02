@@ -374,6 +374,29 @@ impl WaveformLink {
         probe: &mut TestPointProbe,
         observer: &mut impl ProbeObserver,
     ) -> Result<ReceivedSymbol, SimulationError> {
+        self.transfer_with_emission(index, reduced, phase, probe, observer, || {})
+    }
+
+    /// Transfers one physical symbol and notifies the runner at the channel boundary.
+    ///
+    /// # Arguments
+    /// * `index`, `reduced`, `phase` - The absolute symbol and admitted TX cells and interval.
+    /// * `probe`, `observer` - The existing bounded stage selectors and read-only sink.
+    /// * `transferred` - Called once after the channel accepts the full symbol waveform,
+    ///   before channel-output observations, waveform RX, PLC or payload decoding.
+    /// # Returns
+    /// The independent receiver result for the transferred symbol.
+    /// # Errors
+    /// Propagates stage and observer failures. An error after the callback preserves TX credit.
+    pub(super) fn transfer_with_emission(
+        &mut self,
+        index: u64,
+        reduced: &[Option<IqPair>],
+        phase: RunPhase,
+        probe: &mut TestPointProbe,
+        observer: &mut impl ProbeObserver,
+        transferred: impl FnOnce(),
+    ) -> Result<ReceivedSymbol, SimulationError> {
         if index % PLC_FRAME_SYMBOLS == 0 {
             self.raw_plc_frame.clear();
             let timestamp = ExtendedTimestamp::from_sample_ticks(
@@ -460,6 +483,7 @@ impl WaveformLink {
         )?;
         let mut completed = Vec::new();
         let channel_output = self.channel.transfer(&physical, &transmitted.output)?;
+        transferred();
         for (offset, chunk) in channel_output
             .samples()
             .chunks(self.block_samples)

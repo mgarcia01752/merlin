@@ -33,3 +33,13 @@ The unoptimized workspace run reached the short fixture’s 60-second active hos
 ```bash
 scripts/cargo-local.sh test --locked -p docsis-ofdm-fec --all-features --test api_full_loop payload_policy_one_mib_extends_geometry_and_precancel_preserves_requested_count
 ```
+
+## Downstream transmission credit on receiver failure
+
+[REQ-EXEC-RESULTS](../../../requirements.md#req-exec-results) · [EXEC-RESULTS](../../checklist.md#task-exec-results) · [Waveform transfer](../../../../crates/ofdm/src/simulation/channel/link.rs) · [Channel counters](../../../../crates/ofdm/src/simulation/channel/runner.rs) · [Failure regression](../../../../crates/ofdm/tests/channel_runner.rs)
+
+A downstream symbol earns transmission credit when the modeled channel accepts its complete TX waveform. At that point the runner advances the physical sample clock and the counter for the current phase. For payload it also credits the meaningful, coding-padding and other bits at the symbol's actual interleaver positions. The receiver and verifier continue to update their own counters at their respective stages. The downstream execution symbol count covers payload placement during observation and queued-word completion. Acquisition and interleaver drain retain their separate counters.
+
+At revision `518a6b0b`, the first payload-bearing symbol in the 50 kHz real-waveform fixture carried 185 meaningful bits. A failure injected into the restored-cell observer returned zero transmitted bits for that same symbol. The new regression takes its expected values from the clean run at the same physical index. It injects failures at the channel-input observation before the transfer, at the channel-output observation after the transfer and at the restored-cell observation after payload RX. Each failed job must preserve the applicable transmission, overhead, pending and independent receiver counts.
+
+The scoped Rust run passed all five channel-runner tests, six channel-job tests and five file-source channel tests, including cancellation, failed observers and each subcarrier spacing. Three payload-waveform and two shortened-transport cases also passed against the existing reference transfer entry point. Rust formatting, focused Clippy with warnings denied and all 19 links in this validation record passed. This change exercises the native downstream runtime. Installed client and cross-direction acceptance remain with their separate checklist gates.
