@@ -512,6 +512,31 @@ impl Merlin {
     /// # Errors
     /// Rejects missing policy/profile/input, grid/time/coverage errors for the whole batch.
     pub fn prepare(&self) -> ApiResult<Vec<PreparedExperiment>> {
+        self.prepare_for_policy(self.execution_policy)
+    }
+
+    /// Plans each selected profile/measurement experiment under a proposed policy.
+    ///
+    /// # Arguments
+    /// * `policy` - Candidate termination policy, independent of the accepted session.
+    /// # Returns
+    /// Per-experiment plans in native preparation order without starting a run.
+    /// # Errors
+    /// Propagates existing source, measurement, geometry and execution admission failures.
+    pub fn plan_execution(
+        &self,
+        policy: merlin_api::ExecutionPolicy,
+    ) -> ApiResult<Vec<merlin_api::ExecutionPlan>> {
+        self.prepare_for_policy(policy)?
+            .into_iter()
+            .map(|experiment| Ok(experiment.settings.execution_plan()?))
+            .collect()
+    }
+
+    fn prepare_for_policy(
+        &self,
+        execution_policy: merlin_api::ExecutionPolicy,
+    ) -> ApiResult<Vec<PreparedExperiment>> {
         let profile = self.profile.as_ref().ok_or_else(|| {
             ApiError::new(ErrorCode::MissingSetting, "Assign a DPD before running")
         })?;
@@ -687,7 +712,7 @@ impl Merlin {
             let mut settings =
                 ChannelRunSettings::new(self.ocd.transmission.clone(), self.ocd.layout.clone());
             settings.duration = std::time::Duration::from_millis(self.options.observation.0);
-            settings.execution_policy = self.execution_policy;
+            settings.execution_policy = execution_policy;
             settings.prbs_seed = self.options.prbs_seed.0;
             settings.receiver_mode = self.options.receiver_mode;
             settings.mce = self.options.processing.mce.clone();

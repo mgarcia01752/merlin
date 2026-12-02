@@ -16,6 +16,7 @@ pub struct PayloadCollector {
     bits: PayloadBitOrder,
     pending: Vec<f64>,
     first_source: Option<u64>,
+    first_data_position: usize,
     next_sequence: u64,
 }
 impl PayloadCollector {
@@ -31,6 +32,7 @@ impl PayloadCollector {
             bits: PayloadBitOrder::new(&[8])?,
             pending: Vec::new(),
             first_source: None,
+            first_data_position: 0,
             next_sequence: 0,
         })
     }
@@ -158,6 +160,7 @@ impl PayloadCollector {
         }
         if span.starts_codeword {
             self.first_source = Some(source_symbol);
+            self.first_data_position = span.start;
         }
         let remaining = coded_bits - self.pending.len();
         self.pending.extend(
@@ -183,6 +186,7 @@ impl PayloadCollector {
             .take()
             .ok_or_else(|| invalid("Missing accepted codeword source identity."))?;
         let result = RecoveredPayload {
+            first_data_position: self.first_data_position,
             receive_sequence: self.next_sequence,
             profile_id: self.profile_id,
             first_source_symbol,

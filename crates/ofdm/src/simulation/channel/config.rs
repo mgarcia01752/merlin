@@ -104,6 +104,14 @@ impl ChannelRunSettings {
     /// Rejects invalid settings, less than one symbol, duration above one hour,
     /// invalid PRBS seed/LLRs/iterations or unsupported sample block sizes.
     pub fn validate(&self) -> Result<DurationTiming, SimulationError> {
+        self.validate_until(Duration::from_secs(MAX_CHANNEL_DURATION_SECONDS), &|| false)
+    }
+
+    pub(crate) fn validate_until(
+        &self,
+        limit: Duration,
+        stop: &impl Fn() -> bool,
+    ) -> Result<DurationTiming, SimulationError> {
         self.mce.validate()?;
         self.channel_filter.validate()?;
         if matches!(
@@ -135,7 +143,7 @@ impl ChannelRunSettings {
         let observation_duration = match self.execution_policy {
             merlin_api::ExecutionPolicy::Allocation => self.duration,
             merlin_api::ExecutionPolicy::Payload { .. } => Duration::from_nanos(
-                self.execution_plan()?
+                self.plan_until(limit, stop)?
                     .duration_ns
                     .expect("downstream has sample-clock timing"),
             ),

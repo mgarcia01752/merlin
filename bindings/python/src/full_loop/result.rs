@@ -10,6 +10,20 @@ use pyo3::types::PyBytes;
 pub(super) struct PyFullLoopResult(pub(super) api::FullLoopResult);
 #[pymethods]
 impl PyFullLoopResult {
+    /// Reads actual meaningful counters including partial or cancelled work.
+    /// # Returns
+    /// A native progress mapping; unavailable counters use None.
+    /// # Errors
+    /// Preserves Python transport or allocation failures.
+    fn execution_progress(&self, py: Python<'_>) -> PyResult<Py<PyAny>> {
+        object_from_json(
+            py,
+            &serde_json::to_string(&self.0.execution_progress())
+                .map_err(transport_error)
+                .map_err(error)?,
+        )
+    }
+
     /// Measures the actual complete or partial result and all retained Rust inputs.
     ///
     /// # Returns

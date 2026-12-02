@@ -111,7 +111,10 @@ impl FullLoopRequest {
         run.playback = Some(playback);
         run.constellation = options.constellation.clone();
         run.protected_constellation = options.protected_constellation.clone();
-        run.validate()?;
+        run.validate_until(
+            std::time::Duration::from_millis(super::options::MAX_FULL_LOOP_DURATION_MS),
+            &|| false,
+        )?;
         Ok(Self {
             settings: Arc::new(run),
             options,
@@ -122,6 +125,51 @@ impl FullLoopRequest {
         })
     }
 
+    /// Applies a candidate execution policy without changing this frozen request.
+    ///
+    /// # Arguments
+    /// * `policy` - Allocation or a bounded meaningful payload.
+    /// # Returns
+    /// Independent validated request retaining the original inputs and observations.
+    /// # Errors
+    /// Returns the native source, geometry, playback or work-limit error.
+    pub fn with_execution_policy(&self, policy: merlin_api::ExecutionPolicy) -> ApiResult<Self> {
+        self.with_execution_policy_until(policy, &|| false)
+    }
+
+    /// Revalidates the frozen profile under a candidate policy with a cooperative stop.
+    ///
+    /// # Arguments
+    /// * `policy` - Candidate execution policy.
+    /// * `stop` - Checked before each planned symbol for cancellation or deadline.
+    /// # Returns
+    /// Independently validated immutable request; source and observation policy are preserved.
+    /// # Errors
+    /// Reports policy, resource or cooperative planning cancellation failures.
+    pub fn with_execution_policy_until(
+        &self,
+        policy: merlin_api::ExecutionPolicy,
+        stop: &impl Fn() -> bool,
+    ) -> ApiResult<Self> {
+        if self.options.execution_policy == policy {
+            return Ok(self.clone());
+        }
+        let mut options = self.options.clone();
+        options.execution_policy = policy;
+        options.validate()?;
+        let mut settings = (*self.settings).clone();
+        settings.execution_policy = policy;
+        settings.validate_until(
+            std::time::Duration::from_millis(super::options::MAX_FULL_LOOP_DURATION_MS),
+            stop,
+        )?;
+        Ok(Self {
+            settings: Arc::new(settings),
+            options,
+            ..self.clone()
+        })
+    }
+
     /// Plans payload placement for this frozen downstream profile without running TX or RX.
     ///
     /// # Returns
@@ -129,7 +177,24 @@ impl FullLoopRequest {
     /// # Errors
     /// Rejects payload or timing limits and incompatible accepted sources.
     pub fn execution_plan(&self) -> ApiResult<merlin_api::ExecutionPlan> {
-        Ok(self.settings.execution_plan()?)
+        self.execution_plan_until(&|| false)
+    }
+
+    /// Plans with an optional GUI/job deadline, checked per physical packing step.
+    /// # Arguments
+    /// * `stop` - Returns true when the caller cancels or exceeds its time budget.
+    /// # Returns
+    /// The same profile-specific schedule as execution_plan.
+    /// # Errors
+    /// Preserves work-limit, cancellation and existing source errors.
+    pub fn execution_plan_until(
+        &self,
+        stop: &impl Fn() -> bool,
+    ) -> ApiResult<merlin_api::ExecutionPlan> {
+        Ok(self.settings.plan_until(
+            std::time::Duration::from_millis(super::options::MAX_FULL_LOOP_DURATION_MS),
+            stop,
+        )?)
     }
 
     /// Measures this complete immutable root and all reachable retained payloads.

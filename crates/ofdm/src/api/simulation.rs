@@ -190,6 +190,33 @@ impl Simulation {
     pub fn set_options(&mut self, options: EvaluationOptions) -> ApiResult<()> {
         self.controller_mut()?.set_options(options)
     }
+    /// Stores a termination policy for future prepared runs.
+    ///
+    /// # Arguments
+    /// * `policy` - Allocation or positive meaningful payload length.
+    /// # Returns
+    /// Unit after native acceptance; the session remains idle.
+    /// # Errors
+    /// Reports unconfigured sessions or invalid finite payloads.
+    pub fn set_execution_policy(&mut self, policy: merlin_api::ExecutionPolicy) -> ApiResult<()> {
+        self.controller_mut()?.set_execution_policy(policy)
+    }
+
+    /// Evaluates placement under a candidate policy without changing accepted state.
+    ///
+    /// # Arguments
+    /// * `policy` - Execution policy to preview.
+    /// # Returns
+    /// Native plans in selected profile/measurement order.
+    /// # Errors
+    /// Propagates configuration and work-bound failures.
+    pub fn plan_execution(
+        &self,
+        policy: merlin_api::ExecutionPolicy,
+    ) -> ApiResult<Vec<merlin_api::ExecutionPlan>> {
+        self.controller()?.plan_execution(policy)
+    }
+
     /// Sets Common Path Attenuator (CPA) attenuation through the Rust controller.
     /// # Arguments
     /// * `value_db` - Finite value in the inclusive 0..60 dB model range.

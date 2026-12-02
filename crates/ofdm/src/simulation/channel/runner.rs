@@ -288,17 +288,10 @@ impl ChannelRun {
         progress.untransmitted_bits = progress
             .requested_bits
             .map(|requested| requested - transmitted);
-        progress.recovered_bits = Some(super::execution::meaningful_bits(
-            self.summary.recovered_payloads,
-            self.target,
-        ));
         progress.compared_bits = Some(self.verifier.totals().bits_tested);
         progress.error_bits = Some(self.verifier.totals().bit_errors);
-        progress.coding_padding_bits = Some(
-            (self.summary.generated_payloads * BCH_INPUT_BITS as u64).saturating_sub(generated),
-        );
-        progress.other_overhead_bits =
-            Some(self.transmitted.words() * fec_codec::parameters::PAYLOAD_PARITY_BITS as u64);
+        progress.coding_padding_bits = Some(self.transmitted.coding_padding());
+        progress.other_overhead_bits = Some(self.transmitted.other());
         progress.symbols = Some(self.summary.observation_symbols + self.summary.completion_symbols);
         progress.codewords = Some(self.transmitted.words());
         self.summary.file_source = self.verifier.file_summary(&self.source);
@@ -369,8 +362,10 @@ impl ChannelRun {
                     let transmitted = tx.transmit()?;
                     self.transmitted.placed(
                         &transmitted,
+                        tx,
                         self.summary.generated_payloads - tx.queued_codewords() as u64,
                         usize::from(self.settings.transmission.time_interleaver_depth),
+                        self.target,
                     );
                     observation::observe_transmit(&transmitted, grid, &context, probe, observer)?;
                     let step = self.exchange(
@@ -380,7 +375,7 @@ impl ChannelRun {
                         observer,
                     )?;
                     self.transmitted
-                        .emitted(transmitted.channel.channel_symbol_index, self.target);
+                        .emitted(transmitted.channel.channel_symbol_index);
                     self.summary.observation_symbols += 1;
                     if self.summary.observation_symbols == self.summary.timing.complete_symbols {
                         self.summary.phase = ChannelPhase::Completion;
@@ -404,8 +399,10 @@ impl ChannelRun {
                     let transmitted = tx.transmit()?;
                     self.transmitted.placed(
                         &transmitted,
+                        tx,
                         self.summary.generated_payloads - tx.queued_codewords() as u64,
                         usize::from(self.settings.transmission.time_interleaver_depth),
+                        self.target,
                     );
                     let grid = self
                         .grid
@@ -424,7 +421,7 @@ impl ChannelRun {
                         observer,
                     )?;
                     self.transmitted
-                        .emitted(transmitted.channel.channel_symbol_index, self.target);
+                        .emitted(transmitted.channel.channel_symbol_index);
                     self.summary.completion_symbols += 1;
                     return Ok(Some(step));
                 }
@@ -440,8 +437,7 @@ impl ChannelRun {
                             probe,
                             observer,
                         )?;
-                        self.transmitted
-                            .emitted(transmitted.channel_symbol_index, self.target);
+                        self.transmitted.emitted(transmitted.channel_symbol_index);
                         self.summary.interleaver_drain_symbols += 1;
                         return Ok(Some(step));
                     }
@@ -626,6 +622,21 @@ impl ChannelRun {
                     .sum::<u64>();
             }
             for word in &source.recovered {
+                let received_id = if self.target.is_some() {
+                    self.transmitted
+                        .recovered_identity(word.first_source_symbol, word.first_data_position)?
+                } else {
+                    word.receive_sequence
+                };
+                let length = super::execution::meaningful_bits(received_id + 1, self.target)
+                    - super::execution::meaningful_bits(received_id, self.target);
+                *self.summary.execution.recovered_bits.get_or_insert(0) += length;
+                if received_id != self.summary.recovered_payloads {
+                    return Err(invalid(
+                        "Nonconsecutive source recovery; independent comparison stopped.",
+                    ));
+                }
+
                 let comparison = self
                     .verifier
                     .compare(&word.decoded.bch.codeword[..BCH_INPUT_BITS])?;

@@ -50,6 +50,23 @@ class FullLoopTests(unittest.TestCase):
             self.assertLess(time.monotonic(), deadline)
             time.sleep(0.002)
 
+    def test_execution_policy_units_plan_and_real_partial_word(self):
+        baseline = request()
+        from merlin.common import payload_policy
+        candidate = baseline.with_execution_policy(payload_policy(1500, "bytes"))
+        native = candidate.execution_plan()
+        self.assertEqual(native["policy"], {"mode": "payload", "requested_bits": 12000})
+        self.assertGreaterEqual(native["capacity_bits"], 12000)
+        self.assertGreater(native["symbols"], 0)
+        self.assertNotIn("execution_policy", baseline.options.settings)
+        result = candidate.run(m.FullLoopControl())
+        counts = result.execution_progress()
+        for field in ("requested_bits", "generated_bits", "transmitted_bits", "recovered_bits", "compared_bits"):
+            self.assertEqual(counts[field], 12000, field)
+        self.assertEqual(counts["error_bits"], 0)
+        self.assertEqual(counts["untransmitted_bits"], 0)
+        self.assertEqual(counts["coding_padding_bits"], native["coding_padding_bits"])
+
     def test_complete_real_fec_original_ownership_and_immutable_requests(self):
         accepted = inputs()
         prepared = m.Simulation.prepare_full_loop(*accepted, options=options())

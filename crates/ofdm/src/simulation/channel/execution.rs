@@ -21,6 +21,10 @@ use fec_codec::parameters::{BCH_INPUT_BITS, LDPC_CODEWORD_BITS};
 use merlin_api::{ExecutionPlan, ExecutionPolicy};
 use std::time::Duration;
 
+/// Independent preview CPU ceiling in visited source-rank cells. Valid large
+/// legacy allocation runs do not invoke the optional planning operation.
+const MAX_PLANNING_CELL_VISITS: u64 = 64 * 1024 * 1024;
+
 /// Translates a complete-word count into meaningful source bits with a partial last word.
 pub(super) fn meaningful_bits(words: u64, target: Option<u64>) -> u64 {
     (words * BCH_INPUT_BITS as u64).min(target.unwrap_or(u64::MAX))
@@ -66,12 +70,27 @@ impl ChannelRunSettings {
     /// # Errors
     /// Rejects invalid settings, incompatible sources or duration/work limits.
     pub fn execution_plan(&self) -> Result<ExecutionPlan, SimulationError> {
+        self.plan_until(Duration::from_secs(MAX_CHANNEL_DURATION_SECONDS), &|| false)
+    }
+
+    /// Applies an owner-provided maximum observation time and a cooperative stop
+    /// boundary before each real packer step. No run or stream is advanced.
+    pub(crate) fn plan_until(
+        &self,
+        maximum_duration: Duration,
+        stop: &impl Fn() -> bool,
+    ) -> Result<ExecutionPlan, SimulationError> {
         let original_timing = self.transmission.duration_timing(self.duration)?;
         let maximum_symbols = self
             .transmission
-            .duration_timing(Duration::from_secs(MAX_CHANNEL_DURATION_SECONDS))?
+            .duration_timing(maximum_duration)?
             .complete_symbols;
         let allocation = matches!(self.execution_policy, ExecutionPolicy::Allocation);
+        let maximum_symbols = if allocation {
+            maximum_symbols + super::config::MAX_COMPLETION_SYMBOLS
+        } else {
+            maximum_symbols
+        };
         let target = self.meaningful_target()?;
         let word_limit = target.map_or(u64::MAX, |bits| bits.div_ceil(BCH_INPUT_BITS as u64));
         let layout = CarrierLayout::new(&self.transmission, &self.layout)?;
@@ -85,6 +104,7 @@ impl ChannelRunSettings {
             ncp_modulation: self.ncp_modulation,
             data_profile_id: PAYLOAD_PROFILE_ID,
         };
+        let max_packer_steps = MAX_PLANNING_CELL_VISITS / geometry.interleaver_cells as u64;
         let mut packer = if let Some(physical) = &self.data_bit_loading {
             SymbolPacker::with_bit_loading(geometry, source_bit_loading(&layout, physical)?)?
         } else {
@@ -94,6 +114,11 @@ impl ChannelRunSettings {
         let mut symbols = 0;
         let mut mapper_bits = 0u64;
         loop {
+            if stop() {
+                return Err(invalid(
+                    "Downstream execution planning cancelled or timed out.",
+                ));
+            }
             let admitting = !allocation || symbols < original_timing.complete_symbols;
             while admitting
                 && words < word_limit
@@ -102,8 +127,18 @@ impl ChannelRunSettings {
                 packer.enqueue_planning_word()?;
                 words += 1;
             }
-            if packer.queued_codewords() == 0 && (!allocation || !admitting) {
+            if packer.queued_codewords() == 0 {
+                if allocation {
+                    // The remaining allocation consists entirely of idle symbols;
+                    // it cannot add mapper bits or start a fresh finite source.
+                    symbols = symbols.max(original_timing.complete_symbols);
+                }
                 break;
+            }
+            if symbols >= max_packer_steps {
+                return Err(invalid(
+                    "Profile exceeds the bounded downstream execution planning work budget.",
+                ));
             }
             if symbols >= maximum_symbols {
                 return Err(invalid(
@@ -140,55 +175,115 @@ impl ChannelRunSettings {
     }
 }
 
-/// TX-only audit of the last physical symbol carrying each in-flight source word.
-/// Entries retire after the packer consumes the complete word and its delayed
-/// cells leave the transmit interleaver. The RX never sees these identities.
+/// Counts the systematic source bits and overhead that actually leave the TX
+/// interleaver, even when a run stops partway through a word. Both small maps
+/// are bounded by the admitted delay depth and the packer's codeword-start limit.
 #[derive(Default)]
 pub(super) struct TransmittedWords {
     last_symbol: std::collections::BTreeMap<u64, u64>,
+    by_symbol: std::collections::BTreeMap<u64, Emission>,
+    // Finite sources bound the entire coordinate inventory by their word count.
+    starts: std::collections::BTreeMap<(u64, usize), u64>,
     packed_words: u64,
     completed: u64,
-    meaningful: u64,
+    sent: Emission,
+}
+
+#[derive(Default)]
+struct Emission {
+    payload: u64,
+    coding_padding: u64,
+    other: u64,
 }
 
 impl TransmittedWords {
-    /// Marks actual packed cell placements before the symbol goes on the channel.
+    /// Schedules genuine mapper positions against the scientific TX branch delay.
     pub(super) fn placed(
         &mut self,
         symbol: &crate::simulation::payload::transmitter::PayloadTransmitSymbol,
+        tx: &crate::simulation::payload::transmitter::PayloadTransmitter,
         packed_words: u64,
         depth: usize,
+        target: Option<u64>,
     ) {
         self.packed_words = packed_words;
-        for (rank, cell) in symbol.packed.cells.iter().enumerate() {
-            let word = match cell {
-                PackedCell::Data { codeword_id, .. } | PackedCell::BitData { codeword_id, .. } => {
-                    *codeword_id
+        if target.is_some() {
+            for entry in &symbol.packed.ncp_entries {
+                if let crate::transmission::packing::NcpPlanEntry::CodewordStart {
+                    codeword_id,
+                    pointer,
+                    ..
+                } = entry
+                {
+                    self.starts.insert(
+                        (symbol.source_symbol_index, usize::from(*pointer)),
+                        *codeword_id,
+                    );
                 }
-                _ => continue,
+            }
+        }
+        for (rank, cell) in symbol.packed.cells.iter().enumerate() {
+            let Some((word, positions, width)) = tx.placement_bits(rank, cell) else {
+                continue;
             };
+            if width == 0 {
+                continue;
+            }
             let physical = symbol.channel.channel_symbol_index
                 + crate::signal_processing::interleaving::transmit_delay(rank, depth) as u64;
             let latest = self.last_symbol.entry(word).or_default();
             *latest = (*latest).max(physical);
+            let meaningful = meaningful_bits(word + 1, target) - meaningful_bits(word, target);
+            let bucket = self.by_symbol.entry(physical).or_default();
+            for &position in positions {
+                if (position as u64) < meaningful {
+                    bucket.payload += 1;
+                } else if position < BCH_INPUT_BITS {
+                    bucket.coding_padding += 1;
+                } else {
+                    bucket.other += 1;
+                }
+            }
+            bucket.other += width - positions.len() as u64;
         }
     }
 
-    /// Retires words once their last delayed cells left TX on a processed symbol.
-    pub(super) fn emitted(&mut self, physical_symbol: u64, target: Option<u64>) {
+    /// Records only the coded/source positions emitted at this physical-symbol boundary.
+    pub(super) fn emitted(&mut self, physical_symbol: u64) {
+        if let Some(counts) = self.by_symbol.remove(&physical_symbol) {
+            self.sent.payload += counts.payload;
+            self.sent.coding_padding += counts.coding_padding;
+            self.sent.other += counts.other;
+        }
         self.last_symbol.retain(|word, last| {
             if *word < self.packed_words && *last <= physical_symbol {
                 self.completed += 1;
-                self.meaningful +=
-                    meaningful_bits(*word + 1, target) - meaningful_bits(*word, target);
                 return false;
             }
             true
         });
     }
 
+    /// Resolves a received NCP coordinate only after independent decoding. No
+    /// TX identity is passed to the receiver. Discontinuities are explicit.
+    pub(super) fn recovered_identity(
+        &mut self,
+        symbol: u64,
+        pointer: usize,
+    ) -> Result<u64, SimulationError> {
+        self.starts.remove(&(symbol, pointer)).ok_or_else(|| {
+            invalid("Unmatched received word start; independent source comparison unavailable.")
+        })
+    }
+
     pub(super) fn bits(&self) -> u64 {
-        self.meaningful
+        self.sent.payload
+    }
+    pub(super) fn coding_padding(&self) -> u64 {
+        self.sent.coding_padding
+    }
+    pub(super) fn other(&self) -> u64 {
+        self.sent.other
     }
     pub(super) fn words(&self) -> u64 {
         self.completed

@@ -22,6 +22,8 @@ pub struct RecoveredPayload {
     pub receive_sequence: u64,
     pub profile_id: ProfileId,
     pub first_source_symbol: u64,
+    /// First data rank from the independently received NCP start pointer.
+    pub first_data_position: usize,
     pub last_source_symbol: u64,
     pub cell_llrs: Vec<f64>,
     pub ldpc_llrs: Vec<f64>,

@@ -26,6 +26,7 @@ pub struct VariablePayloadCollector {
     full_bits: PayloadBitOrder,
     pending: Vec<f64>,
     first_source: Option<u64>,
+    first_data_position: usize,
     last_source: u64,
     sequence: u64,
     last_cell_bits: usize,
@@ -44,6 +45,7 @@ impl VariablePayloadCollector {
             full_bits: PayloadBitOrder::new(loading)?,
             pending: Vec::new(),
             first_source: None,
+            first_data_position: 0,
             last_source: 0,
             sequence: 0,
             last_cell_bits: 0,
@@ -116,6 +118,7 @@ impl VariablePayloadCollector {
         }
         if span.starts_codeword {
             self.first_source = Some(source_symbol);
+            self.first_data_position = span.start;
         } else if self.first_source.is_none() {
             return Err(invalid("Variable continuation has no accepted start."));
         }
@@ -170,6 +173,7 @@ impl VariablePayloadCollector {
             .checked_add(1)
             .ok_or_else(|| invalid("Receive sequence exhausted."))?;
         let result = RecoveredPayload {
+            first_data_position: self.first_data_position,
             receive_sequence: self.sequence,
             profile_id: crate::transmission::symbols::PAYLOAD_PROFILE_ID,
             first_source_symbol: self

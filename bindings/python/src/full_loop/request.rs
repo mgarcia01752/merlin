@@ -125,6 +125,39 @@ impl PyFullLoopRequest {
             .map_err(error)?;
         object_from_json(py, &text)
     }
+    /// Plans the installed profile using native packing without executing it.
+    /// # Returns
+    /// A dictionary of admitted payload capacity, timing and overhead.
+    /// # Errors
+    /// Propagates the native planning or transport error.
+    fn execution_plan(&self, py: Python<'_>) -> PyResult<Py<PyAny>> {
+        let plan = py.detach(|| self.0.execution_plan()).map_err(error)?;
+        object_from_json(
+            py,
+            &serde_json::to_string(&plan)
+                .map_err(transport_error)
+                .map_err(error)?,
+        )
+    }
+
+    /// Prepares an independent immutable request under another execution policy.
+    /// # Arguments
+    /// * `policy` - Canonical mapping or exact supported integer unit entry.
+    /// # Returns
+    /// A validated request preserving the original inputs and observations.
+    /// # Errors
+    /// Preserves native policy and scientific validation failures.
+    fn with_execution_policy(
+        &self,
+        py: Python<'_>,
+        policy: &Bound<'_, pyo3::types::PyDict>,
+    ) -> PyResult<Self> {
+        let policy = crate::execution::policy(policy)?;
+        py.detach(|| self.0.with_execution_policy(policy))
+            .map(Self)
+            .map_err(error)
+    }
+
     /// Reads frozen accepted full-loop options as another immutable native snapshot.
     /// # Returns
     /// Owned native options; dictionary edits never change the request.

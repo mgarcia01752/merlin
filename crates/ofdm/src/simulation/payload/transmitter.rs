@@ -285,6 +285,46 @@ impl PayloadTransmitter {
     pub fn queued_codewords(&self) -> usize {
         self.packer.queued_codewords()
     }
+    /// Reads the actual systematic/parity permutation for a placed mapper cell.
+    ///
+    /// # Arguments
+    /// * `rank` - Admitted pre-interleaving cell rank.
+    /// * `cell` - Existing packing output from this transmitter.
+    /// # Returns
+    /// Word identity, systematic-codeword positions and transmitted cell width.
+    /// Trailing positions beyond the permutation are mapper padding. Control,
+    /// pilots and filler carry no source-bit positions.
+    pub(crate) fn placement_bits<'a>(
+        &'a self,
+        rank: usize,
+        cell: &crate::transmission::packing::PackedCell,
+    ) -> Option<(u64, &'a [usize], u64)> {
+        use crate::transmission::packing::PackedCell;
+        let width = self.packer.data_width(rank) as usize;
+        let (word, offset) = match cell {
+            PackedCell::Data {
+                codeword_id,
+                codeword_cell,
+                ..
+            } => (*codeword_id, codeword_cell * width),
+            PackedCell::BitData {
+                codeword_id,
+                codeword_bit_offset,
+                ..
+            } => (*codeword_id, *codeword_bit_offset),
+            _ => return None,
+        };
+        let order = self.profile_bits.as_ref().map_or_else(
+            || self.bits.output_to_codeword(),
+            |profile| profile.permutation(),
+        );
+        Some((
+            word,
+            &order[offset..(offset + width).min(order.len())],
+            width as u64,
+        ))
+    }
+
     /// Advances one real source symbol, including real NCP and zero-loaded filler when idle.
     /// # Returns
     /// Distinct coding-plan, randomized/mapped and interleaved channel outputs.

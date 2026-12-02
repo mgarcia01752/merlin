@@ -819,3 +819,28 @@ fn payload_policy_rejects_truncated_or_repeated_file_and_keeps_its_independent_f
     assert_eq!(result.recovered_bytes(), Some(original.as_slice()));
     assert_eq!(result.execution_progress().compared_bits, Some(filled_bits));
 }
+
+#[test]
+fn payload_policy_counts_systematic_positions_before_the_complete_word_leaves_tx() {
+    let requested_bits = 65_537; // Several words with a partial final octet.
+    let mut options = options();
+    options.execution_policy = merlin_api::ExecutionPolicy::Payload { requested_bits };
+    let request = Simulation::prepare_full_loop(inputs(), options).unwrap();
+    let mut run =
+        docsis_ofdm_fec::simulation::channel::ChannelRun::new(request.settings()).unwrap();
+    let mut probe = TestPointProbe::disabled();
+    let mut sink = NoopObserver;
+    while run.advance(&mut probe, &mut sink).unwrap().is_some() {
+        let observed = run.summary().execution;
+        let sent = observed.transmitted_bits.unwrap();
+        if sent > 0
+            && sent < fec_codec::parameters::BCH_INPUT_BITS as u64
+            && observed.codewords == Some(0)
+        {
+            assert_eq!(observed.untransmitted_bits, Some(requested_bits - sent));
+            assert_eq!(observed.recovered_bits, Some(0));
+            return;
+        }
+    }
+    panic!("Expected an actual TX interleaver boundary within the first word");
+}

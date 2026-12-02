@@ -84,6 +84,16 @@ impl FullLoopOptions {
     /// # Errors
     /// Rejects duration/iteration/runtime/detail limits and existing MCE/protected policy errors.
     pub fn validate(&self) -> ApiResult<()> {
+        if self
+            .execution_policy
+            .requested_bits()
+            .is_some_and(|bits| bits == 0 || bits > crate::simulation::source::file::MAX_FILE_BITS)
+        {
+            return Err(ApiError::new(
+                ErrorCode::ResourceLimit,
+                "Payload exceeds the downstream finite source range",
+            ));
+        }
         if !(1..=MAX_FULL_LOOP_DURATION_MS).contains(&self.duration_ms)
             || !(1..=MAX_CHANNEL_DECODER_ITERATIONS).contains(&self.max_iterations)
         {

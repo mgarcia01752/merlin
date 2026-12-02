@@ -333,6 +333,39 @@ impl PyMerlin {
     fn set_options(&self, options: &PyEvaluationOptions) -> PyResult<()> {
         self.access(|sim| sim.set_options(options.native()))
     }
+    /// Installs a validated shared execution policy for future native runs.
+    /// # Arguments
+    /// * `policy` - Allocation or exact meaningful payload mapping.
+    /// # Returns
+    /// None after native acceptance.
+    /// # Errors
+    /// Raises the corresponding Rust admission error.
+    fn set_execution_policy(&self, policy: &Bound<'_, pyo3::types::PyDict>) -> PyResult<()> {
+        let policy = crate::execution::policy(policy)?;
+        self.access(|sim| sim.set_execution_policy(policy))
+    }
+
+    /// Plans current experiments off the GIL without changing the accepted policy.
+    /// # Arguments
+    /// * `policy` - Candidate shared execution policy.
+    /// # Returns
+    /// Per-experiment native planning dictionaries.
+    /// # Errors
+    /// Preserves native admission and Python conversion errors.
+    fn plan_execution(
+        &self,
+        py: Python<'_>,
+        policy: &Bound<'_, pyo3::types::PyDict>,
+    ) -> PyResult<Py<PyAny>> {
+        let policy = crate::execution::policy(policy)?;
+        let plans = py.detach(|| self.access(|sim| sim.plan_execution(policy)))?;
+        crate::object_from_json(
+            py,
+            &serde_json::to_string(&plans)
+                .map_err(|e| pyo3::exceptions::PyValueError::new_err(e.to_string()))?,
+        )
+    }
+
     /// Sets Common Path Attenuator (CPA) attenuation using native Rust validation.
     /// # Arguments
     /// * `value_db` - Finite value in the inclusive 0..60 dB model range.

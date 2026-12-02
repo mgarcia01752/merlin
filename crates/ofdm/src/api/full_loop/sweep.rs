@@ -131,6 +131,25 @@ impl FullLoopSweepPlan {
         Ok(plan)
     }
 
+    /// Revalidates the installed profile selection against a proposed execution policy.
+    ///
+    /// # Arguments
+    /// * `policy` - Candidate shared termination policy for every selected profile.
+    /// # Returns
+    /// Independent immutable dispatch plan with unchanged catalog and selection.
+    /// # Errors
+    /// Preserves source and profile-specific admission failures.
+    pub fn with_execution_policy(&self, policy: merlin_api::ExecutionPolicy) -> ApiResult<Self> {
+        if policy == self.base.options.execution_policy {
+            return Ok(self.clone());
+        }
+        Self::new(
+            &self.base.with_execution_policy(policy)?,
+            &self.catalog,
+            self.selection.clone(),
+        )
+    }
+
     /// Measures this complete immutable root and all reachable retained payloads.
     ///
     /// Counts requested buffer capacity, including spare capacity and private
