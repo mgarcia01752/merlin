@@ -49,26 +49,28 @@ WorkbenchDialog {
     }
     contentItem: ColumnLayout {
         spacing: 14
-        GridLayout {
-            columns: 2; columnSpacing: 20; rowSpacing: 12
+        ColumnLayout {
             Layout.fillWidth: true
-            Label { text: "Receiver mode"; color: theme.text }
-            ComboBox {
-                objectName: "receiverCorrection"
-                Layout.fillWidth: true
-                Layout.preferredWidth: 480
-                model: presentation.value ? presentation.value.modes : []
-                currentIndex: dialog.draft.receiver_mode === "merlin_estimated" ? 2
-                            : dialog.draft.receiver_mode === "pilot_estimated" ? 1 : 0
-                onActivated: function(index) {
-                    dialog.setMode(["supplied_channel", "pilot_estimated", "merlin_estimated"][index])
+            spacing: 0
+            ConfigurationHeader { theme: dialog.theme }
+            ConfigurationRow {
+                theme: dialog.theme
+                parameter: "Receiver mode"
+                ComboBox {
+                    objectName: "receiverCorrection"
+                    model: presentation.value ? presentation.value.modes : []
+                    currentIndex: dialog.draft.receiver_mode === "merlin_estimated" ? 2 : dialog.draft.receiver_mode === "pilot_estimated" ? 1 : 0
+                    onActivated: function (index) {
+                        dialog.setMode(["supplied_channel", "pilot_estimated", "merlin_estimated"][index]);
+                    }
+                    ToolTip.delay: theme.tooltipDelayMs
+                    ToolTip.visible: hovered || visualFocus
+                    ToolTip.text: "Both pilot-based modes derive channel correction from received pilots. Only MCE also estimates noise for decoder confidence. Full pilot history spans 128 OFDM symbols; known symbol timing is still required."
                 }
-                ToolTip.delay: theme.tooltipDelayMs; ToolTip.visible: hovered || visualFocus
-                ToolTip.text: "Both pilot-based modes derive channel correction from received pilots. Only MCE also estimates noise for decoder confidence. Full pilot history spans 128 OFDM symbols; known symbol timing is still required."
             }
             Label {
                 objectName: "receiverModeExplanation"
-                Layout.columnSpan: 2; Layout.fillWidth: true
+                Layout.fillWidth: true
                 wrapMode: Text.WordWrap; color: theme.muted
                 text: dialog.draft.receiver_mode === "merlin_estimated"
                     ? "Estimates channel correction and noise from received pilots to set decoder confidence."
@@ -76,25 +78,54 @@ WorkbenchDialog {
                     ? "Estimates channel correction from received pilots. Decoder noise information comes from the simulator."
                     : "Uses the supplied CM channel estimate, or a flat reference when absent. Added channel effects remain separate settings."
             }
-            Label {
-                text: "MCE averaging (symbols)"; color: theme.text
+            ConfigurationRow {
+                theme: dialog.theme
+                parameter: "MCE averaging"
+                unit: "symbols"
                 visible: dialog.draft.receiver_mode === "merlin_estimated"
+                SpinBox {
+                    id: averaging
+                    objectName: "receiverMceAveraging"
+                    from: dialog.minimumMceAveragingSymbols
+                    to: dialog.maximumMceAveragingSymbols
+                    enabled: presentation.textAdmitted
+                    editable: presentation.textAdmitted
+                    textFromValue: presentation.textAdmitted ? function (value, locale) {
+                        return Number(value).toLocaleString(locale, "f", 0);
+                    } : function (value, locale) {
+                        return "";
+                    }
+                    value: dialog.draft.mce ? dialog.draft.mce.averaging_symbols : dialog.initialMceAveragingSymbols
+                    onValueModified: dialog.adoptDraft(Object.assign({}, dialog.draft, {
+                        mce: Object.assign({}, dialog.draft.mce, {
+                            averaging_symbols: value
+                        })
+                    }), dialog.errorMessage, dialog.diagnostic)
+                    ToolTip.delay: theme.tooltipDelayMs
+                    ToolTip.visible: hovered || visualFocus
+                    ToolTip.text: "Smooth the pilot-derived noise estimate over this many symbols. This does not change the 128-symbol full pilot-history span."
+                }
             }
-            SpinBox {
-                id:averaging
-                objectName: "receiverMceAveraging"
-                visible: dialog.draft.receiver_mode === "merlin_estimated"
-                from: dialog.minimumMceAveragingSymbols; to: dialog.maximumMceAveragingSymbols; enabled:presentation.textAdmitted;editable:presentation.textAdmitted
-                textFromValue:presentation.textAdmitted ? function(value,locale){return Number(value).toLocaleString(locale,"f",0)} : function(value,locale){return ""}
-                value: dialog.draft.mce ? dialog.draft.mce.averaging_symbols : dialog.initialMceAveragingSymbols
-                onValueModified: dialog.adoptDraft(Object.assign({},dialog.draft,{mce:Object.assign({},dialog.draft.mce,{averaging_symbols:value})}),dialog.errorMessage,dialog.diagnostic)
-                ToolTip.delay: theme.tooltipDelayMs; ToolTip.visible: hovered || visualFocus
-                ToolTip.text: "Smooth the pilot-derived noise estimate over this many symbols. This does not change the 128-symbol full pilot-history span."
-            }
-            Label { text: "Decoder iteration limit"; color: theme.text }
-            SpinBox {id:iterations;from:dialog.minimumDecoderIterations;to:dialog.maximumDecoderIterations;enabled:presentation.textAdmitted;editable:presentation.textAdmitted;value:dialog.draft.max_iterations || dialog.initialDecoderIterations
-                textFromValue:presentation.textAdmitted ? function(value,locale){return Number(value).toLocaleString(locale,"f",0)} : function(value,locale){return ""}
-                onValueModified:dialog.adoptDraft(Object.assign({},dialog.draft,{max_iterations:value}),dialog.errorMessage,dialog.diagnostic)
+            ConfigurationRow {
+                theme: dialog.theme
+                parameter: "Decoder iteration limit"
+                unit: "iterations"
+                SpinBox {
+                    id: iterations
+                    from: dialog.minimumDecoderIterations
+                    to: dialog.maximumDecoderIterations
+                    enabled: presentation.textAdmitted
+                    editable: presentation.textAdmitted
+                    value: dialog.draft.max_iterations || dialog.initialDecoderIterations
+                    textFromValue: presentation.textAdmitted ? function (value, locale) {
+                        return Number(value).toLocaleString(locale, "f", 0);
+                    } : function (value, locale) {
+                        return "";
+                    }
+                    onValueModified: dialog.adoptDraft(Object.assign({}, dialog.draft, {
+                        max_iterations: value
+                    }), dialog.errorMessage, dialog.diagnostic)
+                }
             }
         }
         ContextualStatus { objectName:"receiverConfigError";theme:dialog.theme;text:presentation.rejected ? presentation.message : dialog.errorMessage;diagnostic:presentation.rejected ? null : dialog.diagnostic;color:dialog.theme.statusError;Layout.fillWidth:true;onHelpRequested:function(code){dialog.contextHelpRequested(code)} }

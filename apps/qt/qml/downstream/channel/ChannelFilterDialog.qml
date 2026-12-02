@@ -111,20 +111,93 @@ WorkbenchDialog {
     modal:true;standardButtons:Dialog.NoButton
     contentItem:ColumnLayout {
         spacing:12
-        GridLayout {
-            columns:2;columnSpacing:18;rowSpacing:10;Layout.fillWidth:true
-            Label {text:"Response Model";color:dialog.theme.text}
-            ComboBox {id:source;objectName:"channelFilterSource";model:presentation.value ? presentation.value.sources : [];enabled:presentation.textAdmitted;Layout.fillWidth:true}
-            Label {visible:source.currentIndex===1;text:"Echo Delay (samples)";color:dialog.theme.text}
-            SpinBox {id:echoDelay;objectName:"channelEchoDelay";visible:source.currentIndex===1;from:dialog.minimumEchoDelaySamples;to:dialog.maximumEchoDelaySamples;editable:presentation.textAdmitted;enabled:presentation.textAdmitted;value:dialog.initialEchoDelaySamples}
-            Label {visible:source.currentIndex===1;text:"Echo Gain · Real";color:dialog.theme.text}
-            TextField {id:echoReal;visible:source.currentIndex===1;text:presentation.textAdmitted ? String(dialog.initialEchoRealGain) : "";enabled:presentation.textAdmitted;validator:DoubleValidator {bottom:dialog.minimumEchoGainComponent;top:dialog.maximumEchoGainComponent;locale:"C"}}
-            Label {visible:source.currentIndex===1;text:"Echo Gain · Imaginary";color:dialog.theme.text}
-            TextField {id:echoImaginary;visible:source.currentIndex===1;text:presentation.textAdmitted ? String(dialog.initialEchoImaginaryGain) : "";enabled:presentation.textAdmitted;validator:DoubleValidator {bottom:dialog.minimumEchoGainComponent;top:dialog.maximumEchoGainComponent;locale:"C"}}
-            Label {visible:source.currentIndex===2;text:"Maximum Delay (samples)";color:dialog.theme.text}
-            SpinBox {id:memory;objectName:"channelFilterMemory";visible:source.currentIndex===2;from:dialog.minimumFirMemorySamples;to:dialog.maximumFirMemorySamples;editable:presentation.textAdmitted;enabled:presentation.textAdmitted;value:dialog.initialFirMemorySamples}
-            Label {visible:source.currentIndex===2;text:"Causal Shift (samples)";color:dialog.theme.text}
-            SpinBox {id:shift;visible:source.currentIndex===2;from:dialog.minimumCausalShiftSamples;to:memory.value;editable:presentation.textAdmitted;enabled:presentation.textAdmitted}
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 0
+            ConfigurationHeader { theme: dialog.theme }
+            ConfigurationRow {
+                theme: dialog.theme
+                parameter: "Response model"
+                ComboBox {
+                    id: source
+                    objectName: "channelFilterSource"
+                    model: presentation.value ? presentation.value.sources : []
+                    enabled: presentation.textAdmitted
+                }
+            }
+            ConfigurationRow {
+                theme: dialog.theme
+                parameter: "Echo delay"
+                unit: "samples"
+                visible: source.currentIndex === 1
+                SpinBox {
+                    id: echoDelay
+                    objectName: "channelEchoDelay"
+                    from: dialog.minimumEchoDelaySamples
+                    to: dialog.maximumEchoDelaySamples
+                    editable: presentation.textAdmitted
+                    enabled: presentation.textAdmitted
+                    value: dialog.initialEchoDelaySamples
+                }
+            }
+            ConfigurationRow {
+                theme: dialog.theme
+                parameter: "Echo gain · real"
+                visible: source.currentIndex === 1
+                TextField {
+                    id: echoReal
+                    text: presentation.textAdmitted ? String(dialog.initialEchoRealGain) : ""
+                    enabled: presentation.textAdmitted
+                    validator: DoubleValidator {
+                        bottom: dialog.minimumEchoGainComponent
+                        top: dialog.maximumEchoGainComponent
+                        locale: "C"
+                    }
+                }
+            }
+            ConfigurationRow {
+                theme: dialog.theme
+                parameter: "Echo gain · imaginary"
+                visible: source.currentIndex === 1
+                TextField {
+                    id: echoImaginary
+                    text: presentation.textAdmitted ? String(dialog.initialEchoImaginaryGain) : ""
+                    enabled: presentation.textAdmitted
+                    validator: DoubleValidator {
+                        bottom: dialog.minimumEchoGainComponent
+                        top: dialog.maximumEchoGainComponent
+                        locale: "C"
+                    }
+                }
+            }
+            ConfigurationRow {
+                theme: dialog.theme
+                parameter: "Maximum delay"
+                unit: "samples"
+                visible: source.currentIndex === 2
+                SpinBox {
+                    id: memory
+                    objectName: "channelFilterMemory"
+                    from: dialog.minimumFirMemorySamples
+                    to: dialog.maximumFirMemorySamples
+                    editable: presentation.textAdmitted
+                    enabled: presentation.textAdmitted
+                    value: dialog.initialFirMemorySamples
+                }
+            }
+            ConfigurationRow {
+                theme: dialog.theme
+                parameter: "Causal shift"
+                unit: "samples"
+                visible: source.currentIndex === 2
+                SpinBox {
+                    id: shift
+                    from: dialog.minimumCausalShiftSamples
+                    to: memory.value
+                    editable: presentation.textAdmitted
+                    enabled: presentation.textAdmitted
+                }
+            }
         }
         Label {
             text:source.currentIndex===1 ? "Direct path plus delayed echo. Existing additional paths are retained; this form edits the first echo. Use Flat / unity input. Tilt / Cable Loss is applied before the echo filter. Amplifier and attenuator settings still apply. Receiver correction is configured separately." : source.currentIndex===2 ? "Filters actual samples across symbols. Excluded bins use explicit unity extension; the finite response is shifted and truncated. Fits outside RMS 0.05 / maximum 0.5 complex error are rejected with default tolerances. This is a chosen reconstruction, not measured absolute path delay." : "Existing synchronized response per subcarrier. No continuous channel memory is modeled."

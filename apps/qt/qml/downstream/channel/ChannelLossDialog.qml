@@ -105,26 +105,81 @@ WorkbenchDialog {
     }
     contentItem:ColumnLayout {
         spacing:12
-        GridLayout {
-            columns:2;columnSpacing:16;rowSpacing:10;Layout.fillWidth:true
-            Label { text:"Additional Response";color:dialog.theme.text }
-            ComboBox { id:mode;objectName:"channelLossMode";model:presentation.value ? presentation.value.modes : [];enabled:presentation.textAdmitted;Layout.fillWidth:true;onActivated:dialog.refresh() }
-            Label { visible:mode.currentIndex===1;text:"High − Low Gain (dB)";color:dialog.theme.text }
-            TextField { id:slope;objectName:"channelManualTilt";visible:mode.currentIndex===1;text:presentation.textAdmitted ? String(dialog.initialManualTiltDb) : "";enabled:presentation.textAdmitted;validator:DoubleValidator {bottom:dialog.minimumManualTiltDb;top:dialog.maximumManualTiltDb;locale:"C"} onTextChanged:dialog.refresh() }
-            Label { visible:mode.currentIndex===2;text:"Cable Type";color:dialog.theme.text }
-            ComboBox { visible:mode.currentIndex===2;model:presentation.value ? presentation.value.cables : [];Layout.fillWidth:true }
-            Label { visible:mode.currentIndex===2;text:"Additional Cable Length";color:dialog.theme.text }
-            RowLayout {
-                visible:mode.currentIndex===2
-                TextField { id:length;objectName:"channelCableLength";text:presentation.textAdmitted ? String(dialog.initialCableLength) : "";enabled:presentation.textAdmitted;validator:DoubleValidator {bottom:dialog.minimumCableLength;top:dialog.maximumCableLength;locale:"C"} Layout.fillWidth:true;onTextChanged:dialog.refresh() }
-                ComboBox { id:units;objectName:"channelCableUnits";model:presentation.value ? presentation.value.units : [];enabled:presentation.textAdmitted;onActivated:dialog.refresh() }
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 0
+            ConfigurationHeader { theme: dialog.theme }
+            ConfigurationRow {
+                theme: dialog.theme
+                parameter: "Additional response"
+                ComboBox {
+                    id: mode
+                    objectName: "channelLossMode"
+                    model: presentation.value ? presentation.value.modes : []
+                    enabled: presentation.textAdmitted
+                    onActivated: dialog.refresh()
+                }
             }
-            Label { text:"Channel Band";color:dialog.theme.muted }
-            Label { text:presentation.value ? presentation.value.band : "—";color:dialog.theme.text }
-            Label { text:"Low / High Gain";color:dialog.theme.muted }
-            Label { text:presentation.value ? presentation.value.gain : "— / —";color:dialog.theme.text }
-            Label { text:"High − Low Tilt";color:dialog.theme.muted }
-            Label { text:presentation.value ? presentation.value.tilt : "—";color:dialog.theme.accent }
+            ConfigurationRow {
+                theme: dialog.theme
+                parameter: "High − low gain"
+                unit: "dB"
+                visible: mode.currentIndex === 1
+                TextField {
+                    id: slope
+                    objectName: "channelManualTilt"
+                    text: presentation.textAdmitted ? String(dialog.initialManualTiltDb) : ""
+                    enabled: presentation.textAdmitted
+                    validator: DoubleValidator {
+                        bottom: dialog.minimumManualTiltDb
+                        top: dialog.maximumManualTiltDb
+                        locale: "C"
+                    }
+                    onTextChanged: dialog.refresh()
+                }
+            }
+            ConfigurationRow {
+                theme: dialog.theme
+                parameter: "Cable type"
+                visible: mode.currentIndex === 2
+                ComboBox {
+                    model: presentation.value ? presentation.value.cables : []
+                }
+            }
+            ConfigurationRow {
+                theme: dialog.theme
+                parameter: "Additional cable length"
+                visible: mode.currentIndex === 2
+                unitEditor: ComboBox {
+                    id: units
+                    objectName: "channelCableUnits"
+                    model: presentation.value ? presentation.value.units : []
+                    enabled: presentation.textAdmitted
+                    onActivated: dialog.refresh()
+                }
+                TextField {
+                    id: length
+                    objectName: "channelCableLength"
+                    text: presentation.textAdmitted ? String(dialog.initialCableLength) : ""
+                    enabled: presentation.textAdmitted
+                    validator: DoubleValidator {
+                        bottom: dialog.minimumCableLength
+                        top: dialog.maximumCableLength
+                        locale: "C"
+                    }
+                    onTextChanged: dialog.refresh()
+                }
+            }
+        }
+        GridLayout {
+            columns: 2
+            Layout.fillWidth: true
+            Label { text: "Channel band"; color: dialog.theme.muted }
+            Label { text: presentation.value ? presentation.value.band : "—"; color: dialog.theme.text; Layout.fillWidth: true }
+            Label { text: "Low / high gain"; color: dialog.theme.muted }
+            Label { text: presentation.value ? presentation.value.gain : "— / —"; color: dialog.theme.text }
+            Label { text: "High − low tilt"; color: dialog.theme.muted }
+            Label { text: presentation.value ? presentation.value.tilt : "—"; color: dialog.theme.accent }
         }
         RowLayout {
             Label { text:"━ Additional Gain";color:dialog.theme.accent }

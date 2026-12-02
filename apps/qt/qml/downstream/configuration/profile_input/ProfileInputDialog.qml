@@ -183,6 +183,26 @@ WorkbenchDialog {
             Label { objectName: "profileDetectedType"; text:coverage.value ? coverage.value.detected : ""; color: theme.accent }
         }
         Label { text: "PNM modulation-profile capture · Read-only inspection"; color: theme.muted; Layout.fillWidth: true }
+        ConfigurationHeader { theme: dialog.theme }
+        ConfigurationRow {
+            theme: dialog.theme
+            parameter: "Applied modulation profile"
+            ComboBox {
+                objectName: "profileChoice"
+                model: coverage.value ? coverage.value.profiles : []
+                currentIndex: (dialog.previewModel.profile_ids || []).indexOf(dialog.previewModel.selected_profile_id)
+                displayText: coverage.value ? coverage.value.selected : "No profile selected"
+                enabled: dialog.contextCurrent && count > 0
+                Accessible.name: "Selected modulation profile"
+                onActivated: function (index) {
+                    if (!dialog.chooseProfile((dialog.previewModel.profile_ids || [])[index])) {
+                        currentIndex = Qt.binding(function () {
+                            return (dialog.previewModel.profile_ids || []).indexOf(dialog.previewModel.selected_profile_id);
+                        });
+                    }
+                }
+            }
+        }
         Rectangle {
             Layout.fillWidth: true; Layout.fillHeight: true
             color: theme.background; border.color: theme.line; radius: 4
@@ -258,15 +278,5 @@ WorkbenchDialog {
         onApplied:dialog.applyDraft()
         onCancelled: dialog.reject()
         WorkbenchActionButton { theme: dialog.theme; objectName: "profileRemove"; text: "Remove input"; enabled:dialog.contextCurrent && (dialog.previewModel.profile_ids || []).length>0;onClicked:dialog.clearDraft() }
-        ComboBox {
-            objectName: "profileChoice"
-            implicitWidth: 160
-            model:coverage.value ? coverage.value.profiles : []
-            currentIndex:(dialog.previewModel.profile_ids || []).indexOf(dialog.previewModel.selected_profile_id)
-            displayText:coverage.value ? coverage.value.selected : "No profile selected"
-            enabled:dialog.contextCurrent && count>0
-            Accessible.name: "Selected modulation profile"
-            onActivated:function(index){if(!dialog.chooseProfile((dialog.previewModel.profile_ids || [])[index])){currentIndex=Qt.binding(function(){return (dialog.previewModel.profile_ids || []).indexOf(dialog.previewModel.selected_profile_id)})}}
-        }
     }
 }

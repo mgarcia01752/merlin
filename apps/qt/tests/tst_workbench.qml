@@ -541,6 +541,87 @@ Pane {
             if (data.block !== "ofdmBlock" && data.block !== "profileBlock" && data.block !== "sourceBlock" && data.block !== "transmitterBlock" && data.block !== "channelBlock" && data.block !== "channelEstimateBlock" && data.block !== "rxmerBlock" && data.block !== "receiverBlock" && data.block !== "verificationBlock") { verify(workbench.sectionDescription.length > 30) }
             closeWithX(dialog)
         }
+        function configurationRowFor(editor) {
+            for (let item = editor; item; item = item.parent) {
+                if (item instanceof ConfigurationRow)
+                    return item
+            }
+            return null
+        }
+        function test_downstream_configuration_columns_and_keyboard_data() {
+            return [{tag: "dark", dark: true}, {tag: "light", dark: false}]
+        }
+        function test_downstream_configuration_columns_and_keyboard(data) {
+            const host = window.Window.window
+            const previous = [host.width, host.height, window.width, window.height, theme.dark]
+            const constrainedWidth = 600
+            const constrainedHeight = 640
+            const dialog = workbench.ofdmPopup
+            const loss = workbench.channelPopup.lossPopup
+            const acceptedSettings = backend.current()
+            try {
+                host.width = constrainedWidth
+                window.width = constrainedWidth
+                host.height = constrainedHeight
+                window.height = constrainedHeight
+                theme.dark = data.dark
+                dialog.open()
+                tryCompare(dialog, "opened", true)
+                const header = findChild(dialog.contentItem, "ofdmGridHeader")
+                tryVerify(() => findChild(dialog.contentItem, "cyclic_prefix_samplesEditor") !== null)
+                const prefix = configurationRowFor(findChild(dialog.contentItem, "cyclic_prefix_samplesEditor"))
+                const profile = configurationRowFor(findChild(dialog.contentItem, "profile_idValue"))
+                verify(header !== null, "OCD column headers")
+                verify(prefix !== null, "Numeric prefix row")
+                verify(profile !== null, "Read-only profile row")
+                compare(prefix.unit, "samples / µs")
+                tryVerify(function() {
+                    const column = header.mapToItem(dialog.contentItem, header.parameterWidth, 0).x
+                    return Math.abs(column - prefix.mapToItem(dialog.contentItem, prefix.parameterWidth, 0).x) < 1
+                        && Math.abs(header.width - prefix.width) < 1
+                })
+                profile.parameterEditor.forceActiveFocus()
+                keyClick(Qt.Key_Space)
+                compare(dialog.selectedField.id, "profile_id")
+                compare(profile.highlighted, true)
+                compare(backend.current(), acceptedSettings)
+                closeWithX(dialog)
+
+                workbench.channelPopup.openChecked()
+                tryCompare(workbench.channelPopup, "opened", true)
+                workbench.channelPopup.modelPopup.openChecked()
+                tryCompare(workbench.channelPopup.modelPopup, "opened", true)
+                loss.openChecked()
+                tryCompare(loss, "opened", true)
+                const mode = findChild(loss, "channelLossMode")
+                mode.currentIndex = 2
+                mode.activated(mode.currentIndex)
+                const length = findChild(loss, "channelCableLength")
+                const units = findChild(loss, "channelCableUnits")
+                const row = configurationRowFor(length)
+                verify(row && units)
+                compare(row.unitEditor, units)
+                verify(units.mapToItem(row, 0, 0).x >= length.mapToItem(row, length.width, 0).x)
+                units.forceActiveFocus()
+                keyClick(Qt.Key_End)
+                keyClick(Qt.Key_Return)
+                compare(loss.document().unit, "metres")
+            } finally {
+                if (loss.visible)
+                    loss.reject()
+                if (workbench.channelPopup.modelPopup.visible)
+                    workbench.channelPopup.modelPopup.close()
+                if (workbench.channelPopup.visible)
+                    workbench.channelPopup.close()
+                if (dialog.visible)
+                    dialog.reject()
+                theme.dark = previous[4]
+                window.width = previous[2]
+                window.height = previous[3]
+                host.width = previous[0]
+                host.height = previous[1]
+            }
+        }
         function test_ofdm_cancel_and_reopen() {
             const dialog = workbench.ofdmPopup
             const original = backend.current()

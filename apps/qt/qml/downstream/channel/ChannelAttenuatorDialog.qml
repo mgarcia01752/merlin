@@ -71,13 +71,44 @@ WorkbenchDialog {
     }
     contentItem:ColumnLayout {
         spacing:12
-        GridLayout {
-            columns:2;columnSpacing:16;rowSpacing:12;Layout.fillWidth:true
-            Label {text:"Attenuation (dB)";color:dialog.theme.text}
-            TextField {id:attenuation;objectName:"channelAttenuation";text:presentation.textAdmitted ? String(dialog.initialAttenuationDb) : "";enabled:presentation.textAdmitted;validator:DoubleValidator {bottom:dialog.minimumAttenuationDb;top:dialog.maximumAttenuationDb;locale:"C"} Layout.fillWidth:true}
-            CheckBox {id:noise;objectName:"channelReceiverNoise";text:"Add Independent Receiver Noise";enabled:presentation.textAdmitted;Layout.columnSpan:2}
-            Label {text:"Receiver Noise Density (dBmV/Hz)";color:dialog.theme.text;enabled:noise.checked}
-            TextField {id:density;objectName:"channelNoiseDensity";text:presentation.textAdmitted ? String(dialog.initialNoiseDensityDbmvHz) : "";enabled:presentation.textAdmitted && noise.checked;validator:DoubleValidator {bottom:dialog.minimumNoiseDensityDbmvHz;top:dialog.maximumNoiseDensityDbmvHz;locale:"C"} Layout.fillWidth:true}
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 0
+            ConfigurationHeader { theme: dialog.theme }
+            ConfigurationRow {
+                theme: dialog.theme
+                parameter: "Attenuation"
+                unit: "dB"
+                TextField {
+                    id: attenuation
+                    objectName: "channelAttenuation"
+                    text: presentation.textAdmitted ? String(dialog.initialAttenuationDb) : ""
+                    enabled: presentation.textAdmitted
+                    validator: DoubleValidator {
+                        bottom: dialog.minimumAttenuationDb
+                        top: dialog.maximumAttenuationDb
+                        locale: "C"
+                    }
+                }
+            }
+            CheckBox {id:noise;objectName:"channelReceiverNoise";text:"Add Independent Receiver Noise";enabled:presentation.textAdmitted}
+            ConfigurationRow {
+                theme: dialog.theme
+                parameter: "Receiver noise density"
+                unit: "dBmV/Hz"
+                enabled: noise.checked
+                TextField {
+                    id: density
+                    objectName: "channelNoiseDensity"
+                    text: presentation.textAdmitted ? String(dialog.initialNoiseDensityDbmvHz) : ""
+                    enabled: presentation.textAdmitted && noise.checked
+                    validator: DoubleValidator {
+                        bottom: dialog.minimumNoiseDensityDbmvHz
+                        top: dialog.maximumNoiseDensityDbmvHz
+                        locale: "C"
+                    }
+                }
+            }
         }
         Label {text:"Independent noise is added after attenuation, in addition to RxMER residuals. It requires a TX electrical reference. Leave it off when RxMER already represents the complete receiver noise budget.";color:dialog.theme.muted;wrapMode:Text.WordWrap;Layout.fillWidth:true}
         Label {visible:presentation.rejected || !!dialog.error;text:presentation.rejected ? presentation.message : dialog.error;color:dialog.theme.statusError;wrapMode:Text.WordWrap;Layout.fillWidth:true}

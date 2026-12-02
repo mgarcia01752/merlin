@@ -22,11 +22,14 @@ WorkbenchDialog {
     property int sourceIndex:0
     property int snapshotIndex:0
     property int viewIndex:0
-    property int velocityPercent:87
+    readonly property int minimumVelocityPercent: 1
+    readonly property int maximumVelocityPercent: 100
+    readonly property int initialVelocityPercent: 87
+    property int velocityPercent: initialVelocityPercent
     property PresentationOwner presentationCoverage: PresentationOwner {
         id: presentation
         theme: dialog.theme
-        initialValue: dialog.responseCandidate({points:[],x_ticks:[],y_ticks:[]},{source:0,snapshot:0,view:0,velocity_percent:87})
+        initialValue: dialog.responseCandidate({points:[],x_ticks:[],y_ticks:[]},{source:0,snapshot:0,view:0,velocity_percent:dialog.initialVelocityPercent})
     }
 
     /**
@@ -101,9 +104,32 @@ WorkbenchDialog {
             ComboBox { objectName:"receiverResponseSource";model:presentation.value ? presentation.value.sources : [];currentIndex:dialog.sourceIndex;Layout.preferredWidth:240;onActivated:function(index){dialog.sourceIndex=index;dialog.snapshotIndex=0;dialog.refresh()} }
             Label { text:"View";color:dialog.theme.text }
             ComboBox { objectName:"receiverResponseView";model:presentation.value ? presentation.value.views : [];currentIndex:dialog.viewIndex;Layout.preferredWidth:165;onActivated:function(index){dialog.viewIndex=index;dialog.refresh()} }
-            Label { visible:dialog.viewIndex===4;text:"VF (%)";color:dialog.theme.text }
-            SpinBox { id:velocitySpin;visible:dialog.viewIndex===4;objectName:"receiverVelocity";from:1;to:100;enabled:presentation.textAdmitted;editable:presentation.textAdmitted;textFromValue:presentation.textAdmitted ? function(value,locale){return Number(value).toLocaleString(locale,"f",0)} : function(value,locale){return ""};value:dialog.velocityPercent;onValueModified:{dialog.velocityPercent=value;dialog.refresh()} }
             Item { Layout.fillWidth:true }
+        }
+        ConfigurationHeader { theme: dialog.theme; visible: dialog.viewIndex === 4 }
+        ConfigurationRow {
+            theme: dialog.theme
+            parameter: "Velocity factor"
+            unit: "%"
+            visible: dialog.viewIndex === 4
+            SpinBox {
+                id: velocitySpin
+                objectName: "receiverVelocity"
+                from: dialog.minimumVelocityPercent
+                to: dialog.maximumVelocityPercent
+                enabled: presentation.textAdmitted
+                editable: presentation.textAdmitted
+                textFromValue: presentation.textAdmitted ? function (value, locale) {
+                    return Number(value).toLocaleString(locale, "f", 0);
+                } : function (value, locale) {
+                    return "";
+                }
+                value: dialog.velocityPercent
+                onValueModified: {
+                    dialog.velocityPercent = value;
+                    dialog.refresh();
+                }
+            }
         }
         RowLayout {
             visible:dialog.sourceIndex>0

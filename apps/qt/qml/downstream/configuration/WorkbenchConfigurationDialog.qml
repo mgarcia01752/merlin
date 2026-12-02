@@ -140,27 +140,85 @@ WorkbenchDialog {
         }
         StackLayout {
             currentIndex:tabs.currentIndex;Layout.fillWidth:true
-            GridLayout {
-                columns:2;columnSpacing:24;rowSpacing:14
-                Label { text:"Duration per Profile (ms)";color:dialog.theme.text }
-                SpinBox { id:durationSpin;objectName:"wbRunDuration";from:dialog.minimumProfileDurationMs;to:dialog.maximumProfileDurationMs;enabled:dialog.contextCurrent && coverage.textAdmitted;editable:coverage.textAdmitted;textFromValue:coverage.textAdmitted ? function(v,locale){return Number(v).toLocaleString(locale,"f",0)} : function(v,locale){return ""};value:dialog.draft.duration_ms || dialog.initialProfileDurationMs;onValueModified:dialog.numberChanged("duration_ms",value) }
-                Label { text:"Total Active Run Budget (ms)";color:dialog.theme.text }
-                SpinBox { id:runtimeSpin;from:dialog.minimumActiveRunBudgetMs;to:dialog.maximumActiveRunBudgetMs;stepSize:dialog.activeRunBudgetStepMs;enabled:dialog.contextCurrent && coverage.textAdmitted;editable:coverage.textAdmitted;textFromValue:coverage.textAdmitted ? function(v,locale){return Number(v).toLocaleString(locale,"f",0)} : function(v,locale){return ""};value:dialog.draft.max_runtime_ms || dialog.initialActiveRunBudgetMs;onValueModified:dialog.numberChanged("max_runtime_ms",value) }
-                Label {
-                    text:"Noise Seed";color:dialog.theme.text
-                    HoverHandler { id:noiseSeedLabelHover }
-                    ToolTip.delay: theme.tooltipDelayMs; ToolTip.visible: noiseSeedLabelHover.hovered
-                    ToolTip.text: dialog.noiseSeedHelp
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 0
+                ConfigurationHeader { theme: dialog.theme }
+                ConfigurationRow {
+                    theme: dialog.theme
+                    parameter: "Duration per profile"
+                    unit: "ms"
+                    SpinBox {
+                        id: durationSpin
+                        objectName: "wbRunDuration"
+                        from: dialog.minimumProfileDurationMs
+                        to: dialog.maximumProfileDurationMs
+                        enabled: dialog.contextCurrent && coverage.textAdmitted
+                        editable: coverage.textAdmitted
+                        textFromValue: coverage.textAdmitted ? function (v, locale) {
+                            return Number(v).toLocaleString(locale, "f", 0);
+                        } : function (v, locale) {
+                            return "";
+                        }
+                        value: dialog.draft.duration_ms || dialog.initialProfileDurationMs
+                        onValueModified: dialog.numberChanged("duration_ms", value)
+                    }
                 }
-                SpinBox {
-                    id:noiseSpin;objectName:"wbNoiseSeed"
-                    from:dialog.minimumNoiseSeed;to:dialog.maximumNoiseSeed;enabled:dialog.contextCurrent && coverage.textAdmitted;editable:coverage.textAdmitted
-                    textFromValue:coverage.textAdmitted ? function(v,locale){return Number(v).toLocaleString(locale,"f",0)} : function(v,locale){return ""}
-                    value:dialog.draft.noise_seed===undefined ? dialog.initialNoiseSeed:dialog.draft.noise_seed
-                    onValueModified:dialog.numberChanged("noise_seed",value)
-                    ToolTip.delay: theme.tooltipDelayMs; ToolTip.visible: hovered || visualFocus
-                    ToolTip.text: dialog.noiseSeedHelp
-                    Accessible.description: dialog.noiseSeedHelp
+                ConfigurationRow {
+                    theme: dialog.theme
+                    parameter: "Total active run budget"
+                    unit: "ms"
+                    SpinBox {
+                        id: runtimeSpin
+                        from: dialog.minimumActiveRunBudgetMs
+                        to: dialog.maximumActiveRunBudgetMs
+                        stepSize: dialog.activeRunBudgetStepMs
+                        enabled: dialog.contextCurrent && coverage.textAdmitted
+                        editable: coverage.textAdmitted
+                        textFromValue: coverage.textAdmitted ? function (v, locale) {
+                            return Number(v).toLocaleString(locale, "f", 0);
+                        } : function (v, locale) {
+                            return "";
+                        }
+                        value: dialog.draft.max_runtime_ms || dialog.initialActiveRunBudgetMs
+                        onValueModified: dialog.numberChanged("max_runtime_ms", value)
+                    }
+                }
+                ConfigurationRow {
+                    id: noiseSeedRow
+                    theme: dialog.theme
+                    parameter: "Noise seed"
+                    parameterEditor: Label {
+                        text: noiseSeedRow.parameter
+                        color: dialog.theme.text
+                        wrapMode: Text.Wrap
+                        verticalAlignment: Text.AlignVCenter
+                        HoverHandler {
+                            id: noiseSeedLabelHover
+                        }
+                        ToolTip.delay: dialog.theme.tooltipDelayMs
+                        ToolTip.visible: noiseSeedLabelHover.hovered
+                        ToolTip.text: dialog.noiseSeedHelp
+                    }
+                    SpinBox {
+                        id: noiseSpin
+                        objectName: "wbNoiseSeed"
+                        from: dialog.minimumNoiseSeed
+                        to: dialog.maximumNoiseSeed
+                        enabled: dialog.contextCurrent && coverage.textAdmitted
+                        editable: coverage.textAdmitted
+                        textFromValue: coverage.textAdmitted ? function (v, locale) {
+                            return Number(v).toLocaleString(locale, "f", 0);
+                        } : function (v, locale) {
+                            return "";
+                        }
+                        value: dialog.draft.noise_seed === undefined ? dialog.initialNoiseSeed : dialog.draft.noise_seed
+                        onValueModified: dialog.numberChanged("noise_seed", value)
+                        ToolTip.delay: theme.tooltipDelayMs
+                        ToolTip.visible: hovered || visualFocus
+                        ToolTip.text: dialog.noiseSeedHelp
+                        Accessible.description: dialog.noiseSeedHelp
+                    }
                 }
             }
             ColumnLayout {

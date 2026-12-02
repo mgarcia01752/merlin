@@ -75,16 +75,62 @@ WorkbenchDialog {
     }
     contentItem:ColumnLayout {
         spacing:12
-        GridLayout {
-            columns:2;columnSpacing:16;rowSpacing:12;Layout.fillWidth:true
-            Label {text:"Gain (dB)";color:dialog.theme.text}
-            TextField {id:gain;objectName:"channelAmplifierGain";text:presentation.textAdmitted ? String(dialog.initialGainDb) : "";enabled:presentation.textAdmitted && !targetMode.checked;validator:DoubleValidator {bottom:dialog.minimumGainDb;top:dialog.maximumGainDb;locale:"C"} Layout.fillWidth:true}
-            CheckBox {id:calibrated;objectName:"channelPowerCalibrated";text:"TX Electrical Reference";enabled:presentation.textAdmitted;Layout.columnSpan:2;onToggled:if(!checked){targetMode.checked=false}}
-            Label {text:"Input Data Level (dBmV / 6 MHz)";color:dialog.theme.text;enabled:calibrated.checked}
-            TextField {id:reference;objectName:"channelInputLevel";text:presentation.textAdmitted ? String(dialog.initialElectricalReferenceDbmvPer6Mhz) : "";enabled:presentation.textAdmitted && calibrated.checked;validator:DoubleValidator {bottom:dialog.minimumElectricalLevelDbmvPer6Mhz;top:dialog.maximumElectricalLevelDbmvPer6Mhz;locale:"C"} Layout.fillWidth:true}
-            CheckBox {id:targetMode;objectName:"channelAmplifierTargetMode";text:"Set Output Data Level";enabled:presentation.textAdmitted && calibrated.checked;Layout.columnSpan:2}
-            Label {text:"Output Target (dBmV / 6 MHz)";color:dialog.theme.text;enabled:targetMode.checked}
-            TextField {id:target;objectName:"channelAmplifierTarget";text:presentation.textAdmitted ? String(dialog.initialOutputTargetDbmvPer6Mhz) : "";enabled:presentation.textAdmitted && targetMode.checked;validator:DoubleValidator {bottom:dialog.minimumElectricalLevelDbmvPer6Mhz;top:dialog.maximumElectricalLevelDbmvPer6Mhz;locale:"C"} Layout.fillWidth:true}
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 0
+            ConfigurationHeader { theme: dialog.theme }
+            ConfigurationRow {
+                theme: dialog.theme
+                parameter: "Gain"
+                unit: "dB"
+                TextField {
+                    id: gain
+                    objectName: "channelAmplifierGain"
+                    text: presentation.textAdmitted ? String(dialog.initialGainDb) : ""
+                    enabled: presentation.textAdmitted && !targetMode.checked
+                    validator: DoubleValidator {
+                        bottom: dialog.minimumGainDb
+                        top: dialog.maximumGainDb
+                        locale: "C"
+                    }
+                }
+            }
+            CheckBox {id:calibrated;objectName:"channelPowerCalibrated";text:"TX Electrical Reference";enabled:presentation.textAdmitted;onToggled:if(!checked){targetMode.checked=false}}
+            ConfigurationRow {
+                theme: dialog.theme
+                parameter: "Input data level"
+                unit: "dBmV / 6 MHz"
+                enabled: calibrated.checked
+                TextField {
+                    id: reference
+                    objectName: "channelInputLevel"
+                    text: presentation.textAdmitted ? String(dialog.initialElectricalReferenceDbmvPer6Mhz) : ""
+                    enabled: presentation.textAdmitted && calibrated.checked
+                    validator: DoubleValidator {
+                        bottom: dialog.minimumElectricalLevelDbmvPer6Mhz
+                        top: dialog.maximumElectricalLevelDbmvPer6Mhz
+                        locale: "C"
+                    }
+                }
+            }
+            CheckBox {id:targetMode;objectName:"channelAmplifierTargetMode";text:"Set Output Data Level";enabled:presentation.textAdmitted && calibrated.checked}
+            ConfigurationRow {
+                theme: dialog.theme
+                parameter: "Output target"
+                unit: "dBmV / 6 MHz"
+                enabled: targetMode.checked
+                TextField {
+                    id: target
+                    objectName: "channelAmplifierTarget"
+                    text: presentation.textAdmitted ? String(dialog.initialOutputTargetDbmvPer6Mhz) : ""
+                    enabled: presentation.textAdmitted && targetMode.checked
+                    validator: DoubleValidator {
+                        bottom: dialog.minimumElectricalLevelDbmvPer6Mhz
+                        top: dialog.maximumElectricalLevelDbmvPer6Mhz
+                        locale: "C"
+                    }
+                }
+            }
         }
         Label {text:"The reference calibrates nominal data density. Channel Power includes the actual pilots and occupied band. Imported channel response remains a relative multiplier.";color:dialog.theme.muted;wrapMode:Text.WordWrap;Layout.fillWidth:true}
         Label {visible:presentation.rejected || !!dialog.error;text:presentation.rejected ? presentation.message : dialog.error;color:dialog.theme.statusError;wrapMode:Text.WordWrap;Layout.fillWidth:true}

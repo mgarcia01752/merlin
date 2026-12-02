@@ -6,6 +6,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../../../shared/presentation"
+import "../../../shared/components"
 
 Rectangle {
     id: panel
@@ -19,6 +20,9 @@ Rectangle {
     property PresentationOwner presentationCoverage: PresentationOwner {id:presentation;theme:panel.theme}
     /** Admit the existing custom editor capacity before enabling text input. */
     function prepareText() {return presentation.reserveTextFields([customVelocity])}
+    readonly property real minimumVelocityFactor: 0
+    readonly property real maximumVelocityFactor: 1
+    readonly property int velocityDecimalPlaces: 6
     property real velocityFactor: cable.currentIndex === 0 ? 0.82 : cable.currentIndex === 1 ? 0.87 : (customVelocity.text.length ? Number(customVelocity.text) : NaN)
     property bool restoringContext:false
     function refresh() {
@@ -45,10 +49,11 @@ Rectangle {
     onVelocityFactorChanged: refresh()
     Component.onCompleted: {prepareText();refresh()}
     color: theme.panel; border.color: theme.line; radius: 6
-    implicitHeight: cable.currentIndex === 2 ? 240 : 220
+    implicitHeight: timingLayout.implicitHeight + timingLayout.anchors.margins * 2
     Accessible.name: "Symbol timing and ideal cable echo budget"
     SymbolTimingDialog {id:expanded;theme:panel.theme;timing:panel.timing}
     RowLayout {
+        id: timingLayout
         anchors.fill: parent; anchors.margins: 10; spacing: 18
         ColumnLayout {
             Layout.fillWidth: true; Layout.fillHeight: true; spacing: 5
@@ -91,18 +96,33 @@ Rectangle {
             Layout.preferredWidth: 410; Layout.fillHeight: true; spacing: 4
             Label { text: "Cable Echo Estimate"; color: theme.text; font.bold: true; font.pixelSize: 13 }
             Label { text: "Echo distance from the flat guard time and velocity factor (VF). VF is signal speed relative to light; a reflected echo travels out and back."; color: theme.muted; font.pixelSize: 11; Layout.fillWidth: true; wrapMode: Text.WordWrap }
-            ComboBox {
-                id: cable; objectName: "saCableModel"; Layout.fillWidth: true
-                model: panel.display.cableLabels || []
-                Accessible.name: "Cable model for timing estimate"
+            ConfigurationHeader { theme: panel.theme }
+            ConfigurationRow {
+                theme: panel.theme
+                parameter: "Cable model"
+                ComboBox {
+                    id: cable
+                    objectName: "saCableModel"
+                    model: panel.display.cableLabels || []
+                    Accessible.name: "Cable model for timing estimate"
+                }
             }
-            RowLayout {
+            ConfigurationRow {
+                theme: panel.theme
+                parameter: "Velocity factor"
                 visible: cable.currentIndex === 2
-                Label { text: "Velocity factor"; color: theme.muted; font.pixelSize: 12 }
                 TextField {
-                    id: customVelocity; objectName: "saCustomVelocity"
-                    text: ""; enabled:presentation.textAdmitted; placeholderText: "0 < VF ≤ 1"; Layout.fillWidth: true
-                    validator: DoubleValidator { bottom: 0; top: 1; decimals: 6; locale: "C" }
+                    id: customVelocity
+                    objectName: "saCustomVelocity"
+                    text: ""
+                    enabled: presentation.textAdmitted
+                    placeholderText: "0 < VF ≤ 1"
+                    validator: DoubleValidator {
+                        bottom: panel.minimumVelocityFactor
+                        top: panel.maximumVelocityFactor
+                        decimals: panel.velocityDecimalPlaces
+                        locale: "C"
+                    }
                     Accessible.name: "Custom cable velocity factor"
                 }
             }

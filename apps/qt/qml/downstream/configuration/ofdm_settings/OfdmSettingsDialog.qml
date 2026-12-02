@@ -19,7 +19,6 @@ WorkbenchDialog {
     readonly property string errorMessage:coverage.value ? coverage.value.error : ""
     property bool contextCurrent:false
     property PresentationOwner presentationCoverage: PresentationOwner {id:coverage;theme:dialog.theme}
-    readonly property real parameterWidth: Math.floor((width - 26) * 0.56)
     signal settingsApplied()
     parent: Overlay.overlay
     anchors.centerIn: parent
@@ -135,13 +134,12 @@ WorkbenchDialog {
             color: theme.background; border.color: theme.line; radius: 4
             ColumnLayout {
                 anchors.fill: parent; anchors.margins: 1; spacing: 0
-                Rectangle {
-                    Layout.fillWidth: true; implicitHeight: 32; color: theme.button
-                    RowLayout {
-                        anchors.fill: parent; spacing: 0
-                        Label { text: "Parameter"; color: theme.text; font.bold: true; Layout.preferredWidth: dialog.parameterWidth; leftPadding: 12 }
-                        Label { text: "Value"; color: theme.text; font.bold: true; Layout.fillWidth: true; leftPadding: 12 }
-                    }
+                ConfigurationHeader {
+                    objectName: "ofdmGridHeader"
+                    theme: dialog.theme
+                    Layout.fillWidth: false
+                    Layout.preferredWidth: treeScroll.availableWidth
+                    Layout.alignment: Qt.AlignLeft
                 }
                 ScrollView {
                     id: treeScroll
@@ -167,54 +165,62 @@ WorkbenchDialog {
                                 }
                                 Repeater {
                                     model:branch.modelData.rows
-                                    delegate: Rectangle {
+                                    delegate: ConfigurationRow {
                                         id: fieldRow
                                         required property var modelData
-                                        readonly property var field:modelData.field
+                                        readonly property var field: modelData.field
                                         readonly property bool profileRow: branch.modelData.group === "Profile"
-                                        Layout.fillWidth: true; implicitHeight: 36
+                                        theme: dialog.theme
+                                        parameter: field.label
+                                        unit: field.id === "time_interleaver_depth" ? "symbols" : field.id === "cyclic_prefix_samples" || field.id === "roll_off_samples" ? "samples / µs" : ""
+                                        highlighted: !!dialog.selectedField && dialog.selectedField.id === field.id
                                         visible: branch.expanded
-                                        color: dialog.selectedField && dialog.selectedField.id === fieldRow.field.id ? theme.accentSoft : theme.background
-                                        border.color: theme.line
-                                        RowLayout {
-                                            anchors.fill: parent; spacing: 0
-                                            ItemDelegate {
-                                                Layout.preferredWidth: dialog.parameterWidth
-                                                Layout.fillHeight: true
-                                                text: fieldRow.field.label
-                                                leftPadding: 36
-                                                background: Item {}
-                                                contentItem: Label { text: parent.text; color: theme.text; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
-                                                enabled:dialog.contextCurrent
-                                                onClicked: dialog.selectField(fieldRow.field)
+                                        parameterEditor: ItemDelegate {
+                                            text: fieldRow.parameter
+                                            enabled: dialog.contextCurrent
+                                            background: Item {}
+                                            contentItem: Label {
+                                                text: fieldRow.parameter
+                                                color: dialog.theme.text
+                                                wrapMode: Text.Wrap
+                                                verticalAlignment: Text.AlignVCenter
                                             }
-                                            Rectangle { Layout.fillHeight: true; width: 1; color: theme.line }
-                                            Loader {
-                                                Layout.fillWidth: true; Layout.fillHeight: true
-                                                Layout.margins: 3
-                                                sourceComponent: fieldRow.profileRow ? profileValue : editableValue
-                                                Component {
-                                                    id: profileValue
-                                                    Label {
-                                                        objectName: fieldRow.field.id + "Value"
-                                                        text:coverage.value ? (coverage.value.profileDisplay[fieldRow.field.id] || {}).value || "" : ""
-                                                        color: theme.muted
-                                                        Accessible.name:coverage.value ? (coverage.value.profileDisplay[fieldRow.field.id] || {}).accessible || "" : ""
-                                                    }
+                                            Accessible.name: fieldRow.parameter
+                                            onClicked: dialog.selectField(fieldRow.field)
+                                        }
+                                        Loader {
+                                            sourceComponent: fieldRow.profileRow ? profileValue : editableValue
+                                            Component {
+                                                id: profileValue
+                                                Label {
+                                                    objectName: fieldRow.field.id + "Value"
+                                                    text: coverage.value ? (coverage.value.profileDisplay[fieldRow.field.id] || {}).value || "" : ""
+                                                    color: theme.muted
+                                                    Accessible.name: coverage.value ? (coverage.value.profileDisplay[fieldRow.field.id] || {}).accessible || "" : ""
                                                 }
-                                                Component {
-                                                    id: editableValue
-                                                    ComboBox {
-                                                        objectName: fieldRow.field.id + "Editor"
-                                                        enabled:dialog.contextCurrent
-                                                        model: fieldRow.field.choices
-                                                        textRole: "label"
-                                                        currentIndex: fieldRow.field.choices.findIndex(choice => choice.value === dialog.draft[fieldRow.field.id])
-                                                        Accessible.name: fieldRow.field.label
-                                                        onActiveFocusChanged: {
-                                                            if (activeFocus) { dialog.selectField(fieldRow.field) }
+                                            }
+                                            Component {
+                                                id: editableValue
+                                                ComboBox {
+                                                    objectName: fieldRow.field.id + "Editor"
+                                                    enabled: dialog.contextCurrent
+                                                    model: fieldRow.field.choices
+                                                    textRole: "label"
+                                                    currentIndex: fieldRow.field.choices.findIndex(choice => choice.value === dialog.draft[fieldRow.field.id])
+                                                    Accessible.name: fieldRow.field.label
+                                                    onActiveFocusChanged: {
+                                                        if (activeFocus) {
+                                                            dialog.selectField(fieldRow.field);
                                                         }
-                                                        onActivated: function(index) { if(!dialog.updateValue(fieldRow.field,fieldRow.field.choices[index].value)){currentIndex=Qt.binding(function(){return fieldRow.field.choices.findIndex(function(choice){return choice.value===dialog.draft[fieldRow.field.id]})})} }
+                                                    }
+                                                    onActivated: function (index) {
+                                                        if (!dialog.updateValue(fieldRow.field, fieldRow.field.choices[index].value)) {
+                                                            currentIndex = Qt.binding(function () {
+                                                                return fieldRow.field.choices.findIndex(function (choice) {
+                                                                    return choice.value === dialog.draft[fieldRow.field.id];
+                                                                });
+                                                            });
+                                                        }
                                                     }
                                                 }
                                             }

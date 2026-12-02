@@ -171,13 +171,6 @@ WorkbenchDialog {
         contentItem: Label { text: parent.text; color: dialog.theme.text; font.bold: true; verticalAlignment: Text.AlignVCenter; leftPadding: 10 }
         background: Rectangle { color: dialog.theme.panel; border.color: dialog.theme.line }
     }
-    component FieldLabel: Label {
-        color: dialog.theme.text
-        leftPadding: 24
-        Layout.preferredWidth: 275
-        Layout.fillWidth: true
-        wrapMode: Text.WordWrap
-    }
     component ValueLabel: Label {
         color: dialog.theme.text
         Layout.fillWidth: true
@@ -186,14 +179,11 @@ WorkbenchDialog {
     }
     contentItem: ColumnLayout {
         spacing: 10
-        Rectangle {
-            Layout.fillWidth: true; implicitHeight: 32
-            color: theme.button
-            RowLayout {
-                anchors.fill: parent; anchors.leftMargin: 12
-                Label { text: "Parameter"; color: theme.text; font.bold: true; Layout.fillWidth: true; Layout.preferredWidth: 275 }
-                Label { text: "Value"; color: theme.text; font.bold: true; Layout.fillWidth: true; Layout.preferredWidth: 340 }
-            }
+        ConfigurationHeader {
+            theme: dialog.theme
+            Layout.fillWidth: false
+            Layout.preferredWidth: tree.availableWidth
+            Layout.alignment: Qt.AlignLeft
         }
         ScrollView {
             id: tree
@@ -204,98 +194,215 @@ WorkbenchDialog {
             ColumnLayout {
                 width: tree.availableWidth; spacing: 1
                 Branch { id: sourceBranch; label: "Source" }
-                GridLayout {
-                    columns: 2; columnSpacing: 12; rowSpacing: 6
+                ColumnLayout {
                     Layout.fillWidth: true; visible: sourceBranch.checked
-                    FieldLabel { text: "Source mode" }
-                    ComboBox {
-                        objectName: "sourceMode"; Layout.fillWidth: true; Layout.preferredWidth: 340
-                        model:coverage.value ? coverage.value.modes : []
-                        enabled:dialog.contextCurrent
-                        currentIndex: dialog.fileMode ? 1 : 0
-                        Accessible.name: "Transmit source mode"
-                        onActivated: function(index) { if(!dialog.edit("mode",index===0 ? "prbs15" : "file")){currentIndex=Qt.binding(function(){return dialog.fileMode ? 1 : 0})} }
+                    spacing: 0
+                    ConfigurationRow {
+                        theme: dialog.theme
+                        parameter: "Source mode"
+                        ComboBox {
+                            objectName: "sourceMode"
+                            model: coverage.value ? coverage.value.modes : []
+                            enabled: dialog.contextCurrent
+                            currentIndex: dialog.fileMode ? 1 : 0
+                            Accessible.name: "Transmit source mode"
+                            onActivated: function (index) {
+                                if (!dialog.edit("mode", index === 0 ? "prbs15" : "file")) {
+                                    currentIndex = Qt.binding(function () {
+                                        return dialog.fileMode ? 1 : 0;
+                                    });
+                                }
+                            }
+                        }
                     }
                 }
                 Branch { id: prbsBranch; label: "PRBS15 generator"; visible: !dialog.fileMode }
-                GridLayout {
-                    columns: 2; columnSpacing: 12; rowSpacing: 8
+                ColumnLayout {
                     Layout.fillWidth: true; visible: !dialog.fileMode && prbsBranch.checked
-                    FieldLabel { text: "Seed" }
-                    TextField {
-                        id:seedText;objectName: "sourceSeed"; Layout.fillWidth: true; Layout.preferredWidth: 340
-                        enabled:dialog.contextCurrent && coverage.textAdmitted;text:coverage.textAdmitted ? String(dialog.draft.seed) : ""; selectByMouse: true
-                        inputMethodHints: Qt.ImhDigitsOnly
-                        Accessible.name: "PRBS15 seed, 1 through 32767"
-                        onTextEdited:if(!dialog.edit("seed",Number(text))){text=Qt.binding(function(){return coverage.textAdmitted ? String(dialog.draft.seed) : ""})}
-                        onActiveFocusChanged: if (activeFocus) { dialog.help("PRBS15 seed", "Nonzero 15-bit seed: 1–32767. Initial value 32767 (0x7fff). Codeword boundaries do not restart the sequence.") }
+                    spacing: 0
+                    ConfigurationRow {
+                        theme: dialog.theme
+                        parameter: "Seed"
+                        TextField {
+                            id: seedText
+                            objectName: "sourceSeed"
+                            enabled: dialog.contextCurrent && coverage.textAdmitted
+                            text: coverage.textAdmitted ? String(dialog.draft.seed) : ""
+                            selectByMouse: true
+                            inputMethodHints: Qt.ImhDigitsOnly
+                            Accessible.name: "PRBS15 seed, 1 through 32767"
+                            onTextEdited: if (!dialog.edit("seed", Number(text))) {
+                                text = Qt.binding(function () {
+                                    return coverage.textAdmitted ? String(dialog.draft.seed) : "";
+                                });
+                            }
+                            onActiveFocusChanged: if (activeFocus) {
+                                dialog.help("PRBS15 seed", "Nonzero 15-bit seed: 1–32767. Initial value 32767 (0x7fff). Codeword boundaries do not restart the sequence.");
+                            }
+                        }
                     }
-                    FieldLabel { text: "Polynomial" }
-                    ValueLabel { text: "x¹⁵ + x¹⁴ + 1" }
-                    FieldLabel { text: "Sequence period" }
-                    ValueLabel { text: "32,767 bits" }
-                    FieldLabel { text: "Operation" }
-                    ValueLabel { text: "Continuous for the run" }
+                    ConfigurationRow {
+                        theme: dialog.theme
+                        parameter: "Polynomial"
+                        ValueLabel {
+                            text: "x¹⁵ + x¹⁴ + 1"
+                        }
+                    }
+                    ConfigurationRow {
+                        theme: dialog.theme
+                        parameter: "Sequence period"
+                        unit: "bits"
+                        ValueLabel {
+                            text: "32,767"
+                        }
+                    }
+                    ConfigurationRow {
+                        theme: dialog.theme
+                        parameter: "Operation"
+                        ValueLabel {
+                            text: "Continuous for the run"
+                        }
+                    }
                 }
                 Branch { id: fileBranch; label: "Payload file"; visible: dialog.fileMode }
-                GridLayout {
-                    columns: 2; columnSpacing: 12; rowSpacing: 8
+                ColumnLayout {
                     Layout.fillWidth: true; visible: dialog.fileMode && fileBranch.checked
-                    FieldLabel { text: "File selection" }
-                    WorkbenchActionButton {
+                    spacing: 0
+                    ConfigurationRow {
                         theme: dialog.theme
-                        objectName: "sourceOpenFile"; text: "Open file…"
-                        onClicked: dialog.chooseFile()
-                        onActiveFocusChanged: if (activeFocus) { dialog.help("Exact-byte file", "Choose a file up to 16 MiB. All bytes, including line endings and zeros, are preserved.") }
+                        parameter: "File selection"
+                        WorkbenchActionButton {
+                            theme: dialog.theme
+                            objectName: "sourceOpenFile"
+                            text: "Open file…"
+                            onClicked: dialog.chooseFile()
+                            onActiveFocusChanged: if (activeFocus) {
+                                dialog.help("Exact-byte file", "Choose a file up to 16 MiB. All bytes, including line endings and zeros, are preserved.");
+                            }
+                        }
                     }
-                    FieldLabel { text: "Source file" }
-                    ValueLabel { objectName: "sourceFileName"; text: dialog.fileInfo.selected ? dialog.fileInfo.name : "No input selected" }
-                    FieldLabel { text: "Original bytes" }
-                    ValueLabel { text:coverage.value ? coverage.value.bytes : "—" }
-                    FieldLabel { text: "Original bits" }
-                    ValueLabel { text:coverage.value ? coverage.value.bits : "—" }
-                    FieldLabel { text: "Original SHA-256" }
-                    TextField {
-                        Layout.fillWidth: true; Layout.preferredWidth: 340
-                        id:hashText;enabled:coverage.textAdmitted
-                        text:coverage.textAdmitted ? dialog.fileInfo.sha256 || "" : ""; readOnly: true; selectByMouse: true
-                        placeholderText: "Available after selection"
-                        Accessible.name: "Original payload SHA-256"
-                        onActiveFocusChanged: if (activeFocus) { dialog.help("Original input SHA-256", dialog.fileInfo.sha256 || "No input selected. The hash identifies original bytes, without appended fill or coding padding.") }
+                    ConfigurationRow {
+                        theme: dialog.theme
+                        parameter: "Source file"
+                        ValueLabel {
+                            objectName: "sourceFileName"
+                            text: dialog.fileInfo.selected ? dialog.fileInfo.name : "No input selected"
+                        }
+                    }
+                    ConfigurationRow {
+                        theme: dialog.theme
+                        parameter: "Original length"
+                        unit: "bytes"
+                        ValueLabel {
+                            text: coverage.value ? coverage.value.bytes : "—"
+                        }
+                    }
+                    ConfigurationRow {
+                        theme: dialog.theme
+                        parameter: "Original bit count"
+                        unit: "bits"
+                        ValueLabel {
+                            text: coverage.value ? coverage.value.bits : "—"
+                        }
+                    }
+                    ConfigurationRow {
+                        theme: dialog.theme
+                        parameter: "Original SHA-256"
+                        TextField {
+                            id: hashText
+                            enabled: coverage.textAdmitted
+                            text: coverage.textAdmitted ? dialog.fileInfo.sha256 || "" : ""
+                            readOnly: true
+                            selectByMouse: true
+                            placeholderText: "Available after selection"
+                            Accessible.name: "Original payload SHA-256"
+                            onActiveFocusChanged: if (activeFocus) {
+                                dialog.help("Original input SHA-256", dialog.fileInfo.sha256 || "No input selected. The hash identifies original bytes, without appended fill or coding padding.");
+                            }
+                        }
                     }
                 }
                 Branch { id: fillBranch; label: "Optional PRBS15 fill"; visible: dialog.fileMode }
-                GridLayout {
-                    columns: 2; columnSpacing: 12; rowSpacing: 8
+                ColumnLayout {
                     Layout.fillWidth: true; visible: dialog.fileMode && fillBranch.checked
-                    FieldLabel { text: "Append after file" }
-                    CheckBox {
-                        objectName: "sourceAppend";enabled:dialog.contextCurrent;text: "Enable PRBS15 fill"; checked: dialog.draft.append
-                        onToggled:if(!dialog.edit("append",checked)){checked=Qt.binding(function(){return !!dialog.draft.append})}
-                        onActiveFocusChanged: if (activeFocus) { dialog.help("Optional finite fill", "Off initially. Without fill, send the original file once, then idle/filler. No automatic target, file repeat or truncation.") }
+                    spacing: 0
+                    ConfigurationRow {
+                        theme: dialog.theme
+                        parameter: "Append after file"
+                        CheckBox {
+                            objectName: "sourceAppend"
+                            enabled: dialog.contextCurrent
+                            text: "Enable PRBS15 fill"
+                            checked: dialog.draft.append
+                            onToggled: if (!dialog.edit("append", checked)) {
+                                checked = Qt.binding(function () {
+                                    return !!dialog.draft.append;
+                                });
+                            }
+                            onActiveFocusChanged: if (activeFocus) {
+                                dialog.help("Optional finite fill", "Off initially. Without fill, send the original file once, then idle/filler. No automatic target, file repeat or truncation.");
+                            }
+                        }
                     }
-                    FieldLabel { text: "Total meaningful bits" }
-                    TextField {
-                        id:targetText;objectName: "sourceTarget"; Layout.fillWidth: true; Layout.preferredWidth: 340
-                        enabled:dialog.contextCurrent && coverage.textAdmitted && dialog.draft.append; text:coverage.textAdmitted ? String(dialog.draft.target_bits) : ""; selectByMouse: true
-                        inputMethodHints: Qt.ImhDigitsOnly
-                        Accessible.name: "Total meaningful bits including original file"
-                        onTextEdited:if(!dialog.edit("target_bits",Number(text))){text=Qt.binding(function(){return coverage.textAdmitted ? String(dialog.draft.target_bits) : ""})}
-                        onActiveFocusChanged: if (activeFocus) { dialog.help("Total meaningful bits", "Includes original file and appended PRBS15 bits. Must be at least the original bit count and at most 134217728. Partial-byte fill is allowed. Coding padding is separate.") }
+                    ConfigurationRow {
+                        theme: dialog.theme
+                        parameter: "Total meaningful bits"
+                        unit: "bits"
+                        TextField {
+                            id: targetText
+                            objectName: "sourceTarget"
+                            enabled: dialog.contextCurrent && coverage.textAdmitted && dialog.draft.append
+                            text: coverage.textAdmitted ? String(dialog.draft.target_bits) : ""
+                            selectByMouse: true
+                            inputMethodHints: Qt.ImhDigitsOnly
+                            Accessible.name: "Total meaningful bits including original file"
+                            onTextEdited: if (!dialog.edit("target_bits", Number(text))) {
+                                text = Qt.binding(function () {
+                                    return coverage.textAdmitted ? String(dialog.draft.target_bits) : "";
+                                });
+                            }
+                            onActiveFocusChanged: if (activeFocus) {
+                                dialog.help("Total meaningful bits", "Includes original file and appended PRBS15 bits. Must be at least the original bit count and at most 134217728. Partial-byte fill is allowed. Coding padding is separate.");
+                            }
+                        }
                     }
-                    FieldLabel { text: "Fill seed" }
-                    TextField {
-                        id:fillSeedText;objectName: "sourceFillSeed"; Layout.fillWidth: true; Layout.preferredWidth: 340
-                        enabled:dialog.contextCurrent && coverage.textAdmitted && dialog.draft.append; text:coverage.textAdmitted ? String(dialog.draft.fill_seed) : ""; selectByMouse: true
-                        inputMethodHints: Qt.ImhDigitsOnly
-                        Accessible.name: "Independent fill seed, 1 through 32767"
-                        onTextEdited:if(!dialog.edit("fill_seed",Number(text))){text=Qt.binding(function(){return coverage.textAdmitted ? String(dialog.draft.fill_seed) : ""})}
-                        onActiveFocusChanged: if (activeFocus) { dialog.help("Fill seed", "Independent PRBS15 seed, 1–32767. Starts after original-file bits and continues across codeword boundaries.") }
+                    ConfigurationRow {
+                        theme: dialog.theme
+                        parameter: "Fill seed"
+                        TextField {
+                            id: fillSeedText
+                            objectName: "sourceFillSeed"
+                            enabled: dialog.contextCurrent && coverage.textAdmitted && dialog.draft.append
+                            text: coverage.textAdmitted ? String(dialog.draft.fill_seed) : ""
+                            selectByMouse: true
+                            inputMethodHints: Qt.ImhDigitsOnly
+                            Accessible.name: "Independent fill seed, 1 through 32767"
+                            onTextEdited: if (!dialog.edit("fill_seed", Number(text))) {
+                                text = Qt.binding(function () {
+                                    return coverage.textAdmitted ? String(dialog.draft.fill_seed) : "";
+                                });
+                            }
+                            onActiveFocusChanged: if (activeFocus) {
+                                dialog.help("Fill seed", "Independent PRBS15 seed, 1–32767. Starts after original-file bits and continues across codeword boundaries.");
+                            }
+                        }
                     }
-                    FieldLabel { text: "Additional PRBS bits" }
-                    ValueLabel { objectName: "sourceFillBits"; text:coverage.value ? coverage.value.fill : "—" }
-                    FieldLabel { text: "After source ends" }
-                    ValueLabel { text: "Idle / filler · no file repeat" }
+                    ConfigurationRow {
+                        theme: dialog.theme
+                        parameter: "Additional PRBS fill"
+                        unit: "bits"
+                        ValueLabel {
+                            objectName: "sourceFillBits"
+                            text: coverage.value ? coverage.value.fill : "—"
+                        }
+                    }
+                    ConfigurationRow {
+                        theme: dialog.theme
+                        parameter: "After source ends"
+                        ValueLabel {
+                            text: "Idle / filler · no file repeat"
+                        }
+                    }
                 }
             }
         }
