@@ -3,17 +3,22 @@
 Subordinate to [API architecture](../../../architecture.md#unified-rust-python-and-cli-apis),
 [requirements](../../../requirements.md#req-com-api-09) and the
 [official checklist](../../checklist.md#int-rust-01). This is the single operation
-matrix required by master §7. The [full row data](operation-matrix.json) now records
-637 explicit public Rust operations and 608 installed native Python entries with
-all seventeen cells, expanded macro methods, adapter exports and deliberate language differences. Shared contract cells
-resolve through named definitions in that same data file. The session table below
-is a readable subset of this one matrix. [Current project-input metadata and scoped acceptance](../unified-qt-workbench/project-configuration-edits-evidence.json)
-checks every installed constructor, method, property and constant, exact signatures,
-116 directional/common class exports and preserved legacy root exports. The
-[prior full native gate](../unified-qt-workbench/project-evidence.json) retains its
-150-case historical acceptance. Named
-owner regressions establish behavioral scope; metadata alone is not scientific
-execution or exhaustive getter-branch coverage.
+matrix required by master §7. The [full row data](operation-matrix.json) records
+675 Rust operations, including two source-checked serialization helpers, and
+634 installed Python operations across 119 directional and common class exports
+and two module functions. Each row identifies the scientific or conversion
+owner, exact declaration, requirements and named acceptance cases. The session
+table below summarizes part of this matrix.
+
+The [execution-policy receipt](../simulation-control/operation-test-results.json)
+records the compiler and Linux wheel inventories, all 239 passing installed
+regressions, one additional controller alias test and the scope of the Rust
+checks. The shared Python functions are available at
+`merlin.common.payload_policy` and `merlin.common.validate_execution_policy`.
+The [project-input checkpoint](../unified-qt-workbench/project-configuration-edits-evidence.json)
+and [prior full native gate](../unified-qt-workbench/project-evidence.json)
+retain their earlier results.
+
 The [control metadata prerequisite](../unified-qt-workbench/validation.md#uiu-session-01-scientific-control-allocation-metadata)
 adds exactly three Rust/native control methods with direct Rust-process parity;
 all earlier actual export/member/signature facts remain. Complete Qt aggregate

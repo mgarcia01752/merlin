@@ -2,8 +2,8 @@
   "schema_version": 1,
   "authority": "This is the complete per-operation row data for compatibility-matrix.md; docs/development/checklist.md alone owns delivery completion.",
   "scope": "Complete per-operation Rust and installed native Python rows, including aliases, macro-expanded methods, language-specific constructors, fields and constants. Named regressions establish their declared owner scope; metadata alone is not scientific execution.",
-  "compiler_inventory_command": "python3 -B tools/validation/rust_api_inventory.py --docs \"$CARGO_TARGET_DIR/doc\" --output docs/development/local/ofcfg-audit/rust-exports.json",
-  "native_metadata_origin": "docs/development/local/ofcfg-audit/native-exports.json",
+  "compiler_inventory_command": "python3 -B tools/validation/rust_api_inventory.py --docs \"$CARGO_TARGET_DIR/doc\" --output docs/development/local/simulation-control/accepted-rust-exports-full.json (build the merlin/native-input facade feature and both PHY documentation roots first).",
+  "native_metadata_origin": "docs/development/local/simulation-control/final-native-reconciled/verified-exports/native-exports.json",
   "contracts": {
     "ownership.borrowed": "Rust borrows input/self for the declared lifetime. Returned references remain tied to the owner; native counterparts return owned copies. No zero-copy Python claim.",
     "ownership.mutable": "Exclusive mutable Rust session; accepted values are owned snapshots. Invalid replacement preserves prior accepted state; configuration does not start work.",
@@ -189,7 +189,11 @@
     "errors.ofcfg": "BasicOfdmaError carries category, stable field, original JSON pointer, optional interval in Hz, optional IUC and original cause. Immutable admission or editing leaves accepted state intact.",
     "units.ofcfg-project": "Schema 4 stores three exact UTF-8 sources and their SHA-256 digests, effective options and receiver observation settings. Each source is bounded to 16 MiB and contributes to the existing aggregate byte budget.",
     "evidence.ofcfg": "../simplified-ofdma/operation-test-results.json records exact named Rust and installed native Python runs plus measured compiler and wheel inventories.",
-    "status.ofcfg": "Implemented in the Rust facade. Direct Python exports and indirect projections are identified per operation. The recorded validation used Linux x86_64."
+    "status.ofcfg": "Implemented in the Rust facade. Direct Python exports and indirect projections are identified per operation. The recorded validation used Linux x86_64.",
+    "units.execution": "Payload quantities count meaningful source bits. Input units use exact integer bits, bytes, KiB or MiB. Physical duration is in ns. Coding and transport padding, symbols, frames, grants and codewords retain separately named counts. Missing counts remain optional.",
+    "status.execution": "Both PHYs expose native planning, execution intent and factual outcome counts within their admitted schedules. Local compiler metadata, installed Python operations and named executed cases establish the scope of each row.",
+    "evidence.execution": "../simulation-control/operation-test-results.json and ../simulation-control/validation.md record the executed Rust/installed-Python cases, wheel identity and explicit scope.",
+    "errors.execution.quantity": "Checked Rust quantity conversion returns None for zero or overflow. The Python-native function rejects the corresponding input before planning."
   },
   "type_exports": {
     "downstream": [
@@ -1604,6 +1608,26 @@
       {
         "export": "merlin::common::RunControl",
         "kind": "struct"
+      },
+      {
+        "export": "merlin::common::ExecutionPlan",
+        "kind": "struct"
+      },
+      {
+        "export": "merlin::common::ExecutionPolicy",
+        "kind": "enum"
+      },
+      {
+        "export": "merlin::common::ExecutionProgress",
+        "kind": "struct"
+      },
+      {
+        "export": "merlin::common::PayloadAmount",
+        "kind": "struct"
+      },
+      {
+        "export": "merlin::common::PayloadUnit",
+        "kind": "enum"
       }
     ],
     "native-input": [
@@ -37417,6 +37441,770 @@
       },
       "evidence": "evidence.ofcfg",
       "status": "status.ofcfg"
+    },
+    {
+      "direction": "downstream",
+      "rust_namespace": "merlin::downstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.execution",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.ds",
+      "requirement": [
+        "REQ-EXEC-PLAN",
+        "REQ-EXEC-CLIENTS"
+      ],
+      "checklist": [
+        "EXEC-PLAN",
+        "EXEC-CLIENTS"
+      ],
+      "evidence": "evidence.execution",
+      "status": "status.execution",
+      "operation": "merlin::downstream::Simulation::plan_execution",
+      "rust_type_method": {
+        "signature": "pub fn plan_execution( &self, policy: ExecutionPolicy, ) -> ApiResult<Vec<ExecutionPlan>>",
+        "source_file": "crates/ofdm/src/api/simulation.rs",
+        "rustdoc": "docsis_ofdm_fec/api/struct.Simulation.html"
+      },
+      "python_namespace": "merlin.downstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "native_operation": "merlin.downstream.Simulation.plan_execution",
+        "declaration": "merlin.downstream.Simulation.plan_execution(self, /, policy)"
+      },
+      "error_behavior": "errors.ds",
+      "report_contract": {
+        "rust_return": "ApiResult<Vec<ExecutionPlan>>",
+        "scope": "Returns one independently admitted native plan per prepared experiment. Preview leaves the accepted policy and source unchanged."
+      },
+      "tests": {
+        "rust": [
+          "crates/merlin/tests/native_inputs.rs::downstream_controllers_preview_apply_and_preserve_the_last_valid_policy"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_api.py::SimulationTests.test_execution_policy_preview_and_apply_through_both_controller_names"
+          ]
+        }
+      }
+    },
+    {
+      "direction": "downstream",
+      "rust_namespace": "merlin::downstream",
+      "input_ownership": "ownership.mutable",
+      "units": "units.execution",
+      "lifecycle_behavior": "lifecycle.configure",
+      "compatibility": "compatibility.ds",
+      "requirement": [
+        "REQ-EXEC-CLIENTS"
+      ],
+      "checklist": [
+        "EXEC-CLIENTS"
+      ],
+      "evidence": "evidence.execution",
+      "status": "status.execution",
+      "operation": "merlin::downstream::Simulation::set_execution_policy",
+      "rust_type_method": {
+        "signature": "pub fn set_execution_policy(&mut self, policy: ExecutionPolicy) -> ApiResult<()>",
+        "source_file": "crates/ofdm/src/api/simulation.rs",
+        "rustdoc": "docsis_ofdm_fec/api/struct.Simulation.html"
+      },
+      "python_namespace": "merlin.downstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "native_operation": "merlin.downstream.Simulation.set_execution_policy",
+        "declaration": "merlin.downstream.Simulation.set_execution_policy(self, /, policy)"
+      },
+      "error_behavior": "errors.ds",
+      "report_contract": {
+        "rust_return": "ApiResult<()>",
+        "scope": "Validates the requested count and replaces controller execution policy. Profile and resource admission is performed when preparing an experiment. Invalid replacement preserves the previous setting."
+      },
+      "tests": {
+        "rust": [
+          "crates/merlin/tests/native_inputs.rs::downstream_controllers_preview_apply_and_preserve_the_last_valid_policy"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_api.py::SimulationTests.test_execution_policy_preview_and_apply_through_both_controller_names"
+          ]
+        }
+      }
+    },
+    {
+      "direction": "downstream",
+      "rust_namespace": "merlin::downstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.execution",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.ds",
+      "requirement": [
+        "REQ-EXEC-PLAN",
+        "REQ-EXEC-CLIENTS"
+      ],
+      "checklist": [
+        "EXEC-PLAN",
+        "EXEC-CLIENTS"
+      ],
+      "evidence": "evidence.execution",
+      "status": "status.execution",
+      "operation": "merlin::downstream::Merlin::plan_execution",
+      "rust_type_method": {
+        "signature": "pub fn plan_execution( &self, policy: ExecutionPolicy, ) -> ApiResult<Vec<ExecutionPlan>>",
+        "source_file": "crates/ofdm/src/api/controller.rs",
+        "rustdoc": "docsis_ofdm_fec/api/struct.Merlin.html"
+      },
+      "python_namespace": "merlin.downstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "native_operation": "merlin.downstream.Merlin.plan_execution",
+        "declaration": "merlin.downstream.Merlin.plan_execution(self, /, policy)"
+      },
+      "error_behavior": "errors.ds",
+      "report_contract": {
+        "rust_return": "ApiResult<Vec<ExecutionPlan>>",
+        "scope": "Returns one independently admitted native plan per prepared experiment. Preview leaves the accepted policy and source unchanged."
+      },
+      "tests": {
+        "rust": [
+          "crates/merlin/tests/native_inputs.rs::downstream_controllers_preview_apply_and_preserve_the_last_valid_policy"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_api.py::SimulationTests.test_execution_policy_preview_and_apply_through_both_controller_names"
+          ]
+        }
+      }
+    },
+    {
+      "direction": "downstream",
+      "rust_namespace": "merlin::downstream",
+      "input_ownership": "ownership.mutable",
+      "units": "units.execution",
+      "lifecycle_behavior": "lifecycle.configure",
+      "compatibility": "compatibility.ds",
+      "requirement": [
+        "REQ-EXEC-CLIENTS"
+      ],
+      "checklist": [
+        "EXEC-CLIENTS"
+      ],
+      "evidence": "evidence.execution",
+      "status": "status.execution",
+      "operation": "merlin::downstream::Merlin::set_execution_policy",
+      "rust_type_method": {
+        "signature": "pub fn set_execution_policy(&mut self, policy: ExecutionPolicy) -> ApiResult<()>",
+        "source_file": "crates/ofdm/src/api/controller.rs",
+        "rustdoc": "docsis_ofdm_fec/api/struct.Merlin.html"
+      },
+      "python_namespace": "merlin.downstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "native_operation": "merlin.downstream.Merlin.set_execution_policy",
+        "declaration": "merlin.downstream.Merlin.set_execution_policy(self, /, policy)"
+      },
+      "error_behavior": "errors.ds",
+      "report_contract": {
+        "rust_return": "ApiResult<()>",
+        "scope": "Validates the requested count and replaces controller execution policy. Profile and resource admission is performed when preparing an experiment. Invalid replacement preserves the previous setting."
+      },
+      "tests": {
+        "rust": [
+          "crates/merlin/tests/native_inputs.rs::downstream_controllers_preview_apply_and_preserve_the_last_valid_policy"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_api.py::SimulationTests.test_execution_policy_preview_and_apply_through_both_controller_names"
+          ]
+        }
+      }
+    },
+    {
+      "direction": "downstream",
+      "rust_namespace": "merlin::downstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.execution",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.ds",
+      "requirement": [
+        "REQ-EXEC-PLAN",
+        "REQ-EXEC-CLIENTS"
+      ],
+      "checklist": [
+        "EXEC-PLAN",
+        "EXEC-CLIENTS"
+      ],
+      "evidence": "evidence.execution",
+      "status": "status.execution",
+      "operation": "merlin::downstream::FullLoopRequest::with_execution_policy",
+      "rust_type_method": {
+        "signature": "pub fn with_execution_policy(&self, policy: ExecutionPolicy) -> ApiResult<Self>",
+        "source_file": "crates/ofdm/src/api/full_loop/request.rs",
+        "rustdoc": "docsis_ofdm_fec/api/struct.FullLoopRequest.html"
+      },
+      "python_namespace": "merlin.downstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "native_operation": "merlin.downstream.FullLoopRequest.with_execution_policy",
+        "declaration": "merlin.downstream.FullLoopRequest.with_execution_policy(self, /, policy)"
+      },
+      "error_behavior": "errors.ds",
+      "report_contract": {
+        "rust_return": "ApiResult<Self>",
+        "scope": "Stages a validated independent request for the candidate policy using the accepted profile and captures. The original remains available."
+      },
+      "tests": {
+        "rust": [
+          "crates/ofdm/src/api/full_loop/control/retention_tests.rs::admitted_payload_placement_is_reused_by_preview_and_both_run_paths"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_full_loop.py::FullLoopTests.test_execution_policy_units_plan_and_real_partial_word"
+          ]
+        }
+      }
+    },
+    {
+      "direction": "downstream",
+      "rust_namespace": "merlin::downstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.execution",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.ds",
+      "requirement": [
+        "REQ-EXEC-PLAN",
+        "REQ-EXEC-CLIENTS"
+      ],
+      "checklist": [
+        "EXEC-PLAN",
+        "EXEC-CLIENTS"
+      ],
+      "evidence": "evidence.execution",
+      "status": "status.execution",
+      "operation": "merlin::downstream::FullLoopRequest::execution_plan",
+      "rust_type_method": {
+        "signature": "pub fn execution_plan(&self) -> ApiResult<ExecutionPlan>",
+        "source_file": "crates/ofdm/src/api/full_loop/request.rs",
+        "rustdoc": "docsis_ofdm_fec/api/struct.FullLoopRequest.html"
+      },
+      "python_namespace": "merlin.downstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "native_operation": "merlin.downstream.FullLoopRequest.execution_plan",
+        "declaration": "merlin.downstream.FullLoopRequest.execution_plan(self, /)"
+      },
+      "error_behavior": "errors.ds",
+      "report_contract": {
+        "rust_return": "ApiResult<ExecutionPlan>",
+        "scope": "Reads the already admitted allocation geometry and meaningful capacity of this immutable request without repeating placement."
+      },
+      "tests": {
+        "rust": [
+          "crates/ofdm/src/api/full_loop/control/retention_tests.rs::admitted_payload_placement_is_reused_by_preview_and_both_run_paths"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_full_loop.py::FullLoopTests.test_execution_policy_units_plan_and_real_partial_word"
+          ]
+        }
+      }
+    },
+    {
+      "direction": "downstream",
+      "rust_namespace": "merlin::downstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.execution",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.ds",
+      "requirement": [
+        "REQ-EXEC-PLAN",
+        "REQ-EXEC-CLIENTS"
+      ],
+      "checklist": [
+        "EXEC-PLAN",
+        "EXEC-CLIENTS"
+      ],
+      "evidence": "evidence.execution",
+      "status": "status.execution",
+      "operation": "merlin::downstream::FullLoopRequest::with_execution_policy_until",
+      "rust_type_method": {
+        "signature": "pub fn with_execution_policy_until( &self, policy: ExecutionPolicy, stop: &impl Fn() -> bool, ) -> ApiResult<Self>",
+        "source_file": "crates/ofdm/src/api/full_loop/request.rs",
+        "rustdoc": "docsis_ofdm_fec/api/struct.FullLoopRequest.html"
+      },
+      "python_namespace": "none",
+      "python_type_method": {
+        "availability": "Rust-only operation",
+        "declaration": "Rust-only convenience or predicate. Python supports execution policy and planning through the documented directional methods and shared mappings."
+      },
+      "error_behavior": "errors.ds",
+      "report_contract": {
+        "rust_return": "ApiResult<Self>",
+        "scope": "Stages a validated independent request for the candidate policy using the accepted profile and captures. The original remains available. The native caller supplies a cooperative stop predicate during placement."
+      },
+      "tests": {
+        "rust": [
+          "crates/ofdm/src/api/full_loop/control/retention_tests.rs::admitted_payload_placement_is_reused_by_preview_and_both_run_paths",
+          "apps/qt/src/downstream/simulation/closed_loop/session_tests.rs::execution_preview_and_apply_preserve_policy_until_all_selected_profiles_are_admitted"
+        ],
+        "python": {
+          "status": "not applicable",
+          "reason": "Rust-only convenience or predicate. Python supports execution policy and planning through the documented directional methods and shared mappings."
+        }
+      }
+    },
+    {
+      "direction": "downstream",
+      "rust_namespace": "merlin::downstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.execution",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.ds",
+      "requirement": [
+        "REQ-EXEC-PLAN",
+        "REQ-EXEC-CLIENTS"
+      ],
+      "checklist": [
+        "EXEC-PLAN",
+        "EXEC-CLIENTS"
+      ],
+      "evidence": "evidence.execution",
+      "status": "status.execution",
+      "operation": "merlin::downstream::FullLoopRequest::execution_plan_until",
+      "rust_type_method": {
+        "signature": "pub fn execution_plan_until( &self, stop: &impl Fn() -> bool, ) -> ApiResult<ExecutionPlan>",
+        "source_file": "crates/ofdm/src/api/full_loop/request.rs",
+        "rustdoc": "docsis_ofdm_fec/api/struct.FullLoopRequest.html"
+      },
+      "python_namespace": "none",
+      "python_type_method": {
+        "availability": "Rust-only operation",
+        "declaration": "Rust-only convenience or predicate. Python supports execution policy and planning through the documented directional methods and shared mappings."
+      },
+      "error_behavior": "errors.ds",
+      "report_contract": {
+        "rust_return": "ApiResult<ExecutionPlan>",
+        "scope": "Reads the already admitted allocation geometry and meaningful capacity of this immutable request without repeating placement. The native caller can interrupt this read."
+      },
+      "tests": {
+        "rust": [
+          "crates/ofdm/src/api/full_loop/control/retention_tests.rs::admitted_payload_placement_is_reused_by_preview_and_both_run_paths"
+        ],
+        "python": {
+          "status": "not applicable",
+          "reason": "Rust-only convenience or predicate. Python supports execution policy and planning through the documented directional methods and shared mappings."
+        }
+      }
+    },
+    {
+      "direction": "downstream",
+      "rust_namespace": "merlin::downstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.execution",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.ds",
+      "requirement": [
+        "REQ-EXEC-RESULTS",
+        "REQ-EXEC-CLIENTS"
+      ],
+      "checklist": [
+        "EXEC-RESULTS",
+        "EXEC-CLIENTS"
+      ],
+      "evidence": "evidence.execution",
+      "status": "status.execution",
+      "operation": "merlin::downstream::FullLoopResult::execution_progress",
+      "rust_type_method": {
+        "signature": "pub fn execution_progress(&self) -> ExecutionProgress",
+        "source_file": "crates/ofdm/src/api/full_loop/result.rs",
+        "rustdoc": "docsis_ofdm_fec/api/struct.FullLoopResult.html"
+      },
+      "python_namespace": "merlin.downstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "native_operation": "merlin.downstream.FullLoopResult.execution_progress",
+        "declaration": "merlin.downstream.FullLoopResult.execution_progress(self, /)"
+      },
+      "error_behavior": "errors.none",
+      "report_contract": {
+        "rust_return": "ExecutionProgress",
+        "scope": "Reads actual meaningful source, transfer, recovery and independent comparison counts including cancelled or partial work. Unsupported counters remain absent."
+      },
+      "tests": {
+        "rust": [
+          "crates/ofdm/src/api/full_loop/control/retention_tests.rs::admitted_payload_placement_is_reused_by_preview_and_both_run_paths",
+          "crates/ofdm/tests/api_full_loop.rs::payload_policy_counts_systematic_positions_before_the_complete_word_leaves_tx"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_full_loop.py::FullLoopTests.test_execution_policy_units_plan_and_real_partial_word"
+          ]
+        }
+      }
+    },
+    {
+      "direction": "downstream",
+      "rust_namespace": "merlin::downstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.execution",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.ds",
+      "requirement": [
+        "REQ-EXEC-PLAN",
+        "REQ-EXEC-CLIENTS"
+      ],
+      "checklist": [
+        "EXEC-PLAN",
+        "EXEC-CLIENTS"
+      ],
+      "evidence": "evidence.execution",
+      "status": "status.execution",
+      "operation": "merlin::downstream::FullLoopSweepPlan::with_execution_policy",
+      "rust_type_method": {
+        "signature": "pub fn with_execution_policy(&self, policy: ExecutionPolicy) -> ApiResult<Self>",
+        "source_file": "crates/ofdm/src/api/full_loop/sweep.rs",
+        "rustdoc": "docsis_ofdm_fec/api/struct.FullLoopSweepPlan.html"
+      },
+      "python_namespace": "none",
+      "python_type_method": {
+        "availability": "Rust-only operation",
+        "declaration": "Rust-only convenience or predicate. Python supports execution policy and planning through the documented directional methods and shared mappings."
+      },
+      "error_behavior": "errors.ds",
+      "report_contract": {
+        "rust_return": "ApiResult<Self>",
+        "scope": "Preflights the policy across every selected profile before returning the immutable sweep."
+      },
+      "tests": {
+        "rust": [
+          "crates/merlin/tests/native_inputs.rs::downstream_sweep_execution_policy_preserves_all_original_profile_requests"
+        ],
+        "python": {
+          "status": "not applicable",
+          "reason": "Rust-only convenience or predicate. Python supports execution policy and planning through the documented directional methods and shared mappings."
+        }
+      }
+    },
+    {
+      "direction": "downstream",
+      "rust_namespace": "merlin::downstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.execution",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.ds",
+      "requirement": [
+        "REQ-EXEC-PLAN",
+        "REQ-EXEC-CLIENTS"
+      ],
+      "checklist": [
+        "EXEC-PLAN",
+        "EXEC-CLIENTS"
+      ],
+      "evidence": "evidence.execution",
+      "status": "status.execution",
+      "operation": "merlin::downstream::FullLoopSweepPlan::with_execution_policy_until",
+      "rust_type_method": {
+        "signature": "pub fn with_execution_policy_until( &self, policy: ExecutionPolicy, stop: &impl Fn() -> bool, ) -> ApiResult<Self>",
+        "source_file": "crates/ofdm/src/api/full_loop/sweep.rs",
+        "rustdoc": "docsis_ofdm_fec/api/struct.FullLoopSweepPlan.html"
+      },
+      "python_namespace": "none",
+      "python_type_method": {
+        "availability": "Rust-only operation",
+        "declaration": "Rust-only convenience or predicate. Python supports execution policy and planning through the documented directional methods and shared mappings."
+      },
+      "error_behavior": "errors.ds",
+      "report_contract": {
+        "rust_return": "ApiResult<Self>",
+        "scope": "Preflights the policy across every selected profile before returning the immutable sweep. The caller may stop the placement work."
+      },
+      "tests": {
+        "rust": [
+          "apps/qt/src/downstream/simulation/closed_loop/session_tests.rs::execution_preview_and_apply_preserve_policy_until_all_selected_profiles_are_admitted",
+          "crates/merlin/tests/native_inputs.rs::downstream_sweep_execution_policy_preserves_all_original_profile_requests"
+        ],
+        "python": {
+          "status": "not applicable",
+          "reason": "Rust-only convenience or predicate. Python supports execution policy and planning through the documented directional methods and shared mappings."
+        }
+      }
+    },
+    {
+      "direction": "downstream",
+      "rust_namespace": "merlin::downstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.execution",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.ds",
+      "requirement": [
+        "REQ-EXEC-PLAN",
+        "REQ-EXEC-CLIENTS"
+      ],
+      "checklist": [
+        "EXEC-PLAN",
+        "EXEC-CLIENTS"
+      ],
+      "evidence": "evidence.execution",
+      "status": "status.execution",
+      "operation": "merlin::downstream::FullLoopSweepPlan::request_until",
+      "rust_type_method": {
+        "signature": "pub fn request_until( &self, index: usize, stop: &impl Fn() -> bool, ) -> ApiResult<FullLoopRequest>",
+        "source_file": "crates/ofdm/src/api/full_loop/sweep.rs",
+        "rustdoc": "docsis_ofdm_fec/api/struct.FullLoopSweepPlan.html"
+      },
+      "python_namespace": "none",
+      "python_type_method": {
+        "availability": "Rust-only operation",
+        "declaration": "Rust-only convenience or predicate. Python supports execution policy and planning through the documented directional methods and shared mappings."
+      },
+      "error_behavior": "errors.ds",
+      "report_contract": {
+        "rust_return": "ApiResult<FullLoopRequest>",
+        "scope": "Prepares one request by its index in the original sorted selection. The native caller may stop placement. A Current selection returns the original accepted request."
+      },
+      "tests": {
+        "rust": [
+          "apps/qt/src/downstream/simulation/closed_loop/session_tests.rs::execution_preview_and_apply_preserve_policy_until_all_selected_profiles_are_admitted",
+          "crates/merlin/tests/native_inputs.rs::downstream_sweep_execution_policy_preserves_all_original_profile_requests"
+        ],
+        "python": {
+          "status": "not applicable",
+          "reason": "Rust-only convenience or predicate. Python supports execution policy and planning through the documented directional methods and shared mappings."
+        }
+      }
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "merlin::upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.execution",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-EXEC-PLAN",
+        "REQ-EXEC-CLIENTS"
+      ],
+      "checklist": [
+        "EXEC-PLAN",
+        "EXEC-CLIENTS"
+      ],
+      "evidence": "evidence.execution",
+      "status": "status.execution",
+      "operation": "merlin::upstream::Simulation::execution_plan",
+      "rust_type_method": {
+        "signature": "pub fn execution_plan( &self, policy: ExecutionPolicy, ) -> ApiResult<ExecutionPlan>",
+        "source_file": "crates/ofdma/src/api/session.rs",
+        "rustdoc": "docsis_ofdma/api/struct.Simulation.html"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "native_operation": "merlin.upstream.Simulation.execution_plan",
+        "declaration": "merlin.upstream.Simulation.execution_plan(self, /, policy)"
+      },
+      "error_behavior": "errors.us",
+      "report_contract": {
+        "rust_return": "ApiResult<ExecutionPlan>",
+        "scope": "Plans the candidate against admitted native grant geometry without changing accepted options. Physical duration describes scheduled transmit samples."
+      },
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/execution_policy.rs::small_nonbyte_mtu_and_multiple_grants_exercise_both_numerologies",
+          "crates/ofdma/tests/execution_policy.rs::mixed_profile_word_crossing_and_oversize_or_zero_reject_without_session_changes",
+          "crates/ofdma/tests/execution_policy.rs::represented_external_map_cannot_be_repeated_by_a_payload_request"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_upstream_execution_policy.py::UpstreamExecutionPolicyTests.test_plan_execution_roundtrip_and_original_measurement_association",
+            "bindings/python/tests/test_upstream_execution_policy.py::UpstreamExecutionPolicyTests.test_basic_project_session_roundtrip_and_atomic_failed_policy"
+          ]
+        }
+      }
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "merlin::upstream",
+      "input_ownership": "ownership.mutable",
+      "units": "units.execution",
+      "lifecycle_behavior": "lifecycle.configure",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-EXEC-CLIENTS"
+      ],
+      "checklist": [
+        "EXEC-CLIENTS"
+      ],
+      "evidence": "evidence.execution",
+      "status": "status.execution",
+      "operation": "merlin::upstream::Simulation::set_execution_policy",
+      "rust_type_method": {
+        "signature": "pub fn set_execution_policy(&mut self, policy: ExecutionPolicy) -> ApiResult<()>",
+        "source_file": "crates/ofdma/src/api/session.rs",
+        "rustdoc": "docsis_ofdma/api/struct.Simulation.html"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "native_operation": "merlin.upstream.Simulation.set_execution_policy",
+        "declaration": "merlin.upstream.Simulation.set_execution_policy(self, /, policy)"
+      },
+      "error_behavior": "errors.us",
+      "report_contract": {
+        "rust_return": "ApiResult<()>",
+        "scope": "Validates the count and native schedule before installing the session option. A failed change preserves the accepted policy and measurement provenance."
+      },
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/execution_policy.rs::small_nonbyte_mtu_and_multiple_grants_exercise_both_numerologies",
+          "crates/ofdma/tests/execution_policy.rs::mixed_profile_word_crossing_and_oversize_or_zero_reject_without_session_changes",
+          "crates/pnm-input/tests/project.rs::upstream_policy_roundtrip_honors_measured_and_canonical_lineage"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_upstream_execution_policy.py::UpstreamExecutionPolicyTests.test_basic_project_session_roundtrip_and_atomic_failed_policy",
+            "bindings/python/tests/test_upstream_execution_policy.py::UpstreamExecutionPolicyTests.test_plan_execution_roundtrip_and_original_measurement_association"
+          ]
+        }
+      }
+    },
+    {
+      "direction": "common",
+      "rust_namespace": "merlin::common",
+      "input_ownership": "ownership.owned",
+      "units": "units.execution",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.common",
+      "requirement": [
+        "REQ-PRBS-LENGTH-01",
+        "REQ-EXEC-CLIENTS"
+      ],
+      "checklist": [
+        "PRBS-LENGTH-01",
+        "EXEC-CLIENTS"
+      ],
+      "evidence": "evidence.execution",
+      "status": "status.execution",
+      "operation": "merlin::common::PayloadAmount::checked_bits",
+      "rust_type_method": {
+        "signature": "pub fn checked_bits(self) -> Option<u64>",
+        "source_file": "crates/phy-api/src/payload.rs",
+        "rustdoc": "merlin/common/struct.PayloadAmount.html"
+      },
+      "python_namespace": "merlin.common",
+      "python_type_method": {
+        "availability": "installed native function",
+        "native_operation": "merlin.common.payload_policy",
+        "declaration": "merlin.common.payload_policy(value, unit)"
+      },
+      "error_behavior": "errors.execution.quantity",
+      "report_contract": {
+        "rust_return": "Option<u64>",
+        "scope": "Converts a positive input count in the chosen bits, bytes, KiB or MiB unit to an exact meaningful u64 bit count. Overflow and zero fail. Python returns a policy mapping."
+      },
+      "tests": {
+        "rust": [
+          "crates/phy-api/src/payload.rs::payload_units_preserve_bit_precision_and_reject_overflow"
+        ],
+        "python": {
+          "status": "installed native function",
+          "cases": [
+            "bindings/python/tests/test_execution_policy.py::ExecutionPolicyTests.test_units_and_exact_width",
+            "bindings/python/tests/test_execution_policy.py::ExecutionPolicyTests.test_invalid_counts_and_policy_shape"
+          ]
+        }
+      }
+    },
+    {
+      "direction": "common",
+      "rust_namespace": "merlin::common",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.execution",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.common",
+      "requirement": [
+        "REQ-EXEC-CLIENTS"
+      ],
+      "checklist": [
+        "EXEC-CLIENTS"
+      ],
+      "evidence": "evidence.execution",
+      "status": "status.execution",
+      "operation": "merlin::common::ExecutionPolicy::is_allocation",
+      "rust_type_method": {
+        "signature": "pub fn is_allocation(&self) -> bool",
+        "source_file": "crates/phy-api/src/execution.rs",
+        "rustdoc": "merlin/common/enum.ExecutionPolicy.html"
+      },
+      "python_namespace": "none",
+      "python_type_method": {
+        "availability": "Rust-only operation",
+        "declaration": "Rust-only convenience or predicate. Python supports execution policy and planning through the documented directional methods and shared mappings."
+      },
+      "error_behavior": "errors.none",
+      "report_contract": {
+        "rust_return": "bool",
+        "scope": "Queries whether compact saved settings may omit the historical allocation policy. Python exposes a canonical mode mapping."
+      },
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/project.rs::upstream_policy_roundtrip_honors_measured_and_canonical_lineage"
+        ],
+        "python": {
+          "status": "not applicable",
+          "reason": "Rust-only convenience or predicate. Python supports execution policy and planning through the documented directional methods and shared mappings."
+        }
+      }
+    },
+    {
+      "direction": "common",
+      "rust_namespace": "merlin::common",
+      "input_ownership": "ownership.owned",
+      "units": "units.execution",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.common",
+      "requirement": [
+        "REQ-PRBS-LENGTH-01",
+        "REQ-EXEC-CLIENTS"
+      ],
+      "checklist": [
+        "PRBS-LENGTH-01",
+        "EXEC-CLIENTS"
+      ],
+      "evidence": "evidence.execution",
+      "status": "status.execution",
+      "operation": "merlin::common::ExecutionPolicy::requested_bits",
+      "rust_type_method": {
+        "signature": "pub fn requested_bits(self) -> Option<u64>",
+        "source_file": "crates/phy-api/src/execution.rs",
+        "rustdoc": "merlin/common/enum.ExecutionPolicy.html"
+      },
+      "python_namespace": "none",
+      "python_type_method": {
+        "availability": "Rust-only operation",
+        "declaration": "Rust-only convenience or predicate. Python supports execution policy and planning through the documented directional methods and shared mappings."
+      },
+      "error_behavior": "errors.none",
+      "report_contract": {
+        "rust_return": "Option<u64>",
+        "scope": "Returns the caller\u2019s explicit integer bit count in the Rust variant, including zero before admission, or None for allocation. Python reads the canonical mapping."
+      },
+      "tests": {
+        "rust": [
+          "crates/phy-api/src/execution.rs::policy_wire_preserves_exact_bits_and_validates_shape"
+        ],
+        "python": {
+          "status": "not applicable",
+          "reason": "Rust-only convenience or predicate. Python supports execution policy and planning through the documented directional methods and shared mappings."
+        }
+      }
     }
   ],
   "executed_records": [
@@ -37474,7 +38262,8 @@
     "docs/development/features/unified-qt-workbench/project-configuration-edits-operation-test-results.json",
     "docs/development/features/upstream-synthetic-rxmer/test-results.json",
     "docs/development/features/upstream-synthetic-rxmer/designer-api-results.json",
-    "docs/development/features/simplified-ofdma/operation-test-results.json"
+    "docs/development/features/simplified-ofdma/operation-test-results.json",
+    "docs/development/features/simulation-control/operation-test-results.json"
   ],
   "python_operations": [
     {
@@ -55254,8 +56043,8 @@
         "availability": "installed native constructor",
         "name": "__init__",
         "kind": "constructor",
-        "signature": "(grants=1, maximum_samples=16777216, chunk_samples=4096, timeout_ms=30000, retained_points=4096, retained_taps=None)",
-        "declaration": "ExperimentOptions(grants=1, maximum_samples=16777216, chunk_samples=4096, timeout_ms=30000, retained_points=4096, retained_taps=None)",
+        "signature": "(grants=1, maximum_samples=16777216, chunk_samples=4096, timeout_ms=30000, retained_points=4096, retained_taps=None, *, execution_policy=None)",
+        "declaration": "ExperimentOptions(grants=1, maximum_samples=16777216, chunk_samples=4096, timeout_ms=30000, retained_points=4096, retained_taps=None, *, execution_policy=None)",
         "result_annotation": "None"
       },
       "input_ownership": "ownership.owned",
@@ -55271,20 +56060,24 @@
       "requirement": [
         "REQ-COM-API-09",
         "REQ-COM-API-08",
-        "REQ-US-API-02"
+        "REQ-US-API-02",
+        "REQ-EXEC-CLIENTS"
       ],
       "checklist": [
-        "INT-PY-01"
+        "INT-PY-01",
+        "EXEC-CLIENTS"
       ],
       "tests": {
         "rust": [
-          "crates/ofdma/tests/experiment.rs::both_numerologies_high_level_exact_source_coverage_and_owned_results"
+          "crates/ofdma/tests/experiment.rs::both_numerologies_high_level_exact_source_coverage_and_owned_results",
+          "crates/pnm-input/tests/project.rs::upstream_policy_roundtrip_honors_measured_and_canonical_lineage"
         ],
         "python": {
           "status": "installed native availability/signature plus owner behavior regression",
           "cases": [
             "bindings/python/tests/test_namespaces.py::NamespaceImports.test_stub_signatures_and_root_alias",
-            "bindings/python/tests/test_upstream_experiment.py::NativeTests.test_actual_native_exports_defaults_errors_and_lifetime"
+            "bindings/python/tests/test_upstream_experiment.py::NativeTests.test_actual_native_exports_defaults_errors_and_lifetime",
+            "bindings/python/tests/test_upstream_execution_policy.py::UpstreamExecutionPolicyTests.test_basic_project_session_roundtrip_and_atomic_failed_policy"
           ],
           "scope": "Named owner regressions and exact installed metadata; no assertion of every getter branch or constant being a separate scientific experiment."
         }
@@ -77611,6 +78404,620 @@
       },
       "evidence": "evidence.ofcfg",
       "status": "status.ofcfg"
+    },
+    {
+      "direction": "downstream",
+      "rust_namespace": "merlin::downstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.execution",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.ds",
+      "requirement": [
+        "REQ-EXEC-PLAN",
+        "REQ-EXEC-CLIENTS"
+      ],
+      "checklist": [
+        "EXEC-PLAN",
+        "EXEC-CLIENTS"
+      ],
+      "evidence": "evidence.execution",
+      "status": "status.execution",
+      "operation": "merlin.downstream.Simulation.plan_execution",
+      "rust_type_method": {
+        "export": "merlin::downstream::Simulation",
+        "source_file": "bindings/python/src/controller.rs",
+        "symbol": "plan_execution",
+        "signature": "pub fn plan_execution( &self, policy: ExecutionPolicy, ) -> ApiResult<Vec<ExecutionPlan>>",
+        "mapping": "Native binding calls the named public Rust method and returns an owned Python projection.",
+        "delegated_operation": "merlin::downstream::Simulation::plan_execution"
+      },
+      "python_namespace": "merlin.downstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "name": "plan_execution",
+        "kind": "method",
+        "signature": "(self, /, policy)",
+        "declaration": "merlin.downstream.Simulation.plan_execution(self, /, policy)"
+      },
+      "error_behavior": "errors.native",
+      "report_contract": {
+        "python_return": "list[dict]",
+        "scope": "Returns one independently admitted native plan per prepared experiment. Preview leaves the accepted policy and source unchanged."
+      },
+      "tests": {
+        "rust": [
+          "crates/merlin/tests/native_inputs.rs::downstream_controllers_preview_apply_and_preserve_the_last_valid_policy"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_api.py::SimulationTests.test_execution_policy_preview_and_apply_through_both_controller_names"
+          ]
+        }
+      }
+    },
+    {
+      "direction": "downstream",
+      "rust_namespace": "merlin::downstream",
+      "input_ownership": "ownership.mutable",
+      "units": "units.execution",
+      "lifecycle_behavior": "lifecycle.configure",
+      "compatibility": "compatibility.ds",
+      "requirement": [
+        "REQ-EXEC-CLIENTS"
+      ],
+      "checklist": [
+        "EXEC-CLIENTS"
+      ],
+      "evidence": "evidence.execution",
+      "status": "status.execution",
+      "operation": "merlin.downstream.Simulation.set_execution_policy",
+      "rust_type_method": {
+        "export": "merlin::downstream::Simulation",
+        "source_file": "bindings/python/src/controller.rs",
+        "symbol": "set_execution_policy",
+        "signature": "pub fn set_execution_policy(&mut self, policy: ExecutionPolicy) -> ApiResult<()>",
+        "mapping": "Native binding calls the named public Rust method and returns an owned Python projection.",
+        "delegated_operation": "merlin::downstream::Simulation::set_execution_policy"
+      },
+      "python_namespace": "merlin.downstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "name": "set_execution_policy",
+        "kind": "method",
+        "signature": "(self, /, policy)",
+        "declaration": "merlin.downstream.Simulation.set_execution_policy(self, /, policy)"
+      },
+      "error_behavior": "errors.native",
+      "report_contract": {
+        "python_return": "None",
+        "scope": "Validates the requested count and replaces controller execution policy. Profile and resource admission is performed when preparing an experiment. Invalid replacement preserves the previous setting."
+      },
+      "tests": {
+        "rust": [
+          "crates/merlin/tests/native_inputs.rs::downstream_controllers_preview_apply_and_preserve_the_last_valid_policy"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_api.py::SimulationTests.test_execution_policy_preview_and_apply_through_both_controller_names"
+          ]
+        }
+      }
+    },
+    {
+      "direction": "downstream",
+      "rust_namespace": "merlin::downstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.execution",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.ds",
+      "requirement": [
+        "REQ-EXEC-PLAN",
+        "REQ-EXEC-CLIENTS"
+      ],
+      "checklist": [
+        "EXEC-PLAN",
+        "EXEC-CLIENTS"
+      ],
+      "evidence": "evidence.execution",
+      "status": "status.execution",
+      "operation": "merlin.downstream.Merlin.plan_execution",
+      "rust_type_method": {
+        "export": "merlin::downstream::Merlin",
+        "source_file": "bindings/python/src/controller.rs",
+        "symbol": "plan_execution",
+        "signature": "pub fn plan_execution( &self, policy: ExecutionPolicy, ) -> ApiResult<Vec<ExecutionPlan>>",
+        "mapping": "Native binding calls the named public Rust method and returns an owned Python projection.",
+        "delegated_operation": "merlin::downstream::Merlin::plan_execution"
+      },
+      "python_namespace": "merlin.downstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "name": "plan_execution",
+        "kind": "method",
+        "signature": "(self, /, policy)",
+        "declaration": "merlin.downstream.Merlin.plan_execution(self, /, policy)"
+      },
+      "error_behavior": "errors.native",
+      "report_contract": {
+        "python_return": "list[dict]",
+        "scope": "Returns one independently admitted native plan per prepared experiment. Preview leaves the accepted policy and source unchanged."
+      },
+      "tests": {
+        "rust": [
+          "crates/merlin/tests/native_inputs.rs::downstream_controllers_preview_apply_and_preserve_the_last_valid_policy"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_api.py::SimulationTests.test_execution_policy_preview_and_apply_through_both_controller_names"
+          ]
+        }
+      }
+    },
+    {
+      "direction": "downstream",
+      "rust_namespace": "merlin::downstream",
+      "input_ownership": "ownership.mutable",
+      "units": "units.execution",
+      "lifecycle_behavior": "lifecycle.configure",
+      "compatibility": "compatibility.ds",
+      "requirement": [
+        "REQ-EXEC-CLIENTS"
+      ],
+      "checklist": [
+        "EXEC-CLIENTS"
+      ],
+      "evidence": "evidence.execution",
+      "status": "status.execution",
+      "operation": "merlin.downstream.Merlin.set_execution_policy",
+      "rust_type_method": {
+        "export": "merlin::downstream::Merlin",
+        "source_file": "bindings/python/src/controller.rs",
+        "symbol": "set_execution_policy",
+        "signature": "pub fn set_execution_policy(&mut self, policy: ExecutionPolicy) -> ApiResult<()>",
+        "mapping": "Native binding calls the named public Rust method and returns an owned Python projection.",
+        "delegated_operation": "merlin::downstream::Merlin::set_execution_policy"
+      },
+      "python_namespace": "merlin.downstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "name": "set_execution_policy",
+        "kind": "method",
+        "signature": "(self, /, policy)",
+        "declaration": "merlin.downstream.Merlin.set_execution_policy(self, /, policy)"
+      },
+      "error_behavior": "errors.native",
+      "report_contract": {
+        "python_return": "None",
+        "scope": "Validates the requested count and replaces controller execution policy. Profile and resource admission is performed when preparing an experiment. Invalid replacement preserves the previous setting."
+      },
+      "tests": {
+        "rust": [
+          "crates/merlin/tests/native_inputs.rs::downstream_controllers_preview_apply_and_preserve_the_last_valid_policy"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_api.py::SimulationTests.test_execution_policy_preview_and_apply_through_both_controller_names"
+          ]
+        }
+      }
+    },
+    {
+      "direction": "downstream",
+      "rust_namespace": "merlin::downstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.execution",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.ds",
+      "requirement": [
+        "REQ-EXEC-PLAN",
+        "REQ-EXEC-CLIENTS"
+      ],
+      "checklist": [
+        "EXEC-PLAN",
+        "EXEC-CLIENTS"
+      ],
+      "evidence": "evidence.execution",
+      "status": "status.execution",
+      "operation": "merlin.downstream.FullLoopRequest.with_execution_policy",
+      "rust_type_method": {
+        "export": "merlin::downstream::FullLoopRequest",
+        "source_file": "bindings/python/src/full_loop/request.rs",
+        "symbol": "with_execution_policy",
+        "signature": "pub fn with_execution_policy(&self, policy: ExecutionPolicy) -> ApiResult<Self>",
+        "mapping": "Native binding calls the named public Rust method and returns an owned Python projection.",
+        "delegated_operation": "merlin::downstream::FullLoopRequest::with_execution_policy"
+      },
+      "python_namespace": "merlin.downstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "name": "with_execution_policy",
+        "kind": "method",
+        "signature": "(self, /, policy)",
+        "declaration": "merlin.downstream.FullLoopRequest.with_execution_policy(self, /, policy)"
+      },
+      "error_behavior": "errors.native",
+      "report_contract": {
+        "python_return": "FullLoopRequest",
+        "scope": "Stages a validated independent request for the candidate policy using the accepted profile and captures. The original remains available."
+      },
+      "tests": {
+        "rust": [
+          "crates/ofdm/src/api/full_loop/control/retention_tests.rs::admitted_payload_placement_is_reused_by_preview_and_both_run_paths"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_full_loop.py::FullLoopTests.test_execution_policy_units_plan_and_real_partial_word"
+          ]
+        }
+      }
+    },
+    {
+      "direction": "downstream",
+      "rust_namespace": "merlin::downstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.execution",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.ds",
+      "requirement": [
+        "REQ-EXEC-PLAN",
+        "REQ-EXEC-CLIENTS"
+      ],
+      "checklist": [
+        "EXEC-PLAN",
+        "EXEC-CLIENTS"
+      ],
+      "evidence": "evidence.execution",
+      "status": "status.execution",
+      "operation": "merlin.downstream.FullLoopRequest.execution_plan",
+      "rust_type_method": {
+        "export": "merlin::downstream::FullLoopRequest",
+        "source_file": "bindings/python/src/full_loop/request.rs",
+        "symbol": "execution_plan",
+        "signature": "pub fn execution_plan(&self) -> ApiResult<ExecutionPlan>",
+        "mapping": "Native binding calls the named public Rust method and returns an owned Python projection.",
+        "delegated_operation": "merlin::downstream::FullLoopRequest::execution_plan"
+      },
+      "python_namespace": "merlin.downstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "name": "execution_plan",
+        "kind": "method",
+        "signature": "(self, /)",
+        "declaration": "merlin.downstream.FullLoopRequest.execution_plan(self, /)"
+      },
+      "error_behavior": "errors.native",
+      "report_contract": {
+        "python_return": "dict",
+        "scope": "Reads the already admitted allocation geometry and meaningful capacity of this immutable request without repeating placement."
+      },
+      "tests": {
+        "rust": [
+          "crates/ofdm/src/api/full_loop/control/retention_tests.rs::admitted_payload_placement_is_reused_by_preview_and_both_run_paths"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_full_loop.py::FullLoopTests.test_execution_policy_units_plan_and_real_partial_word"
+          ]
+        }
+      }
+    },
+    {
+      "direction": "downstream",
+      "rust_namespace": "merlin::downstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.execution",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.ds",
+      "requirement": [
+        "REQ-EXEC-RESULTS",
+        "REQ-EXEC-CLIENTS"
+      ],
+      "checklist": [
+        "EXEC-RESULTS",
+        "EXEC-CLIENTS"
+      ],
+      "evidence": "evidence.execution",
+      "status": "status.execution",
+      "operation": "merlin.downstream.FullLoopResult.execution_progress",
+      "rust_type_method": {
+        "export": "merlin::downstream::FullLoopResult",
+        "source_file": "bindings/python/src/full_loop/result.rs",
+        "symbol": "execution_progress",
+        "signature": "pub fn execution_progress(&self) -> ExecutionProgress",
+        "mapping": "Native binding calls the named public Rust method and returns an owned Python projection.",
+        "delegated_operation": "merlin::downstream::FullLoopResult::execution_progress"
+      },
+      "python_namespace": "merlin.downstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "name": "execution_progress",
+        "kind": "method",
+        "signature": "(self, /)",
+        "declaration": "merlin.downstream.FullLoopResult.execution_progress(self, /)"
+      },
+      "error_behavior": "errors.native",
+      "report_contract": {
+        "python_return": "dict",
+        "scope": "Reads actual meaningful source, transfer, recovery and independent comparison counts including cancelled or partial work. Unsupported counters remain absent."
+      },
+      "tests": {
+        "rust": [
+          "crates/ofdm/src/api/full_loop/control/retention_tests.rs::admitted_payload_placement_is_reused_by_preview_and_both_run_paths",
+          "crates/ofdm/tests/api_full_loop.rs::payload_policy_counts_systematic_positions_before_the_complete_word_leaves_tx"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_full_loop.py::FullLoopTests.test_execution_policy_units_plan_and_real_partial_word"
+          ]
+        }
+      }
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "merlin::upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.execution",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-EXEC-PLAN",
+        "REQ-EXEC-CLIENTS"
+      ],
+      "checklist": [
+        "EXEC-PLAN",
+        "EXEC-CLIENTS"
+      ],
+      "evidence": "evidence.execution",
+      "status": "status.execution",
+      "operation": "merlin.upstream.Simulation.execution_plan",
+      "rust_type_method": {
+        "export": "merlin::upstream::Simulation",
+        "source_file": "bindings/python/src/upstream/simulation.rs",
+        "symbol": "execution_plan",
+        "signature": "pub fn execution_plan( &self, policy: ExecutionPolicy, ) -> ApiResult<ExecutionPlan>",
+        "mapping": "Native binding calls the named public Rust method and returns an owned Python projection.",
+        "delegated_operation": "merlin::upstream::Simulation::execution_plan"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "name": "execution_plan",
+        "kind": "method",
+        "signature": "(self, /, policy)",
+        "declaration": "merlin.upstream.Simulation.execution_plan(self, /, policy)"
+      },
+      "error_behavior": "errors.native",
+      "report_contract": {
+        "python_return": "dict",
+        "scope": "Plans the candidate against admitted native grant geometry without changing accepted options. Physical duration describes scheduled transmit samples."
+      },
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/execution_policy.rs::small_nonbyte_mtu_and_multiple_grants_exercise_both_numerologies",
+          "crates/ofdma/tests/execution_policy.rs::mixed_profile_word_crossing_and_oversize_or_zero_reject_without_session_changes",
+          "crates/ofdma/tests/execution_policy.rs::represented_external_map_cannot_be_repeated_by_a_payload_request"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_upstream_execution_policy.py::UpstreamExecutionPolicyTests.test_plan_execution_roundtrip_and_original_measurement_association",
+            "bindings/python/tests/test_upstream_execution_policy.py::UpstreamExecutionPolicyTests.test_basic_project_session_roundtrip_and_atomic_failed_policy"
+          ]
+        }
+      }
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "merlin::upstream",
+      "input_ownership": "ownership.mutable",
+      "units": "units.execution",
+      "lifecycle_behavior": "lifecycle.configure",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-EXEC-CLIENTS"
+      ],
+      "checklist": [
+        "EXEC-CLIENTS"
+      ],
+      "evidence": "evidence.execution",
+      "status": "status.execution",
+      "operation": "merlin.upstream.Simulation.set_execution_policy",
+      "rust_type_method": {
+        "export": "merlin::upstream::Simulation",
+        "source_file": "bindings/python/src/upstream/simulation.rs",
+        "symbol": "set_execution_policy",
+        "signature": "pub fn set_execution_policy(&mut self, policy: ExecutionPolicy) -> ApiResult<()>",
+        "mapping": "Native binding calls the named public Rust method and returns an owned Python projection.",
+        "delegated_operation": "merlin::upstream::Simulation::set_execution_policy"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "name": "set_execution_policy",
+        "kind": "method",
+        "signature": "(self, /, policy)",
+        "declaration": "merlin.upstream.Simulation.set_execution_policy(self, /, policy)"
+      },
+      "error_behavior": "errors.native",
+      "report_contract": {
+        "python_return": "None",
+        "scope": "Validates the count and native schedule before installing the session option. A failed change preserves the accepted policy and measurement provenance."
+      },
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/execution_policy.rs::small_nonbyte_mtu_and_multiple_grants_exercise_both_numerologies",
+          "crates/ofdma/tests/execution_policy.rs::mixed_profile_word_crossing_and_oversize_or_zero_reject_without_session_changes",
+          "crates/pnm-input/tests/project.rs::upstream_policy_roundtrip_honors_measured_and_canonical_lineage"
+        ],
+        "python": {
+          "status": "installed native method",
+          "cases": [
+            "bindings/python/tests/test_upstream_execution_policy.py::UpstreamExecutionPolicyTests.test_basic_project_session_roundtrip_and_atomic_failed_policy",
+            "bindings/python/tests/test_upstream_execution_policy.py::UpstreamExecutionPolicyTests.test_plan_execution_roundtrip_and_original_measurement_association"
+          ]
+        }
+      }
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "merlin::upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.execution",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-EXEC-CLIENTS"
+      ],
+      "checklist": [
+        "EXEC-CLIENTS"
+      ],
+      "evidence": "evidence.execution",
+      "status": "status.execution",
+      "operation": "merlin.upstream.ExperimentOptions.execution_policy",
+      "rust_type_method": {
+        "export": "merlin::upstream::ExperimentOptions",
+        "source_file": "bindings/python/src/upstream/configuration.rs",
+        "symbol": "execution_policy",
+        "signature": "Typed Rust field or variant conversion; no separate public Rust method.",
+        "mapping": "Reads the existing native field from the owned Rust options."
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "installed native property",
+        "name": "execution_policy",
+        "kind": "property",
+        "signature": null,
+        "declaration": "merlin.upstream.ExperimentOptions.execution_policy"
+      },
+      "error_behavior": "errors.native",
+      "report_contract": {
+        "python_return": "dict",
+        "scope": "Reads an owned mapping of the accepted upstream runtime option. An omitted option retains allocation mode."
+      },
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/project.rs::upstream_policy_roundtrip_honors_measured_and_canonical_lineage",
+          "crates/ofdma/tests/execution_policy.rs::small_nonbyte_mtu_and_multiple_grants_exercise_both_numerologies",
+          "crates/ofdma/tests/execution_policy.rs::mixed_profile_word_crossing_and_oversize_or_zero_reject_without_session_changes"
+        ],
+        "python": {
+          "status": "installed native property",
+          "cases": [
+            "bindings/python/tests/test_upstream_execution_policy.py::UpstreamExecutionPolicyTests.test_basic_project_session_roundtrip_and_atomic_failed_policy",
+            "bindings/python/tests/test_upstream_execution_policy.py::UpstreamExecutionPolicyTests.test_plan_execution_roundtrip_and_original_measurement_association"
+          ]
+        }
+      }
+    },
+    {
+      "direction": "common",
+      "rust_namespace": "merlin::common",
+      "input_ownership": "ownership.owned",
+      "units": "units.execution",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.common",
+      "requirement": [
+        "REQ-PRBS-LENGTH-01",
+        "REQ-EXEC-CLIENTS"
+      ],
+      "checklist": [
+        "PRBS-LENGTH-01",
+        "EXEC-CLIENTS"
+      ],
+      "evidence": "evidence.execution",
+      "status": "status.execution",
+      "operation": "merlin.common.payload_policy",
+      "rust_type_method": {
+        "export": "merlin::common::PayloadAmount",
+        "source_file": "bindings/python/src/execution.rs",
+        "symbol": "payload_policy",
+        "signature": "pub fn checked_bits(self) -> Option<u64>",
+        "mapping": "Native binding calls the named public Rust method and returns an owned Python projection.",
+        "delegated_operation": "merlin::common::PayloadAmount::checked_bits"
+      },
+      "python_namespace": "merlin.common",
+      "python_type_method": {
+        "availability": "installed native function",
+        "name": "payload_policy",
+        "kind": "function",
+        "signature": "(value, unit)",
+        "declaration": "merlin.common.payload_policy(value, unit)"
+      },
+      "error_behavior": "errors.native",
+      "report_contract": {
+        "python_return": "dict",
+        "scope": "Converts a positive input count in the chosen bits, bytes, KiB or MiB unit to an exact meaningful u64 bit count. Overflow and zero fail. Python returns a policy mapping."
+      },
+      "tests": {
+        "rust": [
+          "crates/phy-api/src/payload.rs::payload_units_preserve_bit_precision_and_reject_overflow"
+        ],
+        "python": {
+          "status": "installed native function",
+          "cases": [
+            "bindings/python/tests/test_execution_policy.py::ExecutionPolicyTests.test_units_and_exact_width",
+            "bindings/python/tests/test_execution_policy.py::ExecutionPolicyTests.test_invalid_counts_and_policy_shape"
+          ]
+        }
+      }
+    },
+    {
+      "direction": "common",
+      "rust_namespace": "merlin::common",
+      "input_ownership": "ownership.owned",
+      "units": "units.execution",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.common",
+      "requirement": [
+        "REQ-PRBS-LENGTH-01",
+        "REQ-EXEC-CLIENTS"
+      ],
+      "checklist": [
+        "PRBS-LENGTH-01",
+        "EXEC-CLIENTS"
+      ],
+      "evidence": "evidence.execution",
+      "status": "status.execution",
+      "operation": "merlin.common.validate_execution_policy",
+      "rust_type_method": {
+        "export": "merlin::common::ExecutionPolicy",
+        "source_file": "bindings/python/src/execution.rs",
+        "symbol": "validate_execution_policy",
+        "signature": "Typed Rust field or variant conversion; no separate public Rust method.",
+        "mapping": "Admits the public Rust policy variants through checked native argument conversion and serializes the validated value."
+      },
+      "python_namespace": "merlin.common",
+      "python_type_method": {
+        "availability": "installed native function",
+        "name": "validate_execution_policy",
+        "kind": "function",
+        "signature": "(mapping)",
+        "declaration": "merlin.common.validate_execution_policy(mapping)"
+      },
+      "error_behavior": "errors.native",
+      "report_contract": {
+        "python_return": "dict",
+        "scope": "Validates a strict shared allocation or positive exact-payload mapping and returns an owned canonical mapping. Rejects unknown keys, modes, coercion, zero and overflow."
+      },
+      "tests": {
+        "rust": [
+          "crates/phy-api/src/execution.rs::policy_wire_preserves_exact_bits_and_validates_shape"
+        ],
+        "python": {
+          "status": "installed native function",
+          "cases": [
+            "bindings/python/tests/test_execution_policy.py::ExecutionPolicyTests.test_units_and_exact_width",
+            "bindings/python/tests/test_execution_policy.py::ExecutionPolicyTests.test_invalid_counts_and_policy_shape"
+          ]
+        }
+      }
     }
   ],
   "native_type_exports": {
@@ -78251,7 +79658,7 @@
         "name": "ExperimentOptions",
         "canonical_name": "ExperimentOptions",
         "module": "merlin.upstream",
-        "signature": "(grants=1, maximum_samples=16777216, chunk_samples=4096, timeout_ms=30000, retained_points=4096, retained_taps=None)",
+        "signature": "(grants=1, maximum_samples=16777216, chunk_samples=4096, timeout_ms=30000, retained_points=4096, retained_taps=None, *, execution_policy=None)",
         "constructible": true
       },
       {
@@ -78932,7 +80339,8 @@
       "scope": "Six additive capture-source methods; installed source, legacy capture, measured admission, namespace and downstream import regressions."
     },
     "docs/development/local/unified-qt-workbench/file-01-options/native/native-exports.json",
-    "docs/development/local/unified-qt-workbench/file-01-edited-configuration/native/native-exports.json"
+    "docs/development/local/unified-qt-workbench/file-01-edited-configuration/native/native-exports.json",
+    "docs/development/local/ofcfg-audit/native-exports.json"
   ],
   "historical_rust_export_corrections": [
     {
@@ -79596,6 +81004,69 @@
             "cases": [
               "bindings/python/tests/test_namespaces.py::NamespaceImports.test_stub_signatures_and_root_alias",
               "bindings/python/tests/test_namespaces.py::NamespaceImports.test_common_control_bridge"
+            ],
+            "scope": "Named owner regressions and exact installed metadata; no assertion of every getter branch or constant being a separate scientific experiment."
+          }
+        },
+        "evidence": "evidence.native",
+        "status": "status.native"
+      }
+    },
+    {
+      "collection": "python_operations",
+      "operation": "merlin.upstream.ExperimentOptions.__init__",
+      "base_commit": "0cb02ca9ec5d8daa99cb4e0a46adf6c3fd4ed96f",
+      "reason": "Appends the optional keyword-only execution_policy argument. Every earlier positional default and accepted constructor call remains valid.",
+      "prior_row_sha256": "23ac0140db3316e6d64d9204c055e61cc832608d09c2e3f52d92ea8ec4b8cc54",
+      "prior_row": {
+        "direction": "upstream",
+        "operation": "merlin.upstream.ExperimentOptions.__init__",
+        "rust_namespace": "merlin::upstream",
+        "rust_type_method": {
+          "export": "merlin::upstream::ExperimentOptions",
+          "source_file": "bindings/python/src/upstream/configuration.rs",
+          "symbol": "PyOptions",
+          "signature": "Typed Rust value/field/variant conversion; no separate public Rust function",
+          "mapping": "Native checked argument/result conversion or composition over the named Rust type and listed public operations. Public field/variant/Serde projections have no invented core method; source_file names their actual Rust adapter.",
+          "delegated_operation": null,
+          "delegated_operations": []
+        },
+        "python_namespace": "merlin.upstream",
+        "python_type_method": {
+          "availability": "installed native constructor",
+          "name": "__init__",
+          "kind": "constructor",
+          "signature": "(grants=1, maximum_samples=16777216, chunk_samples=4096, timeout_ms=30000, retained_points=4096, retained_taps=None)",
+          "declaration": "ExperimentOptions(grants=1, maximum_samples=16777216, chunk_samples=4096, timeout_ms=30000, retained_points=4096, retained_taps=None)",
+          "result_annotation": "None"
+        },
+        "input_ownership": "ownership.owned",
+        "units": "units.none",
+        "error_behavior": "errors.native",
+        "lifecycle_behavior": "lifecycle.inspect",
+        "report_contract": {
+          "python_return": "None",
+          "rust_type": "merlin::upstream::ExperimentOptions",
+          "scope": "Native owned conversion of the declared Rust type/field/result. Optional values remain None; JSON preserves the shared versioned Rust schema. No separate Python scientific result."
+        },
+        "compatibility": "compatibility.us",
+        "requirement": [
+          "REQ-COM-API-09",
+          "REQ-COM-API-08",
+          "REQ-US-API-02"
+        ],
+        "checklist": [
+          "INT-PY-01"
+        ],
+        "tests": {
+          "rust": [
+            "crates/ofdma/tests/experiment.rs::both_numerologies_high_level_exact_source_coverage_and_owned_results"
+          ],
+          "python": {
+            "status": "installed native availability/signature plus owner behavior regression",
+            "cases": [
+              "bindings/python/tests/test_namespaces.py::NamespaceImports.test_stub_signatures_and_root_alias",
+              "bindings/python/tests/test_upstream_experiment.py::NativeTests.test_actual_native_exports_defaults_errors_and_lifetime"
             ],
             "scope": "Named owner regressions and exact installed metadata; no assertion of every getter branch or constant being a separate scientific experiment."
           }

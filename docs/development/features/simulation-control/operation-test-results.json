@@ -1,0 +1,225 @@
+{
+  "scope": "Execution policy and quantity, admission planning and actual progress on the public Rust and installed native Python APIs. The named cases are targeted subsets of actual runs, plus separately executed direct controller/sweep coverage.",
+  "platform": "Ubuntu Linux x86_64, CPython 3.10.12, Rust 1.85.1",
+  "inputs": {
+    "wheel": "docs/development/local/simulation-control/final-wheel/merlin_ofdm-0.5.1-cp310-cp310-linux_x86_64.whl",
+    "wheel_sha256": "5a33399be12f311b7348791f596c2c360b6ef8c267e9c6e46fe2e18ae212d341",
+    "native_sha256": "b4cccc872707e97456c777e5662f93a00905fcd5ed3b9a995567f604052caedc",
+    "compiled_scientific_source": "49c14e204c6ec9cde0cfa949fe29ba39a0dfbf34",
+    "rust_facade_regression": "f5183d95945459780a124b1b5a3eb93d17cb66db",
+    "additional_installed_controller_regression": "076f89aaa9c5b4662b4508647ef93df2b2f5cbf0",
+    "direct_reference_manifest": {
+      "path": "docs/development/local/simulation-control/final-native-reconciled/references.json",
+      "sha256": "e53176c1fcd33146010ead67227ebe667ed38cf36a4fddd626f2d123c14eb500"
+    },
+    "full_installed_runtime": {
+      "path": "docs/development/local/simulation-control/final-native-reconciled/full-suite-results.json",
+      "sha256": "6e3270c98ae05cf54866110e0c65ea9ea2f354576c7e626c5f7a92d76e2b4746"
+    },
+    "rust_inventory": {
+      "path": "docs/development/local/simulation-control/accepted-rust-exports-full.json",
+      "sha256": "b0506caa515ba333d68a855c0d2cc6faf7cce318316b40d814a70ef5a9c861e6"
+    },
+    "installed_inventory": {
+      "path": "docs/development/local/simulation-control/final-native-reconciled/verified-exports/native-exports.json",
+      "sha256": "a57246d10c22e7dcfda94ff3f42dd0ca27046138f6257c41aefbbad3681251ff"
+    },
+    "api_docs_build": {
+      "path": "docs/development/local/simulation-control/final-native-reconciled/python-docs-verified.stdout",
+      "sha256": "5ef155f0c9cbd9eaf73bbd8e152956e09f44a635e56bb71f64472e431b5b6cfb"
+    }
+  },
+  "inventory": {
+    "rustdoc_methods": 673,
+    "documented_rust_methods_and_hidden_helpers": 675,
+    "native_class_operations": 632,
+    "native_module_functions": 2,
+    "documented_python_import_pages": 202
+  },
+  "validation_details": {
+    "full_installed_baseline_passed": 239,
+    "additional_installed_passed": 1,
+    "installed_sources_matching_repository": 11,
+    "wheel_notice_entries": 196,
+    "rust_reference_commands": 40,
+    "rust_reference_environment_bindings": 38,
+    "distinct_reference_files": 46,
+    "regenerated_reference": "Re-ran the downstream retained-footprint Rust example for cached prepared timing. Eight cases added exactly 168 retained bytes to plan and request. The frozen earlier manifest and failed first attempt remain under final-native-installed/.",
+    "initial_cancel_observation": "The initial full run also returned RuntimeExceeded in the thread-cancel fixture. The unchanged standalone case passed three times and the final complete installed run passed it once."
+  },
+  "runs": [
+    {
+      "command": [
+        "scripts/test-local.sh",
+        "workspace"
+      ],
+      "source_receipt": {
+        "path": "docs/development/local/simulation-control/final-workspace.log",
+        "sha256": "d0f0b22a03b58c1acda0d02a926b76a0507c09a8100b71e996564464d824c27e"
+      },
+      "scope": "Operation-specific subset of 978 passing workspace cases.",
+      "exit_code": 0,
+      "passed": 8,
+      "cases": [
+        {
+          "test_file": "crates/ofdm/src/api/full_loop/control/retention_tests.rs",
+          "qualified_test_case": "admitted_payload_placement_is_reused_by_preview_and_both_run_paths"
+        },
+        {
+          "test_file": "crates/ofdm/tests/api_full_loop.rs",
+          "qualified_test_case": "payload_policy_counts_systematic_positions_before_the_complete_word_leaves_tx"
+        },
+        {
+          "test_file": "crates/ofdma/tests/execution_policy.rs",
+          "qualified_test_case": "mixed_profile_word_crossing_and_oversize_or_zero_reject_without_session_changes"
+        },
+        {
+          "test_file": "crates/ofdma/tests/execution_policy.rs",
+          "qualified_test_case": "represented_external_map_cannot_be_repeated_by_a_payload_request"
+        },
+        {
+          "test_file": "crates/ofdma/tests/execution_policy.rs",
+          "qualified_test_case": "small_nonbyte_mtu_and_multiple_grants_exercise_both_numerologies"
+        },
+        {
+          "test_file": "crates/phy-api/src/execution.rs",
+          "qualified_test_case": "policy_wire_preserves_exact_bits_and_validates_shape"
+        },
+        {
+          "test_file": "crates/phy-api/src/payload.rs",
+          "qualified_test_case": "payload_units_preserve_bit_precision_and_reject_overflow"
+        },
+        {
+          "test_file": "crates/pnm-input/tests/project.rs",
+          "qualified_test_case": "upstream_policy_roundtrip_honors_measured_and_canonical_lineage"
+        }
+      ]
+    },
+    {
+      "command": [
+        "scripts/cargo-local.sh",
+        "test",
+        "--manifest-path",
+        "apps/qt/Cargo.toml",
+        "--locked",
+        "--",
+        "--test-threads=1"
+      ],
+      "source_receipt": {
+        "path": "docs/development/local/simulation-control/accepted-qt-tests.log",
+        "sha256": "78d6548e030a48ac86f9589c1c0ccabb481d5cb83aa34ecf3bdafc64dee02ab1"
+      },
+      "scope": "Operation-specific cases from 667 passing Qt Rust tests.",
+      "exit_code": 0,
+      "passed": 1,
+      "cases": [
+        {
+          "test_file": "apps/qt/src/downstream/simulation/closed_loop/session_tests.rs",
+          "qualified_test_case": "execution_preview_and_apply_preserve_policy_until_all_selected_profiles_are_admitted"
+        }
+      ]
+    },
+    {
+      "command": [
+        "scripts/cargo-local.sh",
+        "test",
+        "-p",
+        "merlin",
+        "--features",
+        "native-input",
+        "--locked",
+        "--test",
+        "native_inputs"
+      ],
+      "source_receipt": {
+        "path": "docs/development/local/simulation-control/accepted-facade-tests.log",
+        "sha256": "59a9781516c05b40652c05475773668c248945ee2b643567c1252e5a141cf37e"
+      },
+      "scope": "Focused public Rust operation calls.",
+      "exit_code": 0,
+      "passed": 2,
+      "cases": [
+        {
+          "test_file": "crates/merlin/tests/native_inputs.rs",
+          "qualified_test_case": "downstream_controllers_preview_apply_and_preserve_the_last_valid_policy"
+        },
+        {
+          "test_file": "crates/merlin/tests/native_inputs.rs",
+          "qualified_test_case": "downstream_sweep_execution_policy_preserves_all_original_profile_requests"
+        }
+      ]
+    },
+    {
+      "command": [
+        "python",
+        "-I",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "bindings/python/tests",
+        "-v"
+      ],
+      "source_receipt": {
+        "path": "docs/development/local/simulation-control/final-native-reconciled/full-suite-results.json",
+        "sha256": "6e3270c98ae05cf54866110e0c65ea9ea2f354576c7e626c5f7a92d76e2b4746"
+      },
+      "scope": "Operation-specific subset of all 239 passing installed-wheel cases.",
+      "exit_code": 0,
+      "passed": 5,
+      "cases": [
+        {
+          "test_file": "bindings/python/tests/test_execution_policy.py",
+          "qualified_test_case": "ExecutionPolicyTests.test_invalid_counts_and_policy_shape"
+        },
+        {
+          "test_file": "bindings/python/tests/test_execution_policy.py",
+          "qualified_test_case": "ExecutionPolicyTests.test_units_and_exact_width"
+        },
+        {
+          "test_file": "bindings/python/tests/test_full_loop.py",
+          "qualified_test_case": "FullLoopTests.test_execution_policy_units_plan_and_real_partial_word"
+        },
+        {
+          "test_file": "bindings/python/tests/test_upstream_execution_policy.py",
+          "qualified_test_case": "UpstreamExecutionPolicyTests.test_basic_project_session_roundtrip_and_atomic_failed_policy"
+        },
+        {
+          "test_file": "bindings/python/tests/test_upstream_execution_policy.py",
+          "qualified_test_case": "UpstreamExecutionPolicyTests.test_plan_execution_roundtrip_and_original_measurement_association"
+        }
+      ]
+    },
+    {
+      "command": [
+        "python",
+        "-I",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "bindings/python/tests",
+        "-p",
+        "test_api.py",
+        "-k",
+        "test_execution_policy_preview_and_apply",
+        "-v"
+      ],
+      "source_receipt": {
+        "path": "docs/development/local/simulation-control/final-native-reconciled/ds-controller.stderr",
+        "sha256": "42213e722f09615e64148c7d62507c333b966e90f169f5cb50c9ade4280a05ea"
+      },
+      "scope": "Additional installed case. Three complete native runs verify allocation, applied 7-bit policy after rejected replacement, and restored allocation.",
+      "exit_code": 0,
+      "passed": 1,
+      "cases": [
+        {
+          "test_file": "bindings/python/tests/test_api.py",
+          "qualified_test_case": "SimulationTests.test_execution_policy_preview_and_apply_through_both_controller_names"
+        }
+      ]
+    }
+  ]
+}
