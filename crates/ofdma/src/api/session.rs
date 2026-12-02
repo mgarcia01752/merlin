@@ -280,6 +280,33 @@ impl Simulation {
             grid,
         })
     }
+    /// Inspects an advertised IUC using the same pilot geometry as the upstream transmitter.
+    /// # Arguments
+    /// * `iuc` - Advertised profile identity, independent of the current grant choice.
+    /// * `mode` - A full-profile pattern template, or the actual admitted base grant.
+    /// * `request` - Physical viewport and positive output bin budget. Each symbol retains a column.
+    /// # Returns
+    /// Owned exact cells or bounded carrier aggregates, leaving generation, source and scheduling unchanged.
+    /// # Errors
+    /// Rejects absent settings, unsupported profile, unmatched scheduled IUC, invalid frame, extent or budget.
+    pub fn pilot_pattern(
+        &self,
+        iuc: u8,
+        mode: super::PilotPatternMode,
+        request: super::ResourceGridRequest,
+    ) -> ApiResult<super::PilotPatternSnapshot> {
+        let configuration = self
+            .configuration
+            .as_ref()
+            .ok_or(ApiError::MissingSetting)?;
+        Ok(crate::resources::pilot_view::project(
+            &configuration.us_configuration,
+            self.generation,
+            iuc,
+            mode,
+            request,
+        )?)
+    }
     /// Inspects configured C, deterministic H or their composite without starting a simulation.
     /// # Arguments
     /// * `request` - Original base-grant symbol/frequency window, finite budget and impulse opt-in.

@@ -12,6 +12,7 @@ use merlin_api::{
     RetainedFootprint,
 };
 mod builder;
+pub(crate) use builder::EffectiveCarrierRole;
 pub use builder::{
     BasicOfdmaConfiguration, BasicOfdmaError, BasicProfileInspection, BASIC_OFDMA_FORMAT,
 };

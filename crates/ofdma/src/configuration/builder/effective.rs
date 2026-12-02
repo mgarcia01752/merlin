@@ -15,58 +15,23 @@ use crate::{
 use serde::Serialize;
 use serde_json::{json, Value};
 
-#[derive(Serialize)]
-struct EffectiveSpan {
-    first: usize,
-    last: usize,
-    role: &'static str,
-    source: &'static str,
+/// Frequency-plan classification independent of scheduling and pilot symbols.
+#[derive(Copy, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum EffectiveCarrierRole {
+    Unused,
+    Unallocated,
+    Excluded,
+    FixedGuard,
+    Eligible,
 }
 
-/// The physical mask is the effective post-association owner. Typed-only
-/// synthetic profiles have no UCD or RF association and can occupy edge bins.
-fn effective_spans(us: &UsConfiguration, profile: &Profile) -> Vec<EffectiveSpan> {
-    let mode = us.waveform().numerology();
-    let n = mode.fft_len();
-    let from_ucd = us.ucd_origin_hz.is_some();
-    let mut bins = vec![
-        if from_ucd {
-            ("unused", "effective_ucd.unused_bands")
-        } else {
-            ("unallocated", "typed.profile")
-        };
-        n
-    ];
-    for &index in us.excluded() {
-        bins[index] = ("excluded", "unknown_exclusion_provenance");
-    }
-    if from_ucd {
-        let guard = mode.fixed_guard_bins();
-        bins[..guard].fill(("fixed_guard", "phy.fixed_fft_guard"));
-        bins[n - guard..].fill(("fixed_guard", "phy.fixed_fft_guard"));
-    }
-    for slot in profile.minislots() {
-        bins[slot.first_carrier..slot.first_carrier + mode.carriers_per_minislot()]
-            .fill(("eligible", "effective.profile"));
-    }
-    let mut spans = vec![];
-    let mut first = 0;
-    while first < n {
-        let (role, source) = bins[first];
-        let end = first
-            + bins[first..]
-                .iter()
-                .take_while(|&&marker| marker == (role, source))
-                .count();
-        spans.push(EffectiveSpan {
-            first,
-            last: end - 1,
-            role,
-            source,
-        });
-        first = end;
-    }
-    spans
+#[derive(Serialize)]
+pub(crate) struct EffectiveSpan {
+    pub(crate) first: usize,
+    pub(crate) last: usize,
+    pub(crate) role: EffectiveCarrierRole,
+    source: &'static str,
 }
 
 fn alignment_extents(
@@ -74,9 +39,12 @@ fn alignment_extents(
     spans: &[EffectiveSpan],
     spacing: u32,
 ) -> Option<([u64; 2], [u64; 2])> {
-    let mut active = spans
-        .iter()
-        .filter(|span| matches!(span.role, "eligible" | "unused"));
+    let mut active = spans.iter().filter(|span| {
+        matches!(
+            span.role,
+            EffectiveCarrierRole::Eligible | EffectiveCarrierRole::Unused
+        )
+    });
     let first = active.next()?;
     let last = active.next_back().unwrap_or(first);
     let centers = [axis[first.first], axis[last.last]];
@@ -91,6 +59,90 @@ fn same_rf(candidate: &ConfigurationPreset, generated: &ConfigurationPreset) -> 
         && a.subcarrier_zero_hz == b.subcarrier_zero_hz
         && a.excluded_bands == b.excluded_bands
         && a.unused_bands == b.unused_bands
+}
+
+impl UsConfiguration {
+    /// Resolve one advertised, unambiguous profile or return a structured admission error.
+    pub(crate) fn profile_for_iuc(&self, iuc: u8) -> crate::PhyResult<&Profile> {
+        let mut matches = self
+            .profiles()
+            .iter()
+            .filter(|profile| profile.iuc() == iuc);
+        let profile = matches
+            .next()
+            .ok_or_else(|| invalid("profile.unadvertised_iuc"))?;
+        if matches.next().is_some() {
+            return Err(invalid("profile.ambiguous_iuc"));
+        }
+        Ok(profile)
+    }
+
+    /// The physical mask is the effective post-association owner. Typed-only
+    /// synthetic profiles have no UCD or RF association and can occupy edge bins.
+    pub(crate) fn effective_spans(&self, profile: &Profile) -> Vec<EffectiveSpan> {
+        let mode = self.waveform().numerology();
+        let n = mode.fft_len();
+        let from_ucd = self.ucd_origin_hz.is_some();
+        let mut bins = vec![
+            if from_ucd {
+                (EffectiveCarrierRole::Unused, "effective_ucd.unused_bands")
+            } else {
+                (EffectiveCarrierRole::Unallocated, "typed.profile")
+            };
+            n
+        ];
+        for &index in self.excluded() {
+            bins[index] = (
+                EffectiveCarrierRole::Excluded,
+                "unknown_exclusion_provenance",
+            );
+        }
+        if from_ucd {
+            let guard = mode.fixed_guard_bins();
+            bins[..guard].fill((EffectiveCarrierRole::FixedGuard, "phy.fixed_fft_guard"));
+            bins[n - guard..].fill((EffectiveCarrierRole::FixedGuard, "phy.fixed_fft_guard"));
+        }
+        for slot in profile.minislots() {
+            bins[slot.first_carrier..slot.first_carrier + mode.carriers_per_minislot()]
+                .fill((EffectiveCarrierRole::Eligible, "effective.profile"));
+        }
+        let mut spans = vec![];
+        let mut first = 0;
+        while first < n {
+            let (role, source) = bins[first];
+            let end = first
+                + bins[first..]
+                    .iter()
+                    .take_while(|&&marker| marker == (role, source))
+                    .count();
+            spans.push(EffectiveSpan {
+                first,
+                last: end - 1,
+                role,
+                source,
+            });
+            first = end;
+        }
+        spans
+    }
+
+    /// Return authoritative carrier centers when the effective configuration supplies UCD tuning.
+    pub(crate) fn rf_centers(&self) -> Option<Vec<u64>> {
+        self.ucd_origin_hz
+            .map(|origin| carrier_centers(origin, self.waveform().numerology()))
+    }
+}
+
+impl Profile {
+    /// Partition this profile using the same effective groups reported by the IUC inspector.
+    pub(crate) fn loading_groups(&self, width: usize) -> Vec<super::profiles::Group> {
+        group_slots(
+            self.minislots()
+                .iter()
+                .map(|slot| (slot.first_carrier, slot.loading, slot.pilot_pattern)),
+            width,
+        )
+    }
 }
 
 impl Simulation {
@@ -110,24 +162,12 @@ impl Simulation {
             .configuration()
             .ok_or(ApiError::MissingSetting)?
             .us_configuration;
-        let mut matches = us.profiles().iter().filter(|p| p.iuc() == iuc);
-        let profile = matches
-            .next()
-            .ok_or_else(|| invalid("profile.unadvertised_iuc"))?;
-        if matches.next().is_some() {
-            return Err(invalid("profile.ambiguous_iuc").into());
-        }
+        let profile = us.profile_for_iuc(iuc)?;
         let mode = us.waveform().numerology();
         let width = mode.carriers_per_minislot();
-        let spans = effective_spans(us, profile);
-        let groups = group_slots(
-            profile
-                .minislots()
-                .iter()
-                .map(|slot| (slot.first_carrier, slot.loading, slot.pilot_pattern)),
-            width,
-        );
-        let axis = us.ucd_origin_hz.map(|origin| carrier_centers(origin, mode));
+        let spans = us.effective_spans(profile);
+        let groups = profile.loading_groups(width);
+        let axis = us.rf_centers();
         let extents = axis
             .as_deref()
             .and_then(|axis| alignment_extents(axis, &spans, mode.spacing_hz()));

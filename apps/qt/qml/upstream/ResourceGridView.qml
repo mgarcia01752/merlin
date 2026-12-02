@@ -111,14 +111,8 @@ ColumnLayout {
     }
 
     // Resolve the palette once per theme change, rather than once per drawn cell.
-    readonly property var roleColors: ({
-            data: theme.qamData,
-            complementary: theme.txScatteredPilot,
-            known_pilot: theme.txPlc,
-            zero_loaded: theme.statusAttention,
-            excluded: theme.statusError,
-            unallocated: theme.line
-        })
+    property ResourceRolePalette palette: ResourceRolePalette { theme: view.theme }
+    readonly property var roleColors: palette.colors
     readonly property var pendingWindow: presentationOwner.value ? presentationOwner.value.pendingWindow : null
     readonly property var pendingWindowContext: presentationOwner.value ? presentationOwner.value.pendingWindowContext : null
     readonly property var pendingGrant: presentationOwner.value ? presentationOwner.value.pendingGrant : null

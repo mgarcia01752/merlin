@@ -860,6 +860,78 @@ implementation. None earned graphical acceptance.
 <a id="task-iuc-ui-05"></a>IUC-UI-05 ·
 <a id="task-iuc-ui-06"></a>IUC-UI-06.
 
+### Upstream OFDMA pilot visualization
+
+<a id="task-us-pilot-spec"></a>
+- [x] **US-PILOT-SPEC** Review pinned DOCSIS geometry and existing owners.
+  Requirements: [REQ-US-PILOT-VIEW-01](../requirements.md#req-us-pilot-view-01).
+  Architecture: [pilot viewer](../architecture.md#upstream-ofdma-pilot-pattern-viewer).
+  Dependencies: OFCFG-M9.
+  Implementation: [pilot masks](../../crates/ofdma/src/resources/pilot_patterns.rs).
+  Tests: [independent figure vectors](../../crates/ofdma/tests/pilot_viewer_vectors.rs).
+  Acceptance: Verify geometry, profile families, edge context, exclusive mask dispositions and applicable 4.0 scope against original figures.
+  Evidence: [local validation](features/simplified-ofdma/pilot-viewer-validation.md#spec).
+
+<a id="task-us-pilot-api"></a>
+- [x] **US-PILOT-API** Project a selected IUC without changing its assignment.
+  Requirements: [REQ-US-PILOT-VIEW-01](../requirements.md#req-us-pilot-view-01).
+  Architecture: [pilot viewer](../architecture.md#upstream-ofdma-pilot-pattern-viewer).
+  Dependencies: US-PILOT-SPEC.
+  Implementation: [public upstream session](../../crates/ofdma/src/api/session.rs), [bounded projection](../../crates/ofdma/src/resources/pilot_view.rs).
+  Tests: [independent figure vectors](../../crates/ofdma/tests/pilot_viewer_vectors.rs).
+  Acceptance: Bound every returned viewport. Distinguish configured geometry from the admitted base grant, preserve physical coordinates, source data and optional identities.
+  Evidence: [local validation](features/simplified-ofdma/pilot-viewer-validation.md#api).
+
+<a id="task-us-pilot-sci"></a>
+- [x] **US-PILOT-SCI** Validate the projection with independent figures and inputs.
+  Requirements: [REQ-US-PILOT-VIEW-01](../requirements.md#req-us-pilot-view-01).
+  Architecture: [pilot viewer](../architecture.md#upstream-ofdma-pilot-pattern-viewer).
+  Dependencies: US-PILOT-API.
+  Implementation: [upstream resources](../../crates/ofdma/src/resources/pilot_patterns.rs).
+  Tests: [independent figure vectors](../../crates/ofdma/tests/pilot_viewer_vectors.rs).
+  Acceptance: Verify literal pilot locations at both spacings, exclusions, zero loading, unselected resources, group changes, limits and missing RF alignment.
+  Evidence: [local validation](features/simplified-ofdma/pilot-viewer-validation.md#sci).
+
+<a id="task-us-pilot-qt"></a>
+- [x] **US-PILOT-QT** Render the passive native pilot instrument.
+  Requirements: [REQ-US-PILOT-VIEW-02](../requirements.md#req-us-pilot-view-02).
+  Architecture: [pilot viewer](../architecture.md#upstream-ofdma-pilot-pattern-viewer).
+  Dependencies: US-PILOT-API.
+  Implementation: [whole-channel view](../../apps/qt/qml/upstream/OfdmaPilotView.qml), [exact minislot chart](../../apps/qt/qml/upstream/PilotMinislotChart.qml).
+  Tests: [fitted plots and navigation](../../apps/qt/tests/upstream/tst_pilot_view.qml), [exact-cell interaction](../../apps/qt/tests/upstream/tst_pilot_minislot.qml).
+  Acceptance: Fit every FFT carrier and frame symbol together with the exact square-cell minislot, all controls and the legend at 960×640 without scrolling. Exercise selection and bounded aggregate rendering.
+  Evidence: [local validation](features/simplified-ofdma/pilot-viewer-validation.md#qt).
+
+<a id="task-us-pilot-nav"></a>
+- [x] **US-PILOT-NAV** Connect profile, UCD and MAP inspection to the viewer.
+  Requirements: [REQ-US-PILOT-VIEW-02](../requirements.md#req-us-pilot-view-02).
+  Architecture: [pilot viewer](../architecture.md#upstream-ofdma-pilot-pattern-viewer).
+  Dependencies: US-PILOT-QT.
+  Implementation: [workspace](../../apps/qt/qml/upstream/OfdmaWorkspace.qml).
+  Tests: [workspace tests](../../apps/qt/tests/upstream/tst_ofdma_workspace.qml), [accepted session and IUC identity](../../apps/qt/src/upstream/workbench/instrument_view/tests.rs).
+  Acceptance: Reuse the viewed IUC, reject mismatched grants, preserve the accepted session and support idle frame, fit, reset, zoom and pan controls.
+  Evidence: [local validation](features/simplified-ofdma/pilot-viewer-validation.md#nav).
+
+<a id="task-us-pilot-vis"></a>
+- [x] **US-PILOT-VIS** Inspect actual native pilot-view screenshots.
+  Requirements: [REQ-US-PILOT-VIEW-02](../requirements.md#req-us-pilot-view-02).
+  Architecture: [pilot viewer](../architecture.md#upstream-ofdma-pilot-pattern-viewer).
+  Dependencies: US-PILOT-NAV.
+  Implementation: [native probe](../../apps/qt/qml/validation/OfdmaWorkspaceProbe.qml).
+  Tests: [native rendering probe](../../apps/qt/qml/validation/OfdmaWorkspaceProbe.qml).
+  Acceptance: Inspect real dark/light renders at both spacings including mixed, unscheduled, scheduled, mask, exact and minimum-size views.
+  Evidence: [local validation](features/simplified-ofdma/pilot-viewer-validation.md#vis).
+
+<a id="task-us-pilot-accept"></a>
+- [x] **US-PILOT-ACCEPT** Verify public consumers, regressions and traceability.
+  Requirements: [REQ-US-PILOT-VIEW-02](../requirements.md#req-us-pilot-view-02).
+  Architecture: [pilot viewer](../architecture.md#upstream-ofdma-pilot-pattern-viewer).
+  Dependencies: US-PILOT-SCI, US-PILOT-VIS.
+  Implementation: [upstream session](../../crates/ofdma/src/api/session.rs), [Qt worker](../../apps/qt/src/upstream/workbench/instruments/workspace.rs).
+  Tests: [installed Python pilot parity](../../bindings/python/tests/test_upstream_pilot_pattern.py), [Python resource consumer](../../bindings/python/tests/test_upstream_resource_grid.py), [Qt integration](../../apps/qt/tests/upstream/tst_ofdma_workspace.qml).
+  Acceptance: Verify Rust, installed Python, native Qt and downstream compatibility, run ARC gates and present the milestone for manual visual review.
+  Evidence: [local validation](features/simplified-ofdma/pilot-viewer-validation.md#accept).
+
 ## Unified Qt presentation refinements
 
 <a id="task-ui-ds-labels-01"></a>

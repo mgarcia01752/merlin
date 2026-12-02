@@ -100,6 +100,10 @@ change to its checklist item, requirements and tests. The
 [earlier manual designer review](features/upstream-burst-profile-designer/design.md)
 preserves the source audit and baseline captures.
 
+The [pilot-pattern validation record](features/simplified-ofdma/pilot-viewer-validation.md)
+links the fitted channel and minislot views to the examples, native screenshots
+and [independent PHY figure checks](features/simplified-ofdma/pilot-pattern-evidence.md).
+
 The [RAVEN upstream RxMER integration plan](features/raven-upstream-rxmer/design.md)
 reviews v0.6.0 adoption, explicit validation changes and the separate
 [RAVEN Codex handoff](features/raven-upstream-rxmer/raven-codex-prompt.md).

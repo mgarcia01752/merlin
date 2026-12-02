@@ -341,7 +341,7 @@ pub(crate) fn view(
     })
 }
 
-fn extent(first: usize, count: usize, total: usize) -> PhyResult<usize> {
+pub(super) fn extent(first: usize, count: usize, total: usize) -> PhyResult<usize> {
     let remaining = total
         .checked_sub(first)
         .filter(|remaining| *remaining > 0)

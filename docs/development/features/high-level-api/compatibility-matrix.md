@@ -501,3 +501,9 @@ and add [four Rust/two installed native cases](../unified-qt-workbench/project-c
 covering both-mode actual execution, typed inventory/selection/seed/wide identity
 edits, saved overrides, ownership, invalid source and independent byte bounds.
 Qt Apply/export consumption and complete FILE01 acceptance remain separate.
+
+## Upstream pilot pattern inspection
+
+| Rust | Native Python | Owner and acceptance |
+| --- | --- | --- |
+| `Simulation::pilot_pattern(iuc: u8, mode: PilotPatternMode, request: ResourceGridRequest) -> ApiResult<PilotPatternSnapshot>` and `PilotPatternSnapshot::to_json()` | `merlin.upstream.Simulation.pilot_pattern(iuc, mode="configured", frame_index=0, first_symbol=0, symbol_count=1, first_carrier=0, carrier_count=0, max_cells=16384)` and snapshot `.to_json()` | [Source contract and bounds](../../../user/upstream/resource-grid.md#inspect-the-pilot-geometry-of-an-advertised-iuc), [public session](../../../../crates/ofdma/src/api/session.rs), [independent vectors](../../../../crates/ofdma/tests/pilot_viewer_vectors.rs), [installed wheel parity](../../../../bindings/python/tests/test_upstream_pilot_pattern.py), [execution evidence](../simplified-ofdma/pilot-viewer-validation.md#accept). |

@@ -140,3 +140,9 @@ checks. M5 requires compatible public inputs and M4 examples. Final acceptance
 adds the cross-consumer, downstream and packaging checks in the
 [compatibility plan](compatibility.md). Each task's status, direct requirements,
 tests and evidence appear in the [official matrix](../../checklist.md#simplified-ofdma-delivery).
+
+## Pilot pattern viewer
+
+The [architecture](../../../architecture.md#upstream-ofdma-pilot-pattern-viewer) and [official tasks](../../checklist.md#upstream-ofdma-pilot-visualization) own the feature. Reuse the ordinary admitted single-CM PHY, profile inspection, base-grant grid, workspace worker, selected IUC and Qt native review probe. The public projection adds the configured unscheduled case and a bounded carrier-bin representation with separate role counts. Exact cells carry authoritative optional RF, loading, group, minislot and grant metadata. The default overview fits the full FFT and full frame. A second exact query shows every cell of an inspected minislot in that frame, using small squares. Preserve the full view during detail selection and size the page to the available window without scrolling. A configured frame has only relative symbol coordinates. Navigate base-grant frames in scheduled mode. Keep configuration drafts and saved projects intact.
+
+Compare positions with the [independent figure vectors and scoped DOCSIS evidence](pilot-pattern-evidence.md) from PHY I20 §7.4.16 Figures 38–42. Inspect actual desktop windows in both themes and at minimum size. [Validation and manual review](pilot-viewer-validation.md).

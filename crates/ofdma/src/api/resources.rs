@@ -4,6 +4,10 @@
  */
 //! Owned idle resource snapshots; numerical projection stays in the resources owner.
 use super::{bounded_json, ApiResult};
+pub use crate::resources::pilot_view::{
+    PilotPatternBin, PilotPatternCounts, PilotPatternDetail, PilotPatternMode, PilotPatternRole,
+    PilotPatternSnapshot,
+};
 pub use crate::resources::view::{
     ResourceGridCell, ResourceGridCounts, ResourceGridRegion, ResourceGridRequest,
     ResourceGridRole, MAX_RESOURCE_GRID_CELLS,
@@ -36,6 +40,17 @@ impl ResourceGridSnapshot {
     /// At most eight MiB of lossless JSON, preserving original coordinates and absent values.
     /// # Errors
     /// Returns a typed serialization/transport failure without altering the snapshot.
+    pub fn to_json(&self) -> ApiResult<String> {
+        bounded_json(self, MAX_RESOURCE_GRID_JSON_BYTES)
+    }
+}
+
+impl PilotPatternSnapshot {
+    /// Exports this owned spatial projection without querying the session again.
+    /// # Returns
+    /// Bounded JSON containing exact cells or per-role aggregate counts.
+    /// # Errors
+    /// Reports the shared resource-grid serialization limit or encoding failure.
     pub fn to_json(&self) -> ApiResult<String> {
         bounded_json(self, MAX_RESOURCE_GRID_JSON_BYTES)
     }

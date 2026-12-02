@@ -321,3 +321,42 @@ fn workspace_grant_map_uses_the_accepted_schedule_and_advertised_iucs() {
     assert_eq!(model.key, generation);
     assert!(model.report.is_none());
 }
+
+#[test]
+fn pilot_workspace_preserves_the_scheduled_iuc_and_transports_original_cells() {
+    let basic = include_bytes!(
+        "../../../../../../docs/development/features/simplified-ofdma/vectors/mixed-50khz.json"
+    );
+    let application = ApplicationSessions::desktop().unwrap();
+    let downstream = application.snapshot(Direction::Downstream);
+    let mut model = Model::new(application.clone()).unwrap();
+    model.apply(basic).unwrap();
+    settle(&mut model);
+    let generation = model.key;
+    model.begin_instrument("workspace").unwrap();
+    let initial = settle(&mut model);
+    // Independent mixed-recipe oracle: IUC 13 is unscheduled, and carrier 74
+    // is the first carrier of the edge minislot (50 kHz, pattern 1, symbol 0).
+    let request = json!({"iuc":13,"pilot":{"mode":"configured","first_carrier":74,
+        "carrier_count":1,"first_symbol":0,"symbol_count":1,"frame_index":0}});
+    model
+        .request_instrument("workspace", &request.to_string(), &context(&initial))
+        .unwrap();
+    let result = settle(&mut model);
+    let snapshot = &result["snapshot"];
+    assert_eq!(snapshot["viewed_iuc"], 13);
+    assert_eq!(snapshot["selected_iuc"], 5);
+    assert_eq!(snapshot["pilot"]["mode"], "configured");
+    assert_eq!(
+        snapshot["pilot"]["cells"][0]["detail"]["role"],
+        "known_pilot"
+    );
+    assert_eq!(
+        snapshot["pilot"]["cells"][0]["detail"]["frequency_hz"],
+        58_000_000
+    );
+    assert!(snapshot["pilot"]["grant_id"].is_null());
+    assert_eq!(application.snapshot(Direction::Downstream), downstream);
+    assert_eq!(model.key, generation);
+    assert!(model.report.is_none());
+}

@@ -11,6 +11,7 @@ mod grid;
 mod interleaving_blocks;
 mod permutation;
 mod pilot_patterns;
+pub(crate) mod pilot_view;
 pub(crate) mod view;
 pub use grid::{Cell, CellRole, ResourcePlan};
 pub use interleaving_blocks::block_sizes;

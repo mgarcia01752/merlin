@@ -22,6 +22,8 @@ WorkbenchDialog {
     readonly property alias profileView: profileLoader.item
     readonly property bool showingGrant: !advanced && entrySection === "grants"
     readonly property alias grantView: grantLoader.item
+    readonly property bool showingPilots: !advanced && entrySection === "pilots"
+    readonly property alias pilotView: pilotLoader.item
     property bool grantDetail: false
     property string grantContext: ""
     property bool grantOpenFailed: false
@@ -51,6 +53,7 @@ WorkbenchDialog {
     readonly property int windowInset: 18
     readonly property int gutter: 16
     readonly property int compactWidth: 840
+    readonly property int compactNavigationWidth: 1060
     property string inspectedGeneration: ""
     property bool wantsRefresh: false
     objectName: "upstreamOfdmaWorkspace"
@@ -212,7 +215,7 @@ WorkbenchDialog {
         displayOwner.clear()
     }
 
-    component Action: WorkbenchActionButton { theme: workspace.theme }
+    component Action: WorkbenchActionButton { theme: workspace.theme; compact: workspace.width < workspace.compactNavigationWidth }
     component Caption: Label { color: workspace.theme.muted; wrapMode: Text.Wrap }
     component Heading: Label { color: workspace.theme.text; font.bold: true; font.pixelSize: 19; wrapMode: Text.Wrap }
     component Metric: ConfigurationRow {
@@ -238,9 +241,10 @@ WorkbenchDialog {
         spacing: workspace.gutter
         RowLayout {
             Layout.fillWidth: true
-            Action { text: "Overview"; primary: !workspace.advanced && !workspace.showingFrequency && !workspace.showingProfiles && !workspace.showingGrant; onClicked: { workspace.advanced = false; workspace.entrySection = "overview" } }
+            Action { text: "Overview"; primary: !workspace.advanced && !workspace.showingFrequency && !workspace.showingProfiles && !workspace.showingGrant && !workspace.showingPilots; onClicked: { workspace.advanced = false; workspace.entrySection = "overview" } }
             Action { text: "Frequency plan"; primary: workspace.showingFrequency; enabled: !!workspace.snapshot; onClicked: { workspace.advanced = false; workspace.entrySection = "ucd" } }
             Action { text: "Burst profiles"; primary: workspace.showingProfiles; enabled: !!workspace.snapshot; onClicked: { workspace.advanced = false; workspace.entrySection = "profiles" } }
+            Action { text: "Pilot pattern"; objectName: "openOfdmaPilots"; primary: workspace.showingPilots; enabled: !!workspace.snapshot; onClicked: { workspace.advanced = false; workspace.entrySection = "pilots" } }
             Action { text: "Grant map"; primary: workspace.showingGrant; enabled: !!workspace.snapshot; onClicked: { workspace.advanced = false; workspace.entrySection = "grants" } }
             Action {
                 text: "Advanced"; primary: workspace.advanced; enabled: workspace.ready
@@ -254,8 +258,24 @@ WorkbenchDialog {
             Action { text: "Load configuration…"; enabled: workspace.idle; onClicked: workspace.host.loadConfiguration(true) }
         }
         Rectangle { Layout.fillWidth: true; height: 1; color: workspace.theme.line }
+        Loader {
+            id: pilotLoader
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.minimumWidth: 0
+            Layout.minimumHeight: 0
+            active: workspace.opened && workspace.showingPilots && !!workspace.profile
+            visible: active
+            sourceComponent: OfdmaPilotView {
+                theme: workspace.theme
+                workspaceSnapshot: workspace.snapshot
+                interactive: workspace.ready
+                onProjectionRequested: (iuc, selection) => workspace.query({iuc: iuc, pilot: selection})
+            }
+        }
         ScrollView {
             id: scroll
+            visible: !workspace.showingPilots
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
@@ -263,7 +283,7 @@ WorkbenchDialog {
             ColumnLayout {
                 width: scroll.availableWidth
                 spacing: workspace.gutter
-                Heading { text: workspace.advanced ? "Advanced configuration" : workspace.showingFrequency ? "UCD frequency plan" : workspace.showingProfiles ? "IUC burst profiles" : workspace.showingGrant ? "Synthetic MAP grant allocation" : "Basic channel overview" }
+                Heading { text: workspace.advanced ? "Advanced configuration" : workspace.showingFrequency ? "UCD frequency plan" : workspace.showingProfiles ? "IUC burst profiles" : workspace.showingPilots ? "OFDMA pilot pattern" : workspace.showingGrant ? "Synthetic MAP grant allocation" : "Basic channel overview" }
                 Caption {
                     visible: !workspace.snapshot
                     Layout.fillWidth: true
@@ -288,6 +308,7 @@ WorkbenchDialog {
                         summary: workspace.snapshot
                         contextKey: workspace.inspectedSession + "/" + workspace.inspectedGeneration + "/" + workspace.viewed
                         onIucRequested: iuc => workspace.query({iuc: iuc})
+                        onPilotRequested: workspace.entrySection = "pilots"
                         onGridRequested: {
                             if (workspace.ready && workspace.viewed === workspace.snapshot.selected_iuc)
                                 workspace.scheduledGridRequested()
@@ -332,7 +353,7 @@ WorkbenchDialog {
                     }
                 }
                 ColumnLayout {
-                    visible: workspace.snapshot !== null && !workspace.advanced && !workspace.showingFrequency && !workspace.showingProfiles && !workspace.showingGrant
+                    visible: workspace.snapshot !== null && !workspace.advanced && !workspace.showingFrequency && !workspace.showingProfiles && !workspace.showingGrant && !workspace.showingPilots
                     Layout.fillWidth: true
                     spacing: workspace.gutter
                     ColumnLayout {
@@ -412,6 +433,7 @@ WorkbenchDialog {
         Caption {
             Layout.fillWidth: true
             objectName: "ofcfgStatus"
+            visible: !workspace.showingPilots || !workspace.snapshot || workspace.openFailed || workspace.admissionRejected || workspace.observation.status === "error"
             color: workspace.runtime.error || workspace.admissionRejected || workspace.openFailed ? workspace.theme.statusError : workspace.theme.muted
             text: workspace.admissionRejected ? "Presentation limits reached. Retry after freeing display space."
                 : workspace.runtime.error || (workspace.openFailed ? "Could not open the configuration inspection."
@@ -424,8 +446,8 @@ WorkbenchDialog {
         spacing: workspace.gutter
         Item { Layout.fillWidth: true }
         Action { text: "Retry"; visible: !!workspace.runtime.configured && (workspace.openFailed || workspace.admissionRejected || workspace.observation.status === "error" || workspace.observation.status === "unavailable"); enabled: workspace.idle && !workspace.shellRejected; onClicked: workspace.retry() }
-        Action { text: "Validate"; enabled: workspace.basic && workspace.ready; onClicked: workspace.query({iuc: workspace.viewed, validate: true}) }
-        Action { text: "Apply"; primary: true; enabled: workspace.ready && workspace.basic && workspace.snapshot.validated_iuc === workspace.viewed && workspace.ownsDraft && workspace.draft.can_apply; onClicked: workspace.host.applyDraft("basic", workspace.ownedToken, {selected_iuc: workspace.viewed}) }
+        Action { text: "Validate"; visible: !workspace.showingPilots; enabled: workspace.basic && workspace.ready; onClicked: workspace.query({iuc: workspace.viewed, validate: true}) }
+        Action { text: "Apply"; visible: !workspace.showingPilots; primary: true; enabled: workspace.ready && workspace.basic && workspace.snapshot.validated_iuc === workspace.viewed && workspace.ownsDraft && workspace.draft.can_apply; onClicked: workspace.host.applyDraft("basic", workspace.ownedToken, {selected_iuc: workspace.viewed}) }
         Action { text: "Close"; onClicked: workspace.close() }
     }
 }

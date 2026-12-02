@@ -2281,6 +2281,14 @@ The [retired manual IUC Designer proposal](development/features/upstream-burst-p
 preserves its source mapping and visual baselines. The simplified workspace
 above is the active design.
 
+### Upstream OFDMA pilot pattern viewer
+
+The read-only Pilot pattern tab uses the accepted upstream configuration and the workspace’s viewed IUC. The public Rust session projects configured profile geometry or a frame of the admitted base grant. The existing resource planner owns minislot participation, edge/body context, loading and pilot roles. The configuration profile supplies the physical mask, group spans and available RF origin. Python exposes the same projection. The Qt background workspace request renders bounded exact cells or explicitly counted carrier bins. QML owns pixel coordinates, navigation and selection. Opening the instrument fits every physical carrier and every symbol of one frame. An adjacent exact minislot view uses a second bounded selection from the same public operation. Both views and the inspection details fit the minimum window without a scroll container.
+
+Configured mode shows the profile with all eligible configured minislots considered together, with edge transitions at gaps and zero loading. It has no grant identity. Scheduled mode uses actual base-grant membership, timing and IUC. Neither mode is a waveform measurement. The [feature design](development/features/simplified-ofdma/design.md#pilot-pattern-viewer) records ownership and the scientific review.
+
+Contracts [REQ-US-PILOT-VIEW-01](requirements.md#req-us-pilot-view-01) and [REQ-US-PILOT-VIEW-02](requirements.md#req-us-pilot-view-02). Delivery [US-PILOT-SPEC](development/checklist.md#task-us-pilot-spec), [US-PILOT-API](development/checklist.md#task-us-pilot-api), [US-PILOT-SCI](development/checklist.md#task-us-pilot-sci), [US-PILOT-QT](development/checklist.md#task-us-pilot-qt), [US-PILOT-NAV](development/checklist.md#task-us-pilot-nav), [US-PILOT-VIS](development/checklist.md#task-us-pilot-vis), [US-PILOT-ACCEPT](development/checklist.md#task-us-pilot-accept).
+
 ### Unified Qt shared instruments
 
 Shared scatter/axes/zoom/navigation, spectrum/response plots, FEC tables/charts,

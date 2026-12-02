@@ -9,7 +9,7 @@
 //! Physical holes survive compaction; capacity and inverse RX use one visit plan.
 use super::{addresses, block_sizes, role};
 use crate::{
-    configuration::{UsConfiguration, MAX_CODED_BITS},
+    configuration::{Profile, UsConfiguration, MAX_CODED_BITS},
     error::limit,
     PhyResult,
 };
@@ -55,6 +55,28 @@ pub struct ResourcePlan {
     pub grant_bits: usize,
 }
 
+/// Resolve the participating minislots and their PHY edge/body status in physical order.
+/// A zero-valued slot or a gap breaks the contiguous run for both inspection and TX.
+pub(super) fn participating_slots(
+    profile: &Profile,
+    q: usize,
+    indices: impl IntoIterator<Item = usize>,
+) -> Vec<(usize, bool)> {
+    let mut participating = Vec::new();
+    let mut previous_end = None;
+    for index in indices {
+        let slot = &profile.minislots()[index];
+        if slot.loading == 0 {
+            previous_end = None;
+            continue;
+        }
+        let edge = previous_end != Some(slot.first_carrier);
+        participating.push((index, edge));
+        previous_end = Some(slot.first_carrier + q);
+    }
+    participating
+}
+
 impl ResourcePlan {
     /// Builds physical masks and balanced interleaving blocks before source use.
     ///
@@ -65,18 +87,8 @@ impl ResourcePlan {
         let profile = configuration.selected_profile();
         let geometry = configuration.waveform();
         let q = geometry.numerology().carriers_per_minislot();
-        let mut participating = Vec::new();
-        let mut previous_end = None;
-        for &index in &configuration.grant().minislots {
-            let slot = &profile.minislots()[index];
-            if slot.loading == 0 {
-                previous_end = None;
-                continue;
-            }
-            let edge = previous_end != Some(slot.first_carrier);
-            participating.push((index, edge));
-            previous_end = Some(slot.first_carrier + q);
-        }
+        let participating =
+            participating_slots(profile, q, configuration.grant().minislots.iter().copied());
         let mut visits = Vec::new();
         let mut offset = 0;
         let mut first = 0;

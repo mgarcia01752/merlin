@@ -37,7 +37,7 @@ const MODULATIONS: &[&str] = &[
 ];
 
 #[derive(Debug, Serialize)]
-pub(super) struct Group {
+pub(crate) struct Group {
     pub first_minislot: usize,
     pub count: usize,
     pub modulation_index: u8,

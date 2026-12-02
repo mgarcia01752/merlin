@@ -17,6 +17,7 @@ Timer {
     property int phase: 0
     property int gridStep: 0
     readonly property bool profileCase: scenario.startsWith("profile")
+    readonly property bool pilotCase: scenario.startsWith("pilot-")
     readonly property bool mapCase: scenario.startsWith("map")
     readonly property bool scheduleCase: scenario.startsWith("map-schedule")
     readonly property bool inspectAlternate: scenario === "map-schedule-profile-light"
@@ -47,6 +48,12 @@ Timer {
             const gridView = mapCase && !scheduleCase ? workspace.grantView : cellCase ? host.upstreamView.scheduledGridView : null
             const inspected = gridView ? gridView.inspectedCell : null
             const selectedGroup = workspace.profileView ? workspace.profileView.currentGroup : null
+            if (pilotCase) {
+                const v = workspace.pilotView
+                console.info("Pilot review", JSON.stringify({scenario:scenario,mode:v.grid.mode,iuc:v.viewedIuc,
+                    firstCarrier:v.grid.first_carrier,carrierCount:v.grid.carrier_count,binWidth:v.grid.bin_width,
+                    exact:v.inspection(v.detailIndex,v.detailGrid),width:mainWindow.width,height:mainWindow.height}))
+            }
             console.info("OFCFG review", JSON.stringify({scenario:scenario,
                 width:mainWindow.width,height:mainWindow.height,
                 scheduled:workspace.snapshot.selected_iuc,viewed:workspace.viewed,
@@ -70,15 +77,36 @@ Timer {
         if (phase === 0) {
             mainWindow.width = (scenario === "narrow" || scenario.includes("-narrow")) ? narrowWidth : desktopWidth
             mainWindow.height = (scenario === "narrow" || scenario.includes("-narrow")) ? narrowHeight : desktopHeight
+            if (scenario.includes("-minimum")) {
+                mainWindow.width = mainWindow.minimumWidth
+                mainWindow.height = mainWindow.minimumHeight
+            }
             theme.dark = !scenario.includes("light")
             phase++
         } else if (phase === 1 && host.upstreamState.configured && !host.upstreamState.preparing) {
             host.selectDirection("upstream")
             acceptedGeneration = String(host.upstreamState.generation)
-            if (host.upstreamView && host.upstreamView.openConfigurationWorkspace(scenario.startsWith("ucd") ? "ucd" : profileCase ? "profiles" : mapCase ? "grants" : "overview"))
+            if (host.upstreamView && host.upstreamView.openConfigurationWorkspace(pilotCase ? "pilots" : scenario.startsWith("ucd") ? "ucd" : profileCase ? "profiles" : mapCase ? "grants" : "overview"))
                 phase++
         } else if (phase === 2 && workspace && workspace.ready) {
-            if (scheduleCase) {
+            if (pilotCase) {
+                const v = workspace.pilotView
+                if (!v || !v.ready) return
+                // Full FFT and full frame stay visible while the second exact viewport moves.
+                if (v.grid.first_carrier !== 0 || v.grid.carrier_count !== v.grid.fft_samples ||
+                        v.grid.symbol_count !== v.grid.frame_symbols) { fail("Opening did not fit the channel and frame"); return }
+                if (scenario.includes("unscheduled")) {
+                    v.request(13, "configured", 0, 0, 0, 0, 0, {detail_carrier:74})
+                } else if (scenario.includes("scheduled")) {
+                    v.request(v.viewedIuc, "scheduled", 0, 0, 1, 0, 0, {detail_carrier:firstZeroExampleCarrier})
+                } else if (scenario.includes("masks")) {
+                    v.inspectDetail({detail_carrier:370})
+                } else if (scenario.includes("mixed")) {
+                    v.inspectDetail({detail_carrier:174})
+                } else {
+                    v.inspectDetail({detail_carrier:320})
+                }
+            } else if (scheduleCase) {
                 if (workspace.grantDetail || workspace.grantView) { fail("Cell detail opened by default"); return }
                 if (inspectAlternate) {
                     const other = workspace.snapshot.schedule.profiles.find(row => !row.scheduled)
@@ -113,6 +141,39 @@ Timer {
             phase++
         } else if (phase === 3 && workspace && !host.upstreamState.preparing) {
             if (String(host.upstreamState.generation) !== acceptedGeneration) { fail("Passive query changed the accepted generation"); return }
+            if (pilotCase) {
+                const v = workspace.pilotView
+                if (!v || !v.ready) return
+                const d = v.detailGrid
+                if (!d || !v.grid || v.grid.first_carrier !== 0 || v.grid.carrier_count !== v.grid.fft_samples ||
+                        d.bin_width !== 1 || d.symbol_count !== v.grid.frame_symbols) return
+                let bin, symbol, role, pattern
+                if (scenario.includes("unscheduled")) {
+                    if (v.grid.iuc !== 13 || v.grid.mode !== "configured") return
+                    bin=74; symbol=0; role="known_pilot"; pattern=1
+                    if (v.grid.grant_id != null || v.grantAvailable) { fail("Unscheduled IUC acquired a grant"); return }
+                } else if (scenario.includes("scheduled")) {
+                    if (v.grid.mode !== "scheduled" || v.grid.frame_index !== 1) return
+                    bin=256; symbol=3; role="complementary"; pattern=8
+                } else if (scenario.includes("masks")) {
+                    if (d.first_carrier!==370) return
+                    if (!v.grid.cells.some(c => c.counts.unused) || !v.grid.cells.some(c => c.counts.excluded)) {
+                        fail("Missing channel mask categories"); return
+                    }
+                    bin=370; symbol=0; role="unused"; pattern=null
+                } else if (scenario.includes("mixed")) {
+                    if (d.first_carrier!==170) return
+                    bin=174; symbol=2; role="known_pilot"; pattern=2
+                } else {
+                    if (d.first_carrier!==320) return
+                    bin=320; symbol=0; role="zero_loaded"; pattern=0
+                }
+                const i=d.cells.findIndex(c=>c.physical_carrier===bin && c.frame_symbol===symbol)
+                if (i<0 || d.cells[i].detail.role!==role || d.cells[i].detail.pilot_pattern!==pattern) {
+                    fail("Exact cell disagrees with the independent input and figure"); return
+                }
+                v.detailIndex=i
+            }
             if (scenario === "invalid" && !host.upstreamState.error) return
             if (scenario === "profile-alt" && workspace.viewed === workspace.snapshot.selected_iuc) return
             if (scenario === "profile-zero-light" && (!workspace.profileView.currentGroup || workspace.profileView.currentGroup.modulation_index !== 0)) {
@@ -158,6 +219,10 @@ Timer {
             }
             phase++
         } else if (phase === 4) {
+            if (pilotCase && (!workspace.pilotView || !workspace.pilotView.inspection(workspace.pilotView.detailIndex,workspace.pilotView.detailGrid))) {
+                fail("Pilot inspection was lost after a passive refresh")
+                return
+            }
             capture()
         }
     }

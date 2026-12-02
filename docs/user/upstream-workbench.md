@@ -14,6 +14,16 @@ Click a block,
 or focus it and press Enter or Space, to open its window. Escape, Cancel and X
 close an editor without applying its changes.
 
+## Inspect an IUC’s pilot pattern
+
+Open **Configure → Pilot pattern**, or select an IUC under **Burst profiles** and choose **Pilot pattern**. Start is unnecessary. **Configured** shows one frame of the viewed profile, including an advertised IUC with no grant. **Scheduled** opens the actual base-grant allocation for the scheduled IUC. The frame selector identifies the frame within that grant.
+
+The whole channel and all symbols appear on the left. The right panel shows every cell of the selected minislot as a square. Both panels, the legend and the inspection text fit the workbench window. Click a carrier on the left or enter a minislot number to change the detail while keeping the channel in view. If the carrier lies in a hole, the right panel shows that carrier alone.
+
+Try the [mixed 50 kHz workbench](../../examples/workbench/upstream/basic-mixed-50khz/workbench.merlin.json). Select IUC 5, then IUC 13. Only the inspection changes. **Fit allocation** spans the profile or grant including intervening holes. **Fit channel** and **Reset** restore the full physical FFT. Hover or click an exact square for its role, original coordinates, group, pattern and grant identity.
+
+Known pilots carry a reference. Complementary pilots carry data at reduced loading. The legend also distinguishes ordinary data, zero loading, excluded, unused and unallocated positions. These are planner assignments. For the scope of the figure checks see the [scientific evidence](../development/features/simplified-ofdma/pilot-pattern-evidence.md).
+
 ## Load a configuration
 
 Open **Configure** for the channel overview. **UCD / OFDMA Configuration**,

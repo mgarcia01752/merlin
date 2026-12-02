@@ -63,3 +63,73 @@ impl PySimulation {
         .map(PyResourceGridSnapshot)
     }
 }
+
+#[pyclass(frozen, module = "merlin.upstream", name = "PilotPatternSnapshot")]
+pub(super) struct PyPilotPatternSnapshot(api::PilotPatternSnapshot);
+
+#[pymethods]
+impl PyPilotPatternSnapshot {
+    /// Exports this immutable Rust projection, including explicit unknowns and exact role counts.
+    /// # Returns
+    /// Bounded JSON independent of subsequent changes to the source session.
+    /// # Errors
+    /// Shared serialization or transport limits raise the native ApiError.
+    fn to_json(&self, py: Python<'_>) -> PyResult<String> {
+        py.detach(|| self.0.to_json()).map_err(error)
+    }
+}
+
+#[pymethods]
+impl PySimulation {
+    /// Inspects original physical pilot coordinates for an advertised IUC without scheduling it.
+    /// # Arguments
+    /// * `iuc`, `mode` - Advertised identity and configured or scheduled interpretation.
+    /// * `frame_index`, `first_symbol`, `symbol_count` - Original frame and symbol window.
+    /// * `first_carrier`, `carrier_count`, `max_cells` - Physical FFT window and output bin budget.
+    /// # Returns
+    /// Owned Rust snapshot with exact cells or carrier intervals and per-role counts.
+    /// # Errors
+    /// The shared native admission errors preserve state. An unknown mode raises InvalidInput.
+    #[allow(clippy::too_many_arguments)]
+    #[pyo3(
+        text_signature = "($self, iuc, mode='configured', frame_index=0, first_symbol=0, symbol_count=1, first_carrier=0, carrier_count=0, max_cells=16384)"
+    )]
+    #[pyo3(signature=(iuc,mode="configured",frame_index=0,first_symbol=0,symbol_count=api::ResourceGridRequest::default().symbol_count,first_carrier=0,carrier_count=0,max_cells=api::ResourceGridRequest::default().max_cells))]
+    fn pilot_pattern(
+        &self,
+        py: Python<'_>,
+        iuc: u8,
+        mode: &str,
+        frame_index: usize,
+        first_symbol: usize,
+        symbol_count: usize,
+        first_carrier: usize,
+        carrier_count: usize,
+        max_cells: usize,
+    ) -> PyResult<PyPilotPatternSnapshot> {
+        let mode = match mode {
+            "configured" => api::PilotPatternMode::Configured,
+            "scheduled" => api::PilotPatternMode::Scheduled,
+            _ => {
+                return Err(error(api::PhyError::InvalidInput {
+                    field: "pilot_pattern.mode",
+                }))
+            }
+        };
+        self.access_long(py, |session| {
+            session.pilot_pattern(
+                iuc,
+                mode,
+                api::ResourceGridRequest {
+                    frame_index,
+                    first_symbol,
+                    symbol_count,
+                    first_carrier,
+                    carrier_count,
+                    max_cells,
+                },
+            )
+        })
+        .map(PyPilotPatternSnapshot)
+    }
+}

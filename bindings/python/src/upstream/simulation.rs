@@ -479,6 +479,7 @@ impl PySimulation {
 pub(crate) fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<PyControl>()?;
     module.add_class::<grid::PyResourceGridSnapshot>()?;
+    module.add_class::<grid::PyPilotPatternSnapshot>()?;
     module.add_class::<PySimulation>()?;
     Ok(())
 }

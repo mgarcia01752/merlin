@@ -95,6 +95,8 @@ Audited the committed master tree at `8b23dca6` on December 1, 2026. The officia
 
 ### Active delivery in dependency order
 
+[US-PILOT-SPEC](checklist.md#task-us-pilot-spec), [US-PILOT-API](checklist.md#task-us-pilot-api), [US-PILOT-SCI](checklist.md#task-us-pilot-sci), [US-PILOT-QT](checklist.md#task-us-pilot-qt), [US-PILOT-NAV](checklist.md#task-us-pilot-nav), [US-PILOT-VIS](checklist.md#task-us-pilot-vis), [US-PILOT-ACCEPT](checklist.md#task-us-pilot-accept) passed the [local scientific, API, Qt and native graphical checks](features/simplified-ofdma/pilot-viewer-validation.md). The user visual-design review is pending.
+
 [DEV-ARC-01](checklist.md#task-dev-arc-01) passed its local governance tests. The [execution record](features/checklist-audit/validation.md#arc-governance) also identifies a pre-existing example-inventory failure in broader testing.
 
 The subsequent [EXEC-US-LONG](checklist.md#task-exec-us-long) extension passed. The native Qt run independently verified all 100 MiB across 424,525 upstream grants. Its [acceptance record](features/simulation-control/validation.md#long-finite-upstream-execution) also covers partial work and bounded grant detail.

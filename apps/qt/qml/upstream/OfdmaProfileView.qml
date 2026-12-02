@@ -18,6 +18,7 @@ ColumnLayout {
     property bool interactive: true
     signal iucRequested(int iuc)
     signal gridRequested()
+    signal pilotRequested()
     readonly property var groups: profile && profile.groups ? profile.groups : []
     readonly property var spans: profile && profile.spans ? profile.spans : []
     readonly property var advertised: profile && profile.advertised_iucs ? profile.advertised_iucs : []
@@ -186,7 +187,7 @@ ColumnLayout {
                     + ") MHz   ·   " + modulation(override.modulation_index) + "   ·   Pilot pattern " + override.pilot_pattern,
             source: override ? override.source : "",
             gridNote: profile.iuc === profile.selected_iuc ? "The scheduled grant supplies data, complementary and known-pilot cells."
-                    : "Pilot and data cells are available for scheduled IUC " + profile.selected_iuc + ".",
+                    : "Base-grant cells belong to scheduled IUC " + profile.selected_iuc + ".",
             extent: visibleBins > 0 ? binLabel(firstBin) + "   —   " + binLabel(firstBin + visibleBins - 1) : ""
         })
     }
@@ -333,6 +334,7 @@ ColumnLayout {
     Note { visible: !!view.labels.source; text: view.labels.source || ""; Layout.fillWidth: true }
     RowLayout {
         Layout.fillWidth: true; spacing: view.gutter
+        Action { text: "Pilot pattern"; enabled: view.interactive && !view.coverage.rejected; onClicked: view.pilotRequested() }
         Action { id: gridAction; objectName: "ofcfgProfileGrid"; text: "View scheduled cells"; enabled: view.gridAvailable && !view.coverage.rejected; onClicked: view.gridRequested() }
         Note { text: view.coverage.rejected ? view.coverage.message : view.labels.gridNote || ""; Layout.fillWidth: true }
     }

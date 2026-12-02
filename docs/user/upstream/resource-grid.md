@@ -91,3 +91,27 @@ PHY I20 section 7.4.16 evidence. It introduces no additional pilot pattern or
 operating mode. The native [upstream workbench](../upstream-workbench.md#inspect-configured-resources)
 uses this same operation for its bounded grid, frame selection, zoom and cell
 inspection. Its single configured-grant selector reflects this backend scope.
+
+## Inspect the pilot geometry of an advertised IUC
+
+With an idle session, Rust exposes
+`Simulation::pilot_pattern(iuc, mode, ResourceGridRequest)`. Use
+`PilotPatternMode::Configured` for full-profile geometry and
+`PilotPatternMode::Scheduled` for the admitted base grant. The Python method
+returns the same native snapshot. For the mixed 50 kHz example:
+
+```python
+cell = json.loads(simulation.pilot_pattern(
+    13, mode="configured", first_carrier=74, carrier_count=1,
+    first_symbol=0, symbol_count=1, max_cells=1,
+).to_json())["cells"][0]
+assert cell["detail"]["role"] == "known_pilot"
+assert cell["detail"]["grant_id"] is None
+```
+
+A wide query groups adjacent physical carriers within each symbol to fit the
+requested output budget. Each bin reports all role counts. A one-carrier bin
+also has exact metadata. The configured projection assumes full-profile
+participation for edge/body placement. The scheduled projection uses the
+admitted grant’s participation. The older resource-grid operation continues
+to expose exact scheduled visits, offsets and timing.
