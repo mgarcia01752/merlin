@@ -95,7 +95,7 @@ Audited the committed master tree at `8b23dca6` on December 1, 2026. The officia
 
 ### Active delivery in dependency order
 
-These dispositions describe the audit snapshot. Subsequent [directional science acceptance](features/simulation-control/validation.md#directional-scientific-acceptance-evidence) closes the first three rows. Current delivery states remain in the linked official checklist.
+These dispositions describe the audit snapshot. Subsequent [directional science acceptance](features/simulation-control/validation.md#directional-scientific-acceptance-evidence) closes the first three rows. [Native client acceptance](features/simulation-control/validation.md#client-acceptance) closes the fourth. The linked official checklist records all four completions. After this December 2 acceptance, 355 of 381 top-level tasks and 59 of 60 substeps are checked. The remaining roadmap and platform gates are listed below.
 
 | Priority and owner | Current implementation and evidence | Remaining criterion |
 | --- | --- | --- |

@@ -33,7 +33,7 @@ Run Rust, installed Python and Qt on matching workbenches. Check direction isola
 
 ## Execution traceability
 
-The rows share the [execution architecture](../../../architecture.md#requested-prbs-payload-length). Acceptance remains with the [official checklist](../../checklist.md#task-prbs-length-01). Revision references describe the first integrated implementation. Later acceptance requires the full validation matrix above.
+The rows share the [execution architecture](../../../architecture.md#requested-prbs-payload-length). Acceptance remains with the [official checklist](../../checklist.md#task-prbs-length-01). The table preserves implementation status at the December 1 audit. The later [directional science receipts](validation.md#directional-scientific-acceptance-evidence) and [client receipts](validation.md#client-acceptance) record the subsequent implementation and validation.
 
 | Architecture | Requirement | Checklist | Source | Tests | Evidence at the December 1 audit | Status |
 | --- | --- | --- | --- | --- | --- | --- |

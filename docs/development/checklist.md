@@ -724,8 +724,9 @@ The strategy's risk expansion applies to every level; preserve all criteria belo
   Accepted with the [directional science runs](features/simulation-control/validation.md#directional-scientific-acceptance-evidence).
 
 <a id="task-exec-clients"></a>
-- [ ] **EXEC-CLIENTS** Integrate main-workbench controls, public Rust and native Python, direction-specific Save/Open and examples. Exercise legacy examples and compare real reports and native renders. [Architecture](../architecture.md#requested-prbs-payload-length) · [REQ-EXEC-CLIENTS](../requirements.md#req-exec-clients) · [Acceptance](features/simulation-control/design.md#validation).
+- [x] **EXEC-CLIENTS** Integrate main-workbench controls, public Rust and native Python, direction-specific Save/Open and examples. Exercise legacy examples and compare real reports and native renders. [Architecture](../architecture.md#requested-prbs-payload-length) · [REQ-EXEC-CLIENTS](../requirements.md#req-exec-clients) · [Acceptance](features/simulation-control/design.md#validation).
   Acceptance depends on [EXEC-RESULTS](#task-exec-results). The [shipped payload workbenches](features/simulation-control/validation.md#shipped-exact-payload-examples) have passed native Save/Open and independent comparison.
+  Accepted on local Linux with [native Qt, installed Python, Rust and saved-project results](features/simulation-control/validation.md#client-acceptance). Both workbenches independently compared all 12,000 requested bits. The [operation receipt](features/simulation-control/operation-test-results.json) maps the public methods and functions to their executed tests.
 
 <a id="task-uiu-file-01"></a>
 - [x] **UIU-FILE-01** Wire per-direction project Save/Open and dirty guards.
