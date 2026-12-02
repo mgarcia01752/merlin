@@ -1,6 +1,6 @@
 # Send an exact payload
 
-Open a saved downstream or upstream project. In **Simulation control**, beside **Start**, choose **Payload**. Enter **1500**, choose **bytes**, and select **Preview**. The calculated plan shows **12,000 meaningful source bits**. Select **Apply**, then **Start**. Open **Plan / progress** to see the actual run counters and **PRBS-RX** for the independent recovery result. Each tab has its own execution policy. Save writes the active project; reopening restores the canonical count in bits.
+Open a saved downstream or upstream project. In **Simulation control**, beside **Start**, choose **Payload**. Enter **1500**, choose **bytes**, and select **Preview**. The **Plan / progress** popup shows **12,000 meaningful source bits**. Close it to return to the controls. Select **Apply**, then **Start**. Open **Plan / progress** to see the actual run counters and **PRBS-RX** for the independent recovery result. Each tab has its own execution policy. Save writes the active project; reopening restores the canonical count in bits.
 
 | Setting | Meaning |
 | --- | --- |
@@ -17,13 +17,13 @@ Generated, transmitted, recovered, compared and erroneous bits describe differen
 
 ## How much data can I send?
 
-On an upstream workbench with a simulator-generated schedule, choose **Payload**, enter **100**, choose **MiB**, then select **Preview**. On the shipped **ideal 50 kHz** project the plan shows **838,860,800 meaningful bits**. Rust calculates the required grants from the loaded project. **Apply** accepts the quantity. **Start** runs the transmitter, channel and receiver until that payload finishes or the run stops.
+On an upstream workbench with a simulator-generated schedule, choose **Payload**, enter **100**, choose **MiB**, then select **Preview**. On the shipped **ideal 50 kHz** project the popup shows **838,860,800 meaningful bits**. Rust calculates the required grants from the loaded project. **Apply** accepts the quantity. **Start** runs the transmitter, channel and receiver until that payload finishes or the run stops.
 
 Larger amounts extend the schedule. The upstream simulator processes one grant at a time using the same PRBS source, verifier and sample timeline. Large jobs keep a bounded prefix for detailed inspection, and the totals include all the grants actually processed. A longer run takes more compute time. Pause, Resume and Stop remain available. Each grant must fit its processing budget, a deliberately reduced total sample budget is honored, and physical positions, counters and timestamps must fit their native representations. Fixed scheduling inputs retain their restrictions. Downstream keeps its existing per-profile source and placement limits.
 
-If **Preview** or **Apply** rejects a request, the workbench opens an error popup. Dismiss it with **OK** or **Esc**, edit the amount or unit, and apply again. The last accepted policy and previous run counters remain available. **Start** waits for the corrected policy to be accepted.
+**Plan / progress** opens a separate read-only popup for the active direction. It shows calculated requirements, elapsed time, live counters and the most recent result held by that session. Closing it leaves the simulation and result intact. Reopen it to inspect the counters again. **PRBS-RX / Recovered Data** shows independent verification and BER. **FEC** shows decoder outcomes and retained word detail. A saved workbench preserves the accepted execution policy and inputs. Run it again after reopening to produce fresh results.
 
-![Upstream workbench after independently comparing one million bits](../../images/workbench/payload-million-upstream-dark.png)
+[Main workbench after a run](../../images/workbench/payload-controls-main-dark.png) · [Upstream results popup](../../images/workbench/execution-details-upstream-dark.png) · [Downstream results popup](../../images/workbench/execution-details-downstream-light.png)
 
 ## Run the same policy from Python or Rust
 

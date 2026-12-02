@@ -18,7 +18,6 @@ RowLayout {
     property bool busy: false
     property bool paused: false
     property string status: ""
-    property string elapsed: ""
     property var diagnostic: null
     property string activityTooltip: ""
     readonly property int actionWidth: 104
@@ -37,9 +36,9 @@ RowLayout {
     }
     /** Represent unavailable startup identity and optional help as JSON null for admission. */
     function textCandidate() {
-        return {direction: direction, identity: identity ?? null, status: status, elapsed: elapsed,
+        return {direction: direction, identity: identity ?? null, status: status,
             diagnostic: diagnostic ?? null, activity: activityTooltip,
-            display: {status: status, elapsed: elapsed}}
+            display: {status: status}}
     }
     /** Admit independent native text copies before their visible replacement. */
     function refreshText() {
@@ -59,7 +58,6 @@ RowLayout {
     onDirectionChanged: Qt.callLater(refreshText)
     onIdentityChanged: Qt.callLater(refreshText)
     onStatusChanged: Qt.callLater(refreshText)
-    onElapsedChanged: Qt.callLater(refreshText)
     onDiagnosticChanged: Qt.callLater(refreshText)
     onActivityTooltipChanged: Qt.callLater(refreshText)
     ColumnLayout {
@@ -81,19 +79,6 @@ RowLayout {
                 }
             }
             Layout.fillWidth: true
-        }
-        Label {
-            visible: !!text
-            text: coverage.value ? coverage.value.elapsed : ""
-            color: controls.theme.muted
-            wrapMode: Text.WordWrap
-            Layout.fillWidth: true
-            MouseArea { id: elapsedHover; anchors.fill: parent; hoverEnabled: true }
-            ToolTip.delay: controls.theme.tooltipDelayMs
-            ToolTip.visible: elapsedHover.containsMouse
-            ToolTip.text: controls.direction === "upstream"
-                ? "Upstream active elapsed time excludes acknowledged pauses. It is not simulated waveform duration."
-                : "Wall time includes pauses and CPU scheduling waits. The run budget uses active time."
         }
         Label {
             objectName: "shellPresentationAdmissionNotice"

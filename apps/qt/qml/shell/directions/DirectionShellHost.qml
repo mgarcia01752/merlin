@@ -16,9 +16,7 @@ QtObject {
     property var upstreamView: null
     readonly property string downstreamError: downstreamView && downstreamView.runState
         ? downstreamView.runState.run_error || "" : ""
-    readonly property string downstreamStatus: !downstreamView ? ""
-        : downstreamError && downstreamView.progressText === downstreamError
-            ? qsTr("Downstream simulation stopped") : downstreamView.progressText || ""
+    readonly property string downstreamStatus: downstreamView ? downstreamView.lifecycleText : ""
     onDownstreamErrorChanged: if (downstreamError) errorReported(downstreamError)
     property bool upstreamExecutionPending: false
     signal errorReported(string diagnostic)

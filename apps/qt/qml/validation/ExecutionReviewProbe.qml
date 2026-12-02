@@ -17,7 +17,11 @@ Timer {
     readonly property string direction: downstream ? "downstream" : "upstream"
     readonly property int desktopWidth: 1600
     readonly property int desktopHeight: 900
-    readonly property int reviewDeadlineMs: 90000
+    // The long native loop processes 100 MiB through the actual receiver on the development VM.
+    readonly property bool hundredMiB: scenario.includes("100-mib")
+    readonly property bool longPayload: hundredMiB || scenario.includes("1-mib")
+    readonly property bool captureDetails: scenario.includes("details")
+    readonly property int reviewDeadlineMs: longPayload ? 60 * 60 * 1000 : 90000
     readonly property int reviewPollMs: 100
     readonly property int screenshotSettleMs: 250
     // Independent acceptance vector checked against both native reports.
@@ -28,10 +32,12 @@ Timer {
     // The largest unsigned bit count overflows the physical schedule in this configuration.
     readonly property string invalidAmount: downstream ? "0" : "18446744073709551615"
     readonly property string inputBytes: "1500"
-    readonly property string receiptBits: millionBitRun ? reportedAmountBits : "12000"
+    readonly property string longPayloadMiB: hundredMiB ? "100" : "1"
+    readonly property string receiptBits: longPayload ? (hundredMiB ? "838860800" : "8388608") : millionBitRun ? reportedAmountBits : "12000"
     property double startedAt: Date.now()
     property double readyAt: 0
     property string stage: "load"
+    onStageChanged: console.info("Execution review stage", scenario, stage)
     interval: reviewPollMs
     repeat: true
     running: true
@@ -64,7 +70,7 @@ Timer {
                     submitAmount(panel, invalidAmount, "bits")
                     stage = "rejection"
                 } else {
-                    submitAmount(panel, inputBytes, "bytes")
+                    submitAmount(panel, longPayload ? longPayloadMiB : inputBytes, longPayload ? "MiB" : "bytes")
                     stage = "plan"
                 }
             } else if (stage === "rejection") {
@@ -94,21 +100,38 @@ Timer {
                         || !controls.contextCurrent || !host.accepts(direction, controls.identity)) return
                 if (panel.snapshot.plans[0].policy.requested_bits !== receiptBits)
                     throw new Error("Native planning lost the input quantity")
+                if (scenario.includes("preview-details")) {
+                    readyAt = Date.now()
+                    stage = "capture"
+                    panel.detailsPopup.openChecked()
+                    return
+                }
                 controls.actionRequested("start", direction, controls.identity)
                 if (host.presentation.feedbackIsError) throw new Error(host.presentation.feedbackMessage)
                 stage = "run"
             } else if (stage === "run") {
                 const result = panel.snapshot.progress
                 if (!panel.snapshot.pending && !panel.awaitingApply && panel.snapshot.error) throw new Error(panel.snapshot.error)
-                if (controls.busy || !result || result.compared_bits !== receiptBits) return
+                if (controls.busy || !result) return
+                if (result.compared_bits !== receiptBits) {
+                    if (result.requested_bits === receiptBits && !controls.currentState.preparing)
+                        throw new Error("Run finished before full comparison: " + JSON.stringify(result))
+                    return
+                }
                 if (result.error_bits !== "0" || result.transmitted_bits !== receiptBits)
                     throw new Error("Actual run disagrees with the requested " + receiptBits + " bits")
+                if (panel.detailsPopup.visible) throw new Error("Apply or completion opened the results")
+                if (captureDetails) {
+                    console.info("Opening execution results", scenario)
+                    panel.detailsPopup.openChecked()
+                }
                 readyAt = Date.now()
                 stage = "capture"
             } else if (stage === "capture" && Date.now() - readyAt >= screenshotSettleMs) {
                 stop()
                 console.info("Execution review", JSON.stringify(panel.snapshot))
-                if (!renderRoot.grabToImage(result => Qt.exit(result.saveToFile(png) ? 0 : 1)))
+                const surface = captureDetails ? panel.detailsPopup.contentItem.parent : renderRoot
+                if (!surface.grabToImage(result => Qt.exit(result.saveToFile(png) ? 0 : 1)))
                     throw new Error("Qt could not grab the rendered window")
             }
         } catch (error) {

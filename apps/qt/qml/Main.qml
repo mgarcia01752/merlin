@@ -747,6 +747,14 @@ ApplicationWindow {
                 available: direction === "downstream" ? !!window.workbench && window.workbench.hasProject
                     && !window.workbench.loadingProject : !!directionHost.upstreamState.configured
                 busy: sharedControls.busy
+                activity: direction === "downstream"
+                    ? (window.workbench && window.workbench.runState.busy && !window.workbench.runState.diagnostic
+                        ? window.workbench.progressText : "")
+                    : (sharedControls.busy && directionHost.upstreamState.execution_view
+                        ? directionHost.upstreamState.execution_view.activity : "")
+                elapsed: direction === "downstream"
+                    ? (window.workbench ? window.workbench.elapsedText : "")
+                    : (directionHost.upstreamState.execution_view ? directionHost.upstreamState.execution_view.elapsed : "")
                 onAwaitingReplyChanged: {
                     if (direction === "upstream") directionHost.upstreamExecutionPending = awaitingReply
                 }
@@ -780,11 +788,7 @@ ApplicationWindow {
             paused: downstream ? !!currentState.paused : !!currentState.progress && currentState.progress.status === "Paused"
             status: downstream ? directionHost.downstreamStatus
                 : (directionHost.presentation.display ? directionHost.presentation.display.upstreamStatus : "")
-            elapsed: downstream && window.workbench ? window.workbench.elapsedText
-                : currentState.execution_view ? currentState.execution_view.elapsed : ""
             diagnostic: downstream && window.workbench ? window.workbench.runState.diagnostic : null
-            activityTooltip: downstream && window.workbench ? window.workbench.activityText
-                : currentState.execution_view ? currentState.execution_view.activity : ""
             onHelpRequested: function(code, direction, identity) {
                 if (direction === "downstream" && directionHost.accepts(direction, identity)) {
                     window.workbench.openHelp(code)

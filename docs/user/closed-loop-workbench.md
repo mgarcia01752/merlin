@@ -134,23 +134,20 @@ for counter definitions, bootstrap Profile A mapping, limits and result selectio
 
 ## Elapsed time and slow profiles
 
-The lower-left status shows **Elapsed HH:MM:SS** while a simulation runs, and
+The **Plan / progress** popup shows **Elapsed HH:MM:SS** while a simulation runs, and
 keeps the final time after completion, Stop or failure. **Profile HH:MM:SS**
 measures the current profile separately. A new Start resets both; accepting new
 configuration clears the old timing. These are wall-clock times, including
 pauses and CPU scheduling waits. They are separate from simulated duration and
 the active run budget. Timing is transient and is not stored in WB JSON.
 
-![Running elapsed time](../images/workbench/workbench-running-elapsed-dark.png)
-
-The progress line shows the processing phase and recovered payload count.
+The activity line in the popup shows the processing phase and recovered payload count.
 **[Draining](terminology.md#interleaver-drain)** can continue after the observation-symbol count stops increasing.
-The receiver still has interleaved data to process. Hover this line to see time
-since the last completed processing step. Updates occur between steps, so a
+The receiver still has interleaved data to process. Updates occur between steps, so a
 long decoder step can keep counts stationary while elapsed time continues.
 Stop, Pause and the active runtime limit also take effect at step boundaries.
 
-![Final elapsed time](../images/workbench/workbench-completed-elapsed-dark.png)
+[Open the execution controls and results guide](simulation/execution-control.md).
 
 An advancing timer shows the UI is responsive; it does not prove the decoder is
 making progress or identify another process as the cause. Use the phase, last

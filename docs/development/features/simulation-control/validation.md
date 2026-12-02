@@ -141,3 +141,11 @@ Local captures, payload counters, exact bound probes and test logs are retained 
 | [Native Python recovery views](../../../../bindings/python/tests/test_upstream_recovery_views.py) | Five installed-wheel tests passed, including separate Rust-produced 25 and 50 kHz references. |
 | Project, project configuration edits and directional workbench examples in `pnm-input` | All 15 release integration tests passed. |
 | Qt `upstream::` native adapter and session tests | All 184 passed, including lifecycle, report reservations, retained observations and large-payload Apply. |
+
+## Plan and progress popup on the desktop
+
+[Client requirement](../../../requirements.md#req-exec-clients) · [EXEC-CLIENTS](../../checklist.md#task-exec-clients) · [Popup design](design.md#plan-and-progress-popup) · [Qt owner](../../../../apps/qt/qml/shell/directions/ExecutionDetailsDialog.qml)
+
+The production Qt release binary loaded the original upstream ideal 50 kHz project and the downstream single project. The inspected [1600 × 900 upstream main window](../../../images/workbench/payload-controls-main-dark.png) showed the entered amount and Completed state with no result rows or elapsed time. The [upstream dark popup](../../../images/workbench/execution-details-upstream-dark.png) displayed 8,388,608 compared bits, 4,246 grants and zero errors. In the [downstream light popup](../../../images/workbench/execution-details-downstream-light.png) the completed profile showed 12,000 compared bits and zero errors. Both captures used the native Qt software renderer. The scrollable table distinguishes observations from the calculated plan.
+
+All 519 QML tests passed with the shared workbench popup, including opening, dismissal, subsequent retrieval, context change, keyboard error recovery and Apply without inline output. An initial top-level Qt popup froze during a production offscreen render. Using the application's existing workbench dialog overlay corrected this and the affected interaction checks passed. The Qt API dependency boundary, Rust formatting, Qt all-target Clippy and MERLIN's UI design skill check also passed. No release packaging or hosted platform validation was run for this local change.

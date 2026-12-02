@@ -191,7 +191,7 @@ and awaiting-result indicators:
 ## Run and inspect results
 
 After accepting a configuration, click **Start**. Preparation and simulation run
-in the background. The status shows the actual completed grants and independently
+in the background. Open **Plan / progress** to see actual completed grants and independently
 compared bits. **Active elapsed** is the backend execution time in milliseconds;
 it excludes acknowledged pauses and is separate from waveform duration.
 

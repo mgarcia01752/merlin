@@ -47,6 +47,7 @@ Pane {
         name: "MainSimulationControl"
         when: windowShown
         function init() {
+            control.detailsPopup.close()
             reports.clear()
             receiver.immediateError = ""
             receiver.state = {policy:{mode:"allocation"},plans:[],error:""}
@@ -76,10 +77,8 @@ Pane {
             compare(popup.title, "Simulation control")
             compare(field.text, "bad")
             compare(unit.currentIndex, 1)
-            const data = findChild(control, "simulationPlanAndProgress")
-            verify(data.text.includes("Last run"))
-            verify(data.text.includes("1976"))
-            verify(!data.text.includes(popup.message))
+            verify(!control.detailsPopup.visible)
+            compare(control.detailsPopup.rows, [])
             mouseClick(popup.standardButton(Dialog.Ok))
             tryCompare(popup, "visible", false)
             control.refresh()
@@ -90,6 +89,32 @@ Pane {
             compare(reports.count, 2)
             keyClick(Qt.Key_Escape)
             tryCompare(popup, "visible", false)
+        }
+
+        function test_results_open_in_popup_and_survive_close_and_reopen() {
+            receiver.state = {policy:{mode:"allocation"},plans:[{capacity_bits:"8432"}],
+                progress:{compared_bits:"8192",error_bits:"0"},error:""}
+            control.elapsed = "Active elapsed: 16 ms"
+            control.refresh()
+            const details = control.detailsPopup
+            verify(!details.visible)
+            verify(!findChild(control, "simulationPlanAndProgress"))
+            const button = findChild(control, "simulationPlanDetails")
+            mouseClick(button)
+            tryCompare(details, "opened", true)
+            compare(details.parent, host.Overlay.overlay)
+            verify(JSON.stringify(details.rows).includes("8192"))
+            verify(JSON.stringify(details.rows).includes("8432"))
+            verify(JSON.stringify(details.rows).includes("16 ms"))
+            details.close()
+            tryCompare(details, "visible", false)
+            compare(details.rows, [])
+            mouseClick(button)
+            tryCompare(details, "opened", true)
+            verify(JSON.stringify(details.rows).includes("8192"))
+            control.identity = "upstream/2/1"
+            tryCompare(details, "visible", false)
+            control.elapsed = ""
         }
 
         function test_decimal_entry_stays_exact_and_start_waits_for_acceptance() {
@@ -112,8 +137,7 @@ Pane {
             verify(control.blocksStart)
             tryCompare(popup, "opened", true)
             compare(popup.message, "Limit exceeded")
-            const planText = findChild(control, "simulationPlanAndProgress")
-            verify(!planText.text.includes(popup.message))
+            verify(!JSON.stringify(control.detailsPopup.rows).includes(popup.message))
             compare(reports.count, 1)
             keyClick(Qt.Key_Escape)
             tryCompare(popup, "visible", false)
@@ -123,6 +147,8 @@ Pane {
             compare(count.text, "9007199254740993")
             compare(unit.currentIndex, 0)
             verify(count.enabled)
+            control.detailsPopup.close()
+            tryCompare(control.detailsPopup, "visible", false)
             count.text = "1500"
             count.textEdited()
             unit.currentIndex = 1
@@ -136,6 +162,7 @@ Pane {
             verify(!count.enabled)
             control.refresh()
             verify(!control.blocksStart)
+            verify(!control.detailsPopup.visible)
             compare(count.text, "1500")
             compare(unit.currentIndex, 1)
             control.identity = "upstream/2/1"

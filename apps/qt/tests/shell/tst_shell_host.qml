@@ -83,6 +83,7 @@ Item {
         id: downstreamFixture
         property var runState: ({})
         property string progressText: ""
+        property string lifecycleText: ""
         property bool hasProject: true
         property bool allBlocksComplete: true
         property bool loadingProject: false
@@ -234,6 +235,7 @@ Item {
             const errors = []
             value.errorReported.connect(message => errors.push(message))
             const failure = "Simulated worker failure"
+            downstreamFixture.lifecycleText = "Downstream simulation stopped"
             downstreamFixture.progressText = failure
             downstreamFixture.runState = {run_error:failure}
             compare(value.downstreamStatus, "Downstream simulation stopped")
@@ -241,7 +243,8 @@ Item {
             downstreamFixture.runState = {run_error:failure}
             compare(errors.length, 1)
             downstreamFixture.progressText = "Previous run completed"
-            compare(value.downstreamStatus, downstreamFixture.progressText)
+            verify(value.downstreamStatus !== downstreamFixture.progressText)
+            compare(value.downstreamStatus, downstreamFixture.lifecycleText)
             downstreamFixture.runState = {run_error:""}
             downstreamFixture.progressText = ""
         }

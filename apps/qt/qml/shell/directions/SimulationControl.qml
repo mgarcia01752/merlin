@@ -31,7 +31,10 @@ ColumnLayout {
     // u64::MAX in decimal has twenty digits. Native Rust performs final admission.
     readonly property int decimalDigits: 20
     readonly property int amountFieldWidth: 125
-    readonly property int detailRowsHeight: 145
+    property alias detailsPopup: details
+    property string elapsed: ""
+    property string activity: ""
+    property bool returningToError: false
     spacing: 2
 
     property PresentationOwner presentationCoverage: PresentationOwner {
@@ -52,7 +55,7 @@ ColumnLayout {
         if (awaitingApply || awaitingPreview) {
             if (state.error) {
                 edited = true
-                errorReported(state.error)
+                reportFailure(state.error)
             } else if (awaitingApply && state.policy) {
                 // The native configuration revision advances on Apply. Let the shell adopt
                 // that identity while this submitted edit still owns the value and unit.
@@ -76,6 +79,7 @@ ColumnLayout {
     property bool keepEnteredUnit: false
     function resetContext() {
         if (!awaitingApply) {
+            details.close()
             edited = false
             keepEnteredUnit = false
             amount.text = ""
@@ -86,7 +90,10 @@ ColumnLayout {
         Qt.callLater(refresh)
     }
     onIdentityChanged: if (initialized) resetContext()
-    onVisibleChanged: if (visible) Qt.callLater(refresh)
+    onVisibleChanged: {
+        if (visible) Qt.callLater(refresh)
+        else details.close()
+    }
     Component.onCompleted: {
         initialized = true
         coverage.reserveTextFields([amount])
@@ -102,7 +109,7 @@ ColumnLayout {
         const response = JSON.parse(backend.execution_control(JSON.stringify(entry), apply)) || {}
         if (response.error) {
             edited = true
-            errorReported(response.error)
+            reportFailure(response.error)
             return
         }
         if (!coverage.replace(response))
@@ -112,7 +119,16 @@ ColumnLayout {
         if (apply && !response.pending)
             edited = false
         keepEnteredUnit = mode.currentIndex === 1
-        details.checked = true
+        if (!apply && visible && !details.visible) details.openChecked()
+    }
+
+    /** Return input focus to the workbench before a validation popup takes it. */
+    function reportFailure(message) {
+        returningToError = true
+        if (details.visible) details.close()
+        if (panel.Window.window) panel.Window.window.requestActivate()
+        errorReported(message)
+        returningToError = false
     }
 
     function edit() {
@@ -167,60 +183,35 @@ ColumnLayout {
             enabled: panel.edited && panel.available && !panel.busy && !panel.awaitingPreview && !panel.awaitingApply
             onClicked: panel.submit(true)
         }
-        ToolButton {
-            id: details
+        WorkbenchActionButton {
+            id: detailsButton
+            theme: panel.theme
             objectName: "simulationPlanDetails"
             text: qsTr("Plan / progress")
-            checkable: true
-            Accessible.name: qsTr("Show calculated plan and actual progress")
-            onClicked: if (checked && !panel.edited && panel.available && !panel.busy
-                          && !(panel.snapshot.plans || []).length) panel.submit(false)
+            Accessible.name: qsTr("Open calculated plan and actual progress")
+            onClicked: {
+                if (!details.visible) details.openChecked()
+                if (!panel.edited && panel.available && !panel.busy && !panel.awaitingReply
+                        && !(panel.snapshot.plans || []).length)
+                    panel.submit(false)
+            }
         }
         Item { Layout.fillWidth: true }
     }
 
-    ScrollView {
-        visible: details.checked
-        Layout.fillWidth: true
-        Layout.preferredHeight: Math.min(detailText.implicitHeight, panel.detailRowsHeight)
-        contentWidth: availableWidth
-        Text {
-            id: detailText
-            width: parent.width
-            objectName: "simulationPlanAndProgress"
-            color: panel.theme.text
-            textFormat: Text.PlainText
-            wrapMode: Text.Wrap
-            text: {
-                const state = panel.snapshot
-                if (state.pending)
-                    return qsTr("Calculating execution plan…")
-                const lines = []
-                if (state.progress)
-                    lines.push((panel.busy ? qsTr("Current run") : qsTr("Last run")) + (state.progress.profile_id === undefined ? "" : " · Profile " + state.progress.profile_id) + " — " + panel.fields(state.progress, [
-                        ["requested_bits","requested bits"], ["generated_bits","generated"], ["transmitted_bits","transmitted"],
-                        ["recovered_bits","recovered"], ["compared_bits","compared"], ["error_bits","errors"],
-                        ["untransmitted_bits","untransmitted"], ["coding_padding_bits","coding padding"],
-                        ["other_overhead_bits","other overhead"], ["symbols",panel.direction === "downstream" ? "payload placement symbols" : "symbols"], ["frames","frames"],
-                        ["grants","completed scheduled grants"], ["codewords",panel.direction === "downstream" ? "fully emitted TX codewords" : "receiver codeword decisions"]]))
-                for (const plan of state.plans || []) {
-                    const prefix = plan.profile_id === undefined ? "" : " · Profile " + plan.profile_id + " (independent run)"
-                    lines.push(qsTr("Calculated allocation") + prefix + " — " + panel.fields(plan, [
-                        ["capacity_bits","capacity (bits)"], ["symbols",panel.direction === "downstream" ? "payload placement symbols" : "symbols"], ["frames","frames"],
-                        ["grants","synthetic grants"], ["codewords","codewords"], ["duration_ns",panel.direction === "downstream" ? "payload placement (ns)" : "physical duration (ns)"],
-                        ["coding_padding_bits","coding padding (bits)"], ["transport_padding_bits","transport padding (bits)"],
-                        ["requested_bytes","requested bytes"], ["throughput_bps","meaningful bit/s"]]))
-                    if (plan.policy && plan.policy.requested_bits !== undefined)
-                        lines.push(qsTr("Requested source bits") + "  " + plan.policy.requested_bits)
-                }
-                return lines.length ? lines.join("\n") : qsTr("Preview the current allocation to see its calculated requirements.")
+    ExecutionDetailsDialog {
+        id: details
+        theme: panel.theme
+        direction: panel.direction
+        snapshot: panel.snapshot
+        running: panel.busy
+        elapsed: panel.elapsed
+        activity: visible ? panel.activity : ""
+        onClosed: {
+            if (panel.visible && !panel.returningToError) {
+                if (panel.Window.window) panel.Window.window.requestActivate()
+                detailsButton.forceActiveFocus(Qt.TabFocusReason)
             }
         }
-    }
-
-    /** Format only present observations with their native scope and unit. */
-    function fields(record, inventory) {
-        return inventory.filter(pair => record[pair[0]] !== null && record[pair[0]] !== undefined)
-            .map(pair => pair[1] + " " + record[pair[0]]).join("  ·  ")
     }
 }

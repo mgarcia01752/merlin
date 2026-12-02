@@ -728,6 +728,7 @@ The strategy's risk expansion applies to every level; preserve all criteria belo
   Acceptance depends on [EXEC-RESULTS](#task-exec-results). The [shipped payload workbenches](features/simulation-control/validation.md#shipped-exact-payload-examples) have passed native Save/Open and independent comparison.
   Accepted on local Linux with [native Qt, installed Python, Rust and saved-project results](features/simulation-control/validation.md#client-acceptance). Both workbenches independently compared all 12,000 requested bits. The [operation receipt](features/simulation-control/operation-test-results.json) maps the public methods and functions to their executed tests.
   The [payload entry correction](features/simulation-control/design.md#exec-clients-and-exec-plan-payload-entry-correction) passed its [native one-million-bit run, popup dismissal and retry regressions](features/simulation-control/validation.md#payload-amount-and-error-popup-regression).
+  Follow-up for [REQ-EXEC-CLIENTS](../requirements.md#req-exec-clients): the side button and Preview open the [Plan / progress popup](features/simulation-control/design.md#plan-and-progress-popup) in both directions. [Native renders and QML tests](features/simulation-control/validation.md#plan-and-progress-popup-on-the-desktop) verify retrieval and the main-frame layout.
 
 <a id="task-exec-us-long"></a>
 

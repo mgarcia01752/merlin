@@ -34,6 +34,10 @@ Item {
     property bool showRunControls: true
     readonly property int canvasSectionSpacing: 16
     property bool pollInView: true
+    readonly property string lifecycleText: runState.busy ? (runState.paused ? qsTr("Downstream paused") : qsTr("Downstream running"))
+        : runState.run_error ? qsTr("Downstream simulation stopped")
+        : runState.result ? qsTr("Downstream %1").arg(runState.result.status)
+        : runState.can_start ? qsTr("Downstream ready") : qsTr("Configure downstream")
     readonly property string progressText: states.value ? states.value.display.progress : ""
     readonly property string elapsedText: states.value ? states.value.display.elapsed : ""
     readonly property string activityText: states.value ? states.value.display.activity : ""
@@ -536,20 +540,6 @@ Item {
             Layout.fillWidth: true; spacing: 10
             ColumnLayout {
                 Layout.fillWidth: true; Layout.minimumWidth: 0; spacing: 4
-                RowLayout {
-                    Layout.fillWidth: true; spacing: 12
-                    Label { text: workbench.runState.busy ? (workbench.runState.paused ? "PAUSED" : "RUNNING") : "SIMULATION WORKBENCH"; color: theme.accent; font.pixelSize: 11; font.letterSpacing: 1.5 }
-                    Label {
-                        objectName: "runElapsed"
-                        visible: !!workbench.runState.timing
-                        text: states.value ? states.value.display.elapsed : ""
-                        color: theme.text; font.pixelSize: 12
-                        Layout.fillWidth: true; wrapMode: Text.WordWrap
-                        MouseArea { id: elapsedHover; anchors.fill: parent; hoverEnabled: true }
-                        ToolTip.delay: theme.tooltipDelayMs; ToolTip.visible: elapsedHover.containsMouse
-                        ToolTip.text: "Wall time includes pauses and CPU scheduling waits. The run budget uses active time."
-                    }
-                }
                 Label {
                     objectName: "presentationAdmissionNotice"
                     visible: workbench.theme.presentationAdmissionRejected
@@ -563,9 +553,8 @@ Item {
                     diagnostic: workbench.runState.diagnostic || null
                     onHelpRequested: function(code) { workbench.openHelp(code) }
                     objectName: "runProgress"
-                    text: states.value ? states.value.display.progress : ""
+                    text: workbench.lifecycleText
                     font.pixelSize: 12; Layout.fillWidth: true
-                    activityTooltip: states.value ? states.value.display.activity : ""
                 }
             }
             WorkbenchActionButton {

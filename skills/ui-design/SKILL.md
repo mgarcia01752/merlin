@@ -94,10 +94,20 @@ Report an action or validation failure in a dismissible, themed error popup. Nam
 the action and give the engineer a concrete way to correct the input when the
 backend identifies the cause. Keep the entered value, unit and last accepted
 settings. Give the popup keyboard focus and return focus to the editor on dismissal.
-Keep normal progress and completed results on the frame. Present an error once
+Keep only the lifecycle state on the main frame. Present an error once
 per failed action, including asynchronous validation. Polling must not reopen a
 dismissed error, and the frame must not repeat its message. Test dismissal,
 retrying the same input and applying a corrected value.
+
+## Simulation results belong in drill-in windows
+
+Keep the primary workbench for configuration, run actions and short lifecycle states.
+Never display simulation results, counters, timing, charts or calculated allocation on
+the main frame. A details button opens a separate, dismissible popup. Preview opens
+the plan there. Apply accepts the draft without opening the results. Read the existing
+backend report on demand and keep each view scoped to its direction and session.
+PRBS-RX owns independent recovery and FEC owns decoder detail. Verify that closing
+and reopening a view preserves the report and that switching direction clears stale data.
 
 ## Contextual help and optional chart details
 

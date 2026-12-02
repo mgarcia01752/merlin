@@ -24,10 +24,7 @@ impl Model {
     ) -> Value {
         let (status, elapsed, activity) = if let Some((_, progress)) = progress {
             (
-                format!(
-                    "Upstream {:?} · {} grants completed · {} bits compared",
-                    progress.status, progress.completed_grants, progress.compared_bits
-                ),
+                format!("Upstream {:?}", progress.status),
                 format!("Active elapsed: {} ms", progress.elapsed_ms),
                 format!(
                     "{} emitted samples; {} independently compared source bits.",

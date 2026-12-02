@@ -1371,22 +1371,23 @@ Pane {
             runBackend.busy = true
             runBackend.timing = {elapsed_text:"00:01:05",profile_elapsed_text:"00:00:42",phase:"Draining",recovered_payloads:12,progress_age_text:"00:00:03"}
             workbench.pollRun()
-            const elapsed = findChild(workbench,"runElapsed")
             const progress = findChild(workbench,"runProgress")
-            verify(elapsed.visible)
-            verify(elapsed.text.indexOf("Elapsed 00:01:05") >= 0)
-            verify(elapsed.text.indexOf("Profile 00:00:42") >= 0)
-            verify(progress.text.indexOf("Draining") >= 0)
-            verify(progress.text.indexOf("Recovered: 12") >= 0)
+            verify(!findChild(workbench,"runElapsed"))
+            compare(progress.text, "Downstream running")
+            verify(workbench.elapsedText.includes("Elapsed 00:01:05"))
+            verify(workbench.elapsedText.includes("Profile 00:00:42"))
+            verify(workbench.progressText.includes("Draining"))
+            verify(workbench.progressText.includes("Recovered: 12"))
             runBackend.paused = true;workbench.pollRun()
+            compare(progress.text, "Downstream paused")
             runBackend.timing = Object.assign({},runBackend.timing,{elapsed_text:"00:01:10"})
             workbench.pollRun()
-            verify(elapsed.text.indexOf("00:01:10") >= 0)
+            verify(workbench.elapsedText.includes("00:01:10"))
             runBackend.busy = false;runBackend.paused = false
             workbench.pollRun()
-            compare(elapsed.text,"Elapsed 00:01:10")
+            compare(workbench.elapsedText,"Elapsed 00:01:10")
             runBackend.timing = null;workbench.pollRun()
-            compare(elapsed.visible,false)
+            compare(workbench.elapsedText,"")
         }
         function test_fec_overview_profiles_tabs_and_partial_empty_states() {
             const dialog = workbench.receiverPopup.fecPopup

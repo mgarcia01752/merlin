@@ -66,3 +66,9 @@ The [architecture](../../../architecture.md#requested-prbs-payload-length), [pla
 | [Qt execution view](../../../../apps/qt/src/upstream/workbench/execution_view.rs) and [native Python acceptance](../../../../bindings/python/tests/test_upstream_execution_policy.py) | Apply exact MiB input using the existing Rust API. Exercise Save/Open, complete totals, retained detail, Stop and oversized integer diagnostics. |
 
 The scientific grant geometry, padding rules, receiver and independent verifier remain those in [scientific references](#scientific-references). Extending a finite payload changes simulator scheduling and result retention. It adds no new DOCSIS operating mode.
+
+## Plan and progress popup
+
+[EXEC-CLIENTS](../../checklist.md#task-exec-clients) · [REQ-EXEC-CLIENTS](../../../requirements.md#req-exec-clients) · [Execution architecture](../../../architecture.md#requested-prbs-payload-length)
+
+The existing side button opens a read-only workbench popup for its direction. Preview opens the same window after successful planning. Apply accepts an edit without opening results. The desktop frame shows payload input, actions and a concise lifecycle state. The popup reads the active direction's backend snapshot, including elapsed time, calculated profile allocations and whole-run counters. Closing it discards its presentation copy. Reopening retrieves the backend's current or last result for the loaded session. Switching direction or loading a project dismisses the previous view. PRBS-RX and FEC remain the detailed recovery instruments.

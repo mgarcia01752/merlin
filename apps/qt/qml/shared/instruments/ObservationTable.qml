@@ -40,14 +40,15 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         clip: true
-        model: table.rows
+        // Keep scroll position and delegate identity when live values change.
+        model: table.rows ? table.rows.length : 0
         ScrollBar.vertical: ScrollBar {}
         delegate: Row {
             id: row
-            required property var modelData
+            required property int index
             width: ListView.view.width
             height: table.rowHeight
-            readonly property var values: modelData
+            readonly property var values: table.rows[index] || []
             Repeater {
                 model: row.values
                 Label {
