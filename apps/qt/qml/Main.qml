@@ -224,15 +224,16 @@ ApplicationWindow {
     TransmitterAnalyzer { id: transmitterAnalyzer }
     property Component ofdmaReviewComponent: Component { OfdmaWorkspaceProbe {} }
     property Component gridReviewComponent: Component { ConfigurationGridProbe {} }
-    function startOfdmaReview() {
+    property Component prbsReviewComponent: Component { PrbsReviewProbe {} }
+    function startNativeReview(flag) {
         const args = Qt.application.arguments
-        const index = args.indexOf("--ofcfg-review")
+        const index = args.indexOf(flag)
         if (index + 2 >= args.length) {
-            console.error("Expected an OFDMA review case and a new PNG filename")
+            console.error("Expected a native review case and a new PNG filename")
             Qt.exit(1)
             return
         }
-        const probe = args[index+1].startsWith("grid-") ? gridReviewComponent : ofdmaReviewComponent
+        const probe = flag === "--prbs-review" ? prbsReviewComponent : args[index+1].startsWith("grid-") ? gridReviewComponent : ofdmaReviewComponent
         probe.createObject(window, {mainWindow:window, host:directionHost,
             theme:applicationTheme, renderRoot:window.contentItem.parent, scenario:args[index+1], png:args[index+2]})
     }
@@ -565,8 +566,10 @@ ApplicationWindow {
         } else {
             Qt.callLater(function() { workbench.beginOpen(JSON.parse(workbenchFile.startup())) })
         }
-        if (Qt.application.arguments.indexOf("--ofcfg-review") >= 0) {
-            Qt.callLater(startOfdmaReview)
+        if (Qt.application.arguments.includes("--prbs-review")) {
+            Qt.callLater(startNativeReview, "--prbs-review")
+        } else if (Qt.application.arguments.includes("--ofcfg-review")) {
+            Qt.callLater(startNativeReview, "--ofcfg-review")
         } else if (updateRecoveryProbeRequested) {
             Qt.callLater(startUpdateRecoveryProbe)
         } else if (projectFileProbeRequested) {

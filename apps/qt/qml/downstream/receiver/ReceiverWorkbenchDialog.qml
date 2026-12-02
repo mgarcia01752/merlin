@@ -119,7 +119,14 @@ WorkbenchDialog {
     ReceiverResponseDialog { id:response;theme:dialog.theme;backend:dialog.backend;runState:dialog.runState }
     ReceiverSlicerDialog { id:slicer;onContextHelpRequested:function(code){dialog.contextHelpRequested(code)};theme:dialog.theme;backend:dialog.backend;runState:dialog.runState }
     ProfilePerformanceDialog { id:performance;theme:dialog.theme;backend:dialog.backend;runState:dialog.runState }
-    ReceiverFecDialog { id:fec;theme:dialog.theme;backend:dialog.backend;runState:dialog.runState }
+    ReceiverFecDialog {
+        id: fec
+        // Both the receiver and PRBS-RX can open this instrument independently.
+        parent: dialog.parent
+        theme: dialog.theme
+        backend: dialog.backend
+        runState: dialog.runState
+    }
     QtObject {
         id: spectrumProxy
         function cancel() {}

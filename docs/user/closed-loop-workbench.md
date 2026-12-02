@@ -39,24 +39,23 @@ pilots, with MCE also estimating decoder noise confidence. See the
 
 ## Inspect actual results
 
-PRBS-RX shows complete/cancelled/runtime-exceeded/failed status, compared bits,
-bit errors, BER and unrecovered generated payloads. No compared bits means BER is
-unavailable, not zero. Receiver → FEC Monitor shows actual decoder totals.
+Open **PRBS-RX / Recovered Data** for the run status and independent source
+comparison. **Enable Comparison** accepts the downstream comparison policy.
+Upstream shows its automatic comparison policy in the same position. Open the
+FEC view from either panel for decoder detail.
 
-The PRBS-RX panel groups compared bits, bit errors, BER and recovered payloads
-into summary cards. The acceptance badge replaces the disabled comparison button;
-**Enable Comparison** remains available when configuration needs acceptance.
-Run status distinguishes Complete, Cancelled, Runtime Limit and Failed results.
-Running/paused jobs show no final totals. Closing the panel does not stop a run.
+The cards show compared bits, bit errors and BER for the displayed downstream
+profile run or upstream batch. With zero compared bits, BER reads
+**Unavailable**. A run can finish with incomplete recovery. A
+decoder parity check and an independent match to the source answer different
+questions. Stopping a run preserves the comparisons that actually finished.
 
-**Payload Recovery** compares recovered and unrecovered generated payload counts.
-**Bit Errors by Payload** plots actual errors for compared outcomes among the
-first 64 retained payloads, labeled by received sequence. Zero-error comparisons
-appear on the baseline; payloads with no compared bits are excluded explicitly.
-The detail note reports omitted and uncompared retained records; summary totals
-cover all completed comparisons. Neither chart is a BER-over-time history.
-The note is hidden when no records are omitted or uncompared. A separate BER
-message appears only when no compared bits are available.
+Downstream recovery bars count recovered and unrecovered generated payloads.
+The error chart shows the actual compared payloads among the first 64 retained
+records, identified by receive sequence. The scope note gives omitted records
+and records without compared bits. A zero-error bar represents a comparison
+with positive coverage. The source information also identifies exact file data
+and optional fill when used.
 
 ![Recovered data summary and actual payload comparison graphs](../images/workbench/verification-results-dark.png)
 

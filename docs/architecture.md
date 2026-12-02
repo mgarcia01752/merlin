@@ -2318,6 +2318,16 @@ links actual direction consumers, independent comparisons and native captures.
 Requirements: [REQ-UIU-15](requirements.md#req-uiu-15), [REQ-UIU-16](requirements.md#req-uiu-16), [REQ-UIU-17](requirements.md#req-uiu-17), [REQ-UIU-18](requirements.md#req-uiu-18), [REQ-UIU-19](requirements.md#req-uiu-19), [REQ-UIU-20](requirements.md#req-uiu-20), [REQ-UIU-21](requirements.md#req-uiu-21).
 Delivery: [UIU-SHARED-01](development/checklist.md#task-uiu-shared-01), [UIU-SHARED-02](development/checklist.md#task-uiu-shared-02).
 
+#### Shared PRBS transmit and recovered-data dialogs
+
+The shared `Prbs15Editor.qml` presents the PRBS-TX seed in the existing Parameter / Value / Unit grid, with sequence information, focus, field feedback and the standard Apply/Cancel footer. Downstream `SourceInputDialog.qml` owns its accepted source and exact file/fill capabilities through the Rust `downstream/inputs/source_input` adapter. Upstream `SourceDialog.qml` binds the same editor to the tokenized native source draft in `upstream/workbench/drafts`; a measured input exposes only the accepted information provided by its owner. Source selection, seed defaults, validation, bit order and persistence stay with the corresponding Rust source and project owners. Both PHYs call the common Rust PRBS15 step.
+
+The shared `RecoveredDataPanel.qml` presents comparison policy, lifecycle, compared bits, errors, native BER, decoder and independent recovery outcomes. It uses `CountBarChart` for supported aggregates and retained observations. Downstream `VerificationDialog.qml` reads one profile's run result and receiver diagnostics, retaining Enable Comparison, file identity and payload detail. Upstream `UpstreamVerificationDialog.qml` consumes one batch's public verification/FEC summaries and retains automatic comparison. Both panels open the existing direction-specific FEC instrument. Whole-report counts cover all actual comparisons. The error charts identify retained downstream payloads by receive sequence and started upstream grants by original grant ID. Zero compared bits has unavailable BER. Partial and previous results keep their original scope. Viewing or switching direction does not advance a source or run.
+
+The [shared seed grid](../apps/qt/qml/shared/components/Prbs15Editor.qml) and [shared recovered-data panel](../apps/qt/qml/shared/instruments/RecoveredDataPanel.qml) reuse the existing controls. Rust supplies exact count strings and bounded chart coordinates through the [downstream result adapter](../apps/qt/src/downstream/instruments/receiver/verification.rs), [upstream batch adapter](../apps/qt/src/upstream/workbench/execution_view.rs) and [common comparison formatter](../apps/qt/src/shared/presentation/comparison.rs).
+
+[Scientific verification contract](requirements.md#req-uiu-20) · [Shared presentation requirement](requirements.md#req-prbs-ui-01) · [TX implementation](development/checklist.md#task-prbs-ui-tx) · [RX implementation](development/checklist.md#task-prbs-ui-rx) · [Integrated acceptance](development/checklist.md#task-prbs-ui-qa).
+
 ### Unified Qt acceptance
 
 The [final local acceptance](development/features/unified-qt-workbench/validation.md#uiu-qa-01-final-unified-acceptance)

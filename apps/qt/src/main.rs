@@ -24,6 +24,21 @@ pub(crate) use downstream::instruments::{
 /// Terminates if Qt cannot construct its application or engine.
 fn main() {
     let arguments = std::env::args().skip(1).collect::<Vec<_>>();
+    let prbs_review = arguments
+        .iter()
+        .position(|argument| argument == "--prbs-review");
+    if let Some(index) = prbs_review {
+        let Some(destination) = arguments.get(index + 2) else {
+            eprintln!("Provide a PRBS review scenario and a new PNG filename.");
+            std::process::exit(1);
+        };
+        // Reserve the new output before Qt opens any input or renders a frame.
+        // Concurrent captures and paths to existing projects must fail closed.
+        if let Err(error) = std::fs::File::create_new(destination) {
+            eprintln!("Cannot create PRBS review image {destination}: {error}");
+            std::process::exit(1);
+        }
+    }
     if arguments
         .first()
         .is_some_and(|argument| argument == "--install-update")
@@ -128,7 +143,9 @@ fn main() {
     // Review source QML against the real native adapter between expensive embedded builds.
     // Only a debug binary can select its own checkout, and only during a visual checkpoint.
     #[cfg(debug_assertions)]
-    let entry = if arguments.iter().any(|a| a == "--ofcfg-review")
+    let entry = if arguments
+        .iter()
+        .any(|a| a == "--ofcfg-review" || a == "--prbs-review")
         && arguments.iter().any(|a| a == "--review-source-qml")
     {
         QUrl::from_local_file(&QString::from(concat!(
@@ -143,8 +160,13 @@ fn main() {
         .as_mut()
         .expect("Qt QML engine unavailable")
         .load(&entry);
-    application
+    let status = application
         .as_mut()
         .expect("Qt application unavailable")
         .exec();
+    if status != 0 && prbs_review.is_some() {
+        drop(engine);
+        drop(application);
+        std::process::exit(status);
+    }
 }

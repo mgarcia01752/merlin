@@ -523,7 +523,7 @@ Pane {
         function test_sections_data() {
             return [
                 {tag: "ofdm", block: "ofdmBlock", title: "OFDM Channel Descriptor (OCD)"},
-                {tag: "source", block: "sourceBlock", title: "Transmit Source (PRBS-TX)"},
+                {tag: "source", block: "sourceBlock", title: "PRBS-TX"},
                 {tag: "tx", block: "transmitterBlock", title: "Transmitter Workbench"},
                 {tag: "channel", block: "channelBlock", title: "Channel Simulator Workbench"},
                 {tag: "rx", block: "receiverBlock", title: "Receiver Workbench"},
@@ -930,12 +930,18 @@ Pane {
             tryCompare(dialog, "opened", true)
             compare(dialog.draft.mode, "prbs15")
             compare(dialog.draft.seed, 32767)
-            dialog.edit("seed", 0)
+            const seed = dialog.prbsSeedInput
+            seed.forceActiveFocus()
+            keyClick(Qt.Key_A, Qt.ControlModifier)
+            keyClick(Qt.Key_Backspace)
+            compare(seed.text, "")
             mouseClick(findChild(dialog, "sourceApply"))
             compare(dialog.visible, true)
             verify(dialog.errorMessage.length > 0)
             compare(workbench.sourceState.status, "attention")
-            dialog.edit("seed", 1)
+            seed.forceActiveFocus()
+            keyClick(Qt.Key_1)
+            compare(seed.text, "1")
             mouseClick(findChild(dialog, "sourceApply"))
             tryCompare(dialog, "visible", false)
             compare(workbench.sourceState.status, "complete")
@@ -1821,6 +1827,17 @@ Pane {
             mouseClick(findChild(workbench,"stopButton"));workbench.pollRun()
             compare(workbench.runState.busy,false)
             runBackend.configured=false;runBackend.verified=false;workbench.pollRun()
+        }
+        function test_verification_opens_fec_without_opening_receiver_first() {
+            const verification = workbench.verificationPopup
+            const receiver = workbench.receiverPopup
+            compare(receiver.visible, false)
+            verification.openChecked()
+            tryCompare(verification, "opened", true)
+            mouseClick(findChild(verification, "verificationFecOpen"))
+            tryCompare(receiver.fecPopup, "opened", true)
+            tryCompare(verification, "visible", false)
+            closeWithX(receiver.fecPopup)
         }
         function test_verification_partial_results_running_and_empty_state() {
             const dialog = workbench.verificationPopup

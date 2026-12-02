@@ -624,7 +624,15 @@ Item {
     }
     ReceiverWorkbenchDialog { id: receiverDialog;onContextHelpRequested:function(code){workbench.openHelp(code)}; theme: workbench.theme; backend: workbench.receiverBackend; runState: workbench.runState; onConfigurationRequested: receiverConfig.openChecked() }
     ReceiverConfigurationDialog { id: receiverConfig; onContextHelpRequested:function(code){workbench.openHelp(code)}; theme: workbench.theme; backend: workbench.runBackend; settingsBackend: workbench.settingsBackend; runState: workbench.runState; onConfigurationApplied: workbench.pollRun() }
-    VerificationDialog { id: verificationDialog; theme: workbench.theme; backend: workbench.runBackend; diagnosticsBackend: workbench.receiverBackend; runState: workbench.runState; onConfigurationApplied: workbench.pollRun() }
+    VerificationDialog {
+        id: verificationDialog
+        theme: workbench.theme
+        backend: workbench.runBackend
+        diagnosticsBackend: workbench.receiverBackend
+        runState: workbench.runState
+        onConfigurationApplied: workbench.pollRun()
+        onFecRequested: receiverDialog.fecPopup.openChecked()
+    }
     FaqDialog { id: faqDialog; theme: workbench.theme; backend: workbench.aboutBackend }
     WorkbenchLoadingDialog {
         id: loadingDialog; theme: workbench.theme; loadState: workbench.loadState

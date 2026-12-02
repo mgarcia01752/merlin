@@ -200,8 +200,8 @@ verification indicators after its actual run:
 
 ![Complete upstream synthetic measured example after execution](../images/workbench/upstream-example-completed-dark.png)
 
-Open **PRBS-RX** to confirm independent recovery rather than relying on color
-alone. This saved example compares all 4,216 source bits with zero errors:
+Open **PRBS-RX / Recovered Data** to confirm independent recovery. This saved
+example compares all 4,216 source bits with zero errors.
 
 ![Actual upstream PRBS-RX verification with complete source coverage](../images/workbench/upstream-example-verification-dark.png)
 
@@ -227,7 +227,13 @@ new run is being prepared or executed, an older report is labelled **Retained
 previous report** with its original run identity. It is replaced only by a new
 accepted report. Configuration changes invalidate results tied to the old settings.
 
-![Actual independent upstream recovery in the native dark workbench](../images/workbench/upstream-execution-dark.png)
+![Cancelled upstream run showing compared and unverified generated bits](../images/workbench/upstream-prbs-partial-light.png)
+
+The **PRBS-TX** seed grid matches downstream. Its value comes from the loaded
+upstream configuration, including read-only measured inputs. The recovered-data
+panel shows **Automatic comparison**. Its first chart covers all generated bits
+in the batch. The error chart identifies each displayed grant by its original
+ID. [Shared PRBS-TX controls](source-input.md)
 
 ## Inspect configured resources
 

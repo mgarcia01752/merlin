@@ -196,8 +196,7 @@ phase; initial Ubuntu targets require separate native validation.
 
 ## PRBS-TX options
 
-Click PRBS-TX to open **Transmit source (PRBS-TX)**.
-Choose continuous PRBS15 or a text/binary file in a tree like the OCD editor.
+Open **PRBS-TX** to edit the continuous PRBS15 seed in the shared grid. The downstream editor also accepts exact file bytes and optional finite fill.
 
 - **PRBS15:** set a nonzero seed from 1 to 32767; the initial draft uses 32767.
 - **File:** select a file through the OS picker. Rust preserves its exact bytes

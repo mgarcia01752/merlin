@@ -229,7 +229,7 @@ WorkbenchDialog {
                     inputAvailable: dialog.contextCurrent
                     textAdmitted: coverage.textAdmitted
                     onSeedEdited: value => {
-                        if (!dialog.edit("seed", Number(value))) restoreSeed()
+                        if (!dialog.edit("seed", value)) restoreSeed()
                     }
                     onSeedFocused: dialog.help("PRBS15 seed", "Use a nonzero 15-bit seed (1–32767). Codeword boundaries do not restart the sequence.")
                 }
