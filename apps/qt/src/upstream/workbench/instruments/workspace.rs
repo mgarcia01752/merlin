@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 //! Background presentation of public upstream configuration and optional Basic provenance.
+use crate::shared::presentation::execution::plan_display;
 use merlin::upstream::Simulation;
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -129,12 +130,37 @@ pub(super) fn observe(
             || recipe.receiver_observation_policy() != source.receiver_observation_policy()
     });
     let channel = document.map(|doc| &doc.simulation);
+
+    // Each synthetic opportunity repeats the one selected grant. Always plan the accepted
+    // policy here: a preview-only amount in the execution editor belongs to its own draft.
+    let plan = source
+        .execution_plan(source.options().execution_policy)
+        .ok();
+    let planned_grants = plan.as_ref().and_then(|value| value.grants);
+    let schedule_rows: Vec<_> = us
+        .profiles()
+        .iter()
+        .map(|profile| {
+            let scheduled = profile.iuc() == selected;
+            let count = if scheduled {
+                planned_grants
+            } else {
+                planned_grants.map(|_| 0)
+            };
+            json!({
+                "iuc": profile.iuc(),
+                "scheduled": scheduled,
+                "grants": count.map(|n| n.to_string())
+            })
+        })
+        .collect();
     Ok(json!({
         "kind":"workspace",
         "metadata":{"reference_plane":"Configured upstream allocation","input_mode":input_mode},
         "profile":profile,"selected_iuc":selected,"viewed_iuc":iuc,"validated_iuc":validated,
         "prefix":wave.prefix(),"rolloff":wave.rolloff(),"symbols":wave.frame_symbols(),
         "frames":grant.frames,"repetitions":source.options().grants,
+        "schedule":{"plan":plan.as_ref().map(plan_display),"profiles":schedule_rows},
         "grant_id":grant.id.to_string(),"first_frame":grant.first_frame.to_string(),"epoch_sample":grant.epoch_sample.to_string(),
         "origin_sha256":basic.map(|recipe|recipe.original_sha256()).or_else(||document.and_then(|doc|doc.original_sha256())),
         "template":basic.map(|recipe|recipe.template()),

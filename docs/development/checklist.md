@@ -829,7 +829,7 @@ Each graphical gate requires lead inspection and presentation of actual renders 
   Requirements: [REQ-OFCFG-05](../requirements.md#req-ofcfg-05), [REQ-OFCFG-08](../requirements.md#req-ofcfg-08), [REQ-OFCFG-09](../requirements.md#req-ofcfg-09).
   Architecture: [Architecture](../architecture.md#simplified-upstream-ofdma-configuration). Dependencies: OFCFG-M7 including rendered visual review.
   Owners and acceptance: D and E. Reuse the existing public grid. Check grant IUC/identity, frame timing, granted vs unallocated positions, exclusions and unused overlays, known pilot roles and request bounds against the snapshot. Inspect actual allocation PNGs and record the lead’s visual inspection.
-  Status: Complete. [Executed results](features/simplified-ofdma/validation.md#executed-ofcfg-m8).
+  Status: Complete. [Executed results](features/simplified-ofdma/validation.md#executed-ofcfg-m8). The [schedule overview follow-up](features/simplified-ofdma/validation.md#whole-schedule-grant-map) checks accepted payload counts, advertised unscheduled profiles and optional base-grant navigation.
 
 <a id="task-ofcfg-m9"></a>
 - [x] **OFCFG-M9** Accept the integrated workflow.

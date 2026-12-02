@@ -104,7 +104,7 @@ and direction-specific sessions retain their current roles.
 | M5 | Basic/Advanced, load, inspect, select, Validate, Apply/Cancel and idle readiness. Generated fields identify input, template and derived values. | Overview dark/light, invalid input preserving the old project, coverage at narrow size and display scaling. |
 | M6 | Read-only full FFT and encompassed region, exclusions by reason, unused bands, indices/Hz, legend, tooltips, fit, pan, select and zoom. | Real 25/50 kHz data including a hole and a case without absolute field alignment. |
 | M7 | Per-IUC defaults/overrides where provenance exists, source groups and physical spans, known/complementary/data cells on an applicable grant. Viewed and scheduled IUC shown separately. | Mixed modulation, zero loading, second-IUC inspection, full overview and detailed cells. |
-| M8 | Existing native grid with symbol/frame time along X, original physical coordinate along Y, bounded rectangle, selected IUC/grant/role, including unallocated regions. | Compare a cell with the public snapshot, distinguish capacities for viewport vs full grant and base grant vs repetitions. |
+| M8 | Whole accepted schedule by advertised IUC, with the public execution plan supplying the effective grant and frame totals. Optional base-grant grid with symbol/frame time along X, original physical coordinate along Y, bounded rectangle, selected IUC/grant/role, including unallocated regions. | Compare a cell with the public snapshot, distinguish capacities for viewport vs full grant and base grant vs repetitions. |
 
 Each M5–M8 gate and final UI acceptance requires the lead to inspect actual
 Qt renders on real inputs for clipping, readability, contrast, legends, units

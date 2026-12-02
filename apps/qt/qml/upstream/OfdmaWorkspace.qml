@@ -22,6 +22,7 @@ WorkbenchDialog {
     readonly property alias profileView: profileLoader.item
     readonly property bool showingGrant: !advanced && entrySection === "grants"
     readonly property alias grantView: grantLoader.item
+    property bool grantDetail: false
     property string grantContext: ""
     property bool grantOpenFailed: false
     readonly property var runtime: host.upstreamState || ({})
@@ -119,6 +120,8 @@ WorkbenchDialog {
             return
         wantsRefresh = false
         if (!identityCurrent) {
+            grantDetail = false
+            grantContext = ""
             ownedToken = ""
             inspectedSession = runtime.session
             inspectedGeneration = runtime.generation
@@ -158,8 +161,14 @@ WorkbenchDialog {
             session_token: observation.session_token, run: observation.run}
         return host.requestInstrument("workspace", selection, context)
     }
+    function inspectGrantProfile(iuc) {
+        if (!showingGrant || !query({iuc: iuc}))
+            return false
+        entrySection = "profiles"
+        return true
+    }
     function inspectGrant() {
-        if (!opened || !showingGrant || !ready || !identityCurrent || grantOpenFailed)
+        if (!opened || !showingGrant || !grantDetail || !ready || !identityCurrent || grantOpenFailed)
             return
         if (viewed !== snapshot.selected_iuc) {
             query({iuc: snapshot.selected_iuc})
@@ -170,12 +179,14 @@ WorkbenchDialog {
         grantContext = observation.session_token
         grantOpenFailed = !host.beginResourceGrid()
     }
-    onShowingGrantChanged: {
+    onShowingGrantChanged: grantDetail = false
+    onGrantDetailChanged: {
         grantContext = ""
         grantOpenFailed = false
-        if (showingGrant) Qt.callLater(inspectGrant)
+        if (grantDetail) Qt.callLater(inspectGrant)
     }
     onReadyChanged: { if (ready && showingGrant) Qt.callLater(inspectGrant) }
+    onViewedChanged: { if (grantDetail && snapshot && viewed === snapshot.selected_iuc) Qt.callLater(inspectGrant) }
     function openAdvanced(section) {
         close()
         advancedRequested(section)
@@ -188,6 +199,7 @@ WorkbenchDialog {
     onSnapshotChanged: Qt.callLater(updateDisplay)
     onAdvancedChanged: Qt.callLater(updateDisplay)
     onClosed: {
+        grantDetail = false
         grantContext = ""
         grantOpenFailed = false
         if (ownsDraft && draft.outcome !== "accepted")
@@ -282,21 +294,38 @@ WorkbenchDialog {
                         }
                     }
                 }
+                Loader {
+                    Layout.fillWidth: true
+                    active: workspace.opened && workspace.showingGrant && !workspace.grantDetail && !!workspace.snapshot
+                    visible: active
+                    sourceComponent: OfdmaGrantSchedule {
+                        theme: workspace.theme
+                        observation: workspace.snapshot ? workspace.snapshot.schedule : null
+                        interactive: workspace.ready
+                        onInspectCells: workspace.grantDetail = true
+                        onInspectProfile: iuc => workspace.inspectGrantProfile(iuc)
+                    }
+                }
                 Action {
-                    visible: workspace.showingGrant && workspace.grantOpenFailed
+                    visible: workspace.showingGrant && workspace.grantDetail
+                    text: "Back to whole schedule"
+                    onClicked: workspace.grantDetail = false
+                }
+                Action {
+                    visible: workspace.showingGrant && workspace.grantDetail && workspace.grantOpenFailed
                     text: "Retry grant map"
                     onClicked: { workspace.grantContext = ""; workspace.grantOpenFailed = false; workspace.inspectGrant() }
                 }
                 Loader {
                     id: grantLoader
                     Layout.fillWidth: true
-                    active: workspace.opened && workspace.showingGrant
+                    active: workspace.opened && workspace.showingGrant && workspace.grantDetail
                     visible: active
                     sourceComponent: ResourceGridView {
                         theme: workspace.theme
                         host: workspace.host
                         allocationProfile: workspace.snapshot && workspace.profile && workspace.viewed === workspace.snapshot.selected_iuc ? workspace.profile : null
-                        repetitions: workspace.snapshot ? workspace.snapshot.repetitions : null
+                        plannedGrants: workspace.snapshot && workspace.snapshot.schedule && workspace.snapshot.schedule.plan ? workspace.snapshot.schedule.plan.grants : null
                         allocationSessionToken: workspace.observation.session_token || ""
                         onViewRequested: (request, context) => workspace.host.requestResourceGrid(request, context)
                         onGrantRequested: (grantId, context) => workspace.host.selectResourceGrant(grantId, context)
@@ -318,7 +347,7 @@ WorkbenchDialog {
                         Metric { label: "Prefix / rolloff"; unit: "samples"; origin: (workspace.display.origins || ({}))["/presets/0/channel/cyclic_prefix_samples"] || ""; reading: workspace.display.prefix || "—" }
                         Metric { label: "Symbols per frame"; unit: "symbols"; origin: (workspace.display.origins || ({}))["/presets/0/channel/frame_symbols"] || ""; reading: workspace.display.symbols || "—" }
                         Metric { label: "Frames per grant"; unit: "frames"; origin: (workspace.display.origins || ({}))["/simulation/frames"] || ""; reading: workspace.display.frames || "—" }
-                        Metric { label: "Grants"; unit: "grants"; origin: (workspace.display.origins || ({}))["/simulation/grants"] || ""; reading: workspace.display.grants || "—" }
+                        Metric { label: "Allocation-mode repetitions"; unit: "grants"; origin: (workspace.display.origins || ({}))["/simulation/grants"] || ""; reading: workspace.display.grants || "—" }
                         Metric { label: "Channel"; reading: workspace.snapshot ? workspace.snapshot.channel_input : "—" }
                         Metric { label: "CM transmit correction"; reading: workspace.snapshot ? workspace.snapshot.correction_input : "—" }
                         Metric { label: "FFT"; unit: "bins"; reading: workspace.display.fft || "—" }

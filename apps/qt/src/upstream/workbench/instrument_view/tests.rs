@@ -268,7 +268,56 @@ fn workspace_inspection_validation_and_apply_are_distinct_and_direction_scoped()
         changed["snapshot"]["profile"]["assigned_iucs"],
         json!([ADVERTISED])
     );
+    let schedule = &changed["snapshot"]["schedule"];
+    assert_eq!(
+        schedule["profiles"][0],
+        json!({"iuc":ORIGINAL,"scheduled":false,"grants":"0"})
+    );
+    assert_eq!(
+        schedule["profiles"][1],
+        json!({"iuc":ADVERTISED,"scheduled":true,"grants":schedule["plan"]["grants"]})
+    );
     assert_ne!(starting.key, application.snapshot(Direction::Upstream).key);
     assert_eq!(application.snapshot(Direction::Downstream), downstream);
     assert!(application.active().is_none());
+}
+
+#[test]
+fn workspace_grant_map_uses_the_accepted_schedule_and_advertised_iucs() {
+    // The shipped 50 kHz grant carries up to 1,976 meaningful bits.
+    const ONE_MIB: &str = r#"{"mode":"payload","value":"1","unit":"mib"}"#;
+    let mut model = configured(ApplicationSessions::desktop().unwrap());
+    model.execution_control(ONE_MIB, false).unwrap();
+    settle(&mut model);
+    assert_eq!(model.execution_status()["plans"][0]["grants"], "4246");
+    model.begin_instrument("workspace").unwrap();
+    let initial = settle(&mut model);
+    let schedule = &initial["snapshot"]["schedule"];
+    assert_eq!(schedule["plan"]["policy"]["mode"], "allocation");
+    assert_eq!(schedule["profiles"][0]["grants"], "1");
+
+    model.execution_control(ONE_MIB, true).unwrap();
+    settle(&mut model);
+    let generation = model.key;
+    model.begin_instrument("workspace").unwrap();
+    let applied = settle(&mut model);
+    let schedule = &applied["snapshot"]["schedule"];
+    assert_eq!(applied["snapshot"]["repetitions"], 1);
+    assert_eq!(schedule["plan"]["policy"]["requested_bits"], "8388608");
+    assert_eq!(schedule["plan"]["frames"], "8492");
+    assert_eq!(
+        schedule["profiles"],
+        json!([
+            {"iuc":5, "scheduled":true, "grants":"4246"},
+            {"iuc":13, "scheduled":false, "grants":"0"}
+        ])
+    );
+    model
+        .request_instrument("workspace", r#"{"iuc":13}"#, &context(&applied))
+        .unwrap();
+    let alternate = settle(&mut model);
+    assert_eq!(alternate["snapshot"]["viewed_iuc"], 13);
+    assert_eq!(alternate["snapshot"]["schedule"], *schedule);
+    assert_eq!(model.key, generation);
+    assert!(model.report.is_none());
 }

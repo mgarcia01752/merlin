@@ -9,8 +9,9 @@ supported implementation and its limits.
 
 | Term | Meaning |
 | --- | --- |
-| Channel | Applies the configured response and noise between transmitter and receiver. |
 | Awaiting results | Neutral upstream PRBS-RX status before an actual report exists. Start produces the independently verified result; loading alone does not pass verification. See the [upstream workbench](upstream-workbench.md#edit-accepted-settings). |
+| Base grant | The upstream resource layout repeated by the synthetic scheduler. The [grant map](upstream-workbench.md#inspect-the-synthetic-map-grant) shows how many opportunities each advertised IUC receives. |
+| Channel | Applies the configured response and noise between transmitter and receiver. |
 | CM | Cable modem. PNM input files represent measurements collected by a modem; MERLIN does not control or capture from a modem. |
 | CM Receiver | The downstream cable-modem receiver endpoint. Its block opens the existing [receiver workbench](receiver-workbench.md). |
 | CMTS | Cable Modem Termination System. In MERLIN, it transmits the supported downstream OFDM signal and receives the supported upstream OFDMA signal; CMTS configuration remains separate from the upstream payload source. |

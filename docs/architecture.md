@@ -2257,7 +2257,7 @@ The grant map joins that profile with the public
 current session. The native observations carry the physical indices, frequency
 alignment when available, per-cell bits and frame and grant capacities. The
 [workspace](../apps/qt/qml/upstream/OfdmaWorkspace.qml) renders those observations
-and sends validated draft operations through the upstream adapter.
+and sends validated draft operations through the upstream adapter. The MAP overview groups the accepted public execution plan by advertised IUC. The current single-CM scheduler repeats one selected profile. Inspecting another profile is passive. The detailed resource grid opens on demand and keeps its original base-grant coordinates.
 [Implemented workflows and validation](development/features/simplified-ofdma/implementation.md).
 
 [Design and owners](development/features/simplified-ofdma/design.md) · [DOCSIS clauses, oracles and applicability](development/features/simplified-ofdma/compliance.md#compliance-matrix).

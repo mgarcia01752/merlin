@@ -19,7 +19,7 @@ ColumnLayout {
     // Only the embedded MAP supplies its same-session passive UCD inspection.
     property var allocationProfile: null
     property string allocationSessionToken: ""
-    property var repetitions: null
+    property var plannedGrants: null
     readonly property bool mapMode: allocationProfile !== null
     readonly property real allocationStripeWidth: 8
     readonly property real allocationStripeGap: 2
@@ -440,7 +440,8 @@ ColumnLayout {
         return {spans: maskSpans, legend: visibleRoles,
             scope: "Grant " + scalar(region.grant_id) + "   ·   Scheduled IUC " + scalar(region.iuc)
                     + "   ·   Absolute frame " + scalar(region.absolute_frame) + "   ·   " + scalar(region.grant_frames)
-                    + " frames/base grant   ·   Repetitions " + scalar(repetitions),
+                    + (region.grant_frames === 1 ? " frame/base grant" : " frames/base grant")
+                    + "   ·   Whole schedule: " + scalar(plannedGrants) + (plannedGrants === "1" ? " grant" : " grants"),
             capacity: "Viewport " + region.cells.length + (region.cells.length === 1 ? " cell" : " cells") + "   ·   Full frame " + scalar(region.frame_bits)
                     + " coded bits   ·   Base grant " + scalar(region.grant_bits) + " coded bits",
             selection: cell ? "Symbol " + scalar(cell.frame_symbol) + "   ·   Grant symbol " + scalar(cell.grant_symbol)
@@ -458,7 +459,7 @@ ColumnLayout {
     }
     onAllocationProfileChanged: Qt.callLater(refreshAllocation)
     onAllocationSessionTokenChanged: Qt.callLater(refreshAllocation)
-    onRepetitionsChanged: Qt.callLater(refreshAllocation)
+    onPlannedGrantsChanged: Qt.callLater(refreshAllocation)
 
     /**
      * Admit the existing DTO, interaction state and independent display strings.
@@ -568,6 +569,7 @@ ColumnLayout {
         }
         ComboBox {
             objectName: "resourceGrantChoice"
+            visible: !view.mapMode || count > 1
             width: view.grantChoiceWidth
             model: view.grantChoices
             textRole: "label"

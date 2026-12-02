@@ -114,3 +114,22 @@ The locally verified scope is ordinary DOCSIS 3.1 scheduled data. DOCSIS 4.0
 MAC-specific acceptance still requires the exact MULPI I09 source. Equipment
 interoperability, hosted CI and native Windows installation have separate
 evidence requirements.
+
+## Whole-schedule grant map
+
+[OFCFG-M8](../../checklist.md#task-ofcfg-m8) · [REQ-OFCFG-08](../../../requirements.md#req-ofcfg-08) · [Architecture](../../../architecture.md#simplified-upstream-ofdma-configuration). The [Qt instrument adapter](../../../../apps/qt/src/upstream/workbench/instruments/workspace.rs) reads the accepted policy through the public execution planner. The [whole-schedule view](../../../../apps/qt/qml/upstream/OfdmaGrantSchedule.qml) renders one row per advertised IUC.
+
+The [adapter regressions](../../../../apps/qt/src/upstream/workbench/instrument_view/tests.rs) tested the distinction between Preview and Apply on ideal 50 kHz. Previewing 1 MiB left the accepted allocation at one grant. Applying it produced 4,246 grants and 8,492 frames. Inspecting IUC 13 preserved the generation and the counts. Applying a new scheduled IUC on a Basic recipe moved its planned grants to the selected profile.
+
+On Ubuntu, all 185 upstream Qt Rust tests and 521 QML checks passed. The final focused grid and workspace suites passed 34 and 11 checks, including mouse activation of IUC 13 and on-demand grid loading. Formatting, all-target Qt Clippy, the final facade boundary and the documentation traceability checks passed. This change only consumes existing public operations. Wheel, scientific-engine and packaging suites were outside this presentation change.
+
+The rebuilt native Qt executable reopened these accepted workbench settings:
+
+| Source and view | Observed |
+| --- | --- |
+| Ideal 50 kHz, 1 MiB, dark | The [1600 × 900 overview](../../../images/workbench/upstream-grant-schedule-dark.png) showed the 8,388,608-bit target, 4,246 scheduled IUC 5 grants and 8,492 frames. The separate IUC 13 row showed zero grants. |
+| Ideal 50 kHz, light, Inspect profile on IUC 13 | The profile page reported viewing IUC 13 with QPSK and pilot pattern 1. IUC 5 stayed scheduled, and the configured generation stayed the same. |
+| Ideal 25 kHz, 1,000,000 bits, light | The map showed 238 IUC 5 grants and 476 frames, with zero for IUC 13. Both profile actions were visible. |
+| Ideal 25 kHz, original allocation, light | The base-grant drill-in showed one planned grant. At frame 1, symbol 3, carrier 256, the complementary cell carried one coded bit. The full frame held 2,558 coded bits and the base grant 5,116. |
+
+The VM desktop captures were 1210 × 736. The wide capture used Qt’s offscreen software renderer. Both themes showed both IUC rows and readable grant counts. The narrow cell view scrolls for details below the chart. Local PNGs and logs are under `docs/development/local/ui-review/grant-schedule/`.

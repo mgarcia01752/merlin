@@ -18,6 +18,8 @@ Timer {
     property int gridStep: 0
     readonly property bool profileCase: scenario.startsWith("profile")
     readonly property bool mapCase: scenario.startsWith("map")
+    readonly property bool scheduleCase: scenario.startsWith("map-schedule")
+    readonly property bool inspectAlternate: scenario === "map-schedule-profile-light"
     readonly property bool cellCase: scenario === "profile-cells"
     // Literal independent expectations for the shipped 25 kHz zero-loading example.
     readonly property int firstZeroExampleCarrier: 256
@@ -42,7 +44,7 @@ Timer {
                 fail("PNG could not be written")
                 return
             }
-            const gridView = mapCase ? workspace.grantView : cellCase ? host.upstreamView.scheduledGridView : null
+            const gridView = mapCase && !scheduleCase ? workspace.grantView : cellCase ? host.upstreamView.scheduledGridView : null
             const inspected = gridView ? gridView.inspectedCell : null
             const selectedGroup = workspace.profileView ? workspace.profileView.currentGroup : null
             console.info("OFCFG review", JSON.stringify({scenario:scenario,
@@ -53,6 +55,8 @@ Timer {
                 baseGrantBits:gridView && gridView.grid ? gridView.grid.grant_bits : null,
                 frameBits:gridView && gridView.grid ? gridView.grid.frame_bits : null,
                 repetitions:workspace.snapshot.repetitions,
+                plannedGrants:workspace.snapshot.schedule.plan ? workspace.snapshot.schedule.plan.grants : null,
+                scheduleRows:workspace.snapshot.schedule.profiles,
                 cell:inspected ? {symbol:inspected.frame_symbol,bin:inspected.physical_carrier,role:inspected.role,bits:inspected.cell_loading} : null}))
             Qt.exit(0)
         }))
@@ -64,8 +68,8 @@ Timer {
             return
         }
         if (phase === 0) {
-            mainWindow.width = scenario === "narrow" ? narrowWidth : desktopWidth
-            mainWindow.height = scenario === "narrow" ? narrowHeight : desktopHeight
+            mainWindow.width = (scenario === "narrow" || scenario.includes("-narrow")) ? narrowWidth : desktopWidth
+            mainWindow.height = (scenario === "narrow" || scenario.includes("-narrow")) ? narrowHeight : desktopHeight
             theme.dark = !scenario.includes("light")
             phase++
         } else if (phase === 1 && host.upstreamState.configured && !host.upstreamState.preparing) {
@@ -74,7 +78,15 @@ Timer {
             if (host.upstreamView && host.upstreamView.openConfigurationWorkspace(scenario.startsWith("ucd") ? "ucd" : profileCase ? "profiles" : mapCase ? "grants" : "overview"))
                 phase++
         } else if (phase === 2 && workspace && workspace.ready) {
-            if (scenario === "profile-alt") {
+            if (scheduleCase) {
+                if (workspace.grantDetail || workspace.grantView) { fail("Cell detail opened by default"); return }
+                if (inspectAlternate) {
+                    const other = workspace.snapshot.schedule.profiles.find(row => !row.scheduled)
+                    if (!other || !workspace.inspectGrantProfile(other.iuc)) { fail("Advertised profile unavailable"); return }
+                }
+            } else if (mapCase) {
+                workspace.grantDetail = true
+            } else if (scenario === "profile-alt") {
                 const other = workspace.profile.advertised_iucs.find(value => value !== workspace.snapshot.selected_iuc)
                 if (other == null || !workspace.query({iuc:other})) { fail("Second advertised IUC unavailable"); return }
             } else if (scenario === "profile-zero-light") {
@@ -106,7 +118,8 @@ Timer {
             if (scenario === "profile-zero-light" && (!workspace.profileView.currentGroup || workspace.profileView.currentGroup.modulation_index !== 0)) {
                 fail("The zero group selection did not survive the poll"); return
             }
-            if (mapCase && scenario !== "map-cell-light") {
+            if (inspectAlternate && (!workspace.showingProfiles || workspace.viewed === workspace.snapshot.selected_iuc)) return
+            if (mapCase && !scheduleCase && scenario !== "map-cell-light") {
                 const view = workspace.grantView
                 if (!view || !view.actionsEnabled) return
                 if (view.grid.iuc !== workspace.snapshot.selected_iuc) { fail("Mismatched grant IUC"); return }

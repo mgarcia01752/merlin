@@ -81,8 +81,19 @@ loading of each cell. Other IUCs remain available for profile inspection.
 
 ## Inspect the synthetic MAP grant
 
-Choose **Grant map** or the **MAP / Grants** block. The workbench shows the
-configured base grant on the CM transmit side. Read the frame symbol across
+Choose **Grant map** or the **MAP / Grants** block to see the whole planned run.
+Each row shows an advertised IUC and its grant count. In the ideal 50 kHz
+example, applying **1 MiB** schedules 4,246 grants on IUC 5. IUC 13 is
+advertised and receives zero grants. Choose **Inspect profile** on its row
+to see its modulation and pilots. To transmit using IUC 13 in that example,
+open **Advanced → Burst profiles**, set **Scheduled data IUC** to **13**
+and apply the change. The scheduler uses one selected IUC for each run.
+Previewing a payload amount leaves the map on the last applied settings.
+
+![Planned 1 MiB upstream allocation across IUC 5 and IUC 13](../images/workbench/upstream-grant-schedule-dark.png)
+
+Choose **Inspect base-grant cells** to see the repeated layout on the CM transmit
+side. **Back to whole schedule** returns to all IUCs. Read the frame symbol across
 the chart and the original physical carrier up the chart. Select a cell to
 inspect its original role, sample timing and bit loading. The UCD overlay
 identifies source exclusions and unused bands independently of a cell’s grant

@@ -31,6 +31,10 @@ Pane {
         property int attempts: 0
         property bool failNext: false
         property string cancelled: ""
+        property int inspectedIuc: -1
+        property int gridOpens: 0
+        property var resourceGridState: ({})
+        function beginResourceGrid() { gridOpens++; return true }
         property string inputMode: "Basic"
 
         function install(session, generation) {
@@ -56,11 +60,14 @@ Pane {
                     receiver_observations: {maximum_frames: 0, maximum_scalar_slots: 0},
                     prefix: 0, rolloff: 0, symbols: 0, frames: 0, repetitions: 0, selected_iuc: 5, viewed_iuc: 5,
                     validated_iuc: 5, origin_sha256: "fixture-digest", canonical: null, template: null,
+                    schedule: {plan: {policy: {mode:"payload", requested_bits:"8388608"}, grants:"4246", frames:"8492"},
+                        profiles:[{iuc:5,scheduled:true,grants:"4246"},{iuc:13,scheduled:false,grants:"0"}]},
                     channel_input: "", correction_input: "", profile: {fft_bins: 0, spacing_hz: 0,
                         advertised_iucs: [5], assigned_iucs: [5]}}}
             return true
         }
         function requestInstrument(kind, selection, context) {
+            if (selection.iuc !== undefined) inspectedIuc = selection.iuc
             if (selection.canonical_page === 0) {
                 const snapshot = Object.assign({}, instrumentState.snapshot, {canonical: {page: 0, pages: 1, text: "original source page"}})
                 instrumentState = Object.assign({}, instrumentState, {snapshot: snapshot})
@@ -77,6 +84,8 @@ Pane {
             budget.maximumBytes = window.fixtureDisplayBytes
             nativeHost.presentationRejected = false
             nativeHost.cancelled = ""
+            nativeHost.inspectedIuc = -1
+            nativeHost.gridOpens = 0
             nativeHost.begins = 0
             nativeHost.attempts = 0
             nativeHost.failNext = false
@@ -101,6 +110,34 @@ Pane {
             tryCompare(workspace, "ownsDraft", true)
             verify(workspace.ownedToken !== first)
             compare(nativeHost.begins, 2)
+        }
+        function test_map_shows_all_grants_and_inspects_an_unscheduled_profile() {
+            verify(workspace.showSection("grants"))
+            tryCompare(workspace, "ready", true)
+            const rows = findChild(workspace, "mapProfileRows")
+            verify(rows)
+            tryCompare(rows, "count", 2)
+            tryVerify(() => !!rows.itemAt(1))
+            compare(findChild(rows.itemAt(0), "mapGrantsIuc5").text, "4,246 grants")
+            compare(findChild(rows.itemAt(1), "mapGrantsIuc13").text, "Advertised · 0 grants")
+            verify(findChild(workspace, "mapPlannedTotals").text.includes("8,388,608 bits"))
+            compare(nativeHost.gridOpens, 0)
+            mouseClick(findChild(rows.itemAt(1), "mapInspectIuc13"))
+            compare(nativeHost.inspectedIuc, 13)
+            tryCompare(workspace, "showingProfiles", true)
+            compare(workspace.snapshot.selected_iuc, 5)
+        }
+        function test_map_only_requests_cell_geometry_on_drill_in() {
+            verify(workspace.showSection("grants"))
+            tryCompare(workspace, "ready", true)
+            tryVerify(() => !!findChild(workspace, "mapInspectCells"))
+            compare(workspace.grantView, null)
+            mouseClick(findChild(workspace, "mapInspectCells"))
+            tryCompare(nativeHost, "gridOpens", 1)
+            verify(workspace.grantView)
+            workspace.grantDetail = false
+            tryCompare(workspace, "grantView", null)
+            tryVerify(() => !!findChild(workspace, "mapInspectCells"))
         }
         function test_foreign_token_cannot_be_applied_or_cancelled() {
             openReady()

@@ -146,7 +146,7 @@ Pane {
             theme.dark = true;
             view.allocationProfile = null;
             view.allocationSessionToken = "";
-            view.repetitions = null;
+            view.plannedGrants = null;
             restoreOriginal(0);
             querySpy.clear();
             grantSpy.clear();
@@ -463,7 +463,7 @@ Pane {
             view.allocationProfile = input.profile;
             view.allocationSessionToken = envelope.session_token;
             // Native ExperimentOptions.grants = 2 preserves this base-grant snapshot.
-            view.repetitions = 2;
+            view.plannedGrants = "2";
             host.resourceGridState = envelope;
             tryVerify(() => !!view.mapDetails && view.displayable);
             const cell = envelope.snapshot.grid.cells[0];
@@ -471,7 +471,7 @@ Pane {
             view.inspectAt(rectangle.x + rectangle.width / 2, rectangle.y + rectangle.height / 2);
             compare(view.inspectedCell.role, data.role);
             verify(view.mapDetails.selection.includes("Prefix sample " + cell.prefix_start_sample));
-            verify(view.mapDetails.scope.includes("Repetitions 2"));
+            verify(view.mapDetails.scope.includes("Whole schedule: 2 grants"));
             verify(view.mapDetails.scope.includes("2 frames/base grant"));
             verify(view.mapDetails.capacity.includes("Viewport 1 cell   ·"));
             verify(view.mapDetails.capacity.includes("Full frame 2558 coded bits"));
