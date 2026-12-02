@@ -11,6 +11,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from implementation_evidence import FIELDS, audit, candidate_revision, compiled_cases, fingerprint, rust_case
 
@@ -148,6 +149,26 @@ class ImplementationEvidenceTests(unittest.TestCase):
         self.assertEqual(candidate_revision(str(self.root), 'candidate.json',
                                            self.candidate['sha256'], accepted), accepted)
         self.assertEqual(audit(self.root, self.inventory), [])
+
+    @patch('implementation_evidence.MAX_CANDIDATE_DESCENDANTS', 1)
+    def test_old_candidate_remains_verifiable_within_the_search_budget(self):
+        """Later unrelated commits must not hide an exact match or extend the search."""
+        self.git('add', '.')
+        self.git('commit', '-qm', 'Fixture accepted candidate')
+        accepted = self.git('rev-parse', 'HEAD').strip()
+        self.write('tools/engine.py', 'def actual():\n    return 2\n')
+        self.git('add', 'tools/engine.py')
+        self.git('commit', '-qm', 'Later implementation')
+        head = self.git('rev-parse', 'HEAD').strip()
+        self.assertEqual(candidate_revision(str(self.root), 'candidate.json',
+                                            self.candidate['sha256'], head), accepted)
+        later = deepcopy(self.candidate)
+        later['files'][0]['sha256'] = hashlib.sha256((self.root / 'tools/engine.py').read_bytes()).hexdigest()
+        later['sha256'] = fingerprint(later['files'])
+        self.write_json('later.json', later)
+        self.write('tools/engine.py', 'def actual():\n    return 3\n')
+        with self.assertRaisesRegex(ValueError, 'no match within 1 descendant'):
+            candidate_revision(str(self.root), 'later.json', later['sha256'], head)
 
     def test_historical_exceptions_require_prior_accepted_state(self):
         """Retain valid old formats while rejecting a new task disguised as history."""

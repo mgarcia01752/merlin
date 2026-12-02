@@ -16,6 +16,9 @@ FIELDS = {'requirement_id', 'architecture_owner', 'feature_design', 'checklist_t
           'implementing_crate', 'source_file', 'symbol', 'test_file', 'qualified_test_case',
           'validation_command', 'observed_result', 'tested_candidate', 'status', 'limitations'}
 
+# Maximum descendant trees inspected after the recorded base for a tested candidate.
+MAX_CANDIDATE_DESCENDANTS = 256
+
 
 def local_path(root, name):
     """Resolve a repository-relative evidence path, rejecting escaped inputs.
@@ -105,10 +108,9 @@ def candidate_revision(root_text, record_name, expected, head):
            hashlib.sha256((root / item['path']).read_bytes()).hexdigest() == item['sha256']
            for item in files):
         return 'working-tree'
-    revisions = git(root, 'rev-list', '--reverse', f'{base}..{head}').decode().splitlines()
-    if len(revisions) > 256:
-        raise ValueError(f'{record_name}: historical search exceeds 256 commits')
-    for revision in [base, *revisions]:
+    revisions = git(root, 'rev-list', '--ancestry-path', '--topo-order', '--reverse',
+                    f'{base}..{head}').decode().splitlines()
+    for revision in [base, *revisions[:MAX_CANDIDATE_DESCENDANTS]]:
         entries = git(root, 'ls-tree', '-rz', revision, '--', *names).split(b'\0')
         blobs = {}
         for entry in filter(None, entries):
@@ -118,6 +120,8 @@ def candidate_revision(root_text, record_name, expected, head):
                 blobs[name.decode()] = identity
         if set(blobs) == set(names) and all(blob_digest(root_text, blobs[item['path']]) == item['sha256'] for item in files):
             return revision
+    if len(revisions) > MAX_CANDIDATE_DESCENDANTS:
+        raise ValueError(f'{record_name}: no match within {MAX_CANDIDATE_DESCENDANTS} descendant commits')
     raise ValueError(f'{record_name}: tested files match no current/descendant revision')
 
 
