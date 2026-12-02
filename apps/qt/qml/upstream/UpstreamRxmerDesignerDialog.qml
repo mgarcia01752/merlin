@@ -5,6 +5,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "../shared/components/RxmerEditorSteps.js" as Steps
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../shared/components"
@@ -28,10 +29,13 @@ WorkbenchDialog {
     readonly property real sectionSpacing: 12
     readonly property real fieldSpacing: 8
     readonly property real twoPaneBreakpoint: 850
-    readonly property real minimumEditorWidth: 350
+    readonly property real editorPaneWidth: 420
+    readonly property real compactEditorHeight: 155
     readonly property real plotHeight: 330
     // UI unit conversion only; the Rust operation validates all frequency inputs.
     readonly property int hertzPerMegahertz: 1000000
+    readonly property real maximumWireMhz: limits.maximum_frequency_hz / hertzPerMegahertz
+    readonly property real oneHertzInMhz: 1 / hertzPerMegahertz
     // Editable example presets, separate from backend domains and run noise seeds.
     readonly property real exampleFlatDb: 35
     readonly property real exampleDeviationDb: 1.5
@@ -58,19 +62,27 @@ WorkbenchDialog {
     readonly property bool fieldsAdmitted: coverage.textAdmitted && !!coverage.value
     readonly property var form: coverage.value || ({token:"",basis:{},request:"",labels:{},status:"",error:"",saved:""})
     readonly property string currentRequest: coverage.rejected ? "" : form.request || ""
-    readonly property bool previewCurrent: !!currentRequest && preview.request === currentRequest && !busy
+    readonly property bool currentDraft: !!form.token && form.token === draft.token
+        && (draft.outcome === "editing" || draft.outcome === "rejected")
+    readonly property bool cmtsInitialGrid: currentDraft && draft.options?.initial_grid_from_cmts === true
+    readonly property bool previewCurrent: currentDraft && !!currentRequest && preview.request === currentRequest && !busy
     readonly property string draftDiagnostic: draft.error || ""
     property PresentationOwner presentationCoverage: PresentationOwner { id: coverage; theme: dialog.theme }
     property int selectedEdit: -1
     readonly property int maximumEdits: limits.maximum_value_edits || 0
     property bool initialized: false
+    property bool initialPreviewPending: false
     onPreviewChanged: if (initialized) { refreshRequest() }
-    onBusyChanged: if (initialized) { refreshRequest() }
+    onBusyChanged: if (initialized) {
+        refreshRequest()
+        if (!busy && initialPreviewPending) Qt.callLater(previewInitialGrid)
+    }
     onDraftDiagnosticChanged: if (initialized) { refreshRequest() }
 
     /** Keep the original native token/baseline while preparing bounded text controls. */
     function initialize() {
         initialized = false
+        initialPreviewPending = false
         if (!draft.values || !draft.values["field/0"] || !limits.request_bytes) { return false }
         const source = JSON.parse(draft.values["field/0"])
         if (!coverage.replace({token:draft.token || "",basis:source,request:"",error:"",status:"",saved:"",
@@ -129,6 +141,7 @@ WorkbenchDialog {
     function refreshRequest(nextEdits = form.edits) {
         if (!initialized) { return false }
         const request = makeRequest(nextEdits)
+        if (initialPreviewPending && request !== form.request) initialPreviewPending = false
         return coverage.replace({token:form.token,basis:form.basis,labels:form.labels,request:request,
             edits:nextEdits,editRows:nextEdits.map(edit => editTable.displayRecord(edit, 1)),
             status:busy ? "Preparing upstream work" : preview.request === request
@@ -212,10 +225,22 @@ WorkbenchDialog {
         if (!opened || !form.token || value.token !== form.token) { return }
         if (value.outcome === "accepted") { close() }
     }
-    onOpened: initialize()
+    /** Preview the untouched native CMTS grid once, after admission and while this draft owns the editor. */
+    function previewInitialGrid() {
+        if (!initialPreviewPending || !opened || busy) return
+        initialPreviewPending = false
+        if (cmtsInitialGrid && fieldsAdmitted && currentRequest) host.previewRxmerDesign(currentRequest)
+    }
+    onOpened: {
+        if (initialize() && cmtsInitialGrid) {
+            initialPreviewPending = true
+            previewInitialGrid()
+        }
+    }
+    onAboutToHide: initialPreviewPending = false
     onClosed: {
         initialized = false
-        if (host) {
+        if (host && currentDraft) {
             host.cancelRxmerDesign()
             if (form.token) { host.cancelDraft(form.token) }
         }
@@ -231,23 +256,69 @@ WorkbenchDialog {
         color: dialog.theme.text
         onTextEdited: dialog.refreshRequest()
     }
+    // All steps edit the same draft text as typing. Rust still admits the complete recipe.
+    component SteppedInput: RowLayout {
+        id: row
+        required property string fieldName
+        required property string description
+        required property real increment
+        required property real lowerBound
+        required property real upperBound
+        property alias text: field.text
+        property alias maximumLength: field.maximumLength
+        readonly property real current: dialog.numberInput(text)
+        readonly property bool inRange: Number.isFinite(current) && current >= lowerBound && current <= upperBound
+        function canStep(delta) {
+            return enabled && dialog.fieldsAdmitted && inRange && current + delta >= lowerBound && current + delta <= upperBound
+        }
+        function step(delta) {
+            if (canStep(delta)) {
+                text = String(current + delta)
+                dialog.refreshRequest()
+            }
+        }
+        Input {
+            id: field
+            objectName: row.fieldName
+            Accessible.name: row.description
+            Layout.minimumWidth: 0
+            Keys.onUpPressed: row.step(row.increment)
+            Keys.onDownPressed: row.step(-row.increment)
+        }
+        StepButtons {
+            theme: dialog.theme
+            namePrefix: row.fieldName
+            canIncrease: row.canStep(row.increment)
+            canDecrease: row.canStep(-row.increment)
+            increaseDescription: "Increase " + row.description
+            decreaseDescription: "Decrease " + row.description
+            onIncreaseRequested: row.step(row.increment)
+            onDecreaseRequested: row.step(-row.increment)
+        }
+    }
     component Caption: Label { color: dialog.theme.muted; wrapMode: Text.WordWrap }
 
-    contentItem: ScrollView {
-        clip: true
-        contentWidth: availableWidth
-        ColumnLayout {
-            width: parent.width
-            spacing: dialog.sectionSpacing
-            Label { text:"Design Synthetic CMTS RxMER"; color:dialog.theme.text; font.bold:true }
-            GridLayout {
-                Layout.fillWidth: true
-                columns: width >= dialog.twoPaneBreakpoint ? 2 : 1
-                columnSpacing: dialog.sectionSpacing
+    contentItem: ColumnLayout {
+        spacing: dialog.sectionSpacing
+        GridLayout {
+            id: panes
+            Layout.fillWidth: true; Layout.fillHeight: true
+            columns: dialog.availableWidth >= dialog.twoPaneBreakpoint ? 2 : 1
+            columnSpacing: dialog.sectionSpacing
+            rowSpacing: dialog.fieldSpacing
+            ScrollView {
+                id: editors
+                objectName: "usDesignerEffectsScroll"
+                Layout.minimumWidth: 0; Layout.minimumHeight: 0
+                Layout.preferredWidth: dialog.editorPaneWidth
+                Layout.fillWidth: panes.columns === 1
+                Layout.fillHeight: true
+                Layout.preferredHeight: panes.columns === 1 ? dialog.compactEditorHeight : dialog.preferredHeight
+                clip: true
+                contentWidth: availableWidth
+                ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
                 ColumnLayout {
-                    Layout.fillWidth: true
-                    Layout.minimumWidth: 0
-                    Layout.preferredWidth: dialog.minimumEditorWidth
+                    width: editors.availableWidth
                     spacing: dialog.fieldSpacing
                     ConfigurationHeader { theme: dialog.theme }
                     ConfigurationRow {
@@ -274,33 +345,66 @@ WorkbenchDialog {
                         theme: dialog.theme; parameter: "Carrier zero"; unit: "Hz"
                         Input {id:zeroHz;objectName:"usDesignerZeroHz";Accessible.name:"Physical carrier zero frequency in Hz"}
                     }
+                    Label { text: "Starting variation"; color: dialog.theme.accent; font.bold: true }
                     CheckBox {id:randomVariation;objectName:"usDesignerRandom";text:"Random variation";enabled:dialog.fieldsAdmitted && sourceMode.currentIndex === 0;onToggled:dialog.refreshRequest()}
                     ConfigurationRow {
                         theme: dialog.theme; parameter: "Standard deviation"; unit: "dB"
                         enabled:randomVariation.checked && randomVariation.enabled
-                        Input {id:deviation;objectName:"usDesignerDeviation";text:String(dialog.exampleDeviationDb);Accessible.name:"Random standard deviation in dB"}
+                        SteppedInput {
+                            id: deviation; fieldName: "usDesignerDeviation"; text: String(dialog.exampleDeviationDb)
+                            description: "Random standard deviation in dB"; increment: Steps.randomDeviationStepDb
+                            lowerBound: 0; upperBound: Number(dialog.limits.maximum_random_standard_deviation_db)
+                        }
                     }
                     ConfigurationRow {
                         theme: dialog.theme; parameter: "Random seed"
                         enabled:randomVariation.checked && randomVariation.enabled
                         Input {id:seed;objectName:"usDesignerSeed";text:String(dialog.exampleRandomSeed);Accessible.name:"Independent random seed"}
                     }
+                    Label { text: "Frequency effects"; color: dialog.theme.accent; font.bold: true }
                     CheckBox {id:tilt;objectName:"usDesignerTilt";text:"RxMER tilt";enabled:dialog.fieldsAdmitted;onToggled:dialog.refreshRequest()}
                     ConfigurationRow {
                         theme: dialog.theme; parameter: "High minus low tilt"; unit: "dB"
                         enabled:tilt.checked
-                        Input {id:tiltDb;objectName:"usDesignerTiltDb";text:String(dialog.exampleTiltDb);enabled:dialog.fieldsAdmitted && tilt.checked;Accessible.name:"Signed high minus low frequency tilt in dB"}
+                        SteppedInput {
+                            id: tiltDb; fieldName: "usDesignerTiltDb"; text: String(dialog.exampleTiltDb)
+                            description: "Signed high minus low frequency tilt in dB"; increment: Steps.tiltStepDb
+                            enabled:dialog.fieldsAdmitted && tilt.checked
+                            lowerBound: -dialog.limits.maximum_absolute_tilt_db; upperBound: Number(dialog.limits.maximum_absolute_tilt_db)
+                        }
+                    }
+                    ConfigurationRow {
+                        theme: dialog.theme; parameter: "Tilt direction"
+                        enabled: tilt.checked
+                        WorkbenchActionButton {
+                            theme: dialog.theme; objectName: "usDesignerTiltDirection"; compact: true
+                            text: Number(tiltDb.text) < 0 ? "Low ← High" : "Low → High"
+                            enabled: tiltDb.canStep(0) && Number(tiltDb.text) !== 0
+                            Accessible.name: "Reverse RxMER tilt direction"
+                            onClicked: { tiltDb.text = String(-Number(tiltDb.text)); dialog.refreshRequest() }
+                            ToolTip.delay: theme.tooltipDelayMs; ToolTip.visible: hovered || visualFocus
+                            ToolTip.text: "Reverse the tilt while keeping its magnitude. The arrow points toward the higher MER edge."
+                        }
                     }
                     CheckBox {id:ripple;objectName:"usDesignerRipple";text:"Ripple";enabled:dialog.fieldsAdmitted;onToggled:dialog.refreshRequest()}
                     ConfigurationRow {
                         theme: dialog.theme; parameter: "Peak-to-peak ripple"; unit: "dB"
                         enabled:ripple.checked
-                        Input {id:rippleDb;objectName:"usDesignerRippleDb";text:String(dialog.exampleRippleDb);Accessible.name:"Ripple peak to peak in dB"}
+                        SteppedInput {
+                            id: rippleDb; fieldName: "usDesignerRippleDb"; text: String(dialog.exampleRippleDb)
+                            description: "Ripple peak to peak in dB"; increment: Steps.rippleDepthStepDb
+                            lowerBound: 0; upperBound: Number(dialog.limits.maximum_ripple_peak_to_peak_db)
+                        }
                     }
                     ConfigurationRow {
                         theme: dialog.theme; parameter: "Crest spacing"; unit: "MHz"
                         enabled:ripple.checked
-                        Input {id:rippleSpacing;objectName:"usDesignerRippleSpacing";text:String(dialog.exampleRippleSpacingMhz);enabled:dialog.fieldsAdmitted && !echoMode.checked;Accessible.name:"Ripple crest spacing in MHz"}
+                        SteppedInput {
+                            id: rippleSpacing; fieldName: "usDesignerRippleSpacing"; text: String(dialog.exampleRippleSpacingMhz)
+                            description: "Ripple crest spacing in MHz"; increment: Steps.rippleSpacingStepMhz
+                            enabled:dialog.fieldsAdmitted && !echoMode.checked
+                            lowerBound: dialog.oneHertzInMhz; upperBound: dialog.maximumWireMhz
+                        }
                     }
                     CheckBox {id:echoMode;objectName:"usDesignerEchoMode";text:"Use echo-distance spacing helper";enabled:dialog.fieldsAdmitted && ripple.checked;onToggled:dialog.refreshRequest()}
                     ConfigurationRow {
@@ -317,37 +421,40 @@ WorkbenchDialog {
                     ConfigurationRow {
                         theme: dialog.theme; parameter: "Notch center"; unit: "MHz"
                         enabled:notch.checked
-                        Input {id:notchCenter;objectName:"usDesignerNotchCenter";text:String(dialog.exampleNotchCenterMhz);Accessible.name:"Notch center in MHz"}
+                        SteppedInput {
+                            id: notchCenter; fieldName: "usDesignerNotchCenter"; text: String(dialog.exampleNotchCenterMhz)
+                            description: "Notch center in MHz"; increment: Steps.notchCenterStepMhz
+                            lowerBound: 0; upperBound: dialog.maximumWireMhz
+                        }
                     }
                     ConfigurationRow {
                         theme: dialog.theme; parameter: "Notch width"; unit: "MHz"
                         enabled:notch.checked
-                        Input {id:notchWidth;objectName:"usDesignerNotchWidth";text:String(dialog.exampleNotchWidthMhz);Accessible.name:"Notch width in MHz"}
+                        SteppedInput {
+                            id: notchWidth; fieldName: "usDesignerNotchWidth"; text: String(dialog.exampleNotchWidthMhz)
+                            description: "Notch width in MHz"; increment: Steps.notchWidthStepMhz
+                            lowerBound: dialog.oneHertzInMhz; upperBound: dialog.maximumWireMhz
+                        }
                     }
                     ConfigurationRow {
                         theme: dialog.theme; parameter: "Notch depth"; unit: "dB"
                         enabled:notch.checked
-                        Input {id:notchDepth;objectName:"usDesignerNotchDepth";text:String(dialog.exampleNotchDepthDb);Accessible.name:"Notch depth in dB"}
+                        SteppedInput {
+                            id: notchDepth; fieldName: "usDesignerNotchDepth"; text: String(dialog.exampleNotchDepthDb)
+                            description: "Notch depth in dB"; increment: Steps.notchDepthStepDb
+                            lowerBound: 0; upperBound: Number(dialog.limits.maximum_notch_depth_db)
+                        }
                     }
                     ConfigurationRow {
                         theme: dialog.theme; parameter: "Notch edge"; unit: "MHz"
                         enabled:notch.checked
-                        Input {id:notchEdge;objectName:"usDesignerNotchEdge";text:String(dialog.exampleNotchEdgeMhz);Accessible.name:"Notch edge width in MHz"}
+                        SteppedInput {
+                            id: notchEdge; fieldName: "usDesignerNotchEdge"; text: String(dialog.exampleNotchEdgeMhz)
+                            description: "Notch edge width in MHz"; increment: Steps.notchEdgeStepMhz
+                            lowerBound: 0; upperBound: Number(notchWidth.text) / 2
+                        }
                     }
-                }
-                ColumnLayout {
-                    Layout.fillWidth:true
-                    Layout.alignment:Qt.AlignTop
-                    spacing:dialog.fieldSpacing
-                    MeasurementPlot {
-                        objectName:"usDesignerPlot";Layout.fillWidth:true;Layout.preferredHeight:dialog.plotHeight
-                        theme:dialog.theme;viewport:dialog.preview.plot || ({points:[],x_ticks:[],y_ticks:[],bands:[],axis_label:"Designed upstream RxMER (dB)",frequency_label:"Original physical subcarrier index"})
-                        enabled:!!dialog.preview.plot && !dialog.busy
-                        onViewportRequested:function(start,count) {dialog.host.plotRxmerDesign(start,count)}
-                    }
-                    Caption {objectName:"usDesignerLegend";text:"Dashed: starting values · Solid: designed"}
-                    Label {Layout.fillWidth:true;wrapMode:Text.WordWrap;color:dialog.theme.muted;text:dialog.form.status}
-                    CheckBox {id:metadata;objectName:"usDesignerMetadata";text:"CMTS Metadata and Advanced Inputs";enabled:dialog.fieldsAdmitted}
+                    CheckBox {id:metadata;objectName:"usDesignerMetadata";text:"CMTS metadata and advanced inputs";enabled:dialog.fieldsAdmitted}
                     ColumnLayout {
                         visible:metadata.checked;Layout.fillWidth:true;spacing:0
                         ConfigurationHeader { theme: dialog.theme }
@@ -438,9 +545,41 @@ WorkbenchDialog {
                     Label {visible:!!dialog.form.saved;Layout.fillWidth:true;wrapMode:Text.WrapAnywhere;color:dialog.theme.accent;text:dialog.form.saved}
                 }
             }
-            Label {Layout.fillWidth:true;wrapMode:Text.WordWrap;color:dialog.theme.statusError;text:dialog.form.error;visible:text.length > 0}
-            Label {Layout.fillWidth:true;wrapMode:Text.WordWrap;color:dialog.theme.muted;text:"Synthetic CMTS probe RxMER. Generation does not perform a measurement or establish capture association."}
+            ColumnLayout {
+                Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumWidth: 0
+                spacing: dialog.fieldSpacing
+                RowLayout {
+                    Layout.fillWidth: true
+                    Label {
+                        objectName: "usDesignerLegend"
+                        Layout.fillWidth: true; wrapMode: Text.WordWrap
+                        color: dialog.theme.accent
+                        text: "Baseline ┄   Designed ━"
+                    }
+                    WorkbenchActionButton {
+                        objectName: "usDesignerFullSpan"; theme: dialog.theme
+                        text: "Full Span"; enabled: !!dialog.preview.plot && !dialog.busy
+                        onClicked: dialog.host.plotRxmerDesign(0, 0)
+                    }
+                }
+                MeasurementPlot {
+                    objectName: "usDesignerPlot"
+                    Layout.minimumWidth: 0; Layout.fillWidth: true; Layout.fillHeight: true
+                    Layout.preferredHeight: dialog.plotHeight
+                    theme: dialog.theme
+                    viewport: dialog.preview.plot || ({points:[],x_ticks:[],y_ticks:[],bands:[],axis_label:"Designed upstream RxMER (dB)",frequency_label:"Original physical subcarrier index"})
+                    enabled: !!dialog.preview.plot && !dialog.busy
+                    onViewportRequested: function(start, count) { dialog.host.plotRxmerDesign(start, count) }
+                }
+                Caption { Layout.fillWidth: true; visible: text.length > 0; text: dialog.form.status }
+                Caption {
+                    Layout.fillWidth: true
+                    text: dialog.cmtsInitialGrid ? "Synthetic CMTS probe RxMER · Initial grid from the accepted CMTS configuration."
+                        : "Synthetic CMTS probe RxMER · Capture association is validated separately."
+                }
+            }
         }
+        Label {Layout.fillWidth:true;wrapMode:Text.WordWrap;color:dialog.theme.statusError;text:dialog.form.error;visible:text.length > 0}
     }
     footer: ApplyCancelFooter {
         theme:dialog.theme
@@ -449,8 +588,14 @@ WorkbenchDialog {
         applyEnabled:dialog.previewCurrent && dialog.draft.can_apply === true && dialog.fieldsAdmitted
         onApplied:dialog.applyDesign()
         onCancelled:dialog.close()
-        WorkbenchActionButton {objectName:"usDesignerPreview";theme:dialog.theme;text:"Preview";enabled:dialog.fieldsAdmitted && !!dialog.currentRequest && !dialog.busy;onClicked:dialog.host.previewRxmerDesign(dialog.currentRequest)}
-        WorkbenchActionButton {objectName:"usDesignerFullSpan";theme:dialog.theme;text:"Full Span";enabled:!!dialog.preview.plot && !dialog.busy;onClicked:dialog.host.plotRxmerDesign(0,0)}
+        WorkbenchActionButton {
+            objectName: "usDesignerPreview"; theme: dialog.theme; text: "Preview"
+            enabled: dialog.currentDraft && dialog.fieldsAdmitted && !!dialog.currentRequest && !dialog.busy
+            onClicked: {
+                dialog.initialPreviewPending = false
+                dialog.host.previewRxmerDesign(dialog.currentRequest)
+            }
+        }
         WorkbenchActionButton {objectName:"usDesignerSave";theme:dialog.theme;text:"Save";enabled:dialog.previewCurrent && dialog.fieldsAdmitted;onClicked:dialog.host.saveRxmerDesign(outputName.text)}
     }
 }

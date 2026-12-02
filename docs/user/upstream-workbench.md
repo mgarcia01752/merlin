@@ -140,9 +140,19 @@ Closing resolves both projects' unsaved changes before shutting down; cancelling
 the second prompt leaves the first project available too. See the shared
 [file guide](workbench.md#workbench-configuration-files).
 
+## View the project's RxMER
+
+Open a measured upstream project and select **RxMER** on the canvas. The chart opens before Start. It shows the effective channel input at the selected grant symbol. Select an associated source to inspect its individual curve. Wheel zoom, drag a range or choose **Full Span** to restore the chart. The physical frequency axis uses the admitted OFDMA grid. An ideal project with no RxMER shows an empty state. To inspect actual received MER after a run, open **CMTS Receiver → IUC Performance**.
+
+The [full-width workbenches](../../examples/workbench/upstream/full-width-iuc-performance/README.md) include an embedded 32 dB CMTS reference with a −4 dB tilt. Open any one to inspect the input without selecting a binary file.
+
+![Accepted full-width CMTS RxMER before Start](../images/workbench/upstream-rxmer-input-dark.png)
+
+Open **RxMER Designer** to start a synthetic curve across the full CMTS-configured channel. Its first preview uses the effective UCD frequency span. The [Designer guide](upstream/synthetic-rxmer.md#upstream-rxmer-designer) shows the initial curve and an edited preview.
+
 ## Inspect original captures
 
-Open **UCD / OFDMA Configuration**, **RxMER** or **CM Pre-Eq**, then **View Capture**.
+Choose **RxMER → Inspect File…**, or open **UCD / OFDMA Configuration** or **CM Pre-Eq** and choose **View Capture**.
 Choose **Load Capture** to inspect that family's binary capture or lossless
 capture-source JSON. Inspection-only JSON exports are not original captures.
 Cancel leaves the previous view intact; rejected input shows its diagnostic and
@@ -295,7 +305,7 @@ current observation and cell inspection without advancing source or run state.
 
 Use **CM Transmitter → QAM / Spectrum** for actual retained observations.
 **Inspect Response** in Channel Simulator, CM Pre-Eq and CMTS Receiver separates
-configured H/C/C×H from actual received estimates. **RxMER → View Capture** also
+configured H/C/C×H from actual received estimates. **RxMER → Inspect File…** also
 plots original dB/null readings on their physical-carrier grid. See the
 [upstream instruments guide](upstream/instruments.md) for controls, units, retention
 and unavailable states.

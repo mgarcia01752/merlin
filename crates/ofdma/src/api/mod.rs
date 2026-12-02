@@ -32,8 +32,8 @@ pub use crate::instruments::{
     MAX_QAM_CONSTELLATION_REFERENCES, MAX_QAM_PAIR_POINTS, MAX_QAM_QUERY_POINTS,
 };
 pub use crate::measurements::{
-    PowerSnapshot, PreEqEvent, PreEqOperation, PreEqPlayback, ProbeReference, RxmerPlayback,
-    RxmerPolicy, SyntheticRxmer,
+    ConfiguredRxmerSnapshot, PowerSnapshot, PreEqEvent, PreEqOperation, PreEqPlayback,
+    ProbeReference, RxmerPlayback, RxmerPolicy, SyntheticRxmer,
 };
 pub use crate::resources::CellRole;
 pub use crate::signal_processing::PreEqBank;

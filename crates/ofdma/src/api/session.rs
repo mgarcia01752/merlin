@@ -329,6 +329,37 @@ impl Simulation {
         Ok(response)
     }
 
+    /// Reads an accepted upstream RxMER input on the physical carrier grid.
+    ///
+    /// # Arguments
+    /// * `source_index` - Zero-based admitted source, or None for effective power playback.
+    /// * `symbol` - Physical symbol in the finite base grant.
+    /// # Returns
+    /// The dB series, optional RF centers and provenance weights, or None when the
+    /// configured channel has no RxMER input. This read leaves simulation state unchanged.
+    /// # Errors
+    /// Missing configuration, invalid source/symbol selection or unrepresentable combined power.
+    pub fn configured_rxmer(
+        &self,
+        source_index: Option<usize>,
+        symbol: usize,
+    ) -> ApiResult<Option<super::ConfiguredRxmerSnapshot>> {
+        let config = self.configuration().ok_or(ApiError::MissingSetting)?;
+        config
+            .rxmer
+            .as_ref()
+            .map(|playback| {
+                playback.configured_snapshot(
+                    &config.us_configuration,
+                    self.generation,
+                    source_index,
+                    symbol,
+                )
+            })
+            .transpose()
+            .map_err(ApiError::from)
+    }
+
     /// Runs the complete finite experiment using a fresh cancellation handle.
     ///
     /// Returns owned completed/partial report; shared engine errors retain causes.

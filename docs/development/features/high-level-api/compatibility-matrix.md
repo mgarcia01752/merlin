@@ -514,3 +514,9 @@ Qt Apply/export consumption and complete FILE01 acceptance remain separate.
 | --- | --- | --- |
 | `BatchReport::has_iuc_performance() -> bool` | `report.has_iuc_performance()` | Availability on an immutable terminal report with actual matched cells or completed LDPC decisions. |
 | `BatchReport::iuc_performance(first_carrier, carrier_count) -> PhyResult<IucPerformanceSnapshot>` | `report.iuc_performance(first_carrier=0, carrier_count=0) -> dict` | Both consume the same [Rust projection](../../../../crates/ofdma/src/instruments/iuc_performance/projection.rs). Zero count returns the remaining FFT. An invalid range or unusable report returns a structured error. The [installed-wheel comparison](../../../../bindings/python/tests/test_upstream_iuc_performance.py) checks every bin at both spacings against the [separate Rust process](../../../../crates/ofdma/examples/upstream_iuc_performance.rs). [Acceptance evidence](../profile-performance/iuc-validation.md#api). |
+
+## Upstream configured RxMER input
+
+| Rust | Native Python | Contract and evidence |
+| --- | --- | --- |
+| `Simulation::configured_rxmer(source_index, symbol)` | `merlin.upstream.Simulation.configured_rxmer(source_index=None, symbol=0)` | Current idle input, effective playback or one associated source, original physical indices, optional frequencies and unavailable bins. [Viewer validation](../upstream-synthetic-rxmer/viewer.md#validation). |

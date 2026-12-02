@@ -15,6 +15,11 @@ Timer {
     required property string png
     readonly property bool downstream: scenario.startsWith("grid-downstream")
     readonly property bool designer: scenario.includes("-designer-")
+    readonly property bool rxmerInput: scenario.includes("-rxmer-input-")
+    readonly property bool emptyInput: rxmerInput && scenario.includes("-empty-")
+    property bool effectsRequested: false
+    property var initialSpan: null
+    property bool resetRequested: false
     readonly property bool overview: scenario.startsWith("grid-basic")
     readonly property string section: scenario.startsWith("grid-profiles") ? "profiles" : "ucd"
     readonly property int desktopWidth: 1600
@@ -35,6 +40,27 @@ Timer {
         Qt.exit(1)
     }
 
+    function namedChild(item, name) {
+        if (!item) return null
+        if (item.objectName === name) return item
+        for (const child of item.children || []) {
+            const found = namedChild(child, name)
+            if (found) return found
+        }
+        return null
+    }
+
+    function rxmerReady() {
+        if (downstream) {
+            const viewer = namedChild(popup.contentItem, "sharedMeasurementViewer")
+            return popup.draftSynchronized && viewer && viewer.contextCurrent
+                && viewer.viewport.points.length > 0
+        }
+        if (!popup.matched || !popup.snapshot) return false
+        return emptyInput ? popup.snapshot.available === false
+            : popup.snapshot.available && popup.snapshot.viewport.points.length > 0
+    }
+
     onTriggered: {
         if (++polls === 1) {
             mainWindow.width = scenario.includes("narrow") ? mainWindow.minimumWidth : desktopWidth
@@ -53,9 +79,14 @@ Timer {
                         measurement = view.rxmerPopup
                         measurement.openChecked()
                     } else if (measurement.opened && measurement.draftSynchronized) {
+                        const button = namedChild(measurement.contentItem, "rxmerDesignerOpen")
+                        if (!button || !button.enabled) return
+                        button.click()
                         popup = measurement.designerPopup
-                        popup.openChecked()
                     }
+                } else if (rxmerInput) {
+                    popup = view.rxmerPopup
+                    popup.openChecked()
                 } else {
                     view.configureProject()
                     popup = view.configurationPopup
@@ -69,9 +100,14 @@ Timer {
                         view.openSection("rxmer")
                         measurement = view.sectionDialogs.rxmer
                     } else if (measurement.opened) {
-                        measurement.designerRequested()
+                        const button = namedChild(measurement.contentItem, "upstreamRxmerDesignerOpen")
+                        if (!button || !button.enabled) return
+                        button.click()
                         popup = view.sectionDialogs.rxmerDesigner
                     }
+                } else if (rxmerInput) {
+                    view.openSection("rxmer")
+                    popup = view.sectionDialogs.rxmer
                 } else if (overview) {
                     view.openConfigurationWorkspace("overview")
                     popup = view.configurationWorkspace
@@ -80,25 +116,67 @@ Timer {
                     popup = view.sectionDialogs[section]
                 }
             }
-        } else if (popup.opened && (designer ? (downstream ? popup.limitsAvailable : popup.fieldsAdmitted) : downstream ? popup.contextCurrent : overview ? popup.ready
-                                   : popup.editable && popup.fields.length > 0)) {
-            // Project Open can restore its saved palette after startup.
-            if (theme.dark !== !scenario.includes("light")) {
-                theme.dark = !scenario.includes("light")
-                settled = 0
+        } else if (popup.opened && designer && !downstream && popup.previewCurrent) {
+            // Wait for the ordinary blank Designer to render its native CMTS preview.
+            const plot = popup.preview.plot
+            if (!plot || !plot.points.length) return
+            if (scenario.includes("-effects-") && !effectsRequested) {
+                effectsRequested = true
+                for (const name of ["usDesignerRandom", "usDesignerTilt"]) {
+                    const effect = namedChild(popup.contentItem, name)
+                    if (!effect || !effect.enabled) { fail("Effect control unavailable: " + name); return }
+                    if (!effect.checked) effect.click()
+                }
+                namedChild(popup.footer, "usDesignerPreview").click()
                 return
             }
-            if (++settled < layoutSettlePolls) return
-            stop()
-            if (!renderRoot.grabToImage(result => {
-                if (!result.saveToFile(png)) {
-                    fail("Could not save native window capture")
+            if (scenario.includes("-reset-")) {
+                if (!initialSpan) {
+                    initialSpan = {count: plot.count, first: plot.points[0].physical_carrier}
+                    const chart = namedChild(popup.contentItem, "usDesignerPlot")
+                    chart.viewportRequested(1, Math.floor(plot.count / 2))
                     return
                 }
-                console.info("OFCFG review", JSON.stringify({scenario: scenario, dark: theme.dark,
-                    width: mainWindow.width, height: mainWindow.height, dialog: popup.title}))
-                Qt.exit(0)
-            })) fail("The Qt render target is unavailable")
+                if (!resetRequested) {
+                    if (plot.count >= initialSpan.count) return
+                    resetRequested = true
+                    namedChild(popup.contentItem, "usDesignerFullSpan").click()
+                    return
+                }
+                if (plot.count !== initialSpan.count || plot.points[0].physical_carrier !== initialSpan.first) return
+            }
+            captureCurrent()
+        } else if (popup.opened && (rxmerInput ? rxmerReady() : designer ? (downstream && popup.limitsAvailable) : downstream ? popup.contextCurrent : overview ? popup.ready
+                                   : popup.editable && popup.fields.length > 0)) {
+            captureCurrent()
         }
+    }
+
+    function captureCurrent() {
+        // Project Open can restore its saved palette after startup.
+        if (theme.dark !== !scenario.includes("light")) {
+            theme.dark = !scenario.includes("light")
+            settled = 0
+            return
+        }
+        if (++settled < layoutSettlePolls) return
+        stop()
+        if (!renderRoot.grabToImage(result => {
+            if (!result.saveToFile(png)) {
+                fail("Could not save native window capture")
+                return
+            }
+            console.info("OFCFG review", JSON.stringify({scenario: scenario, dark: theme.dark,
+                width: mainWindow.width, height: mainWindow.height, dialog: popup.title,
+                available: rxmerInput && !downstream ? popup.snapshot.available : undefined,
+                firstCarrier: rxmerInput && !downstream && !emptyInput ? popup.snapshot.viewport.points[0].physical_carrier : undefined,
+                designerFirst: designer && !downstream ? popup.preview.plot.points[0].physical_carrier : undefined,
+                designerLast: designer && !downstream ? popup.preview.plot.points[popup.preview.plot.points.length-1].physical_carrier : undefined,
+                designerCount: designer && !downstream ? popup.preview.plot.count : undefined,
+                designerAxis: designer && !downstream ? popup.preview.plot.frequency_label : undefined,
+                count: rxmerInput && !downstream && !emptyInput ? popup.snapshot.viewport.count : undefined,
+                sources: rxmerInput && !downstream && !emptyInput ? popup.snapshot.sources.length : undefined}))
+            Qt.exit(0)
+        })) fail("The Qt render target is unavailable")
     }
 }

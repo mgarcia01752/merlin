@@ -88,8 +88,8 @@ checkout's executable with this exact project.
    the accepted settings. Close or Cancel leaves the example unchanged.
    Measured-plan settings are read-only where the backend requires reloading
    the whole plan; the ideal projects provide the synthetic scalar editors.
-3. Open UCD, RxMER and CM Pre-Eq and choose **View Capture** to inspect their
-   embedded original inputs. Viewing a capture does not apply a new experiment.
+3. Open **RxMER** to see the embedded channel input before Start. For a separate
+   file use **RxMER → Inspect File…**. UCD and CM Pre-Eq retain **View Capture**.
 4. Press **Start** and wait for **Upstream Completed**. Open **PRBS-RX**:
    full reference recovery must be Verified, with zero unverified bits and
    zero bit errors. Its stripe becomes green only after those actual results.

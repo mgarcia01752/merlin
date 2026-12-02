@@ -6,7 +6,7 @@
 mod constants;
 pub(super) mod designer;
 mod inspection;
-mod plot;
+pub(super) mod plot;
 #[cfg(test)]
 mod tests;
 use constants::CAPTURE_SOURCE_SHARED_ROOTS;

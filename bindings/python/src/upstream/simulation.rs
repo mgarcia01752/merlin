@@ -10,6 +10,7 @@
 mod grid;
 mod receiver_observations;
 mod response;
+mod rxmer;
 use super::{
     api,
     configuration::{PyConfig, PyOptions},

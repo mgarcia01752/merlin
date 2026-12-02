@@ -27,11 +27,13 @@ Pane {
         property var draftState: ({})
         property var upstreamState: ({})
         property string submitted: ""
+        property int previewRequests: 0
         property string appliedToken: ""
         property string appliedRequest: ""
         property var plotted: null
         property int cancellations: 0
         function previewRxmerDesign(request) {
+            previewRequests++
             submitted = request
             const plot = {points:[{x:0,y:0.5,minimum_y:0.5,gap:false,record:0,physical_carrier:128,rxmer_db:35}],comparison:[],bands:[],x_ticks:[],y_ticks:[],start:0,count:8,total:8,maximum_count:4096}
             upstreamState = {preparing:false,busy:false,application_busy:false,error:"",rxmer_designer_view:{family:"rxmer",view:{request:request,plot:plot}}}
@@ -64,6 +66,8 @@ Pane {
                 values:{"field/0":JSON.stringify({format:"merlin.upstream.rxmer-design",schema_version:1,request:request,recipe:{}})},
                 options:{carrier_spacings_khz:[25,50],designer_limits:{scalar_characters:window.fixtureTextCharacters,
                     metadata_characters:window.fixtureTextCharacters,maximum_value_edits:2,request_bytes:window.fixtureRequestCharacters,
+                    maximum_random_standard_deviation_db:2,maximum_absolute_tilt_db:10,
+                    maximum_ripple_peak_to_peak_db:9,maximum_notch_depth_db:15,maximum_frequency_hz:4294967295,
                     output_name_characters:window.fixtureTextCharacters}}}
         }
         function init() {
@@ -71,6 +75,7 @@ Pane {
             fixtureHost.upstreamState = {preparing:false,busy:false,application_busy:false,error:""}
             fixtureHost.submitted = "";fixtureHost.appliedToken = "";fixtureHost.appliedRequest = "";fixtureHost.cancellations = 0
             fixtureHost.plotted = null
+            fixtureHost.previewRequests = 0
             window.width = 1280;window.height = 780
             budget.maximumBytes = window.fixtureBytes
             popup = factory.createObject(window)
@@ -132,6 +137,96 @@ Pane {
             compare(design.request.values.kind,"flat")
             verify(design.request.values.readings_db === undefined)
         }
+        // The native owner supplies this geometry and marks only CMTS-derived, initially untouched drafts.
+        function reopenCmtsDraft(busy, writable) {
+            popup.close(); popup.destroy(); popup = null
+            const draft = initial()
+            draft.options.initial_grid_from_cmts = true
+            draft.can_apply = writable
+            draft.options.read_only = !writable
+            const design = JSON.parse(draft.values["field/0"])
+            design.request.subcarrier_zero_hz = 81800000
+            design.request.first_active_subcarrier = 64
+            design.request.subcarrier_spacing_khz = 50
+            design.request.values.count = 1920
+            draft.values["field/0"] = JSON.stringify(design)
+            fixtureHost.draftState = draft
+            fixtureHost.upstreamState = {preparing:busy,busy:busy}
+            popup = factory.createObject(window)
+            verify(popup.openChecked()); tryCompare(popup,"opened",true)
+        }
+        function test_inherited_cmts_grid_previews_once_without_applying_or_replacing_explicit_edits() {
+            compare(fixtureHost.previewRequests,0) // Standalone/explicit template retains manual Preview.
+            reopenCmtsDraft(false,false)
+            compare(fixtureHost.previewRequests,1)
+            compare(fixtureHost.appliedRequest,"")
+            verify(!control("usDesignerApply").enabled)
+            const projected = JSON.parse(fixtureHost.submitted).request
+            compare(projected.subcarrier_zero_hz,81800000)
+            compare(projected.first_active_subcarrier,64)
+            compare(projected.subcarrier_spacing_khz,50)
+            compare(projected.values.count,1920)
+            compare(projected.values.missing_subcarriers,[130])
+            fixtureHost.upstreamState = Object.assign({},fixtureHost.upstreamState)
+            const first = control("usDesignerFirst")
+            first.forceActiveFocus(); keyClick(Qt.Key_A,Qt.ControlModifier); typeText("129")
+            verify(!popup.previewCurrent)
+            compare(fixtureHost.previewRequests,1)
+            mouseClick(control("usDesignerPreview"))
+            verify(popup.previewCurrent)
+            compare(fixtureHost.previewRequests,2)
+            compare(JSON.parse(fixtureHost.submitted).request.first_active_subcarrier,129)
+        }
+        function test_cmts_preview_waits_for_idle_and_never_replays_after_close_or_edits_data() {
+            return [{tag:"idle",change:"none",expected:1}, {tag:"closed",change:"close",expected:0},
+                    {tag:"edited",change:"edit",expected:0}, {tag:"stale",change:"stale",expected:0},
+                    {tag:"manual",change:"manual",expected:1}]
+        }
+        function test_cmts_preview_waits_for_idle_and_never_replays_after_close_or_edits(data) {
+            reopenCmtsDraft(true,true)
+            compare(fixtureHost.previewRequests,0)
+            if (data.change === "close") {
+                popup.close(); tryCompare(popup,"visible",false)
+            } else if (data.change === "edit") {
+                const first = control("usDesignerFirst")
+                first.forceActiveFocus(); keyClick(Qt.Key_A,Qt.ControlModifier); typeText("129")
+            } else if (data.change === "stale") {
+                fixtureHost.draftState = Object.assign({}, fixtureHost.draftState, {outcome:"stale"})
+            }
+            fixtureHost.upstreamState = {preparing:false,busy:false}
+            if (data.change === "manual") control("usDesignerPreview").clicked()
+            waitForRendering(window)
+            compare(fixtureHost.previewRequests,data.expected)
+            verify(!popup.initialPreviewPending)
+        }
+        function test_step_buttons_edit_same_draft_and_respect_published_limits() {
+            mouseClick(control("usDesignerRandom"))
+            const deviation = control("usDesignerDeviation")
+            const increase = control("usDesignerDeviationUp")
+            verify(increase.enabled)
+            mouseClick(increase)
+            compare(JSON.parse(popup.currentRequest).recipe.random_variation.standard_deviation_db, 2)
+            verify(!increase.enabled)
+            deviation.forceActiveFocus()
+            keyClick(Qt.Key_Down)
+            compare(deviation.text, "1.5")
+
+            control("usDesignerTilt").toggle()
+            control("usDesignerTilt").toggled()
+            const direction = control("usDesignerTiltDirection")
+            const initialTilt = JSON.parse(popup.currentRequest).recipe.tilt.tilt_db
+            verify(direction.enabled)
+            direction.clicked()
+            compare(JSON.parse(popup.currentRequest).recipe.tilt.tilt_db, -initialTilt)
+
+            control("usDesignerRipple").toggle()
+            control("usDesignerRipple").toggled()
+            const spacing = control("usDesignerRippleSpacing")
+            const originalMhz = Number(spacing.text)
+            control("usDesignerRippleSpacingUp").clicked()
+            compare(Number(spacing.text), originalMhz + 1)
+            compare(JSON.parse(popup.currentRequest).recipe.ripple.spacing.spacing_hz, (originalMhz + 1) * 1000000)
+        }
         function test_existing_frequency_recipe_keeps_original_scope_and_precision() {
             popup.close(); popup.destroy(); popup = null
             const draft = initial(), design = JSON.parse(draft.values["field/0"])
@@ -182,6 +277,26 @@ Pane {
             verify(left.x < origin.x)
             verify(origin.x < right.x)
             verify(right.x+cancel.width<=window.width)
+            checkPlotBounds()
+        }
+        function checkPlotBounds() {
+            const plot = control("usDesignerPlot"), legend = control("usDesignerLegend")
+            const fullSpan = control("usDesignerFullSpan"), settings = control("usDesignerEffectsScroll")
+            const content = popup.contentItem
+            const top = plot.mapToItem(content,0,0), bottom = plot.mapToItem(content,plot.width,plot.height)
+            const legendBottom = legend.mapToItem(content,0,legend.height)
+            const actionsBottom = fullSpan.mapToItem(content,fullSpan.width,fullSpan.height)
+            verify(top.x >= 0 && top.y >= legendBottom.y)
+            verify(top.y >= actionsBottom.y && actionsBottom.x <= content.width + 1)
+            verify(bottom.x <= content.width + 1 && bottom.y <= content.height + 1)
+            verify(plot.height >= 100 && plot.width > 0)
+            verify(settings.contentHeight > settings.height)
+        }
+        function test_complete_plot_fits_beside_scrollable_effects() {
+            checkPlotBounds()
+            control("usDesignerMetadata").checked = true
+            waitForRendering(control("usDesignerEffectsScroll"))
+            checkPlotBounds()
         }
         function test_banded_edits_are_ordered_bounded_and_invalidate_preview_data() {
             return [{tag:"dark",dark:true},{tag:"light",dark:false}]

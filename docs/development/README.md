@@ -198,3 +198,5 @@ The [numerical configuration grid inventory](features/configuration-grids/design
 ## Full-width upstream experiments
 
 The [full-width workbench validation record](features/profile-performance/full-width-validation.md) traces the native 1 MiB experiments to the scientific inputs, receiver evidence and canonical checklist.
+
+The [accepted upstream RxMER viewer](features/upstream-synthetic-rxmer/viewer.md) records the shared editor controls, direct pre-run query and native screenshot checks.

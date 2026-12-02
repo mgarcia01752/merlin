@@ -10,7 +10,7 @@ use super::{
 use crate::{
     error::{invalid, limit},
     instruments::MerValue,
-    measurements::{PowerSnapshot, RxmerPolicy},
+    measurements::{configured_mer_db, PowerSnapshot, RxmerPolicy},
     resources::{
         pilot_view::{project, PilotPatternDetail, PilotPatternMode, PilotPatternRole},
         view::ResourceGridRequest,
@@ -140,12 +140,11 @@ impl BatchReport {
         let Some(playback) = &self.configuration.rxmer else {
             return Ok((None, Vec::new()));
         };
-        let (policy, time_varying) = match playback.reference_policy() {
-            RxmerPolicy::Single => ("single", false),
-            RxmerPolicy::Average => ("average", false),
-            RxmerPolicy::Hold { .. } => ("hold", true),
-            RxmerPolicy::Interpolate { .. } => ("interpolate", true),
-        };
+        let policy = playback.policy_name();
+        let time_varying = matches!(
+            playback.reference_policy(),
+            RxmerPolicy::Hold { .. } | RxmerPolicy::Interpolate { .. }
+        );
         let PowerSnapshot {
             powers,
             contributors,
@@ -214,9 +213,7 @@ fn carrier_projection(
             .map(|entry| entry.matched.error_energy),
         mer_db,
         mer_state,
-        configured_rxmer_db: configured_power.map(|power| {
-            -merlin_dsp::common::constants::POWER_RATIO_DECIBEL_FACTOR * power.log10()
-        }),
+        configured_rxmer_db: configured_power.map(configured_mer_db),
     }
 }
 

@@ -253,3 +253,161 @@ fn actual_designer_apply_uses_the_correlated_public_configuration_and_runs() {
     }
     fs::remove_dir_all(directory).unwrap();
 }
+
+#[test]
+fn blank_designer_uses_effective_channel_edges_and_keeps_interior_holes_on_their_grid() {
+    // Independent UCD centers and indices. The narrow ideal fixtures schedule
+    // only their first eight minislots but retain the rest as UCD unused carriers.
+    let scenarios = [
+        (
+            "ideal-25khz/workbench.merlin.json",
+            256,
+            800,
+            "6.400",
+            "26.375",
+        ),
+        (
+            "ideal-50khz/workbench.merlin.json",
+            128,
+            400,
+            "6.400",
+            "26.350",
+        ),
+        (
+            "basic-mixed-50khz/workbench.merlin.json",
+            74,
+            480,
+            "58.000",
+            "81.950",
+        ),
+        (
+            "full-width-iuc-performance/25khz/iuc-09.merlin.json",
+            152,
+            3792,
+            "85.600",
+            "180.375",
+        ),
+        (
+            "full-width-iuc-performance/50khz/iuc-09.merlin.json",
+            76,
+            1896,
+            "85.600",
+            "180.350",
+        ),
+    ];
+    for (project, first, count, lower, upper) in scenarios {
+        let application = ApplicationSessions::desktop().unwrap();
+        let mut model = Model::new(application.clone()).unwrap();
+        let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../examples/workbench/upstream")
+            .join(project);
+        model
+            .open_project(
+                path,
+                application.snapshot(Direction::Upstream),
+                crate::shell::ReplacePermission::RequireClean,
+            )
+            .unwrap();
+        wait_for(|| model.poll()["preparing"] == false);
+        let input = request(&mut model);
+        assert_eq!(
+            model.draft_state()["options"]["initial_grid_from_cmts"],
+            true
+        );
+        let envelope: Value = serde_json::from_str(&input).unwrap();
+        let wire = &envelope["request"];
+        assert_eq!(wire["first_active_subcarrier"], first, "{project}");
+        assert_eq!(wire["values"]["count"], count, "{project}");
+        preview(&mut model, &input);
+        let state = model.designer_state();
+        let chart = &state["view"]["plot"];
+        assert_eq!(chart["count"], count);
+        assert_eq!(chart["x_ticks"][0]["label"], lower);
+        assert_eq!(
+            chart["x_ticks"].as_array().unwrap().last().unwrap()["label"],
+            upper
+        );
+        let points = chart["points"].as_array().unwrap();
+        assert_eq!(points[0]["physical_carrier"], first);
+        assert_eq!(
+            points.last().unwrap()["physical_carrier"],
+            first + count - 1
+        );
+        assert!(points.last().unwrap()["rxmer_db"].is_number());
+        if project.starts_with("basic-mixed") {
+            // The excluded 62.000–62.750 MHz centers are holes. Unused
+            // 72.800–73.550 MHz still belong to this configured input grid.
+            assert_eq!(
+                wire["values"]["missing_subcarriers"],
+                json!((154..=169).collect::<Vec<_>>())
+            );
+            assert!(points[154 - first]["rxmer_db"].is_null());
+            assert!(points[370 - first]["rxmer_db"].is_number());
+        } else {
+            assert_eq!(wire["values"]["missing_subcarriers"], json!([]));
+        }
+    }
+}
+
+#[test]
+fn explicit_designer_extent_survives_preview_and_reset_restores_the_project_span() {
+    let application = ApplicationSessions::desktop().unwrap();
+    let mut blank = Model::new(application.clone()).unwrap();
+    let example: Value = serde_json::from_str(&request(&mut blank)).unwrap();
+    assert_eq!(
+        blank.draft_state()["options"]["initial_grid_from_cmts"],
+        false
+    );
+    assert_eq!(example["request"]["first_active_subcarrier"], 256);
+    assert_eq!(example["request"]["values"]["count"], 1024);
+    drop(blank);
+
+    let mut model = configured(application);
+    let initial = request(&mut model);
+    let mut envelope: Value = serde_json::from_str(&initial).unwrap();
+    envelope["request"]["first_active_subcarrier"] = 160.into();
+    envelope["request"]["values"]["count"] = 4.into();
+    envelope["request"]["values"]["missing_subcarriers"] = json!([161]);
+    let explicit = envelope.to_string();
+    preview(&mut model, &explicit);
+    let state = model.designer_state();
+    let chart = &state["view"]["plot"];
+    assert_eq!(state["view"]["request"], explicit);
+    assert_eq!(chart["count"], 4);
+    assert_eq!(chart["x_ticks"][0]["label"], "8.000");
+    assert_eq!(
+        chart["x_ticks"].as_array().unwrap().last().unwrap()["label"],
+        "8.150"
+    );
+    assert_eq!(chart["points"][1]["gap"], true);
+
+    let token = model.draft_state()["token"].as_str().unwrap().to_owned();
+    model.cancel_draft(&token).unwrap();
+    let restored: Value = serde_json::from_str(&request(&mut model)).unwrap();
+    assert_eq!(restored["request"]["first_active_subcarrier"], 128);
+    assert_eq!(restored["request"]["values"]["count"], 400);
+}
+
+#[test]
+fn measured_designer_uses_the_captured_ucd_tuning_over_the_original_generic_preset() {
+    const MEASURED: &[u8] = include_bytes!(
+        "../../../../../../../examples/measurements/upstream/measured/capture-driven.json"
+    );
+    let application = ApplicationSessions::desktop().unwrap();
+    let mut model = Model::new(application).unwrap();
+    model.apply(MEASURED).unwrap();
+    wait_for(|| model.poll()["preparing"] == false);
+    let envelope: Value = serde_json::from_str(&request(&mut model)).unwrap();
+    let wire = &envelope["request"];
+    // Generic context declares zero Hz. The reassembled UCD and matching
+    // wire RxMER capture supply 12.8 MHz independently of that context.
+    assert_eq!(wire["subcarrier_zero_hz"], 12_800_000);
+    assert_eq!(wire["first_active_subcarrier"], 128);
+    assert_eq!(wire["values"]["count"], 400);
+    let request = envelope.to_string();
+    preview(&mut model, &request);
+    let state = model.designer_state();
+    let ticks = state["view"]["plot"]["x_ticks"].as_array().unwrap();
+    assert_eq!(ticks.first().unwrap()["label"], "19.200");
+    assert_eq!(ticks.last().unwrap()["label"], "39.150");
+}

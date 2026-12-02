@@ -79,7 +79,7 @@ stale context can make a view unavailable without replacing its previous data.
 
 ## Original RxMER capture plot
 
-Open **RxMER → View Capture**, then Load Capture. The shared measurement drawing
+Select the **RxMER** block to [view the input already associated with your project](../upstream-workbench.md#view-the-projects-rxmer). To inspect a separate file, choose **Inspect File…**, then **Load Capture**. The shared measurement drawing
 shows the original physical-carrier indices and decoded dB readings, including
 null gaps. Hover to inspect an original reading. Zoom, select a range, or use
 **First original record**, **Original readings** and **Full Source** to request a

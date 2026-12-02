@@ -872,14 +872,62 @@ fn apply(
     Ok(())
 }
 
-/// Supplies explicit example metadata, using accepted public grid/exclusions when present.
+/// Translates the effective UCD's own channel extent into an editable wire request.
+fn use_cmts_channel(request: &mut Value, simulation: &Simulation) -> Result<(), String> {
+    #[derive(serde::Deserialize)]
+    struct ChannelInspection {
+        origin_hz: Option<u32>,
+        active_centers_hz: Option<[u64; 2]>,
+        carrier_centers_hz: Option<Vec<u64>>,
+    }
+
+    let unavailable = "The accepted configuration has no CMTS channel frequency extent.";
+    let grid = &simulation
+        .configuration()
+        .ok_or(unavailable)?
+        .us_configuration;
+    let inspection = simulation
+        .inspect_profile(grid.selected_profile().iuc())
+        .and_then(|profile| profile.to_json())
+        .map_err(|error| error.to_string())?;
+    let channel: ChannelInspection =
+        serde_json::from_str(&inspection).map_err(|error| error.to_string())?;
+    let axis = channel.carrier_centers_hz.ok_or(unavailable)?;
+    let [lower, upper] = channel.active_centers_hz.ok_or(unavailable)?;
+    let first = axis.binary_search(&lower).map_err(|_| unavailable)?;
+    let last = axis.binary_search(&upper).map_err(|_| unavailable)?;
+    let missing: Vec<_> = grid
+        .excluded()
+        .iter()
+        .copied()
+        .filter(|bin| (first..=last).contains(bin))
+        .collect();
+    let document = simulation
+        .document()
+        .ok_or("The accepted upstream CM assignment is unavailable.")?;
+    let preset = document
+        .presets
+        .iter()
+        .find(|preset| preset.id == document.selected_preset)
+        .ok_or("The accepted upstream preset is unavailable.")?;
+    request["cm_mac"] = json!(preset.assignment.cm_mac);
+    request["subcarrier_zero_hz"] = channel.origin_hz.ok_or(unavailable)?.into();
+    let spacing_hz = grid.waveform().numerology().spacing_hz();
+    request["subcarrier_spacing_khz"] =
+        (spacing_hz / crate::shared::presentation::constants::HERTZ_PER_KILOHERTZ as u32).into();
+    request["first_active_subcarrier"] = first.into();
+    request["values"]["count"] = (last - first + 1).into();
+    request["values"]["missing_subcarriers"] = json!(missing);
+    Ok(())
+}
+
+/// Supplies a blank synthetic recipe over the complete accepted CMTS channel.
 /// # Arguments
-/// * `simulation` - Optional accepted upstream owner; no source or channel is run.
+/// * `simulation` - Current admitted session, or None in a standalone Designer.
 /// # Returns
-/// One bounded changed-only request field for the direction-specific Designer.
-/// All template values are editable synthetic inputs, never measured metadata.
+/// An editable flat request. A standalone Designer starts with the documented example.
 /// # Errors
-/// Invalid compiled fixture or inconsistent accepted inventory metadata.
+/// Invalid compiled fixture or missing effective RF extent/identity in a configured session.
 pub(super) fn designer_template(simulation: Option<&Simulation>) -> Result<Fields, String> {
     const EXAMPLE: &str = include_str!(
         "../../../../../../examples/measurements/upstream/synthetic-rxmer/design-us-25khz.json"
@@ -887,36 +935,26 @@ pub(super) fn designer_template(simulation: Option<&Simulation>) -> Result<Field
     let mut design: Value = serde_json::from_str(EXAMPLE).map_err(|error| error.to_string())?;
     design["recipe"] = json!({});
     if let Some(simulation) = simulation {
-        if let (Some(document), Some(configuration)) =
-            (simulation.document(), simulation.configuration())
-        {
-            let preset = document
-                .presets
-                .iter()
-                .find(|preset| preset.id == document.selected_preset)
-                .ok_or("The accepted upstream preset is unavailable.")?;
-            let grid = &configuration.us_configuration;
-            design["request"]["subcarrier_zero_hz"] = preset.channel.subcarrier_zero_hz.into();
-            design["request"]["subcarrier_spacing_khz"] =
-                preset.channel.subcarrier_spacing_khz.into();
-            design["request"]["cm_mac"] = json!(preset.assignment.cm_mac);
-            design["request"]["first_active_subcarrier"] = json!(0);
-            design["request"]["values"]["count"] = grid.waveform().numerology().fft_len().into();
-            design["request"]["values"]["missing_subcarriers"] = json!(grid.excluded());
-        }
+        use_cmts_channel(&mut design["request"], simulation)?;
     }
     let mut builder = Builder::default();
     builder.add(Binding::RxmerDesign, "design_request", "CMTS RxMER design request",
         design.to_string().into(), json!({"kind":"text","max_length":merlin::upstream::inputs::MAX_SYNTHETIC_RXMER_REQUEST_BYTES}))?;
+    let limits = merlin::downstream::inputs::RxMerDesign::limits();
     Ok(Fields {
         bindings: builder.bindings,
         presentation: json!({"section":"rxmerDesigner",
-        "options":{"fields":builder.descriptors,"carrier_spacings_khz":[
+        "options":{"fields":builder.descriptors,"initial_grid_from_cmts":simulation.is_some(),"carrier_spacings_khz":[
             f64::from(merlin::upstream::Numerology::Khz25.spacing_hz()) / crate::shared::presentation::constants::HERTZ_PER_KILOHERTZ,
             f64::from(merlin::upstream::Numerology::Khz50.spacing_hz()) / crate::shared::presentation::constants::HERTZ_PER_KILOHERTZ],"designer_limits":{
             "scalar_characters":MAX_DECIMAL_TEXT_CHARACTERS,
             "metadata_characters":MAX_DESIGN_METADATA_CHARACTERS,
-            "maximum_value_edits":merlin::downstream::inputs::RxMerDesign::limits().maximum_value_edits,
+            "maximum_value_edits":limits.maximum_value_edits,
+            "maximum_frequency_hz":u32::MAX,
+            "maximum_random_standard_deviation_db":limits.maximum_random_standard_deviation_db,
+            "maximum_absolute_tilt_db":limits.maximum_absolute_tilt_db,
+            "maximum_ripple_peak_to_peak_db":limits.maximum_ripple_peak_to_peak_db,
+            "maximum_notch_depth_db":limits.maximum_notch_depth_db,
             "request_bytes":merlin::upstream::inputs::MAX_SYNTHETIC_RXMER_REQUEST_BYTES,
             "output_name_characters":super::super::MAX_DESIGN_OUTPUT_NAME_CHARACTERS}},"values":builder.values,
         "summary":"Synthetic CMTS RxMER. Apply uses a compatible synthetic configuration; Save keeps the binary and provenance together."}),

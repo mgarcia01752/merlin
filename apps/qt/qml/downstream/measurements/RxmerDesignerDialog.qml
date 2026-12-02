@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 import QtQuick
+import "../../shared/components/RxmerEditorSteps.js" as Steps
 import "../../shared/instruments"
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -30,14 +31,14 @@ WorkbenchDialog {
     readonly property int maximumCaptures: Number.isInteger(domainLimits.maximum_captures) ? domainLimits.maximum_captures : 0
 
     // Existing UI increment, independent of the backend standard-deviation domain.
-    readonly property real randomDeviationStepDb: 0.5
-    readonly property real tiltStepDb: 1
-    readonly property real rippleDepthStepDb: 1
-    readonly property real rippleSpacingStepMhz: 1
-    readonly property real notchCenterStepMhz: 1
-    readonly property real notchWidthStepMhz: 1
-    readonly property real notchDepthStepDb: 1
-    readonly property real notchEdgeStepMhz: 1
+    readonly property real randomDeviationStepDb: Steps.randomDeviationStepDb
+    readonly property real tiltStepDb: Steps.tiltStepDb
+    readonly property real rippleDepthStepDb: Steps.rippleDepthStepDb
+    readonly property real rippleSpacingStepMhz: Steps.rippleSpacingStepMhz
+    readonly property real notchCenterStepMhz: Steps.notchCenterStepMhz
+    readonly property real notchWidthStepMhz: Steps.notchWidthStepMhz
+    readonly property real notchDepthStepDb: Steps.notchDepthStepDb
+    readonly property real notchEdgeStepMhz: Steps.notchEdgeStepMhz
 
     // Presentation unit conversion only; Rust still admits every frequency edit.
     readonly property int hertzPerMegahertz: 1000000
@@ -142,34 +143,6 @@ WorkbenchDialog {
     function stepNotch(field,delta) {
         if (canStepNotch(field,delta)) {field.text=String(Number(field.text)+delta);refresh()}
     }
-    component StepButtons: ColumnLayout {
-        id:stepper
-        required property var theme
-        required property string namePrefix
-        required property string increaseDescription
-        required property string decreaseDescription
-        property bool canIncrease: false
-        property bool canDecrease: false
-        signal increaseRequested()
-        signal decreaseRequested()
-        spacing:2
-        Layout.alignment:Qt.AlignVCenter
-        WorkbenchActionButton {
-            theme:stepper.theme;objectName:stepper.namePrefix+"Up";text:"▴";compact:true
-            implicitWidth:26;implicitHeight:14;padding:0;font.pixelSize:10
-            enabled:stepper.canIncrease;onClicked:stepper.increaseRequested()
-            Accessible.name:stepper.increaseDescription
-            ToolTip.delay: theme.tooltipDelayMs; ToolTip.visible:hovered || visualFocus;ToolTip.text:Accessible.name
-        }
-        WorkbenchActionButton {
-            theme:stepper.theme;objectName:stepper.namePrefix+"Down";text:"▾";compact:true
-            implicitWidth:26;implicitHeight:14;padding:0;font.pixelSize:10
-            enabled:stepper.canDecrease;onClicked:stepper.decreaseRequested()
-            Accessible.name:stepper.decreaseDescription
-            ToolTip.delay: theme.tooltipDelayMs; ToolTip.visible:hovered || visualFocus;ToolTip.text:Accessible.name
-        }
-    }
-
     // Numeric text retains NaN/Infinity draft spelling without changing Rust wire values.
     function editText(edit) {
         const scope = Object.assign({}, edit.scope)

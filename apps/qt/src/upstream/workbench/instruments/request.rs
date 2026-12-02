@@ -20,6 +20,7 @@ use merlin::upstream::{
 /// Complete finite selector owned by an existing passive preparation worker.
 pub(in crate::upstream::workbench) enum Request {
     Workspace(super::workspace::Request),
+    RxmerInput(super::rxmer_input::Request),
     Qam(QamRequest),
     Spectrum(SpectrumRequest),
     Response(ResponseRequest),
@@ -40,6 +41,7 @@ impl Request {
         selection: &str,
     ) -> Result<Self, String> {
         match kind {
+            "rxmer_input" => serde_json::from_str(selection).map(Self::RxmerInput),
             "workspace" => serde_json::from_str(selection).map(Self::Workspace),
             "qam" => serde_json::from_str(selection).map(Self::Qam),
             "spectrum" => serde_json::from_str(selection).map(Self::Spectrum),
@@ -62,6 +64,9 @@ impl Request {
         kind: &str,
         controller: &UpstreamController,
     ) -> Result<Self, String> {
+        if kind == "rxmer_input" {
+            return Ok(Self::RxmerInput(Default::default()));
+        }
         if kind == "workspace" {
             return Ok(Self::Workspace(Default::default()));
         }
@@ -147,6 +152,18 @@ impl Request {
         controller: &UpstreamController,
         budget: &RetentionBudget,
     ) -> Result<Retained<Display>, String> {
+        if let Self::RxmerInput(request) = self {
+            let snapshot = controller
+                .inspect(|simulation| {
+                    super::rxmer_input::project(
+                        simulation,
+                        request,
+                        controller.has_measured_input(),
+                    )
+                })
+                .map_err(|error| format!("{error:?}"))??;
+            return super::admit(snapshot, budget);
+        }
         if let Self::Workspace(request) = self {
             let view = controller
                 .inspect(|source| {
@@ -171,7 +188,7 @@ impl Request {
             Self::Fec(request) => {
                 super::admit(super::fec::project(report.value(), request)?, budget)
             }
-            Self::Response(_) | Self::Workspace(_) => {
+            Self::Response(_) | Self::Workspace(_) | Self::RxmerInput(_) => {
                 unreachable!("Configuration queries dispatch before requiring an actual report")
             }
         }

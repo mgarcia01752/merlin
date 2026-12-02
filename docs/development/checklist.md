@@ -1077,6 +1077,16 @@ implementation. None earned graphical acceptance.
   Acceptance: Exercise invalid inputs, stale state and downstream compatibility, validate ARC history and report actual pass, partial and blocked cases.
   Evidence: [experiment record](features/profile-performance/full-width-validation.md#case-07).
 
+<a id="task-us-rxmer-view-01"></a>
+- [x] **US-RXMER-VIEW-01** Show the accepted project input directly in a downstream-style upstream RxMER viewer.
+  Requirements: [REQ-US-RXMER-VIEW-01](../requirements.md#req-us-rxmer-view-01), [REQ-US-RXMER-DESIGN-02](../requirements.md#req-us-rxmer-design-02).
+  Architecture: [Workbench RxMER input viewers](../architecture.md#workbench-rxmer-input-viewers).
+  Dependencies: WB-US-TEST-06, US-RXMER-DESIGN-01.
+  Implementation: [upstream dialog](../../apps/qt/qml/upstream/RxmerDialog.qml), [instrument projection](../../apps/qt/src/upstream/workbench/instruments/rxmer_input.rs), [Designer grid owner](../../apps/qt/src/upstream/workbench/drafts/fields.rs), [Designer layout](../../apps/qt/qml/upstream/UpstreamRxmerDesignerDialog.qml).
+  Tests: [input navigation](../../apps/qt/tests/upstream/tst_upstream_rxmer_input.qml), [CMTS grid and exceptions](../../apps/qt/src/upstream/workbench/captures/designer/tests.rs), [installed Python](../../bindings/python/tests/test_configured_rxmer.py), [native viewer review](../../apps/qt/qml/validation/ConfigurationGridProbe.qml).
+  Acceptance: Open both full-width measured projects before Start, exercise the navigation controls and the empty state, verify source values and direction isolation, and inspect real desktop screenshots alongside downstream. Verify blank Designer geometry against the effective CMTS UCD at 25 and 50 kHz, including narrower grants, interior exclusions, initial preview, zoom/reset and explicit overrides.
+  Evidence: [viewer validation](features/upstream-synthetic-rxmer/viewer.md#validation).
+
 <a id="task-api-us-thirdparty-01"></a>
 - [ ] **API-US-THIRDPARTY-01** Defer standalone third-party upstream integration validation.
   Requirements: [REQ-API-US-THIRDPARTY-01](../requirements.md#req-api-us-thirdparty-01).

@@ -160,3 +160,69 @@ fn snapshots_replace_and_adjustments_use_explicit_older_probe_base() {
     };
     assert!(PreEqPlayback::new(&config, 1, initial, future, probes).is_err());
 }
+
+#[test]
+fn configured_rxmer_preserves_original_and_effective_grids_before_execution() {
+    use docsis_ofdma::api::{ApiError, ConfigurationDocument, Simulation};
+
+    let example = include_bytes!("../../../examples/cli/upstream/us-50khz.json");
+    let (mut experiment, options) = ConfigurationDocument::from_json(example)
+        .unwrap()
+        .prepare()
+        .unwrap();
+    let mut session = Simulation::new(options).unwrap();
+    assert!(matches!(
+        session.configured_rxmer(None, 0),
+        Err(ApiError::MissingSetting)
+    ));
+    session.configure(experiment.clone()).unwrap();
+    assert!(session.configured_rxmer(None, 0).unwrap().is_none());
+    let config = &experiment.us_configuration;
+    let count = config.waveform().numerology().fft_len();
+    let mut lower = vec![Some(10.0); count];
+    let mut upper = vec![Some(20.0); count];
+    lower[0] = None;
+    upper[0] = None;
+    let sources = vec![
+        SyntheticRxmer::new(config, 1, lower).unwrap(),
+        SyntheticRxmer::new(config, u64::MAX, upper).unwrap(),
+    ];
+    experiment.rxmer = Some(
+        RxmerPlayback::new(
+            config,
+            sources,
+            RxmerPolicy::Interpolate {
+                offsets: vec![0, 10],
+            },
+        )
+        .unwrap(),
+    );
+    session.configure(experiment).unwrap();
+    let original = session.configured_rxmer(Some(1), 5).unwrap().unwrap();
+    assert_eq!(original.source_ids, [1, u64::MAX]);
+    assert_eq!(original.source_index, Some(1));
+    assert_eq!(original.contributors, [(u64::MAX, 1.0)]);
+    assert_eq!(original.readings_db.len(), count);
+    assert_eq!(original.readings_db[0], None);
+    assert_eq!(original.readings_db[128], Some(20.0));
+    assert_eq!(original.frequencies_hz.as_ref().unwrap()[128], 6_400_000);
+    let effective = session.configured_rxmer(None, 5).unwrap().unwrap();
+    assert_eq!(
+        effective.configuration_generation,
+        original.configuration_generation
+    );
+    assert_eq!(effective.source_index, None);
+    assert_eq!(effective.policy, "interpolate");
+    assert_eq!(effective.symbol, 5);
+    assert_eq!(effective.readings_db[0], None);
+    assert_eq!(effective.contributors, [(1, 0.5), (u64::MAX, 0.5)]);
+    // Independently evaluated -10 log10((0.1 + 0.01) / 2), in dB.
+    assert!((effective.readings_db[128].unwrap() - 12.596_373_105_057_56).abs() < 1e-12);
+    assert!(session.configured_rxmer(Some(2), 0).is_err());
+    assert!(session
+        .configured_rxmer(None, effective.symbol_count)
+        .is_err());
+    assert!(session
+        .configured_rxmer(Some(0), effective.symbol_count)
+        .is_err());
+}

@@ -137,15 +137,25 @@ sidecar separately for the original editing recipe and synthetic file metadata.
 ## Upstream RxMER Designer
 
 Open an upstream workbench, click **RxMER**, then **RxMER Designer**. The editor
-follows the downstream editing flow using the CMTS upstream file structure.
+uses the downstream Parameter, Value and Unit layout. Enter a value or use
+the adjacent arrows to step an effect. Compare the baseline and designed curves
+on the same axes. The CMTS metadata fields describe the upstream capture.
 There is no PLC shading, PLC zoom or downstream modulation-profile prerequisite.
+
+Opening a fresh Designer automatically previews the entire configured CMTS channel. **Full Span** returns to those same endpoints after zooming. The channel may include unused carriers and interior exclusions. A shorter grant or associated capture leaves the channel extent intact. A blank Designer uses a synthetic flat starting level.
+
+![Blank Designer initialized from the full CMTS channel](../../images/workbench/upstream-rxmer-designer-cmts-default-dark.png)
+
+In the screenshot below, random variation and tilt are enabled on the full-width
+50 kHz example. A measured project allows Preview and Save. Use a synthetic
+configuration to apply a new design directly.
 
 ![Upstream CMTS RxMER Designer](../../images/workbench/upstream-rxmer-designer-dark.png)
 
 Choose **New flat sequence** or **Explicit readings**. Set carrier spacing,
 physical first carrier, reading count and carrier-zero frequency. A configured
-synthetic workbench supplies its public full-grid geometry and excluded positions
-as editable defaults. Use **CMTS Metadata and Advanced Inputs** for CCAP/CM/RPD
+workbench supplies its effective UCD carrier spacing, first carrier, full channel
+count and interior excluded positions as editable defaults. Use **CMTS Metadata and Advanced Inputs** for CCAP/CM/RPD
 identities, upstream interface, epoch, Pre-Eq flag, averages metadata, missing
 indices and explicit JSON values. MAC/RPD identities use colon-separated hex
 octets; missing readings use JSON `null`. Metadata does not perform averaging or

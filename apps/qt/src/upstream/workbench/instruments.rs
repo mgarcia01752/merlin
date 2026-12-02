@@ -11,6 +11,7 @@ mod performance;
 mod qam;
 mod request;
 mod response;
+mod rxmer_input;
 mod soft;
 mod spectrum;
 #[cfg(test)]

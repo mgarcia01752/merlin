@@ -19,7 +19,10 @@ use crate::{
     PhyResult,
 };
 pub use pre_eq::{PreEqEvent, PreEqOperation, PreEqPlayback, ProbeReference};
-pub use rxmer::{PowerSnapshot, RxmerPlayback, RxmerPolicy, SyntheticRxmer};
+pub(crate) use rxmer::configured_mer_db;
+pub use rxmer::{
+    ConfiguredRxmerSnapshot, PowerSnapshot, RxmerPlayback, RxmerPolicy, SyntheticRxmer,
+};
 use serde::Serialize;
 
 #[derive(Debug, Clone, PartialEq, Serialize)]

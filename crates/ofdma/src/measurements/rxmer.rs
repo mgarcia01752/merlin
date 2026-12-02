@@ -88,6 +88,38 @@ pub struct PowerSnapshot {
     pub contributors: Vec<(u64, f64)>,
 }
 
+/// Configured upstream RxMER over the complete physical FFT, before receiver execution.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct ConfiguredRxmerSnapshot {
+    /// Identity of the accepted configuration that owns the playback.
+    pub configuration_generation: u64,
+    /// Source identities in the accepted playback order.
+    pub source_ids: Vec<u64>,
+    /// Accepted power-combination policy.
+    pub policy: &'static str,
+    /// Base-grant physical symbol being inspected.
+    pub symbol: usize,
+    /// Number of selectable physical symbols in this base grant.
+    pub symbol_count: usize,
+    /// Selected original source, or None for the effective playback.
+    pub source_index: Option<usize>,
+    /// Physical-bin aligned dB values. Missing bins retain None.
+    pub readings_db: Vec<Option<f64>>,
+    /// Authoritative carrier centers when the configuration supplies RF tuning.
+    pub frequencies_hz: Option<Vec<u64>>,
+    /// Sources and power weights used for this trace, independent of receiver results.
+    pub contributors: Vec<(u64, f64)>,
+}
+
+/// Converts normalized, positive unit-reference error power into the displayed RxMER.
+/// # Arguments
+/// * `power` - Finite positive ratio admitted by the native playback model.
+/// # Returns
+/// The corresponding modulation error ratio in dB.
+pub(crate) fn configured_mer_db(power: f64) -> f64 {
+    -merlin_dsp::common::constants::POWER_RATIO_DECIBEL_FACTOR * power.log10()
+}
+
 /// Immutable admitted source selection, shared by preview and residual synthesis.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct RxmerPlayback {
@@ -169,6 +201,66 @@ impl RxmerPlayback {
     }
     pub(crate) fn reference_policy(&self) -> &RxmerPolicy {
         &self.policy
+    }
+
+    /// Identifies the accepted playback mode for cross-consumer presentation.
+    /// # Returns
+    /// A stable, lowercase policy name.
+    pub(crate) fn policy_name(&self) -> &'static str {
+        match self.policy {
+            RxmerPolicy::Single => "single",
+            RxmerPolicy::Average => "average",
+            RxmerPolicy::Hold { .. } => "hold",
+            RxmerPolicy::Interpolate { .. } => "interpolate",
+        }
+    }
+
+    /// Inspects associated sources or their effective playback at one symbol.
+    /// # Arguments
+    /// * `config` - The physical configuration used for playback admission.
+    /// * `configuration_generation` - Session generation that owns this observation.
+    /// * `source_index` - Zero-based accepted source or None for effective playback.
+    /// * `symbol` - Base-grant physical symbol within the accepted duration.
+    /// # Returns
+    /// Native dB/null values in physical FFT order and their contributor weights.
+    /// # Errors
+    /// An invalid source or symbol selection, or an invalid playback power.
+    pub(crate) fn configured_snapshot(
+        &self,
+        config: &UsConfiguration,
+        configuration_generation: u64,
+        source_index: Option<usize>,
+        symbol: usize,
+    ) -> PhyResult<ConfiguredRxmerSnapshot> {
+        if symbol >= self.symbols {
+            return Err(invalid("rxmer.symbol"));
+        }
+        let (readings_db, contributors) = if let Some(index) = source_index {
+            let source = self
+                .sources
+                .get(index)
+                .ok_or_else(|| invalid("rxmer.source_index"))?;
+            (source.mer_db.clone(), vec![(source.id, 1.0)])
+        } else {
+            let playback = self.at(symbol)?;
+            let readings = playback
+                .powers
+                .into_iter()
+                .map(|power| power.map(configured_mer_db))
+                .collect();
+            (readings, playback.contributors)
+        };
+        Ok(ConfiguredRxmerSnapshot {
+            configuration_generation,
+            source_ids: self.source_ids(),
+            policy: self.policy_name(),
+            symbol,
+            symbol_count: self.symbols,
+            source_index,
+            readings_db,
+            frequencies_hz: config.rf_centers(),
+            contributors,
+        })
     }
 
     pub(crate) fn source_ids(&self) -> Vec<u64> {

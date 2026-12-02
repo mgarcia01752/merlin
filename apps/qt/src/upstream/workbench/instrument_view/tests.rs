@@ -5,7 +5,7 @@
 //! Real native selectors retain the actual owner and reject stale view context.
 use super::super::tests::{configured, wait_for};
 use super::*;
-use crate::shell::ApplicationSessions;
+use crate::shell::{ApplicationSessions, ReplacePermission};
 use merlin::upstream::{ConfigurationDocument, ReceiverObservationPolicy, ReportJson, Simulation};
 use std::sync::Arc;
 
@@ -415,4 +415,132 @@ fn iuc_performance_belongs_to_current_run_and_does_not_survive_project_reopen() 
     assert_eq!(model.instrument_state()["snapshot"], Value::Null);
     assert!(model.begin_instrument("iuc_performance").is_err());
     assert_eq!(application.snapshot(Direction::Downstream), downstream);
+}
+
+#[test]
+fn saved_configured_rxmer_is_visible_before_start_and_replacement_invalidates_its_view() {
+    let application = ApplicationSessions::desktop().unwrap();
+    let downstream = application.snapshot(Direction::Downstream);
+    let mut model = configured(application.clone());
+    model.begin_instrument("rxmer_input").unwrap();
+    let ideal = settle(&mut model);
+    assert_eq!(ideal["snapshot"]["available"], false);
+    assert_eq!(ideal["snapshot"]["viewport"]["points"], json!([]));
+
+    // Independent original CCAP examples: first and last quarter-dB octets,
+    // physical carrier indices and MHz centers in the two actual saved projects.
+    for (folder, fft, count, carrier, first_db, last_db, last_mhz) in [
+        ("25khz", 4096, 3792, 152, 34.0, 29.25, "180.375"),
+        ("50khz", 2048, 1896, 76, 33.75, 30.0, "180.350"),
+    ] {
+        let example = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../examples/workbench/upstream/full-width-iuc-performance")
+            .join(folder)
+            .join("iuc-09.merlin.json");
+        model
+            .open_project(
+                example,
+                application.snapshot(Direction::Upstream),
+                ReplacePermission::DiscardConfirmed,
+            )
+            .unwrap();
+        wait_for(|| model.poll()["preparing"] == false);
+        assert!(model.report.is_none());
+        model.begin_instrument("rxmer_input").unwrap();
+        let view = settle(&mut model);
+        assert_eq!(view["status"], "ready", "{}", view["error"]);
+        let snapshot = &view["snapshot"];
+        assert_eq!(snapshot["available"], true);
+        assert_eq!(snapshot["measured"], true);
+        assert_eq!(snapshot["selection"]["source_index"], Value::Null);
+        assert!(!view["configuration_generation"]
+            .as_str()
+            .unwrap()
+            .is_empty());
+        assert_eq!(snapshot["policy"], "single");
+        assert_eq!(snapshot["sources"][0]["id"], "1");
+        assert_eq!(snapshot["contributors"], json!([["1", 1.0]]));
+        let plot = &snapshot["viewport"];
+        assert_eq!(plot["total"], fft);
+        assert_eq!(plot["start"], carrier);
+        assert_eq!(plot["count"], count);
+        assert_eq!(plot["x_ticks"][0]["label"], "85.600");
+        assert_eq!(
+            plot["x_ticks"].as_array().unwrap().last().unwrap()["label"],
+            last_mhz
+        );
+        assert_eq!(plot["points"][0]["physical_carrier"], carrier);
+        assert!((plot["points"][0]["rxmer_db"].as_f64().unwrap() - first_db).abs() < 1e-10);
+        let query = json!({"source_index":0,"first":carrier+count-1,"count":1}).to_string();
+        model
+            .request_instrument("rxmer_input", &query, &context(&view))
+            .unwrap();
+        let selected = settle(&mut model);
+        assert_eq!(selected["snapshot"]["selection"]["source_index"], 0);
+        let point = &selected["snapshot"]["viewport"]["points"][0];
+        assert_eq!(point["physical_carrier"], carrier + count - 1);
+        assert_eq!(point["rxmer_db"], last_db);
+        let whole = json!({"first":0,"count":fft}).to_string();
+        model
+            .request_instrument("rxmer_input", &whole, &context(&selected))
+            .unwrap();
+        let whole = settle(&mut model);
+        let full = &whole["snapshot"]["viewport"];
+        assert_eq!(full["count"], fft);
+        assert_eq!(full["points"][0]["rxmer_db"], Value::Null);
+        assert_eq!(full["points"][0]["gap"], true);
+        assert_eq!(full["points"][fft as usize - 1]["gap"], true);
+        assert!(model
+            .request_instrument("rxmer_input", &query, &context(&view))
+            .is_err());
+    }
+    model.apply(DOCUMENT).unwrap();
+    wait_for(|| model.poll()["preparing"] == false);
+    assert_eq!(model.instrument_state()["snapshot"], Value::Null);
+    model.begin_instrument("rxmer_input").unwrap();
+    assert_eq!(settle(&mut model)["snapshot"]["available"], false);
+    assert_eq!(application.snapshot(Direction::Downstream), downstream);
+    assert!(model.report.is_none());
+}
+
+#[test]
+fn configured_rxmer_source_navigation_and_power_playback_are_passive() {
+    const PLAYBACK: &[u8] =
+        include_bytes!("../../../../../../examples/cli/upstream/us-synthetic-playback.json");
+    let application = ApplicationSessions::desktop().unwrap();
+    let mut model = Model::new(application.clone()).unwrap();
+    model.apply(PLAYBACK).unwrap();
+    wait_for(|| model.poll()["preparing"] == false);
+    model.begin_instrument("rxmer_input").unwrap();
+    let initial = settle(&mut model);
+    let output = &initial["snapshot"];
+    assert_eq!(output["policy"], "interpolate");
+    assert_eq!(output["measured"], false);
+    assert_eq!(output["sources"].as_array().unwrap().len(), 2);
+    assert_eq!(output["selection"]["source_index"], Value::Null);
+    let first = output["viewport"]["start"].as_u64().unwrap();
+    let preview = json!({"symbol":3, "first":first, "count":1}).to_string();
+    model
+        .request_instrument("rxmer_input", &preview, &context(&initial))
+        .unwrap();
+    let blended = settle(&mut model);
+    let blend = &blended["snapshot"];
+    assert_eq!(blend["contributors"], json!([["1", 0.5], ["2", 0.5]]));
+    // The bundled inputs are 35 and 45 dB at this carrier. Equal power
+    // weighting gives 37.5963731051 dB at symbol 3 between offsets 0 and 6.
+    let effective = blend["viewport"]["points"][0]["rxmer_db"].as_f64().unwrap();
+    assert!((effective - 37.596_373_105_057_56).abs() < 1e-10);
+    let second = json!({"symbol":3, "source_index":1, "first":first, "count":1}).to_string();
+    model
+        .request_instrument("rxmer_input", &second, &context(&blended))
+        .unwrap();
+    let source = settle(&mut model);
+    assert_eq!(source["snapshot"]["contributors"], json!([["2", 1.0]]));
+    assert_eq!(
+        source["snapshot"]["viewport"]["points"][0]["rxmer_db"],
+        45.0
+    );
+    assert_eq!(source["run"], Value::Null);
+    assert!(model.report.is_none());
+    assert!(application.active().is_none());
 }

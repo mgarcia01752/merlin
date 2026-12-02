@@ -731,8 +731,9 @@ Item {
         id: rxmerDialog
         objectName: "upstreamRxmerDialog"
         theme: workbench.theme
-        presentation: workbench.detailPresentation("rxmer")
-        captureBusy: workbench.host && workbench.host.upstreamState ? workbench.host.upstreamState.busy === true || workbench.host.upstreamState.application_busy === true : false
+        host: workbench.host
+        onInitialRequested: workbench.instrumentOpenRequested("rxmer_input")
+        onInstrumentRequested: function(kind, selection, context) { workbench.instrumentRequested(kind, selection, context) }
         onCaptureRequested: function(family) { workbench.openCapture(family); }
         onDesignerRequested: {
             if (workbench.host && workbench.host.beginDraft("rxmerDesigner")) {

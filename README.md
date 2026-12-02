@@ -82,22 +82,25 @@ Select either native workspace image to view it full size. See the
 
 ## Signal analyzers and RxMER Designer
 
-Native workbench captures. Select an image to open its guide.
+Select a screenshot to open its instrument guide.
 
-| Spectrum Analyzer | QAM Analyzer |
+| Spectrum Analyzer | QAM Analyzer | Channel Response / Echo |
+| :---: | :---: | :---: |
+| [<img src="docs/images/workbench/sa-tx-baseband-dark.png" alt="Downstream transmit spectrum with PLC shading" width="300">](docs/user/spectrum-analyzer.md) | [<img src="docs/images/workbench/receiver-qam-mer-dark.png" alt="Raw and equalized receiver constellations" width="300">](docs/user/receiver-workbench.md#qam-analyzer-and-retained-selectors) | [<img src="docs/images/workbench/receiver-response-dark.png" alt="Pilot-estimated channel impulse response" width="300">](docs/user/receiver-workbench.md#channel-response-and-echo) |
+
+<a id="rxmer-designers"></a>
+
+### RxMER inputs and Designers
+
+Open **RxMER** on either workbench to inspect the project’s configured input before Start. The upstream example shows the CMTS reference embedded in the 50 kHz workbench. Select an individual capture or the effective playback curve. The downstream chart also marks the PLC region.
+
+| Downstream RxMER input | Upstream RxMER input |
 | :---: | :---: |
-| [<img src="docs/images/workbench/sa-tx-baseband-dark.png" alt="OFDM spectrum with PLC shading, symbol timing and cable echo estimate" width="520">](docs/user/spectrum-analyzer.md) | [<img src="docs/images/workbench/receiver-qam-mer-dark.png" alt="Paired raw and equalized receiver constellations with calculated MER" width="520">](docs/user/receiver-workbench.md#qam-analyzer-and-retained-selectors) |
-| **Channel Response / Echo** | **RxMER** |
-| [<img src="docs/images/workbench/receiver-response-dark.png" alt="Pilot-estimated channel impulse response" width="520">](docs/user/receiver-workbench.md#channel-response-and-echo) | [<img src="docs/images/workbench/rxmer-single-dark.png" alt="Loaded RxMER capture with PLC region and playback controls" width="520">](docs/user/channel-measurements.md#rxmer-captures) |
+| [<img src="docs/images/workbench/downstream-rxmer-input-dark.png" alt="Downstream saved capture and effective RxMER curve with the PLC marked" width="430">](docs/user/channel-measurements.md#rxmer-captures) | [<img src="docs/images/workbench/upstream-rxmer-input-dark.png" alt="Embedded CMTS RxMER across the upstream channel before Start" width="430">](docs/user/upstream-workbench.md#view-the-projects-rxmer) |
+| **Downstream RxMER Designer** | **Upstream RxMER Designer** |
+| [<img src="docs/images/workbench/rxmer-designer-dark.png" alt="Downstream Designer with effect value fields, step arrows and frequency preview" width="430">](docs/user/measurement-inputs/rxmer-designer.md) | [<img src="docs/images/workbench/upstream-rxmer-designer-cmts-default-dark.png" alt="A fresh upstream Designer fills the plot from the first through the last configured CMTS channel carrier" width="430">](docs/user/upstream/synthetic-rxmer.md#upstream-rxmer-designer) |
 
-<h3 align="center">RxMER Designers</h3>
-
-| Downstream | Upstream (CMTS) |
-| :---: | :---: |
-| [<img src="docs/images/workbench/rxmer-designer-dark.png" alt="Downstream RxMER Designer with frequency effects and PLC shading" width="430">](docs/user/measurement-inputs/rxmer-designer.md) | [<img src="docs/images/workbench/upstream-rxmer-designer-dark.png" alt="Upstream CMTS RxMER Designer using the OFDMA physical carrier grid without PLC" width="430">](docs/user/upstream/synthetic-rxmer.md#upstream-rxmer-designer) |
-
-Both provide synthetic RxMER editing and before/after previews. Upstream uses
-CMTS metadata and 25/50 kHz physical grids, with no PLC controls or shading.
+The upstream Designer is shown immediately after opening it with no settings. The 50 kHz CMTS configuration supplies all 1,896 channel carriers, from 85.600 to 180.350 MHz. The flat line is the starting synthetic design.
 
 ## Measurements and demos
 

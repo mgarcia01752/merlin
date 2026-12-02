@@ -46,5 +46,6 @@ MERLIN implements the QML presentation independently.
 
 The capture-preview transport adapts RxMerPlaybackControls.qml from the local
 PNM Viewer Toolkit Qt working tree, inspected read-only on 2026-11-11. GPL-3.0-only
-notices remain in MeasurementPlaybackControls.qml. Source SHA-256 and adaptation
+notices remain in the shared RxmerFrameControls.qml and the downstream
+MeasurementPlaybackControls.qml wrapper. Source SHA-256 and adaptation
 are recorded in docs/development/features/rxmer-selection/design.md.

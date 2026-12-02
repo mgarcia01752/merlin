@@ -95,3 +95,9 @@ physical channel H and unity effective transmit correction C throughout the run.
 Additional timing offsets and sample-noise injection must be disabled. Pre-Eq-only input
 requires no CCAP or RxMER metadata. Original files, raw plan JSON and hashes survive
 completed/cancelled reports; normalized effective banks remain derived values.
+
+### Inspect configured RxMER before Start
+
+On an admitted upstream session, Rust `Simulation::configured_rxmer(None, 0)` and native Python `simulation.configured_rxmer(symbol=0)` return the effective RxMER at base-grant symbol zero. To inspect an individual associated source, pass its zero-based `source_index`. The source ID is retained separately. The full physical FFT-indexed array uses dB and preserves unavailable readings. Frequencies are in Hz when the source configuration supplies the RF origin. An admitted ideal configuration without RxMER returns `None`. The operation is read-only and can be repeated without advancing playback or starting a run.
+
+[Qt input viewer](../upstream-workbench.md#view-the-projects-rxmer) · [Public API and validation](../../development/features/upstream-synthetic-rxmer/viewer.md).
