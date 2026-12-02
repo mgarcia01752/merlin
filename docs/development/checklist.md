@@ -1097,6 +1097,16 @@ implementation. None earned graphical acceptance.
   Acceptance: Open real loaded and blank projects, edit and preview one source, apply, save and reopen. Verify values, missing bins, original capture integrity, other sources, stale/cancel behavior and the README screenshots.
   Evidence: [validation record](features/upstream-synthetic-rxmer/viewer.md#editing-an-associated-source).
 
+<a id="task-us-rxmer-live-01"></a>
+- [x] **US-RXMER-LIVE-01** Update the upstream Designer chart as the engineer edits.
+  Requirements: [REQ-US-RXMER-LIVE-01](../requirements.md#req-us-rxmer-live-01).
+  Architecture: [live upstream RxMER editing](../architecture.md#live-upstream-rxmer-editing).
+  Dependencies: [US-RXMER-EDIT-01](#task-us-rxmer-edit-01).
+  Implementation: [Designer](../../apps/qt/qml/upstream/UpstreamRxmerDesignerDialog.qml), [shell adapter](../../apps/qt/qml/shell/directions/DirectionShellHost.qml).
+  Tests: [Designer interactions](../../apps/qt/tests/upstream/tst_upstream_rxmer_designer.qml), [error routing](../../apps/qt/tests/shell/tst_shell_host.qml), [native screenshot probe](../../apps/qt/qml/validation/ConfigurationGridProbe.qml).
+  Acceptance: Exercise editing during calculation, invalid input, close, Apply and Save. Inspect the real updated Qt graph on a loaded project.
+  Evidence: [live Designer checks](features/upstream-synthetic-rxmer/viewer.md#live-designer-checks).
+
 <a id="task-api-us-thirdparty-01"></a>
 - [ ] **API-US-THIRDPARTY-01** Defer standalone third-party upstream integration validation.
   Requirements: [REQ-API-US-THIRDPARTY-01](../requirements.md#req-api-us-thirdparty-01).

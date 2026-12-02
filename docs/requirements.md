@@ -2452,6 +2452,8 @@ Scientific clauses and scope apply as specified in the [DOCSIS clauses, oracles 
 
 <a id="req-us-rxmer-edit-01"></a>**REQ-US-RXMER-EDIT-01** When an RxMER is configured, opening the Designer shall preload its actual source values, original grid and missing bins. Preview and Apply shall permit edits, including edits derived from measured captures. Preserve the original, distinguish the derivative, keep unrelated sources and playback, and restore the active edited source after Save/Open. Multiple-source designs require an identifiable individual source. Cancel and rejected edits preserve accepted state. Blank CMTS defaults apply where a source is absent. [Architecture](architecture.md#editing-a-loaded-upstream-rxmer) · [Task](development/checklist.md#task-us-rxmer-edit-01).
 
+<a id="req-us-rxmer-live-01"></a>**REQ-US-RXMER-LIVE-01** Valid edits to new or loaded upstream RxMER designs shall refresh the plotted native result automatically, including edits during an outstanding calculation. Only the current request can enable Apply or export. Invalid edits, closing and switching projects shall preserve accepted inputs. [Architecture](architecture.md#live-upstream-rxmer-editing) · [Task](development/checklist.md#task-us-rxmer-live-01).
+
 <a id="upstream-iuc-designer-requirements"></a>
 The following IDs identify the [original manual IUC requirements](development/features/upstream-burst-profile-designer/retired-baseline.md#upstream-iuc-designer-requirements). They remain historical references. New work follows the rows above.
 

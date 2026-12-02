@@ -59,6 +59,7 @@ WorkbenchDialog {
     readonly property var nativeView: host && host.upstreamState ? host.upstreamState.rxmer_designer_view : null
     readonly property var preview: nativeView && nativeView.view ? nativeView.view : ({})
     readonly property bool busy: !!host && !!host.upstreamState && (!!host.upstreamState.preparing || !!host.upstreamState.busy || !!host.upstreamState.application_busy)
+    readonly property bool nativePresentationRejected: !!host && host.presentationRejected === true
     readonly property bool fieldsAdmitted: coverage.textAdmitted && !!coverage.value
     readonly property var form: coverage.value || ({token:"",basis:{},request:"",labels:{},status:"",error:"",saved:""})
     readonly property string currentRequest: coverage.rejected ? "" : form.request || ""
@@ -66,34 +67,34 @@ WorkbenchDialog {
         && (draft.outcome === "editing" || draft.outcome === "rejected")
     readonly property string loadedSourceId: form.token && form.token === draft.token ? draft.options?.loaded_rxmer_id || "" : ""
     readonly property bool loadedSource: loadedSourceId.length > 0
-    readonly property bool initialPreviewAvailable: currentDraft && (loadedSource || cmtsInitialGrid)
     readonly property bool cmtsInitialGrid: currentDraft && draft.options?.initial_grid_from_cmts === true
-    readonly property bool previewCurrent: currentDraft && !!currentRequest && preview.request === currentRequest && !busy
-    // A preview from the previous Designer can still be retained in the host at Open.
-    property bool loadedPreviewSeen: false
-    readonly property var visiblePlot: currentDraft && (!loadedSource || loadedPreviewSeen || previewCurrent) ? preview.plot : null
-    onPreviewCurrentChanged: if (previewCurrent && loadedSource) loadedPreviewSeen = true
+    readonly property bool previewCurrent: currentDraft && plottedCurrent && !!currentRequest
+        && preview.request === currentRequest && !busy && !nativePresentationRejected && !coverage.rejected
+    readonly property var visiblePlot: currentDraft ? form.plot : null
+    // Coalesce consecutive keystrokes before dispatching bounded native work.
+    readonly property int liveEditDelayMs: 150
+    property bool calculationQueued: false
+    property bool awaitingCalculation: false
+    property bool plottedCurrent: false
     readonly property string draftDiagnostic: draft.error || ""
     property PresentationOwner presentationCoverage: PresentationOwner { id: coverage; theme: dialog.theme }
     property int selectedEdit: -1
     readonly property int maximumEdits: limits.maximum_value_edits || 0
     property bool initialized: false
-    property bool initialPreviewPending: false
-    onPreviewChanged: if (initialized) { refreshRequest() }
-    onBusyChanged: if (initialized) {
-        refreshRequest()
-        if (!busy && initialPreviewPending) Qt.callLater(previewInitialGrid)
-    }
-    onDraftDiagnosticChanged: if (initialized) { refreshRequest() }
+    onPreviewChanged: if (initialized) Qt.callLater(settleCalculation)
+    onBusyChanged: if (initialized) Qt.callLater(settleCalculation)
+    onNativePresentationRejectedChanged: if (initialized) Qt.callLater(settleCalculation)
+    onDraftDiagnosticChanged: if (initialized) Qt.callLater(settleCalculation)
 
     /** Keep the original native token/baseline while preparing bounded text controls. */
     function initialize() {
         initialized = false
-        initialPreviewPending = false
-        loadedPreviewSeen = false
+        calculationQueued = false
+        awaitingCalculation = false
+        plottedCurrent = false
         if (!draft.values || !draft.values["field/0"] || !limits.request_bytes) { return false }
         const source = JSON.parse(draft.values["field/0"])
-        if (!coverage.replace({token:draft.token || "",basis:source,request:"",error:"",status:"",saved:"",
+        if (!coverage.replace({token:draft.token || "",basis:source,request:"",error:"",calculationError:"",status:"",saved:"",plot:null,
                 edits:[],editRows:[],labels:{sources:["New flat sequence","Explicit readings"],spacings:carrierSpacings.map(value => String(value)),policies:["Reject","Clamp"],scopes:draft.options?.loaded_rxmer_id ? ["This source"] : ["All captures","Capture 1"]}})) { return false }
         const request = source.request
         sourceMode.currentIndex = request.values.kind === "flat" ? 0 : 1
@@ -146,24 +147,45 @@ WorkbenchDialog {
     }
 
     /** Admit serialized edits and derived feedback before keeping persistent copies. */
-    function refreshRequest(nextEdits = form.edits) {
-        if (!initialized) { return false }
+    function refreshRequest(nextEdits = form.edits, calculationError = form.calculationError) {
+        if (!initialized) return false
         const request = makeRequest(nextEdits)
-        if (initialPreviewPending && request !== form.request) initialPreviewPending = false
-        return coverage.replace({token:form.token,basis:form.basis,labels:form.labels,request:request,
-            edits:nextEdits,editRows:nextEdits.map(edit => editTable.displayRecord(edit, 1)),
-            status:busy ? "Preparing upstream work" : preview.request === request
-                ? (preview.native_model_values ? "Native model precision. PNM export uses quarter-dB encoding." : "Preview ready. Values use quarter-dB file encoding.") : "Preview the current design before Apply or Save.",
-            error:(host && host.upstreamState ? host.upstreamState.error : "") || draft.error || "",
-            saved:preview.saved_directory ? "Saved: " + preview.saved_directory : ""})
+        const changed = request !== form.request
+        const current = !changed && previewCurrent
+        const error = changed ? "" : calculationError || ""
+        const accepted = coverage.replace({token:form.token, basis:form.basis, labels:form.labels, request:request,
+            edits:nextEdits, editRows:nextEdits.map(edit => editTable.displayRecord(edit, 1)),
+            // Keep the last displayed curve until the latest edit has a native result.
+            plot:current ? preview.plot : form.plot, calculationError:error, error:draftDiagnostic || error,
+            status:!request ? "Complete the input fields to update the curve."
+                : error ? "" : !current ? "Updating curve…"
+                : preview.native_model_values ? "Native model precision. PNM export uses quarter-dB encoding."
+                : "Values use quarter-dB file encoding.",
+            saved:current && preview.saved_directory ? "Saved: " + preview.saved_directory : ""})
+        if (changed) {
+            plottedCurrent = false
+            calculationQueued = accepted && !!request
+            if (calculationQueued) liveUpdate.restart()
+            else liveUpdate.stop()
+        }
+        return accepted
     }
 
     /** Format identity octets only; scientific interpretation remains native. */
     function macText(bytes) { return bytes.map(value => value.toString(16).padStart(2, "0")).join(":") }
     /** Convert editable hexadecimal identity spelling into the request's byte list. */
-    function macBytes(text) { return text.split(":").map(value => /^[0-9a-fA-F]{2}$/.test(value) ? parseInt(value, 16) : null) }
+    function macBytes(text) {
+        if (!/^(?:[0-9a-f]{2}:){5}[0-9a-f]{2}$/i.test(text)) throw new Error("Incomplete MAC address")
+        return text.split(":").map(value => parseInt(value, 16))
+    }
     /** Preserve empty/invalid decimal drafts for native rejection instead of coercing zero. */
     function numberInput(text) { return text.trim().length ? Number(text) : NaN }
+    /** Incomplete text is an editing state; only finite numbers enter a native request. */
+    function requestNumber(text) {
+        const value = numberInput(text)
+        if (!Number.isFinite(value)) throw new Error("Incomplete numerical field")
+        return value
+    }
     /** Serialize explicit input fields; this performs no RxMER or resource calculations. */
     function makeRequest(valueEdits) {
         if (!coverage.value || !coverage.value.basis.request) { return "" }
@@ -171,25 +193,25 @@ WorkbenchDialog {
             // Loaded wire identity, grid and original readings stay with the native draft.
             const request = loadedSource ? form.basis.request : Object.assign({}, form.basis.request, {
                 subcarrier_spacing_khz:carrierSpacings[spacing.currentIndex],
-                subcarrier_zero_hz:numberInput(zeroHz.text), first_active_subcarrier:numberInput(first.text),
+                subcarrier_zero_hz:requestNumber(zeroHz.text), first_active_subcarrier:requestNumber(first.text),
                 ccap_id:ccap.text, cm_mac:macBytes(cm.text), rpd_id:macBytes(rpd.text),
-                rpd_port:numberInput(port.text), if_index:numberInput(interfaceIndex.text),
-                capture_time_epoch_seconds:numberInput(epoch.text), number_of_averages:numberInput(averages.text),
+                rpd_port:requestNumber(port.text), if_index:requestNumber(interfaceIndex.text),
+                capture_time_epoch_seconds:requestNumber(epoch.text), number_of_averages:requestNumber(averages.text),
                 pre_eq_enabled:preEq.checked, range_policy:rangePolicy.currentIndex === 1 ? "clamp" : "reject",
-                values:sourceMode.currentIndex === 0 ? {kind:"flat",mer_db:numberInput(flatDb.text),count:numberInput(count.text),missing_subcarriers:JSON.parse(missing.text)}
+                values:sourceMode.currentIndex === 0 ? {kind:"flat",mer_db:requestNumber(flatDb.text),count:requestNumber(count.text),missing_subcarriers:JSON.parse(missing.text)}
                     : {kind:"samples",readings_db:JSON.parse(explicitReadings.text)}
             })
             const original = form.basis.recipe || {}
             const all = {mode:"all"}
             const recipe = {
-                random_variation:randomVariation.checked && sourceMode.currentIndex === 0 ? {standard_deviation_db:numberInput(deviation.text),seed:numberInput(seed.text)} : null,
-                tilt:tilt.checked ? {scope:original.tilt?.scope || all,tilt_db:numberInput(tiltDb.text)} : null,
-                ripple:ripple.checked ? {scope:original.ripple?.scope || all,peak_to_peak_db:numberInput(rippleDb.text),spacing:echoMode.checked
-                    ? {mode:"echo_distance",distance_metres:numberInput(distance.text),velocity_factor:numberInput(velocityFactor.text)}
-                    : {mode:"frequency",spacing_hz:Math.round(numberInput(rippleSpacing.text)*hertzPerMegahertz)}} : null,
-                notch:notch.checked ? {scope:original.notch?.scope || all,center_hz:Math.round(numberInput(notchCenter.text)*hertzPerMegahertz),bandwidth_hz:Math.round(numberInput(notchWidth.text)*hertzPerMegahertz),depth_db:numberInput(notchDepth.text),edge_hz:Math.round(numberInput(notchEdge.text)*hertzPerMegahertz)} : null,
-                edits:valueEdits.map(edit => ({scope:edit.scope, first_hz:numberInput(edit.first_hz),
-                    last_hz:numberInput(edit.last_hz), value_db:numberInput(edit.value_db)}))
+                random_variation:randomVariation.checked && sourceMode.currentIndex === 0 ? {standard_deviation_db:requestNumber(deviation.text),seed:requestNumber(seed.text)} : null,
+                tilt:tilt.checked ? {scope:original.tilt?.scope || all,tilt_db:requestNumber(tiltDb.text)} : null,
+                ripple:ripple.checked ? {scope:original.ripple?.scope || all,peak_to_peak_db:requestNumber(rippleDb.text),spacing:echoMode.checked
+                    ? {mode:"echo_distance",distance_metres:requestNumber(distance.text),velocity_factor:requestNumber(velocityFactor.text)}
+                    : {mode:"frequency",spacing_hz:Math.round(requestNumber(rippleSpacing.text)*hertzPerMegahertz)}} : null,
+                notch:notch.checked ? {scope:original.notch?.scope || all,center_hz:Math.round(requestNumber(notchCenter.text)*hertzPerMegahertz),bandwidth_hz:Math.round(requestNumber(notchWidth.text)*hertzPerMegahertz),depth_db:requestNumber(notchDepth.text),edge_hz:Math.round(requestNumber(notchEdge.text)*hertzPerMegahertz)} : null,
+                edits:valueEdits.map(edit => ({scope:edit.scope, first_hz:requestNumber(edit.first_hz),
+                    last_hz:requestNumber(edit.last_hz), value_db:requestNumber(edit.value_db)}))
             }
             return JSON.stringify({format:form.basis.format,schema_version:form.basis.schema_version,source:form.basis.source,request:request,recipe:recipe})
         } catch (_) { return "" }
@@ -234,19 +256,43 @@ WorkbenchDialog {
         if (!opened || !form.token || value.token !== form.token) { return }
         if (value.outcome === "accepted") { close() }
     }
-    /** Preview the untouched loaded values or CMTS grid once, while this draft owns the editor. */
-    function previewInitialGrid() {
-        if (!initialPreviewPending || !opened || busy) return
-        initialPreviewPending = false
-        if (initialPreviewAvailable && fieldsAdmitted && currentRequest) host.previewRxmerDesign(currentRequest)
-    }
-    onOpened: {
-        if (initialize() && initialPreviewAvailable) {
-            initialPreviewPending = true
-            previewInitialGrid()
+    /** Submit the latest valid request once the worker can accept it. */
+    function updateCurve() {
+        if (!calculationQueued || awaitingCalculation || busy || !opened || !currentDraft
+                || nativePresentationRejected || !fieldsAdmitted || !currentRequest) return
+        calculationQueued = false
+        awaitingCalculation = true
+        const error = host.previewRxmerDesign(currentRequest)
+        if (error) {
+            awaitingCalculation = false
+            refreshRequest(form.edits, error)
+        } else {
+            Qt.callLater(settleCalculation)
         }
     }
-    onAboutToHide: initialPreviewPending = false
+
+    /** Publish a complete, matching calculation and dispatch any superseding edit. */
+    function settleCalculation() {
+        if (!initialized || !opened || !currentDraft || busy || nativePresentationRejected) return
+        let error = form.calculationError
+        if (awaitingCalculation) {
+            awaitingCalculation = false
+            if (!calculationQueued && currentRequest) {
+                error = host.upstreamState.error || ""
+                plottedCurrent = !error && !!preview.plot && preview.request === currentRequest
+            }
+        }
+        refreshRequest(form.edits, error)
+        if (calculationQueued && !liveUpdate.running) updateCurve()
+    }
+    Timer { id: liveUpdate; interval: dialog.liveEditDelayMs; onTriggered: dialog.updateCurve() }
+    onOpened: initialize()
+    onAboutToHide: {
+        liveUpdate.stop()
+        calculationQueued = false
+        awaitingCalculation = false
+        plottedCurrent = false
+    }
     onClosed: {
         initialized = false
         if (host && currentDraft) {
@@ -616,14 +662,6 @@ WorkbenchDialog {
         applyEnabled:dialog.previewCurrent && dialog.draft.can_apply === true && dialog.fieldsAdmitted
         onApplied:dialog.applyDesign()
         onCancelled:dialog.close()
-        WorkbenchActionButton {
-            objectName: "usDesignerPreview"; theme: dialog.theme; text: "Preview"
-            enabled: dialog.currentDraft && dialog.fieldsAdmitted && !!dialog.currentRequest && !dialog.busy
-            onClicked: {
-                dialog.initialPreviewPending = false
-                dialog.host.previewRxmerDesign(dialog.currentRequest)
-            }
-        }
         WorkbenchActionButton {objectName:"usDesignerSave";theme:dialog.theme;text:"Save";enabled:dialog.previewCurrent && dialog.fieldsAdmitted;onClicked:dialog.host.saveRxmerDesign(outputName.text)}
     }
 }

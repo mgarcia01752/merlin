@@ -148,7 +148,7 @@ The [full-width workbenches](../../examples/workbench/upstream/full-width-iuc-pe
 
 ![Accepted full-width CMTS RxMER before Start](../images/workbench/upstream-rxmer-input-dark.png)
 
-Open **RxMER Designer** to edit the selected input. Preview compares the loaded and designed values, and Apply adopts the selected derivative. If the project has no RxMER, the initial flat curve spans the effective CMTS UCD channel. The [Designer guide](upstream/synthetic-rxmer.md#upstream-rxmer-designer) shows the initial curve and an edited preview.
+Open **RxMER Designer** to edit the selected input. The chart compares the loaded and designed values as you edit. **Apply** adopts the edited source. If the project has no RxMER, the initial flat curve spans the effective CMTS UCD channel. The [Designer guide](upstream/synthetic-rxmer.md#upstream-rxmer-designer) shows the initial and edited curves.
 
 ## Inspect original captures
 

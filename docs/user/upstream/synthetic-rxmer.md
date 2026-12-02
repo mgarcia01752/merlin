@@ -146,11 +146,11 @@ When the project contains an RxMER, the Designer opens on its actual readings. A
 
 ![Designer initialized from the associated CMTS source](../../images/workbench/upstream-rxmer-designer-loaded-dark.png)
 
-Change an exact carrier value or enable an effect, then **Preview** to compare the two curves. **Apply** uses the edited source in this workbench. Other sources keep their original playback order and timing. Save the workbench to reopen the edit later. The measured project keeps its original capture bytes and records the derivative separately. **Cancel** discards the draft.
+Enable an effect, type a value or use its step arrows. The solid curve updates automatically after a short pause in typing. For an exact carrier or frequency band, enter the bounds and replacement level, then choose **Add value edit** or **Update value edit**. **Apply** uses the edited source in this workbench. Other sources keep their original playback order and timing. Save the workbench to reopen the edit later. The measured project keeps its original capture bytes and records the derivative separately. **Cancel** discards the draft.
 
-![Selected-source tilt preview](../../images/workbench/upstream-rxmer-designer-dark.png)
+![Live tilt applied to the selected source in the Designer](../../images/workbench/upstream-rxmer-designer-dark.png)
 
-When the project has no configured RxMER, the Designer automatically previews a flat starting level across the entire CMTS channel. **Full Span** restores those endpoints after zooming. The Basic example below includes unused carriers and an interior exclusion. The gap remains visible.
+When the project has no configured RxMER, the Designer opens with a flat starting level across the entire CMTS channel. **Full Span** restores those endpoints after zooming. The Basic example below includes unused carriers and an interior exclusion. The gap remains visible.
 
 ![Blank Designer initialized from the CMTS channel](../../images/workbench/upstream-rxmer-designer-cmts-default-dark.png)
 
@@ -166,13 +166,15 @@ claim a real acquisition.
 Optional controls mirror the downstream effects: independent seeded random
 variation for flat input, signed tilt, ripple with crest spacing or the echo
 helper, notch center/width/depth/edges and exact value edits. Frequency fields use
-MHz where labelled; advanced exact edits retain the API's Hz fields. Each preview
+MHz where labelled. Advanced exact edits retain the API's Hz fields. Each update
 starts from the original baseline and preserves unavailable physical positions.
 
-Press **Preview**. Dashed starting and solid designed curves share one axis and
+The dashed starting curve and solid designed curve share one axis and
 show the measured source’s quarter-dB readings or the configured synthetic model’s native precision. Wheel zoom, drag selection and **Full Span**
-operate on original physical records. Changing inputs disables Apply/Save until
-the new design has a successful preview. Invalid requests retain the last plot.
+operate on original physical records. You can keep editing while Rust calculates the curve.
+**Apply** and **Save** become available when the latest valid edit finishes.
+An incomplete field or rejected calculation leaves the last valid curve visible.
+Correct the field to resume live updates.
 The CMTS wire range is 0–63.5 dB; **Reject** reports out-of-range values, while
 explicit **Clamp** records clipping in the sidecar.
 
@@ -183,7 +185,7 @@ stale drafts and Cancel preserve accepted settings. In a measured workbench, App
 associated capture. Use **Start** to run the updated channel.
 
 **Save** asks for a parent directory and creates the named new output folder with
-the exact preview binary and provenance sidecar. Existing folders and files are
+the current design’s binary and provenance sidecar. Existing folders and files are
 refused. A failed write can leave a new incomplete folder; success appears only
 after both files are written. Closing the editor does not delete written files.
 Workbench Save retains applied materialized values for Rust/Python use; save the

@@ -77,3 +77,28 @@ Executed: `python -m unittest discover -s bindings/python/tests -p '*rxmer*.py'`
 Executed: `scripts/cargo-local.sh test -p ofdm-fec-cli --locked --test upstream --test basic_ofdma` — exit 0 — 12 passed. The Qt facade-boundary audit found zero direct scientific dependencies. The integration traceability audit and its 55 tests passed. The historical-fingerprint validator regression passed 10 cases at `43f6e1f3`. A four-thread Qt attempt against an earlier candidate was interrupted after timing failures during simultaneous compilation. The complete two-thread run above passed with the corrected Apply implementation. Formatting and warnings-denied Clippy covered the affected native adapters. The scoped acceptance uses existing Linux development and wheel installations. Hosted builds, installers and unrelated whole-workspace regressions belong to their release gates.
 
 Five release renders were inspected. The loaded 50 kHz [initial curve](../../../images/workbench/upstream-rxmer-designer-loaded-dark.png) and [tilt preview](../../../images/workbench/upstream-rxmer-designer-dark.png) show all 1,896 captured readings by physical position; the dashed and solid curves separate after editing. The light 960×640 capture at 25 kHz displays all 3,792 positions with the source ID, full-span button and footer in view. The [source-free Basic example](../../../images/workbench/upstream-rxmer-designer-cmts-default-dark.png) shows 480 positions and its interior exclusion. The source-free 50 kHz ideal narrow case restores all 400 positions after zoom. Exact unscaled PNGs and probe logs use `release-grid-upstream-designer-*-reviewed` under `docs/development/local/ui-review/rxmer-input/`. The published loaded-source screenshot is the final release render (`release-grid-upstream-designer-loaded-50-dark-final.png`). At narrow sizes the parameter column scrolls to the lower effects while the plot and action buttons remain visible.
+
+## Live Designer checks
+
+[US-RXMER-LIVE-01](../../checklist.md#task-us-rxmer-live-01) implements [REQ-US-RXMER-LIVE-01](../../../requirements.md#req-us-rxmer-live-01) under the [live Designer architecture](../../../architecture.md#live-upstream-rxmer-editing). The [Designer](../../../../apps/qt/qml/upstream/UpstreamRxmerDesignerDialog.qml) lets engineers edit throughout the native calculation. The [shell adapter](../../../../apps/qt/qml/shell/directions/DirectionShellHost.qml) returns live validation to the editor and preserves the popup for an explicit export failure.
+
+Executed: `qmltestrunner -input apps/qt/tests/upstream/tst_upstream_rxmer_designer.qml` — exit 0 — 29 [Designer tests](../../../../apps/qt/tests/upstream/tst_upstream_rxmer_designer.qml) passed.
+
+Executed: `qmltestrunner -input apps/qt/tests/shell/tst_shell_host.qml` — exit 0 — 15 [shell-host tests](../../../../apps/qt/tests/shell/tst_shell_host.qml) passed.
+
+Both suites ran on 2026-12-02 against the working tree based on `e2e6f6c3` using Qt 6.8.3 offscreen with the software renderer and Fusion controls. Cases cover keystrokes during a native calculation, incomplete input, worker rejection, retries after correction, retained curves, an identical request reopened under a new token, and Apply, Save and Cancel. The shell suite emitted two focus warnings in its existing contextual-keyboard-help case. Local test logs are `qml-designer.log` and `qml-shell-host.log` under `docs/development/local/ui-review/rxmer-live/`.
+
+The native debug Workbench with the current Rust adapter loaded the working-tree QML using `--ofcfg-review` and `--review-source-qml`. The [review probe](../../../../apps/qt/qml/validation/ConfigurationGridProbe.qml) clicked the tilt control and waited for the visible native curve to differ from the baseline. Four inspected renders, together with their JSON logs, are under `docs/development/local/ui-review/rxmer-live/`.
+
+| Workbench | PNG | Visual and native check |
+| --- | --- | --- |
+| Full-width IUC 9, 50 kHz, source 1 | [Loaded curve](../../../images/workbench/upstream-rxmer-designer-loaded-dark.png) · `grid-upstream-designer-loaded-50-dark-current.png` | 1600×900 dark. All 1,896 readings from carriers 76–1971 fit. The chart spans 85.600–180.350 MHz. |
+| Same source with tilt enabled | [Edited curve](../../../images/workbench/upstream-rxmer-designer-dark.png) · `grid-upstream-designer-loaded-effects-dark-current.png` | 1600×900 dark. The solid curve updates below the dashed original as frequency increases. Save, Apply and Cancel remain visible. |
+| Full-width IUC 9, 25 kHz, source 1 | `grid-upstream-designer-loaded-25-light-narrow-current.png` | 960×640 light. All 3,792 readings from carriers 152–3943 fit. The chart and its footer remain visible while the parameter column scrolls. |
+| Basic mixed, 50 kHz without loaded RxMER | [CMTS default](../../../images/workbench/upstream-rxmer-designer-cmts-default-dark.png) · `grid-upstream-designer-fallback-dark-current.png` | 1600×900 dark. The CMTS default extends across carriers 74–553 and preserves the interior exclusion. |
+
+Executed: `python3 tools/validation/qt_api_boundary.py --final` — exit 0 — verified zero direct scientific dependencies.
+
+Executed: `python3 -m unittest discover -s tools/validation -p 'test_*traceability.py'` — exit 0 — 55 traceability tests passed.
+
+This QML change reuses the accepted Rust operation and saved-project contract. Scientific, Python wheel, packaging and release suites are outside its validation scope.

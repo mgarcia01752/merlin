@@ -117,8 +117,8 @@ Timer {
                 }
             }
         } else if (popup.opened && designer && !downstream && popup.previewCurrent) {
-            // Wait for the ordinary blank Designer to render its native CMTS preview.
-            const plot = popup.preview.plot
+            // Inspect the same admitted native plot that the Designer actually displays.
+            const plot = popup.visiblePlot
             if (!plot || !plot.points.length) return
             if (scenario.includes("-effects-") && !effectsRequested) {
                 effectsRequested = true
@@ -128,7 +128,13 @@ Timer {
                     if (!effect || !effect.enabled) { fail("Effect control unavailable: " + name); return }
                     if (!effect.checked) effect.click()
                 }
-                namedChild(popup.footer, "usDesignerPreview").click()
+                return
+            }
+            if (effectsRequested && !plot.points.some((row, index) => {
+                const baseline = plot.comparison[index]
+                return baseline && !row.gap && !baseline.gap && row.rxmer_db !== baseline.rxmer_db
+            })) {
+                fail("Enabled effects produced no visible change from the native baseline")
                 return
             }
             if (scenario.includes("-reset-")) {

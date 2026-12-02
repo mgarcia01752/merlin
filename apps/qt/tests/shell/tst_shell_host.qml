@@ -52,6 +52,9 @@ Item {
             property bool canStart: true
             property string startError: ""
             property string asynchronousError: ""
+            property string designerAdmissionError: ""
+            property string designerSaveError: ""
+            property bool preparing: false
             property bool voidControls: false
             property string reason: ""
             property string resultToken: "original"
@@ -59,7 +62,7 @@ Item {
             property bool finishImmediately: false
             property var calls: []
             function state() { return poll() }
-            function poll() { return JSON.stringify({configured:true,preparing:false,busy:busy,
+            function poll() { return JSON.stringify({configured:true,preparing:preparing,busy:busy,
                 can_start:canStart && !busy,has_result:false,result:null,error:asynchronousError,progress:null,
                 reason:reason,result_token:resultToken,timing:timing}) }
             function start() {
@@ -73,6 +76,11 @@ Item {
                 // ClosedLoop Start/Stop/Pause return void; UpstreamSession returns text.
                 if (!voidControls) return startError
             }
+            function preview_rxmer_design(request) {
+                preparing = !designerAdmissionError
+                return designerAdmissionError
+            }
+            function save_rxmer_design(name) { return designerSaveError }
             function pause() { calls=calls.concat(["pause"]); paused=!paused; return "" }
             function stop() { calls=calls.concat(["stop"]); busy=false; return "" }
         }
@@ -296,6 +304,32 @@ Item {
             upstream.asynchronousError = ""
         }
 
+        function test_designer_live_validation_is_local_and_explicit_action_errors_remain_modal() {
+            const value = host(), errors = []
+            value.errorReported.connect(message => errors.push(message))
+            upstream.designerAdmissionError = "Incomplete live input"
+            compare(value.previewRxmerDesign("first"),upstream.designerAdmissionError)
+            compare(errors.length,0)
+            upstream.designerAdmissionError = ""
+            compare(value.previewRxmerDesign("second"),"")
+            verify(value.liveDesignerCalculationPending)
+            upstream.asynchronousError = "Separate error before Designer completion"
+            verify(value.poll())
+            compare(errors,[upstream.asynchronousError])
+            errors.pop()
+            upstream.asynchronousError = "Native Designer validation failed"
+            upstream.preparing = false
+            verify(value.poll())
+            compare(value.upstreamState.error,upstream.asynchronousError)
+            compare(errors.length,0)
+            verify(!value.liveDesignerCalculationPending)
+            upstream.designerSaveError = "Save failed"
+            verify(!value.saveRxmerDesign("bundle"))
+            compare(errors,[upstream.designerSaveError])
+            upstream.asynchronousError = "Independent worker failed"
+            verify(value.poll())
+            compare(errors,[upstream.designerSaveError,upstream.asynchronousError])
+        }
         function test_void_downstream_start_can_complete_before_its_first_poll() {
             const value=host()
             downstream.finishImmediately=true

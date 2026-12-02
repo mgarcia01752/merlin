@@ -104,7 +104,7 @@ Open **RxMER** on either workbench to inspect the project’s configured input b
 | **Downstream RxMER Designer** | **Upstream RxMER Designer** |
 | [<img src="docs/images/workbench/rxmer-designer-dark.png" alt="Downstream Designer with effect value fields, step arrows and frequency preview" width="430">](docs/user/measurement-inputs/rxmer-designer.md) | [<img src="docs/images/workbench/upstream-rxmer-designer-loaded-dark.png" alt="The upstream Designer opens on the actual loaded CMTS capture across 1,896 carriers" width="430">](docs/user/upstream/synthetic-rxmer.md#upstream-rxmer-designer) |
 
-The upstream Designer opens on the loaded 50 kHz capture, from 85.600 to 180.350 MHz. Edit a value or add an effect, then choose **Apply** to use the derived curve. A project without RxMER starts with a flat preview across its configured CMTS channel.
+The upstream Designer opens on the loaded 50 kHz capture, from 85.600 to 180.350 MHz. Typing a value, stepping an arrow or enabling an effect updates the curve live. Choose **Apply** to use the edited curve. A project without RxMER starts with a flat curve across its configured CMTS channel.
 
 ## Measurements and demos
 

@@ -2331,6 +2331,10 @@ A blank upstream Designer draft takes its frequency domain from the session’s 
 
 With a configured source, the Designer starts from that source’s native readings, missing bins, physical extent and identity. The effective combined curve requires a source selection when several inputs contribute. A loaded capture takes precedence over the blank CMTS channel default. The capture input owner applies edits to a derived source. The measured project retains the original capture and association, plus a bounded edit description tied to that source. Applying an edit is atomic, keeps the playback policy and other sources, and preserves independent receiver results as a separate reference plane. Opening a project revalidates the original and derived input. The Qt adapter submits native draft operations and owns presentation. [Requirement](requirements.md#req-us-rxmer-edit-01) · [Delivery](development/checklist.md#task-us-rxmer-edit-01).
 
+### Live upstream RxMER editing
+
+Every valid edit in the upstream RxMER Designer schedules the existing native Designer operation. Coalesce typing and allow one request in flight. The current draft and request identity govern publication, Apply and export. Cancel discards the draft. Reuse the downstream live-edit interaction and preserve CMTS grid, source, missing bins and encoding ownership in Rust. [Requirement](requirements.md#req-us-rxmer-live-01) · [Delivery](development/checklist.md#task-us-rxmer-live-01).
+
 ### Unified Qt shared instruments
 
 Shared scatter/axes/zoom/navigation, spectrum/response plots, FEC tables/charts,

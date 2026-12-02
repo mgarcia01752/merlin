@@ -18,6 +18,7 @@ QtObject {
         ? downstreamView.runState.run_error || "" : ""
     readonly property string downstreamStatus: downstreamView ? downstreamView.lifecycleText : ""
     onDownstreamErrorChanged: if (downstreamError) errorReported(downstreamError)
+    property bool liveDesignerCalculationPending: false
     property bool upstreamExecutionPending: false
     signal errorReported(string diagnostic)
     readonly property var presentation: coverage.value || ({})
@@ -104,9 +105,9 @@ QtObject {
     /** Dispatch the original synthetic design; all effects/validation stay native. */
     function previewRxmerDesign(request) {
         const error = upstreamBackend.preview_rxmer_design(request) || ""
+        liveDesignerCalculationPending = !error
         poll()
-        feedback(error)
-        return !error
+        return error
     }
 
     /** Request a generated-source viewport with exact original record offsets. */
@@ -169,9 +170,11 @@ QtObject {
         const changedError = upstream.error && upstream.error !== upstreamState.error
         const accepted = adopt(candidate(JSON.parse(backend.state()), upstream,
             presentation.feedbackMessage || "", !!presentation.feedbackIsError))
-        // An exact-payload request delivers its own terminal error to its editor.
-        if (accepted && changedError && !upstreamExecutionPending)
+        // Automatic Designer validation belongs to the editor that submitted it.
+        const designerFinished = liveDesignerCalculationPending && !upstream.preparing
+        if (accepted && changedError && !upstreamExecutionPending && !designerFinished)
             errorReported(upstream.error)
+        if (accepted && designerFinished) liveDesignerCalculationPending = false
         if (accepted && reopenConfigurationIndex !== noRequestedSection && !upstream.preparing) {
             const section = configurationSections()[reopenConfigurationIndex]
             reopenConfigurationIndex = noRequestedSection

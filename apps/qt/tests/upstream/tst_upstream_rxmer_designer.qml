@@ -29,6 +29,10 @@ Pane {
         property string submitted: ""
         property int previewRequests: 0
         property bool delayPreview: false
+        property string admissionError: ""
+        property bool presentationRejected: false
+        property string savedName: ""
+        property string savedRequest: ""
         property string appliedToken: ""
         property string appliedRequest: ""
         property var plotted: null
@@ -36,13 +40,28 @@ Pane {
         function previewRxmerDesign(request) {
             previewRequests++
             submitted = request
-            if (delayPreview) return true
-            const plot = {points:[{x:0,y:0.5,minimum_y:0.5,gap:false,record:0,physical_carrier:128,rxmer_db:35}],comparison:[],bands:[],x_ticks:[],y_ticks:[],start:0,count:8,total:8,maximum_count:4096}
+            if (admissionError) return admissionError
+            if (delayPreview) {
+                upstreamState = Object.assign({},upstreamState,{preparing:true,busy:true,error:""})
+            } else {
+                completeDesign(request)
+            }
+            return ""
+        }
+        function completeDesign(request, error = "") {
+            if (error) {
+                upstreamState = Object.assign({},upstreamState,{preparing:false,busy:false,error:error})
+                return
+            }
+            const plot = {fixtureRequest:request,points:[{x:0,y:0.5,minimum_y:0.5,gap:false,record:0,physical_carrier:128,rxmer_db:35}],comparison:[],bands:[],x_ticks:[],y_ticks:[],start:0,count:8,total:8,maximum_count:4096}
             upstreamState = {preparing:false,busy:false,application_busy:false,error:"",rxmer_designer_view:{family:"rxmer",view:{request:request,plot:plot}}}
-            return true
         }
         function plotRxmerDesign(first,count) { plotted={first:first,count:count};return true }
-        function saveRxmerDesign(name) { return true }
+        function saveRxmerDesign(name) {
+            savedName = name
+            savedRequest = upstreamState.rxmer_designer_view.view.request
+            return true
+        }
         function applyDraft(section,token,values) {
             appliedToken = token
             appliedRequest = values["field/0"]
@@ -77,8 +96,11 @@ Pane {
             fixtureHost.upstreamState = {preparing:false,busy:false,application_busy:false,error:""}
             fixtureHost.submitted = "";fixtureHost.appliedToken = "";fixtureHost.appliedRequest = "";fixtureHost.cancellations = 0
             fixtureHost.plotted = null
+            fixtureHost.savedName = "";fixtureHost.savedRequest = ""
             fixtureHost.previewRequests = 0
             fixtureHost.delayPreview = false
+            fixtureHost.admissionError = ""
+            fixtureHost.presentationRejected = false
             window.width = 1280;window.height = 780
             budget.maximumBytes = window.fixtureBytes
             popup = factory.createObject(window)
@@ -87,6 +109,8 @@ Pane {
             tryCompare(popup,"opened",true)
             verify(popup.fieldsAdmitted)
             verify(popup.currentRequest.length > 0)
+            tryVerify(() => popup.previewCurrent)
+            fixtureHost.previewRequests = 0 // Count edits after the initial materialization.
         }
         function cleanup() {
             budget.maximumBytes = window.fixtureBytes
@@ -105,11 +129,11 @@ Pane {
             compare(design.request.ccap_id,"synthetic-cmts.fixture.invalid")
             compare(design.request.cm_mac[0],2)
             verify(findChild(popup,"designerZoomPlc") === null)
-            compare(control("usDesignerApply").enabled,false)
+            verify(control("usDesignerApply").enabled)
+            verify(findChild(popup,"usDesignerPreview") === null)
         }
-        function test_preview_then_apply_uses_exact_token_and_changed_values() {
-            mouseClick(control("usDesignerPreview"))
-            verify(fixtureHost.submitted.length > 0, "Preview button did not dispatch")
+        function test_live_curve_then_apply_uses_exact_token_and_values() {
+            verify(fixtureHost.submitted.length > 0)
             compare(popup.preview.request, popup.currentRequest)
             tryVerify(function(){return popup.previewCurrent})
             mouseClick(control("usDesignerFullSpan"))
@@ -123,14 +147,84 @@ Pane {
             tryCompare(popup,"visible",false)
         }
         function test_keyboard_edit_invalidates_old_preview_and_blank_stays_invalid() {
-            mouseClick(control("usDesignerPreview"))
-            tryVerify(function(){return popup.previewCurrent})
             const level=control("usDesignerFlatDb")
             level.forceActiveFocus();keyClick(Qt.Key_A,Qt.ControlModifier);typeText("36.5")
             verify(!popup.previewCurrent)
             compare(JSON.parse(popup.currentRequest).request.values.mer_db,36.5)
             keyClick(Qt.Key_A,Qt.ControlModifier);keyClick(Qt.Key_Backspace)
-            compare(JSON.parse(popup.currentRequest).request.values.mer_db,null)
+            compare(popup.currentRequest,"")
+            wait(popup.liveEditDelayMs * 2)
+            compare(fixtureHost.previewRequests,0)
+            verify(!control("usDesignerSave").enabled)
+        }
+        function setLevel(value) {
+            const level = control("usDesignerFlatDb")
+            level.forceActiveFocus()
+            keyClick(Qt.Key_A,Qt.ControlModifier)
+            if (value.length) typeText(value)
+            else keyClick(Qt.Key_Backspace)
+        }
+        function test_live_edits_coalesce_and_ignore_obsolete_completion() {
+            const previous = popup.currentRequest
+            fixtureHost.delayPreview = true
+            setLevel("36")
+            tryCompare(fixtureHost,"previewRequests",1)
+            const obsolete = fixtureHost.submitted
+            verify(control("usDesignerFlatDb").enabled)
+            setLevel("38"); setLevel(""); setLevel("37.5")
+            wait(popup.liveEditDelayMs * 2)
+            compare(fixtureHost.previewRequests,1)
+            verify(!control("usDesignerApply").enabled && !control("usDesignerSave").enabled)
+            compare(popup.visiblePlot.fixtureRequest,previous)
+            fixtureHost.completeDesign(obsolete)
+            tryCompare(fixtureHost,"previewRequests",2)
+            compare(JSON.parse(fixtureHost.submitted).request.values.mer_db,37.5)
+            compare(popup.visiblePlot.fixtureRequest,previous)
+            verify(!popup.previewCurrent)
+            fixtureHost.completeDesign(fixtureHost.submitted)
+            tryVerify(() => popup.previewCurrent)
+            compare(popup.visiblePlot.fixtureRequest,popup.currentRequest)
+            verify(control("usDesignerApply").enabled && control("usDesignerSave").enabled)
+        }
+        function test_save_exports_the_current_live_curve_without_applying_the_draft() {
+            setLevel("37.25")
+            verify(!control("usDesignerSave").enabled)
+            tryVerify(() => popup.previewCurrent)
+            const folder = control("usDesignerOutputName")
+            folder.forceActiveFocus()
+            keyClick(Qt.Key_A,Qt.ControlModifier)
+            keyClick(Qt.Key_E)
+            compare(folder.text,"e")
+            verify(control("usDesignerSave").enabled)
+            mouseClick(control("usDesignerSave"))
+            compare(fixtureHost.savedName,folder.text)
+            compare(fixtureHost.savedRequest,popup.currentRequest)
+            compare(JSON.parse(fixtureHost.savedRequest).request.values.mer_db,37.25)
+            compare(fixtureHost.appliedRequest,"")
+            compare(fixtureHost.previewRequests,1)
+        }
+        function test_rejected_live_calculation_does_not_retry_or_accept_an_earlier_curve_data() {
+            return [{tag:"admission",immediate:true},{tag:"worker",immediate:false}]
+        }
+        function test_rejected_live_calculation_does_not_retry_or_accept_an_earlier_curve(data) {
+            const previous = popup.currentRequest
+            const diagnostic = "Rejected by native Designer"
+            fixtureHost.delayPreview = !data.immediate
+            fixtureHost.admissionError = data.immediate ? diagnostic : ""
+            setLevel("36")
+            tryCompare(fixtureHost,"previewRequests",1)
+            if (!data.immediate) fixtureHost.completeDesign(fixtureHost.submitted,diagnostic)
+            tryVerify(() => popup.form.error === diagnostic)
+            verify(!control("usDesignerApply").enabled && !control("usDesignerSave").enabled)
+            compare(popup.visiblePlot.fixtureRequest,previous)
+            wait(popup.liveEditDelayMs * 2)
+            compare(fixtureHost.previewRequests,1)
+            fixtureHost.delayPreview = false
+            fixtureHost.admissionError = ""
+            setLevel("37")
+            tryVerify(() => popup.previewCurrent)
+            compare(popup.form.error,"")
+            compare(fixtureHost.previewRequests,2)
         }
         function test_effects_are_serialized_and_do_not_compute_qml_samples() {
             const toggle=control("usDesignerRandom")
@@ -157,9 +251,10 @@ Pane {
             fixtureHost.upstreamState = {preparing:busy,busy:busy}
             popup = factory.createObject(window)
             verify(popup.openChecked()); tryCompare(popup,"opened",true)
+            if (!busy) tryVerify(() => popup.previewCurrent)
         }
         function test_inherited_cmts_grid_previews_once_without_applying_or_replacing_explicit_edits() {
-            compare(fixtureHost.previewRequests,0) // Standalone/explicit template retains manual Preview.
+            compare(fixtureHost.previewRequests,0)
             reopenCmtsDraft(false,false)
             compare(fixtureHost.previewRequests,1)
             compare(fixtureHost.appliedRequest,"")
@@ -175,17 +270,15 @@ Pane {
             first.forceActiveFocus(); keyClick(Qt.Key_A,Qt.ControlModifier); typeText("129")
             verify(!popup.previewCurrent)
             compare(fixtureHost.previewRequests,1)
-            mouseClick(control("usDesignerPreview"))
-            verify(popup.previewCurrent)
+            tryVerify(() => popup.previewCurrent)
             compare(fixtureHost.previewRequests,2)
             compare(JSON.parse(fixtureHost.submitted).request.first_active_subcarrier,129)
         }
-        function test_cmts_preview_waits_for_idle_and_never_replays_after_close_or_edits_data() {
+        function test_live_curve_waits_for_idle_and_honors_edits_close_and_token_data() {
             return [{tag:"idle",change:"none",expected:1}, {tag:"closed",change:"close",expected:0},
-                    {tag:"edited",change:"edit",expected:0}, {tag:"stale",change:"stale",expected:0},
-                    {tag:"manual",change:"manual",expected:1}]
+                    {tag:"edited",change:"edit",expected:1}, {tag:"stale",change:"stale",expected:0}]
         }
-        function test_cmts_preview_waits_for_idle_and_never_replays_after_close_or_edits(data) {
+        function test_live_curve_waits_for_idle_and_honors_edits_close_and_token(data) {
             reopenCmtsDraft(true,true)
             compare(fixtureHost.previewRequests,0)
             if (data.change === "close") {
@@ -197,10 +290,13 @@ Pane {
                 fixtureHost.draftState = Object.assign({}, fixtureHost.draftState, {outcome:"stale"})
             }
             fixtureHost.upstreamState = {preparing:false,busy:false}
-            if (data.change === "manual") control("usDesignerPreview").clicked()
-            waitForRendering(window)
-            compare(fixtureHost.previewRequests,data.expected)
-            verify(!popup.initialPreviewPending)
+            if (data.expected) {
+                tryCompare(fixtureHost,"previewRequests",data.expected)
+                if (data.change === "edit") compare(JSON.parse(fixtureHost.submitted).request.first_active_subcarrier,129)
+            } else {
+                wait(popup.liveEditDelayMs * 2)
+                compare(fixtureHost.previewRequests,0)
+            }
         }
         // Two different currently admitted series model the original and a reopened derived source.
         function openLoaded(readings, token, previousView, sourceKind) {
@@ -246,7 +342,7 @@ Pane {
             verify(!popup.previewCurrent)
             compare(fixtureHost.previewRequests,1)
             verify(!control("usDesignerApply").enabled)
-            control("usDesignerPreview").clicked()
+            tryVerify(() => popup.previewCurrent)
             const edited = JSON.parse(fixtureHost.submitted)
             compare(edited.request,baseline)
             compare(edited.recipe.edits[0].value_db,32.5)
@@ -269,10 +365,27 @@ Pane {
             verify(!popup.previewCurrent)
             compare(control("usDesignerPlot").viewport.points.length,0)
             verify(!control("usDesignerFullSpan").enabled)
-            fixtureHost.delayPreview = false
-            fixtureHost.previewRxmerDesign(fixtureHost.submitted)
+            tryCompare(fixtureHost,"previewRequests",1)
+            fixtureHost.completeDesign(fixtureHost.submitted)
             tryVerify(() => popup.previewCurrent)
             compare(control("usDesignerPlot").viewport.points.length,1)
+        }
+        function test_identical_loaded_request_on_reopen_needs_its_own_admitted_result() {
+            const readings = [30,null,31]
+            openLoaded(readings,"upstream-draft/original")
+            const previousView = fixtureHost.upstreamState.rxmer_designer_view
+            fixtureHost.delayPreview = true
+            openLoaded(readings,"upstream-draft/new",previousView)
+            compare(previousView.view.request,popup.currentRequest)
+            verify(!popup.previewCurrent && !popup.visiblePlot)
+            tryCompare(fixtureHost,"previewRequests",2)
+            fixtureHost.presentationRejected = true
+            fixtureHost.completeDesign(fixtureHost.submitted)
+            wait(popup.liveEditDelayMs)
+            verify(!popup.previewCurrent && !popup.visiblePlot)
+            fixtureHost.presentationRejected = false
+            tryVerify(() => popup.previewCurrent)
+            compare(fixtureHost.previewRequests,2)
         }
         function test_loaded_cancel_preserves_accepted_source() {
             openLoaded([30,null,31],"upstream-draft/loaded",null,"synthetic")
@@ -343,8 +456,6 @@ Pane {
             compare(control("usDesignerOutputName").text,"upstream-rxmer-design")
         }
         function test_rejected_presentation_cannot_apply_an_old_request() {
-            mouseClick(control("usDesignerPreview"))
-            tryVerify(function(){return popup.previewCurrent})
             budget.maximumBytes = budget.bytes
             const level=control("usDesignerFlatDb")
             level.forceActiveFocus();keyClick(Qt.Key_A,Qt.ControlModifier);typeText("36")
@@ -402,7 +513,7 @@ Pane {
             first.text = "3250000"; last.text = first.text; level.text = "29.75"; scope.currentIndex = 0
             action.clicked()
             compare(table.records.length,2); verify(!action.enabled)
-            control("usDesignerPreview").clicked(); tryVerify(() => popup.previewCurrent)
+            tryVerify(() => popup.previewCurrent)
             table.editRequested(0); verify(action.enabled)
             compare(first.text,"3200000"); compare(scope.currentIndex,1)
             level.text = "31.875"; action.clicked(); verify(!popup.previewCurrent)
