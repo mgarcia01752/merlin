@@ -65,6 +65,20 @@ index, source and center frequency. Inputs with unknown RF alignment retain
 their original indices. Use **Zoom in**, **Zoom out**, **Pan left**, **Pan right**
 or **Full FFT** to change the view. Inspecting a carrier leaves the grant intact.
 
+## Inspect burst profiles
+
+Open **Burst profiles** or **IUC / Burst Profiles**. Choose an advertised IUC
+to inspect its ordered modulation groups and pilot-pattern identifiers. Select
+a group to see its original minislot extent and physical spans. Holes split the
+colored band even when they fall within one logical group. Basic profiles retain
+their original defaults and overrides when the effective configuration still
+matches those settings. Canonical and measured profiles may have only their
+effective group values. A zero-loaded group is a valid part of the allocation.
+
+For the scheduled IUC, open the resource grid to inspect the configured allocation
+plan for known pilots, complementary pilots and data, including the original coded
+loading of each cell. Other IUCs remain available for profile inspection.
+
 ## Save, reopen and close
 
 Use **File → Save** or **Save As** while the Upstream tab is selected. The first

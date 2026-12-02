@@ -88,3 +88,25 @@ axes. The shipped workbench files all carry RF alignment. Seven chart cases,
 including both palette pixel checks, and the existing workspace/startup suites
 passed. QtTest reported 9, 9 and 15 passing records respectively with no skips.
 Linux software rendering was used. Full packaging is covered by M9.
+
+## IUC modulation groups
+
+[OFCFG-M7](../../checklist.md#task-ofcfg-m7) uses the original physical spans of
+each logical group from `Simulation::inspect_profile`. The plotted hole,
+zero-loaded group, pilot identifier and source override remain distinguishable.
+The scheduled-cell action uses the existing public grid through the original
+Qt resource-grid instrument. An advertised but unscheduled IUC has no grant
+cell overlay. The [independent references](graphical-oracles.md) record the
+actual physical intervals and scheduled pilot-cell oracle for these inputs.
+
+At 1600×900 the lead inspected `ofcfg-m7-mixed-50khz.png`,
+`ofcfg-m7-advertised-iuc13.png`, `ofcfg-m7-zero-25khz.png` and
+`ofcfg-m7-pilots-25khz.png` under `docs/development/local/ui-review/`.
+The mixed profile shows source overrides. The second IUC stays unscheduled.
+The light-theme canonical view identifies zero loading over bins 320–351
+without claiming an original override. A real grid query on the ideal 25 kHz
+project selected a complementary pilot at frame symbol 3, bin 256, with one
+coded bit. Rechecking the native renders found no control overlaps or loss of
+cursor state after polling. Both issues were corrected before acceptance.
+The profile, workspace, resource-grid and startup suites reported 9, 9, 24 and
+15 passing Qt records respectively, with no skips. These images show Linux Qt.

@@ -777,11 +777,11 @@ Each graphical gate requires lead inspection and presentation of actual renders 
   Status: Complete. [Executed results](features/simplified-ofdma/validation.md#executed-ofcfg-m6).
 
 <a id="task-ofcfg-m7"></a>
-- [ ] **OFCFG-M7** Deliver the IUC modulation graphic.
+- [x] **OFCFG-M7** Deliver the IUC modulation graphic.
   Requirements: [REQ-OFCFG-04](../requirements.md#req-ofcfg-04), [REQ-OFCFG-08](../requirements.md#req-ofcfg-08), [REQ-OFCFG-09](../requirements.md#req-ofcfg-09).
   Architecture: [Architecture](../architecture.md#simplified-upstream-ofdma-configuration). Dependencies: OFCFG-M6 including rendered visual review.
   Owners and acceptance: D and E. Test independent IUC selection, native loading/group boundaries, split physical spans, zero-load and pilot/complementary roles on real grants, available/absent original overrides and bounded viewport. Inspect actual mixed-IUC PNGs and record the lead’s visual inspection.
-  Status: Not started. [Qt checkpoints](features/simplified-ofdma/design.md#qt-checkpoints), [group oracle](features/simplified-ofdma/compliance.md).
+  Status: Complete. [Executed results](features/simplified-ofdma/validation.md#executed-ofcfg-m7).
 
 <a id="task-ofcfg-m8"></a>
 - [ ] **OFCFG-M8** Deliver the synthetic MAP allocation graphic.

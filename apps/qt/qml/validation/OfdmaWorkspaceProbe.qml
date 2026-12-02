@@ -15,6 +15,13 @@ Timer {
     required property string png
     property int polls: 0
     property int phase: 0
+    property int gridStep: 0
+    readonly property bool profileCase: scenario.startsWith("profile")
+    readonly property bool cellCase: scenario === "profile-cells"
+    // Literal independent expectations for the shipped 25 kHz zero-loading example.
+    readonly property int firstZeroExampleCarrier: 256
+    readonly property int zeroExampleCarrierCount: 129
+    readonly property int complementarySymbol: 3
     property string acceptedGeneration: ""
     readonly property int observationIntervalMs: 100
     readonly property int maximumPolls: 300
@@ -34,10 +41,14 @@ Timer {
                 fail("PNG could not be written")
                 return
             }
+            const inspected = cellCase ? host.upstreamView.scheduledGridView.inspectedCell : null
+            const selectedGroup = workspace.profileView ? workspace.profileView.currentGroup : null
             console.info("OFCFG review", JSON.stringify({scenario:scenario,
                 width:mainWindow.width,height:mainWindow.height,
                 scheduled:workspace.snapshot.selected_iuc,viewed:workspace.viewed,
-                input:workspace.snapshot.metadata.input_mode,generation:acceptedGeneration}))
+                input:workspace.snapshot.metadata.input_mode,generation:acceptedGeneration,
+                group:selectedGroup ? selectedGroup.first_minislot : null,
+                cell:inspected ? {symbol:inspected.frame_symbol,bin:inspected.physical_carrier,role:inspected.role,bits:inspected.cell_loading} : null}))
             Qt.exit(0)
         }))
             fail("Window could not be rendered")
@@ -55,10 +66,20 @@ Timer {
         } else if (phase === 1 && host.upstreamState.configured && !host.upstreamState.preparing) {
             host.selectDirection("upstream")
             acceptedGeneration = String(host.upstreamState.generation)
-            if (host.upstreamView && host.upstreamView.openConfigurationWorkspace(scenario.startsWith("ucd") ? "ucd" : "overview"))
+            if (host.upstreamView && host.upstreamView.openConfigurationWorkspace(scenario.startsWith("ucd") ? "ucd" : profileCase ? "profiles" : "overview"))
                 phase++
         } else if (phase === 2 && workspace && workspace.ready) {
-            if (scenario === "ucd-detail") {
+            if (scenario === "profile-alt") {
+                const other = workspace.profile.advertised_iucs.find(value => value !== workspace.snapshot.selected_iuc)
+                if (other == null || !workspace.query({iuc:other})) { fail("Second advertised IUC unavailable"); return }
+            } else if (scenario === "profile-zero-light") {
+                if (!workspace.profileView) return
+                const index = workspace.profile.groups.findIndex(group => group.modulation_index === 0)
+                if (index < 0) { fail("Expected an actual zero-loaded group"); return }
+                workspace.profileView.selectGroup(index)
+            } else if (cellCase) {
+                workspace.scheduledGridRequested()
+            } else if (scenario === "ucd-detail") {
                 const chart = workspace.frequencyView
                 if (!chart) return
                 const hole = workspace.profile.spans.find(span => span.role === "excluded")
@@ -76,6 +97,26 @@ Timer {
         } else if (phase === 3 && workspace && !host.upstreamState.preparing) {
             if (String(host.upstreamState.generation) !== acceptedGeneration) { fail("Passive query changed the accepted generation"); return }
             if (scenario === "invalid" && !host.upstreamState.error) return
+            if (scenario === "profile-alt" && workspace.viewed === workspace.snapshot.selected_iuc) return
+            if (scenario === "profile-zero-light" && (!workspace.profileView.currentGroup || workspace.profileView.currentGroup.modulation_index !== 0)) {
+                fail("The zero group selection did not survive the poll"); return
+            }
+            if (cellCase) {
+                const view = host.upstreamView.scheduledGridView
+                if (!view || !view.actionsEnabled) return
+                if (!gridStep) {
+                    if (!view.requestWindow(0, view.grid.frame_symbols, firstZeroExampleCarrier, zeroExampleCarrierCount, 0)) {
+                        fail("Native resource viewport was rejected"); return
+                    }
+                    gridStep++
+                    return
+                }
+                if (view.grid.first_carrier !== firstZeroExampleCarrier) return
+                const cell = view.grid.cells.find(c => c.frame_symbol === complementarySymbol && c.physical_carrier === firstZeroExampleCarrier)
+                if (!cell || cell.role !== "complementary") { fail("Expected the original complementary cell"); return }
+                const rect = view.cellRectangle(cell)
+                view.inspectAt(rect.x + rect.width/2, rect.y + rect.height/2)
+            }
             if (scenario === "advanced" && (!workspace.snapshot || !workspace.snapshot.canonical)) return
             if (scenario === "ucd-detail") {
                 const chart = workspace.frequencyView

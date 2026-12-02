@@ -13,10 +13,13 @@ WorkbenchDialog {
     id: workspace
     required property var host
     signal advancedRequested(string section)
+    signal scheduledGridRequested()
     property string entrySection: "overview"
     property bool advanced: false
     readonly property bool showingFrequency: !advanced && entrySection === "ucd"
     readonly property alias frequencyView: frequencyLoader.item
+    readonly property bool showingProfiles: !advanced && entrySection === "profiles"
+    readonly property alias profileView: profileLoader.item
     readonly property var runtime: host.upstreamState || ({})
     readonly property var observation: host.instrumentState || ({})
     // Read directly from the shell's admitted presentation. Scientific arrays have one display owner.
@@ -190,8 +193,9 @@ WorkbenchDialog {
         spacing: workspace.gutter
         RowLayout {
             Layout.fillWidth: true
-            Action { text: "Overview"; primary: !workspace.advanced && !workspace.showingFrequency; onClicked: { workspace.advanced = false; workspace.entrySection = "overview" } }
+            Action { text: "Overview"; primary: !workspace.advanced && !workspace.showingFrequency && !workspace.showingProfiles; onClicked: { workspace.advanced = false; workspace.entrySection = "overview" } }
             Action { text: "Frequency plan"; primary: workspace.showingFrequency; enabled: !!workspace.snapshot; onClicked: { workspace.advanced = false; workspace.entrySection = "ucd" } }
+            Action { text: "Burst profiles"; primary: workspace.showingProfiles; enabled: !!workspace.snapshot; onClicked: { workspace.advanced = false; workspace.entrySection = "profiles" } }
             Action {
                 text: "Advanced"; primary: workspace.advanced; enabled: workspace.ready
                 onClicked: {
@@ -213,7 +217,7 @@ WorkbenchDialog {
             ColumnLayout {
                 width: scroll.availableWidth
                 spacing: workspace.gutter
-                Heading { text: workspace.advanced ? "Advanced configuration" : workspace.showingFrequency ? "UCD frequency plan" : "Basic channel overview" }
+                Heading { text: workspace.advanced ? "Advanced configuration" : workspace.showingFrequency ? "UCD frequency plan" : workspace.showingProfiles ? "IUC burst profiles" : "Basic channel overview" }
                 Caption {
                     visible: !workspace.snapshot
                     Layout.fillWidth: true
@@ -226,8 +230,26 @@ WorkbenchDialog {
                     visible: active
                     sourceComponent: OfdmaFrequencyView { theme: workspace.theme; profile: workspace.profile; summary: workspace.snapshot; contextKey: workspace.inspectedSession + "/" + workspace.inspectedGeneration + "/" + workspace.viewed }
                 }
+                Loader {
+                    id: profileLoader
+                    Layout.fillWidth: true
+                    active: workspace.opened && workspace.showingProfiles && !!workspace.profile
+                    visible: active
+                    sourceComponent: OfdmaProfileView {
+                        interactive: workspace.ready
+                        theme: workspace.theme
+                        profile: workspace.profile
+                        summary: workspace.snapshot
+                        contextKey: workspace.inspectedSession + "/" + workspace.inspectedGeneration + "/" + workspace.viewed
+                        onIucRequested: iuc => workspace.query({iuc: iuc})
+                        onGridRequested: {
+                            if (workspace.ready && workspace.viewed === workspace.snapshot.selected_iuc)
+                                workspace.scheduledGridRequested()
+                        }
+                    }
+                }
                 ColumnLayout {
-                    visible: workspace.snapshot !== null && !workspace.advanced && !workspace.showingFrequency
+                    visible: workspace.snapshot !== null && !workspace.advanced && !workspace.showingFrequency && !workspace.showingProfiles
                     Layout.fillWidth: true
                     spacing: workspace.gutter
                     GridLayout {

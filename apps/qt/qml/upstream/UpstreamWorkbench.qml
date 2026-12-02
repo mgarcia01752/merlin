@@ -84,6 +84,7 @@ Item {
             verification: verificationDialog
         })
     readonly property alias configurationWorkspace: ofdmaWorkspace
+    readonly property alias scheduledGridView: resourceGridDialog.gridView
     readonly property var navigationBlocks: [ucdBlock, profilesBlock, grantsBlock, sourceBlock, transmitterBlock, preEqualizationBlock, rxmerBlock, channelBlock, receiverBlock, verificationBlock]
 
     /*
@@ -609,6 +610,7 @@ Item {
             const block = entrySection === "profiles" ? profilesBlock : entrySection === "grants" ? grantsBlock : ucdBlock
             block.forceActiveFocus()
         }
+        onScheduledGridRequested: workbench.openResourceGrid()
         onAdvancedRequested: section => workbench.openSection(section)
     }
     UcdConfigurationDialog {
