@@ -3,10 +3,11 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 //! Finite presentation of original public progress, verification and FEC summaries.
-use super::{error_text, Model};
+use super::{error_text, Model, Pending};
 pub(super) use crate::shared::presentation::comparison::ber_label;
 use crate::shared::presentation::comparison::{bars, metrics};
-use crate::shell::RunToken;
+use crate::shared::presentation::execution::elapsed_clock;
+use crate::shell::{DispatchPhase, RunToken};
 use merlin::upstream::{BatchReport, ProgressSnapshot, RunStatus};
 use serde_json::{json, Value};
 
@@ -22,50 +23,75 @@ impl Model {
         &self,
         progress: Option<&(RunToken, ProgressSnapshot)>,
     ) -> Value {
-        let (status, elapsed, activity) = if let Some((_, progress)) = progress {
+        let preparing_run = matches!(self.pending, Some(Pending::Run { .. }));
+        let (status, elapsed, activity) = if let Some((token, progress)) = progress {
+            let stopping = self
+                .application
+                .active()
+                .is_some_and(|run| run.token == *token && run.phase == DispatchPhase::Cancelling);
             (
-                format!("Upstream {:?}", progress.status),
-                format!("Active elapsed: {} ms", progress.elapsed_ms),
+                if stopping {
+                    "Stopping upstream"
+                } else {
+                    lifecycle_label(progress.status)
+                },
+                format!("Elapsed {}", elapsed_clock(progress.elapsed_ms)),
                 format!(
-                    "{} emitted samples; {} independently compared source bits.",
-                    progress.emitted_samples, progress.compared_bits
+                    "Grants: {} · Emitted samples: {} · Compared bits: {}",
+                    progress.completed_grants, progress.emitted_samples, progress.compared_bits
                 ),
             )
-        } else if self.pending.is_some() {
+        } else if preparing_run {
             (
-                "Preparing upstream work".into(),
+                if self.preparation_cancelled {
+                    "Stopping upstream"
+                } else {
+                    "Starting upstream"
+                },
                 String::new(),
                 String::new(),
             )
+        } else if self.pending.is_some() {
+            ("Preparing upstream work", String::new(), String::new())
+        } else if self.last_dispatched_run.is_some_and(|token| {
+            Some(token.key) == self.key
+                && self
+                    .report
+                    .as_ref()
+                    .is_none_or(|(owner, _)| *owner != token)
+        }) {
+            ("Upstream simulation stopped", String::new(), String::new())
         } else if let Some((_, report)) = &self.report {
             (
-                format!("Upstream {:?}", report.value().status),
-                format!("Active elapsed: {} ms", report.value().elapsed_ms),
-                "Inspect PRBS-RX for actual recovery and incomplete coverage.".into(),
+                lifecycle_label(report.value().status),
+                format!("Elapsed {}", elapsed_clock(report.value().elapsed_ms)),
+                String::new(),
             )
         } else {
             (
                 if self.current() {
-                    "Upstream configuration ready"
+                    "Upstream ready"
                 } else {
-                    "No accepted upstream configuration"
-                }
-                .into(),
+                    "Configure upstream"
+                },
                 String::new(),
                 String::new(),
             )
         };
-        let (mut verification, block) = match &self.report {
+        let mut verification = match &self.report {
             Some((token, report)) => report_presentation(
                 report.value(),
                 &token.run.to_string(),
-                self.pending.is_some() || progress.is_some_and(|(active, _)| active != token),
+                preparing_run || self.last_dispatched_run != Some(*token),
             ),
-            None => (
-                json!({"summary":"No actual upstream report is available. Comparison and codeword outcomes remain unavailable.","rows":[]}),
-                json!({"status":if self.current(){"pending"}else{"attention"},
-                    "reason":if self.current(){"Awaiting actual upstream results; Start runs independent source verification."}else{"Accept an upstream configuration before running independent source verification."}}),
-            ),
+            None => {
+                json!({"summary":"No actual upstream report is available. Comparison and codeword outcomes remain unavailable.","rows":[]})
+            }
+        };
+        let block = if self.current() {
+            json!({"status":"complete","reason":"Automatic independent source comparison enabled."})
+        } else {
+            json!({"status":"attention","reason":"Accept an upstream configuration to enable independent source comparison."})
         };
         verification["active_lifecycle"] = match progress {
             Some((_, snapshot)) => format!("{:?}", snapshot.status).into(),
@@ -74,6 +100,19 @@ impl Model {
         };
         json!({"status":status,"elapsed":elapsed,"activity":activity,
             "verification":verification,"verification_block":block})
+    }
+}
+
+/// Returns the short desktop lifecycle label for an actual backend state.
+fn lifecycle_label(status: RunStatus) -> &'static str {
+    match status {
+        RunStatus::Idle => "Starting upstream",
+        RunStatus::Running => "Upstream running",
+        RunStatus::Paused => "Upstream paused",
+        RunStatus::Completed => "Upstream completed",
+        RunStatus::Cancelled => "Upstream cancelled",
+        RunStatus::TimeLimit => "Upstream time limit reached",
+        RunStatus::Failed => "Upstream simulation stopped",
     }
 }
 
@@ -86,19 +125,16 @@ const MAX_VERIFICATION_GRANT_BARS: usize = 64;
 /// * `run` - Original opaque run identity retained as text.
 /// * `previous` - This report belongs to an older operation; its origin is explicit.
 /// # Returns
-/// A finite detail object and configuration-block indicator. Query errors are
+/// A finite detail object. Query errors are
 /// unavailable diagnostics, never a fabricated zero or successful recovery.
-fn report_presentation(report: &BatchReport, run: &str, previous: bool) -> (Value, Value) {
+fn report_presentation(report: &BatchReport, run: &str, previous: bool) -> Value {
     let observations = report
         .verification()
         .and_then(|verification| report.fec_summary().map(|fec| (verification, fec)));
     let (verification, fec) = match observations {
         Ok(values) => values,
         Err(error) => {
-            return (
-                json!({"summary":error_text(error.to_string()),"rows":[]}),
-                json!({"status":"error","reason":"Actual report verification is unavailable."}),
-            );
+            return json!({"summary":error_text(error.to_string()),"rows":[]});
         }
     };
     let mut rows = vec![
@@ -169,13 +205,6 @@ fn report_presentation(report: &BatchReport, run: &str, previous: bool) -> (Valu
     } else {
         "Actual retained report: full reference recovery is not verified. Lifecycle completion alone does not establish recovery."
     };
-    let status = if report.status == RunStatus::Failed {
-        "error"
-    } else if verification.reference_recovered && !previous {
-        "complete"
-    } else {
-        "attention"
-    };
     let recovery = bars(vec![
         (
             "Compared".into(),
@@ -212,8 +241,7 @@ fn report_presentation(report: &BatchReport, run: &str, previous: bool) -> (Valu
     } else {
         "Current report"
     };
-    (
-        json!({"summary":summary,"rows":rows,
+    json!({"summary":summary,"rows":rows,
             "origin":origin,"origin_label":format!("{origin} · Run {run} · {:?}",verification.status),"run":run,
             "lifecycle":format!("{:?}",verification.status),
             "metrics":metrics(verification.compared_source_bits as u64,verification.bit_errors as u64,
@@ -221,9 +249,7 @@ fn report_presentation(report: &BatchReport, run: &str, previous: bool) -> (Valu
             "recovery":recovery,"word_errors":errors,"recovery_heading":"Generated source bits",
             "error_heading":"Bit errors by grant","error_axis":"Original grant ID",
             "recovery_scope":"All actually generated source bits in this batch.",
-            "error_scope":format!("Showing the first {shown} started grants. Omitted grants: {omitted}. Without compared bits: {skipped}.")}),
-        json!({"status":status,"reason":summary}),
-    )
+            "error_scope":format!("Showing the first {shown} started grants. Omitted grants: {omitted}. Without compared bits: {skipped}.")})
 }
 
 /// Builds one finite display row without changing its original value.

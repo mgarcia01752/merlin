@@ -249,6 +249,33 @@ Item {
             downstreamFixture.progressText = ""
         }
 
+        function test_run_footer_updates_live_counters_and_releases_them_at_terminal() {
+            const controls = createTemporaryObject(controlsFactory, window, {direction:"upstream", identity:"generation-1"})
+            verify(controls)
+            const label = findChild(controls,"directionRunProgress")
+            const clock = findChild(controls,"directionRunElapsed")
+            controls.busy = true
+            controls.status = "Upstream running"
+            controls.liveProgress = "Grants: 1 · Emitted samples: 123 · Compared bits: 8"
+            controls.elapsed = "Elapsed 00:00:01"
+            tryCompare(label,"text",controls.status+" · "+controls.liveProgress)
+            tryCompare(clock,"text",controls.elapsed)
+            controls.liveProgress = "Grants: 2 · Emitted samples: 246 · Compared bits: 16"
+            tryCompare(label,"text",controls.status+" · "+controls.liveProgress)
+            controls.status = "Upstream paused"
+            tryCompare(label,"text",controls.status+" · "+controls.liveProgress)
+            budget.maximumBytes = budget.bytes
+            controls.busy = false
+            controls.status = "Upstream completed"
+            tryCompare(controls.presentationCoverage,"rejected",true)
+            compare(label.text,"")
+            compare(clock.visible,false)
+            budget.maximumBytes = window.fixtureLogicalBytes
+            controls.retryRejectedText()
+            tryCompare(label,"text",controls.status)
+            tryCompare(clock,"visible",false)
+        }
+
         function test_upstream_error_reports_once_and_preserves_run_status() {
             const value = host()
             const errors = []
@@ -256,7 +283,7 @@ Item {
             upstream.asynchronousError = "Actual resource rejection"
             verify(value.poll())
             compare(errors, ["Actual resource rejection"])
-            compare(value.presentation.display.upstreamStatus, "Upstream configuration ready")
+            compare(value.presentation.display.upstreamStatus, "Upstream ready")
             verify(value.poll())
             compare(errors.length, 1)
             // The submitted payload editor owns its own error notification.
@@ -296,7 +323,11 @@ Item {
         function test_controls_keep_live_stop_but_reject_a_new_context_under_pressure() {
             const controls=createTemporaryObject(controlsFactory,window)
             verify(controls!==null)
+            controls.liveProgress = "Symbols: 12"
+            controls.elapsed = "Elapsed 00:00:03"
             tryCompare(controls,"contextCurrent",true)
+            const clock = findChild(controls,"directionRunElapsed")
+            tryCompare(clock,"text",controls.elapsed)
             const stop=findChild(controls,"directionStop")
             const start=findChild(controls,"directionStart")
             const original=controls.presentationCoverage.value
@@ -315,6 +346,8 @@ Item {
             controls.direction="upstream"
             controls.identity=metadata.upstreamIdentity
             tryCompare(controls,"contextCurrent",false)
+            compare(findChild(controls,"directionRunProgress").text,"")
+            compare(clock.visible,false)
             compare(stop.enabled,false)
             compare(start.enabled,false)
             compare(controls.requests.length,0)

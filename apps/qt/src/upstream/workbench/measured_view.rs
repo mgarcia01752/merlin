@@ -67,26 +67,7 @@ pub(super) fn presentation(simulation: &Simulation, input: MeasuredInputInfo) ->
         details["rxmer"]["summary"] =
             "This measured plan supplies no RxMER capture; no residual target is invented.".into();
     }
-    let mut blocks = serde_json::Map::new();
-    for section in [
-        "ucd",
-        "profiles",
-        "grants",
-        "source",
-        "transmitter",
-        "channel",
-        "receiver",
-        "preEqualization",
-    ] {
-        blocks.insert(section.into(), json!({"status":"complete","reason":"Measured plan admitted through the native public API; observations require execution."}));
-    }
-    blocks.insert(
-        "rxmer".into(),
-        json!({"status":if input.rxmer_captures==0 {"unused"}else{"complete"},
-        "reason":details["rxmer"]["summary"]}),
-    );
-    blocks.insert("verification".into(),json!({"status":"pending","reason":"Start upstream to obtain actual recovered-source verification."}));
-    Some(json!({"input_mode":"measured","blocks":blocks,"details":details}))
+    Some(json!({"input_mode":"measured","details":details}))
 }
 
 fn detail(summary: &str, rows: &[(&str, String)]) -> Value {

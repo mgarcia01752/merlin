@@ -6202,3 +6202,11 @@ ignored `docs/development/local/unified-qt-workbench/downstream-block-notes/`.
 The shared block component, upstream QML and all tests are unchanged. Unrelated
 Rust/scientific/Python/CLI/persistence/packaging and hosted/installed checks were
 not run or claimed; no official UIU task was reopened.
+
+## Upstream block readiness and live run controls
+
+[Architecture](../../../architecture.md#workbench-block-readiness-rules) · [REQ-US-RUN-INDICATORS-01](../../../requirements.md#req-us-run-indicators-01) · [US-RUN-INDICATORS-01](../../checklist.md#task-us-run-indicators-01) · [Validation](validation.md#upstream-run-indicator-checks)
+
+The upstream session publishes its accepted key and Rust-derived RxMER presence together on project replacement or configuration acceptance. Workers can temporarily own the scientific session. The canvas continues to read readiness from the accepted key and the RxMER flag. PRBS-RX signals automatic comparison readiness and its dialog retains the verification report.
+
+The shared footer admits progress and clock strings for the selected direction and session on each poll. Downstream provides its existing profile and timing presentation. Upstream formats its public grant, emitted-sample and compared-bit counters. Either direction can pause, resume or stop through the existing controller. A terminal transition clears live text even if admitting the replacement presentation is temporarily blocked.

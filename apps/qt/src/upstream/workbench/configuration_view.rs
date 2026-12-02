@@ -15,7 +15,7 @@ impl Model {
         if !self.current() {
             return json!({"blocks":{},"details":{}});
         }
-        self.controller.as_ref().and_then(|controller| controller.inspect(|simulation| {
+        let mut view = self.controller.as_ref().and_then(|controller| controller.inspect(|simulation| {
             if let Some(input) = controller.measured_input() {
                 return super::measured_view::presentation(simulation, input);
             }
@@ -58,15 +58,27 @@ impl Model {
                     {"label":"Bank coefficients","value":pre_eq.initial.as_ref().map_or_else(||"Native unity".into(),|bank|bank.coefficients.len().to_string())},
                     {"label":"Events / probes","value":format!("{} / {}",pre_eq.events.len(),pre_eq.probes.len())}]);
             }
-            let mut blocks = serde_json::Map::new();
-            for section in ["ucd","profiles","grants","source","transmitter","channel","receiver","preEqualization"] {
-                blocks.insert(section.into(),json!({"status":"complete","reason":"Native configuration accepted; simulation observations are separate."}));
-            }
-            blocks.insert("rxmer".into(),json!({
-                "status":if run.synthetic_rxmer.is_some(){"complete"}else{"unused"},
-                "reason":if run.synthetic_rxmer.is_some(){"Synthetic RxMER target accepted."}else{"This ideal configuration does not use an RxMER target; Start is ready without one."}}));
-            blocks.insert("verification".into(),json!({"status":"pending","reason":"Start upstream to obtain actual recovered-source verification."}));
-            Some(json!({"input_mode":"synthetic","blocks":blocks,"details":details}))
-        }).ok().flatten()).unwrap_or_else(||json!({"blocks":{},"details":{}}))
+            Some(json!({"input_mode":"synthetic","details":details}))
+        }).ok().flatten()).unwrap_or_else(||json!({"details":{}}));
+
+        // The controller moves to asynchronous workers. Admission remains valid for this key.
+        let mut blocks = serde_json::Map::new();
+        for section in [
+            "ucd",
+            "profiles",
+            "grants",
+            "source",
+            "transmitter",
+            "channel",
+            "receiver",
+            "preEqualization",
+        ] {
+            blocks.insert(section.into(),json!({"status":"complete","reason":"Configuration accepted for this upstream session."}));
+        }
+        blocks.insert("rxmer".into(),json!({
+            "status":if self.accepted_rxmer {"complete"} else {"unused"},
+            "reason":if self.accepted_rxmer {"Upstream RxMER target accepted."} else {"This configuration does not use an RxMER target."}}));
+        view["blocks"] = blocks.into();
+        view
     }
 }

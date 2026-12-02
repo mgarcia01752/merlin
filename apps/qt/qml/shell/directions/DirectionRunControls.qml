@@ -18,6 +18,8 @@ RowLayout {
     property bool busy: false
     property bool paused: false
     property string status: ""
+    property string liveProgress: ""
+    property string elapsed: ""
     property var diagnostic: null
     property string activityTooltip: ""
     readonly property int actionWidth: 104
@@ -36,9 +38,10 @@ RowLayout {
     }
     /** Represent unavailable startup identity and optional help as JSON null for admission. */
     function textCandidate() {
+        const live = busy && liveProgress.length > 0
         return {direction: direction, identity: identity ?? null, status: status,
             diagnostic: diagnostic ?? null, activity: activityTooltip,
-            display: {status: status}}
+            display: {live: live, status: live ? status + " · " + liveProgress : status, elapsed: live ? elapsed : ""}}
     }
     /** Admit independent native text copies before their visible replacement. */
     function refreshText() {
@@ -58,6 +61,9 @@ RowLayout {
     onDirectionChanged: Qt.callLater(refreshText)
     onIdentityChanged: Qt.callLater(refreshText)
     onStatusChanged: Qt.callLater(refreshText)
+    onLiveProgressChanged: Qt.callLater(refreshText)
+    onElapsedChanged: Qt.callLater(refreshText)
+    onBusyChanged: Qt.callLater(refreshText)
     onDiagnosticChanged: Qt.callLater(refreshText)
     onActivityTooltipChanged: Qt.callLater(refreshText)
     ColumnLayout {
@@ -68,7 +74,8 @@ RowLayout {
             id: progress
             objectName: "directionRunProgress"
             theme: controls.theme
-            text: coverage.value ? coverage.value.status : ""
+            text: controls.contextCurrent && (controls.busy || !coverage.value.display.live)
+                ? coverage.value.display.status : ""
             diagnostic: controls.contextCurrent && !coverage.rejected && coverage.value
                 ? coverage.value.diagnostic : null
             activityTooltip: controls.contextCurrent && !coverage.rejected && coverage.value
@@ -79,6 +86,13 @@ RowLayout {
                 }
             }
             Layout.fillWidth: true
+        }
+        Label {
+            objectName: "directionRunElapsed"
+            Layout.fillWidth: true
+            text: controls.contextCurrent && controls.busy ? coverage.value.display.elapsed : ""
+            visible: text.length > 0
+            color: controls.theme.muted
         }
         Label {
             objectName: "shellPresentationAdmissionNotice"

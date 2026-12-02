@@ -223,9 +223,9 @@ Blocks show their name only. Their left stripe indicates status:
 | Color | Meaning |
 | --- | --- |
 | Green | Complete: the block's requirements are satisfied. |
-| Yellow | Needs attention: required input/configuration is missing, or results are incomplete/unverified. |
+| Yellow | Needs attention: required input/configuration is missing, or the direction needs accepted settings. |
 | Red | Error: an input, configuration or processing failure has a diagnostic. |
-| Gray | Upstream **Not used** for optional RxMER, or **Awaiting results** before actual PRBS-RX verification. |
+| Gray | Upstream **Not used** for optional RxMER. |
 
 Hover over a block, or focus it with the keyboard, to see its status and reason.
 Screen readers receive the same explanation. Click the block for its dialog.
@@ -250,9 +250,9 @@ requires independent comparison acceptance. Visiting analyzer tabs has no effect
 Optional measurement inputs will not be required for every future run.
 
 Upstream Start follows its accepted native configuration and the shared execution
-slot. An ideal example's unused RxMER and PRBS-RX awaiting results are neutral
-states and do not disable it. An upstream green PRBS-RX indicator requires an
-actual recovered-source result. See the [upstream guide](upstream-workbench.md).
+slot. An ideal example shows a neutral RxMER stripe. A green PRBS-RX stripe
+means automatic independent comparison is enabled. Open PRBS-RX after a run
+to see actual recovery. The accepted stripes stay steady through Start, Pause and Stop. See the [upstream guide](upstream-workbench.md).
 
 ## Edit OFDM transmission settings
 

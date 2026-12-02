@@ -133,7 +133,7 @@ fn actual_completed_report_drives_exact_rows_and_previous_run_identity() {
         .unwrap()
         .contains("Retained previous report"));
     assert_eq!(row_value(&pending, "Run"), row_value(&view, "Run"));
-    assert_eq!(pending["verification_block"]["status"], "attention");
+    assert_eq!(pending["verification_block"]["status"], "complete");
     assert_eq!(pending["verification"]["origin"], "Previous report");
     assert_eq!(pending["verification"]["metrics"], chart["metrics"]);
     model.stop().unwrap();
@@ -151,10 +151,14 @@ fn real_pause_progress_and_cancelled_prefix_use_original_public_outcomes() {
         .apply(&serde_json::to_vec(&document).unwrap())
         .unwrap();
     wait_for(|| model.poll()["preparing"] == false);
+    let ready_blocks = model.state()["configuration_view"]["blocks"].clone();
     model.start().unwrap();
     wait_for(|| {
-        model.poll();
-        model.is_running()
+        let state = model.poll();
+        assert_eq!(state["configuration_view"]["blocks"], ready_blocks);
+        state["progress"]["completed_grants"]
+            .as_u64()
+            .is_some_and(|count| count > 0)
     });
     model.pause().unwrap();
     wait_for(|| {
@@ -165,17 +169,36 @@ fn real_pause_progress_and_cancelled_prefix_use_original_public_outcomes() {
     });
     let progress = model.controller.as_ref().unwrap().progress().unwrap();
     let view = model.execution_presentation(Some(&progress));
-    assert!(view["status"].as_str().unwrap().contains("Paused"));
+    assert_eq!(view["status"], "Upstream paused");
+    assert_eq!(model.state()["configuration_view"]["blocks"], ready_blocks);
+    assert_eq!(
+        view["activity"],
+        format!(
+            "Grants: {} · Emitted samples: {} · Compared bits: {}",
+            progress.1.completed_grants, progress.1.emitted_samples, progress.1.compared_bits
+        )
+    );
     assert_eq!(
         view["elapsed"],
-        format!("Active elapsed: {} ms", progress.1.elapsed_ms)
+        format!("Elapsed {}", elapsed_clock(progress.1.elapsed_ms))
     );
+    model.pause().unwrap();
+    wait_for(|| {
+        let state = model.poll();
+        assert_eq!(state["configuration_view"]["blocks"], ready_blocks);
+        state["progress"]["status"] == "Running"
+            && state["progress"]["emitted_samples"]
+                .as_u64()
+                .is_some_and(|samples| samples > progress.1.emitted_samples as u64)
+    });
     model.stop().unwrap();
     assert!(application.active().is_some());
     wait_for(|| model.poll()["busy"] == false);
     let report = model.report.as_ref().unwrap().1.value();
     assert_eq!(report.status, RunStatus::Cancelled);
     let view = model.execution_presentation(None);
+    assert_eq!(view["activity"], "");
+    assert_eq!(model.state()["configuration_view"]["blocks"], ready_blocks);
     assert_eq!(row_value(&view, "Lifecycle"), "Cancelled");
     assert_eq!(
         view["verification"]["metrics"][2]["value"],
@@ -191,7 +214,7 @@ fn real_pause_progress_and_cancelled_prefix_use_original_public_outcomes() {
     );
     assert_eq!(row_value(&view, "Full reference recovery"), "Not verified");
     assert_eq!(row_value(&view, "BER"), ber_label(report.ber));
-    assert_eq!(view["verification_block"]["status"], "attention");
+    assert_eq!(view["verification_block"]["status"], "complete");
     assert!(application.active().is_none());
 }
 
@@ -231,15 +254,13 @@ fn constructed_report_inconsistency_is_unavailable_without_fabricated_success() 
     // These are representation fixtures, not scientific worker failure evidence.
     fixture.status = RunStatus::Failed;
     fixture.reference_recovered = false;
-    let (failed, block) = report_presentation(&fixture, "fixture-run", false);
-    assert_eq!(block["status"], "error");
+    let failed = report_presentation(&fixture, "fixture-run", false);
     let view = json!({"verification":failed});
     assert_eq!(row_value(&view, "Lifecycle"), "Failed");
     assert_eq!(row_value(&view, "Full reference recovery"), "Not verified");
     fixture.bit_errors = fixture.compared_source_bits + 1;
-    let (view, block) = report_presentation(&fixture, "fixture-run", false);
+    let view = report_presentation(&fixture, "fixture-run", false);
     assert!(view["rows"].as_array().unwrap().is_empty());
-    assert_eq!(block["status"], "error");
 }
 
 #[test]

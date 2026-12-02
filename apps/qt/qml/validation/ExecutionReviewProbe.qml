@@ -21,7 +21,7 @@ Timer {
     readonly property bool hundredMiB: scenario.includes("100-mib")
     readonly property bool longPayload: hundredMiB || scenario.includes("1-mib")
     readonly property bool captureDetails: scenario.includes("details")
-    readonly property int reviewDeadlineMs: longPayload ? 60 * 60 * 1000 : 90000
+    readonly property int reviewDeadlineMs: longPayload && !liveFooter ? 60 * 60 * 1000 : 90000
     readonly property int reviewPollMs: 100
     readonly property int screenshotSettleMs: 250
     // Independent acceptance vector checked against both native reports.
@@ -38,6 +38,8 @@ Timer {
     property double readyAt: 0
     property string stage: "load"
     readonly property bool liveDetails: scenario.includes("live-details")
+    readonly property bool liveFooter: scenario.includes("live-footer")
+    property string firstLiveCounter: ""
     property bool liveImageSaved: false
     onStageChanged: console.info("Execution review stage", scenario, stage)
     interval: reviewPollMs
@@ -114,6 +116,33 @@ Timer {
             } else if (stage === "run") {
                 const result = panel.snapshot.progress
                 if (!panel.snapshot.pending && !panel.awaitingApply && panel.snapshot.error) throw new Error(panel.snapshot.error)
+                if (liveFooter) {
+                    const state = controls.currentState
+                    if (!controls.busy && result && result.requested_bits === receiptBits && result.compared_bits === receiptBits)
+                        throw new Error("Run completed before two active footer updates were observed")
+                    if (!controls.busy || !controls.liveProgress || !controls.elapsed) return
+                    const counter = downstream ? state.completed_symbols : state.progress.emitted_samples
+                    if (!counter || String(counter) === firstLiveCounter) return
+                    if (!firstLiveCounter) {
+                        firstLiveCounter = String(counter)
+                        return
+                    }
+                    const held = controls.presentationCoverage.value.display
+                    const expected = downstream ? "Symbols: " + counter : "Emitted samples: " + counter
+                    if (!held.status.includes(expected) || held.elapsed !== controls.elapsed) return
+                    if (panel.detailsPopup.visible) throw new Error("Live footer opened the results popup")
+                    console.info("Execution live footer", JSON.stringify(held))
+                    stage = "saving-footer"
+                    if (!renderRoot.grabToImage(function(image) {
+                        if (!image.saveToFile(png)) {
+                            Qt.exit(1)
+                            return
+                        }
+                        controls.actionRequested("pause", direction, controls.identity)
+                        stage = "pause-footer"
+                    })) throw new Error("Could not capture the running footer")
+                    return
+                }
                 if (liveDetails && !liveImageSaved && controls.busy && result && Number(result.grants) > 0
                         && Number(result.transmitted_bits) < Number(receiptBits)) {
                     panel.detailsPopup.openChecked()
@@ -143,6 +172,18 @@ Timer {
                 }
                 readyAt = Date.now()
                 stage = "capture"
+            } else if (stage === "pause-footer" && controls.paused) {
+                const paused = controls.presentationCoverage.value.display
+                if (!paused.status.includes("paused") || !paused.elapsed.length || !controls.liveProgress.length) return
+                console.info("Execution paused footer", JSON.stringify(paused))
+                controls.actionRequested("stop", direction, controls.identity)
+                stage = "terminal-footer"
+            } else if (stage === "terminal-footer" && !controls.busy) {
+                const terminal = controls.presentationCoverage.value.display
+                if (terminal.status !== controls.status || terminal.elapsed.length || controls.liveProgress.length) return
+                console.info("Execution terminal footer", JSON.stringify(terminal))
+                stop()
+                Qt.exit(0)
             } else if (stage === "live" && Date.now() - readyAt >= screenshotSettleMs) {
                 if (!panel.detailsPopup.visible || !controls.busy)
                     throw new Error("Live Plan/progress dialog unavailable")

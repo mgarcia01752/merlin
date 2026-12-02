@@ -3,9 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 //! Monotonic wall timing and bounded worker progress, separate from simulation time.
-use crate::shared::presentation::constants::{
-    MINUTES_PER_HOUR, SECONDS_PER_HOUR, SECONDS_PER_MINUTE,
-};
+use crate::shared::presentation::execution::elapsed_clock;
 use crate::shell::{
     Retained, RetainedResources, RetentionBudget, RetentionError, RetentionReservation,
 };
@@ -58,17 +56,6 @@ fn millis(start: Instant, end: Instant) -> u64 {
     end.saturating_duration_since(start)
         .as_millis()
         .min(u128::from(u64::MAX)) as u64
-}
-
-fn formatted(milliseconds: u64) -> String {
-    let seconds = Duration::from_millis(milliseconds).as_secs();
-    // Clock fields use at least two display digits; hours remain unbounded.
-    format!(
-        "{:02}:{:02}:{:02}",
-        seconds / SECONDS_PER_HOUR,
-        seconds / SECONDS_PER_MINUTE % MINUTES_PER_HOUR,
-        seconds % SECONDS_PER_MINUTE
-    )
 }
 
 impl RunTiming {
@@ -217,12 +204,12 @@ impl RunTiming {
                 "Training"
             }
         });
-        json!({"elapsed_ms":elapsed,"elapsed_text":formatted(elapsed),
-            "profile_elapsed_ms":profile,"profile_elapsed_text":formatted(profile),
+        json!({"elapsed_ms":elapsed,"elapsed_text":elapsed_clock(elapsed),
+            "profile_elapsed_ms":profile,"profile_elapsed_text":elapsed_clock(profile),
             "phase":state.phase,"recovered_payloads":state.recovered,
             "mce":mce,
-            "progress_age_text":formatted(millis(state.last_progress,end)),
-            "profiles":state.profiles.iter().map(|(id,elapsed)|json!({"profile_id":id,"elapsed_ms":elapsed,"elapsed_text":formatted(*elapsed)})).collect::<Vec<_>>()})
+            "progress_age_text":elapsed_clock(millis(state.last_progress,end)),
+            "profiles":state.profiles.iter().map(|(id,elapsed)|json!({"profile_id":id,"elapsed_ms":elapsed,"elapsed_text":elapsed_clock(*elapsed)})).collect::<Vec<_>>()})
     }
 }
 
@@ -299,9 +286,9 @@ mod tests {
 
     #[test]
     fn formatting_and_profile_progress_are_separate_from_simulated_time() {
-        assert_eq!(formatted(999), "00:00:00");
-        assert_eq!(formatted(3_661_000), "01:01:01");
-        assert_eq!(formatted(360_000_000), "100:00:00");
+        assert_eq!(elapsed_clock(999), "00:00:00");
+        assert_eq!(elapsed_clock(3_661_000), "01:01:01");
+        assert_eq!(elapsed_clock(360_000_000), "100:00:00");
         let clock = RunTiming::new(prepared());
         clock.begin_profile();
         clock.progress(ChannelPhase::InterleaverDrain, 12);

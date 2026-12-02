@@ -1136,6 +1136,16 @@ implementation. None earned graphical acceptance.
   55 QML checks, formatting, final API boundary and documentation checks pass;
   optimized build and native dark/light review pass. Guide screenshot refreshed.
 
+<a id="task-us-run-indicators-01"></a>
+- [x] **US-RUN-INDICATORS-01** Preserve upstream block readiness and align simulation status with downstream.
+  Requirements: [REQ-US-RUN-INDICATORS-01](../requirements.md#req-us-run-indicators-01), [REQ-EXEC-CLIENTS](../requirements.md#req-exec-clients).
+  Architecture: [block readiness](../architecture.md#workbench-block-readiness-rules), [session and footer design](features/unified-qt-workbench/design.md#upstream-block-readiness-and-live-run-controls).
+  Dependencies: [UIU-US-02](#task-uiu-us-02).
+  Implementation: [configuration presentation](../../apps/qt/src/upstream/workbench/configuration_view.rs), [execution presentation](../../apps/qt/src/upstream/workbench/execution_view.rs).
+  Tests: [real worker lifecycle](../../apps/qt/src/upstream/workbench/execution_view/tests.rs), [curated project lifecycle](../../apps/qt/src/upstream/workbench/project_tests.rs), [startup canvas](../../apps/qt/tests/upstream/tst_upstream_workbench.qml), [shared footer](../../apps/qt/tests/shell/tst_shell_host.qml), [native footer capture](../../apps/qt/qml/validation/ExecutionReviewProbe.qml).
+  Acceptance: Check accepted and blank projects, optional RxMER, automatic comparison, pause, resume, stop, completion, direction isolation and the native Qt controls. Verify the main footer updates actual active-run counters in both directions, hides terminal totals and formats both clocks consistently.
+  Evidence: [run indicator checks](features/unified-qt-workbench/validation.md#upstream-run-indicator-checks).
+
 <a id="task-ui-tabs-01"></a>
 - [x] **UI-TABS-01** Present direction pages as connected folder-style tabs.
   Requirements: [REQ-UIU-05](../requirements.md#req-uiu-05), [REQ-UIU-25](../requirements.md#req-uiu-25).

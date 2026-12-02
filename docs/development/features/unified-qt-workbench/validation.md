@@ -5494,3 +5494,52 @@ was introduced.
 These are Linux checkout results. Windows/hosted runtime, MSI/UAC and installed
 Ubuntu updater lifecycles remain separate platform gates; macOS is deferred.
 No push, master merge, release or system-wide installation is claimed.
+
+## Upstream run indicator checks
+
+[US-RUN-INDICATORS-01](../../checklist.md#task-us-run-indicators-01) · [Requirement](../../../requirements.md#req-us-run-indicators-01) · [Design](design.md#upstream-block-readiness-and-live-run-controls). Ubuntu development checkout, Qt 6.8.3, software render under X11. The pre-planning revision was `e2e6f6c37f9839dfd189cc58f09c6934e10a8615`.
+
+Executed: `qmltestrunner -input apps/qt/tests/shell` — exit 0 — 69 passed. Live footer strings updated and cleared on terminal even when presentation admission rejected their replacement. Direction switching and stale control identities retained their existing protection.
+
+Executed: `qmltestrunner -input apps/qt/tests/upstream/tst_upstream_workbench.qml` — exit 0 — 15 passed, including readiness accessibility and stripe colors in both themes.
+
+Executed: `qmltestrunner -input apps/qt/tests/tst_workbench.qml` — exit 0 — 60 downstream workbench checks passed.
+
+Actual native reviews used the locally built debug Qt executable, checkout QML and the public simulation adapters. Each run entered a 1 MiB request, witnessed two distinct backend updates, captured the active footer, then acknowledged Pause and Stop. These were deliberately partial runs. The cancelled footer retained only its lifecycle state. Images were inspected in the ignored repository directory `docs/development/local/ui-review/run-indicators/`.
+
+| Saved project | Native review scenario and image stem | Observed while running |
+| --- | --- | --- |
+| Downstream single | `downstream-1-mib-live-footer-light-final` | Profile 0, first of four selected profiles, Observing, 2 symbols, 0 recovered payloads. Both clocks visible. 1600 × 900. |
+| Downstream single | `downstream-1-mib-live-footer-dark-narrow` | Profile 0, Observing, 6 symbols. At 960 × 640, recovery wrapped onto a second line and both clocks remained visible. |
+| Upstream ideal 50 kHz | `upstream-1-mib-live-footer-dark-final` | 88 grants, 2,371,072 emitted samples, 173,888 independently compared bits. 1600 × 900. |
+| Upstream ideal 25 kHz | `upstream-1-mib-live-footer-light-narrow` | 541 grants, 27,872,320 emitted samples, 2,280,856 compared bits. At 960 × 640 the footer wrapped onto two lines with the clock and controls visible. The canvas used its existing scroll viewport. |
+
+Executed: `merlin-qt --workbench examples/workbench/upstream/ideal-50khz/workbench.merlin.json --execution-review upstream-1-mib-live-footer-dark-final <fresh-png> --review-source-qml` — exit 0 — native images and running, paused and terminal footer receipts verified. The downstream single and upstream 25 kHz cases used their respective projects and scenario names above.
+
+Executed: `scripts/qt-desktop.sh build` — exit 0 — optimized Linux application built. This executable opened the shipped ideal-25 project with green PRBS-RX and neutral optional RxMER before Start. Its [native readiness image](../../../images/workbench/upstream-example-ideal-ready-dark.png) replaces the earlier awaiting-result stripe example. The live captures above used current source QML, including the terminal admission-pressure guard.
+
+Executed: `python3 tools/validation/qt_api_boundary.py --final` — exit 0 — zero direct Qt scientific dependencies verified.
+
+Executed: `merlin_qt-979b1cd90704b270 upstream::workbench::execution_view::tests:: --test-threads=1` — exit 0 — seven Qt Rust tests passed, including a real resume after acknowledged pause, advancing public sample counts, cancellation, terminal time limit, completed recovery, absent reports and previous-run identity. The test executable came from the locked Qt Cargo build.
+
+Executed: `merlin_qt-979b1cd90704b270 upstream::workbench::project::tests::curated_upstream_projects_open_idle_and_complete_through_the_qt_model --exact` — exit 0 — all five curated configurations passed through native Open, Save As, reopen, execution, independent verification and instrument access. The single parameterized case verified stable block readiness at every poll for the ideal and synthetic measured 25/50 kHz projects and the mixed Basic 50 kHz project.
+
+Executed: `python3 -m unittest discover -s tools/validation -p 'test_*traceability.py'` — exit 0 — 55 traceability tests passed.
+
+The numerical algorithms, public Rust/Python APIs, CLI handling, project schema and packaging were unchanged. The full non-Qt workspace, wheel rebuild, hosted Windows and release checks were outside this local UI change.
+
+The first complete locked Qt Cargo test invocation used the default eight test threads during parallel builds. It reported 679 passed, five wall-clock watchdog failures and two intentionally ignored external-artifact/export cases. The failures were the downstream closed-loop cases below. The Qt compiler and native capture processes shared the VM at the time. The first Clippy attempt also encountered a scratch checkout’s CXX build-script file list in the shared target.
+
+- `request_retention::tests::every_real_candidate_dimension_preserves_accepted_science_generation_and_report`
+- `result_retention::tests::projection_tests::actual_worker_preserves_completed_science_and_static_warning_when_projection_admission_rejects`
+- `result_retention::tests::rejected_new_targets_preserve_the_same_old_backend_report_in_every_dimension`
+- `session_tests::rejected_host_metadata_preserves_the_accepted_real_report_and_request`
+- `session_tests::rejected_initial_performance_admission_returns_the_lease_without_dispatch_or_history_loss`
+
+Executed: `local/us-led-test-image <fully-qualified-case> --exact --test-threads=1` — exit 0 — all five named cases passed individually on the same hard-linked test executable with the compilers idle. Across the original run and retries, 684 distinct Qt Rust cases passed. The two explicitly ignored cases require native file-probe artifacts or a fresh measured-input export directory.
+
+Executed: `scripts/cargo-local.sh clippy --manifest-path apps/qt/Cargo.toml --all-targets --locked -- -D warnings` — exit 0 — main Qt Clippy passed after refreshing the main build script's modification time. This selected the main registration list and preserved all compiled dependencies. Qt Cargo formatting also passed.
+
+Executed: `python3 tools/validation/integration_traceability.py` — exit 0 — task, requirement, architecture and implementation chains verified.
+
+Executed: `python3 tools/validation/feature_documentation.py --arc-base e2e6f6c37f9839dfd189cc58f09c6934e10a8615` — exit 0 — the checked task, its governing requirements, architecture backlinks and new execution evidence passed the functional range gate.

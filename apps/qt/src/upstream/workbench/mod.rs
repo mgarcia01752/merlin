@@ -33,7 +33,8 @@ use crate::shell::{
     SessionKey, WorkerStatus,
 };
 use crate::upstream::{
-    ControllerEvent, PreparedRun, RetainedReport, UpstreamControl, UpstreamController,
+    ControllerEvent, PreparedRun, PreparedSession, RetainedReport, UpstreamControl,
+    UpstreamController,
 };
 use merlin::upstream::{RunControl, RunStatus};
 use preparation::{Pending, Prepared};
@@ -62,6 +63,7 @@ pub(crate) struct Model {
     pending: Option<Pending>,
     preparation_cancelled: bool,
     key: Option<SessionKey>,
+    accepted_rxmer: bool,
     report: Option<(RunToken, RetainedReport)>,
     // A failed new worker must never make a previous run current again.
     last_dispatched_run: Option<RunToken>,
@@ -106,6 +108,7 @@ impl Model {
             pending: None,
             preparation_cancelled: false,
             key: None,
+            accepted_rxmer: false,
             report: None,
             last_dispatched_run: None,
             error: WorkerFailure::default(),
@@ -447,11 +450,7 @@ impl Model {
                 };
                 // This key is issued by the upstream host; the sole constructor
                 // error is a downstream direction, which cannot occur here.
-                self.controller = Some(
-                    UpstreamController::new(key, candidate)
-                        .expect("Canonical upstream configuration supplies an upstream key"),
-                );
-                self.key = Some(key);
+                self.install_session(key, Some(candidate));
                 self.report = None;
                 self.grid = None;
                 self.instrument = None;
@@ -478,10 +477,7 @@ impl Model {
                     .application
                     .configure_upstream(true)
                     .map_err(|error| self.admit_error(format!("{error:?}")))?;
-                let controller = UpstreamController::new(key, candidate)
-                    .map_err(|error| self.admit_error(format!("{error:?}")))?;
-                self.controller = Some(controller);
-                self.key = Some(key);
+                self.install_session(key, Some(candidate));
                 self.report = None;
                 self.grid = None;
                 self.instrument = None;
@@ -535,6 +531,19 @@ impl Model {
             self.application.budget(),
             WORKER_FAILURE_ADMISSION_MESSAGE,
         )
+    }
+
+    /// Publishes the admitted project's identity and block readiness together.
+    /// # Arguments
+    /// * `key` - New upstream identity from the successful application transaction.
+    /// * `session` - Prepared scientific owner, or None for a blank project.
+    fn install_session(&mut self, key: SessionKey, session: Option<PreparedSession>) {
+        self.accepted_rxmer = session.as_ref().is_some_and(|prepared| prepared.uses_rxmer);
+        self.key = session.as_ref().map(|_| key);
+        self.controller = session.map(|prepared| {
+            UpstreamController::new(key, prepared)
+                .expect("Upstream transaction supplies an upstream key")
+        });
     }
 
     fn current(&self) -> bool {

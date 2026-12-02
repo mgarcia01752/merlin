@@ -134,14 +134,15 @@ for counter definitions, bootstrap Profile A mapping, limits and result selectio
 
 ## Elapsed time and slow profiles
 
-The **Plan / progress** popup shows **Elapsed HH:MM:SS** while a simulation runs, and
-keeps the final time after completion, Stop or failure. **Profile HH:MM:SS**
+During execution, the main status line shows the active profile, phase, completed
+symbols and recovered payloads. The **Elapsed HH:MM:SS** clock remains visible
+while paused. Open **Plan / progress** for the final time after completion, Stop or failure. **Profile HH:MM:SS**
 measures the current profile separately. A new Start resets both; accepting new
 configuration clears the old timing. These are wall-clock times, including
 pauses and CPU scheduling waits. They are separate from simulated duration and
 the active run budget. Timing is transient and is not stored in WB JSON.
 
-The activity line in the popup shows the processing phase and recovered payload count.
+During a run, the popup also shows the processing phase and recovered payload count.
 **[Draining](terminology.md#interleaver-drain)** can continue after the observation-symbol count stops increasing.
 The receiver still has interleaved data to process. Updates occur between steps, so a
 long decoder step can keep counts stationary while elapsed time continues.

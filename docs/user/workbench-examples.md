@@ -63,10 +63,10 @@ accepted together. Press **Start** to obtain the recovered-source result; merely
 opening a file cannot establish successful verification.
 
 Ideal examples intentionally have no RxMER target. Their RxMER stripe is neutral
-and reads **Not used**, while PRBS-RX reads **Awaiting results** before execution.
-Accepted input blocks are green. PRBS-RX becomes green only after actual complete
-source recovery. Yellow still identifies an input requiring attention or an
-incomplete/unverified result, and red identifies an error.
+and reads **Not used**. Accepted input blocks and automatic PRBS-RX comparison
+are green before Start, throughout the run and after Stop. Open PRBS-RX for the
+actual compared bits, errors and verification outcome. Yellow identifies a required
+input that needs attention, and red identifies an error.
 
 The runnable manifest also lists twelve downstream notch companions in addition
 to the nine primary projects. These include the flat baseline, supplied-channel
@@ -83,7 +83,7 @@ example on the VM” command in `docs/development/commands.md` launches the
 checkout's executable with this exact project.
 
 1. After Open, check that Upstream is selected, the configuration/input blocks
-   are green and Start is enabled. PRBS-RX awaits an actual run.
+   are green and Start is enabled. PRBS-RX shows that automatic comparison is enabled.
 2. Click UCD, IUC, MAP, PRBS-TX, Channel Simulator and CMTS Receiver to inspect
    the accepted settings. Close or Cancel leaves the example unchanged.
    Measured-plan settings are read-only where the backend requires reloading

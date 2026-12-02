@@ -3,9 +3,26 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 //! Exact textual entry and scalar presentation at the shared workbench boundary.
+use super::constants::{MINUTES_PER_HOUR, SECONDS_PER_HOUR, SECONDS_PER_MINUTE};
 use merlin::common::{ExecutionPlan, ExecutionPolicy, PayloadAmount, PayloadUnit};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+
+/// Formats the active run's native millisecond counter for the desktop clock.
+/// # Arguments
+/// * `milliseconds` - Elapsed time supplied by the owning direction.
+/// # Returns
+/// Hours, minutes and seconds, with hours allowed to exceed two digits.
+pub(crate) fn elapsed_clock(milliseconds: u64) -> String {
+    let seconds = std::time::Duration::from_millis(milliseconds).as_secs();
+    // Clock fields use at least two display digits; hours remain unbounded.
+    format!(
+        "{:02}:{:02}:{:02}",
+        seconds / SECONDS_PER_HOUR,
+        seconds / SECONDS_PER_MINUTE % MINUTES_PER_HOUR,
+        seconds % SECONDS_PER_MINUTE
+    )
+}
 
 /// Upper bound for one small mode, decimal amount and unit selector.
 pub(crate) const MAX_ENTRY_BYTES: usize = 256;

@@ -254,8 +254,12 @@ QtObject {
      * @returns Whether the real controls consume the original execution view.
      */
     function executionControlsCurrent(admitted) {
-        const view = host.upstreamState.execution_view;
-        if (!view || !cursorCurrent(upstream) || controls.status !== view.status || controls.elapsed !== view.elapsed || controls.activityTooltip !== view.activity) {
+        const current = host.upstreamState;
+        const view = current.execution_view;
+        const live = current.progress && (current.progress.status === "Paused" || current.progress.status === "Running");
+        if (!view || !cursorCurrent(upstream) || controls.status !== view.status
+                || controls.elapsed !== (live ? view.elapsed : "")
+                || controls.liveProgress !== (live ? view.activity : "")) {
             return false;
         }
         if (!admitted) {
@@ -263,7 +267,9 @@ QtObject {
         }
         const held = controls.presentationCoverage.value;
         const progress = findItem(controls, "directionRunProgress");
-        return !controls.presentationCoverage.rejected && held && held.status === view.status && held.elapsed === view.elapsed && held.activity === view.activity && progress && progress.text === view.status;
+        const expected = live ? view.status + " · " + view.activity : view.status;
+        return !controls.presentationCoverage.rejected && held && held.display.status === expected
+                && held.display.elapsed === controls.elapsed && progress && progress.text === expected;
     }
 
     /**

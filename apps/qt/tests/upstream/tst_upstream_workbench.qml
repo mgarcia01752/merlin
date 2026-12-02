@@ -178,27 +178,27 @@ Pane {
             compare(navigationSpy.count, before);
         }
 
-        function test_optional_input_and_pending_results_have_neutral_indicators_data() {
+        function test_optional_input_and_automatic_comparison_readiness_data() {
             return [{tag: "dark", dark: true}, {tag: "light", dark: false}];
         }
 
-        function test_optional_input_and_pending_results_have_neutral_indicators(data) {
+        function test_optional_input_and_automatic_comparison_readiness(data) {
             theme.dark = data.dark;
             host.presentation = {blocks: {
                 rxmer: {status: "unused", reason: "This ideal configuration does not use RxMER."},
-                verification: {status: "pending", reason: "Start to obtain actual source verification."}
+                verification: {status: "complete", reason: "Automatic independent source comparison enabled."}
             }};
             const rxmer = blockFor("rxmer");
             const verification = blockFor("verification");
             compare(rxmer.statusLabel, "Not used");
-            compare(verification.statusLabel, "Awaiting results");
+            compare(verification.statusLabel, "Complete");
             compare(findChild(rxmer, "statusStripe").color, theme.muted);
-            compare(findChild(verification, "statusStripe").color, theme.muted);
+            compare(findChild(verification, "statusStripe").color, theme.statusComplete);
             verify(rxmer.Accessible.description.indexOf("Not used:") === 0);
-            verify(verification.Accessible.description.indexOf("Awaiting results:") === 0);
+            verify(verification.Accessible.description.includes("Automatic independent source comparison enabled."));
             host.presentation = {blocks: {
                 rxmer: {status: "complete", reason: "Native measurement plan accepted."},
-                verification: {status: "complete", reason: "Actual recovered-source comparison succeeded."}
+                verification: {status: "complete", reason: "Automatic independent source comparison enabled."}
             }};
             compare(findChild(rxmer, "statusStripe").color, theme.statusComplete);
             compare(findChild(verification, "statusStripe").color, theme.statusComplete);

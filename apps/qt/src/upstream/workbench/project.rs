@@ -10,7 +10,7 @@ use crate::{
         worker_failure::WorkerFailure,
     },
     shell::{Direction, ProjectSnapshot, ReplacePermission, Retained},
-    upstream::{PreparedSession, UpstreamController},
+    upstream::PreparedSession,
 };
 use std::path::{Path, PathBuf};
 
@@ -99,11 +99,7 @@ impl Model {
         path: Option<ProjectPath>,
         key: crate::shell::SessionKey,
     ) {
-        self.controller = session.map(|session| {
-            UpstreamController::new(key, session)
-                .expect("Canonical pair recovery supplies the upstream key")
-        });
-        self.key = self.controller.as_ref().map(|_| key);
+        self.install_session(key, session);
         self.clear_project_views();
         self.project = Files {
             path,
@@ -302,11 +298,11 @@ impl Model {
     ) -> Result<(), String> {
         self.ensure_project_idle()?;
         self.check_project_guard(expected, permission)?;
-        self.application
+        let key = self
+            .application
             .replace_project(expected, permission, false)
             .map_err(|error| format!("{error:?}"))?;
-        self.controller = None;
-        self.key = None;
+        self.install_session(key, None);
         self.clear_project_views();
         self.project.path = None;
         self.project.status = Status::Created;
@@ -398,11 +394,7 @@ impl Model {
             .replace_project(expected, permission, true)
             .map_err(|error| self.admit_error(format!("{error:?}")))?;
         let (opened, _guard) = candidate.into_parts();
-        self.controller = Some(
-            UpstreamController::new(key, opened.session)
-                .expect("Upstream replacement supplies an upstream key"),
-        );
-        self.key = Some(key);
+        self.install_session(key, Some(opened.session));
         self.clear_project_views();
         self.project.path = opened.path;
         self.project.status = Status::Opened;

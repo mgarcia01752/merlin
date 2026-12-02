@@ -150,11 +150,7 @@ impl Model {
                 .application
                 .configure_upstream_if(expected, true)
                 .map_err(|error| self.admit_error(format!("{error:?}")))?;
-            self.controller = Some(
-                UpstreamController::new(key, session)
-                    .expect("Upstream configuration supplies an upstream key"),
-            );
-            self.key = Some(key);
+            self.install_session(key, Some(session));
             self.report = None;
             self.grid = None;
             self.instrument = None;

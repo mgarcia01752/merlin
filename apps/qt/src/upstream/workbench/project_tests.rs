@@ -137,12 +137,20 @@ fn curated_upstream_projects_open_idle_and_complete_through_the_qt_model() {
             "{name}"
         );
         assert_eq!(
-            ready["configuration_view"]["blocks"]["verification"]["status"], "pending",
-            "{name}: loading cannot claim actual recovery"
+            ready["configuration_view"]["blocks"]["verification"]["status"], "complete",
+            "{name}: automatic comparison is ready before the first report"
         );
         model.start().unwrap();
         let deadline = Instant::now() + WATCHDOG;
-        while model.poll()["busy"] == true {
+        loop {
+            let state = model.poll();
+            assert_eq!(
+                state["configuration_view"]["blocks"], ready["configuration_view"]["blocks"],
+                "{name}: accepted block readiness changed during execution"
+            );
+            if state["busy"] == false {
+                break;
+            }
             assert!(Instant::now() < deadline, "{name}: {}", model.state());
             std::thread::sleep(POLL_INTERVAL);
         }
@@ -154,7 +162,7 @@ fn curated_upstream_projects_open_idle_and_complete_through_the_qt_model() {
         assert_eq!(
             model.state()["configuration_view"]["blocks"]["verification"]["status"],
             "complete",
-            "{name}: actual recovery must reach the canvas"
+            "{name}: comparison stays configured after completion"
         );
         model.begin_resource_grid().unwrap();
         drain(&mut model);

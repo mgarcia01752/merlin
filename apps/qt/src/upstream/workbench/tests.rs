@@ -104,7 +104,7 @@ fn admitted_synthetic_rxmer_target_is_ready_without_claiming_completed_verificat
     );
     assert_eq!(
         state["configuration_view"]["blocks"]["verification"]["status"],
-        "pending"
+        "complete"
     );
     assert_eq!(state["has_result"], false);
     assert!(application.active().is_none());

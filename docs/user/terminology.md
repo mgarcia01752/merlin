@@ -9,7 +9,7 @@ supported implementation and its limits.
 
 | Term | Meaning |
 | --- | --- |
-| Awaiting results | Neutral upstream PRBS-RX status before an actual report exists. Start produces the independently verified result; loading alone does not pass verification. See the [upstream workbench](upstream-workbench.md#edit-accepted-settings). |
+| Awaiting results | An upstream comparison has no actual report yet. The green PRBS-RX stripe indicates automatic comparison is enabled. Open PRBS-RX after a run to inspect verification. See the [upstream workbench](upstream-workbench.md#edit-accepted-settings). |
 | Base grant | The upstream resource layout repeated by the synthetic scheduler. The [grant map](upstream-workbench.md#inspect-the-synthetic-map-grant) shows how many opportunities each advertised IUC receives. |
 | Channel | Applies the configured response and noise between transmitter and receiver. |
 | CM | Cable modem. PNM input files represent measurements collected by a modem; MERLIN does not control or capture from a modem. |
@@ -117,7 +117,7 @@ and [receiver channel estimation](receiver-estimation/README.md).
 
 | Term | Meaning |
 | --- | --- |
-| Active elapsed (upstream) | Time used by an upstream execution, excluding acknowledged pauses. It is separate from simulated waveform duration. See [upstream execution](upstream-workbench.md#run-and-inspect-results). |
+| Active elapsed (upstream) | Time used by an upstream execution, excluding acknowledged pauses. The footer displays this as Elapsed HH:MM:SS during the run. It is separate from simulated waveform duration. See [upstream execution](upstream-workbench.md#run-and-inspect-results). |
 | BCH / LDPC | Bose–Chaudhuri–Hocquenghem / Low-Density Parity-Check coding. MERLIN uses both in the supported payload coding chain. |
 | BER | Bit Error Rate: compared bit errors divided by compared bits. With no compared bits, BER is unavailable, not zero. |
 | Capture frequency mapping | Labels baseband bins using the capture's frequency origin. It does not upconvert the simulated signal. |

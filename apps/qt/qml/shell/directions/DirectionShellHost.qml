@@ -61,7 +61,7 @@ QtObject {
             : upstream.preparing ? "Preparing upstream work"
             : upstream.busy ? (upstream.progress ? "Upstream simulation " + upstream.progress.status : "Upstream simulation active")
             : upstream.has_result ? "Upstream simulation " + upstream.result.status
-            : upstream.configured ? "Upstream configuration ready" : "No accepted upstream configuration"
+            : upstream.configured ? "Upstream ready" : "Configure upstream"
         return Object.assign({}, metadata, {upstreamState: upstream,
             blocks: upstream.configuration_view ? upstream.configuration_view.blocks : ({}),
             details: upstream.configuration_view ? upstream.configuration_view.details : ({}),

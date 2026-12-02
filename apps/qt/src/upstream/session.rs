@@ -65,6 +65,8 @@ pub(crate) struct MeasuredInputInfo {
 
 /// Off-GUI admitted scientific session, carrying a backend-derived ownership charge.
 pub struct PreparedSession {
+    /// Accepted residual input presence for the canvas while the worker owns the session.
+    pub(crate) uses_rxmer: bool,
     session: SharedSession,
     budget: RetentionBudget,
     measured_input: Option<MeasuredInputInfo>,
@@ -361,11 +363,15 @@ impl PreparedSession {
         let reservation = budget
             .reserve_resources(resources)
             .map_err(AdmissionError::Retention)?;
+        let uses_rxmer = simulation
+            .configuration()
+            .is_some_and(|config| config.rxmer.is_some());
         let session = Arc::new(reservation.retain(Mutex::new(SessionStorage {
             simulation: Some(simulation),
             measured_source,
         })));
         Ok(Self {
+            uses_rxmer,
             session,
             budget: budget.clone(),
             measured_input,
