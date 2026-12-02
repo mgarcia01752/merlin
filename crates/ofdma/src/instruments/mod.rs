@@ -8,7 +8,12 @@
  */
 //! Passive bounded owned QAM/SA snapshots; queries never rerun science.
 mod constellation;
+pub(crate) mod iuc_performance;
 mod metrics;
+pub use iuc_performance::{
+    IucAllocation, IucCarrierPerformance, IucFecStatistics, IucMerState, IucPerformanceSnapshot,
+    IucRxmerReference,
+};
 mod pairing;
 pub use constellation::{
     QamConstellationRequest, QamConstellationSnapshot, QamNormalization, QamReferencePoint,

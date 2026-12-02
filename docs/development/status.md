@@ -21,6 +21,7 @@ inputs, shared instruments, independent projects and dual-project restart. Final
 [UIU-QA-01 acceptance](features/unified-qt-workbench/validation.md#uiu-qa-01-final-unified-acceptance)
 passes the local integration gates. Multi-channel simulation remains outside
 the implemented scope.
+The CMTS Receiver now exposes [Upstream IUC Performance](../user/upstream/recovery.md#read-iuc-performance) for the transmitted IUC. [Local execution and graphical review evidence](features/profile-performance/iuc-validation.md#accept) identifies the validated result scope and the pending user review.
 Continue work through the [development workspace](README.md), which links public
 feature records and defines the ignored local evidence/output location.
 

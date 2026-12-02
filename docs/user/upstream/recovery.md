@@ -75,3 +75,23 @@ Actual QAM/PSD remain the existing [session operations](session.md).
 [Received-pilot estimates](receiver-estimates.md), [configured response/impulse](response.md)
 and [actual soft metrics](soft-observations.md) use their own operations and
 retention contracts. Decoded decisions do not reconstruct those observations.
+
+## Read IUC Performance
+
+Open **Upstream → CMTS Receiver → IUC Performance** after running an accepted project. The [mixed 50 kHz workbench](../../../examples/workbench/upstream/basic-mixed-50khz/workbench.merlin.json) shows how different loading groups and a frequency hole appear on one physical axis. Use **Scheduled span** to fit the transmitted allocation and **Full FFT** to inspect the entire channel. Hover over a carrier for its index, center frequency when available, loading, pilot pattern and observation state.
+
+**Receiver MER** compares a real equalized CMTS decision-input symbol with the independently matched ideal transmitted constellation point at the same grant, frame, symbol and physical carrier. Over the observed cells on that carrier, Rust sums ideal-symbol energy and squared complex error separately, then computes `10 log10(sum ideal energy / sum error energy)` in dB. Ordinary data and deboosted data-bearing complementary pilots count. Known reference pilots, missing equalizer coefficients and non-data resources provide no such pair. Exact zero error is shown as +∞. Missing observations and accumulated energy outside the numerical range each have a specific unavailable state. A typed baseband configuration can provide carrier indices without an absolute RF frequency.
+
+**Configured RxMER** is an optional playback input. For single-capture or averaged playback the curve is constant over the run. For hold and interpolated playback the selectable curve is the accepted target at **playback symbol 0**. The reference identifies its policy, available sources and the contributing source IDs and linear-power weights at that coordinate. Receiver MER still uses all observed eligible cells across the run. The simulated payload MER and a CMTS RxMER probe use different reference signals. There is no upstream Shannon threshold in this display.
+
+**Decoder details** counts completed upstream LDPC attempts. CleanCW passed convergence, parity and shortening checks with no observed change to a nonzero transmitted hard decision. CCW passed with at least one change. UFEC failed at least one of those checks. Their sum is TotalCW. The iteration histogram counts actual attempts, including those that reached the configured limit. Independent source checks can still detect errors after a decoder pass. BER uses only compared meaningful bits. A zero comparison count gives unavailable BER. The terminal state and observed coverage identify a partial run. Pre-FEC BER is unavailable because the receiver does not independently compare bits at that plane.
+
+From an existing Python report, read a bounded carrier window and whole-run counters.
+
+```python
+if report.has_iuc_performance():
+    view = report.iuc_performance(first_carrier=128, carrier_count=16)
+    print(view["iuc"], view["fec"], view["verification"])
+```
+
+The Rust equivalents are `BatchReport::has_iuc_performance()` and `BatchReport::iuc_performance(first_carrier, carrier_count)`. Passing zero for the count returns the remaining physical FFT. Changing the window leaves whole-run totals intact. An owned report continues to describe its originating run after reconfiguration. The Qt workbench releases its previous result when starting a new run or replacing an accepted project. The project file contains the configuration needed to run the experiment again.

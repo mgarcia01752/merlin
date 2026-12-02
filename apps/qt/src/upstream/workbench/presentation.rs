@@ -25,6 +25,7 @@ impl Model {
                 "bits_tested":report.compared_source_bits,"bit_errors":report.bit_errors,
                 "ber":report.ber,"reference_recovered":report.reference_recovered,
                 "completed_grants":report.execution.grants,
+                "iuc_performance_available":self.current_performance_run(),
                 "unverified_source_bits":report.unverified_source_bits})
         });
         let execution = self.execution_presentation(progress.as_ref());

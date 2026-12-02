@@ -119,6 +119,14 @@ impl Simulation {
         let mut observations =
             ObservationStore::new(options.retained_points, &options.retained_taps)?;
         observations.receiver_estimates = ReceiverEstimateStore::new(self.receiver_observations);
+        observations.prepare_performance(
+            configuration
+                .us_configuration
+                .waveform()
+                .numerology()
+                .fft_len(),
+            configuration.receiver.iterations(),
+        );
         let template = BatchReport {
             execution: Default::default(),
             format: UPSTREAM_BATCH_REPORT_FORMAT,
@@ -367,6 +375,76 @@ mod tests {
             Some(COMPLETED_GRANTS_BEFORE_CANCELLATION as u64)
         );
         assert_eq!(partial.not_started_grants.len(), 1);
+        let performance = partial.iuc_performance(0, 0).unwrap();
+        assert_eq!(performance.status, RunStatus::Cancelled);
+        assert_eq!(performance.transmitted_source_bits, Some(base));
+        assert_eq!(performance.verification, partial.verification().unwrap());
+        assert_eq!(
+            performance
+                .carriers
+                .iter()
+                .map(|bin| bin.data_pairs + bin.complementary_pairs)
+                .sum::<usize>(),
+            partial.grants[0].matched_data_mer.pairs,
+        );
+        assert!(performance.fec.total_cw > 0);
+    }
+
+    #[test]
+    fn streamed_iuc_measurements_and_source_coverage_survive_detail_eviction() {
+        let mut session = observed_linear_session(1);
+        let mut options = session.options().clone();
+        // One raw point is sufficient to enable the selected tap. MER counters
+        // describe every completed matched pair, independently of that raw prefix.
+        options.retained_taps = vec![crate::instruments::Tap::RxEqualized];
+        options.retained_points = 1;
+        const LARGE_NONBYTE_REQUEST: u64 = 100 * 1024 * 1024 * 8 + 3;
+        options.execution_policy = merlin_api::ExecutionPolicy::Payload {
+            requested_bits: LARGE_NONBYTE_REQUEST,
+        };
+        session.set_options(options).unwrap();
+        let retained = session.preview().unwrap().retained_grant_limit().unwrap();
+        let actual_grants = retained + 1;
+        let control = RunControl::new();
+        control.cancel_after_completed_grants_for_test(actual_grants);
+        let bound = session.batch_report_retained_bound().unwrap();
+        let report = session.run_with_control_bounded(&control, bound).unwrap();
+        let view = report.iuc_performance(0, 0).unwrap();
+        assert!(fits(report.retained_footprint().unwrap(), bound));
+        assert_eq!(view.status, RunStatus::Cancelled);
+        assert_eq!(view.completed_grants, actual_grants);
+        assert_eq!(report.grants.len(), retained);
+        let detailed_pairs = report
+            .grants
+            .iter()
+            .map(|grant| grant.matched_data_mer.pairs)
+            .sum::<usize>();
+        let observed_pairs = view
+            .carriers
+            .iter()
+            .map(|bin| bin.data_pairs + bin.complementary_pairs)
+            .sum::<usize>();
+        assert_eq!(
+            observed_pairs,
+            detailed_pairs + report.grants[0].matched_data_mer.pairs
+        );
+        assert_eq!(
+            report
+                .qam(crate::instruments::Tap::RxEqualized, None, 1)
+                .unwrap()
+                .points
+                .len(),
+            1
+        );
+        assert_eq!(
+            view.verification.compared_source_bits,
+            actual_grants * report.planned.grant_plan.source_bits
+        );
+        assert_eq!(
+            view.fec.total_cw,
+            actual_grants * report.planned.grant_plan.codewords.len()
+        );
+        assert_eq!(view.fec.clean_cw, view.fec.total_cw);
     }
 
     #[test]
@@ -451,6 +529,19 @@ mod tests {
         expected.planned_words = plan.codewords;
         expected.pending_words = plan.codewords - expected.completed_words;
         assert_eq!(partial.fec_summary().unwrap(), expected);
+        let partial_view = partial.iuc_performance(0, 1).unwrap();
+        let full_view = full.iuc_performance(0, 1).unwrap();
+        assert_eq!(partial_view.status, RunStatus::Cancelled);
+        assert_eq!(partial_view.fec, full_view.fec);
+        assert_eq!(partial_view.observed_samples, full_view.observed_samples);
+        assert_eq!(
+            partial_view.fec.total_cw,
+            full.fec_summary().unwrap().completed_words
+        );
+        assert_eq!(
+            partial_view.verification.compared_source_bits,
+            full.compared_source_bits
+        );
     }
 
     #[test]

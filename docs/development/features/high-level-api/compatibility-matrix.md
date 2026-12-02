@@ -507,3 +507,10 @@ Qt Apply/export consumption and complete FILE01 acceptance remain separate.
 | Rust | Native Python | Owner and acceptance |
 | --- | --- | --- |
 | `Simulation::pilot_pattern(iuc: u8, mode: PilotPatternMode, request: ResourceGridRequest) -> ApiResult<PilotPatternSnapshot>` and `PilotPatternSnapshot::to_json()` | `merlin.upstream.Simulation.pilot_pattern(iuc, mode="configured", frame_index=0, first_symbol=0, symbol_count=1, first_carrier=0, carrier_count=0, max_cells=16384)` and snapshot `.to_json()` | [Source contract and bounds](../../../user/upstream/resource-grid.md#inspect-the-pilot-geometry-of-an-advertised-iuc), [public session](../../../../crates/ofdma/src/api/session.rs), [independent vectors](../../../../crates/ofdma/tests/pilot_viewer_vectors.rs), [installed wheel parity](../../../../bindings/python/tests/test_upstream_pilot_pattern.py), [execution evidence](../simplified-ofdma/pilot-viewer-validation.md#accept). |
+
+## Upstream IUC Performance
+
+| Public Rust report | Installed native Python report | Contract and evidence |
+| --- | --- | --- |
+| `BatchReport::has_iuc_performance() -> bool` | `report.has_iuc_performance()` | Availability on an immutable terminal report with actual matched cells or completed LDPC decisions. |
+| `BatchReport::iuc_performance(first_carrier, carrier_count) -> PhyResult<IucPerformanceSnapshot>` | `report.iuc_performance(first_carrier=0, carrier_count=0) -> dict` | Both consume the same [Rust projection](../../../../crates/ofdma/src/instruments/iuc_performance/projection.rs). Zero count returns the remaining FFT. An invalid range or unusable report returns a structured error. The [installed-wheel comparison](../../../../bindings/python/tests/test_upstream_iuc_performance.py) checks every bin at both spacings against the [separate Rust process](../../../../crates/ofdma/examples/upstream_iuc_performance.rs). [Acceptance evidence](../profile-performance/iuc-validation.md#api). |

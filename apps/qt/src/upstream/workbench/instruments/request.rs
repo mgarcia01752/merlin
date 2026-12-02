@@ -24,6 +24,7 @@ pub(in crate::upstream::workbench) enum Request {
     Spectrum(SpectrumRequest),
     Response(ResponseRequest),
     Fec(FecRequest),
+    Performance(super::performance::Request),
 }
 
 impl Request {
@@ -43,6 +44,7 @@ impl Request {
             "qam" => serde_json::from_str(selection).map(Self::Qam),
             "spectrum" => serde_json::from_str(selection).map(Self::Spectrum),
             "response" => serde_json::from_str(selection).map(Self::Response),
+            "iuc_performance" => serde_json::from_str(selection).map(Self::Performance),
             "fec" => serde_json::from_str(selection).map(Self::Fec),
             _ => return Err("Choose a supported upstream instrument.".into()),
         }
@@ -78,6 +80,10 @@ impl Request {
             .ok_or("Run upstream before inspecting actual observations.")?;
         let report = retained.value();
         match kind {
+            "iuc_performance" if report.has_iuc_performance() => {
+                Ok(Self::Performance(Default::default()))
+            }
+            "iuc_performance" => Err("No usable CMTS receiver observations in this run.".into()),
             "fec" => Ok(Self::Fec(FecRequest::default())),
             "qam" => {
                 let preferred = Tap::RxEqualized;
@@ -158,6 +164,10 @@ impl Request {
         match self {
             Self::Qam(request) => super::qam(report.value(), request, budget),
             Self::Spectrum(request) => super::spectrum(report.value(), request, budget),
+            Self::Performance(request) => super::admit(
+                super::performance::project(report.value(), request)?,
+                budget,
+            ),
             Self::Fec(request) => {
                 super::admit(super::fec::project(report.value(), request)?, budget)
             }

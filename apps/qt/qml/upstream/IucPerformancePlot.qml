@@ -1,0 +1,192 @@
+/*
+ * Copyright 2026 MERLIN contributors
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+import QtQuick
+import QtQuick.Controls
+import "../shared/components"
+
+// One pixel transform serves the native MER series and original modulation strip.
+Item {
+    id: plot
+    required property var theme
+    required property var viewport
+    required property var loadingPalette
+    property bool showReference: false
+    property int inspected: -1
+    signal rangeRequested(int first, int count)
+    readonly property int selected: Math.max(0, Math.min(viewport.count - 1, inspected))
+    readonly property int physicalIndex: viewport.start + selected
+    readonly property var selectedSpan: (viewport.spans || []).find(span =>
+        physicalIndex >= span.first && physicalIndex <= span.last) || null
+    readonly property int hzPerMhz: 1000000
+    readonly property int leftInset: 56
+    readonly property int rightInset: 20
+    readonly property int topInset: 25
+    readonly property int bottomInset: 65
+    readonly property int stripGap: 7
+    readonly property int stripHeight: 11
+    readonly property int tickIntervals: 4
+    readonly property int labelSize: 12
+    readonly property int markerSize: 2
+    readonly property int flatAxisPaddingDb: 1
+    readonly property int zeroErrorLineHeight: 3
+    readonly property string missingReason: {
+        const spans = viewport.spans || []
+        if (!spans.length) return ""
+        if (spans.some(span => span.mer_state === "finite" || span.mer_state === "zero_error")) return ""
+        if (spans.every(span => span.mer_state === "tap_disabled")) return "N/A · Equalized observations were disabled for this run"
+        if (spans.some(span => span.mer_state === "energy_overflow")) return "N/A · Accumulated receiver energy exceeds numeric range"
+        return "N/A · No eligible equalized measurement in this carrier span"
+    }
+
+    function carrierColor(span) {
+        switch (span.allocation) {
+        case "allocated": return loadingPalette.loadingColor(span.loading)
+        case "zero_loaded": return loadingPalette.loadingColor(0)
+        case "unused": return theme.statusAttention
+        case "excluded": return theme.statusError
+        default: return theme.line
+        }
+    }
+    function loadingLabel(span) {
+        if (!span) return "N/A"
+        return span.allocation === "allocated" ? loadingPalette.modulation(span.loading)
+            : String(span.allocation).replace(/_/g, " ")
+    }
+    function measuredValue() {
+        if (!selectedSpan) return "N/A"
+        switch (selectedSpan.mer_state) {
+        case "finite": return Number(viewport.points[selected]).toFixed(2) + " dB"
+        case "zero_error": return "+∞ dB (zero error energy)"
+        case "tap_disabled": return "N/A (equalized tap disabled)"
+        case "energy_overflow": return "N/A (accumulated energy exceeds numeric range)"
+        case "no_reference_energy": return "N/A (zero reference energy)"
+        default: return "N/A (no eligible observations)"
+        }
+    }
+    function mhz(frequency) {
+        if (frequency === null || frequency === undefined) return "N/A"
+        return (frequency / hzPerMhz).toLocaleString(Qt.locale(), "f", 3)
+    }
+    function stepCarrier(step) {
+        inspected = Math.min(viewport.count - 1, Math.max(0, selected + step))
+    }
+    onViewportChanged: {
+        const spans = viewport.spans || []
+        const observed = spans.find(span => span.mer_state === "finite" || span.mer_state === "zero_error")
+        inspected = observed ? observed.first - viewport.start : 0
+        canvas.requestPaint()
+    }
+    onShowReferenceChanged: canvas.requestPaint()
+    onSelectedChanged: canvas.requestPaint()
+
+    Canvas {
+        id: canvas
+        anchors.fill: parent
+        onWidthChanged: requestPaint()
+        onHeightChanged: requestPaint()
+        Connections { target: plot.theme; function onDarkChanged() { canvas.requestPaint() } }
+        onPaint: {
+            const ctx = getContext("2d")
+            ctx.reset()
+            const v = plot.viewport
+            if (!v || !v.count || !v.points) return
+            const left = plot.leftInset, right = width - plot.rightInset
+            const top = plot.topInset, bottom = height - plot.bottomInset
+            if (right <= left || bottom <= top) return
+            const x = index => left + (index + 0.5) * (right - left) / v.count
+            const edge = index => left + index * (right - left) / v.count
+            let low = Infinity, high = -Infinity
+            const extent = values => {
+                for (const value of values) {
+                    if (value !== null && Number.isFinite(value)) {
+                        low = Math.min(low, value)
+                        high = Math.max(high, value)
+                    }
+                }
+            }
+            extent(v.points)
+            if (plot.showReference) extent(v.reference)
+            const finite = Number.isFinite(low)
+            if (finite && high === low) {
+                low -= plot.flatAxisPaddingDb
+                high += plot.flatAxisPaddingDb
+            }
+            const y = value => bottom - (value - low) / (high - low) * (bottom - top)
+            ctx.font = plot.labelSize + "px sans-serif"
+            for (let tick = 0; tick <= plot.tickIntervals; tick++) {
+                const f = tick / plot.tickIntervals, tickY = bottom - f * (bottom - top)
+                ctx.fillStyle = plot.theme.line
+                ctx.fillRect(left, tickY, right - left, 1)
+                ctx.textAlign = "right"
+                ctx.fillStyle = plot.theme.muted
+                if (finite) ctx.fillText((low + f * (high - low)).toFixed(1), left - plot.stripGap, tickY + plot.markerSize)
+                const index = Math.round(f * (v.count - 1))
+                ctx.textAlign = tick === 0 ? "left" : tick === plot.tickIntervals ? "right" : "center"
+                ctx.fillText(v.first_hz == null ? String(v.start + index) : plot.mhz(v.frequencies[index]), x(index), bottom + plot.stripHeight + plot.stripGap * 3 + plot.labelSize)
+            }
+            ctx.textAlign = "center"
+            ctx.fillText(v.first_hz == null ? "Physical carrier index" : "Carrier center frequency (MHz)",
+                (left + right) / 2, height - plot.stripGap)
+            if (v.spans.some(span => span.mer_state === "zero_error")) {
+                ctx.textAlign = "right"
+                ctx.fillText("+∞", left - plot.stripGap, top - plot.labelSize)
+            }
+            function drawSeries(values, color) {
+                ctx.strokeStyle = color
+                ctx.fillStyle = color
+                ctx.beginPath()
+                let connected = false
+                for (let index = 0; index < values.length; index++) {
+                    const value = values[index]
+                    if (value === null || !Number.isFinite(value)) { connected = false; continue }
+                    if (connected) ctx.lineTo(x(index), y(value))
+                    else ctx.moveTo(x(index), y(value))
+                    ctx.fillRect(x(index), y(value) - 1, plot.markerSize, plot.markerSize)
+                    connected = true
+                }
+                ctx.stroke()
+            }
+            if (plot.showReference) drawSeries(v.reference, plot.theme.txScatteredPilot)
+            drawSeries(v.points, plot.theme.accent)
+            for (const span of v.spans) {
+                const begin = edge(span.first - v.start), end = edge(span.last - v.start + 1)
+                ctx.fillStyle = plot.carrierColor(span)
+                ctx.fillRect(begin, bottom + plot.stripGap, end - begin, plot.stripHeight)
+                if (span.mer_state === "zero_error") {
+                    ctx.fillStyle = plot.theme.accent
+                    ctx.fillRect(begin, top - plot.labelSize - plot.zeroErrorLineHeight, end - begin, plot.zeroErrorLineHeight)
+                }
+            }
+            ctx.fillStyle = plot.theme.muted
+            ctx.fillRect(x(plot.selected), top, 1, bottom + plot.stripGap + plot.stripHeight - top)
+            if (plot.missingReason) {
+                ctx.textAlign = "center"
+                const cx = (left + right) / 2, cy = (top + bottom) / 2
+                const messageWidth = ctx.measureText(plot.missingReason).width + plot.stripGap * 2
+                ctx.fillStyle = plot.theme.background
+                ctx.fillRect(cx - messageWidth / 2, cy - plot.labelSize, messageWidth, plot.labelSize + plot.stripGap)
+                ctx.fillStyle = plot.theme.muted
+                ctx.fillText(plot.missingReason, cx, cy)
+            }
+        }
+    }
+    ChartNavigation {
+        id: navigation
+        anchors.fill: parent
+        theme: plot.theme
+        viewport: plot.viewport
+        leftMargin: plot.leftInset
+        rightMargin: plot.rightInset
+        topMargin: plot.topInset
+        bottomMargin: plot.bottomInset - plot.stripGap - plot.stripHeight
+        activeFocusOnTab: true
+        Accessible.name: "Receiver MER and IUC modulation loading"
+        Accessible.description: "Point or use Left and Right to inspect carriers. Drag to zoom, Home for full FFT."
+        onRangeRequested: (first, count) => plot.rangeRequested(first, count)
+        onPointHovered: fraction => { plot.inspected = Math.round(fraction * (plot.viewport.count - 1)) }
+        Keys.onLeftPressed: plot.stepCarrier(-1)
+        Keys.onRightPressed: plot.stepCarrier(1)
+    }
+}

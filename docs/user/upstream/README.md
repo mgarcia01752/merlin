@@ -16,6 +16,7 @@ The independent upstream Rust engine has local synthetic backend acceptance:
 - [Bounded sessions and reports](session.md).
 - [Retained resource metadata](../api/retained-resources.md).
 - [Recovery and decoder views](recovery.md).
+- [CMTS Receiver IUC Performance](recovery.md#read-iuc-performance).
 - [Measurement admission](measurements.md).
 - [Synthetic CMTS RxMER generator and Designer](synthetic-rxmer.md).
 - [Directional CLI](cli.md).

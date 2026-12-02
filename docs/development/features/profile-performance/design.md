@@ -201,3 +201,7 @@ the full-span guide capture and added a zoomed dark capture. Native diagnostics
 were empty. The isolated review process was closed without saving WB changes.
 The first Clippy attempt flagged test-module placement; it was corrected before
 the successful full check. Engine, MER and counter calculations are unchanged.
+
+## Upstream CMTS Receiver
+
+The upstream instrument reads one immutable result from the actually scheduled IUC. Its [canonical architecture](../../../architecture.md#upstream-iuc-performance) defines the observation plane and source/decoder accounting. The [validation record](iuc-validation.md) identifies independent checks, installed API parity and native screenshots. Downstream profile sweeps retain their existing owners and semantics.

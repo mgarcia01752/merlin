@@ -24,9 +24,12 @@ pub(crate) use downstream::instruments::{
 /// Terminates if Qt cannot construct its application or engine.
 fn main() {
     let arguments = std::env::args().skip(1).collect::<Vec<_>>();
-    let image_review = arguments
-        .iter()
-        .position(|argument| matches!(argument.as_str(), "--prbs-review" | "--execution-review"));
+    let image_review = arguments.iter().position(|argument| {
+        matches!(
+            argument.as_str(),
+            "--prbs-review" | "--execution-review" | "--iuc-performance-review"
+        )
+    });
     if let Some(index) = image_review {
         let Some(destination) = arguments.get(index + 2) else {
             eprintln!("Provide a review scenario and a new PNG filename.");
@@ -146,7 +149,7 @@ fn main() {
     let entry = if arguments.iter().any(|a| {
         matches!(
             a.as_str(),
-            "--ofcfg-review" | "--prbs-review" | "--execution-review"
+            "--ofcfg-review" | "--prbs-review" | "--execution-review" | "--iuc-performance-review"
         )
     }) && arguments.iter().any(|a| a == "--review-source-qml")
     {

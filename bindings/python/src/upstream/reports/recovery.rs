@@ -7,6 +7,34 @@ use super::*;
 
 #[pymethods]
 impl PyBatchReport {
+    /// Reports whether this frozen run contains usable receiver measurements or decoder outcomes.
+    /// # Returns
+    /// The native availability flag, including usable partial and unsuccessful decoding results.
+    fn has_iuc_performance(&self) -> bool {
+        self.0.has_iuc_performance()
+    }
+
+    /// Reads the transmitted IUC's receiver observations from the immutable Rust result.
+    /// # Arguments
+    /// * `first_carrier` - First original FFT carrier to inspect.
+    /// * `carrier_count` - Number of carriers to copy, or zero for the remaining channel.
+    /// # Returns
+    /// An owned dictionary with per-carrier MER, original loading and whole-run FEC and BER.
+    /// # Errors
+    /// Propagates native availability and viewport errors without modifying the report.
+    #[pyo3(signature=(first_carrier=0, carrier_count=0))]
+    fn iuc_performance(
+        &self,
+        py: Python<'_>,
+        first_carrier: usize,
+        carrier_count: usize,
+    ) -> PyResult<Py<PyAny>> {
+        snapshot(py, || {
+            let view = self.0.iuc_performance(first_carrier, carrier_count)?;
+            serde_json::to_string(&view).map_err(api::ApiError::Serialization)
+        })
+    }
+
     /// Reads independent PRBS15 comparison and actual complete/partial coverage through Rust.
     /// # Returns
     /// Owned dictionary with original source counts, optional BER, lifecycle and recovery flag.

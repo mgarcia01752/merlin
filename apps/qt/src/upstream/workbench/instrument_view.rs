@@ -46,6 +46,7 @@ impl Model {
                 .controller
                 .as_ref()
                 .ok_or("Configure upstream first.")?;
+            self.check_performance_run(kind)?;
             let request = instruments::Request::initial(kind, controller)?;
             self.queue_instrument(request)
         })();
@@ -72,6 +73,7 @@ impl Model {
             {
                 return Err("Instrument request exceeds its transport byte limit.".into());
             }
+            self.check_performance_run(kind)?;
             let request = instruments::Request::parse(kind, selection)?;
             let context: Context =
                 serde_json::from_str(context).map_err(|error| error.to_string())?;
@@ -135,10 +137,29 @@ impl Model {
             "snapshot":observation.map(|value|&value.display.value().snapshot)})
     }
 
+    fn check_performance_run(&self, kind: &str) -> Result<(), String> {
+        if kind == "iuc_performance" && !self.current_performance_run() {
+            return Err("No usable CMTS receiver observations in the current run.".into());
+        }
+        Ok(())
+    }
+
+    /// Checks the native application token before offering the frozen performance report.
+    /// # Returns
+    /// True only for observations from this configuration's most recently dispatched worker.
+    pub(super) fn current_performance_run(&self) -> bool {
+        self.current()
+            && self.report.as_ref().is_some_and(|(token, report)| {
+                Some(*token) == self.last_dispatched_run && report.value().has_iuc_performance()
+            })
+    }
+
     fn current_observation(&self) -> Option<&Observation> {
         let key = self.application.snapshot(Direction::Upstream).key;
         self.instrument.as_ref().filter(|value| {
             self.current()
+                && (value.display.value().snapshot["kind"] != "iuc_performance"
+                    || self.current_performance_run())
                 && value.key == key
                 && value.run == self.report.as_ref().map(|(token, _)| *token)
         })

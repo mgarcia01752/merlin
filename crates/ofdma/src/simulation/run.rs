@@ -116,6 +116,10 @@ pub(crate) fn run_observed(
         observations: ObservationStore::new(options.retained_points, &options.retained_taps)?,
     };
     report.observations.receiver_estimates = ReceiverEstimateStore::new(receiver_policy);
+    report.observations.prepare_performance(
+        config.us_configuration.waveform().numerology().fft_len(),
+        config.receiver.iterations(),
+    );
     publish(control, &report, &totals, None, run_id, started);
     let mut next_epoch =
         config.us_configuration.grant().epoch_sample - config.guards.leading as u64;
@@ -302,36 +306,28 @@ pub(crate) fn run_observed(
                     let batch = receiver.push_with_control(&received, &mut || {
                         stop_status(control, started, deadline).is_some()
                     })?;
-                    compare_words(batch.words, source_range, &mut verifier, &mut outcome)?;
-                    if receiver.frames() > observed_frames {
-                        let frame_id = us.grant().first_frame + receiver.frames() as u64 - 1;
-                        if let Some(grid) = receiver.last_grid() {
-                            report.observations.record_grid(
-                                Tap::RxFft,
-                                identity,
-                                frame_id,
-                                grid,
-                                &resources,
-                            );
-                        }
-                        for (cell, value) in receiver.last_payload_cells() {
-                            if let Some(received) = value {
-                                let ideal = frame.reference_grid[cell.symbol
-                                    * us.waveform().numerology().fft_len()
-                                    + cell.carrier]
-                                    * cell.gain.recip();
-                                outcome.matched_data_mer.observe(ideal, *received)?;
-                            }
-                            if let Some(value) = value {
-                                report.observations.record_cell(
-                                    Tap::RxEqualized,
-                                    identity,
-                                    frame_id,
-                                    cell,
-                                    *value,
-                                );
-                            }
-                        }
+                    compare_words(
+                        batch.words,
+                        source_range,
+                        &mut verifier,
+                        &mut outcome,
+                        &mut report.observations.performance,
+                    )?;
+                    let complete_frame = receiver.frames() > observed_frames;
+                    if complete_frame || batch.interrupted {
+                        // A chunk belongs to one TX frame. A cooperative stop inside decode_frame
+                        // commits its equalized cell prefix without incrementing the frame count.
+                        let received_index = receiver.frames() - usize::from(complete_frame);
+                        let frame_id = us.grant().first_frame + received_index as u64;
+                        super::frame_observation::record(
+                            &mut report.observations,
+                            &mut outcome.matched_data_mer,
+                            &receiver,
+                            &frame,
+                            frame_id,
+                            &resources,
+                            complete_frame,
+                        )?;
                         observed_frames = receiver.frames();
                     }
                     if batch.interrupted {
@@ -357,7 +353,13 @@ pub(crate) fn run_observed(
                     let batch = receiver.push_with_control(&tail, &mut || {
                         stop_status(control, started, deadline).is_some()
                     })?;
-                    compare_words(batch.words, source_range, &mut verifier, &mut outcome)?;
+                    compare_words(
+                        batch.words,
+                        source_range,
+                        &mut verifier,
+                        &mut outcome,
+                        &mut report.observations.performance,
+                    )?;
                     if batch.interrupted {
                         terminal = stop_status(control, started, deadline);
                     }
@@ -369,6 +371,7 @@ pub(crate) fn run_observed(
                     source_range,
                     &mut verifier,
                     &mut outcome,
+                    &mut report.observations.performance,
                 )?;
                 outcome.completed = true;
             }
@@ -459,6 +462,7 @@ fn compare_words(
     range: BitRange,
     verifier: &mut PrbsVerifier,
     outcome: &mut GrantReport,
+    performance: &mut crate::instruments::iuc_performance::PerformanceStore,
 ) -> PhyResult<()> {
     outcome.recovered_bits += words.iter().map(|word| word.payload.len()).sum::<usize>();
     for word in words {
@@ -471,6 +475,7 @@ fn compare_words(
             verifier.compare(range.start() + word.payload_offset as u64, &word.payload)?;
         outcome.compared_bits += word.payload.len();
         outcome.bit_errors += comparison.bit_errors;
+        performance.observe_word(&word, comparison.bit_errors);
         outcome.words.push(word);
     }
     Ok(())

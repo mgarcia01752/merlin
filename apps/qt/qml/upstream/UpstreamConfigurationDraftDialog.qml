@@ -29,6 +29,7 @@ WorkbenchDialog {
     property string captureFamily: ""
     property bool responseInspection: false
     signal responseRequested()
+    property Component receiverInstrumentAction
     property bool fecInspection: false
     signal fecRequested()
     signal captureRequested(string family)
@@ -75,7 +76,7 @@ WorkbenchDialog {
     readonly property bool canApply: editable && hostState.can_apply === true && Object.keys(changes).length > 0
     readonly property string diagnostic: draft.diagnostic || ""
     readonly property string admissionMessage: presentationRejected || (valuesLoaded && !textAdmitted) ? "Presentation limits reached; previous view preserved." : ""
-    readonly property real preferredDialogWidth: 700
+    property real preferredDialogWidth: 700
     readonly property real preferredDialogHeight: 650
     readonly property real windowMargin: 24
     readonly property real sectionSpacing: 16
@@ -596,6 +597,11 @@ WorkbenchDialog {
                 color: dialog.theme.accent
                 font.pixelSize: dialog.captionFontPixels
                 wrapMode: Text.WordWrap
+            }
+            Loader {
+                active: !!dialog.receiverInstrumentAction
+                visible: active
+                sourceComponent: dialog.receiverInstrumentAction
             }
             Label {
                 Layout.fillWidth: true

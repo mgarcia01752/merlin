@@ -932,6 +932,78 @@ implementation. None earned graphical acceptance.
   Acceptance: Verify Rust, installed Python, native Qt and downstream compatibility, run ARC gates and present the milestone for manual visual review.
   Evidence: [local validation](features/simplified-ofdma/pilot-viewer-validation.md#accept).
 
+### Upstream IUC Performance
+
+<a id="task-iuc-perf-contract"></a>
+- [x] **IUC-PERF-CONTRACT** Define the upstream receiver performance contract.
+  Requirements: [REQ-IUC-PERF-01](../requirements.md#req-iuc-perf-01).
+  Architecture: [CMTS Receiver instrument](../architecture.md#upstream-iuc-performance).
+  Dependencies: US-PILOT-ACCEPT.
+  Implementation: [received data metric](../../crates/ofdma/src/instruments/metrics.rs).
+  Tests: [receiver measurement and decoder vectors](../../crates/ofdma/tests/iuc_performance.rs).
+  Acceptance: Verify receiver plane, independent reference, native decoder flags, result identity and public consumers.
+  Evidence: [validation](features/profile-performance/iuc-validation.md#contract).
+
+<a id="task-iuc-perf-sci"></a>
+- [x] **IUC-PERF-SCI** Accumulate actual per-carrier MER and decoder statistics.
+  Requirements: [REQ-IUC-PERF-01](../requirements.md#req-iuc-perf-01).
+  Architecture: [CMTS Receiver instrument](../architecture.md#upstream-iuc-performance).
+  Dependencies: IUC-PERF-CONTRACT.
+  Implementation: [scientific run owner](../../crates/ofdma/src/simulation/run.rs).
+  Tests: [physical carrier and decoder checks](../../crates/ofdma/tests/iuc_performance.rs), [retention](../../crates/ofdma/tests/report_retention.rs).
+  Acceptance: Verify ideal and impaired measurements at both spacings, physical masks, whole-run decoder classes, BER and bounded retention.
+  Evidence: [validation](features/profile-performance/iuc-validation.md#sci).
+
+<a id="task-iuc-perf-api"></a>
+- [x] **IUC-PERF-API** Expose the immutable run projection to Rust and Python.
+  Requirements: [REQ-IUC-PERF-02](../requirements.md#req-iuc-perf-02).
+  Architecture: [CMTS Receiver instrument](../architecture.md#upstream-iuc-performance).
+  Dependencies: IUC-PERF-SCI.
+  Implementation: [Rust projection](../../crates/ofdma/src/instruments/iuc_performance/projection.rs), [Python report](../../bindings/python/src/upstream/reports/recovery.rs).
+  Tests: [installed-wheel contracts](../../bindings/python/tests/test_upstream_iuc_performance.py), [direct Rust comparison](../../crates/ofdma/examples/upstream_iuc_performance.rs).
+  Acceptance: Verify namespace parity, original grant and IUC identity, bounds, independent report lifetime and identical numerical results.
+  Evidence: [validation](features/profile-performance/iuc-validation.md#api).
+
+<a id="task-iuc-perf-nav"></a>
+- [x] **IUC-PERF-NAV** Gate the action in the CMTS Receiver window.
+  Requirements: [REQ-IUC-PERF-03](../requirements.md#req-iuc-perf-03).
+  Architecture: [CMTS Receiver instrument](../architecture.md#upstream-iuc-performance).
+  Dependencies: IUC-PERF-API.
+  Implementation: [CMTS Receiver](../../apps/qt/qml/upstream/ReceiverDialog.qml).
+  Tests: [native run identity and reopen](../../apps/qt/src/upstream/workbench/instrument_view/tests.rs), [receiver navigation and presentation](../../apps/qt/tests/upstream/tst_iuc_performance.qml).
+  Acceptance: Enable only for usable immutable receiver results. Exercise failed decoding, partial runs, editing, opening projects and direction switching.
+  Evidence: [validation](features/profile-performance/iuc-validation.md#nav).
+
+<a id="task-iuc-perf-view"></a>
+- [x] **IUC-PERF-VIEW** Plot receiver MER and separately aligned IUC loading.
+  Requirements: [REQ-IUC-PERF-03](../requirements.md#req-iuc-perf-03).
+  Architecture: [CMTS Receiver instrument](../architecture.md#upstream-iuc-performance).
+  Dependencies: IUC-PERF-NAV.
+  Implementation: [instrument dialog](../../apps/qt/qml/upstream/UpstreamIucPerformanceDialog.qml), [carrier plot](../../apps/qt/qml/upstream/IucPerformancePlot.qml).
+  Tests: [receiver navigation and presentation](../../apps/qt/tests/upstream/tst_iuc_performance.qml).
+  Acceptance: Verify carrier inspection, available configured references, distinct FEC and source outcomes, both themes and minimum window.
+  Evidence: [validation](features/profile-performance/iuc-validation.md#view).
+
+<a id="task-iuc-perf-accept"></a>
+- [x] **IUC-PERF-ACCEPT** Validate IUC Performance with real receiver runs.
+  Requirements: [REQ-IUC-PERF-03](../requirements.md#req-iuc-perf-03).
+  Architecture: [CMTS Receiver instrument](../architecture.md#upstream-iuc-performance).
+  Dependencies: IUC-PERF-SCI, IUC-PERF-API, IUC-PERF-VIEW.
+  Implementation: [CMTS Receiver](../../apps/qt/qml/upstream/ReceiverDialog.qml).
+  Tests: [native review probe](../../apps/qt/qml/validation/IucPerformanceReviewProbe.qml), [installed Python](../../bindings/python/tests/test_upstream_iuc_performance.py).
+  Acceptance: Cross-check real Qt captures with original Rust and installed Python results, downstream regression and ARC history. Present the native feature for manual review.
+  Evidence: [validation](features/profile-performance/iuc-validation.md#accept).
+
+<a id="task-iuc-perf-compare"></a>
+- [ ] **IUC-PERF-COMPARE** Defer comparison between multiple historical IUC runs.
+  Requirements: [REQ-IUC-PERF-04](../requirements.md#req-iuc-perf-04).
+  Architecture: [CMTS Receiver instrument](../architecture.md#upstream-iuc-performance).
+  Dependencies: IUC-PERF-ACCEPT.
+  Implementation: [upstream session](../../crates/ofdma/src/api/session.rs).
+  Tests: [comparison prerequisites](features/profile-performance/iuc-validation.md#compare).
+  Acceptance: Future comparison requires admitted independent historical run identities, matching observation scopes and separate memory bounds.
+  Evidence: [validation](features/profile-performance/iuc-validation.md#compare).
+
 ## Unified Qt presentation refinements
 
 <a id="task-ui-ds-labels-01"></a>

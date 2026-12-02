@@ -63,6 +63,8 @@ pub(crate) struct Model {
     preparation_cancelled: bool,
     key: Option<SessionKey>,
     report: Option<(RunToken, RetainedReport)>,
+    // A failed new worker must never make a previous run current again.
+    last_dispatched_run: Option<RunToken>,
     error: WorkerFailure,
     draft: Option<drafts::SharedDraft>,
     draft_outcome: drafts::Outcome,
@@ -105,6 +107,7 @@ impl Model {
             preparation_cancelled: false,
             key: None,
             report: None,
+            last_dispatched_run: None,
             error: WorkerFailure::default(),
             draft: None,
             draft_outcome: drafts::Outcome::default(),
@@ -516,11 +519,13 @@ impl Model {
             .controller
             .as_mut()
             .expect("Prepared run restores its accepted owner");
+        let token = lease.token();
         if let Err(error) = controller.start(lease, control, target, RUN_COMPLETION_CAPACITY) {
             let (reason, lease) = error.into_parts();
             let _ = self.application.finish(lease);
             return Err(format!("{reason:?}"));
         }
+        self.last_dispatched_run = Some(token);
         Ok(())
     }
 

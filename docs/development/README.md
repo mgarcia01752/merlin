@@ -14,6 +14,8 @@ for focused commits, official task acceptance and integration milestones.
 The [parallel ownership record](features/unified-qt-workbench/parallel-development.md)
 assigns isolated preparation work and preserves dependency-ordered acceptance.
 
+The CMTS Receiver’s [Upstream IUC Performance evidence](features/profile-performance/iuc-validation.md) covers measured receiver MER, decoder outcomes and independent payload verification.
+
 The [selected namespace mapping](features/high-level-api/namespace-design.md) fixes the literal Rust root, common contract leaf and real Python package layout; namespace runtime acceptance remains separate.
 
 This is the working home for ongoing development and its published documentation.

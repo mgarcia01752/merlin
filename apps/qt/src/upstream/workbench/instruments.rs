@@ -7,6 +7,7 @@ mod common;
 mod fec;
 #[cfg(test)]
 mod fec_tests;
+mod performance;
 mod qam;
 mod request;
 mod response;

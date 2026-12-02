@@ -84,6 +84,7 @@ Item {
             verification: verificationDialog
         })
     readonly property alias configurationWorkspace: ofdmaWorkspace
+    readonly property alias performanceInstrument: performanceDialog
     readonly property alias scheduledGridView: resourceGridDialog.gridView
     readonly property var navigationBlocks: [ucdBlock, profilesBlock, grantsBlock, sourceBlock, transmitterBlock, preEqualizationBlock, rxmerBlock, channelBlock, receiverBlock, verificationBlock]
 
@@ -157,7 +158,10 @@ Item {
 
     /** Open a direction-specific scientific consumer and request its native default. */
     function openInstrument(kind) {
-        const popup = kind === "qam" ? qamDialog : kind === "spectrum" ? spectrumDialog : kind === "response" ? responseDialog : kind === "fec" ? fecDialog : null;
+        if (kind === "iuc_performance" && !receiverDialog.performanceReady) {
+            return false;
+        }
+        const popup = kind === "iuc_performance" ? performanceDialog : kind === "qam" ? qamDialog : kind === "spectrum" ? spectrumDialog : kind === "response" ? responseDialog : kind === "fec" ? fecDialog : null;
         if (!popup || !popup.openChecked()) {
             return false;
         }
@@ -695,6 +699,7 @@ Item {
         onConfigurationLoadRequested: workbench.configurationLoadRequested()
         onResponseRequested: workbench.openInstrument("response")
         onFecRequested: workbench.openInstrument("fec")
+        onIucPerformanceRequested: workbench.openInstrument("iuc_performance")
     }
     SourceDialog {
         id: sourceDialog
@@ -794,6 +799,12 @@ Item {
         theme: workbench.theme
         host: workbench.host
         onInstrumentRequested: function(kind, selection, context) { workbench.instrumentRequested(kind, selection, context); }
+    }
+    UpstreamIucPerformanceDialog {
+        id: performanceDialog
+        theme: workbench.theme
+        host: workbench.host
+        onInstrumentRequested: function(kind, selection, context) { workbench.instrumentRequested(kind, selection, context) }
     }
     UpstreamFecDialog {
         id: fecDialog

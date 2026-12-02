@@ -114,6 +114,12 @@ const MAX_DEMAPPER_WORK: usize = 268_435_456;
 const STREAMED_GRANT_DETAILS: usize = 8;
 const NANOS_PER_SECOND: u128 = 1_000_000_000;
 
+/// Converts sample coverage to its ceiling duration on the accepted upstream sample clock.
+pub(crate) fn sample_duration_ns(samples: usize) -> PhyResult<u64> {
+    u64::try_from((samples as u128 * NANOS_PER_SECOND).div_ceil(u128::from(SAMPLE_RATE_HZ)))
+        .map_err(|_| limit("experiment.schedule_extent"))
+}
+
 /// Checks that the required grants fit and returns the largest affordable window.
 /// An empty grant consumes none of this resource.
 fn grant_window(
@@ -357,9 +363,7 @@ pub fn preview(
     // The same physical positions bound emitted overhead and actual decoder decision changes.
     total(plan.capacity_bits)?;
     // The nanosecond numerator can exceed u64 even when the final duration fits.
-    let duration_ns =
-        u64::try_from((samples as u128 * NANOS_PER_SECOND).div_ceil(u128::from(SAMPLE_RATE_HZ)))
-            .map_err(|_| limit("experiment.schedule_extent"))?;
+    let duration_ns = sample_duration_ns(samples)?;
     Ok(ExperimentPreview {
         execution: ExecutionPlan {
             policy: options.execution_policy,

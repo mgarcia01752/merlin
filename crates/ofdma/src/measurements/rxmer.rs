@@ -167,6 +167,14 @@ impl RxmerPlayback {
         }
         Ok(())
     }
+    pub(crate) fn reference_policy(&self) -> &RxmerPolicy {
+        &self.policy
+    }
+
+    pub(crate) fn source_ids(&self) -> Vec<u64> {
+        self.sources.iter().map(|source| source.id).collect()
+    }
+
     /// Queries a bounded physical `symbol` without consuming randomness or state.
     ///
     /// Returns full-grid powers and source weights; rejects out-of-run indices.

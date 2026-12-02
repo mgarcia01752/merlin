@@ -26,6 +26,10 @@ Known pilots carry a reference. Complementary pilots carry data at reduced loadi
 
 To compare edge and body minislots across all 14 ordinary data patterns, see the [pilot pattern diagrams and worked MULPI IUC 5 example](upstream/pilot-patterns.md).
 
+## Inspect the transmitted IUC
+
+After a run, open **CMTS Receiver → IUC Performance**. The header identifies the IUC that transmitted, its grant coverage and the receiver’s observation duration. The plot shows how receiver MER varies across the scheduled band. Select **Full FFT** to see unused and excluded carriers, or **Decoder details** to inspect LDPC and source recovery. A completed run with decoding errors and a stopped run with usable observations are both available. Reopening a saved workbench requires a fresh run. See [how to read IUC Performance](upstream/recovery.md#read-iuc-performance).
+
 ## Load a configuration
 
 Open **Configure** for the channel overview. **UCD / OFDMA Configuration**,

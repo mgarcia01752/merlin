@@ -261,6 +261,7 @@ impl OfdmaChannel {
                 .collect(),
         )?;
         configuration.ucd_origin_hz = Some(self.subcarrier_zero_hz);
+        configuration.ucd_channel_id = Some(self.upstream_channel_id);
         Ok(configuration)
     }
 }

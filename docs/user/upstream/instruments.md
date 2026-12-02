@@ -26,6 +26,10 @@ separate from the number of transmitted or recovered bits.
 
 ![Actual native upstream QAM](../../images/workbench/upstream-qam-dark.png)
 
+## IUC Performance
+
+Open **CMTS Receiver → IUC Performance** after a completed run or a stopped run with receiver results. The measured carrier curve, loading strip and decoder details all refer to the transmitted IUC in that run. For measurement definitions and API access see [Read IUC Performance](recovery.md#read-iuc-performance).
+
 ## Spectrum
 
 Open **CM Transmitter → Spectrum**. Choose a retained time-domain tap and Refresh.

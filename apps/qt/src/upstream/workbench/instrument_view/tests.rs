@@ -360,3 +360,59 @@ fn pilot_workspace_preserves_the_scheduled_iuc_and_transports_original_cells() {
     assert_eq!(model.key, generation);
     assert!(model.report.is_none());
 }
+
+#[test]
+fn iuc_performance_belongs_to_current_run_and_does_not_survive_project_reopen() {
+    use crate::shell::ReplacePermission;
+    let application = ApplicationSessions::desktop().unwrap();
+    let downstream = application.snapshot(Direction::Downstream);
+    let mut model = configured(application.clone());
+    assert!(model.begin_instrument("iuc_performance").is_err());
+    model.start().unwrap();
+    assert!(model.begin_instrument("iuc_performance").is_err());
+    wait_for(|| model.poll()["busy"] == false);
+    assert!(model.current_performance_run());
+    let retained = Arc::clone(&model.report.as_ref().unwrap().1);
+    let original = retained.value().iuc_performance(0, 0).unwrap();
+    model.begin_instrument("iuc_performance").unwrap();
+    let view = settle(&mut model);
+    let snapshot = &view["snapshot"];
+    assert_eq!(snapshot["run_id"], original.run_id.to_string());
+    assert_eq!(snapshot["iuc"], original.iuc);
+    assert_eq!(snapshot["fec"], json!(original.fec));
+    assert_eq!(snapshot["verification"], json!(original.verification));
+    let start = snapshot["viewport"]["start"].as_u64().unwrap() as usize;
+    let count = snapshot["viewport"]["count"].as_u64().unwrap() as usize;
+    for index in 0..count {
+        let actual = &original.carriers[start + index];
+        assert_eq!(snapshot["viewport"]["points"][index], json!(actual.mer_db));
+        assert_eq!(
+            snapshot["viewport"]["frequencies"][index],
+            json!(actual.frequency_hz)
+        );
+    }
+    let selection = json!({"first":start,"count":1,"full_fft":true}).to_string();
+    model
+        .request_instrument("iuc_performance", &selection, &context(&view))
+        .unwrap();
+    let one = settle(&mut model);
+    assert_eq!(one["snapshot"]["viewport"]["count"], 1);
+    assert!(model
+        .request_instrument("iuc_performance", &selection, &context(&view))
+        .is_err());
+    assert!(Arc::ptr_eq(&retained, &model.report.as_ref().unwrap().1));
+    let example = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../examples/workbench/upstream/ideal-25khz/workbench.merlin.json");
+    model
+        .open_project(
+            example,
+            application.snapshot(Direction::Upstream),
+            ReplacePermission::DiscardConfirmed,
+        )
+        .unwrap();
+    wait_for(|| !model.poll()["preparing"].as_bool().unwrap());
+    assert!(!model.current_performance_run());
+    assert_eq!(model.instrument_state()["snapshot"], Value::Null);
+    assert!(model.begin_instrument("iuc_performance").is_err());
+    assert_eq!(application.snapshot(Direction::Downstream), downstream);
+}

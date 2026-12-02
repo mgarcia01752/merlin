@@ -25,6 +25,7 @@ REFERENCES = (
     ('REFERENCE', 'docsis-ofdma', 'upstream_loop', ()),
     ('RESOURCE_GRID', 'docsis-ofdma', 'upstream_resource_grid', ()),
     ('RECOVERY', 'docsis-ofdma', 'upstream_recovery_views', ()),
+    ('IUC_PERFORMANCE', 'docsis-ofdma', 'upstream_iuc_performance', ()),
     ('CONFIGURED_RESPONSE', 'docsis-ofdma', 'upstream_configured_response', ()),
     ('RECEIVER_ESTIMATES', 'docsis-ofdma', 'upstream_receiver_estimates', ()),
     ('SOFT_OBSERVATIONS', 'docsis-ofdma', 'upstream_soft_observations', ()),

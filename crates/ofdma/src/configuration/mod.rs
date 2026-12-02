@@ -63,6 +63,8 @@ pub struct UsConfiguration {
     // established report schema, which stores its source configuration separately.
     #[serde(skip)]
     ucd_origin_hz: Option<u32>,
+    #[serde(skip)]
+    ucd_channel_id: Option<u8>,
 }
 
 impl UsConfiguration {
@@ -174,6 +176,7 @@ impl UsConfiguration {
             grant,
             excluded,
             ucd_origin_hz: None,
+            ucd_channel_id: None,
         })
     }
     /// Borrows accepted waveform geometry; neither endpoint sees channel truth.
@@ -182,6 +185,11 @@ impl UsConfiguration {
     pub fn waveform(&self) -> &Waveform {
         &self.waveform
     }
+    /// Identifies the effective UCD channel when a UCD supplied this physical geometry.
+    pub(crate) fn ucd_channel_id(&self) -> Option<u8> {
+        self.ucd_channel_id
+    }
+
     /// Borrows the complete retained inventory in original order.
     ///
     /// Querying does not select a profile or begin a run.
@@ -222,6 +230,7 @@ impl UsConfiguration {
             self.excluded.clone(),
         )?;
         next.ucd_origin_hz = self.ucd_origin_hz;
+        next.ucd_channel_id = self.ucd_channel_id;
         Ok(next)
     }
 }
@@ -246,9 +255,11 @@ impl RetainedPayload for UsConfiguration {
             grant,
             excluded,
             ucd_origin_hz,
+            ucd_channel_id,
         } = self;
         sum([
             ucd_origin_hz.retained_children(),
+            ucd_channel_id.retained_children(),
             waveform.retained_children(),
             profiles.retained_children(),
             grant.retained_children(),
@@ -266,6 +277,7 @@ impl UsConfiguration {
         let Self {
             waveform: _,
             ucd_origin_hz: _,
+            ucd_channel_id: _,
             profiles,
             grant,
             excluded,

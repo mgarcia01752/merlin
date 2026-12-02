@@ -109,6 +109,8 @@ Actual reports also expose [recovery and decoder views](../upstream/recovery.md)
 dictionaries from typed Rust projections. They preserve partial coverage and
 independent source/decoder outcomes without exporting a whole report.
 
+Use `report.has_iuc_performance()` before calling `report.iuc_performance(first_carrier=0, carrier_count=0)`. This immutable window carries native per-carrier MER and loading along with whole-run decoder and independent verification totals. See the [measurement and window contract](../upstream/recovery.md#read-iuc-performance).
+
 The [QAM reference/pairing API](../upstream/qam-views.md) supplies compatible
 backend-normalized observations, canonical labels and exact original stage
 associations through `qam_constellation(...)` and `qam_pairing(...)`.

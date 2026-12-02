@@ -88,6 +88,8 @@ pub(crate) struct Trace {
 /// Immutable after-run retention owner; recording is passive and crate-private.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct ObservationStore {
+    #[serde(skip)]
+    pub(crate) performance: super::iuc_performance::PerformanceStore,
     limit: usize,
     traces: BTreeMap<Tap, Trace>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -129,8 +131,19 @@ impl ObservationStore {
             },
             traces,
             receiver_estimates: None,
+            performance: Default::default(),
         })
     }
+    /// Preallocates the receiver-performance shape shared by execution and retention admission.
+    pub(crate) fn prepare_performance(&mut self, fft_bins: usize, iteration_limit: usize) {
+        let carriers = if self.limit > 0 && self.traces.contains_key(&Tap::RxEqualized) {
+            fft_bins
+        } else {
+            0
+        };
+        self.performance = super::iuc_performance::PerformanceStore::new(carriers, iteration_limit);
+    }
+
     /// Returns an owned bounded QAM snapshot for `tap` and optional `loading`.
     ///
     /// `maximum` is 1..4096. Missing/unretained data is a typed unavailable result,
@@ -281,11 +294,13 @@ impl RetainedPayload for ObservationStore {
     /// Checked additional payload/entry/shared-root quantities; no cloning or science.
     fn retained_children(&self) -> Option<RetainedFootprint> {
         let Self {
+            performance,
             limit,
             traces,
             receiver_estimates,
         } = self;
         sum([
+            performance.retained_children(),
             limit.retained_children(),
             traces.retained_children(),
             receiver_estimates.retained_children(),
@@ -338,6 +353,7 @@ impl ObservationStore {
     /// Unit; values, missing history, keys and recording order remain unchanged.
     pub(crate) fn compact_report_payload(&mut self) {
         let Self {
+            performance: _, // Both vectors retain their exact initial sizes.
             limit: _,
             traces,
             receiver_estimates,
