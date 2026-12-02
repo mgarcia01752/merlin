@@ -731,8 +731,21 @@ fn sweep_rejects_complete_invalid_selection_atomically_and_keeps_current_edited_
 fn payload_policy_plans_and_recovers_only_requested_prbs_bits() {
     use fec_codec::parameters::BCH_INPUT_BITS;
     use merlin_api::ExecutionPolicy;
-    // Cover a single bit, partial octet, Ethernet-sized payload and a crossing word.
-    for requested_bits in [1, 13, 1500 * 8, BCH_INPUT_BITS as u64 + 5] {
+    let mut empty_payload = options();
+    empty_payload.execution_policy = ExecutionPolicy::Payload { requested_bits: 0 };
+    assert!(Simulation::prepare_full_loop(inputs(), empty_payload).is_err());
+    let octet_bits = u64::from(u8::BITS);
+    let word_bits = BCH_INPUT_BITS as u64;
+    // Exercise the two sides of an octet, a typical packet, and exact and crossing BCH words.
+    for requested_bits in [
+        1,
+        octet_bits - 1,
+        octet_bits,
+        13,
+        1500 * octet_bits,
+        word_bits,
+        word_bits + 5,
+    ] {
         let mut run = options();
         run.execution_policy = ExecutionPolicy::Payload { requested_bits };
         let request = Simulation::prepare_full_loop(inputs(), run).unwrap();

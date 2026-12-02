@@ -359,10 +359,26 @@ fn no_transmission_grants_preserve_legacy_source_and_unavailable_observations() 
         ExperimentConfig::new(us, configuration.source_seed, configuration.receiver).unwrap();
     let mut session = Simulation::new(options).unwrap();
     session.configure(configuration).unwrap();
+    let before = session.options().clone();
+    let positive_payload = merlin_api::ExecutionPolicy::Payload { requested_bits: 1 };
+    for error in [
+        session.execution_plan(positive_payload).unwrap_err(),
+        session.set_execution_policy(positive_payload).unwrap_err(),
+    ] {
+        assert!(matches!(
+            error,
+            ApiError::Domain(PhyError::InvalidInput {
+                field: "experiment.payload_capacity"
+            })
+        ));
+    }
+    assert_eq!(session.options(), &before);
     let report = check_legacy_parity(&mut session);
     assert_eq!(report.generated_source_bits, 0);
     assert_eq!(report.compared_source_bits, 0);
     assert!(report.grants.iter().all(|grant| grant.words.is_empty()));
+    assert_eq!(report.execution.transmitted_bits, Some(0));
+    assert_eq!(report.ber, None);
     assert!(!report.reference_recovered);
 }
 

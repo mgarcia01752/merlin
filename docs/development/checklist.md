@@ -710,11 +710,11 @@ The strategy's risk expansion applies to every level; preserve all criteria belo
 
 <a id="task-prbs-length-01"></a>
 - [ ] **PRBS-LENGTH-01** Establish shared execution policy and quantity conversions. Verify each direction supplies exactly the meaningful source prefix through the real loop, including finite file/fill. [Architecture](../architecture.md#requested-prbs-payload-length) · [REQ-PRBS-LENGTH-01](../requirements.md#req-prbs-length-01) · [Acceptance](features/simulation-control/design.md#validation).
-  The [DS source-probe regression](features/simulation-control/validation.md#downstream-meaningful-source-observation) records exact PRBS and binary-file observation after excluding coding padding.
+  The [DS source-probe regression](features/simulation-control/validation.md#downstream-meaningful-source-observation) records exact PRBS and binary-file observation after excluding coding padding. The [DS full-loop test](../../crates/ofdm/tests/api_full_loop.rs) passed zero-length rejection plus 1, 7, 8, 13, 12,000, 14,232 and 14,237 meaningful bits through real TX/RX for each positive request.
 
 <a id="task-exec-plan"></a>
 - [ ] **EXEC-PLAN** Validate DS packer and US grant previews against actual allocations and limits. Verify represented fixed MAP inputs preserve admission rules. [Architecture](../architecture.md#requested-prbs-payload-length) · [REQ-EXEC-PLAN](../requirements.md#req-exec-plan) · [Acceptance](features/simulation-control/design.md#validation).
-  Acceptance depends on [PRBS-LENGTH-01](#task-prbs-length-01). See the [DS 1 MiB run](features/simulation-control/validation.md#one-mib-downstream-execution-under-load).
+  Acceptance depends on [PRBS-LENGTH-01](#task-prbs-length-01). See the [DS 1 MiB run](features/simulation-control/validation.md#one-mib-downstream-execution-under-load). The [US zero-capacity grant regression](../../crates/ofdma/tests/report_retention.rs) passed for preview and apply. A positive payload on an empty grant returns the specific capacity error and preserves the original allocation-driven session. That session transmits zero bits and reports unavailable BER.
 
 <a id="task-exec-results"></a>
 - [ ] **EXEC-RESULTS** Validate meaningful runtime counters, BER, pause, cancellation and separate physical overhead in both directions. [Architecture](../architecture.md#requested-prbs-payload-length) · [REQ-EXEC-RESULTS](../requirements.md#req-exec-results) · [Acceptance](features/simulation-control/design.md#validation).
