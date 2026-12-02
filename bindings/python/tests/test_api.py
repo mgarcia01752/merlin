@@ -254,6 +254,33 @@ class DerivedBandwidthTests(unittest.TestCase):
 
 
 class SimulationTests(unittest.TestCase):
+    def test_execution_policy_preview_and_apply_through_both_controller_names(self):
+        """The public alias previews passively and runs the last admitted exact policy."""
+        from merlin import downstream
+        from merlin.common import payload_policy
+
+        self.assertIs(downstream.Merlin, downstream.Simulation)
+        session, _ = configured()
+        allocation = {"mode": "allocation"}
+        payload = payload_policy(7, "bits")
+        allocation_plan, = downstream.Merlin.plan_execution(session, allocation)
+        payload_plan, = downstream.Simulation.plan_execution(session, payload)
+        self.assertEqual(payload_plan["policy"], payload)
+        self.assertGreater(allocation_plan["codewords"], payload_plan["codewords"])
+
+        def observed_words():
+            entry, = session.run()
+            self.assertEqual(entry.status, downstream.RunStatus.Complete)
+            return entry.report.to_dict()["report"]["all_completed_fec"]["counters"]["total_cw"]
+
+        self.assertEqual(observed_words(), allocation_plan["codewords"])
+        downstream.Simulation.set_execution_policy(session, payload)
+        with self.assertRaises(downstream.ApiError):
+            downstream.Merlin.set_execution_policy(session, payload_policy(2**64 - 1, "bits"))
+        self.assertEqual(observed_words(), payload_plan["codewords"])
+        downstream.Merlin.set_execution_policy(session, allocation)
+        self.assertEqual(observed_words(), allocation_plan["codewords"])
+
     def test_idle_load_reload_and_legacy_alias(self):
         """Empty sessions fail safely and reload preserves captured identifiers."""
         self.assertIs(m.Merlin, m.Simulation)
