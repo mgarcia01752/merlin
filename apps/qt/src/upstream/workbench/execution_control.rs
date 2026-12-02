@@ -28,6 +28,11 @@ fn planning_error(
         return error.to_string();
     };
     match cause {
+        PhyError::ResourceLimit {
+            field: "experiment.schedule_extent",
+        } => {
+            format!("The physical schedule for {bits} bits exceeds the range of the simulator’s time or position counters. Enter a smaller amount.")
+        }
         PhyError::ResourceLimit { field } => {
             let resource = match *field {
                 "experiment.payload_grants" => "the synthetic grant limit",
@@ -210,25 +215,28 @@ mod tests {
     fn rejected_payload_explains_the_native_limit_and_accepts_a_corrected_entry() {
         let mut model = configured(ApplicationSessions::desktop().unwrap());
         let original = model.key;
+        // The bit count fits the input type, but this project's physical sample count cannot.
+        let oversized = json!({"mode":"payload","value":u64::MAX.to_string(),"unit":"bits"});
         model
-            .execution_control(r#"{"mode":"payload","value":"1","unit":"mib"}"#, true)
+            .execution_control(&oversized.to_string(), true)
             .unwrap();
         wait_for(|| model.poll()["preparing"] == false);
         let status = model.execution_status();
         let message = status["error"].as_str().unwrap();
         assert!(
-            message.contains("8388608 bits") && message.contains("smaller amount"),
+            message.contains(&u64::MAX.to_string()) && message.contains("smaller amount"),
             "{message}"
         );
         assert_eq!(model.key, original);
         assert_eq!(status["policy"]["mode"], "allocation");
 
-        model.execution_control(ENTRY, true).unwrap();
+        let hundred_mib = r#"{"mode":"payload","value":"100","unit":"mib"}"#;
+        model.execution_control(hundred_mib, true).unwrap();
         wait_for(|| model.poll()["preparing"] == false);
         assert_eq!(model.execution_status()["error"], "");
         assert_eq!(
             model.execution_status()["policy"]["requested_bits"],
-            "12000"
+            "838860800"
         );
     }
 

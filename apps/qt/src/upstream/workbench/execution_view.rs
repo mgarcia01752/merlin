@@ -196,10 +196,8 @@ fn report_presentation(report: &BatchReport, run: &str, previous: bool) -> (Valu
         .clone()
         .filter(|grant| grant.compared_bits == 0)
         .count();
-    let omitted = report
-        .grants
-        .len()
-        .saturating_sub(MAX_VERIFICATION_GRANT_BARS);
+    let shown = viewed.len();
+    let omitted = verification.started_grants.saturating_sub(shown);
     let errors = bars(
         viewed
             .filter(|grant| grant.compared_bits > 0)
@@ -226,7 +224,7 @@ fn report_presentation(report: &BatchReport, run: &str, previous: bool) -> (Valu
             "recovery":recovery,"word_errors":errors,"recovery_heading":"Generated source bits",
             "error_heading":"Bit errors by grant","error_axis":"Original grant ID",
             "recovery_scope":"All actually generated source bits in this batch.",
-            "error_scope":format!("First {MAX_VERIFICATION_GRANT_BARS} started grants. Omitted grants: {omitted}. Without compared bits: {skipped}.")}),
+            "error_scope":format!("Showing the first {shown} started grants. Omitted grants: {omitted}. Without compared bits: {skipped}.")}),
         json!({"status":status,"reason":summary}),
     )
 }

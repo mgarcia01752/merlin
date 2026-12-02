@@ -134,6 +134,7 @@ impl Simulation {
             status: RunStatus::Idle,
             grants: Vec::new(),
             not_started_grants: Vec::new(),
+            streamed_grants: None,
             generated_source_bits: 0,
             compared_source_bits: 0,
             unverified_source_bits: 0,
@@ -366,6 +367,90 @@ mod tests {
             Some(COMPLETED_GRANTS_BEFORE_CANCELLATION as u64)
         );
         assert_eq!(partial.not_started_grants.len(), 1);
+    }
+
+    #[test]
+    fn streamed_failed_decisions_after_detail_limit_match_full_history() {
+        let mut session = observed_linear_session(1);
+        let mut configuration = session.configuration.clone().unwrap();
+        // Suppress the received waveform to exercise real parity failures and BER.
+        configuration.channel.taps = vec![crate::types::Iq::default()];
+        configuration.receiver = crate::configuration::ReceiverConfig::new(
+            crate::configuration::Estimator::FrameFlatLs,
+            configuration.receiver.variance(),
+            configuration.receiver.power_floor(),
+            2,
+        )
+        .unwrap();
+        session.configure(configuration).unwrap();
+        let requested_bits = 100 * 1024 * 1024 * 8;
+        session
+            .set_execution_policy(merlin_api::ExecutionPolicy::Payload { requested_bits })
+            .unwrap();
+        let plan = session.preview().unwrap();
+        let retained = plan.retained_grant_limit().unwrap();
+        let completed = retained + 2;
+        let scheduled = plan.scheduled_grants().unwrap();
+        assert!(scheduled > completed + retained);
+        let bound = session.batch_report_retained_bound().unwrap();
+        let control = RunControl::new();
+        control.cancel_after_completed_grants_for_test(completed);
+        let partial = session.run_with_control_bounded(&control, bound).unwrap();
+        let counters = partial.streamed_grants.unwrap();
+        let verified = partial.verification().unwrap();
+        assert_eq!(verified.status, RunStatus::Cancelled);
+        assert_eq!(verified.started_grants, completed);
+        assert_eq!(verified.completed_grants, completed);
+        assert_eq!(verified.not_started_grants, scheduled - completed);
+        assert_eq!(partial.grants.len(), retained);
+        let first = partial.configuration.us_configuration.grant().id + completed as u64;
+        assert_eq!(counters.first_not_started_grant, Some(first));
+        assert_eq!(
+            partial.not_started_grants,
+            (first..first + retained as u64).collect::<Vec<_>>()
+        );
+        assert_eq!(control.progress().emitted_samples, counters.emitted_samples);
+        assert_eq!(control.progress().completed_grants, completed);
+        assert_eq!(control.progress().execution, partial.execution);
+        assert!(fits(partial.retained_footprint().unwrap(), bound));
+        assert!(matches!(
+            partial.fec_words(crate::instruments::FecWordRequest {
+                grant_index: retained,
+                ..Default::default()
+            }),
+            Err(crate::PhyError::Unsupported {
+                field: "fec_view.grant_not_retained"
+            })
+        ));
+
+        let mut options = session.options().clone();
+        options.execution_policy = merlin_api::ExecutionPolicy::Allocation;
+        options.grants = completed;
+        session.set_options(options).unwrap();
+        let full = session.run().unwrap();
+        assert!(full.streamed_grants.is_none());
+        assert_eq!(full.status, RunStatus::Completed);
+        assert_eq!(partial.generated_source_bits, full.generated_source_bits);
+        assert_eq!(partial.compared_source_bits, full.compared_source_bits);
+        assert_eq!(partial.bit_errors, full.bit_errors);
+        assert!(partial.bit_errors > 0);
+        assert_eq!(partial.ber, full.ber);
+        assert_eq!(
+            counters.emitted_samples,
+            full.grants.iter().map(|g| g.emitted_samples).sum::<usize>()
+        );
+        assert_eq!(
+            counters.received_samples,
+            full.grants
+                .iter()
+                .map(|g| g.received_samples)
+                .sum::<usize>()
+        );
+        let mut expected = full.fec_summary().unwrap();
+        assert!(expected.nonconverged_words > 0 && expected.parity_invalid_words > 0);
+        expected.planned_words = plan.codewords;
+        expected.pending_words = plan.codewords - expected.completed_words;
+        assert_eq!(partial.fec_summary().unwrap(), expected);
     }
 
     #[test]

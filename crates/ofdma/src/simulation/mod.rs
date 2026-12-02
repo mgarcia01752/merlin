@@ -7,12 +7,14 @@
  */
 //! Bounded frozen requests, lifecycle and source comparison outside normal RX.
 mod control;
+mod grant_summary;
 mod payload;
 mod report;
 pub(crate) mod report_retention;
 mod request;
 mod run;
 pub use control::{ProgressSnapshot, RunControl, RunStatus};
+pub use grant_summary::StreamedGrantSummary;
 pub use report::{BatchReport, GrantReport, RunFailure};
 pub use request::{preview, ExperimentConfig, ExperimentOptions, ExperimentPreview};
 pub use run::run;

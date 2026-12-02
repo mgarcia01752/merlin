@@ -8,7 +8,7 @@
  */
 //! Whole-job admission, separate from normative per-stage geometry.
 use crate::{
-    configuration::{Numerology, ReceiverConfig, UsConfiguration, MAX_JOB_SAMPLES},
+    configuration::{ReceiverConfig, UsConfiguration, MAX_JOB_SAMPLES, SAMPLE_RATE_HZ},
     error::{invalid, limit},
     grant::{select, GrantPlan},
     resources::ResourcePlan,
@@ -108,16 +108,25 @@ impl ExperimentConfig {
 
 /// Maximum explicit allocation repetitions admitted from a caller or saved project.
 const MAX_CONFIGURED_GRANTS: usize = 256;
-const NANOS_PER_SECOND: u64 = 1_000_000_000;
+const MAX_DECISIONS: usize = 16_777_216;
+const MAX_DEMAPPER_WORK: usize = 268_435_456;
+/// Detail prefix for payload schedules that exceed the historical whole-job budgets.
+const STREAMED_GRANT_DETAILS: usize = 8;
+const NANOS_PER_SECOND: u128 = 1_000_000_000;
 
-/// Gives a finite count bound before multiplying samples, decisions or demapper work.
-/// A payload grant must transmit at least one useful symbol of the smallest admitted
-/// FFT. Actual geometry, guards and received channel support further constrain the run.
-fn grant_count_limit(policy: ExecutionPolicy) -> usize {
-    match policy {
-        ExecutionPolicy::Allocation => MAX_CONFIGURED_GRANTS,
-        ExecutionPolicy::Payload { .. } => MAX_JOB_SAMPLES / Numerology::Khz50.fft_len(),
+/// Checks that the required grants fit and returns the largest affordable window.
+/// An empty grant consumes none of this resource.
+fn grant_window(
+    units_per_grant: usize,
+    budget: usize,
+    required_grants: usize,
+    field: &'static str,
+) -> PhyResult<usize> {
+    let available = budget.checked_div(units_per_grant).unwrap_or(usize::MAX);
+    if required_grants > available {
+        return Err(limit(field));
     }
+    Ok(available)
 }
 
 /// Finite caller budgets; maxima are application policy, not modem requirements.
@@ -128,11 +137,12 @@ pub struct ExperimentOptions {
     pub execution_policy: ExecutionPolicy,
     /// Explicit sequential grants; never a capture Cartesian product.
     pub grants: usize,
-    /// Cumulative emitted sample budget, at most 16,777,216.
+    /// Received sample budget including channel support. Applies across all grants in
+    /// allocation mode or when explicitly lowered. The default bounds one payload grant.
     pub maximum_samples: usize,
     /// External transport split, 1..65536 samples, independent of symbols.
     pub chunk_samples: usize,
-    /// Monotonic runtime, 1..300000 milliseconds.
+    /// Active timeout, 1..300000 ms, per grant on extended payloads and per job otherwise.
     pub timeout_ms: u64,
     /// Total retained passive I/Q observations across all taps, 0..65536.
     pub retained_points: usize,
@@ -199,6 +209,9 @@ pub struct ExperimentPreview {
     pub source_bits: usize,
     /// Cumulative codeword trials, excluding no-transmission grants.
     pub codewords: usize,
+    /// Number of initial grants whose full decision detail fits the admitted window.
+    #[serde(skip)]
+    pub(crate) retained_grants: usize,
     /// All retained profile identifiers, without hardcoded catalogs.
     pub profile_ids: Vec<u16>,
 }
@@ -209,8 +222,19 @@ impl ExperimentPreview {
         self.execution
             .grants
             .and_then(|n| usize::try_from(n).ok())
-            .filter(|n| (1..=grant_count_limit(self.execution.policy)).contains(n))
+            .filter(|&n| {
+                n > 0 && (!self.execution.policy.is_allocation() || n <= MAX_CONFIGURED_GRANTS)
+            })
             .ok_or_else(|| invalid("experiment.scheduled_grants"))
+    }
+
+    /// Returns the maximum number of initial grant reports retained in this schedule.
+    /// Previously admissible schedules preserve their complete per-grant detail.
+    pub(crate) fn retained_grant_limit(&self) -> PhyResult<usize> {
+        if !(1..=self.scheduled_grants()?).contains(&self.retained_grants) {
+            return Err(invalid("experiment.retained_grants"));
+        }
+        Ok(self.retained_grants)
     }
 }
 
@@ -227,107 +251,132 @@ pub fn preview(
     let us = &config.us_configuration;
     let resources = ResourcePlan::new(us)?;
     let plan = select(resources.grant_bits)?;
-    let (grants, source_bits) = match options.execution_policy {
-        ExecutionPolicy::Allocation => (options.grants, plan.source_bits * options.grants),
-        ExecutionPolicy::Payload { requested_bits } => {
-            let bits =
-                usize::try_from(requested_bits).map_err(|_| limit("experiment.requested_bits"))?;
-            if plan.source_bits == 0 {
-                return Err(invalid("experiment.payload_capacity"));
-            }
-            let required = bits.div_ceil(plan.source_bits);
-            if required > grant_count_limit(options.execution_policy) {
-                return Err(limit("experiment.payload_grants"));
-            }
-            (required, bits)
-        }
+    let requested_bits = options
+        .execution_policy
+        .requested_bits()
+        .map(usize::try_from)
+        .transpose()
+        .map_err(|_| limit("experiment.schedule_extent"))?;
+    let grants = match requested_bits {
+        Some(bits) if plan.source_bits > 0 => bits.div_ceil(plan.source_bits),
+        Some(_) => return Err(invalid("experiment.payload_capacity")),
+        None => options.grants,
     };
-    let support = if plan.transmit {
+    let total = |per_grant: usize| {
+        per_grant
+            .checked_mul(grants)
+            .ok_or_else(|| limit("experiment.schedule_extent"))
+    };
+    let grant_samples = if plan.transmit {
         us.grant().frames * us.waveform().frame_symbols() * us.waveform().stride()
             + us.waveform().rolloff()
             + config.guards.validate(us.grant().epoch_sample)?
     } else {
         0
     };
-    let samples = support
-        .checked_mul(grants)
-        .ok_or_else(|| limit("experiment.samples"))?;
-    let received = samples
-        .checked_add(if plan.transmit {
-            config
-                .channel
-                .extra_samples()?
-                .checked_mul(grants)
-                .ok_or_else(|| limit("experiment.channel_tail"))?
+    let received_per_grant = if plan.transmit {
+        grant_samples + config.channel.extra_samples()?
+    } else {
+        0
+    };
+    let allocation = options.execution_policy.is_allocation();
+    let active_grants = if allocation { grants } else { 1 };
+    let sample_window = grant_window(
+        received_per_grant,
+        options.maximum_samples,
+        if options.maximum_samples < MAX_JOB_SAMPLES {
+            grants
         } else {
-            0
+            active_grants
+        },
+        "experiment.samples",
+    )?;
+    let samples = total(grant_samples)?;
+    let received = total(received_per_grant)?;
+    let scheduled_frames = total(us.grant().frames)?;
+    let check_end = |start: u64, count: usize, allocation_field| {
+        start.checked_add(count as u64).ok_or_else(|| {
+            limit(if allocation {
+                allocation_field
+            } else {
+                "experiment.schedule_extent"
+            })
         })
-        .ok_or_else(|| limit("experiment.received_samples"))?;
-    if received > options.maximum_samples {
-        return Err(limit("experiment.samples"));
-    }
-    (us.grant().epoch_sample - config.guards.leading as u64)
-        .checked_add(received as u64)
-        .ok_or_else(|| limit("experiment.end"))?;
-    us.grant()
-        .id
-        .checked_add(grants as u64)
-        .ok_or_else(|| limit("experiment.grant_ids"))?;
-    us.grant()
-        .first_frame
-        .checked_add((us.grant().frames * grants) as u64)
-        .ok_or_else(|| limit("experiment.frame_ids"))?;
-    let retained: usize = plan
+    };
+    check_end(
+        us.grant().epoch_sample - config.guards.leading as u64,
+        received,
+        "experiment.end",
+    )?;
+    check_end(us.grant().id, grants, "experiment.grant_ids")?;
+    check_end(
+        us.grant().first_frame,
+        scheduled_frames,
+        "experiment.frame_ids",
+    )?;
+    let decisions_per_grant = plan
         .codewords
         .iter()
         .map(|word| word.code.parameters().codeword_bits + word.information_bits * 2)
         .sum();
-    if retained
-        .checked_mul(grants)
-        .is_none_or(|count| count > 16_777_216)
-    {
-        return Err(limit("experiment.result_decisions"));
-    }
-    let work = resources
+    let decision_window = grant_window(
+        decisions_per_grant,
+        MAX_DECISIONS,
+        active_grants,
+        "experiment.result_decisions",
+    )?;
+    let work_per_grant = resources
         .visits
         .iter()
         .filter(|cell| cell.loading > 0)
         .try_fold(0_usize, |sum, cell| {
             sum.checked_add((1_usize << cell.loading) * (cell.loading as usize + 1))
         })
+        .and_then(|work| work.checked_mul(us.grant().frames))
         .ok_or_else(|| limit("experiment.demapper_work"))?;
-    if work
-        .checked_mul(us.grant().frames)
-        .and_then(|v| v.checked_mul(grants))
-        .is_none_or(|count| count > 268_435_456)
-    {
-        return Err(limit("experiment.demapper_work"));
-    }
-    let capacity = plan.source_bits * grants;
-    let frames = if plan.transmit {
-        us.grant().frames * grants
+    let work_window = grant_window(
+        work_per_grant,
+        MAX_DEMAPPER_WORK,
+        active_grants,
+        "experiment.demapper_work",
+    )?;
+    let window = sample_window.min(decision_window).min(work_window);
+    let retained_grants = if grants <= window {
+        grants
     } else {
-        0
+        window.min(STREAMED_GRANT_DETAILS)
     };
-    // Round the TX support (including guards/rolloff) up to the next nanosecond.
-    let duration_ns = (samples as u64 * NANOS_PER_SECOND)
-        .div_ceil(u64::from(crate::configuration::SAMPLE_RATE_HZ));
+    let capacity = total(plan.source_bits)?;
+    let source_bits = requested_bits.unwrap_or(capacity);
+    let frames = if plan.transmit { scheduled_frames } else { 0 };
+    let symbols = frames
+        .checked_mul(us.waveform().frame_symbols())
+        .ok_or_else(|| limit("experiment.schedule_extent"))?;
+    let codewords = total(plan.codewords.len())?;
+    let coding_padding = total(plan.information_fill_bits)?;
+    // The same physical positions bound emitted overhead and actual decoder decision changes.
+    total(plan.capacity_bits)?;
+    // The nanosecond numerator can exceed u64 even when the final duration fits.
+    let duration_ns =
+        u64::try_from((samples as u128 * NANOS_PER_SECOND).div_ceil(u128::from(SAMPLE_RATE_HZ)))
+            .map_err(|_| limit("experiment.schedule_extent"))?;
     Ok(ExperimentPreview {
         execution: ExecutionPlan {
             policy: options.execution_policy,
             capacity_bits: capacity as u64,
-            symbols: Some((frames * us.waveform().frame_symbols()) as u64),
+            symbols: Some(symbols as u64),
             frames: Some(frames as u64),
             grants: Some(grants as u64),
-            codewords: (plan.codewords.len() * grants) as u64,
+            codewords: codewords as u64,
             duration_ns: Some(duration_ns),
-            coding_padding_bits: Some((plan.information_fill_bits * grants) as u64),
+            coding_padding_bits: Some(coding_padding as u64),
             transport_padding_bits: Some((capacity - source_bits) as u64),
         },
         scheduled_samples: samples,
         received_samples: received,
         source_bits,
-        codewords: plan.codewords.len() * grants,
+        codewords,
+        retained_grants,
         profile_ids: us.profiles().iter().map(|profile| profile.id()).collect(),
         grant_plan: plan,
     })
@@ -402,6 +451,7 @@ impl RetainedPayload for ExperimentPreview {
             received_samples,
             source_bits,
             codewords,
+            retained_grants,
             profile_ids,
         } = self;
         sum([
@@ -411,6 +461,7 @@ impl RetainedPayload for ExperimentPreview {
             received_samples.retained_children(),
             source_bits.retained_children(),
             codewords.retained_children(),
+            retained_grants.retained_children(),
             profile_ids.retained_children(),
         ])
     }

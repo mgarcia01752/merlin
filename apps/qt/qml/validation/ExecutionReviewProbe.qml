@@ -25,8 +25,8 @@ Timer {
     readonly property bool popupOnly: scenario.includes("popup")
     readonly property bool millionBitRun: reviewRejection && !downstream
     readonly property string reportedAmountBits: "1000000"
-    // One MiB exceeds this upstream example's resource limits; zero is invalid in both PHYs.
-    readonly property string invalidAmount: downstream ? "0" : "8388608"
+    // The largest unsigned bit count overflows the physical schedule in this configuration.
+    readonly property string invalidAmount: downstream ? "0" : "18446744073709551615"
     readonly property string inputBytes: "1500"
     readonly property string receiptBits: millionBitRun ? reportedAmountBits : "12000"
     property double startedAt: Date.now()

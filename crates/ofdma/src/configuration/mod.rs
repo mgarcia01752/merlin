@@ -47,7 +47,7 @@ pub const MAX_RESOURCE_CELLS: usize = 1_048_576;
 pub const MAX_CODED_BITS: usize = 1_048_576;
 /// Maximum codewords per grant, bounded before codec/output allocation.
 pub const MAX_CODEWORDS: usize = 4096;
-/// Maximum cumulative emitted sample count admitted per job.
+/// Maximum received samples per allocation or per active grant window in payload mode.
 pub const MAX_JOB_SAMPLES: usize = 16_777_216;
 
 /// Immutable validated geometry/inventory/grant, without source/channel truth.

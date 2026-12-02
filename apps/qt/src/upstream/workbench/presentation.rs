@@ -24,7 +24,7 @@ impl Model {
             json!({"run":token.run.to_string(),"status":report.status,
                 "bits_tested":report.compared_source_bits,"bit_errors":report.bit_errors,
                 "ber":report.ber,"reference_recovered":report.reference_recovered,
-                "completed_grants":report.grants.iter().filter(|grant| grant.completed).count(),
+                "completed_grants":report.execution.grants,
                 "unverified_source_bits":report.unverified_source_bits})
         });
         let execution = self.execution_presentation(progress.as_ref());

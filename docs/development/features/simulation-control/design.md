@@ -53,3 +53,16 @@ A 1,000,000-bit request on the original upstream ideal 50 kHz project requires 5
 | [Upstream Qt adapter](../../../../apps/qt/src/upstream/workbench/execution_control.rs) | Use typed public planner errors to explain which resource prevented execution. Keep scientific capacity and accepted policy in Rust. Exercise the production window with the original upstream configuration. |
 
 The [architecture](../../../architecture.md#requested-prbs-payload-length), [planning requirement](../../../requirements.md#req-exec-plan) and [client requirement](../../../requirements.md#req-exec-clients) govern this correction. It changes simulator admission and presentation. The existing scientific reference planes and modulation, FEC and scheduling geometry continue to apply.
+
+## Long finite upstream payloads
+
+[EXEC-US-LONG](../../checklist.md#task-exec-us-long) extends [REQ-EXEC-PLAN](../../../requirements.md#req-exec-plan) and [REQ-EXEC-RESULTS](../../../requirements.md#req-exec-results) under the [existing execution architecture](../../../architecture.md#requested-prbs-payload-length). The 100 MiB acceptance case uses the shipped ideal 50 kHz project. Native Rust owns the schedule, counters and results consumed by Qt and Python.
+
+| Owner | Contract |
+| --- | --- |
+| [Planner](../../../../crates/ofdma/src/simulation/request.rs) | Calculate the required grants and totals without enumerating the schedule. Bound a single grant's scientific work. Preserve smaller explicit user budgets, fixed MAP admission, and checked arithmetic for source, sample epochs, grant identities and duration. |
+| [Grant loop](../../../../crates/ofdma/src/simulation/run.rs) | Keep one source/verifier pair and control handle across grants. Accumulate progress, FEC flags and actual BER from every decoded word. Free detailed grant results past the retained prefix. Bound unstarted-grant detail on Stop. Preserve complete detail and prior timeouts on previously admitted schedules. Long schedules use a grant watchdog. |
+| [Report reservation](../../../../crates/ofdma/src/simulation/report_retention.rs) and [recovery instruments](../../../../crates/ofdma/src/instruments/recovery.rs) | Distinguish whole-run totals from the bounded prefix. Bound future result storage before first transmission and report omitted detail explicitly. |
+| [Qt execution view](../../../../apps/qt/src/upstream/workbench/execution_view.rs) and [native Python acceptance](../../../../bindings/python/tests/test_upstream_execution_policy.py) | Apply exact MiB input using the existing Rust API. Exercise Save/Open, complete totals, retained detail, Stop and oversized integer diagnostics. |
+
+The scientific grant geometry, padding rules, receiver and independent verifier remain those in [scientific references](#scientific-references). Extending a finite payload changes simulator scheduling and result retention. It adds no new DOCSIS operating mode.

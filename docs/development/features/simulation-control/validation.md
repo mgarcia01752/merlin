@@ -111,13 +111,13 @@ The offline Linux x86-64 CPython 3.10 wheel passed all 239 installed tests using
 
 The integrated checkout passed `python3 tools/validation/api_operation_matrix.py` with the fresh Rust and wheel inventories and 59 matching tracked execution records. An initial check selected records by filename and missed the older RxMER Designer receipt. The complete check selected by recorded test cases, including [that earlier receipt](../upstream-synthetic-rxmer/designer-api-results.json). The [checklist audit](../../checklist-review.md#current-checklist-reconciliation) preserves the earlier snapshot. Structural traceability, Markdown links and all 43 traceability regressions passed.
 
-These results cover finite allocation and payload modes on the development Linux host. A DS 1 MiB request passed; the upstream fixture explicitly rejected 1 MiB under its admitted limits. Continuous execution remains a [separate milestone](design.md#contracts-and-ownership). Desktop installation, hosted CI, distribution publishing and external receiver interoperability have their own evidence. No new release packaging or remote validation was run for this local feature.
+At the original finite-execution acceptance, a DS 1 MiB request passed; the upstream fixture explicitly rejected 1 MiB under its admitted limits. Continuous execution remains a [separate milestone](design.md#contracts-and-ownership). Desktop installation, hosted CI, distribution publishing and external receiver interoperability have their own evidence. No new release packaging or remote validation was run for this local feature.
 
 ## Payload amount and error popup regression
 
 [Planning and client correction](design.md#exec-clients-and-exec-plan-payload-entry-correction) · [REQ-EXEC-PLAN](../../../requirements.md#req-exec-plan) · [REQ-EXEC-CLIENTS](../../../requirements.md#req-exec-clients) · [Execution tasks](../../checklist.md#task-exec-clients) · [Engineer guide and renders](../../../user/simulation/execution-control.md#how-much-data-can-i-send)
 
-At `6308b885`, the installed native planner returned `experiment.payload_grants` for 1,000,000 bits on the original ideal 50 kHz workbench. The same saved project admitted 1,976 meaningful bits in one grant. The [planner correction](../../../../crates/ofdma/src/simulation/request.rs) preserves the 256-grant limit on manually configured repetitions and validates payload-generated schedules against the workload and storage limits.
+This section records the earlier single-window implementation. At `6308b885`, the installed native planner returned `experiment.payload_grants` for 1,000,000 bits on the original ideal 50 kHz workbench. The same saved project admitted 1,976 meaningful bits in one grant. The [planner correction](../../../../crates/ofdma/src/simulation/request.rs) preserves the 256-grant limit on manually configured repetitions and validates payload-generated schedules against the workload and storage limits.
 
 | Check on the development VM | Observed result |
 | --- | --- |
@@ -128,3 +128,16 @@ At `6308b885`, the installed native planner returned `experiment.payload_grants`
 | [Installed native Python](../../../../bindings/python/tests/test_upstream_execution_policy.py) | A new local Linux CPython 3.10 wheel passed all three upstream execution-policy cases. Real runs through the same public session compared 1,229,072 bits on ideal 50 kHz and 1,370,200 bits on ideal 25 kHz with zero errors. On each project exactly one extra bit was rejected at the received-sample limit. |
 
 Local captures, payload counters, exact bound probes and test logs are retained under `docs/development/local/simulation-control/payload-correction/`. Qt used its software renderer and offscreen platform. Rust formatting, all-target Clippy for the OFDMA and Qt crates, the Qt API boundary, UI skill validation and documentation traceability passed. It adds no specification-derived PHY change, file-format migration, installed desktop upgrade or release.
+
+## Long finite upstream execution
+
+[EXEC-US-LONG](../../checklist.md#task-exec-us-long) · [Execution design](design.md#long-finite-upstream-payloads) · [Planner](../../../../crates/ofdma/src/simulation/request.rs) · [Grant loop](../../../../crates/ofdma/src/simulation/run.rs) · [Result bounds](../../../../crates/ofdma/src/simulation/report_retention.rs)
+
+| Executed check | Observed result |
+| --- | --- |
+| Locked release tests for `docsis-ofdma` | 195 passed. One existing test remained ignored. The [planner regressions](../../../../crates/ofdma/tests/execution_policy.rs) exercised 100 MiB and much larger representable requests on both ideal numerologies, explicit lower budgets, indivisible-grant rejection, fixed MAP rules and whole-schedule arithmetic overflow. |
+| [Bounded report test](../../../../crates/ofdma/src/api/session/report_retention.rs) | Cancelled a 100 MiB job after ten full grants on a destructive channel. Eight grant details were retained. The ten-grant full-detail reference agreed on FEC flags, sample counts, source comparisons and BER, including the two grants beyond the detail prefix. |
+| [Native Python payload policy](../../../../bindings/python/tests/test_upstream_execution_policy.py) | Five installed-wheel tests passed. The ideal 50 kHz session ran 1 MiB through independent verification, preserved all whole-run FEC counts and exported bounded detail. The 100 MiB project round-tripped, and a pre-cancelled run accounted for every scheduled grant without generating source bits. |
+| [Native Python recovery views](../../../../bindings/python/tests/test_upstream_recovery_views.py) | Five installed-wheel tests passed, including separate Rust-produced 25 and 50 kHz references. |
+| Project, project configuration edits and directional workbench examples in `pnm-input` | All 15 release integration tests passed. |
+| Qt `upstream::` native adapter and session tests | All 184 passed, including lifecycle, report reservations, retained observations and large-payload Apply. |

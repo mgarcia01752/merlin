@@ -9,6 +9,8 @@ use docsis_ofdma::api::{
 };
 use merlin_api::ExecutionPolicy;
 
+const WORKBENCH_25: &[u8] =
+    include_bytes!("../../../examples/workbench/upstream/ideal-25khz/configuration.json");
 const WORKBENCH_50: &[u8] =
     include_bytes!("../../../examples/workbench/upstream/ideal-50khz/configuration.json");
 const CANONICAL_25: &[u8] = include_bytes!("../../../examples/cli/upstream/us-25khz.json");
@@ -122,7 +124,7 @@ fn small_nonbyte_mtu_and_multiple_grants_exercise_both_numerologies() {
 }
 
 #[test]
-fn mixed_profile_word_crossing_and_oversize_or_zero_reject_without_session_changes() {
+fn mixed_profile_word_crossing_and_unrepresentable_or_zero_requests_preserve_settings() {
     let basic = BasicOfdmaConfiguration::from_json(MIXED_50).unwrap();
     let mut session = Simulation::new(ExperimentOptions::default()).unwrap();
     session.configure_basic(basic).unwrap();
@@ -130,7 +132,15 @@ fn mixed_profile_word_crossing_and_oversize_or_zero_reject_without_session_chang
     assert!(grant.codewords.len() > 1);
     exact(&mut session, grant.codewords[0].information_bits as u64 + 1);
     let before = session.options().clone();
-    for bits in [0, ONE_MIB_BITS, u64::MAX] {
+    let one_mib = ExecutionPolicy::Payload {
+        requested_bits: ONE_MIB_BITS,
+    };
+    let required_grants = ONE_MIB_BITS.div_ceil(grant.source_bits as u64);
+    assert_eq!(
+        session.execution_plan(one_mib).unwrap().grants,
+        Some(required_grants)
+    );
+    for bits in [0, u64::MAX] {
         let policy = ExecutionPolicy::Payload {
             requested_bits: bits,
         };
@@ -145,12 +155,106 @@ fn mixed_profile_word_crossing_and_oversize_or_zero_reject_without_session_chang
         } else {
             assert!(matches!(
                 err,
-                ApiError::Domain(PhyError::ResourceLimit { .. })
+                ApiError::Domain(PhyError::ResourceLimit {
+                    field: "experiment.schedule_extent"
+                })
             ));
         }
         assert!(session.set_execution_policy(policy).is_err());
         assert_eq!(session.options(), &before);
     }
+}
+
+#[test]
+#[cfg(target_pointer_width = "64")]
+fn original_ideal_projects_plan_large_payloads_with_the_same_physical_grants() {
+    // The second request also crosses u64::MAX in the unreduced samples-to-ns numerator.
+    for bytes in [WORKBENCH_25, WORKBENCH_50] {
+        let mut session = synthetic(bytes);
+        let one = session.preview().unwrap();
+        let per_grant = one.grant_plan.source_bits as u64;
+        for bits in [100 * ONE_MIB_BITS, 1 << 48] {
+            session
+                .set_execution_policy(ExecutionPolicy::Payload {
+                    requested_bits: bits,
+                })
+                .unwrap();
+            let preview = session.preview().unwrap();
+            let count = bits.div_ceil(per_grant);
+            assert_eq!(preview.grant_plan, one.grant_plan);
+            assert_eq!(preview.source_bits as u64, bits);
+            assert_eq!(preview.execution.grants, Some(count));
+            assert_eq!(preview.execution.capacity_bits, count * per_grant);
+            assert_eq!(
+                preview.execution.transport_padding_bits,
+                Some(count * per_grant - bits)
+            );
+            assert_eq!(preview.execution.codewords, count * one.execution.codewords);
+            assert_eq!(
+                preview.execution.frames,
+                one.execution.frames.map(|v| v * count)
+            );
+            assert_eq!(
+                preview.execution.symbols,
+                one.execution.symbols.map(|v| v * count)
+            );
+            assert_eq!(
+                preview.execution.coding_padding_bits,
+                one.execution.coding_padding_bits.map(|v| v * count)
+            );
+            let samples = count * one.scheduled_samples as u64;
+            assert_eq!(preview.scheduled_samples as u64, samples);
+            assert_eq!(
+                preview.received_samples as u64,
+                count * one.received_samples as u64
+            );
+            // At 102.4 MHz one sample is exactly 625/64 ns.
+            let ns = (u128::from(samples) * 625).div_ceil(64);
+            assert_eq!(
+                preview.execution.duration_ns,
+                Some(u64::try_from(ns).unwrap())
+            );
+        }
+    }
+}
+
+#[test]
+fn duration_and_absolute_sample_frame_and_grant_coordinates_must_fit() {
+    // Two grants fit the native count, but their absolute endpoints must fit as well.
+    let one = synthetic(WORKBENCH_50).preview().unwrap();
+    let target = ExecutionPolicy::Payload {
+        requested_bits: one.grant_plan.source_bits as u64 + 1,
+    };
+    for (coordinate, value) in [
+        ("epoch_sample", u64::MAX - one.received_samples as u64),
+        ("first_frame", u64::MAX - one.execution.frames.unwrap()),
+        ("grant_id", u64::MAX - 1),
+    ] {
+        let mut document: serde_json::Value = serde_json::from_slice(WORKBENCH_50).unwrap();
+        document["simulation"][coordinate] = value.into();
+        let mut session = synthetic(&serde_json::to_vec(&document).unwrap());
+        let before = session.options().clone();
+        assert!(matches!(
+            session.set_execution_policy(target).unwrap_err(),
+            ApiError::Domain(PhyError::ResourceLimit {
+                field: "experiment.schedule_extent"
+            })
+        ));
+        assert_eq!(session.options(), &before);
+    }
+
+    // These samples still fit u64, but converting the full time to nanoseconds does not.
+    let first_overflowing_sample = (u128::from(u64::MAX) * 64 / 625 + 1) as u64;
+    let grants = first_overflowing_sample.div_ceil(one.scheduled_samples as u64);
+    let target = ExecutionPolicy::Payload {
+        requested_bits: grants * one.grant_plan.source_bits as u64,
+    };
+    assert!(matches!(
+        synthetic(WORKBENCH_50).execution_plan(target).unwrap_err(),
+        ApiError::Domain(PhyError::ResourceLimit {
+            field: "experiment.schedule_extent"
+        })
+    ));
 }
 
 #[test]
@@ -236,6 +340,50 @@ fn synthetic_payload_respects_the_callers_exact_received_sample_budget() {
         session.preview().unwrap().received_samples,
         single.received_samples
     );
+}
+
+#[test]
+fn a_payload_can_repeat_an_affordable_demapper_grant_but_cannot_split_an_oversized_one() {
+    let mut document: serde_json::Value = serde_json::from_slice(WORKBENCH_50).unwrap();
+    // Give every loaded minislot of IUC 5 a 4,096-point constellation.
+    for group in document["presets"][0]["channel"]["bursts"][0]["data_profile"]
+        .as_array_mut()
+        .unwrap()
+    {
+        if group["modulation_index"] != 0 {
+            group["modulation_index"] = 12.into();
+        }
+    }
+    let mut session = synthetic(&serde_json::to_vec(&document).unwrap());
+    let one = session.preview().unwrap();
+    let required_grants = 64;
+    let mut options = session.options().clone();
+    options.grants = required_grants;
+    assert!(matches!(
+        session.set_options(options).unwrap_err(),
+        ApiError::Domain(PhyError::ResourceLimit {
+            field: "experiment.demapper_work"
+        })
+    ));
+    let policy = ExecutionPolicy::Payload {
+        requested_bits: (required_grants * one.grant_plan.source_bits) as u64,
+    };
+    session.set_execution_policy(policy).unwrap();
+    let accepted = session.preview().unwrap();
+    assert_eq!(accepted.execution.grants, Some(required_grants as u64));
+
+    // The same work in a single indivisible grant still exceeds its numerical budget.
+    let mut configuration = session.configuration().unwrap().clone();
+    let mut grant = configuration.us_configuration.grant().clone();
+    grant.frames *= required_grants;
+    configuration.us_configuration = configuration.us_configuration.with_grant(grant).unwrap();
+    assert!(matches!(
+        session.configure(configuration).unwrap_err(),
+        ApiError::Domain(PhyError::ResourceLimit {
+            field: "experiment.demapper_work"
+        })
+    ));
+    assert_eq!(session.preview().unwrap(), accepted);
 }
 
 #[test]

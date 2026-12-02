@@ -729,6 +729,10 @@ The strategy's risk expansion applies to every level; preserve all criteria belo
   Accepted on local Linux with [native Qt, installed Python, Rust and saved-project results](features/simulation-control/validation.md#client-acceptance). Both workbenches independently compared all 12,000 requested bits. The [operation receipt](features/simulation-control/operation-test-results.json) maps the public methods and functions to their executed tests.
   The [payload entry correction](features/simulation-control/design.md#exec-clients-and-exec-plan-payload-entry-correction) passed its [native one-million-bit run, popup dismissal and retry regressions](features/simulation-control/validation.md#payload-amount-and-error-popup-regression).
 
+<a id="task-exec-us-long"></a>
+
+- [ ] **EXEC-US-LONG** Extend finite synthetic upstream schedules to the requested amount with bounded working data and grant detail. Verify 1 and 100 MiB planning and execution, continuous source verification, partial results, saved policy, and previously admitted detailed reports. Depends on [EXEC-PLAN](#task-exec-plan), [EXEC-RESULTS](#task-exec-results) and [EXEC-CLIENTS](#task-exec-clients). [Architecture](../architecture.md#requested-prbs-payload-length) · [Plan requirement](../requirements.md#req-exec-plan) · [Results](../requirements.md#req-exec-results) · [Design](features/simulation-control/design.md#long-finite-upstream-payloads). [Execution evidence](features/simulation-control/validation.md#long-finite-upstream-execution).
+
 <a id="task-uiu-file-01"></a>
 - [x] **UIU-FILE-01** Wire per-direction project Save/Open and dirty guards.
   Requirements: [REQ-UIU-22](../requirements.md#req-uiu-22), [REQ-UIU-24](../requirements.md#req-uiu-24).

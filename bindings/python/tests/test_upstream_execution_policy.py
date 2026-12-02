@@ -14,6 +14,8 @@ CANONICAL = ROOT / "examples/cli/upstream/us-50khz.json"
 MEASURED = ROOT / "examples/measurements/upstream/measured/capture-driven.json"
 BASIC = ROOT / "docs/development/features/simplified-ofdma/vectors/mixed-50khz.json"
 ALLOCATION = {"mode": "allocation"}
+MAX_UNSIGNED_BITS = (1 << 64) - 1
+IDEAL_50 = ROOT / "examples/workbench/upstream/ideal-50khz/workbench.merlin.json"
 
 
 class UpstreamExecutionPolicyTests(unittest.TestCase):
@@ -54,7 +56,7 @@ class UpstreamExecutionPolicyTests(unittest.TestCase):
         saved = ROOT / "examples/workbench/upstream/ideal-50khz/workbench.merlin.json"
         session = Project.from_file(str(saved)).upstream_simulation()
         with self.assertRaises(upstream.ApiError):
-            session.set_execution_policy(payload_policy(1, "MiB"))
+            session.set_execution_policy(payload_policy(MAX_UNSIGNED_BITS, "bits"))
         self.assertEqual(session.options().execution_policy, ALLOCATION)
 
         # The reported request is decimal bits. The saved grant carries 1,976 meaningful bits.
@@ -71,6 +73,44 @@ class UpstreamExecutionPolicyTests(unittest.TestCase):
         self.assertEqual(actual["error_bits"], 0)
         self.assertEqual(actual["untransmitted_bits"], 0)
 
+    def test_extended_payload_executes_the_full_plan_and_retains_bounded_detail(self):
+        session = Project.from_file(str(IDEAL_50)).upstream_simulation()
+        policy = payload_policy(1, "MiB")
+        session.set_execution_policy(policy)
+        plan = session.execution_plan(policy)
+        report = session.run()
+        verified = report.verification()
+        self.assertTrue(verified["reference_recovered"])
+        self.assertEqual(verified["compared_source_bits"], policy["requested_bits"])
+        self.assertEqual(verified["bit_errors"], 0)
+        self.assertEqual(verified["completed_grants"], plan["grants"])
+        self.assertEqual(report.fec_summary()["completed_words"], plan["codewords"])
+        wire = json.loads(report.to_json())
+        limit = wire["streamed_grants"]["retained_grant_limit"]
+        self.assertEqual(len(wire["grants"]), limit)
+        self.assertLess(limit, verified["completed_grants"])
+
+    def test_hundred_mib_saved_project_and_precancel_cover_the_full_schedule(self):
+        contents = json.loads(IDEAL_50.read_bytes())
+        policy = payload_policy(100, "MiB")
+        contents["contents"]["options"]["execution_policy"] = policy
+        project = Project.from_bytes(json.dumps(contents).encode())
+        restored = Project.from_bytes(project.to_json().encode()).upstream_simulation()
+        self.assertEqual(restored.options().execution_policy, policy)
+        plan = restored.execution_plan(policy)
+        # The saved ideal 50 kHz grant carries 1,976 meaningful bits.
+        bits_per_grant = 1976
+        self.assertEqual(plan["grants"], -(-policy["requested_bits"] // bits_per_grant))
+        control = upstream.RunControl()
+        control.cancel()
+        report = restored.run_with_control(control)
+        verified = report.verification()
+        self.assertEqual(verified["compared_source_bits"], 0)
+        self.assertEqual(verified["not_started_grants"], plan["grants"])
+        self.assertEqual(verified["planned_source_bits"], policy["requested_bits"])
+        serialized = json.loads(report.to_json())
+        self.assertLess(len(serialized["not_started_grants"]), plan["grants"])
+
     def test_basic_project_session_roundtrip_and_atomic_failed_policy(self):
         session = upstream.Simulation()
         session.configure_basic(upstream.BasicOfdmaConfiguration.from_json(BASIC.read_bytes()))
@@ -84,7 +124,7 @@ class UpstreamExecutionPolicyTests(unittest.TestCase):
         self.assertEqual(restored.execution_plan(intent), session.execution_plan(intent))
         self.assertEqual(json.loads(restored.run().to_json())["execution"]["compared_bits"], 12_000)
         with self.assertRaises(upstream.ApiError):
-            restored.set_execution_policy(payload_policy(1, "MiB"))
+            restored.set_execution_policy(payload_policy(MAX_UNSIGNED_BITS, "bits"))
         with self.assertRaises(ValueError):
             restored.set_execution_policy({"mode": "payload", "requested_bits": True})
         self.assertEqual(restored.options().execution_policy, intent)

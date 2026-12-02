@@ -34,7 +34,9 @@ outcomes. No completed words means the maximum iteration count is absent. Neithe
 a parity pass nor convergence proves agreement with the original source.
 Pending words have no invented decoder outcome and are not counted as failures.
 
-`fec_words(...)` selects one original started-grant index and a completed-word
+For long finite payloads, the grant loop credits every observed source and decoder outcome to these whole-run summaries. Detailed word vectors cover only the retained initial grants. The JSON field `streamed_grants` records the detail limit and the exact first ID and count of grants that never started. Its omission identifies an ordinary full-detail report. See [finite payload scheduling](../simulation/execution-control.md#how-much-data-can-i-send).
+
+`fec_words(...)` selects one retained started-grant index and a completed-word
 ordinal range. Positions are separate from grant/profile identities. Each result
 preserves the actual run/configuration/grant association, source-bit start,
 encoded-grant offset, upstream short/medium/long code identity, normative mother

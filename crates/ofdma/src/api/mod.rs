@@ -37,7 +37,7 @@ pub use crate::resources::CellRole;
 pub use crate::signal_processing::PreEqBank;
 pub use crate::simulation::{
     BatchReport, ExperimentConfig, ExperimentOptions, ExperimentPreview, GrantReport,
-    ProgressSnapshot, RunControl, RunStatus,
+    ProgressSnapshot, RunControl, RunStatus, StreamedGrantSummary,
 };
 pub use crate::types::Iq;
 pub use crate::PhyError;

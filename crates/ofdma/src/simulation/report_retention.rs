@@ -102,6 +102,7 @@ impl PreparedReport {
             status,
             grants,
             not_started_grants,
+            streamed_grants,
             generated_source_bits,
             compared_source_bits,
             unverified_source_bits,
@@ -137,6 +138,7 @@ impl PreparedReport {
             execution: _,
             grants: _,
             not_started_grants: _,
+            streamed_grants: _,
             generated_source_bits: _,
             compared_source_bits: _,
             unverified_source_bits: _,
@@ -162,6 +164,7 @@ impl PreparedReport {
             status,
             grants: exact_vec(grants),
             not_started_grants: exact_vec(not_started_grants),
+            streamed_grants,
             generated_source_bits,
             compared_source_bits,
             unverified_source_bits,
@@ -201,24 +204,27 @@ fn additional_bound(
 ) -> Option<RetainedFootprint> {
     report.options.validate().ok()?;
     let grants = report.planned.scheduled_grants().ok()?;
+    let retained = report.planned.retained_grant_limit().ok()?;
     let plan = &report.planned.grant_plan;
-    let words = plan.codewords.len().checked_mul(grants)?;
+    let retained_words = plan.codewords.len().checked_mul(retained)?;
+    // Observation horizons are independent of detailed grant retention. Their owner
+    // takes the minimum of these totals and its finite per-instrument copy budgets.
     let frames = report
         .configuration
         .us_configuration
         .grant()
         .frames
-        .checked_mul(grants)?;
+        .saturating_mul(grants);
     let word_llrs = plan
         .codewords
         .iter()
         .try_fold(0_usize, |sum, word| sum.checked_add(word.transmitted_bits))?
-        .checked_mul(grants)?;
+        .saturating_mul(grants);
     sum([
-        capacity_bytes::<GrantReport>(grants),
-        capacity_bytes::<u64>(grants),
-        capacity_bytes::<DecodedWord>(words),
-        capacity_bytes::<u8>(decision_bytes(plan, grants)?),
+        capacity_bytes::<GrantReport>(retained),
+        capacity_bytes::<u64>(retained),
+        capacity_bytes::<DecodedWord>(retained_words),
+        capacity_bytes::<u8>(decision_bytes(plan, retained)?),
         capacity_bytes::<u8>(MAX_BATCH_FAILURE_DIAGNOSTIC_BYTES),
         ObservationStore::report_retained_extra(
             report.options.retained_points,
@@ -232,7 +238,7 @@ fn additional_bound(
                 .waveform()
                 .numerology(),
             frames,
-            words,
+            report.planned.codewords,
             word_llrs,
         ),
     ])
@@ -313,6 +319,7 @@ pub(crate) fn snapshots(
     } = &mut options;
     *retained_taps = exact_vec(std::mem::take(retained_taps));
     let ExperimentPreview {
+        retained_grants: _,
         execution: _,
         grant_plan,
         scheduled_samples: _,

@@ -17,20 +17,13 @@ Generated, transmitted, recovered, compared and erroneous bits describe differen
 
 ## How much data can I send?
 
-With the **ideal 50 kHz upstream** project, enter **1000000**, choose **bits**, and select **Apply**, then **Start**. This sends 125,000 bytes in 507 simulator-generated grants. Selecting **bytes** for the same number requests eight times as much data.
+On an upstream workbench with a simulator-generated schedule, choose **Payload**, enter **100**, choose **MiB**, then select **Preview**. On the shipped **ideal 50 kHz** project the plan shows **838,860,800 meaningful bits**. Rust calculates the required grants from the loaded project. **Apply** accepts the quantity. **Start** runs the transmitter, channel and receiver until that payload finishes or the run stops.
 
-| Shipped upstream project | Maximum meaningful bits per run with its saved settings | Equivalent bytes | Grants at the limit |
-| --- | ---: | ---: | ---: |
-| Ideal 50 kHz | 1,229,072 | 153,634 | 622 |
-| Ideal 25 kHz | 1,370,200 | 171,275 | 325 |
-
-Both projects allow 16,777,216 waveform samples. One more meaningful bit at either limit requires a whole additional grant and exceeds that budget. Other configurations have different limits because grant geometry, loading, processing and retained results differ. Downstream has a 16 MiB source ceiling per selected profile. The profile must also fit its symbol-placement and execution budgets.
+Larger amounts extend the schedule. The upstream simulator processes one grant at a time using the same PRBS source, verifier and sample timeline. Large jobs keep a bounded prefix for detailed inspection, and the totals include all the grants actually processed. A longer run takes more compute time. Pause, Resume and Stop remain available. Each grant must fit its processing budget, a deliberately reduced total sample budget is honored, and physical positions, counters and timestamps must fit their native representations. Fixed scheduling inputs retain their restrictions. Downstream keeps its existing per-profile source and placement limits.
 
 If **Preview** or **Apply** rejects a request, the workbench opens an error popup. Dismiss it with **OK** or **Esc**, edit the amount or unit, and apply again. The last accepted policy and previous run counters remain available. **Start** waits for the corrected policy to be accepted.
 
 ![Upstream workbench after independently comparing one million bits](../../images/workbench/payload-million-upstream-dark.png)
-
-[View the error popup for an oversized request](../../images/workbench/payload-limit-popup-dark.png).
 
 ## Run the same policy from Python or Rust
 

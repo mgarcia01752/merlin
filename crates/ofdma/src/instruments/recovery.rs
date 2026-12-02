@@ -8,7 +8,7 @@ use crate::{
     error::{invalid, limit},
     grant::CodewordPlan,
     receiver::DecodedWord,
-    simulation::{BatchReport, GrantReport, RunStatus},
+    simulation::{BatchReport, GrantReport, RunStatus, StreamedGrantSummary},
     types::Identity,
     PhyResult,
 };
@@ -50,7 +50,7 @@ impl Default for FecWordRequest {
 }
 
 /// Whole-report actual decoder totals; no flag is interpreted as original-source recovery.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[non_exhaustive]
 pub struct FecSummary {
     /// Originally planned words, including grants that never started.
@@ -75,6 +75,74 @@ pub struct FecSummary {
     pub maximum_iterations: Option<usize>,
     /// Sum of actual changes from nonzero transmitted-LLR signs, excluding restored zeros.
     pub hard_decision_changes: usize,
+}
+
+impl FecSummary {
+    /// Initializes pending counts from the complete admitted schedule.
+    ///
+    /// # Arguments
+    /// * `planned_words` - Total planned words across the finite schedule.
+    ///
+    /// # Returns
+    /// Empty counters with the full schedule pending and no observed maximum iterations.
+    pub(crate) fn new(planned_words: usize) -> Self {
+        Self {
+            planned_words,
+            completed_words: 0,
+            pending_words: planned_words,
+            converged_words: 0,
+            nonconverged_words: 0,
+            parity_invalid_words: 0,
+            shortening_invalid_words: 0,
+            fill_invalid_words: 0,
+            total_iterations: 0,
+            maximum_iterations: None,
+            hard_decision_changes: 0,
+        }
+    }
+
+    /// Credits the actual flags, iteration count and hard changes from one decoder outcome.
+    ///
+    /// # Arguments
+    /// * `word` - Original received decoder decisions and independent information-fill check.
+    ///
+    /// # Returns
+    /// Unit after counting the decision in each applicable metric.
+    ///
+    /// # Errors
+    /// Rejects aggregate overflow or an outcome beyond the planned word count.
+    pub(crate) fn record(&mut self, word: &DecodedWord) -> PhyResult<()> {
+        add(&mut self.completed_words, 1)?;
+        if word.decoded.converged {
+            add(&mut self.converged_words, 1)?;
+        } else {
+            add(&mut self.nonconverged_words, 1)?;
+        }
+        if !word.decoded.parity_valid {
+            add(&mut self.parity_invalid_words, 1)?;
+        }
+        if !word.decoded.shortened_zeros_valid {
+            add(&mut self.shortening_invalid_words, 1)?;
+        }
+        if !word.information_fill_valid {
+            add(&mut self.fill_invalid_words, 1)?;
+        }
+        add(&mut self.total_iterations, word.decoded.iterations)?;
+        self.maximum_iterations = Some(
+            self.maximum_iterations
+                .unwrap_or(0)
+                .max(word.decoded.iterations),
+        );
+        add(
+            &mut self.hard_decision_changes,
+            word.decoded.hard_decision_changes,
+        )?;
+        self.pending_words = self
+            .planned_words
+            .checked_sub(self.completed_words)
+            .ok_or_else(|| invalid("fec_view.completed_words"))?;
+        Ok(())
+    }
 }
 
 /// Independent PRBS15 comparison and actual coverage, distinct from decoder consistency.
@@ -202,10 +270,26 @@ impl BatchReport {
         {
             return Err(invalid("verification.report_counts"));
         }
-        let mut missing_symbols = 0;
-        for grant in &self.grants {
-            add(&mut missing_symbols, grant.missing_symbols)?;
-        }
+        let (started_grants, completed_grants, not_started_grants, missing_symbols) =
+            if let Some(streamed) = &self.streamed_grants {
+                (
+                    streamed.started_grants,
+                    streamed.completed_grants,
+                    streamed.not_started_grants,
+                    streamed.missing_symbols,
+                )
+            } else {
+                let mut missing = 0;
+                for grant in &self.grants {
+                    add(&mut missing, grant.missing_symbols)?;
+                }
+                (
+                    self.grants.len(),
+                    self.grants.iter().filter(|grant| grant.completed).count(),
+                    self.not_started_grants.len(),
+                    missing,
+                )
+            };
         Ok(VerificationSnapshot {
             status: self.status,
             source_seed: self.configuration.source_seed,
@@ -217,9 +301,9 @@ impl BatchReport {
             ber: self.ber,
             reference_recovered: self.reference_recovered,
             planned_grants: self.planned.scheduled_grants()?,
-            started_grants: self.grants.len(),
-            completed_grants: self.grants.iter().filter(|grant| grant.completed).count(),
-            not_started_grants: self.not_started_grants.len(),
+            started_grants,
+            completed_grants,
+            not_started_grants,
             missing_symbols,
             completed_codewords: fec.completed_words,
             pending_codewords: fec.pending_words,
@@ -234,55 +318,17 @@ impl BatchReport {
     /// Rejects inconsistent original report/word dimensions or checked aggregate overflow.
     pub fn fec_summary(&self) -> PhyResult<FecSummary> {
         validate_structure(self)?;
-        let mut summary = FecSummary {
-            planned_words: self.planned.codewords,
-            completed_words: 0,
-            pending_words: self.planned.codewords,
-            converged_words: 0,
-            nonconverged_words: 0,
-            parity_invalid_words: 0,
-            shortening_invalid_words: 0,
-            fill_invalid_words: 0,
-            total_iterations: 0,
-            maximum_iterations: None,
-            hard_decision_changes: 0,
-        };
+        let mut summary = FecSummary::new(self.planned.codewords);
         for grant in &self.grants {
             for (ordinal, word) in grant.words.iter().enumerate() {
                 word_plan(self, grant, ordinal, word)?;
-                add(&mut summary.completed_words, 1)?;
-                if word.decoded.converged {
-                    add(&mut summary.converged_words, 1)?;
-                } else {
-                    add(&mut summary.nonconverged_words, 1)?;
-                }
-                if !word.decoded.parity_valid {
-                    add(&mut summary.parity_invalid_words, 1)?;
-                }
-                if !word.decoded.shortened_zeros_valid {
-                    add(&mut summary.shortening_invalid_words, 1)?;
-                }
-                if !word.information_fill_valid {
-                    add(&mut summary.fill_invalid_words, 1)?;
-                }
-                add(&mut summary.total_iterations, word.decoded.iterations)?;
-                summary.maximum_iterations = Some(
-                    summary
-                        .maximum_iterations
-                        .unwrap_or(0)
-                        .max(word.decoded.iterations),
-                );
-                add(
-                    &mut summary.hard_decision_changes,
-                    word.decoded.hard_decision_changes,
-                )?;
+                summary.record(word)?;
             }
         }
-        summary.pending_words = summary
-            .planned_words
-            .checked_sub(summary.completed_words)
-            .ok_or_else(|| invalid("fec_view.completed_words"))?;
-        Ok(summary)
+        Ok(self
+            .streamed_grants
+            .as_ref()
+            .map_or(summary, |streamed| streamed.fec))
     }
 
     /// Copies a bounded page of original completed words from one actually started grant.
@@ -303,6 +349,14 @@ impl BatchReport {
             || request.max_decision_bits > MAX_FEC_PAGE_DECISION_BITS
         {
             return Err(limit("fec_view.query_budget"));
+        }
+        if self.streamed_grants.as_ref().is_some_and(|streamed| {
+            request.grant_index >= self.grants.len()
+                && request.grant_index < streamed.started_grants
+        }) {
+            return Err(crate::PhyError::Unsupported {
+                field: "fec_view.grant_not_retained",
+            });
         }
         let grant = self
             .grants
@@ -381,13 +435,72 @@ fn validate_structure(report: &BatchReport) -> PhyResult<()> {
         return Err(limit("fec_view.planned_words"));
     }
     let grants = report.planned.scheduled_grants()?;
+    let retained = report.planned.retained_grant_limit()?;
+    match &report.streamed_grants {
+        Some(streamed) if retained < grants => {
+            validate_streamed(report, streamed, grants, retained)?;
+        }
+        None if retained == grants
+            && report
+                .grants
+                .len()
+                .checked_add(report.not_started_grants.len())
+                == Some(grants) => {}
+        _ => return Err(invalid("fec_view.report_extent")),
+    }
     if words_per_grant.checked_mul(grants) != Some(report.planned.codewords)
-        || report.grants.len() > grants
-        || report.not_started_grants.len() != grants - report.grants.len()
         || report
             .grants
             .iter()
             .any(|grant| grant.words.len() > words_per_grant)
+    {
+        return Err(invalid("fec_view.report_extent"));
+    }
+    Ok(())
+}
+
+fn validate_streamed(
+    report: &BatchReport,
+    streamed: &StreamedGrantSummary,
+    grants: usize,
+    retained: usize,
+) -> PhyResult<()> {
+    let first_unstarted = if streamed.not_started_grants == 0 {
+        None
+    } else {
+        let first_id = report.configuration.us_configuration.grant().id;
+        Some(
+            first_id
+                .checked_add(streamed.started_grants as u64)
+                .ok_or_else(|| invalid("fec_view.report_extent"))?,
+        )
+    };
+    let fec = &streamed.fec;
+    if streamed.retained_grant_limit != retained
+        || streamed
+            .started_grants
+            .checked_add(streamed.not_started_grants)
+            != Some(grants)
+        || streamed
+            .started_grants
+            .checked_sub(streamed.completed_grants)
+            .is_none_or(|partial| partial > 1)
+        || report.execution.grants != Some(streamed.completed_grants as u64)
+        || (report.status == RunStatus::Completed && streamed.completed_grants != grants)
+        || report.grants.len() != streamed.started_grants.min(retained)
+        || report.not_started_grants.len() != streamed.not_started_grants.min(retained)
+        || streamed.first_not_started_grant != first_unstarted
+        || report.not_started_grants.first().copied() != first_unstarted
+        || streamed.emitted_samples > report.planned.scheduled_samples
+        || streamed.received_samples > report.planned.received_samples
+        || fec.planned_words != report.planned.codewords
+        || fec.completed_words.checked_add(fec.pending_words) != Some(fec.planned_words)
+        || report.execution.codewords != Some(fec.completed_words as u64)
+        || fec.converged_words.checked_add(fec.nonconverged_words) != Some(fec.completed_words)
+        || fec.parity_invalid_words > fec.completed_words
+        || fec.shortening_invalid_words > fec.completed_words
+        || fec.fill_invalid_words > fec.completed_words
+        || fec.maximum_iterations.is_some() != (fec.completed_words > 0)
     {
         return Err(invalid("fec_view.report_extent"));
     }

@@ -7,7 +7,9 @@
  * Changes: local crate ownership and shared DSP/FEC imports.
  */
 //! Owned completed/partial science; no parity-only recovery or infinite metrics.
-use super::{ExperimentConfig, ExperimentOptions, ExperimentPreview, RunStatus};
+use super::{
+    ExperimentConfig, ExperimentOptions, ExperimentPreview, RunStatus, StreamedGrantSummary,
+};
 use crate::{
     receiver::DecodedWord,
     types::{BitRange, Identity},
@@ -109,10 +111,13 @@ pub struct BatchReport {
     pub execution: merlin_api::ExecutionProgress,
     /// Actual lifecycle terminal state.
     pub status: RunStatus,
-    /// All started grants with owned partial/failed science.
+    /// Started grants with owned partial/failed science, in original order. Long runs retain a prefix.
     pub grants: Vec<GrantReport>,
-    /// Explicit scheduled grant IDs that never began source admission.
+    /// Consecutive IDs without source admission. Long runs retain the first IDs of the suffix.
     pub not_started_grants: Vec<u64>,
+    /// Whole-schedule counts and exact unstarted ID range for a bounded-detail run.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub streamed_grants: Option<StreamedGrantSummary>,
     /// Actual meaningful source generated across started grants.
     pub generated_source_bits: usize,
     /// Actual source decisions independently compared.
@@ -256,6 +261,7 @@ impl RetainedPayload for BatchReport {
             status,
             grants,
             not_started_grants,
+            streamed_grants,
             generated_source_bits,
             compared_source_bits,
             unverified_source_bits,
@@ -279,6 +285,7 @@ impl RetainedPayload for BatchReport {
             status.retained_children(),
             grants.retained_children(),
             not_started_grants.retained_children(),
+            merlin_api::retention_support::fixed_children(streamed_grants),
             generated_source_bits.retained_children(),
             compared_source_bits.retained_children(),
             unverified_source_bits.retained_children(),

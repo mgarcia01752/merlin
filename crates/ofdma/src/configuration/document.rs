@@ -62,11 +62,11 @@ pub struct RunSettings {
     pub minislots: Vec<usize>,
     /// Explicit grant repetitions, 1..256.
     pub grants: usize,
-    /// Aggregate received sample budget at most 16,777,216.
+    /// Received sample budget. Allocation and explicitly lowered budgets apply to the total.
     pub maximum_samples: usize,
     /// Bounded transport chunk, independent of frame/codeword boundaries.
     pub chunk_samples: usize,
-    /// Monotonic active execution timeout, excludes acknowledged pauses.
+    /// Active timeout excluding acknowledged pauses. Extended payloads apply it to each grant.
     pub timeout_ms: u64,
     /// Retained passive points across selected taps, 0..65536.
     pub retained_points: usize,

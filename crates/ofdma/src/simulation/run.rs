@@ -9,7 +9,7 @@
 //! One Rust engine; source truth exists only in this independent observer branch.
 use super::{
     request::preview, BatchReport, ExperimentConfig, ExperimentOptions, GrantReport,
-    ProgressSnapshot, RunControl, RunFailure, RunStatus,
+    ProgressSnapshot, RunControl, RunFailure, RunStatus, StreamedGrantSummary,
 };
 use crate::{
     channel::{Channel, RxmerChannel},
@@ -86,6 +86,9 @@ pub(crate) fn run_observed(
     let mut source = Prbs15::new(config.source_seed)?;
     let mut verifier = PrbsVerifier::new(config.source_seed)?;
     let scheduled_grants = planned.scheduled_grants()?;
+    let retained_grants = planned.retained_grant_limit()?;
+    let streaming = retained_grants < scheduled_grants;
+    let mut totals = StreamedGrantSummary::new(retained_grants, planned.codewords);
     let mut report = BatchReport {
         execution: super::payload::initial_progress(options.execution_policy),
         format: UPSTREAM_BATCH_REPORT_FORMAT,
@@ -101,6 +104,7 @@ pub(crate) fn run_observed(
         status: RunStatus::Running,
         grants: Vec::new(),
         not_started_grants: Vec::new(),
+        streamed_grants: None,
         generated_source_bits: 0,
         compared_source_bits: 0,
         unverified_source_bits: 0,
@@ -112,11 +116,17 @@ pub(crate) fn run_observed(
         observations: ObservationStore::new(options.retained_points, &options.retained_taps)?,
     };
     report.observations.receiver_estimates = ReceiverEstimateStore::new(receiver_policy);
-    publish(control, &report, run_id, started);
+    publish(control, &report, &totals, None, run_id, started);
     let mut next_epoch =
         config.us_configuration.grant().epoch_sample - config.guards.leading as u64;
     for ordinal in 0..scheduled_grants {
-        if let Some(status) = stop_status(control, started, timeout) {
+        // Both clocks use the same active-time origin, excluding every acknowledged pause.
+        let deadline = if streaming {
+            control.elapsed(started).saturating_add(timeout)
+        } else {
+            timeout
+        };
+        if let Some(status) = stop_status(control, started, deadline) {
             report.status = status;
             break;
         }
@@ -134,7 +144,7 @@ pub(crate) fn run_observed(
         let meaningful = report
             .planned
             .source_bits
-            .saturating_sub(ordinal * report.planned.grant_plan.source_bits)
+            .saturating_sub(report.generated_source_bits)
             .min(report.planned.grant_plan.source_bits);
         let mut tx = Transmitter::with_source_limit(
             us.clone(),
@@ -221,7 +231,7 @@ pub(crate) fn run_observed(
         let mut terminal = None;
         let processing = (|| -> PhyResult<()> {
             loop {
-                if let Some(status) = stop_status(control, started, timeout) {
+                if let Some(status) = stop_status(control, started, deadline) {
                     terminal = Some(status);
                     break;
                 }
@@ -262,7 +272,7 @@ pub(crate) fn run_observed(
                     .chunk_samples
                     .min(1_048_576 / config.channel.taps.len());
                 for (part_index, samples) in frame.block.samples.chunks(quantum).enumerate() {
-                    if let Some(status) = stop_status(control, started, timeout) {
+                    if let Some(status) = stop_status(control, started, deadline) {
                         terminal = Some(status);
                         break;
                     }
@@ -290,7 +300,7 @@ pub(crate) fn run_observed(
                         us.waveform().stride(),
                     );
                     let batch = receiver.push_with_control(&received, &mut || {
-                        stop_status(control, started, timeout).is_some()
+                        stop_status(control, started, deadline).is_some()
                     })?;
                     compare_words(batch.words, source_range, &mut verifier, &mut outcome)?;
                     if receiver.frames() > observed_frames {
@@ -325,9 +335,9 @@ pub(crate) fn run_observed(
                         observed_frames = receiver.frames();
                     }
                     if batch.interrupted {
-                        terminal = stop_status(control, started, timeout);
+                        terminal = stop_status(control, started, deadline);
                     }
-                    publish_partial(control, &report, &outcome, run_id, started);
+                    publish(control, &report, &totals, Some(&outcome), run_id, started);
                     if terminal.is_some() {
                         break;
                     }
@@ -345,11 +355,11 @@ pub(crate) fn run_observed(
                         .record_samples(Tap::ChannelOutput, &tail);
                     report.observations.record_samples(Tap::RxInput, &tail);
                     let batch = receiver.push_with_control(&tail, &mut || {
-                        stop_status(control, started, timeout).is_some()
+                        stop_status(control, started, deadline).is_some()
                     })?;
                     compare_words(batch.words, source_range, &mut verifier, &mut outcome)?;
                     if batch.interrupted {
-                        terminal = stop_status(control, started, timeout);
+                        terminal = stop_status(control, started, deadline);
                     }
                 }
             }
@@ -377,7 +387,10 @@ pub(crate) fn run_observed(
             .checked_add(outcome.received_samples as u64)
             .ok_or_else(|| limit("run.epoch"))?;
         report.execution = super::payload::with_grant(report.execution, &outcome);
-        report.grants.push(outcome);
+        totals.record(&outcome)?;
+        if ordinal < retained_grants {
+            report.grants.push(outcome);
+        }
         if let Err(error) = processing {
             report.status = RunStatus::Failed;
             let (category, field) = match &error {
@@ -398,15 +411,22 @@ pub(crate) fn run_observed(
             report.status = status;
             break;
         }
-        publish(control, &report, run_id, started);
+        publish(control, &report, &totals, None, run_id, started);
     }
     if report.status == RunStatus::Running {
         report.status = RunStatus::Completed;
     }
-    for ordinal in report.grants.len()..scheduled_grants {
+    totals.not_started_grants = scheduled_grants - totals.started_grants;
+    if totals.not_started_grants > 0 {
+        let first = config.us_configuration.grant().id + totals.started_grants as u64;
+        totals.first_not_started_grant = Some(first);
+        let retained_ids = totals.not_started_grants.min(retained_grants) as u64;
         report
             .not_started_grants
-            .push(config.us_configuration.grant().id + ordinal as u64);
+            .extend(first..first + retained_ids);
+    }
+    if streaming {
+        report.streamed_grants = Some(totals);
     }
     report.unverified_source_bits = report.generated_source_bits - report.compared_source_bits;
     report.ber = if report.compared_source_bits == 0 {
@@ -419,21 +439,18 @@ pub(crate) fn run_observed(
         && report.generated_source_bits > 0
         && report.compared_source_bits == report.generated_source_bits
         && report.bit_errors == 0
-        && report.grants.iter().all(|grant| {
-            grant.completed
-                && grant.missing_symbols == 0
-                && grant.words.iter().all(|word| {
-                    word.decoded.converged
-                        && word.decoded.parity_valid
-                        && word.decoded.shortened_zeros_valid
-                        && word.information_fill_valid
-                })
-        });
+        && totals.completed_grants == scheduled_grants
+        && totals.missing_symbols == 0
+        && totals.fec.pending_words == 0
+        && totals.fec.nonconverged_words == 0
+        && totals.fec.parity_invalid_words == 0
+        && totals.fec.shortening_invalid_words == 0
+        && totals.fec.fill_invalid_words == 0;
     report.elapsed_ms = control
         .elapsed(started)
         .as_millis()
         .min(u128::from(u64::MAX)) as u64;
-    publish(control, &report, run_id, started);
+    publish(control, &report, &totals, None, run_id, started);
     Ok(report)
 }
 
@@ -459,55 +476,34 @@ fn compare_words(
     Ok(())
 }
 
-fn stop_status(control: &RunControl, started: Instant, timeout: Duration) -> Option<RunStatus> {
+fn stop_status(control: &RunControl, started: Instant, deadline: Duration) -> Option<RunStatus> {
     control.checkpoint();
     if control.is_cancelled() {
         Some(RunStatus::Cancelled)
-    } else if control.elapsed(started) >= timeout {
+    } else if control.elapsed(started) >= deadline {
         Some(RunStatus::TimeLimit)
     } else {
         None
     }
 }
 
-fn publish(control: &RunControl, report: &BatchReport, run_id: u64, started: Instant) {
-    control.publish(ProgressSnapshot {
-        execution: report.execution,
-        status: report.status,
-        run: Some(run_id),
-        completed_grants: report.grants.iter().filter(|grant| grant.completed).count(),
-        emitted_samples: report
-            .grants
-            .iter()
-            .map(|grant| grant.emitted_samples)
-            .sum(),
-        compared_bits: report.compared_source_bits,
-        elapsed_ms: control
-            .elapsed(started)
-            .as_millis()
-            .min(u128::from(u64::MAX)) as u64,
-    });
-}
-
-fn publish_partial(
+fn publish(
     control: &RunControl,
     report: &BatchReport,
-    outcome: &GrantReport,
+    totals: &StreamedGrantSummary,
+    current: Option<&GrantReport>,
     run_id: u64,
     started: Instant,
 ) {
     control.publish(ProgressSnapshot {
-        execution: super::payload::with_grant(report.execution, outcome),
-        status: RunStatus::Running,
+        execution: current.map_or(report.execution, |grant| {
+            super::payload::with_grant(report.execution, grant)
+        }),
+        status: report.status,
         run: Some(run_id),
-        completed_grants: report.grants.iter().filter(|grant| grant.completed).count(),
-        emitted_samples: report
-            .grants
-            .iter()
-            .map(|grant| grant.emitted_samples)
-            .sum::<usize>()
-            + outcome.emitted_samples,
-        compared_bits: report.compared_source_bits + outcome.compared_bits,
+        completed_grants: totals.completed_grants,
+        emitted_samples: totals.emitted_samples + current.map_or(0, |grant| grant.emitted_samples),
+        compared_bits: report.compared_source_bits + current.map_or(0, |grant| grant.compared_bits),
         elapsed_ms: control
             .elapsed(started)
             .as_millis()
