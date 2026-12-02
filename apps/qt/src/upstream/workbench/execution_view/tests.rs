@@ -74,6 +74,37 @@ fn actual_completed_report_drives_exact_rows_and_previous_run_identity() {
         verified.compared_source_bits.to_string()
     );
     assert_eq!(row_value(&view, "BER"), ber_label(verified.ber));
+    let chart = &view["verification"];
+    assert_eq!(chart["origin"], "Current report");
+    assert_eq!(
+        chart["metrics"][0]["value"],
+        verified.compared_source_bits.to_string()
+    );
+    assert_eq!(
+        chart["metrics"][1]["value"],
+        verified.bit_errors.to_string()
+    );
+    assert_eq!(chart["metrics"][2]["value"], ber_label(verified.ber));
+    assert_eq!(
+        chart["recovery"]["points"][0]["count"],
+        verified.compared_source_bits.to_string()
+    );
+    assert_eq!(
+        chart["recovery"]["points"][1]["count"],
+        verified.unverified_source_bits.to_string()
+    );
+    let shown: Vec<_> = report
+        .grants
+        .iter()
+        .take(MAX_VERIFICATION_GRANT_BARS)
+        .filter(|grant| grant.compared_bits > 0)
+        .collect();
+    let points = chart["word_errors"]["points"].as_array().unwrap();
+    assert_eq!(points.len(), shown.len());
+    for (point, grant) in points.iter().zip(shown) {
+        assert_eq!(point["label"], grant.identity.grant.to_string());
+        assert_eq!(point["count"], grant.bit_errors.to_string());
+    }
     assert_eq!(
         row_value(&view, "Completed / pending codewords"),
         format!("{} / {}", fec.completed_words, fec.pending_words)
@@ -103,6 +134,8 @@ fn actual_completed_report_drives_exact_rows_and_previous_run_identity() {
         .contains("Retained previous report"));
     assert_eq!(row_value(&pending, "Run"), row_value(&view, "Run"));
     assert_eq!(pending["verification_block"]["status"], "attention");
+    assert_eq!(pending["verification"]["origin"], "Previous report");
+    assert_eq!(pending["verification"]["metrics"], chart["metrics"]);
     model.stop().unwrap();
     wait_for(|| model.poll()["busy"] == false);
     assert!(Arc::ptr_eq(&retained, &model.report.as_ref().unwrap().1));
@@ -144,6 +177,10 @@ fn real_pause_progress_and_cancelled_prefix_use_original_public_outcomes() {
     assert_eq!(report.status, RunStatus::Cancelled);
     let view = model.execution_presentation(None);
     assert_eq!(row_value(&view, "Lifecycle"), "Cancelled");
+    assert_eq!(
+        view["verification"]["metrics"][2]["value"],
+        ber_label(report.ber)
+    );
     assert_eq!(
         row_value(&view, "Compared source bits"),
         report.compared_source_bits.to_string()

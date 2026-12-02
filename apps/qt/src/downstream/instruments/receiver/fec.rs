@@ -76,7 +76,7 @@ pub(crate) fn snapshot(result: &ResultData) -> Value {
         "bit_errors":summary.comparison.bit_errors,"ber":summary.payload_ber,
         "unrecovered":result.job.unrecovered_generated_payloads,"words":result.job.retained_words,
         "omitted_words":result.job.omitted_word_details,"error":result.job.error,
-        "verification_charts":super::verification::charts(&result.job)
+        "verification_charts":super::verification::charts(result)
     })
 }
 

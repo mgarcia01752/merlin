@@ -4,30 +4,25 @@
  */
 //! Bounded presentation coordinates for independent recovered-data comparisons.
 use crate::downstream::common::constants::MAX_VERIFICATION_WORD_BARS;
-use merlin::downstream::FullLoopReport;
+use crate::downstream::simulation::closed_loop::ResultData;
+use crate::shared::presentation::comparison::{bars, metrics};
+use merlin::downstream::ChannelJobStatus;
 use serde_json::{json, Value};
-
-fn bars(entries: Vec<(String, u64, bool)>) -> Value {
-    let maximum = entries.iter().map(|entry| entry.1).max().unwrap_or(0);
-    let scale = maximum.max(1) as f64;
-    let points: Vec<_> = entries
-        .into_iter()
-        .map(|(label, count, attention)| {
-            json!({"label":label,"count":count.to_string(),"fraction":count as f64/scale,"attention":attention})
-        })
-        .collect();
-    json!({"points":points,"maximum":maximum.to_string()})
-}
 
 /// Formats recovery totals and actual per-word errors without deriving a time history.
 ///
 /// # Arguments
-/// * `job` - Immutable completed or partial job with bounded retained word details.
+/// * `result` - Original completed or partial result, including its accepted source identity.
 ///
 /// # Returns
 /// Two normalized count charts, at most 64 word bars and an explicit omitted count.
 /// Zero bars remain zero; unavailable comparisons are marked rather than fabricated.
-pub(super) fn charts(job: &FullLoopReport) -> Value {
+pub(super) fn charts(result: &ResultData) -> Value {
+    let job = &result.job;
+    let backend = result.backend();
+    let source = &backend.inputs().source;
+    let totals = backend.fec_recovery();
+    let comparison = &job.summary.comparison;
     let recovery = bars(vec![
         ("Recovered".into(), job.summary.recovered_payloads, false),
         (
@@ -50,10 +45,60 @@ pub(super) fn charts(job: &FullLoopReport) -> Value {
             })
             .collect(),
     );
-    json!({"recovery":recovery,"word_errors":words,
-        "compared":job.summary.comparison.bits_tested>0,
-        "uncompared_retained":job.retained_words.iter().take(MAX_VERIFICATION_WORD_BARS).filter(|word| word.comparison.bits_tested==0).count(),
-        "omitted":job.omitted_word_details.saturating_add(job.retained_words.len().saturating_sub(MAX_VERIFICATION_WORD_BARS) as u64)})
+    let skipped = job
+        .retained_words
+        .iter()
+        .take(MAX_VERIFICATION_WORD_BARS)
+        .filter(|word| word.comparison.bits_tested == 0)
+        .count();
+    let omitted = job.omitted_word_details.saturating_add(
+        job.retained_words
+            .len()
+            .saturating_sub(MAX_VERIFICATION_WORD_BARS) as u64,
+    );
+    let file = job.summary.file_source.as_ref();
+    let source_label = match file {
+        Some(file) => format!(
+            "File: {} · {} original bytes",
+            source
+                .name()
+                .filter(|name| !name.is_empty())
+                .unwrap_or("Unnamed"),
+            file.original_bytes
+        ),
+        None => format!("Continuous PRBS15 · seed {}", job.summary.prbs_seed),
+    };
+    let coverage = if job.status != ChannelJobStatus::Complete {
+        "Partial run"
+    } else if comparison.bits_tested == 0 {
+        "No compared bits"
+    } else if totals.generated == totals.recovered
+        && comparison.bit_errors == 0
+        && file.is_none_or(|file| file.fully_compared)
+    {
+        "All generated payloads matched"
+    } else {
+        "Full recovery unverified"
+    };
+    let mut rows = vec![
+        json!({"label":"Original source","value":source_label}),
+        json!({"label":"Decoder-rejected payloads","value":totals.rejected.to_string()}),
+        json!({"label":"Accepted payloads with source mismatch","value":totals.mismatched.to_string()}),
+        json!({"label":"Independent recovery","value":coverage}),
+    ];
+    if let Some(file) = file {
+        rows.push(json!({"label":"Original file comparison (errors / bits)",
+            "value":format!("{} / {}",file.file.bit_errors,file.file.bits_tested)}));
+        rows.push(json!({"label":"Appended fill comparison (errors / bits)",
+            "value":format!("{} / {}",file.fill.bit_errors,file.fill.bits_tested)}));
+    }
+    json!({"recovery":recovery,"word_errors":words,"compared":comparison.bits_tested>0,
+        "rows":rows,"metrics":metrics(comparison.bits_tested,comparison.bit_errors,job.summary.payload_ber,
+            "Recovered payloads",job.summary.recovered_payloads),
+        "recovery_heading":"Payload recovery","error_heading":"Bit errors by payload",
+        "error_axis":"Received payload sequence","recovery_scope":"All generated payloads in this profile run.",
+        "error_scope":format!("First {MAX_VERIFICATION_WORD_BARS} retained payloads. Omitted details: {omitted}. Without compared bits: {skipped}."),
+        "uncompared_retained":skipped,"omitted":omitted})
 }
 
 #[cfg(test)]

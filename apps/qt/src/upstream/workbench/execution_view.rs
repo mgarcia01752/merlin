@@ -4,7 +4,8 @@
  */
 //! Finite presentation of original public progress, verification and FEC summaries.
 use super::{error_text, Model};
-use crate::shared::presentation::constants::BER_MANTISSA_DECIMAL_PLACES;
+pub(super) use crate::shared::presentation::comparison::ber_label;
+use crate::shared::presentation::comparison::{bars, metrics};
 use crate::shell::RunToken;
 use merlin::upstream::{BatchReport, ProgressSnapshot, RunStatus};
 use serde_json::{json, Value};
@@ -57,7 +58,7 @@ impl Model {
                 String::new(),
             )
         };
-        let (verification, block) = match &self.report {
+        let (mut verification, block) = match &self.report {
             Some((token, report)) => report_presentation(
                 report.value(),
                 &token.run.to_string(),
@@ -69,26 +70,18 @@ impl Model {
                     "reason":if self.current(){"Awaiting actual upstream results; Start runs independent source verification."}else{"Accept an upstream configuration before running independent source verification."}}),
             ),
         };
+        verification["active_lifecycle"] = match progress {
+            Some((_, snapshot)) => format!("{:?}", snapshot.status).into(),
+            None if self.pending.is_some() => "Preparing upstream work".into(),
+            None => Value::Null,
+        };
         json!({"status":status,"elapsed":elapsed,"activity":activity,
             "verification":verification,"verification_block":block})
     }
 }
 
-/// Formats a display-only BER without changing the authoritative underlying value.
-/// # Arguments
-/// * `ber` - Original optional public metric, absent without compared decisions.
-/// # Returns
-/// Explicit unavailable, exact zero or scientific notation with the shared precision.
-pub(super) fn ber_label(ber: Option<f64>) -> String {
-    match ber {
-        None => "Unavailable".into(),
-        Some(0.0) => "0".into(),
-        Some(value) => format!(
-            "{value:.precision$e}",
-            precision = BER_MANTISSA_DECIMAL_PLACES
-        ),
-    }
-}
+// Maximum number of original started grant identities drawn in one error chart.
+const MAX_VERIFICATION_GRANT_BARS: usize = 64;
 
 /// Renders one original immutable report through its validated public observations.
 /// # Arguments
@@ -186,8 +179,54 @@ fn report_presentation(report: &BatchReport, run: &str, previous: bool) -> (Valu
     } else {
         "attention"
     };
+    let recovery = bars(vec![
+        (
+            "Compared".into(),
+            verification.compared_source_bits as u64,
+            false,
+        ),
+        (
+            "Unverified".into(),
+            verification.unverified_source_bits as u64,
+            true,
+        ),
+    ]);
+    let viewed = report.grants.iter().take(MAX_VERIFICATION_GRANT_BARS);
+    let skipped = viewed
+        .clone()
+        .filter(|grant| grant.compared_bits == 0)
+        .count();
+    let omitted = report
+        .grants
+        .len()
+        .saturating_sub(MAX_VERIFICATION_GRANT_BARS);
+    let errors = bars(
+        viewed
+            .filter(|grant| grant.compared_bits > 0)
+            .map(|grant| {
+                (
+                    grant.identity.grant.to_string(),
+                    grant.bit_errors as u64,
+                    grant.bit_errors > 0,
+                )
+            })
+            .collect(),
+    );
+    let origin = if previous {
+        "Previous report"
+    } else {
+        "Current report"
+    };
     (
-        json!({"summary":summary,"rows":rows}),
+        json!({"summary":summary,"rows":rows,
+            "origin":origin,"origin_label":format!("{origin} · Run {run} · {:?}",verification.status),"run":run,
+            "lifecycle":format!("{:?}",verification.status),
+            "metrics":metrics(verification.compared_source_bits as u64,verification.bit_errors as u64,
+                verification.ber,"Completed grants",verification.completed_grants as u64),
+            "recovery":recovery,"word_errors":errors,"recovery_heading":"Generated source bits",
+            "error_heading":"Bit errors by grant","error_axis":"Original grant ID",
+            "recovery_scope":"All actually generated source bits in this batch.",
+            "error_scope":format!("First {MAX_VERIFICATION_GRANT_BARS} started grants. Omitted grants: {omitted}. Without compared bits: {skipped}.")}),
         json!({"status":status,"reason":summary}),
     )
 }
