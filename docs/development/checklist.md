@@ -770,11 +770,11 @@ Each graphical gate requires lead inspection and presentation of actual renders 
   Status: Complete. [Executed results](features/simplified-ofdma/validation.md#executed-ofcfg-m5).
 
 <a id="task-ofcfg-m6"></a>
-- [ ] **OFCFG-M6** Deliver the UCD frequency-plan graphic.
+- [x] **OFCFG-M6** Deliver the UCD frequency-plan graphic.
   Requirements: [REQ-OFCFG-03](../requirements.md#req-ofcfg-03), [REQ-OFCFG-08](../requirements.md#req-ofcfg-08), [REQ-OFCFG-09](../requirements.md#req-ofcfg-09).
   Architecture: [Architecture](../architecture.md#simplified-upstream-ofdma-configuration). Dependencies: OFCFG-M5 including rendered visual review.
   Owners and acceptance: D and E. Render full native physical geometry at both spacings. Test bounds, active/extents, mandatory vs user exclusions, unused bands, reference availability, pan/zoom/fit, tooltip and selected carrier. Inspect actual PNGs and record the lead’s visual inspection.
-  Status: Not started. [Qt checkpoints](features/simplified-ofdma/design.md#qt-checkpoints), [scientific oracles](features/simplified-ofdma/compliance.md).
+  Status: Complete. [Executed results](features/simplified-ofdma/validation.md#executed-ofcfg-m6).
 
 <a id="task-ofcfg-m7"></a>
 - [ ] **OFCFG-M7** Deliver the IUC modulation graphic.

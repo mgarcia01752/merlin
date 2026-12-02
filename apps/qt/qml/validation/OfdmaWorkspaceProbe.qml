@@ -50,15 +50,22 @@ Timer {
         if (phase === 0) {
             mainWindow.width = scenario === "narrow" ? narrowWidth : desktopWidth
             mainWindow.height = scenario === "narrow" ? narrowHeight : desktopHeight
-            theme.dark = scenario !== "light"
+            theme.dark = !scenario.includes("light")
             phase++
         } else if (phase === 1 && host.upstreamState.configured && !host.upstreamState.preparing) {
             host.selectDirection("upstream")
             acceptedGeneration = String(host.upstreamState.generation)
-            if (host.upstreamView && host.upstreamView.openConfigurationWorkspace("overview"))
+            if (host.upstreamView && host.upstreamView.openConfigurationWorkspace(scenario.startsWith("ucd") ? "ucd" : "overview"))
                 phase++
         } else if (phase === 2 && workspace && workspace.ready) {
-            if (scenario === "invalid") {
+            if (scenario === "ucd-detail") {
+                const chart = workspace.frequencyView
+                if (!chart) return
+                const hole = workspace.profile.spans.find(span => span.role === "excluded")
+                if (!hole) { fail("The inspection input has no physical exclusion"); return }
+                chart.selectBin(hole.first)
+                chart.zoomAt(hole.first, chart.zoomInFactor)
+            } else if (scenario === "invalid") {
                 const error = host.upstreamBackend.apply('{"format":"merlin.ofdma","schema_version":1}')
                 if (error) { fail(error); return }
             } else if (scenario === "advanced") {
@@ -70,6 +77,14 @@ Timer {
             if (String(host.upstreamState.generation) !== acceptedGeneration) { fail("Passive query changed the accepted generation"); return }
             if (scenario === "invalid" && !host.upstreamState.error) return
             if (scenario === "advanced" && (!workspace.snapshot || !workspace.snapshot.canonical)) return
+            if (scenario === "ucd-detail") {
+                const chart = workspace.frequencyView
+                const hole = workspace.profile.spans.find(span => span.role === "excluded")
+                if (!chart || chart.selectedBin !== hole.first || chart.visibleBins >= workspace.profile.fft_bins) {
+                    fail("Selection or viewport changed during a passive poll")
+                    return
+                }
+            }
             phase++
         } else if (phase === 4) {
             capture()

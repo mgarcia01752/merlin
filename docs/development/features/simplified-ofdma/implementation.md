@@ -66,3 +66,25 @@ The Qt all-target Clippy, formatting and final facade-boundary checks passed.
 The [transaction cases](../../../../apps/qt/src/upstream/workbench/instrument_view/tests.rs)
 and [presentation cases](../../../../apps/qt/tests/upstream/tst_ofdma_workspace.qml) cover
 passive views, stale session identity, cancellation, explicit Apply and memory admission.
+
+## UCD frequency plan
+
+[OFCFG-M6](../../checklist.md#task-ofcfg-m6) opens the full native physical
+frequency plan from the UCD block or the workspace navigation. The view reads
+inclusive spans, the optional per-bin frequency axis and waveform timing from
+the accepted profile. Chart interaction changes only the viewport and selected
+carrier. The [numerical references](graphical-oracles.md)
+identify separately the fixed guards, source exclusions, unused carriers and
+unavailable alignment cases.
+
+The lead inspected the real 1600×900 renders `ofcfg-m6-ucd-50khz.png`,
+`ofcfg-m6-light-25khz.png` and `ofcfg-m6-exclusion-25khz.png` under
+`docs/development/local/ui-review/`. The zoomed 25 kHz view retains bin 308,
+62 MHz and the excluded interval 308–339 across native polling. Legend, axes,
+selection and full-FFT overview remain legible. The separate 1600×900 Qt
+component render `ofcfg-m6-typed-no-alignment.png` shows the public native
+typed-only profile, selected bin 99, unknown exclusion cause and index-only
+axes. The shipped workbench files all carry RF alignment. Seven chart cases,
+including both palette pixel checks, and the existing workspace/startup suites
+passed. QtTest reported 9, 9 and 15 passing records respectively with no skips.
+Linux software rendering was used. Full packaging is covered by M9.

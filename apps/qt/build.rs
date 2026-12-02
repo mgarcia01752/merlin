@@ -81,6 +81,7 @@ fn main() {
                     "qml/upstream/ResourceGridView.qml",
                     "qml/upstream/UpstreamConfigurationDraftDialog.qml",
                     "qml/upstream/OfdmaWorkspace.qml",
+                    "qml/upstream/OfdmaFrequencyView.qml",
                     "qml/upstream/UpstreamWorkbench.qml",
                     "qml/upstream/UpstreamVerificationDialog.qml",
                     "qml/shell/directions/PersistentDirectionTabs.qml",

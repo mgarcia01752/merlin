@@ -55,6 +55,16 @@ plan before accepting it. Captured settings are read-only in the scalar editors;
 edit the complete plan and reload it to change those settings. Loading a synthetic
 configuration explicitly restores its applicable editors.
 
+## Inspect the UCD frequency plan
+
+Open **Frequency plan** or the **UCD / OFDMA Configuration** block. The narrow
+strip shows the full FFT. The larger strip shows the visible carrier range.
+The legend identifies fixed FFT guards, exclusions, unused carriers and eligible
+carriers from the accepted configuration. Select a carrier to read its original
+index, source and center frequency. Inputs with unknown RF alignment retain
+their original indices. Use **Zoom in**, **Zoom out**, **Pan left**, **Pan right**
+or **Full FFT** to change the view. Inspecting a carrier leaves the grant intact.
+
 ## Save, reopen and close
 
 Use **File → Save** or **Save As** while the Upstream tab is selected. The first
