@@ -65,7 +65,7 @@ WorkbenchDialog {
 
     readonly property real hzPerMHz: 1000000
     function frequencyPair(values) {
-        return values ? values.map(hz => String(hz / hzPerMHz)).join(" – ") + " MHz" : "RF alignment unavailable"
+        return values ? values.map(hz => String(hz / hzPerMHz)).join(" – ") : "RF alignment unavailable"
     }
     function fieldOrigin(path) {
         const sources = profile && profile.field_origins
@@ -93,9 +93,9 @@ WorkbenchDialog {
         const changes = [v.canonical_changed ? "canonical document" : "",
                          v.settings_changed ? "effective session settings" : ""].filter(Boolean)
         displayOwner.replace({
-            spacing: p.spacing_hz + " Hz", selected: String(v.selected_iuc), active: frequencyPair(p.active_centers_hz),
-            edges: frequencyPair(p.physical_edges_hz), prefix: v.prefix + " / " + v.rolloff + " samples",
-            symbols: String(v.symbols), frames: String(v.frames), grants: String(v.repetitions), fft: p.fft_bins + " bins",
+            spacing: String(p.spacing_hz), selected: String(v.selected_iuc), active: frequencyPair(p.active_centers_hz),
+            edges: frequencyPair(p.physical_edges_hz), prefix: v.prefix + " / " + v.rolloff,
+            symbols: String(v.symbols), frames: String(v.frames), grants: String(v.repetitions), fft: String(p.fft_bins),
             assignment: p.assigned_iucs ? "Assigned to CM: " + p.assigned_iucs.join(", ") : "",
             template: v.template ? "Template: " + v.template + "   ·   " + (p.origin_source || "RF alignment unavailable") : "",
             limits: "Capture limits: " + v.options.retained_points + " points per selected tap   ·   "
@@ -203,14 +203,23 @@ WorkbenchDialog {
     component Action: WorkbenchActionButton { theme: workspace.theme }
     component Caption: Label { color: workspace.theme.muted; wrapMode: Text.Wrap }
     component Heading: Label { color: workspace.theme.text; font.bold: true; font.pixelSize: 19; wrapMode: Text.Wrap }
-    component Metric: ColumnLayout {
+    component Metric: ConfigurationRow {
+        id: metric
         required property string label
         required property string reading
         property string origin: ""
-        spacing: 4
-        Layout.fillWidth: true
-        Caption { text: parent.label; Layout.fillWidth: true; ToolTip.visible: originHover.hovered && parent.origin.length > 0; ToolTip.text: parent.origin; HoverHandler { id: originHover } }
-        Label { text: parent.reading; color: workspace.theme.text; font.bold: true; font.pixelSize: 16; wrapMode: Text.Wrap; Layout.fillWidth: true }
+        parameter: label
+        theme: workspace.theme
+        Label {
+            text: metric.reading
+            color: workspace.theme.text
+            verticalAlignment: Text.AlignVCenter
+            wrapMode: Text.Wrap
+            Accessible.description: metric.origin
+            ToolTip.visible: originHover.hovered && metric.origin.length > 0
+            ToolTip.text: metric.origin
+            HoverHandler { id: originHover }
+        }
     }
 
     contentItem: ColumnLayout {
@@ -297,26 +306,26 @@ WorkbenchDialog {
                     visible: workspace.snapshot !== null && !workspace.advanced && !workspace.showingFrequency && !workspace.showingProfiles && !workspace.showingGrant
                     Layout.fillWidth: true
                     spacing: workspace.gutter
-                    GridLayout {
+                    ColumnLayout {
                         Layout.fillWidth: true
-                        columns: workspace.width < workspace.compactWidth ? 2 : 3
-                        columnSpacing: workspace.gutter
-                        rowSpacing: workspace.gutter
+                        spacing: 0
+                        ConfigurationHeader { theme: workspace.theme }
                         Metric { label: "Input"; reading: workspace.snapshot ? workspace.snapshot.metadata.input_mode : "—" }
-                        Metric { label: "Subcarrier spacing"; origin: (workspace.display.origins || ({}))["/presets/0/channel/subcarrier_spacing_khz"] || ""; reading: workspace.display.spacing || "—" }
+                        Metric { label: "Subcarrier spacing"; unit: "Hz"; origin: (workspace.display.origins || ({}))["/presets/0/channel/subcarrier_spacing_khz"] || ""; reading: workspace.display.spacing || "—" }
                         Metric { label: "Scheduled IUC"; origin: (workspace.display.origins || ({}))["/simulation/selected_iuc"] || ""; reading: workspace.display.selected || "—" }
-                        Metric { label: "First / last active center"; reading: workspace.display.active || "—" }
-                        Metric { label: "Physical edges"; reading: workspace.display.edges || "—" }
-                        Metric { label: "Prefix / rolloff"; origin: (workspace.display.origins || ({}))["/presets/0/channel/cyclic_prefix_samples"] || ""; reading: workspace.display.prefix || "—" }
-                        Metric { label: "Symbols per frame"; origin: (workspace.display.origins || ({}))["/presets/0/channel/frame_symbols"] || ""; reading: workspace.display.symbols || "—" }
-                        Metric { label: "Frames per grant"; origin: (workspace.display.origins || ({}))["/simulation/frames"] || ""; reading: workspace.display.frames || "—" }
-                        Metric { label: "Grants"; origin: (workspace.display.origins || ({}))["/simulation/grants"] || ""; reading: workspace.display.grants || "—" }
+                        Metric { label: "First / last active center"; unit: "MHz"; reading: workspace.display.active || "—" }
+                        Metric { label: "Physical edges"; unit: "MHz"; reading: workspace.display.edges || "—" }
+                        Metric { label: "Prefix / rolloff"; unit: "samples"; origin: (workspace.display.origins || ({}))["/presets/0/channel/cyclic_prefix_samples"] || ""; reading: workspace.display.prefix || "—" }
+                        Metric { label: "Symbols per frame"; unit: "symbols"; origin: (workspace.display.origins || ({}))["/presets/0/channel/frame_symbols"] || ""; reading: workspace.display.symbols || "—" }
+                        Metric { label: "Frames per grant"; unit: "frames"; origin: (workspace.display.origins || ({}))["/simulation/frames"] || ""; reading: workspace.display.frames || "—" }
+                        Metric { label: "Grants"; unit: "grants"; origin: (workspace.display.origins || ({}))["/simulation/grants"] || ""; reading: workspace.display.grants || "—" }
                         Metric { label: "Channel"; reading: workspace.snapshot ? workspace.snapshot.channel_input : "—" }
                         Metric { label: "CM transmit correction"; reading: workspace.snapshot ? workspace.snapshot.correction_input : "—" }
-                        Metric { label: "FFT"; reading: workspace.display.fft || "—" }
+                        Metric { label: "FFT"; unit: "bins"; reading: workspace.display.fft || "—" }
                     }
-                    RowLayout {
-                        Caption { text: "Inspect IUC" }
+                    ConfigurationRow {
+                        theme: workspace.theme
+                        parameter: "Inspect IUC"
                         ComboBox {
                             id: iucChoice
                             objectName: "ofcfgViewedIuc"
@@ -326,8 +335,8 @@ WorkbenchDialog {
                             enabled: workspace.ready
                             onActivated: index => workspace.query({iuc: model[index]})
                         }
-                        Caption { text: workspace.display.assignment || "" }
                     }
+                    Caption { text: workspace.display.assignment || "" }
                     Caption {
                         Layout.fillWidth: true
                         visible: workspace.basic

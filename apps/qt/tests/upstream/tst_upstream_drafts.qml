@@ -904,6 +904,39 @@ Pane {
             tryCompare(larger, "opened", false);
         }
 
+        function test_fixed_numeric_catalog_uses_the_actual_choice_and_opaque_key() {
+            replyToRequests = false;
+            const popup = openDraft("ucd");
+            deliverDraft("ucd", true);
+            const state = host.draftState;
+            const spacing = Object.assign({}, state.options.fields[1], {
+                key: "spacing-choice", field: "subcarrier_spacing_khz",
+                label: "Subcarrier spacing", unit: "kHz"
+            });
+            reply("editing", false, "", {
+                options: {fields: state.options.fields.concat([spacing]),
+                          numeric_choices: {subcarrier_spacing_khz: [25, 50]}},
+                values: Object.assign({}, state.values, {"spacing-choice": "25"})
+            });
+            tryCompare(popup, "textAdmitted", true);
+            const choice = controlFor(popup, "draftField_spacing-choice");
+            compare(choice.currentText, "25");
+            tryCompare(choice, "enabled", true);
+            choice.forceActiveFocus(Qt.TabFocusReason);
+            keyClick(Qt.Key_Space);
+            tryCompare(choice.popup, "visible", true);
+            keyClick(Qt.Key_End);
+            keyClick(Qt.Key_Return);
+            compare(popup.valueFor("spacing-choice"), "50");
+            const free = controlFor(popup, "draftField_channel-origin");
+            enterText(free, "112233");
+            popup.applyDraft();
+            compare(applied.signalArguments[0][2]["spacing-choice"], "50");
+            compare(applied.signalArguments[0][2]["channel-origin"], "112233");
+            reply("accepted", false);
+            tryCompare(popup, "opened", false);
+        }
+
         function test_dynamic_integer_fields_share_one_text_complement() {
             replyToRequests = false;
             const popup = openDraft("ucd");

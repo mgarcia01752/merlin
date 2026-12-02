@@ -18,6 +18,12 @@ A successful first Save also creates and activates a WB. A canceled or failed Op
 preserves the current WB. New asks before clearing an active WB; save first to
 keep your edits.
 
+Numerical editors share **Parameter**, **Value**, and **Unit** columns. Tab moves
+between editable cells. Open a fixed-choice cell with Space, choose an option
+with the arrow keys, and press Enter. A free-entry cell retains its editor’s
+precision. RxMER range adjustments put each record on one row.
+Apply accepts the current draft and Cancel discards it.
+
 ## Run
 
 Set observation **Duration per Profile**, **Total Active Run Budget** and

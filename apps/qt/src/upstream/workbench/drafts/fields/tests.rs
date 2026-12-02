@@ -96,6 +96,54 @@ fn every_supported_section_projects_only_string_values_and_unique_frozen_binding
 }
 
 #[test]
+fn configuration_grid_preserves_native_units_group_identity_and_numerology_choices() {
+    const SOURCE_25: &[u8] =
+        include_bytes!("../../../../../../../examples/cli/upstream/us-25khz.json");
+    for (source, pilots) in [
+        (SOURCE, json!([0, 1, 2, 3, 4, 5, 6, 7])),
+        (SOURCE_25, json!([0, 8, 9, 10, 11, 12, 13, 14])),
+    ] {
+        let simulation = simulation(ConfigurationDocument::from_json(source).unwrap());
+        let ucd = build(&simulation, "ucd").unwrap();
+        let options = &ucd.presentation["options"];
+        let fields = options["fields"].as_array().unwrap();
+        assert_eq!(fields[0]["label"], "Execution preset");
+        for (field, label, unit) in [
+            ("cyclic_prefix_samples", "Cyclic prefix", "samples"),
+            ("rolloff_samples", "Rolloff", "samples"),
+            ("subcarrier_spacing_khz", "Subcarrier spacing", "kHz"),
+            (
+                "subcarrier_zero_hz",
+                "Physical carrier-zero frequency",
+                "Hz",
+            ),
+            ("frame_symbols", "Physical symbols per frame", "symbols"),
+        ] {
+            let row = fields.iter().find(|row| row["field"] == field).unwrap();
+            assert_eq!((&row["label"], &row["unit"]), (&json!(label), &json!(unit)));
+        }
+        assert_eq!(
+            options["numeric_choices"]["subcarrier_spacing_khz"],
+            json!([25.0, 50.0])
+        );
+        assert!(options["numeric_choices"]["subcarrier_zero_hz"].is_null());
+        let profiles = build(&simulation, "profiles").unwrap();
+        let options = &profiles.presentation["options"];
+        assert_eq!(options["numeric_choices"]["pilot_pattern"], pilots);
+        for record in options["fields"].as_array().unwrap()[1..].chunks(3) {
+            assert_eq!(record.len(), 3);
+            assert!(record[0]["record"]["iuc"].is_u64());
+            assert!(record[0]["record"]["group"].is_u64());
+            assert_eq!(record[0]["record"], record[1]["record"]);
+            assert_eq!(record[0]["record"], record[2]["record"]);
+            assert_eq!(record[0]["field"], "modulation_index");
+            assert_eq!(record[1]["field"], "pilot_pattern");
+            assert_eq!(record[2]["field"], "additional_minislots");
+        }
+    }
+}
+
+#[test]
 fn wide_grant_integer_edits_preserve_exact_digits_and_the_original_shared_source() {
     let simulation = fixture();
     let fields = build(&simulation, "grants").unwrap();

@@ -223,6 +223,7 @@ ApplicationWindow {
     }
     TransmitterAnalyzer { id: transmitterAnalyzer }
     property Component ofdmaReviewComponent: Component { OfdmaWorkspaceProbe {} }
+    property Component gridReviewComponent: Component { ConfigurationGridProbe {} }
     function startOfdmaReview() {
         const args = Qt.application.arguments
         const index = args.indexOf("--ofcfg-review")
@@ -231,7 +232,8 @@ ApplicationWindow {
             Qt.exit(1)
             return
         }
-        ofdmaReviewComponent.createObject(window, {mainWindow:window, host:directionHost,
+        const probe = args[index+1].startsWith("grid-") ? gridReviewComponent : ofdmaReviewComponent
+        probe.createObject(window, {mainWindow:window, host:directionHost,
             theme:applicationTheme, renderRoot:window.contentItem.parent, scenario:args[index+1], png:args[index+2]})
     }
     property Component presentationBackendComponent: Component { PresentationRetention {} }

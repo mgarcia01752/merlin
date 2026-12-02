@@ -4791,3 +4791,7 @@ MERLIN_PROJECT_ROOT exports and marked user Bash blocks; install.sh dispatches
 environment-only requests and successful development setup invokes registration.
 Build/runtime discovery stays independent. See the [user contract](development/project-environment.md)
 and [design](development/features/project-environment/design.md).
+
+### Numerical configuration editors
+
+Qt configuration windows share scalar Parameter, Value and Unit columns. Repeated records use named property columns keyed to their original draft records. The direction adapters retain draft identity, native validation, acceptance and persisted settings. [Editor inventory](development/features/configuration-grids/design.md) · [REQ-UIGRID-01](requirements.md#req-uigrid-01) · [UIGRID-01](development/checklist.md#task-uigrid-01).

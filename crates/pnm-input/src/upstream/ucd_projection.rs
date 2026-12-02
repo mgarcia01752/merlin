@@ -12,6 +12,7 @@ use super::{
 use docsis_ofdma::configuration::ucd::{
     Band, BurstDescriptor, IrPowerControl, OfdmaChannel, ProfileGroup, TimestampSnapshot,
 };
+use docsis_ofdma::configuration::Waveform;
 use std::collections::BTreeMap;
 
 fn invalid(field: &'static str) -> ApiError {
@@ -146,10 +147,10 @@ impl UcdCapture {
         )?;
         let cp = usize::from(required(&f, 26, 1)?[0]);
         let rp = usize::from(required(&f, 27, 1)?[0]);
-        let cp = *[96, 128, 160, 192, 224, 256, 288, 320, 384, 512, 640]
+        let cp = *Waveform::PREFIX_SAMPLE_COUNTS
             .get(cp.wrapping_sub(1))
             .ok_or_else(|| invalid("ucd.cp_enum"))?;
-        let rp = *[0, 32, 64, 96, 128, 160, 192, 224]
+        let rp = *Waveform::ROLLOFF_SAMPLE_COUNTS
             .get(rp.wrapping_sub(1))
             .ok_or_else(|| invalid("ucd.rp_enum"))?;
         let spacing = match required(&f, 28, 1)?[0] {

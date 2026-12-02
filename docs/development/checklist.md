@@ -3858,3 +3858,6 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [14 fixture/setup cases and host acceptance](features/project-environment/validation.json);
   syntax, links and traceability pass. Fresh login/interactive Bash loads the
   registered root; unchanged startup bytes/indexes are verified.
+
+<a id="task-uigrid-01"></a>
+- [ ] **UIGRID-01** Convert and verify the numerical editor inventory. [REQ-UIGRID-01](../requirements.md#req-uigrid-01) · [Architecture](../architecture.md#numerical-configuration-editors) · [Owners, dependencies and acceptance](features/configuration-grids/design.md).

@@ -184,3 +184,5 @@ Latest [backend execution authorization](backend-execution-authorization.md) per
 focused local commits and continuous integration, with no push or release.
 
 - [Persistent checkout-root environment](project-environment.md) · [Common commands](commands.md)
+
+The [numerical configuration grid inventory](features/configuration-grids/design.md) tracks shared desktop editors, their direction-specific owners and visual acceptance.

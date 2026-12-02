@@ -22,6 +22,18 @@ Follow the broader UI rules in [coding-style](../coding-style/SKILL.md), includi
 per-window QML files, symmetry, native file pickers and current dark user-guide
 screenshots. Review existing Apply buttons when changing this shared pattern.
 
+## Numerical configuration
+
+Use `ConfigurationHeader` and `ConfigurationRow` for scalar settings in both
+directions. Present **Parameter**, **Value**, and **Unit**. Put a shared preset
+selector above the fields it governs. Wrap long labels. Use the existing
+fixed-choice control or free-entry widget with its original precision, focus,
+error handling and native draft binding. For repeated records, align property
+columns and preserve row identity and the available editing and ordering actions.
+Use units and choice catalogs from their existing owners. Verify the real
+application in both themes at desktop size and at the supported minimum or a
+scaled display.
+
 ## Required action-button style
 
 Use `apps/qt/qml/shared/components/WorkbenchActionButton.qml` for ordinary action

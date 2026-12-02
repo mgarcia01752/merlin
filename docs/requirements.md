@@ -2567,3 +2567,6 @@ replacement, current-shell loading must be explained, and scripts/runtime remain
 independent of the export. Architecture: [owner](architecture.md#development-checkout-environment).
 Task: [DEV-ENV-01](development/checklist.md#task-dev-env-01).
 Owner/tests/acceptance: [design](development/features/project-environment/design.md).
+
+<a id="req-uigrid-01"></a>
+**REQ-UIGRID-01** Both PHY directions shall expose numerical configuration in aligned scalar or record grids, with explicit applicable units, existing editor domains, visible focus and validation, and compatible Apply, Cancel and Save/Open. The UCD preset appears once above its grid. Verify real inputs in both themes and constrained layouts. [Architecture](architecture.md#numerical-configuration-editors) · [UIGRID-01](development/checklist.md#task-uigrid-01) · [Owners and acceptance](development/features/configuration-grids/design.md).

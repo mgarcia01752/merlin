@@ -7,6 +7,7 @@
  * Changes: local crate ownership and shared DSP/FEC imports.
  */
 //! PHY I20 Table 7 p48, Tables 9/10 pp67–68 and Table 51 frame bounds.
+use super::ucd::ProfileGroup;
 use crate::{error::invalid, PhyResult};
 use merlin_api::{
     retention_support::{sum, RetainedPayload},
@@ -88,8 +89,8 @@ impl Numerology {
             };
         }
         let (allowed, first_boosted) = match self {
-            Self::Khz50 => (1..=7, 5),
-            Self::Khz25 => (8..=14, 12),
+            Self::Khz50 => (ProfileGroup::PILOTS_50_KHZ, 5),
+            Self::Khz25 => (ProfileGroup::PILOTS_25_KHZ, 12),
         };
         if !allowed.contains(&pattern) {
             return Err(invalid("minislot.pilot_pattern"));
@@ -122,6 +123,13 @@ pub struct Waveform {
 }
 
 impl Waveform {
+    /// Ordinary upstream prefix lengths in samples, in UCD TLV 26 code order.
+    pub const PREFIX_SAMPLE_COUNTS: &[usize] =
+        &[96, 128, 160, 192, 224, 256, 288, 320, 384, 512, 640];
+
+    /// Ordinary upstream rolloff lengths in samples, in UCD TLV 27 code order.
+    pub const ROLLOFF_SAMPLE_COUNTS: &[usize] = &[0, 32, 64, 96, 128, 160, 192, 224];
+
     /// Validates geometry before allocating a grid or consuming source.
     ///
     /// `prefix`/`rolloff` are exact sample counts; `frame_symbols` is K and
@@ -139,8 +147,8 @@ impl Waveform {
             Numerology::Khz25 => 6_400_000,
         };
         if !(minimum..=95_000_000).contains(&bandwidth_hz)
-            || ![96, 128, 160, 192, 224, 256, 288, 320, 384, 512, 640].contains(&prefix)
-            || ![0, 32, 64, 96, 128, 160, 192, 224].contains(&rolloff)
+            || !Self::PREFIX_SAMPLE_COUNTS.contains(&prefix)
+            || !Self::ROLLOFF_SAMPLE_COUNTS.contains(&rolloff)
             || rolloff >= prefix
         {
             return Err(invalid("waveform"));

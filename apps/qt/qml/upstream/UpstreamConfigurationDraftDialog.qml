@@ -204,12 +204,9 @@ WorkbenchDialog {
         const editors = [];
         for (let index = 0; index < fieldRepeater.count; index++) {
             const row = fieldRepeater.itemAt(index);
-            if (!row || !row.textReady) {
+            if (!row || !row.collectTextEditors(editors)) {
                 textCapacityCurrent = false;
                 return false;
-            }
-            if (row.field.kind === "integer" || row.field.kind === "decimal") {
-                editors.push(row.numericEditor);
             }
         }
         textCapacityCurrent = textOwner.reserveTextFields(editors);
@@ -267,6 +264,24 @@ WorkbenchDialog {
                 }
                 return descriptor;
             });
+            candidate.numericChoices = (hostState.options || ({})).numeric_choices || {};
+            candidate.gridRows = [];
+            let firstScalar = true;
+            let firstRecord = true;
+            for (let index = 0; index < candidate.fields.length; ++index) {
+                const field = candidate.fields[index];
+                const last = candidate.gridRows[candidate.gridRows.length - 1];
+                if (field.record && last && last.record && last.record.iuc === field.record.iuc && last.record.group === field.record.group) {
+                    last.indices.push(index);
+                } else if (field.record) {
+                    candidate.gridRows.push({record: field.record, indices: [index], recordHeader: firstRecord});
+                    firstRecord = false;
+                } else {
+                    const preset = field.field === "selected_preset";
+                    candidate.gridRows.push({indices: [index], scalarHeader: !preset && firstScalar});
+                    if (!preset) firstScalar = false;
+                }
+            }
             candidate.originalValues = {};
             for (const field of candidate.fields) {
                 if (Object.prototype.hasOwnProperty.call(hostState.values || ({}), field.key)) {
@@ -449,6 +464,104 @@ WorkbenchDialog {
             onClicked: dialog.cancelDraft()
         }
     }
+    component FieldEditor: Loader {
+        id: fieldEditor
+        required property var field
+        readonly property var fixedNumbers: (dialog.draft.numericChoices || ({}))[field.field] || null
+        readonly property bool needsText: !fixedNumbers && (field.kind === "integer" || field.kind === "decimal")
+        readonly property bool textReady: !needsText || status === Loader.Ready
+        onTextReadyChanged: Qt.callLater(dialog.refreshTextAdmission)
+        onActiveFocusChanged: {
+            if (!activeFocus || !item) return
+            const flickable = scroller.contentItem
+            const top = mapToItem(flickable.contentItem, 0, 0).y
+            if (top < flickable.contentY)
+                flickable.contentY = top
+            else if (top + height > flickable.contentY + flickable.height)
+                flickable.contentY = top + height - flickable.height
+        }
+        sourceComponent: fixedNumbers ? fixedNumericEditor : fieldEditor.field.kind === "choice" ? choiceEditor : (fieldEditor.field.kind === "integer" || fieldEditor.field.kind === "decimal") ? numericEditor : fieldEditor.field.kind === "selection" ? selectionEditor : unavailableEditor
+        Component {
+            id: fixedNumericEditor
+            ComboBox {
+                objectName: fieldEditor.field.editorObjectName || ""
+                Accessible.name: fieldEditor.field.label
+                model: fieldEditor.fixedNumbers || []
+                currentIndex: model.findIndex(value => String(value) === dialog.valueFor(fieldEditor.field.key))
+                enabled: dialog.editable && dialog.fieldAvailable(fieldEditor.field)
+                onActivated: index => {
+                    if (!dialog.changeField(fieldEditor.field, String(model[index])))
+                        currentIndex = model.findIndex(value => String(value) === dialog.valueFor(fieldEditor.field.key))
+                }
+            }
+        }
+        Component {
+            id: choiceEditor
+            ComboBox {
+                objectName: fieldEditor.field.editorObjectName || ""
+                model: Array.isArray(fieldEditor.field.choices) ? fieldEditor.field.choices : []
+                textRole: "label"
+                enabled: dialog.editable && dialog.fieldAvailable(fieldEditor.field)
+                currentIndex: (fieldEditor.field.choices || []).findIndex(choice => choice.value === dialog.valueFor(fieldEditor.field.key))
+                Accessible.name: fieldEditor.field.label || fieldEditor.field.field
+                onActivated: function (index) {
+                    if (!dialog.changeField(fieldEditor.field, fieldEditor.field.choices[index].value)) {
+                        currentIndex = fieldEditor.field.choices.findIndex(choice => choice.value === dialog.valueFor(fieldEditor.field.key));
+                    }
+                }
+            }
+        }
+        Component {
+            id: numericEditor
+            TextField {
+                id: numericField
+                readonly property bool textAdmitted: dialog.textAdmitted
+                Component.onCompleted: Qt.callLater(dialog.refreshTextAdmission)
+                objectName: fieldEditor.field.editorObjectName || ""
+                text: textAdmitted && typeof dialog.valueFor(fieldEditor.field.key) === "string" ? dialog.valueFor(fieldEditor.field.key) : ""
+                enabled: dialog.editable && dialog.fieldAvailable(fieldEditor.field)
+                maximumLength: Number.isInteger(fieldEditor.field.max_length) && fieldEditor.field.max_length > 0 ? fieldEditor.field.max_length : 0
+                selectByMouse: true
+                Accessible.name: fieldEditor.field.label || fieldEditor.field.field
+                onTextEdited: {
+                    if (!dialog.changeField(fieldEditor.field, text)) {
+                        text = dialog.valueFor(fieldEditor.field.key) || "";
+                    }
+                }
+            }
+        }
+        Component {
+            id: selectionEditor
+            ColumnLayout {
+                spacing: dialog.fieldSpacing
+                Repeater {
+                    model: Array.isArray(fieldEditor.field.choices) ? fieldEditor.field.choices : []
+                    CheckBox {
+                        id: option
+                        required property var modelData
+                        objectName: modelData.selectionObjectName
+                        Layout.fillWidth: true
+                        text: modelData.label
+                        checked: Array.isArray(dialog.valueFor(fieldEditor.field.key)) && dialog.valueFor(fieldEditor.field.key).indexOf(modelData.value) >= 0
+                        enabled: dialog.editable && dialog.fieldAvailable(fieldEditor.field) && (checked || dialog.valueFor(fieldEditor.field.key).length < fieldEditor.field.max_items)
+                        onToggled: {
+                            if (!dialog.selectValue(fieldEditor.field, modelData.value, checked)) {
+                                checked = Array.isArray(dialog.valueFor(fieldEditor.field.key)) && dialog.valueFor(fieldEditor.field.key).indexOf(modelData.value) >= 0;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Component {
+            id: unavailableEditor
+            Label {
+                text: "Editor metadata unavailable."
+                color: dialog.theme.muted
+            }
+        }
+    }
+
     contentItem: ScrollView {
         id: scroller
         clip: true
@@ -488,6 +601,102 @@ WorkbenchDialog {
                     wrapMode: Text.WordWrap
                 }
             }
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 0
+                Repeater {
+                    id: fieldRepeater
+                    model: dialog.draft.gridRows || []
+                    onItemAdded: Qt.callLater(dialog.refreshTextAdmission)
+                    onItemRemoved: Qt.callLater(dialog.refreshTextAdmission)
+                    ColumnLayout {
+                        id: gridLine
+                        required property var modelData
+                        readonly property bool record: modelData.record !== undefined
+                        Layout.fillWidth: true
+                        spacing: 0
+                        function collectTextEditors(editors) {
+                            if (record) {
+                                for (let i = 0; i < modelData.indices.length; ++i) {
+                                    const cell = recordFields.itemAt(i)
+                                    if (!cell || !cell.textReady) return false
+                                    if (cell.needsText) editors.push(cell.item)
+                                }
+                            } else {
+                                if (!scalar.item || !scalar.item.textReady) return false
+                                if (scalar.item.needsText) editors.push(scalar.item.item)
+                            }
+                            return true
+                        }
+                        ConfigurationHeader {
+                            visible: gridLine.modelData.scalarHeader === true
+                            theme: dialog.theme
+                        }
+                        ConfigurationRow {
+                            visible: !gridLine.record
+                            Layout.fillWidth: true
+                            theme: dialog.theme
+                            parameter: scalar.item ? scalar.item.field.label || scalar.item.field.field || "" : ""
+                            unit: scalar.item ? scalar.item.field.unit || "" : ""
+                            Loader {
+                                id: scalar
+                                active: !gridLine.record
+                                sourceComponent: FieldEditor {
+                                    field: dialog.fields[gridLine.modelData.indices[0]] || ({})
+                                }
+                            }
+                        }
+                        Label {
+                            visible: scalar.item && !!scalar.item.field.help
+                            text: scalar.item ? scalar.item.field.help || "" : ""
+                            color: dialog.theme.muted
+                            Layout.fillWidth: true
+                            wrapMode: Text.Wrap
+                        }
+                        RowLayout {
+                            visible: gridLine.modelData.recordHeader === true
+                            Layout.fillWidth: true
+                            spacing: dialog.fieldSpacing
+                            Repeater {
+                                model: gridLine.modelData.recordHeader ? ["Burst profile / group", "Modulation index", "Pilot pattern", "Additional minislots"] : []
+                                Label {
+                                    required property string modelData
+                                    Layout.fillWidth: true
+                                    Layout.preferredWidth: 1
+                                    text: modelData
+                                    wrapMode: Text.Wrap
+                                    color: dialog.theme.text
+                                    font.bold: true
+                                    padding: dialog.fieldSpacing
+                                    background: Rectangle { color: dialog.theme.button; border.color: dialog.theme.line }
+                                }
+                            }
+                        }
+                        RowLayout {
+                            visible: gridLine.record
+                            Layout.fillWidth: true
+                            spacing: dialog.fieldSpacing
+                            Label {
+                                Layout.fillWidth: true
+                                Layout.preferredWidth: 1
+                                text: gridLine.record ? "IUC " + gridLine.modelData.record.iuc + " · Group " + (gridLine.modelData.record.group + 1) : ""
+                                wrapMode: Text.Wrap
+                                color: dialog.theme.text
+                            }
+                            Repeater {
+                                id: recordFields
+                                model: gridLine.record ? gridLine.modelData.indices : []
+                                FieldEditor {
+                                    required property int modelData
+                                    field: dialog.fields[modelData] || ({})
+                                    Layout.fillWidth: true
+                                    Layout.preferredWidth: 1
+                                }
+                            }
+                        }
+                    }
+                }
+            }
             Label {
                 objectName: "upstreamObservationSummary"
                 Layout.fillWidth: true
@@ -497,7 +706,7 @@ WorkbenchDialog {
                 wrapMode: Text.WordWrap
             }
             Repeater {
-                model: dialog.displayedRows
+                model: dialog.sectionId === "ucd" && dialog.fields.length ? [] : dialog.displayedRows
                 Label {
                     required property var modelData
                     Layout.fillWidth: true
@@ -513,108 +722,6 @@ WorkbenchDialog {
                 text: dialog.cancellationRequested ? "Waiting for draft cancellation." : dialog.pending ? "Waiting for configuration admission." : !dialog.valuesLoaded ? "Editable draft unavailable. Waiting for the configuration adapter." : dialog.fields.length === 0 ? "Editable fields are unavailable for this configuration." : "Only Apply submits these draft changes."
                 color: dialog.theme.muted
                 wrapMode: Text.WordWrap
-            }
-            Repeater {
-                id: fieldRepeater
-                model: dialog.fields
-                onItemAdded: dialog.refreshTextAdmission()
-                onItemRemoved: dialog.refreshTextAdmission()
-                ColumnLayout {
-                    id: row
-                    required property int index
-                    readonly property var field: dialog.fields[index] || ({})
-                    readonly property bool textReady: field.kind !== "integer" && field.kind !== "decimal" || editorLoader.status === Loader.Ready
-                    readonly property var numericEditor: (field.kind === "integer" || field.kind === "decimal") && textReady ? editorLoader.item : null
-                    onTextReadyChanged: dialog.refreshTextAdmission()
-                    Layout.fillWidth: true
-                    spacing: dialog.fieldSpacing
-                    Label {
-                        Layout.fillWidth: true
-                        text: row.field.label || row.field.field
-                        textFormat: Text.PlainText
-                        color: dialog.theme.text
-                        wrapMode: Text.WordWrap
-                    }
-                    Loader {
-                        id: editorLoader
-                        Layout.fillWidth: true
-                        sourceComponent: row.field.kind === "choice" ? choiceEditor : (row.field.kind === "integer" || row.field.kind === "decimal") ? numericEditor : row.field.kind === "selection" ? selectionEditor : unavailableEditor
-                        Component {
-                            id: choiceEditor
-                            ComboBox {
-                                objectName: row.field.editorObjectName || ""
-                                model: Array.isArray(row.field.choices) ? row.field.choices : []
-                                textRole: "label"
-                                enabled: dialog.editable && dialog.fieldAvailable(row.field)
-                                currentIndex: (row.field.choices || []).findIndex(choice => choice.value === dialog.valueFor(row.field.key))
-                                Accessible.name: row.field.label || row.field.field
-                                onActivated: function (index) {
-                                    if (!dialog.changeField(row.field, row.field.choices[index].value)) {
-                                        currentIndex = row.field.choices.findIndex(choice => choice.value === dialog.valueFor(row.field.key));
-                                    }
-                                }
-                            }
-                        }
-                        Component {
-                            id: numericEditor
-                            TextField {
-                                id: numericField
-                                readonly property bool textAdmitted: dialog.textAdmitted
-                                Component.onCompleted: dialog.refreshTextAdmission()
-                                objectName: row.field.editorObjectName || ""
-                                text: textAdmitted && typeof dialog.valueFor(row.field.key) === "string" ? dialog.valueFor(row.field.key) : ""
-                                enabled: dialog.editable && dialog.fieldAvailable(row.field)
-                                maximumLength: Number.isInteger(row.field.max_length) && row.field.max_length > 0 ? row.field.max_length : 0
-                                selectByMouse: true
-                                Accessible.name: row.field.label || row.field.field
-                                onTextEdited: {
-                                    if (!dialog.changeField(row.field, text)) {
-                                        text = dialog.valueFor(row.field.key) || "";
-                                    }
-                                }
-                            }
-                        }
-                        Component {
-                            id: selectionEditor
-                            ColumnLayout {
-                                spacing: dialog.fieldSpacing
-                                Repeater {
-                                    model: Array.isArray(row.field.choices) ? row.field.choices : []
-                                    CheckBox {
-                                        id: option
-                                        required property var modelData
-                                        objectName: modelData.selectionObjectName
-                                        Layout.fillWidth: true
-                                        text: modelData.label
-                                        checked: Array.isArray(dialog.valueFor(row.field.key)) && dialog.valueFor(row.field.key).indexOf(modelData.value) >= 0
-                                        enabled: dialog.editable && dialog.fieldAvailable(row.field) && (checked || dialog.valueFor(row.field.key).length < row.field.max_items)
-                                        onToggled: {
-                                            if (!dialog.selectValue(row.field, modelData.value, checked)) {
-                                                checked = Array.isArray(dialog.valueFor(row.field.key)) && dialog.valueFor(row.field.key).indexOf(modelData.value) >= 0;
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        Component {
-                            id: unavailableEditor
-                            Label {
-                                text: "Editor metadata unavailable."
-                                color: dialog.theme.muted
-                            }
-                        }
-                    }
-                    Label {
-                        Layout.fillWidth: true
-                        visible: text.length > 0
-                        text: row.field.help || ""
-                        textFormat: Text.PlainText
-                        color: dialog.theme.muted
-                        font.pixelSize: dialog.captionFontPixels
-                        wrapMode: Text.WordWrap
-                    }
-                }
             }
             Label {
                 objectName: "upstreamDraftAdmissionError"

@@ -38,7 +38,8 @@ QtObject {
             section: "profiles",
             field: "modulation_index",
             value: "2",
-            invalid: "1"
+            invalidField: "additional_minislots",
+            invalid: "256"
         },
         {
             section: "grants",
@@ -202,11 +203,19 @@ QtObject {
         require(ready(popup) && popup.editable && popup.fieldAvailable(field), "Actual configuration editor is not admitted or editable.");
         require(field.kind === "integer" || field.kind === "decimal", "The fixed scalar vector requires a native text descriptor.");
         const editor = findItem(popup.contentItem, field.editorObjectName);
-        require(editor && editor.enabled && typeof editor.textEdited === "function", "The actual configuration TextField is unavailable or disabled.");
-        require(value.length <= editor.maximumLength, "The fixed input vector exceeds its actual text transport bound.");
-        editor.text = value;
-        editor.textEdited();
-        require(editor.text === value && popup.valueFor(field.key) === value, "The real text handler did not preserve the exact changed string.");
+        require(editor && editor.enabled, "The actual numeric editor is unavailable or disabled.");
+        if (typeof editor.activated === "function") {
+            const index = editor.model.findIndex(option => String(option) === value);
+            require(index >= 0, "The numeric choice is absent from the native catalog.");
+            editor.currentIndex = index;
+            editor.activated(index);
+        } else {
+            require(typeof editor.textEdited === "function" && value.length <= editor.maximumLength,
+                    "The vector exceeds the actual free-entry text contract.");
+            editor.text = value;
+            editor.textEdited();
+        }
+        require(popup.valueFor(field.key) === value, "The control did not preserve the changed value.");
         require(popup.canApply, "Native can_apply did not permit this changed draft.");
     }
 
@@ -461,7 +470,7 @@ QtObject {
                     state.actionToken = popup.token;
                     state.invalidBaseSession = popup.baseSession;
                     require(popup.baseGeneration === state.generationAfter, "The real invalid draft does not retain its accepted generation.");
-                    edit(popup, field, spec.invalid);
+                    edit(popup, spec.invalidField ? fieldFor(popup, spec.invalidField) : field, spec.invalid);
                     clickFooter(popup, "upstreamDraftApply");
                     next("invalid-rejected");
                 } else if (state.phase === "invalid-rejected") {

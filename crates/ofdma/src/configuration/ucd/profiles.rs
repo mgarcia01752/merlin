@@ -25,6 +25,15 @@ pub struct ProfileGroup {
     /// Second byte, additional identical minislots after the first (0..255).
     pub additional_minislots: u8,
 }
+impl ProfileGroup {
+    /// Nonzero data loading indices defined by MULPI Table 29.21.
+    pub const LOADED_INDICES: std::ops::RangeInclusive<u8> = 2..=12;
+    /// Nonzero ordinary upstream pilot identifiers for 50 kHz spacing.
+    pub const PILOTS_50_KHZ: std::ops::RangeInclusive<u8> = 1..=7;
+    /// Nonzero ordinary upstream pilot identifiers for 25 kHz spacing.
+    pub const PILOTS_25_KHZ: std::ops::RangeInclusive<u8> = 8..=14;
+}
+
 /// Optional broadcast initial-ranging power control (23.22), inspection only.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -81,8 +90,13 @@ impl BurstDescriptor {
                     if group.pilot_pattern != 0 {
                         return Err(invalid("ucd.zero_pattern"));
                     }
-                } else if !(2..=12).contains(&group.modulation_index)
-                    || !(if q == 8 { 1..=7 } else { 8..=14 }).contains(&group.pilot_pattern)
+                } else if !ProfileGroup::LOADED_INDICES.contains(&group.modulation_index)
+                    || !(if q == 8 {
+                        ProfileGroup::PILOTS_50_KHZ
+                    } else {
+                        ProfileGroup::PILOTS_25_KHZ
+                    })
+                    .contains(&group.pilot_pattern)
                 {
                     return Err(invalid("ucd.group_loading_pattern"));
                 }

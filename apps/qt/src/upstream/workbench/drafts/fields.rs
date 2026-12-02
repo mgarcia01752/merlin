@@ -7,7 +7,9 @@ use super::constants::{
     MAX_DECIMAL_TEXT_CHARACTERS, MAX_DESIGN_METADATA_CHARACTERS, MAX_DRAFT_CHOICES,
     MAX_DRAFT_FIELDS,
 };
-use merlin::upstream::{ChannelConfig, ConfigurationDocument, Simulation};
+use merlin::upstream::{
+    ucd::ProfileGroup, ChannelConfig, ConfigurationDocument, Numerology, Simulation, Waveform,
+};
 use serde_json::{json, Map, Value};
 use std::collections::BTreeSet;
 
@@ -147,6 +149,7 @@ pub(super) fn build(simulation: &Simulation, section: &str) -> Result<Fields, St
     let selected = &document.presets[preset];
     let run = &document.simulation;
     let mut builder = Builder::default();
+    let mut numeric_choices = Map::new();
     let mut summary = "Accepted native configuration; edits require full public admission.";
     match section {
         "ucd" => {
@@ -161,6 +164,19 @@ pub(super) fn build(simulation: &Simulation, section: &str) -> Result<Fields, St
                     .map(|value| (value.id.clone(), value.id.clone()))
                     .collect(),
             )?;
+            numeric_choices.insert(
+                "cyclic_prefix_samples".into(),
+                json!(Waveform::PREFIX_SAMPLE_COUNTS),
+            );
+            numeric_choices.insert(
+                "rolloff_samples".into(),
+                json!(Waveform::ROLLOFF_SAMPLE_COUNTS),
+            );
+            let spacing_choices = [Numerology::Khz25, Numerology::Khz50].map(|mode| {
+                f64::from(mode.spacing_hz())
+                    / crate::shared::presentation::constants::HERTZ_PER_KILOHERTZ
+            });
+            numeric_choices.insert("subcarrier_spacing_khz".into(), json!(spacing_choices));
             let channel = &selected.channel;
             for (field, name, label, value, maximum) in [
                 (
@@ -213,16 +229,26 @@ pub(super) fn build(simulation: &Simulation, section: &str) -> Result<Fields, St
                     u32::MAX.to_string().len(),
                 ),
             ] {
-                builder.integer(
-                    Binding::Ucd { preset, field },
-                    name,
-                    &format!("{}: {label}", selected.id),
-                    value,
-                    maximum,
-                )?;
+                builder.integer(Binding::Ucd { preset, field }, name, label, value, maximum)?;
             }
         }
         "profiles" => {
+            let pilots = match configuration.us_configuration.waveform().numerology() {
+                Numerology::Khz25 => ProfileGroup::PILOTS_25_KHZ,
+                Numerology::Khz50 => ProfileGroup::PILOTS_50_KHZ,
+            };
+
+            // Include zero so loading and pilot can be staged together before native admission.
+            numeric_choices.insert(
+                "modulation_index".into(),
+                json!(std::iter::once(0)
+                    .chain(ProfileGroup::LOADED_INDICES)
+                    .collect::<Vec<_>>()),
+            );
+            numeric_choices.insert(
+                "pilot_pattern".into(),
+                json!(std::iter::once(0).chain(pilots).collect::<Vec<_>>()),
+            );
             let choices = configuration
                 .us_configuration
                 .profiles()
@@ -273,13 +299,13 @@ pub(super) fn build(simulation: &Simulation, section: &str) -> Result<Fields, St
                                 field,
                             },
                             name,
-                            &format!(
-                                "{} / IUC {} / source group {group}: {label}",
-                                selected.id, descriptor.iuc
-                            ),
+                            label,
                             value.to_string(),
                             u8::MAX.to_string().len(),
                         )?;
+                        if let Some(cell) = builder.descriptors.last_mut() {
+                            cell["record"] = json!({"iuc": descriptor.iuc, "group": group});
+                        }
                     }
                 }
             }
@@ -441,7 +467,7 @@ pub(super) fn build(simulation: &Simulation, section: &str) -> Result<Fields, St
     }
     Ok(Fields {
         bindings: builder.bindings,
-        presentation: json!({"section":section,"options":{"fields":builder.descriptors},"values":builder.values,"summary":summary}),
+        presentation: json!({"section":section,"options":{"fields":builder.descriptors,"numeric_choices":numeric_choices},"values":builder.values,"summary":summary}),
     })
 }
 
@@ -534,7 +560,25 @@ impl Builder {
         let key = format!("field/{}", self.bindings.len());
         descriptor["key"] = key.clone().into();
         descriptor["field"] = field.into();
-        descriptor["label"] = label.into();
+        let unit = match field {
+            "cyclic_prefix_samples" | "rolloff_samples" => "samples",
+            "frequency_offset_hz" | "subcarrier_zero_hz" | "encompassed_bandwidth_hz" => "Hz",
+            "subcarrier_spacing_khz" => "kHz",
+            "frame_symbols" => "symbols",
+            "delay_samples" | "epoch_sample" => "sample ticks",
+            "phase_radians" => "radians",
+            "maximum_pilot_gap" => "physical carriers",
+            "ldpc_iterations" => "iterations",
+            "frames" => "frames",
+            _ => "",
+        };
+        let short_label = if unit.is_empty() {
+            label
+        } else {
+            label.strip_suffix(&format!(" ({unit})")).unwrap_or(label)
+        };
+        descriptor["label"] = short_label.into();
+        descriptor["unit"] = unit.into();
         descriptor["editable"] = true.into();
         self.bindings.push(binding);
         self.descriptors.push(descriptor);
@@ -872,6 +916,7 @@ pub(super) fn designer_template(simulation: Option<&Simulation>) -> Result<Field
             f64::from(merlin::upstream::Numerology::Khz50.spacing_hz()) / crate::shared::presentation::constants::HERTZ_PER_KILOHERTZ],"designer_limits":{
             "scalar_characters":MAX_DECIMAL_TEXT_CHARACTERS,
             "metadata_characters":MAX_DESIGN_METADATA_CHARACTERS,
+            "maximum_value_edits":merlin::downstream::inputs::RxMerDesign::limits().maximum_value_edits,
             "request_bytes":merlin::upstream::inputs::MAX_SYNTHETIC_RXMER_REQUEST_BYTES,
             "output_name_characters":super::super::MAX_DESIGN_OUTPUT_NAME_CHARACTERS}},"values":builder.values,
         "summary":"Synthetic CMTS RxMER. Apply uses a compatible synthetic configuration; Save keeps the binary and provenance together."}),

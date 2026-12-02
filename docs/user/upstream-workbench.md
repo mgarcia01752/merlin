@@ -142,13 +142,20 @@ configuration:
 
 | Block | Editable settings |
 | --- | --- |
-| UCD / OFDMA Configuration | Existing preset selection and supported channel numerology fields. |
+| UCD / OFDMA Configuration | Execution preset above the parameter grid. Choose prefix, rolloff or spacing in a Value cell. Enter carrier-zero frequency in Hz and frame length in symbols. |
 | IUC / Burst Profiles | Existing data IUC selection and each source burst group's modulation and pilot settings. |
 | MAP / Grants | Synthetic grant identity, timing, frame count and existing physical minislot selection. |
 | PRBS-TX | PRBS15 source seed. The CM Transmitter window also links to this editor. |
 | Channel Simulator | Supported native channel delay, noise, phase, frequency offset and seed fields. |
 | CMTS Receiver | Received-pilot estimator policy, reference variance and LDPC iteration limit. |
 | CM Pre-Eq | Initial bank identity when an explicit synthetic correction plan exists. |
+
+Each **Interval Usage Code (IUC)** identifies a burst profile. Within that profile,
+one group describes consecutive minislots with the same modulation index and
+pilot pattern. The grid numbers groups from 1 in source order, as in the graphical
+profile viewer. **IUC 5 · Group 1** is the first group of IUC 5. An **Additional
+minislots** value of 9 covers the first minislot plus nine more, for ten in total.
+The Basic overview uses the same parameter and unit columns.
 
 Settings are limited to the backend's supported modes. The complete loaded source
 structure is preserved, including fields outside these editors. Complex channel
