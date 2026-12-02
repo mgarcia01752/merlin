@@ -141,6 +141,18 @@ Item {
         return popup.openChecked();
     }
 
+    /** Map native draft sections to their editors, including the receiver's separate setup form. */
+    function configurationEditor(section) {
+        return section === "receiver" ? receiverConfiguration : sectionDialogs[section];
+    }
+
+    function openConfigurationEditor(section) {
+        const editor = configurationEditor(section);
+        if (!editor) return false;
+        sectionRequested(section);
+        return editor.openChecked();
+    }
+
     /** Open the shared configuration workspace at the requested diagram section. */
     function openConfigurationWorkspace(section) {
         sectionRequested(section);
@@ -615,7 +627,7 @@ Item {
             block.forceActiveFocus()
         }
         onScheduledGridRequested: workbench.openResourceGrid()
-        onAdvancedRequested: section => workbench.openSection(section)
+        onAdvancedRequested: section => workbench.openConfigurationEditor(section)
     }
     UcdConfigurationDialog {
         id: ucdDialog
@@ -692,9 +704,30 @@ Item {
         onConfigurationLoadRequested: workbench.configurationLoadRequested()
         onResponseRequested: workbench.openInstrument("response")
     }
-    ReceiverDialog {
+    CmtsReceiverWorkbench {
         id: receiverDialog
         objectName: "upstreamReceiverDialog"
+        theme: workbench.theme
+        host: workbench.host
+        presentation: workbench.detailPresentation("receiver")
+        onClosed: receiverBlock.forceActiveFocus()
+        onInspectionRequested: workbench.instrumentOpenRequested("rx_path")
+        onNavigateRequested: function(kind, destination) {
+            receiverDialog.close();
+            if (destination === "receiver_configuration") {
+                workbench.openConfigurationEditor("receiver");
+            } else if (destination === "resource_grid") {
+                workbench.openResourceGrid();
+            } else if (destination === "verification") {
+                workbench.openSection("verification");
+            } else {
+                workbench.openInstrument(kind, destination);
+            }
+        }
+    }
+    ReceiverDialog {
+        id: receiverConfiguration
+        objectName: "upstreamReceiverConfigurationDialog"
         theme: workbench.theme
         host: workbench.host
         presentation: workbench.detailPresentation("receiver")
@@ -703,7 +736,7 @@ Item {
         onDraftApplyRequested: function(sectionId, token, values) { workbench.draftApplyRequested(sectionId, token, values); }
         onDraftCancelled: function(token) { workbench.draftCancelled(token); }
         onConfigurationLoadRequested: workbench.configurationLoadRequested()
-        onResponseRequested: workbench.openInstrument("response")
+        onResponseRequested: workbench.openInstrument("response", "rx_estimate")
         onFecRequested: workbench.openInstrument("fec")
         onIucPerformanceRequested: workbench.openInstrument("iuc_performance")
     }

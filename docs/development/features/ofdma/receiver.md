@@ -92,3 +92,60 @@ Related delivery gates: [INT-US-RX-01](../../checklist.md#int-us-rx-01), [INT-FE
 Normative lookup: [pinned PHY 3.1 I20 guidance](../../../../skills/docsis-phy-3-1-i20/SKILL.md).
 Retained source records describe their original checkout and limitations; test
 paths above do not claim a new pass. Final integrated backend acceptance stays open.
+
+## Graphical CMTS receiver
+
+[US-CMTS-RX-UI-01](../../checklist.md#task-us-cmts-rx-ui-01) follows the stage boundaries above. The Qt receiver landing window reuses stage chips, the shared plots and the existing upstream instrument windows. Its configuration action retains the existing native receiver draft. The Qt worker projects current public report data and carries session/run identity. A configured timing window supplies no acquisition trace. Deinterleaved cells and verifier results are labeled according to what the public report retains. No increase in scientific retention is part of this task.
+
+| Stage or action | Public source and projection | Scope or missing history |
+| --- | --- | --- |
+| Burst input | `BatchReport::spectrum(RxInput, numerology)` and the shared Spectrum plot | Contiguous RX window, linear normalized power per Hz. The frozen IUC carrier grid supplies RF coordinates when available. |
+| Framing and timing | Receiver configuration editor | Configured burst intervals and symbol windows. No blind acquisition or timing-error trace. |
+| FFT | `BatchReport::qam(RxFft, …)` | First bounded visits for the card. The instrument identifies original symbol, physical carrier, role and complex bin. Guard and unvisited bins carry no received I/Q. |
+| Pilot estimate | `BatchReport::receiver_estimate` | Received effective C×H for a retained frame. The instrument shows amplitude/phase and original gaps. Individual pilot residuals are unavailable. |
+| Equalization | Raw `RxEqualized` for the thumbnail and `qam_constellation` for the instrument | Retained equalized data with canonical markers for its loading. Actual pairs require matching grant, symbol and carrier. |
+| Resource reordering | Existing grant-map viewer | Configured allocation is available. There is no intermediate inverse-order capture. |
+| Soft decisions | `soft_cells` and the existing FEC soft-word selector | Demapper LLR by coded-bit position. Decoder input has its own retained-word selector. |
+| LDPC decisions | IUC Performance and FEC word reports | Whole-run iteration histogram and TotalCW/CleanCW/CCW/UFEC. Detail pages show actual completed words. |
+| Recovery | `BatchReport::verification` and PRBS-RX | Whole-run correct/error counts and BER on independently compared meaningful bits. Zero compared bits leaves BER unavailable. |
+
+The [Qt report adapter](../../../../apps/qt/src/upstream/workbench/instruments/receiver.rs)
+and [receiver dialog](../../../../apps/qt/qml/upstream/CmtsReceiverWorkbench.qml) own display
+projection and navigation. The [public-report comparisons](../../../../apps/qt/src/upstream/workbench/instruments/receiver_tests.rs)
+exercise retained, absent and partial results. The [native review driver](../../../../apps/qt/tests/cmts_receiver_review.py)
+opens saved projects and checks instrument outputs, actual run identity and replacement.
+
+### Native receiver review
+
+The optimized Ubuntu Qt 6.8.3 desktop opened the full-width saved projects. All runs below use the original 1 MiB payload policy. The no-history case uses a temporary copy of the 50 kHz project with detailed observation retention disabled. Original example hashes were checked after inspection.
+
+| Project and outcome | Independently compared bits | Errors | TotalCW / CleanCW / CCW / UFEC |
+| --- | ---: | ---: | --- |
+| 25 kHz, IUC 9, 2048-QAM, completed | 8,388,608 | 186,637 | 585 / 0 / 0 / 585 |
+| 50 kHz, IUC 13, 16-QAM, completed | 8,388,608 | 0 | 916 / 916 / 0 / 0 |
+| 50 kHz, IUC 13, stopped after a completed prefix | 110,304 | 0 | 12 / 12 / 0 / 0 |
+| 50 kHz, IUC 13, completed with detailed history disabled | 8,388,608 | 0 | 916 / 916 / 0 / 0 |
+
+RX input spectrum used the retained rectangular-window complex-baseband PSD. The full FFT covers 81.8–184.175 MHz at 25 kHz and 81.8–184.15 MHz at 50 kHz. This includes the guards around the configured 85–181 MHz channel. The first active center is 85.6 MHz. The native review verified zoom and full-span restoration, raw FFT carrier coordinates, received-pilot magnitude and phase, received QAM and canonical markers, demapper and decoder-input LLRs, LDPC words and IUC Performance. Matched data came from the same run. File → Open of the other numerology removed that run. A missing RX window produced an unavailable spectrum even when source verification succeeded.
+
+Native PNGs and original logs are under `docs/development/local/ui-review/cmts-receiver/`. Directories `25k-09`, `50k-13`, and `50k-13-partial` each contain the desktop path, compact light layout and seven instruments. The `50k-13-no-history` directory contains the explicit missing-history views. The [desktop screenshot](../../../images/workbench/upstream-cmts-receiver-dark.png) is the tracked gallery copy.
+
+Executed: `xvfb-run -a -s '-noreset -screen 0 1800x1100x24' python3 apps/qt/tests/cmts_receiver_review.py 25k-09 docs/development/local/ui-review/cmts-receiver/25k-09` — exit 0 — verified nine native views and project replacement. The same driver passed for 50k-13, 50k-13-partial and 50k-13-no-history.
+
+Executed: `scripts/cargo-local.sh test --manifest-path apps/qt/Cargo.toml --locked instruments:: -- --test-threads=2` — exit 0 — 95 instrument tests passed. The private receiver adapter regression used 1,501 meaningful bits with all five QAM orders and compared against public reports. The complete 1 MiB checks above ran through the desktop.
+
+Executed: `scripts/cargo-local.sh test -p docsis-ofdma --locked --test api_qam_views --test api_receiver_estimates --test api_soft_observations --test api_recovery_views --test iuc_performance --test stage_boundaries` — exit 0 — 34 scientific and API checks passed. The independent constant-tone PSD normalization and continuity vector also passed.
+
+The full upstream and shell QML suites passed 289 and 70 checks. After distinguishing the reference and received QAM colors, all 24 instrument QML checks passed again. The first native compact screenshot exposed a clipped run label. The compact layout now puts run and IUC identity beside the heading. A focused regression checks that label against the visible viewport and preserves arrow-key and instrument navigation.
+
+Executed: `scripts/cargo-local.sh test --manifest-path apps/qt/Cargo.toml --locked upstream::workbench -- --test-threads=2` — exit 0 — 156 upstream workbench tests passed. The focused missing-window diagnostic regression also passed after adding its retained-sample requirement to the human-readable message.
+
+The final optimized build was rendered at 1600×900 and 960×640. The inspected light compact image shows the run identity, both stage rows, six diagnostic buttons and Close within the viewport. The final no-history run identified the missing contiguous 2,048-sample RX window. Both final native runs cleared stale results after File → Open. The final image sets are `docs/development/local/ui-review/cmts-receiver/final-50k-13/` and `docs/development/local/ui-review/cmts-receiver/final-no-history/`.
+
+Executed: `xvfb-run -a -s '-noreset -screen 0 1800x1100x24' python3 apps/qt/tests/cmts_receiver_review.py 50k-13 docs/development/local/ui-review/cmts-receiver/final-50k-13` — exit 0 — final desktop, compact, seven instrument views and project replacement passed. The final no-history driver passed with three screenshots and replacement.
+
+The Qt manifest formatting and all-target Clippy checks passed with warnings denied. The release desktop build, final public-API boundary check, integration traceability, ARC history comparison from `3a610383` and 55 traceability validator tests passed locally.
+
+The checklist stays open for user review. [Architecture](../../../architecture.md#upstream-cmts-receiver-workbench) · [Requirement](../../../requirements.md#req-us-cmts-rx-ui-01) · [Official task](../../checklist.md#task-us-cmts-rx-ui-01).
+
+This work changes the Qt presentation and passive projection of public observations. The public Rust/Python interface, simulator, examples and persistence schema have no changes. Python wheel, CLI, packaging, hosted and cross-platform suites were outside this focused validation.

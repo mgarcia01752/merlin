@@ -195,6 +195,7 @@ fn received_transport_preserves_every_original_hole_and_some_zero_without_line_b
     summary.frames[0] = source.frame.clone();
     let display = project_received(
         &source,
+        None,
         &request(Source::ReceivedEstimate, Metric::Amplitude, 128, 4),
         &summary,
     )
@@ -235,9 +236,9 @@ fn received_transport_preserves_every_original_hole_and_some_zero_without_line_b
         "18446744073709551615"
     );
     let mut mismatch = request(Source::ReceivedEstimate, Metric::Amplitude, 128, usize::MAX);
-    assert!(project_received(&source, &mismatch, &summary).is_err());
+    assert!(project_received(&source, None, &mismatch, &summary).is_err());
     mismatch.retained_index = 1;
-    assert!(project_received(&source, &mismatch, &summary).is_err());
+    assert!(project_received(&source, None, &mismatch, &summary).is_err());
 }
 
 #[test]
@@ -245,6 +246,7 @@ fn actual_received_impulse_is_unavailable_and_missing_values_never_get_a_finite_
     let (mut source, summary) = received();
     let impulse = project_received(
         &source,
+        None,
         &request(Source::ReceivedEstimate, Metric::Impulse, 0, 0),
         &summary,
     )
@@ -262,6 +264,7 @@ fn actual_received_impulse_is_unavailable_and_missing_values_never_get_a_finite_
     }
     let display = project_received(
         &source,
+        None,
         &request(Source::ReceivedEstimate, Metric::Phase, 0, 0),
         &summary,
     )

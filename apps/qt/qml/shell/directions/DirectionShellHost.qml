@@ -162,7 +162,7 @@ QtObject {
         // Consume exact-identity controls transiently before optional text admission.
         // A held old presentation must never strand a native terminal operation.
         if (upstreamView && upstreamView.sectionDialogs && upstream.draft) {
-            const popup = upstreamView.sectionDialogs[upstream.draft.section]
+            const popup = upstreamView.configurationEditor(upstream.draft.section)
             if (popup && typeof popup.receiveControl === "function") {
                 popup.receiveControl(upstream.draft)
             }
@@ -180,7 +180,7 @@ QtObject {
             reopenConfigurationIndex = noRequestedSection
             if (!upstream.error && upstream.configured && upstreamView
                     && presentation.selectedDirection === "upstream") {
-                Qt.callLater(function() { upstreamView.openSection(section) })
+                Qt.callLater(function() { upstreamView.openConfigurationEditor(section) })
             }
         }
         return accepted
@@ -303,7 +303,7 @@ QtObject {
         const state = JSON.parse(upstreamBackend.state())
         if (!error && state.preparing && upstreamView && !fromWorkspace) {
             reopenConfigurationIndex = configurationSections().indexOf(section)
-            const popup = upstreamView.sectionDialogs[section]
+            const popup = upstreamView.configurationEditor(section)
             if (popup) {
                 popup.close()
             }

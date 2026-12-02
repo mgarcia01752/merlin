@@ -22,6 +22,7 @@ pub(in crate::upstream::workbench) enum Request {
     Workspace(super::workspace::Request),
     RxmerInput(super::rxmer_input::Request),
     Transmitter,
+    Receiver,
     Qam(QamRequest),
     Spectrum(SpectrumRequest),
     Response(ResponseRequest),
@@ -87,6 +88,31 @@ impl Request {
         let report = retained.value();
         match kind {
             "tx_path" => Ok(Self::Transmitter),
+            "rx_path" => Ok(Self::Receiver),
+            "rx_input" => Ok(Self::Spectrum(SpectrumRequest {
+                tap: Tap::RxInput,
+                first: 0,
+                count: 0,
+            })),
+            "rx_fft" => Ok(Self::Qam(QamRequest::Raw {
+                tap: Tap::RxFft,
+                loading: None,
+                maximum_points: MAX_SCATTER_PLOT_POINTS,
+            })),
+            "rx_equalized" => Ok(Self::Qam(super::receiver::equalized_request(report))),
+            "rx_estimate" => Ok(Self::Response(ResponseRequest {
+                source: ResponseSource::ReceivedEstimate,
+                metric: ResponseMetric::Amplitude,
+                grant_symbol: 0,
+                retained_index: 0,
+                first: 0,
+                count: 0,
+            })),
+            "rx_soft" => Ok(Self::Fec(FecRequest::SoftCells {
+                first_index: 0,
+                maximum_cells: super::fec::MAX_CELL_VIEW_CELLS,
+                maximum_llrs: merlin::upstream::MAX_SOFT_CELL_PAGE_LLRS,
+            })),
             "tx_grid" | "tx_corrected" => Ok(Self::Qam(QamRequest::Raw {
                 tap: if kind == "tx_grid" {
                     Tap::TxGrid
@@ -198,6 +224,7 @@ impl Request {
             .report()
             .ok_or("No upstream report is available.")?;
         match self {
+            Self::Receiver => super::admit(super::receiver::project(report.value())?, budget),
             Self::Transmitter => super::admit(super::transmitter::project(report.value())?, budget),
             Self::Qam(request) => super::qam(report.value(), request, budget),
             Self::Spectrum(request) => super::spectrum(report.value(), request, budget),
@@ -241,6 +268,12 @@ fn response(
             }) {
                 Ok(snapshot) => super::response::project_received(
                     &snapshot,
+                    super::receiver::carrier_context(
+                        report,
+                        request.first,
+                        snapshot.carrier_count,
+                    )?
+                    .as_ref(),
                     &request,
                     summary
                         .as_ref()

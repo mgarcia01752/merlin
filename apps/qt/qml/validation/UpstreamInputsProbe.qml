@@ -169,7 +169,7 @@ QtObject {
 
     /** Resolve one existing persistent upstream section popup. */
     function popupFor(section) {
-        const popup = state.upstreamItem.sectionDialogs[section];
+        const popup = state.upstreamItem.configurationEditor(section);
         require(!!popup, "Actual upstream section is unavailable: " + section);
         return popup;
     }
@@ -651,7 +651,7 @@ QtObject {
                 require(host.draftState.token === state.draftToken && host.draftState.outcome === "cancelled", "Read-only Cancel did not target the original native draft.");
                 state.sectionIndex += 1;
                 if (state.sectionIndex < configurationSections.length) {
-                    require(state.upstreamItem.openSection(configurationSections[state.sectionIndex]), "Opening the next actual read-only configuration window failed.");
+                    require(state.upstreamItem.openConfigurationEditor(configurationSections[state.sectionIndex]), "Opening the next actual read-only configuration window failed.");
                     next("plan-draft");
                 } else {
                     switchDirection(downstream);

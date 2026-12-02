@@ -112,8 +112,8 @@ Timer {
                     view.openConfigurationWorkspace("overview")
                     popup = view.configurationWorkspace
                 } else {
-                    view.openSection(section)
-                    popup = view.sectionDialogs[section]
+                    view.openConfigurationEditor(section)
+                    popup = view.configurationEditor(section)
                 }
             }
         } else if (popup.opened && designer && !downstream && popup.previewCurrent) {

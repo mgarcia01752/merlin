@@ -2180,6 +2180,20 @@ count. Selecting a stage cannot regenerate a burst.
 [Requirement](requirements.md#req-us-cm-tx-ui-01) ·
 [Checklist](development/checklist.md#task-us-cm-tx-ui-01).
 
+<a id="upstream-cmts-receiver-workbench"></a>
+**CMTS Receiver Workbench.** The graphical entry point follows the
+[received-sample pipeline](development/features/ofdma/receiver.md#ordered-stage-boundaries).
+Each stage opens details or an instrument for its own reference plane. The
+receiver configuration editor keeps its separate draft lifecycle. The passive
+Qt worker reads the current session and run through the upstream facade.
+It projects bounded thumbnails and report counts. Waveform spectrum uses RX
+input, FFT uses raw physical bins, channel estimation uses the received estimate,
+and QAM uses equalized data. The demapper and decoder expose separate soft-bit
+planes. Source comparison belongs to the independent verifier. Absent history
+has a visible reason. Project replacement invalidates the displayed run.
+[Requirement](requirements.md#req-us-cmts-rx-ui-01) ·
+[Checklist](development/checklist.md#task-us-cmts-rx-ui-01).
+
 Reuse the downstream dark theme, dotted canvas, WorkbenchBlock, Connection,
 status/focus/hover behavior, WorkbenchDialog and shared run controls. Preserve
 File, Settings and About, persistent direction tabs and bottom Configure, Start,

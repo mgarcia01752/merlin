@@ -103,7 +103,7 @@ Item {
     QtObject {
         id: upstreamFixture
         property string openedSection: ""
-        function openSection(section) { openedSection=section }
+        function openConfigurationEditor(section) { openedSection=section }
         function openConfigurationWorkspace(section) { openedSection=section }
     }
     Component {

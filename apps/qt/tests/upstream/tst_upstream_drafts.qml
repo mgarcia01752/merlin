@@ -261,7 +261,7 @@ Pane {
         }
 
         function popupFor(section) {
-            return workbench.sectionDialogs[section];
+            return workbench.configurationEditor(section);
         }
 
         /* Loaded editors belong to the popup's visual content hierarchy. */
@@ -271,7 +271,7 @@ Pane {
 
         /* Open through real startup navigation so section and draft forwarding are exercised. */
         function openDraft(section) {
-            workbench.openSection(section);
+            workbench.openConfigurationEditor(section);
             const popup = popupFor(section);
             tryCompare(popup, "opened", true);
             if (replyToRequests) {

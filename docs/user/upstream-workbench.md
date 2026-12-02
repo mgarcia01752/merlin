@@ -184,7 +184,7 @@ configuration:
 | MAP / Grants | Synthetic grant identity, timing, frame count and existing physical minislot selection. |
 | PRBS-TX | PRBS15 source seed. The CM Transmitter window also links to this editor. |
 | Channel Simulator | Supported native channel delay, noise, phase, frequency offset and seed fields. |
-| CMTS Receiver | Received-pilot estimator policy, reference variance and LDPC iteration limit. |
+| CMTS Receiver | Open the receiver signal path. **Configure Receiver…** edits the pilot estimator, reference variance and LDPC iteration limit. |
 | CM Pre-Eq | Initial bank identity when an explicit synthetic correction plan exists. |
 
 Each **Interval Usage Code (IUC)** identifies a burst profile. Within that profile,
@@ -320,9 +320,30 @@ insufficient history. Completed and partial runs preserve these distinctions.
 
 ![CM Transmitter Workbench after a 25 kHz run](../images/workbench/upstream-cm-transmitter-dark.png)
 
+### CMTS receiver signal path
+
+Open **CMTS Receiver** before a run to inspect the stage order or choose **Configure Receiver…**.
+After a run, select a stage chip for its description. Click its observation card to open the corresponding instrument. Use the left and right arrow keys to move between stage chips. Opening an instrument reads the retained run.
+
+| Receiver stage | What you can inspect |
+| --- | --- |
+| RX Waveform / Burst Input | **RX Spectrum** shows linear power density from a contiguous received sample window. With tuning information the frequency axis is in physical MHz. Scroll to zoom or press Home to restore the full FFT span. |
+| Burst Framing / Timing | **Configure Receiver…** opens setup. This receiver uses configured burst timing and has no blind-acquisition trace. |
+| FFT | **Inspect FFT Bins** shows the raw I/Q of retained visits, with carrier, symbol and role. Unvisited or excluded carriers have no observed sample. |
+| Pilot Channel Estimation | **Pilot Estimate** opens the received estimate of the effective channel. Select magnitude or phase and a retained frame. Gaps identify missing values. |
+| Equalization | **RX QAM** shows the received equalized data and the normalized reference for the selected modulation. The pairing mode compares observations retained at matching coordinates. |
+| Resource Demap / Deinterleave | **Grant Map** shows the configured resource assignment. No separate inverse-order observation is retained. |
+| Soft Demap / LLR | **Inspect LLR** opens the retained demapper values. Select a decoder-input word in the FEC instrument to inspect its input after inverse randomization. |
+| LDPC Decoding | **FEC Monitor** shows decoder decisions and iterations. **IUC Performance** lists TotalCW, CleanCW, CCW and UFEC for the transmitted IUC. |
+| Data Recovery / Verification | **PRBS-RX** shows independent source comparison, the compared-bit denominator and BER. Stopped runs retain the completed portion. |
+
+A stage can have a valid run and still lack a retained observation. The workbench identifies the missing plane. The spectrum uses simulated normalized units. Absolute cable levels require a calibration reference.
+
+![Upstream CMTS receiver after a 50 kHz IUC 13 run](../images/workbench/upstream-cmts-receiver-dark.png)
+
 ### Other upstream instruments
 
-**Inspect Response** in Channel Simulator, CM Pre-Eq and CMTS Receiver separates
+**Inspect Response** in Channel Simulator and CM Pre-Eq, and **Pilot Estimate** in CMTS Receiver, separate
 configured H/C/C×H from actual received estimates. **RxMER → Inspect File…** also
 plots original dB/null readings on their physical-carrier grid. See the
 [upstream instruments guide](upstream/instruments.md) for controls, units, retention

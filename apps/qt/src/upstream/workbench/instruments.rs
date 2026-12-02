@@ -9,6 +9,9 @@ mod fec;
 mod fec_tests;
 mod performance;
 mod qam;
+mod receiver;
+#[cfg(test)]
+mod receiver_tests;
 mod request;
 mod response;
 mod rxmer_input;

@@ -39,6 +39,12 @@ pub(super) fn project(report: &BatchReport, request: QamRequest) -> Result<Value
     display["limits"] = json!({"maximum_points":MAX_QAM_QUERY_POINTS,
         "maximum_references":MAX_QAM_CONSTELLATION_REFERENCES,"maximum_pairs":MAX_QAM_PAIR_POINTS});
     let mut metadata = common::report_metadata(report);
+    metadata["iuc"] = report
+        .configuration
+        .us_configuration
+        .selected_profile()
+        .iuc()
+        .into();
     let mut points = Vec::new();
     let mut references = Vec::new();
     match request {
@@ -56,8 +62,33 @@ pub(super) fn project(report: &BatchReport, request: QamRequest) -> Result<Value
                 "Original actual stage I/Q; no unit-reference normalization.".into();
             metadata["copied_points"] = source.points.len().into();
             metadata["copy_limit"] = maximum_points.into();
+            let fft_context = if source.tap == Tap::RxFft {
+                metadata["reference_plane"] = "Raw received FFT bins at retained resource visits. Guard, excluded and unscheduled bins have no retained cell I/Q.".into();
+                super::receiver::carrier_context(report, 0, 0)?
+            } else {
+                None
+            };
+            let mode = report
+                .configuration
+                .us_configuration
+                .waveform()
+                .numerology();
             for point in &source.points {
-                points.push(marker(point, point.value, "actual")?);
+                let mut display = marker(point, point.value, "actual")?;
+                if source.tap == Tap::RxFft {
+                    let carrier = fft_context
+                        .as_ref()
+                        .and_then(|s| s.carriers.get(point.carrier));
+                    let rf = carrier.and_then(|c| c.frequency_hz);
+                    display.detail["frequency_hz"] = json!(rf);
+                    display.detail["allocation"] = json!(carrier.map(|c| c.allocation));
+                    display.detail["spacing_hz"] = mode.spacing_hz().into();
+                    if let Some(hz) = rf {
+                        display.readout.push_str(&format!(" · {hz} Hz"));
+                    }
+                    display.readout.push_str(&format!(" · {:?}", point.role));
+                }
+                points.push(display);
             }
         }
         QamRequest::Constellation(request) => {
@@ -66,6 +97,10 @@ pub(super) fn project(report: &BatchReport, request: QamRequest) -> Result<Value
                 Err(error) => return common::unavailable(display, error),
             };
             metadata["tap"] = json!(source.tap);
+            metadata["reference_plane"] = match source.tap {
+                Tap::RxEqualized => "Actual received I/Q after equalization and role-gain removal. Markers overlay the canonical reference for the selected loading.",
+                _ => "Actual retained I/Q in the backend unit-reference plane.",
+            }.into();
             metadata["normalization"] = json!(source.normalization);
             metadata["units"] = source.units.into();
             metadata["bit_order"] = source.bit_order.into();
@@ -123,7 +158,7 @@ pub(super) fn project(report: &BatchReport, request: QamRequest) -> Result<Value
     Ok(display)
 }
 
-/// Projects a bounded raw transmitter grid into the same screen plane as the full QAM view.
+/// Projects a bounded retained physical grid into the same screen plane as the full QAM view.
 /// # Arguments
 /// * `source` - The actual public tap and its retained points, in original order.
 /// # Returns

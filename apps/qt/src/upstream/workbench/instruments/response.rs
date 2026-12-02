@@ -259,6 +259,7 @@ pub(super) fn project_configured(
 /// Source/frame/inventory mismatch, invalid bounds/order or nonfinite backend values.
 pub(super) fn project_received(
     snapshot: &ReceiverEstimateSnapshot,
+    context: Option<&merlin::upstream::IucPerformanceSnapshot>,
     request: &ResponseRequest,
     summary: &ReceiverObservationSummary,
 ) -> Result<Value, String> {
@@ -316,15 +317,19 @@ pub(super) fn project_received(
         } else {
             "Actual exact-zero estimate: logarithm/phase unavailable"
         };
+        let rf = context.and_then(|snapshot| snapshot.carriers.get(position)?.frequency_hz);
+        let frequency = rf.map_or(point.frequency_hz, |hz| hz as f64);
+        let mut detail = serde_json::to_value(point).map_err(|error| error.to_string())?;
+        detail["rf_frequency_hz"] = json!(rf);
         samples.push(Sample {
             index: point.physical_carrier,
-            coordinate: point.frequency_hz / HERTZ_PER_MEGAHERTZ,
+            coordinate: frequency / HERTZ_PER_MEGAHERTZ,
             reading,
-            detail: serde_json::to_value(point).map_err(|error| error.to_string())?,
+            detail,
             readout: format!(
                 "Physical carrier {} · {} Hz · {} · {}",
                 point.physical_carrier,
-                point.frequency_hz,
+                frequency,
                 complex,
                 metric_readout(reading, request.metric, absent)
             ),
@@ -333,7 +338,14 @@ pub(super) fn project_received(
     display["viewport"] = viewport(
         samples,
         metric_label(request.metric),
-        "Centered baseband frequency (MHz)",
+        if context
+            .and_then(|s| s.carriers.first()?.frequency_hz)
+            .is_some()
+        {
+            "Physical frequency (MHz)"
+        } else {
+            "Centered baseband frequency (MHz)"
+        },
         snapshot.first_carrier,
         snapshot.fft_samples,
     )?;

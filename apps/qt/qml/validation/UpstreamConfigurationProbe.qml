@@ -167,7 +167,7 @@ QtObject {
      * @returns Existing persistent popup, without creating an alternate owner.
      */
     function popupFor(section) {
-        const popup = state.upstreamItem.sectionDialogs[section];
+        const popup = state.upstreamItem.configurationEditor(section);
         require(!!popup, "Actual upstream section is unavailable: " + section);
         return popup;
     }
@@ -412,7 +412,7 @@ QtObject {
                         return;
                     }
                     const spec = cases[state.caseIndex];
-                    require(state.upstreamItem.openSection(spec.section), "Actual configuration section open was rejected: " + spec.section);
+                    require(state.upstreamItem.openConfigurationEditor(spec.section), "Actual configuration section open was rejected: " + spec.section);
                     next("cancel-ready");
                 } else if (state.phase === "cancel-ready") {
                     const spec = cases[state.caseIndex];
@@ -435,7 +435,7 @@ QtObject {
                         return;
                     }
                     require(host.upstreamState.generation === state.generationBefore && JSON.parse(host.backend.state()).upstreamIdentity === state.identityBefore, "Cancelling local edits changed accepted upstream identity/generation.");
-                    require(state.upstreamItem.openSection(spec.section), "Reopening the cancelled editor failed.");
+                    require(state.upstreamItem.openConfigurationEditor(spec.section), "Reopening the cancelled editor failed.");
                     next("apply-ready");
                 } else if (state.phase === "apply-ready") {
                     const spec = cases[state.caseIndex];
@@ -457,7 +457,7 @@ QtObject {
                     require(host.draftState.token === state.actionToken && host.draftState.outcome === "accepted" && typeof host.upstreamState.generation === "string" && host.upstreamState.generation !== state.generationBefore, "Queued Apply did not produce genuine correlated native adoption.");
                     state.generationAfter = host.upstreamState.generation;
                     state.identityAfter = JSON.parse(host.backend.state()).upstreamIdentity;
-                    require(state.upstreamItem.openSection(spec.section), "Reopening accepted values failed.");
+                    require(state.upstreamItem.openConfigurationEditor(spec.section), "Reopening accepted values failed.");
                     next("invalid-ready");
                 } else if (state.phase === "invalid-ready") {
                     const spec = cases[state.caseIndex];
@@ -524,7 +524,7 @@ QtObject {
                     }
                     require(host.upstreamState.generation === state.finalGeneration && JSON.parse(host.backend.state()).upstreamIdentity === state.finalUpstreamIdentity, "Tab round trip changed accepted upstream identity/generation.");
                     state.tabIsolation = true;
-                    require(state.upstreamItem.openSection("receiver"), "Final actual receiver open failed.");
+                    require(state.upstreamItem.openConfigurationEditor("receiver"), "Final actual receiver open failed.");
                     next("capture-ready");
                 } else if (state.phase === "capture-ready") {
                     const popup = popupFor("receiver");

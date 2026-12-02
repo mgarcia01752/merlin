@@ -84,6 +84,10 @@ Select either native workspace image to view it full size. See the
 | :---: | :---: |
 | [<img src="docs/images/workbench/transmitter-workbench-dark.png" alt="Downstream OFDM transmitter stages and instruments" width="430">](docs/user/transmitter-workbench.md) | [<img src="docs/images/workbench/upstream-cm-transmitter-dark.png" alt="Upstream OFDMA transmitter stages with actual retained grid and output spectrum" width="430">](docs/user/upstream-workbench.md#cm-transmitter-signal-path) |
 
+| CM Receiver · downstream | CMTS Receiver · upstream |
+| :---: | :---: |
+| [<img src="docs/images/workbench/receiver-workbench-dark.png" alt="Downstream CM Receiver signal path" width="430">](docs/user/receiver-workbench.md) | [<img src="docs/images/workbench/upstream-cmts-receiver-dark.png" alt="Upstream CMTS Receiver with nine stages and retained observations for IUC 13" width="430">](docs/user/upstream-workbench.md#cmts-receiver-signal-path) |
+
 ## Signal analyzers and RxMER Designer
 
 Select a screenshot to open its instrument guide.

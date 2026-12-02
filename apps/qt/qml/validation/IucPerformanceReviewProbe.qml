@@ -144,7 +144,7 @@ Timer {
                 view.openSection("receiver")
                 stage = "receiver"
             } else if (stage === "receiver") {
-                if (!receiver.opened || !receiver.editable) return
+                if (!receiver.opened) return
                 const entry = action()
                 expect(entry && entry.visible, "Missing CMTS Receiver instrument")
                 expect(entry.enabled === !scenario.includes("disabled"), "Unexpected result gate")

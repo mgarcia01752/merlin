@@ -29,9 +29,10 @@ WorkbenchDialog {
     readonly property var emptyScatter: ({
             points: []
         })
+    readonly property bool receivedConstellation: selection.mode === "constellation" && selection.tap === "RxEqualized"
     readonly property var seriesColors: ({
             actual: theme.accent,
-            unit_reference: theme.muted,
+            unit_reference: receivedConstellation ? theme.accent : theme.muted,
             left: theme.accent,
             right: theme.qamNcp,
             reference: theme.muted
@@ -342,6 +343,12 @@ WorkbenchDialog {
                 }
             }
 
+            RowLayout {
+                visible: dialog.displayable && dialog.receivedConstellation
+                Label { text: "● Received I/Q"; color: dialog.theme.accent }
+                Label { text: "● Canonical reference"; color: dialog.theme.muted }
+                Label { text: "IUC " + (dialog.snapshot.metadata?.iuc ?? "—"); color: dialog.theme.text }
+            }
             Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: dialog.plotMinimumHeight
@@ -361,6 +368,7 @@ WorkbenchDialog {
                 }
                 QamPlot {
                     objectName: "upstreamQamReferencePlot"
+                    z: dialog.receivedConstellation ? -1 : 0
                     anchors.fill: parent
                     theme: dialog.theme
                     observation: dialog.displayable && coverage.value ? coverage.value.referenceScatter : dialog.emptyScatter

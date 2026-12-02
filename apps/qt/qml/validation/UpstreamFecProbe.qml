@@ -452,9 +452,9 @@ QtObject {
                 require(observations.upstreamItem.openSection("receiver"), "Actual upstream receiver block was rejected.");
                 next("receiver-ready");
             } else if (observations.phase === "receiver-ready") {
-                if (!draftReady(section("receiver")))
+                if (!section("receiver").opened)
                     return;
-                click(section("receiver").footer, "upstreamFecInspect");
+                click(section("receiver").contentItem, "upstreamFecInspect");
                 attachPopup();
                 next("words-initial");
             } else if (observations.phase === "words-initial") {

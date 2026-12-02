@@ -183,6 +183,55 @@ Pane {
             closeWithX(popup);
         }
 
+        function test_cmts_receiver_planes_and_passive_navigation() {
+            host.presentation = {upstreamIdentity: "session"}
+            host.upstreamState = {has_result: true, result: {run: "4", iuc_performance_available: true}}
+            const popup = workbench.sectionDialogs.receiver
+            verify(workbench.openSection("receiver"))
+            tryCompare(popup, "opened", true)
+            compare(instrumentSpy.signalArguments[0][0], "rx_path")
+            host.instrumentState = {session_token: "session", run: "4", status: "ready",
+                snapshot: {kind: "rx_path", run_status: "Completed", iuc: 9, plots: {}, counts: {}}}
+            verify(popup.currentPath)
+            compare(popup.stageRepeater.count, 9)
+            // The supported minimum keeps run identity readable when the path wraps.
+            window.width = 960
+            window.height = 640
+            tryVerify(() => popup.compact)
+            const labels = popup.contentItem.contentChildren[0].children[0].children
+            const identity = Array.from(labels).find(item => item.text === popup.runReadout)
+            verify(identity && identity.visible)
+            const corner = identity.mapToItem(popup.contentItem, 0, 0)
+            verify(corner.y >= 0 && corner.y + identity.height <= popup.contentItem.height)
+
+            popup.stageRepeater.itemAt(0).stageButton.forceActiveFocus(Qt.TabFocusReason)
+            keyClick(Qt.Key_Right)
+            compare(popup.selectedStage, 1)
+            keyClick(Qt.Key_Left)
+            compare(popup.selectedStage, 0)
+            host.instrumentState = Object.assign({}, host.instrumentState, {session_token: "old"})
+            verify(!popup.currentPath)
+            for (const [route, consumer] of [["rx_input","upstreamSpectrumDialog"],["rx_fft","upstreamQamDialog"],
+                    ["rx_estimate","upstreamResponseDialog"],["rx_equalized","upstreamQamDialog"],
+                    ["rx_soft","upstreamFecDialog"],["fec","upstreamFecDialog"]]) {
+                popup.openDestination(route)
+                compare(instrumentSpy.signalArguments[instrumentSpy.count - 1][0], route)
+                const instrument = findChild(workbench, consumer)
+                tryCompare(instrument, "opened", true)
+                instrument.close()
+                verify(workbench.openSection("receiver"))
+                tryCompare(popup, "opened", true)
+            }
+            popup.openDestination("receiver_configuration")
+            const editor = workbench.configurationEditor("receiver")
+            verify(editor !== popup)
+            tryCompare(editor, "opened", true)
+            editor.close()
+            host.upstreamState = {}
+            verify(!popup.performanceReady)
+            verify(!popup.canInspect)
+        }
+
         function test_host_readiness_and_observations_are_display_only() {
             const block = blockFor("transmitter");
             compare(block.blockStatus, "attention");
