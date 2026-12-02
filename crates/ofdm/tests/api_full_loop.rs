@@ -764,6 +764,8 @@ fn payload_policy_plans_and_recovers_only_requested_prbs_bits() {
 fn payload_policy_one_mib_extends_geometry_and_precancel_preserves_requested_count() {
     let requested_bits = 1024 * 1024 * u64::from(u8::BITS);
     let mut run = options();
+    // This full MiB recovery uses the normal admitted wall-clock budget, including debug builds.
+    run.max_runtime_ms = FullLoopOptions::default().max_runtime_ms;
     run.execution_policy = merlin_api::ExecutionPolicy::Payload { requested_bits };
     let request = Simulation::prepare_full_loop(inputs(), run).unwrap();
     let plan = request.execution_plan().unwrap();

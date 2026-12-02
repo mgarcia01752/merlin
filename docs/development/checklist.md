@@ -710,10 +710,11 @@ The strategy's risk expansion applies to every level; preserve all criteria belo
 
 <a id="task-prbs-length-01"></a>
 - [ ] **PRBS-LENGTH-01** Establish shared execution policy and quantity conversions. Verify each direction supplies exactly the meaningful source prefix through the real loop, including finite file/fill. [Architecture](../architecture.md#requested-prbs-payload-length) · [REQ-PRBS-LENGTH-01](../requirements.md#req-prbs-length-01) · [Acceptance](features/simulation-control/design.md#validation).
+  The [DS source-probe regression](features/simulation-control/validation.md#downstream-meaningful-source-observation) records exact PRBS and binary-file observation after excluding coding padding.
 
 <a id="task-exec-plan"></a>
 - [ ] **EXEC-PLAN** Validate DS packer and US grant previews against actual allocations and limits. Verify represented fixed MAP inputs preserve admission rules. [Architecture](../architecture.md#requested-prbs-payload-length) · [REQ-EXEC-PLAN](../requirements.md#req-exec-plan) · [Acceptance](features/simulation-control/design.md#validation).
-  Acceptance depends on [PRBS-LENGTH-01](#task-prbs-length-01).
+  Acceptance depends on [PRBS-LENGTH-01](#task-prbs-length-01). See the [DS 1 MiB run](features/simulation-control/validation.md#one-mib-downstream-execution-under-load).
 
 <a id="task-exec-results"></a>
 - [ ] **EXEC-RESULTS** Validate meaningful runtime counters, BER, pause, cancellation and separate physical overhead in both directions. [Architecture](../architecture.md#requested-prbs-payload-length) · [REQ-EXEC-RESULTS](../requirements.md#req-exec-results) · [Acceptance](features/simulation-control/design.md#validation).
@@ -721,7 +722,7 @@ The strategy's risk expansion applies to every level; preserve all criteria belo
 
 <a id="task-exec-clients"></a>
 - [ ] **EXEC-CLIENTS** Integrate main-workbench controls, public Rust and native Python, direction-specific Save/Open and examples. Exercise legacy examples and compare real reports and native renders. [Architecture](../architecture.md#requested-prbs-payload-length) · [REQ-EXEC-CLIENTS](../requirements.md#req-exec-clients) · [Acceptance](features/simulation-control/design.md#validation).
-  Acceptance depends on [EXEC-RESULTS](#task-exec-results).
+  Acceptance depends on [EXEC-RESULTS](#task-exec-results). The [shipped payload workbenches](features/simulation-control/validation.md#shipped-exact-payload-examples) have passed native Save/Open and independent comparison.
 
 <a id="task-uiu-file-01"></a>
 - [x] **UIU-FILE-01** Wire per-direction project Save/Open and dirty guards.

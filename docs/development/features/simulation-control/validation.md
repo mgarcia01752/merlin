@@ -23,3 +23,13 @@ This is source-stage and receiver regression evidence for PRBS-LENGTH-01. Full U
 The DS single-capture and US ideal 50 kHz bundles each include a 1,500-byte companion. Relative to each original project, the only changed JSON value is the added 12,000-bit policy. Both manifest entries and provenance hashes were checked against the saved files. The two original projects still request allocation-driven execution.
 
 `scripts/cargo-local.sh test --release --locked -p pnm-input --test directional_workbench_examples shipped_payload_workbenches_reopen_and_verify_the_requested_bytes` passed on the combined working candidate for `3c56d346`. The test reopened the serialized projects and ran all four selected downstream profiles and the upstream example. Every run transmitted and independently compared exactly 12,000 bits with zero errors. The packaging suite passed 26 cases. Installer UI and cross-platform example acceptance retain their separate gates.
+
+## One MiB downstream execution under load
+
+[EXEC-PLAN](../../checklist.md#task-exec-plan) · [EXEC-RESULTS](../../checklist.md#task-exec-results) · [Real waveform case](../../../../crates/ofdm/tests/api_full_loop.rs)
+
+The unoptimized workspace run reached the short fixture’s 60-second active host limit and returned `RuntimeExceeded`. For the 1 MiB complete-recovery case, the test now requests the public API’s existing finite default runtime. Short timeout and cancellation tests still exercise their own budgets. The focused rerun under concurrent development load took 82.34 seconds and passed, including pre-cancellation, complete recovery of 8,388,608 bits and zero comparison errors.
+
+```bash
+scripts/cargo-local.sh test --locked -p docsis-ofdm-fec --all-features --test api_full_loop payload_policy_one_mib_extends_geometry_and_precancel_preserves_requested_count
+```
