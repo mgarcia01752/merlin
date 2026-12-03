@@ -127,17 +127,5 @@ ScrollView {
             objectName: panel.summaryName; text: panel.view.summary || panel.absentSummary; visible: text.length > 0; color: panel.theme.text
             Layout.fillWidth: true; wrapMode: Text.Wrap
         }
-        Repeater {
-            model: panel.view.rows || []
-            delegate: ConfigurationRow {
-                id: detail
-                required property var modelData
-                theme: panel.theme; parameter: modelData.label
-                Label {
-                    text: detail.modelData.value; color: panel.theme.text; textFormat: Text.PlainText
-                    verticalAlignment: Text.AlignVCenter; wrapMode: Text.WrapAnywhere
-                }
-            }
-        }
     }
 }

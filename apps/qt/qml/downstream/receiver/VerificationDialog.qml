@@ -9,7 +9,7 @@ import "../../shared/components"
 import "../../shared/presentation"
 import "../../shared/instruments"
 
-WorkbenchDialog {
+RecoveredDataDialog {
     id: dialog
     required property var backend
     required property var diagnosticsBackend
@@ -25,11 +25,11 @@ WorkbenchDialog {
     signal fecRequested()
     /** Keep only the bounded verification projection from the native FEC response. */
     function refresh() {
-        const raw = hasResult ? JSON.parse(diagnosticsBackend.fec()) : ({available:false})
-        const result = hasResult ? runState.result : ({})
+        const result = runState.busy ? null : runState.result
+        const raw = result ? JSON.parse(diagnosticsBackend.fec()) : ({available:false})
         return presentation.replace({statistics:{available:raw.available === true,
             verification_charts:raw.available ? raw.verification_charts || {} : {}},
-            result:{status:result.status || ""},token:runState.result_token || ""})
+            result:{status:result?.status || ""},token:runState.result_token || ""})
     }
     Component.onCompleted: refresh()
     onOpened: refresh()
@@ -43,16 +43,12 @@ WorkbenchDialog {
             refresh()
         }
     }
-    title: "PRBS-RX / Recovered Data"
-    parent: Overlay.overlay
-    anchors.centerIn: parent
+    reportView: dialog.hasResult && dialog.statistics.available ? dialog.statistics.verification_charts || ({}) : ({})
     width: Math.min(900, parent ? parent.width - 40 : 900)
     height: Math.min(650, parent ? parent.height - 40 : 650)
-    modal: true
-    standardButtons: Dialog.Close
     contentItem: RecoveredDataPanel {
         theme: dialog.theme
-        view: dialog.hasResult && dialog.statistics.available ? dialog.statistics.verification_charts || ({}) : ({})
+        view: dialog.reportView
         policyText: dialog.runState.verified ? qsTr("Comparison enabled") : qsTr("Comparison disabled")
         statusText: dialog.statusText
         originText: dialog.previousReport ? qsTr("Previous profile result") : dialog.hasResult ? qsTr("Current profile result") : ""

@@ -2464,6 +2464,8 @@ The shared `RecoveredDataPanel.qml` presents comparison policy, lifecycle, compa
 
 The [shared seed grid](../apps/qt/qml/shared/components/Prbs15Editor.qml) and [shared recovered-data panel](../apps/qt/qml/shared/instruments/RecoveredDataPanel.qml) reuse the existing controls. Rust supplies exact count strings and bounded chart coordinates through the [downstream result adapter](../apps/qt/src/downstream/instruments/receiver/verification.rs), [upstream batch adapter](../apps/qt/src/upstream/workbench/execution_view.rs) and [common comparison formatter](../apps/qt/src/shared/presentation/comparison.rs).
 
+The shared recovered-data window presents comparison status, headline metrics, coverage and error charts. Its footer opens **Report details…** beside **Close**. The child dialog reads the admitted native report’s label/value rows while open, keeping their exact text and retained scope. Closing the summary or losing the report dismisses the child. [Requirement](requirements.md#req-prbs-ui-02) · [Delivery](development/checklist.md#task-prbs-ui-details).
+
 [Scientific verification contract](requirements.md#req-uiu-20) · [Shared presentation requirement](requirements.md#req-prbs-ui-01) · [TX implementation](development/checklist.md#task-prbs-ui-tx) · [RX implementation](development/checklist.md#task-prbs-ui-rx) · [Integrated acceptance](development/checklist.md#task-prbs-ui-qa).
 
 ##### Requested PRBS payload length

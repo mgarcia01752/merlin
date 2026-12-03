@@ -713,6 +713,16 @@ The strategy's risk expansion applies to every level; preserve all criteria belo
 - [x] **PRBS-UI-RX** Share recovered-data metrics and charts. Verify comparison policy, absent and zero counts, full and partial outcomes, scopes and FEC navigation against the direction reports. [Architecture](../architecture.md#shared-prbs-transmit-and-recovered-data-dialogs) · [Requirement](../requirements.md#req-prbs-ui-01).
   The [shared panel](../../apps/qt/qml/shared/instruments/RecoveredDataPanel.qml) matched the native totals on the downstream single-profile example (1,779,000 bits), upstream ideal 25 kHz and measured 25 kHz (4,216 each), and upstream ideal 50 kHz (1,976). Each had zero errors. Both directions opened the existing FEC instrument directly. Both showed unavailable counts before a run and unavailable BER at zero compared bits. A real upstream Stop retained 3,952 compared bits with zero errors and incomplete reference recovery. The empty downstream file completed with zero compared bits. [Downstream results](../images/workbench/verification-results-dark.png) · [Measured upstream](../images/workbench/upstream-example-verification-dark.png) · [Cancelled upstream](../images/workbench/upstream-prbs-partial-light.png). See the [native validation probe](../../apps/qt/qml/validation/PrbsReviewProbe.qml) and [cross-direction validation results](#task-prbs-ui-qa).
 
+<a id="task-prbs-ui-details"></a>
+- [x] **PRBS-UI-DETAILS** Move detailed recovered-data rows to a separate popup for both directions.
+  Requirements: [REQ-PRBS-UI-02](../requirements.md#req-prbs-ui-02).
+  Architecture: [Shared PRBS dialogs](../architecture.md#shared-prbs-transmit-and-recovered-data-dialogs).
+  Dependencies: [PRBS-UI-RX](#task-prbs-ui-rx).
+  Implementation: [Shared window](../../apps/qt/qml/shared/instruments/RecoveredDataDialog.qml) and [detail rows](../../apps/qt/qml/shared/instruments/RecoveredDataDetailsDialog.qml).
+  Tests: [Qt interaction](../../apps/qt/tests/tst_prbs_recovered.qml) and [native review](../../apps/qt/qml/validation/PrbsReviewProbe.qml).
+  Acceptance: Open and close the details from either report, verify exact rows and empty-state behavior, and preserve summary, charts and FEC navigation.
+  Evidence: [Recovered-data report details](features/unified-qt-workbench/validation.md#recovered-data-report-details).
+
 <a id="task-prbs-ui-qa"></a>
 - [x] **PRBS-UI-QA** After [TX](#task-prbs-ui-tx) and [RX](#task-prbs-ui-rx), compare actual downstream and both upstream numerologies against their native reports, verify independent source vectors, Save/Open and cross-direction isolation. Inspect native screenshots in both themes including the minimum viewport. [Architecture](../architecture.md#shared-prbs-transmit-and-recovered-data-dialogs) · [Requirement](../requirements.md#req-prbs-ui-01) · [Scientific contract](../requirements.md#req-uiu-20).
   Passed 23 scientific tests including [independent literal histories](../../crates/dsp/tests/equivalence.rs), seed/bit order, exact bytes and finite fill. Passed 87 affected Qt Rust tests, 511 QML checks, Qt formatting, all-target Clippy, the API boundary and optimized build. The native two-direction file test passed 28 checkpoints using 12 picker actions with both projects configured. The original input files retained their hashes.

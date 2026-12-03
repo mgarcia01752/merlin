@@ -253,7 +253,8 @@ stays occupied until the worker actually finishes, including while paused or
 cancelling. Completed scientific work remains in the resulting partial report.
 Switching tabs cannot redirect those controls to another direction.
 
-Open **PRBS-RX** to inspect the actual report's run identity, lifecycle, planned,
+Open **PRBS-RX** for the verification summary and charts. Choose **Report details…**
+beside **Close** to inspect the run identity, lifecycle, planned,
 generated and compared bits, unverified generated bits, BER, grant coverage and
 completed/pending codewords. Decoder convergence, parity, shortening and fill
 outcomes remain separate from independent source comparison. **Completed** means

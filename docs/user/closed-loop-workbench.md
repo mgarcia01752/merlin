@@ -42,7 +42,9 @@ pilots, with MCE also estimating decoder noise confidence. See the
 Open **PRBS-RX / Recovered Data** for the run status and independent source
 comparison. **Enable Comparison** accepts the downstream comparison policy.
 Upstream shows its automatic comparison policy in the same position. Open the
-FEC view from either panel for decoder detail.
+FEC view from either panel for decoder detail. Choose **Report details…** beside
+**Close** to inspect the source, recovery outcome and exact counts for the displayed
+report. Close the details window to return to the charts.
 
 The cards show compared bits, bit errors and BER for the displayed downstream
 profile run or upstream batch. With zero compared bits, BER reads

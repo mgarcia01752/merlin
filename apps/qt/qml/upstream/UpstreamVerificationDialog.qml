@@ -8,9 +8,9 @@ import "../shared/instruments"
 import "../shared/components"
 import "../shared/presentation"
 
-WorkbenchDialog {
+RecoveredDataDialog {
     id: dialog
-    title: "PRBS-RX / Recovered Data"
+    reportView: dialog.displayedPresentation
     property var presentation: ({})
     property bool captureBusy: false
     signal fecRequested()
@@ -29,11 +29,6 @@ WorkbenchDialog {
     Component.onCompleted: { ready = true; adopt() }
     Component.onDestruction: { ready = false; if (coverage) { coverage.clear() } }
     readonly property real windowMargin: 24
-    parent: Overlay.overlay
-    anchors.centerIn: parent
-    modal: true
-    focus: true
-    standardButtons: Dialog.Close
     closePolicy: Popup.CloseOnEscape
     readonly property int expandedWidth: 900
     readonly property int expandedHeight: 650
@@ -41,7 +36,7 @@ WorkbenchDialog {
     height: Math.min(expandedHeight, parent ? parent.height - windowMargin * 2 : expandedHeight)
     contentItem: RecoveredDataPanel {
         theme: dialog.theme
-        view: dialog.displayedPresentation
+        view: dialog.reportView
         policyText: qsTr("Automatic comparison")
         statusText: view.active_lifecycle || view.lifecycle || qsTr("No run results yet")
         originText: view.origin_label || ""

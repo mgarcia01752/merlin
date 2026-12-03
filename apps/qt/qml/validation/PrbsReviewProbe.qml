@@ -186,7 +186,13 @@ Timer {
         require(renderRoot.grabToImage(result => {
             if (!result.saveToFile(png)) { console.error("Could not save PRBS PNG"); Qt.exit(1); return }
             console.info("PRBS review", JSON.stringify(details))
-            if (!transmitter && !emptyReport && !partial) {
+            if (!transmitter && scenario.includes("-details-")) {
+                const action = control(popup.footer, "prbsReportDetails")
+                if (!action?.enabled) { console.error("Report details unavailable"); Qt.exit(1); return }
+                stage = "report-details"
+                action.clicked()
+                start()
+            } else if (!transmitter && !emptyReport && !partial) {
                 const fec = control(popup.contentItem, downstream ? "verificationFecOpen" : "upstreamDetailFecInspect")
                 if (!fec || !fec.enabled) { console.error("FEC action unavailable"); Qt.exit(1); return }
                 stage = "fec"
@@ -229,6 +235,17 @@ Timer {
                     if (downstream) view.pollRun()
                     openDialog()
                 }
+            } else if (stage === "report-details") {
+                const details = popup.detailsPopup
+                if (!details.opened) return
+                const sourceReport = downstream ? JSON.parse(popup.diagnosticsBackend.fec()).verification_charts
+                                                : host.upstreamState.execution_view.verification
+                require(details.rows.length > 0 && JSON.stringify(details.rows) === JSON.stringify(sourceReport.rows),
+                        "Detail rows differ from the native verification report")
+                stop()
+                const path = png.replace(/\.png$/, "-details.png")
+                require(renderRoot.grabToImage(result => Qt.exit(result.saveToFile(path) ? 0 : 1)),
+                        "Could not capture report details")
             } else if (stage === "fec") {
                 const destination = downstream ? view.receiverPopup.fecPopup.opened :
                                     host.instrumentState.snapshot && host.instrumentState.snapshot.kind === "fec"

@@ -84,6 +84,7 @@ Pane {
         function test_downstream_policy_empty_result_and_current_diagnostics() {
             popup = ds.createObject(host,{runState:{busy:false,verified:false,result:null}})
             verify(popup.openChecked()); tryCompare(popup,"opened",true)
+            verify(!findChild(popup.footer, "prbsReportDetails").enabled)
             compare(item("prbsComparedBits").text,"—"); compare(item("prbsBer").text,"Unavailable")
             mouseClick(item("verificationApply")); compare(fixtureApi.enables,1)
             popup.runState = {busy:false,verified:true,result:{status:"cancelled"},result_token:"r1"}
@@ -95,6 +96,59 @@ Pane {
             compare(item("verificationStatus").text,"Paused")
             tryCompare(item("prbsBer"),"text","Unavailable")
             verify(!item("verificationFecOpen").enabled)
+        }
+
+        function test_details_are_separate_and_follow_the_visible_report_data() {
+            return [{tag:"downstream",downstream:true}, {tag:"upstream",downstream:false}]
+        }
+
+        function test_details_are_separate_and_follow_the_visible_report(data) {
+            const exact = "9007199254740993"
+            const snapshot = sample()
+            snapshot.rows.push({label:"Compared source bits", value:exact})
+            fixtureApi.snapshot = snapshot
+            popup = data.downstream
+                ? ds.createObject(host, {runState:{busy:false, verified:true, result:{status:"complete"}, result_token:"1"}})
+                : us.createObject(host)
+            verify(popup.openChecked())
+            tryCompare(popup, "opened", true)
+            const action = findChild(popup.footer, "prbsReportDetails")
+            const details = popup.detailsPopup
+            const rows = findChild(details.contentItem, "prbsReportRows")
+            verify(action.enabled)
+            compare(findChild(popup.contentItem, "prbsReportRows"), null)
+            compare(rows.count, 0)
+            action.forceActiveFocus()
+            keyClick(Qt.Key_Space)
+            tryCompare(details, "opened", true)
+            compare(rows.count, 2)
+            tryVerify(() => details.contentItem.availableHeight >= rows.itemAt(0).height && rows.itemAt(0).height > 0)
+            verify(details.width <= popup.width && details.height <= popup.height)
+            compare(rows.itemAt(0).parameter, "Full reference recovery")
+            compare(rows.itemAt(1).editor.text, exact)
+            keyClick(Qt.Key_Escape)
+            tryCompare(details, "visible", false)
+            verify(popup.opened)
+            compare(rows.count, 0)
+            mouseClick(action)
+            tryCompare(details, "opened", true)
+            popup.close()
+            tryCompare(details, "visible", false)
+            verify(popup.openChecked())
+            tryCompare(popup, "opened", true)
+            mouseClick(action)
+            tryCompare(details, "opened", true)
+            if (data.downstream) {
+                popup.runState = {busy:true, verified:true, result:null}
+            } else {
+                fixtureApi.snapshot = {}
+            }
+            tryCompare(details, "visible", false)
+            verify(!action.enabled)
+            verify(popup.opened)
+            popup.close()
+            tryCompare(details, "visible", false)
+            tryCompare(budget, "open", 0)
         }
     }
 }

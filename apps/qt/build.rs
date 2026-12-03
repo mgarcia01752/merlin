@@ -81,6 +81,8 @@ fn main() {
                     "qml/upstream/UpstreamIucPerformanceDialog.qml",
                     "qml/shared/instruments/QamPlot.qml",
                     "qml/shared/instruments/ObservationTable.qml",
+                    "qml/shared/instruments/RecoveredDataDialog.qml",
+                    "qml/shared/instruments/RecoveredDataDetailsDialog.qml",
                     "qml/shared/instruments/RecoveredDataPanel.qml",
                     "qml/shared/instruments/CountBarChart.qml",
                     "qml/upstream/ResourceGridDialog.qml",
