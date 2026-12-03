@@ -316,6 +316,10 @@ Pane {
             mouseClick(button)
             tryCompare(dialog, "visible", false)
         }
+        function test_downstream_cmts_configuration_heading() {
+            compare(findChild(workbench,"cmtsConfigurationHeading").text,"CMTS Configuration")
+        }
+
         function test_presentation_pressure_preserves_details_and_live_worker_controls() {
             const limit=presentationBudget.maximumBytes
             const original={busy:runBackend.busy,paused:runBackend.paused,configured:runBackend.configured,options:runBackend.acceptedRunOptions}

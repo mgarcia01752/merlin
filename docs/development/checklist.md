@@ -2628,7 +2628,7 @@ buttons and cancellation semantics; see the [design](features/popup-close-contro
 UI-SHELL-07 relocates RxMER above Channel Simulator, splits the DS Channel
 Estimate input into channel/receiver branches and removes the top comparison
 connector; verification behavior remains unchanged.
-UI-SHELL-09 groups OCD/DPD inside Transmitter Configuration with a merged visual
+UI-SHELL-09 groups OCD/DPD inside CMTS Configuration with a merged visual
 TX input and revised branded diagram; each block retains independent readiness.
 UI-SHELL-10 centers merge/split connectors, refines the header pulse/underline
 and identifies OSSI PNM types inside the three capture-input cards.

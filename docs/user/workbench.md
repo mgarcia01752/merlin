@@ -101,7 +101,7 @@ remain available from either tab.
 
 ![Upstream workbench with its selected folder tab](../images/workbench/unified-upstream-dark.png)
 
-The revised diagram groups **OCD** and **DPD** inside **Transmitter Configuration**
+The revised diagram groups **OCD** and **DPD** inside **CMTS Configuration**
 at the left. Click either card to open its own editor. Their shared connector
 feeds CMTS Transmitter; their status stripes still reflect independent validation.
 PRBS-TX, RxMER and PRBS-RX align above CMTS Transmitter, Channel Simulator and

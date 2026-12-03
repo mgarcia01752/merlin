@@ -2539,7 +2539,7 @@ its measurement inputs, and finally Receiver / PRBS-RX and results.
 
 ```mermaid
 flowchart LR
-    subgraph TXCONFIG["Transmitter Configuration"]
+    subgraph TXCONFIG["CMTS Configuration"]
         SETTINGS["OFDM Channel Descriptor (OCD)"]
         PROFILE["Downstream Profile Descriptor (DPD)"]
     end
@@ -2563,7 +2563,7 @@ inputs use supported decoded PNM JSON. The DPD input additionally accepts binary
 modulation-profile PNM through a pinned Rust decoder dependency.
 The detailed diagram below retains analyzer and receiver-reference ownership.
 
-OCD and DPD are stacked inside the left-hand Transmitter Configuration panel,
+OCD and DPD are stacked inside the left-hand CMTS Configuration panel,
 with a merged visual connector into Transmitter. This is a presentation group;
 each block retains its own dialog, readiness and validation. The top-row source/
 measurement/verification blocks align above their processing stages. Rounded

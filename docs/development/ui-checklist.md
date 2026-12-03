@@ -122,7 +122,7 @@ See the [task design](features/visual-workspace/design.md). The initial shell is
 
 
 <a id="task-ui-shell-09"></a>
-- [x] **UI-SHELL-09** Group OCD/DPD under Transmitter Configuration and match
+- [x] **UI-SHELL-09** Group OCD/DPD under CMTS Configuration and match
   the revised diagram/header styling. [Design](features/visual-workspace/design.md#ui-shell-09-group-transmitter-configuration).
 
   Requirements: [UI-SHELL-09](../requirements.md#ds-ui-shell-09).

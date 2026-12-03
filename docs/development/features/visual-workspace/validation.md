@@ -183,3 +183,7 @@ Implemented and validated on the Ubuntu 22.04 VM with Qt 6.8.3 / Rust 1.85.1:
 
 Actual job dispatch, source persistence, PRBS-RX configuration, responsiveness
 under active simulation and native Ubuntu 24.04/26.04 validation remain pending.
+
+The downstream configuration group displays **CMTS Configuration** above OCD and DPD.
+The focused Qt heading test passed, and the native 1600×900 startup capture was
+inspected. [Downstream workbench](../../../images/workbench/unified-downstream-dark.png)

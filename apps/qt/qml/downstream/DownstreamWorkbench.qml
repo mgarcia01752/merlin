@@ -466,7 +466,8 @@ Item {
                     border.color: theme.accent; border.width: theme.workbenchConfigurationBorderWidth
                     Label {
                         x: 10; y: 16; width: parent.width - 20
-                        text: "Transmitter Configuration"
+                        objectName: "cmtsConfigurationHeading"
+                        text: qsTr("CMTS Configuration")
                         horizontalAlignment: Text.AlignHCenter
                         color: theme.text; font.pixelSize: theme.workbenchConfigurationHeadingSize; font.weight: Font.DemiBold
                     }
