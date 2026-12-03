@@ -1,0 +1,134 @@
+/*
+ * Copyright 2026 MERLIN contributors
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+import QtQuick
+import QtQuick.Controls
+import QtTest
+import "../fixtures"
+import "../../qml/shared/theme"
+import "../../qml/shell/directions"
+
+Pane {
+    id: scene
+    width: 960
+    height: 640
+    PresentationBudget { id: budget; maximumBytes: 200000; maximumEntries: 10000; maximumViews: 20; maximumOpen: 4 }
+    Theme { id: colors; presentationBackendFactory: budget.createAdapter }
+    readonly property var choices: [{iuc:9,label:"IUC 9 · 2048-QAM",available:true},
+        {iuc:13,label:"IUC 13 · 16-QAM",available:true}]
+    QtObject {
+        id: api
+        property var policy: ({mode:"payload",requested_bits:"8388608"})
+        property var request: null
+        property var reply: ({pending:false})
+        property string immediateError: ""
+        function execution_status() { return JSON.stringify({policy:policy, plans:[]}) }
+        function execution_control(entry, apply) { return JSON.stringify({pending:true}) }
+        function simulation_setup(iuc, entry, apply, identity) {
+            request = {iuc:iuc,entry:JSON.parse(entry),apply:apply,origin:identity}
+            return immediateError
+        }
+        function simulation_setup_status() { return JSON.stringify(reply) }
+        function cancel_simulation_setup() { reply = {pending:false} }
+    }
+    UpstreamSimulationSetup {
+        id: popup
+        theme: colors
+        backend: api
+        state: ({})
+        identity: "upstream/3/0"
+        applicationBusy: false
+    }
+    SignalSpy { id: errors; target: popup; signalName: "errorReported" }
+    TestCase {
+        name: "UpstreamSimulationSetup"
+        when: windowShown
+        function configured() {
+            return {configured:true,project:{has_workbench:true},
+                transmit_iuc:{selected:9,editable:true,choices:scene.choices}}
+        }
+        function init() {
+            popup.state = configured()
+            popup.applicationBusy = false
+            popup.identity = "upstream/3/0"
+            api.request = null
+            api.immediateError = ""
+            api.reply = {pending:false}
+            errors.clear()
+        }
+        function cleanup() {
+            popup.close()
+            tryCompare(popup,"visible",false)
+        }
+        function openSetup() {
+            verify(popup.openSetup())
+            tryCompare(popup,"opened",true)
+        }
+        function test_direct_progress_without_opening_setup() {
+            verify(!popup.visible)
+            popup.editor.openAcceptedDetails()
+            tryCompare(popup.editor.detailsPopup, "opened", true)
+            compare(popup.editor.detailsPopup.parent, popup.parent)
+            popup.editor.detailsPopup.close()
+            tryCompare(popup.editor.detailsPopup, "visible", false)
+        }
+        function test_empty_start_and_explicit_blank_workbench() {
+            popup.state = {configured:false,project:{has_workbench:false}}
+            verify(!popup.openSetup())
+            popup.state = {configured:false,project:{has_workbench:true}}
+            openSetup()
+            verify(popup.readOnly)
+            verify(!findChild(popup.footer,"simulationApply").enabled)
+        }
+        function test_keyboard_preview_cancel_reopen_and_apply() {
+            openSetup()
+            const fields = popup.editor
+            const iuc = findChild(popup.contentItem,"upstreamTransmitIuc")
+            compare(fields.amountInput.text,"1")
+            compare(fields.unitField.currentText,"MiB")
+            compare(iuc.currentValue,9)
+            verify(fields.amountInput.visible && fields.unitField.visible && fields.modeField.visible)
+            iuc.forceActiveFocus(Qt.TabFocusReason)
+            keyClick(Qt.Key_Down)
+            compare(popup.selectedIuc,13)
+            compare(api.request,null)
+            fields.amountInput.text = "2"
+            fields.edit()
+            api.reply = {pending:true}
+            mouseClick(findChild(popup.footer,"simulationPreview"))
+            compare(api.request,{iuc:13,entry:{mode:"payload",value:"2",unit:"mib"},apply:false,origin:popup.identity})
+            verify(popup.pending)
+            api.reply = {pending:false,plan:{grants:12,frames:12,symbols:24,codewords:30,capacity_bits:"17000000",duration_ns:"3000"}}
+            popup.pollSetup()
+            compare(popup.draftPlan.grants,12)
+            mouseClick(findChild(popup.footer,"simulationSetupCancel"))
+            tryCompare(popup,"visible",false)
+            openSetup()
+            compare(iuc.currentValue,9)
+            compare(fields.amountInput.text,"1")
+            compare(popup.draftPlan,null)
+            fields.modeField.currentIndex = 0
+            fields.edit()
+            api.reply = {applied:true,pending:false}
+            mouseClick(findChild(popup.footer,"simulationApply"))
+            tryCompare(popup,"visible",false)
+            compare(api.request,{iuc:9,entry:{mode:"allocation"},apply:true,origin:popup.identity})
+        }
+        function test_busy_and_paused_inspection_and_inflight_rejection() {
+            openSetup()
+            api.immediateError = "Rejected by native admission."
+            popup.submit(true)
+            compare(errors.count,1)
+            verify(popup.visible)
+            popup.applicationBusy = true
+            verify(popup.readOnly)
+            verify(!popup.editor.amountInput.enabled)
+            verify(!findChild(popup.contentItem,"upstreamTransmitIuc").enabled)
+            verify(!findChild(popup.footer,"simulationPreview").enabled)
+            popup.state = Object.assign(configured(), {busy:true,progress:{status:"Paused"}})
+            compare(popup.editor.amountInput.text,"1")
+            compare(popup.acceptedSummary(),"IUC 9 · 2048-QAM · 1 MiB")
+        }
+    }
+}

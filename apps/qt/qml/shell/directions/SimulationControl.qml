@@ -16,6 +16,11 @@ ColumnLayout {
     required property string identity
     required property bool available
     required property bool busy
+    // Setup embeds these same controls in its draft grid; downstream uses the inline row.
+    property bool setupFields: false
+    property bool setupLocked: false
+    signal draftChanged()
+    signal draftSubmitted(bool apply)
     property alias modeField: mode
     property alias unitField: unit
     property alias amountInput: amount
@@ -45,12 +50,12 @@ ColumnLayout {
 
     /** Display polled facts and only acknowledge a submitted edit after admission. */
     function refresh() {
-        if ((!visible && !awaitingReply) || !backend || !identity)
+        if ((!visible && !awaitingReply && !setupFields) || !backend || !identity)
             return
         const state = JSON.parse(backend.execution_status()) || {}
         if (!coverage.replace(state))
             return
-        if (state.pending)
+        if (setupFields || state.pending)
             return
         if (awaitingApply || awaitingPreview) {
             if (state.error) {
@@ -92,20 +97,71 @@ ColumnLayout {
     onIdentityChanged: if (initialized) resetContext()
     onVisibleChanged: {
         if (visible) Qt.callLater(refresh)
-        else details.close()
+        else if (!setupFields) details.close()
     }
     Component.onCompleted: {
+        if (setupFields) {
+            // Qt Controls adopts a contentItem visually only if it has no prior layout parent.
+            mode.parent = null
+            amount.parent = null
+            unit.parent = null
+            modeRow.editor = mode
+            payloadRow.editor = amount
+            payloadRow.unitEditor = unit
+        }
         initialized = true
         coverage.reserveTextFields([amount])
         Qt.callLater(refresh)
     }
 
+    // Unit formatting is presentation only. Keep large u64 values as exact decimal bits.
+    function displayAmount(bits) {
+        const decimal = String(bits)
+        const value = Number(decimal)
+        const bitsPerByte = 8
+        const binaryPrefix = 1024
+        const scales = [1, bitsPerByte, bitsPerByte * binaryPrefix, bitsPerByte * binaryPrefix * binaryPrefix]
+        if (value > 0 && Number.isSafeInteger(value)) {
+            for (let index = scales.length - 1; index > 0; --index) {
+                if (value % scales[index] === 0)
+                    return {text: String(value / scales[index]), unit: index}
+            }
+        }
+        return {text: decimal, unit: 0}
+    }
+
+    function loadAcceptedFields(policy) {
+        const payload = policy?.mode === "payload"
+        mode.currentIndex = payload ? 1 : 0
+        const value = displayAmount(payload ? policy.requested_bits : "")
+        amount.text = value.text
+        unit.currentIndex = value.unit
+        edited = false
+    }
+
+    function policyEntry() {
+        return mode.currentIndex === 0 ? {mode:"allocation"}
+            : {mode:"payload", value:amount.text, unit:["bits","bytes","kib","mib"][unit.currentIndex]}
+    }
+
+    function openAcceptedDetails() {
+        refresh()
+        if (!details.visible && !details.openChecked()) return
+        if (available && !busy && !snapshot.pending && !snapshot.plans?.length) {
+            const response = JSON.parse(backend.execution_control("", false)) || {}
+            if (response.error) reportFailure(response.error)
+        }
+    }
+
     /** Send decimal text unchanged; both adapters validate via the public Rust API. */
     function submit(apply) {
+        if (setupFields) {
+            if (!setupLocked && coverage.textAdmitted) draftSubmitted(apply)
+            return
+        }
         if (!available || busy || awaitingApply || awaitingPreview || !coverage.textAdmitted)
             return
-        const entry = mode.currentIndex === 0 ? {mode:"allocation"}
-            : {mode:"payload", value:amount.text, unit:["bits","bytes","kib","mib"][unit.currentIndex]}
+        const entry = policyEntry()
         const response = JSON.parse(backend.execution_control(JSON.stringify(entry), apply)) || {}
         if (response.error) {
             edited = true
@@ -133,9 +189,25 @@ ColumnLayout {
 
     function edit() {
         edited = true
+        if (setupFields) draftChanged()
+    }
+
+    ColumnLayout {
+        visible: panel.setupFields
+        Layout.fillWidth: true
+        spacing: 0
+        ConfigurationHeader { theme: panel.theme }
+        ConfigurationRow { id: modeRow; theme: panel.theme; parameter: qsTr("Execution mode") }
+        ConfigurationRow {
+            id: payloadRow
+            theme: panel.theme
+            visible: mode.currentIndex === 1
+            parameter: qsTr("Meaningful payload")
+        }
     }
 
     RowLayout {
+        visible: !panel.setupFields
         Layout.fillWidth: true
         Label { text: qsTr("Simulation control"); color: panel.theme.text; font.bold: true }
         ComboBox {
@@ -143,7 +215,7 @@ ColumnLayout {
             objectName: "simulationExecutionMode"
             Accessible.name: qsTr("Execution mode")
             model: [qsTr("Allocation"), qsTr("Payload")]
-            enabled: panel.available && !panel.busy && !panel.awaitingReply
+            enabled: panel.available && !panel.setupLocked && !panel.busy && !panel.awaitingReply
             onActivated: panel.edit()
         }
         TextField {
@@ -153,7 +225,7 @@ ColumnLayout {
             placeholderText: qsTr("Amount")
             Layout.preferredWidth: panel.amountFieldWidth
             visible: mode.currentIndex === 1
-            enabled: panel.available && !panel.busy && !panel.awaitingReply && coverage.textAdmitted
+            enabled: panel.available && !panel.setupLocked && !panel.busy && !panel.awaitingReply && coverage.textAdmitted
             maximumLength: panel.decimalDigits
             inputMethodHints: Qt.ImhDigitsOnly
             selectByMouse: true
@@ -171,14 +243,14 @@ ColumnLayout {
         }
         WorkbenchActionButton {
             theme: panel.theme
-            objectName: "simulationPreview"
+            objectName: panel.setupFields ? "" : "simulationPreview"
             text: qsTr("Preview")
-            enabled: panel.available && !panel.busy && !panel.awaitingPreview && !panel.awaitingApply
+            enabled: panel.available && !panel.setupLocked && !panel.busy && !panel.awaitingPreview && !panel.awaitingApply
             onClicked: panel.submit(false)
         }
         WorkbenchActionButton {
             theme: panel.theme
-            objectName: "simulationApply"
+            objectName: panel.setupFields ? "" : "simulationApply"
             text: qsTr("Apply")
             enabled: panel.edited && panel.available && !panel.busy && !panel.awaitingPreview && !panel.awaitingApply
             onClicked: panel.submit(true)
@@ -186,7 +258,7 @@ ColumnLayout {
         WorkbenchActionButton {
             id: detailsButton
             theme: panel.theme
-            objectName: "simulationPlanDetails"
+            objectName: panel.setupFields ? "" : "simulationPlanDetails"
             text: qsTr("Plan / progress")
             Accessible.name: qsTr("Open calculated plan and actual progress")
             onClicked: {

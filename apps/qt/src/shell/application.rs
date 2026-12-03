@@ -344,12 +344,43 @@ impl ApplicationSessions {
         expected: SessionKey,
         ready: bool,
     ) -> Result<SessionKey, ApplicationError> {
+        self.configure_guarded_upstream(expected, ready, false)
+    }
+
+    /// Applies a prepared Simulation Setup pair under the same lock as Start.
+    /// # Arguments
+    /// * `expected`, `ready` - Original source revision and admitted upstream readiness.
+    /// # Returns
+    /// The new revision after committing an idle project.
+    /// # Errors
+    /// Stale sources or any active direction preserve the configuration and run.
+    pub(crate) fn configure_idle_upstream_if(
+        &self,
+        expected: SessionKey,
+        ready: bool,
+    ) -> Result<SessionKey, ApplicationError> {
+        self.configure_guarded_upstream(expected, ready, true)
+    }
+
+    fn configure_guarded_upstream(
+        &self,
+        expected: SessionKey,
+        ready: bool,
+        require_idle: bool,
+    ) -> Result<SessionKey, ApplicationError> {
         let candidate = metadata(&self.budget, UpstreamReadiness(ready))?;
         let mut sessions = lock(self.sessions.value());
         if expected.direction != Direction::Upstream
             || sessions.open_target(Direction::Upstream).key != expected
         {
             return Err(ApplicationError::Session(SessionError::StaleGuard));
+        }
+        if require_idle {
+            if let Some(active) = self.gate.active() {
+                return Err(ApplicationError::Session(SessionError::Dispatch(
+                    DispatchError::Busy(active),
+                )));
+            }
         }
         sessions
             .configure_upstream_cancelling(candidate)

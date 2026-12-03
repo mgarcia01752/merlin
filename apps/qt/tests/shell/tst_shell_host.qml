@@ -129,8 +129,8 @@ Item {
             status: "Accepted downstream status"
             property var requests: []
             property var helpRequests: []
-            property var requestedIuc: null
-            onTransmitIucRequested: function(iuc, identity) { requestedIuc = [iuc, identity] }
+            property int setupRequests: 0
+            onSetupRequested: setupRequests++
             onActionRequested: function(action, direction, identity) {
                 requests=requests.concat([{action:action,direction:direction,identity:identity}])
             }
@@ -143,31 +143,32 @@ Item {
         id: cases
         name: "DirectionShellHost"
         when: windowShown
-        function test_transmit_iuc_follows_admitted_selection_and_keyboard() {
-            const advertised = [{iuc: 9, label: "IUC 9 · 2048-QAM", available: true},
-                {iuc: 13, label: "IUC 13 · 16-QAM", available: true}]
+        function test_upstream_setup_gating_order_and_inspection() {
             const controls = createTemporaryObject(controlsFactory, window, {
                 direction: "upstream", identity: metadata.upstreamIdentity, busy: false,
-                width: 960, canSelectIuc: true,
-                transmitIuc: {choices: advertised, selected: 9, editable: true}
+                width: 960, setupSummary: "IUC 9 · 2048-QAM · 1 MiB"
             })
-            const selector = findChild(controls, "upstreamTransmitIuc")
-            tryCompare(selector, "enabled", true)
-            compare(selector.displayText, advertised[0].label)
-            selector.forceActiveFocus(Qt.TabFocusReason)
-            keyClick(Qt.Key_Down)
-            compare(controls.requestedIuc, [13, metadata.upstreamIdentity])
-            compare(selector.displayText, advertised[0].label)
-            controls.transmitIuc = {choices: advertised, selected: 13, editable: true}
-            tryCompare(selector, "currentIndex", 1)
-            compare(selector.displayText, advertised[1].label)
+            const setup = findChild(controls, "upstreamSimulationSetup")
+            const configure = findChild(controls, "directionConfigure")
+            const start = findChild(controls, "directionStart")
+            tryCompare(controls, "contextCurrent", true)
+            compare(setup.enabled, false)
+            compare(findChild(controls, "upstreamTransmitIuc"), null)
+            controls.setupAvailable = true
+            tryCompare(setup, "enabled", true)
+            tryCompare(controls, "compactFooter", true)
+            const progress = findChild(controls, "directionRunProgress")
+            verify(progress.width >= controls.readableStatusWidth)
+            verify(configure.y > progress.y)
+            verify(configure.x + configure.width <= setup.x)
+            verify(setup.x + setup.width <= start.x)
+            setup.forceActiveFocus(Qt.TabFocusReason)
+            keyClick(Qt.Key_Space)
+            compare(controls.setupRequests, 1)
             controls.busy = true
-            tryCompare(selector, "enabled", false)
-            controls.busy = false
-            controls.transmitIuc = {choices: advertised, selected: 13, editable: false}
-            compare(selector.enabled, false)
+            compare(setup.enabled, true)
             controls.direction = "downstream"
-            compare(selector.visible, false)
+            compare(setup.visible, false)
         }
         function init() {
             compare(budget.bytes,0)

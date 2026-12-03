@@ -11,6 +11,7 @@ Pane {
     required property var theme
     default property alias secondaryActions: secondary.data
     property string applyObjectName: ""
+    property string cancelText: qsTr("Cancel")
     property string cancelObjectName: "dialogCancel"
     property bool applyEnabled: true
     signal applied()
@@ -37,7 +38,7 @@ Pane {
             theme: footer.theme
             id: cancelButton
             objectName: footer.cancelObjectName
-            text: "Cancel"
+            text: footer.cancelText
             Layout.preferredWidth: Math.max(80, implicitWidth, applyButton.implicitWidth)
             Layout.preferredHeight: Math.max(implicitHeight, applyButton.implicitHeight)
             onClicked: footer.cancelled()

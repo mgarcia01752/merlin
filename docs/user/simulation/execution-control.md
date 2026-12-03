@@ -1,13 +1,17 @@
 # Send an exact payload
 
-Open a saved downstream or upstream project. In **Simulation control**, beside **Start**, choose **Payload**. Enter **1500**, choose **bytes**, and select **Preview**. The **Plan / progress** popup shows **12,000 meaningful source bits**. Close it to return to the controls. Select **Apply**, then **Start**. Open **Plan / progress** to see the actual run counters and **PRBS-RX** for the independent recovery result. Each tab has its own execution policy. Save writes the active project; reopening restores the canonical count in bits.
+For **upstream**, open a project and choose **Simulation Setup** beside **Start**. Select the transmitting IUC and **Payload**, enter **1500** and choose **bytes**. **Preview** calculates the draft allocation for 12,000 meaningful bits. **Apply** accepts both values together. **Cancel** keeps the previous pair. Hover or focus the Setup button to inspect the accepted settings. The footer’s **Plan / Progress** opens the accepted plan and live counters during execution.
+
+For **downstream**, use **Simulation control** beside **Start**. Choose **Payload**, enter **1500**, choose **bytes** and select **Preview**. Close the plan popup, then select **Apply**.
+
+In either direction, select **Start** and open **PRBS-RX** for the independent recovery result. Each tab has its own execution policy. Save writes the active project and reopening restores the exact meaningful bit count.
 
 | Setting | Meaning |
 | --- | --- |
 | Allocation | Run the original downstream duration or upstream scheduled allocation. Existing saved projects use this mode by default. |
 | Payload | Run a positive whole amount in bits, bytes, KiB or MiB. One byte is eight bits. KiB and MiB use powers of 1024. A one-bit request is valid. |
-| Preview | Calculate the allocation from the accepted PHY configuration. The preview leaves the saved policy and source unchanged. |
-| Apply | Validate and accept the policy for this direction. Edit an invalid request before starting. |
+| Preview | Calculate the allocation for the proposed payload. Upstream includes the transmitting IUC selected in Setup. Preview preserves the accepted settings. |
+| Apply | Accept this direction’s validated policy. Upstream accepts the transmitting IUC in the same operation. |
 
 Downstream runs each selected profile as a separate experiment. A 1,500-byte setting sends 1,500 bytes **per selected profile**. Each plan uses that profile’s loading and the actual symbol packer. The payload-placement duration excludes receiver acquisition and filter/interleaver drain. An exact file must match the requested count; if PRBS fill is enabled, its existing total meaningful length must agree with the requested count. Upstream preserves the original IUC and minislot geometry and calculates a finite number of synthetic grants. Captured MAP execution retains its existing support limits.
 

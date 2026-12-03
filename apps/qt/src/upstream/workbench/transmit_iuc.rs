@@ -3,21 +3,13 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 //! Immediate IUC selection through the same background plan/project adoption as Simulation Control.
-use super::{
-    drafts::Outcome,
-    execution_control::Candidate,
-    preparation::{query::controller_query, Pending},
-    Model,
-};
-use crate::{
-    shell::{Retained, RetainedResources, RetentionBudget},
-    upstream::PreparedSession,
-};
+use super::{drafts::Outcome, simulation_setup::Purpose, Model};
+use crate::{shell::RetentionBudget, upstream::PreparedSession};
 use merlin::upstream::{inputs::MeasuredExperiment, Simulation};
 use serde_json::Value;
 
 impl Model {
-    fn ensure_transmit_iuc_idle(&self) -> Result<(), String> {
+    pub(super) fn ensure_transmit_iuc_idle(&self) -> Result<(), String> {
         self.ensure_configuration_idle()?;
         self.ensure_project_intent_available()?;
         if self.draft.as_ref().is_some_and(|draft| {
@@ -69,56 +61,19 @@ impl Model {
         if self.transmit_iuc.selected == Some(iuc) {
             return Ok(());
         }
-        let controller = self.controller.take().ok_or("Upstream session is busy.")?;
-        let query = controller_query(
-            controller,
-            self.application.budget().clone(),
-            "merlin-upstream-transmit-iuc",
-            move |controller, budget| {
-                let reservation = budget
-                    .reserve_resources(RetainedResources {
-                        payload_bytes: std::mem::size_of::<Retained<Candidate>>(),
-                        ..Default::default()
-                    })
-                    .map_err(|error| format!("{error:?}"))?;
-                let session = controller
-                    .inspect_with_source(|simulation, measured| {
-                        prepare_selection(simulation, measured, iuc, budget)
-                    })
-                    .map_err(|error| format!("{error:?}"))??;
-                let plan = session.execution_plan()?;
-                Ok(reservation.retain(Candidate {
-                    plan,
-                    session: Some(session),
-                }))
-            },
-        );
-        match query {
-            Ok((owner, receiver)) => {
-                self.pending = Some(Pending::Execution {
-                    expected,
-                    receiver,
-                    owner,
-                });
-                self.preparation_cancelled = false;
-                self.error = Default::default();
-                Ok(())
-            }
-            Err((controller, error)) => {
-                self.controller = Some(controller);
-                Err(error)
-            }
-        }
+        self.queue_setup_pair(expected, iuc, None, Purpose::ExistingControl)
     }
 }
 
-fn prepare_selection(
+pub(super) fn prepare_selection(
     simulation: &Simulation,
     measured: Option<&[u8]>,
     iuc: u8,
+    policy: merlin::common::ExecutionPolicy,
     budget: &RetentionBudget,
 ) -> Result<PreparedSession, String> {
-    let options = simulation.options().clone();
+    let mut options = simulation.options().clone();
+    options.execution_policy = policy;
     let observations = simulation.receiver_observation_policy();
     let prepared = if let Some(bytes) = measured {
         let plan = MeasuredExperiment::from_json(bytes)
@@ -139,7 +94,12 @@ fn prepare_selection(
             .map_err(super::basic_diagnostic)?;
         PreparedSession::from_edited_document(edited, basic.as_ref(), options, observations, budget)
     };
-    prepared.map_err(|error| format!("{error:?}"))
+    prepared.map_err(|error| match error {
+        crate::upstream::AdmissionError::Backend(error) => {
+            super::execution_control::planning_error(error, policy)
+        }
+        other => format!("{other:?}"),
+    })
 }
 
 #[cfg(test)]

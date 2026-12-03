@@ -1130,6 +1130,17 @@ implementation. None earned graphical acceptance.
   Revision: 2026-12-02. Verify a single right-to-left row, physical arrow-key navigation, compact pre-run state and aligned observation cards at 960 px and the reviewed intermediate width.
   Evidence: [stage mapping](features/ofdma/receiver.md#graphical-cmts-receiver) and [native results](features/ofdma/receiver.md#native-receiver-review). The [single-row revision](features/ofdma/receiver.md#single-row-receiver-layout-revision) tracks the updated visual checkpoint. User approved the receiver implementation in the WB-US-IUC-SELECT-01 brief.
 
+<a id="task-wb-us-controls-01"></a>
+- [ ] **WB-US-CONTROLS-01** Consolidate upstream execution and IUC selection in Simulation Setup.
+  Requirements: [REQ-WB-US-CONTROLS-01](../requirements.md#req-wb-us-controls-01).
+  Architecture: [Upstream Simulation Setup](../architecture.md#upstream-simulation-setup).
+  Dependencies: [WB-US-TEST-07](#task-wb-us-test-07).
+  Historical: [WB-US-IUC-SELECT-01](#task-wb-us-iuc-select-01) supplied the accepted IUC selection transaction and master projects.
+  Implementation: [combined transaction](../../apps/qt/src/upstream/workbench/simulation_setup.rs), [setup dialog](../../apps/qt/qml/shell/directions/UpstreamSimulationSetup.qml), [QObject](../../apps/qt/src/bridge/upstream_session.rs), [footer](../../apps/qt/qml/shell/directions/DirectionRunControls.qml), [policy fields](../../apps/qt/qml/shell/directions/SimulationControl.qml).
+  Tests: [native transactions](../../apps/qt/src/upstream/workbench/simulation_setup_tests.rs), [shell controls](../../apps/qt/tests/shell/tst_shell_host.qml), [setup keyboard and draft](../../apps/qt/tests/shell/tst_upstream_simulation_setup.qml), [native desktop review](../../apps/qt/tests/simulation_setup_review.py).
+  Acceptance: Verify empty-start disablement, enablement on admitted configurations and new workbenches, joint Preview/Cancel/Apply, invalid input, busy and paused inspection, live progress, receiver identity and Save As/Open at both full-width numerologies. Inspect native compact/light and desktop/dark rendering with keyboard navigation.
+  Evidence: [Joint draft, lifecycle, project and native UI acceptance](features/simulation-control/validation.md#upstream-simulation-setup). User implementation review remains open.
+
 <a id="task-wb-us-iuc-select-01"></a>
 - [ ] **WB-US-IUC-SELECT-01** Select one advertised IUC directly on the upstream workbench.
   Requirements: [REQ-WB-US-IUC-SELECT-01](../requirements.md#req-wb-us-iuc-select-01).
@@ -1139,6 +1150,10 @@ implementation. None earned graphical acceptance.
   Tests: [adoption and rollback](../../apps/qt/src/upstream/workbench/transmit_iuc_tests.rs), [keyboard selection](../../apps/qt/tests/shell/tst_shell_host.qml), [native selector and receiver](../../apps/qt/tests/iuc_selection_review.py), [Python project admission](../../bindings/python/tests/test_full_width_workbenches.py).
   Acceptance: Drive the selector across all five IUCs at both spacings. Verify accepted assignment and preview, independent terminal evidence, rejected and busy selection, and Save As/Open at IUC 13 followed by Start.
   Evidence: [Native selector, receiver, persistence and scientific results](features/profile-performance/full-width-validation.md#selectable-iuc-master-projects). Implementation and automated acceptance passed. Only user implementation review remains open.
+  Lifecycle: Superseded
+  Reason: The jointly applied setup replaces the inline interaction. The two-master scientific and Save/Open receipts remain historical evidence.
+  Change: WB-US-CONTROLS-01 on 2026-12-02.
+  Successor: [WB-US-CONTROLS-01](#task-wb-us-controls-01).
 
 <a id="task-us-cm-tx-ui-01"></a>
 - [x] **US-CM-TX-UI-01** Present the CM transmitter stages and their actual observations.

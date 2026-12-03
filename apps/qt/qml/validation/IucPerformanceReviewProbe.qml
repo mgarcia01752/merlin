@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 import QtQuick
+import "NativeReviewControls.js" as Actions
 
 // Explicit review mode. Drive a real loaded project's receiver and read native results.
 Timer {
@@ -21,6 +22,7 @@ Timer {
     readonly property int desktopHeight: 900
     readonly property bool fullWidth: scenario.startsWith("full-width-")
     readonly property int deadlineMs: fullWidth ? projectReview.guiDeadlineMs : 90000
+    readonly property int detailsDeadlineMs: 15000
     readonly property int settleMs: 200
     readonly property int pollMs: 40
     readonly property var view: host.upstreamView
@@ -129,7 +131,7 @@ Timer {
                 if (fullWidth && scenario.includes("details")) {
                     const dialog = mainWindow.runControls.executionEditor.detailsPopup
                     expect(!dialog.visible, "Results opened without a request")
-                    dialog.openChecked()
+                    Actions.openProgress(mainWindow.runControls, true)
                     stage = "details"
                     settled = Date.now()
                 } else {
@@ -138,7 +140,12 @@ Timer {
                 }
             } else if (stage === "details" && Date.now() - settled > settleMs) {
                 const panel = mainWindow.runControls.executionEditor
-                expect(panel.detailsPopup.visible && panel.snapshot.progress, "Simulation result popup unavailable")
+                if (mainWindow.workbenchErrorPopup.visible) throw new Error(mainWindow.workbenchErrorPopup.message)
+                if (!panel.detailsPopup.opened || !panel.detailsPopup.snapshot.progress) {
+                    expect(Date.now() - settled < detailsDeadlineMs, "Simulation result popup unavailable; visible "
+                           + panel.detailsPopup.visible + ", accepted state " + JSON.stringify(panel.snapshot))
+                    return
+                }
                 expect(Number(panel.snapshot.progress.transmitted_bits) === projectReview.requestedBits, "Result popup counters")
                 panel.detailsPopup.close()
                 view.openSection("receiver")

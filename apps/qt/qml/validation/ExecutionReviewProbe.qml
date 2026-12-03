@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 import QtQuick
+import "NativeReviewControls.js" as Actions
 
 // Drive the production shell, native adapters and accepted project. Output is a real window grab.
 Timer {
@@ -73,13 +74,9 @@ Timer {
 
     /** Exercise the same selectors and submission path as the main workbench. */
     function submitAmount(panel, value, unit) {
-        panel.modeField.currentIndex = 1
-        panel.modeField.activated(1)
-        panel.unitField.currentIndex = panel.unitField.find(unit)
-        panel.unitField.activated(panel.unitField.currentIndex)
-        panel.amountInput.text = value
-        panel.amountInput.textEdited()
-        panel.submit(true)
+        Actions.enterPayload(panel, value, unit)
+        if (downstream) panel.submit(true)
+        else Actions.setupAction(mainWindow.runControls, "simulationApply")
     }
 
     onTriggered: {
@@ -95,6 +92,10 @@ Timer {
                 theme.dark = !scenario.includes("light")
                 mainWindow.width = scenario.includes("narrow") ? mainWindow.minimumWidth : desktopWidth
                 mainWindow.height = scenario.includes("narrow") ? mainWindow.minimumHeight : desktopHeight
+                if (!downstream && !controls.setupPopup.opened) {
+                    if (!controls.setupPopup.visible) Actions.openSetup(controls)
+                    return
+                }
                 if (reviewRejection) {
                     submitAmount(panel, invalidAmount, "bits")
                     stage = "rejection"
@@ -105,7 +106,8 @@ Timer {
             } else if (stage === "rejection") {
                 const popup = mainWindow.workbenchErrorPopup
                 if (!popup.visible || !popup.message) return
-                if (panel.amountInput.text !== invalidAmount || controls.canStart)
+                if (panel.amountInput.text !== invalidAmount || (downstream && controls.canStart)
+                        || (!downstream && !controls.setupPopup.opened))
                     throw new Error("The rejected draft was lost or enabled Start")
                 console.info("Execution rejection", popup.message)
                 readyAt = Date.now()
@@ -125,14 +127,14 @@ Timer {
                 stage = "plan"
             } else if (stage === "plan") {
                 if (!panel.snapshot.pending && !panel.awaitingApply && panel.snapshot.error) throw new Error(panel.snapshot.error)
-                if (panel.blocksStart || panel.busy || !panel.snapshot.plans.length || !controls.canStart
+                if (panel.blocksStart || panel.busy || !panel.snapshot.plans?.length || !controls.canStart
                         || !controls.contextCurrent || !host.accepts(direction, controls.identity)) return
                 if (panel.snapshot.plans[0].policy.requested_bits !== receiptBits)
                     throw new Error("Native planning lost the input quantity")
                 if (scenario.includes("preview-details")) {
                     readyAt = Date.now()
                     stage = "capture"
-                    panel.detailsPopup.openChecked()
+                    Actions.openProgress(controls, !downstream)
                     return
                 }
                 controls.actionRequested("start", direction, controls.identity)
@@ -148,7 +150,7 @@ Timer {
                 }
                 if (liveDetails && !liveImageSaved && controls.busy && result && Number(result.grants) > 0
                         && Number(result.transmitted_bits) < Number(receiptBits)) {
-                    panel.detailsPopup.openChecked()
+                    Actions.openProgress(controls, !downstream)
                     readyAt = Date.now()
                     stage = "live"
                     return
@@ -171,7 +173,7 @@ Timer {
                 if (panel.detailsPopup.visible) throw new Error("Apply or completion opened the results")
                 if (captureDetails) {
                     console.info("Opening execution results", scenario)
-                    panel.detailsPopup.openChecked()
+                    Actions.openProgress(controls, !downstream)
                 }
                 readyAt = Date.now()
                 stage = "capture"

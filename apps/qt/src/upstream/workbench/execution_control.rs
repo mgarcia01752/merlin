@@ -15,7 +15,7 @@ pub(super) struct Candidate {
 }
 
 /// Explain a rejected native plan at the editor using the original public diagnostic field.
-fn planning_error(
+pub(super) fn planning_error(
     error: merlin::upstream::ApiError,
     policy: merlin::common::ExecutionPolicy,
 ) -> String {
@@ -113,6 +113,7 @@ impl Model {
             Ok((owner, receiver)) => {
                 self.execution_plan = None;
                 self.pending = Some(Pending::Execution {
+                    purpose: simulation_setup::Purpose::ExistingControl,
                     expected,
                     receiver,
                     owner,
@@ -138,6 +139,7 @@ impl Model {
         &mut self,
         expected: SessionKey,
         candidate: Retained<Candidate>,
+        purpose: simulation_setup::Purpose,
     ) -> Result<(), WorkerFailure> {
         if self.application.snapshot(Direction::Upstream).key != expected {
             return Err(WorkerFailure::Static(
@@ -153,10 +155,12 @@ impl Model {
                     "A simulation started during IUC selection. The previous selection is still active.",
                 ));
             }
-            let key = self
-                .application
-                .configure_upstream_if(expected, true)
-                .map_err(|error| self.admit_error(format!("{error:?}")))?;
+            let result = if purpose.is_setup() {
+                self.application.configure_idle_upstream_if(expected, true)
+            } else {
+                self.application.configure_upstream_if(expected, true)
+            };
+            let key = result.map_err(|error| self.admit_error(format!("{error:?}")))?;
             self.install_session(key, Some(session));
             self.report = None;
             self.grid = None;
@@ -185,11 +189,7 @@ impl Model {
             .as_ref()
             .filter(|(owner, _)| *owner == key)
             .map(|(_, plan)| plan);
-        let accepted = self.controller.as_ref().and_then(|controller| {
-            controller
-                .inspect(|simulation| simulation.options().execution_policy)
-                .ok()
-        });
+        let accepted = self.current().then_some(self.transmit_iuc.policy).flatten();
         let progress = self
             .controller
             .as_ref()

@@ -54,6 +54,7 @@ impl Loading {
 #[derive(Clone, Copy, Default)]
 pub(super) struct Inventory {
     pub(super) selected: Option<u8>,
+    pub(super) policy: Option<merlin::common::ExecutionPolicy>,
     choices: [Option<Choice>; IUC_CODEPOINTS],
 }
 
@@ -100,6 +101,7 @@ impl Inventory {
         });
         let mut inventory = Self {
             selected: Some(selected),
+            policy: Some(simulation.options().execution_policy),
             ..Default::default()
         };
         for profile in us.profiles() {

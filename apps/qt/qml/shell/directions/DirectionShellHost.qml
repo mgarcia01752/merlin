@@ -195,15 +195,6 @@ QtObject {
         return accepted
     }
 
-    /** Submit one IUC to the native admission worker for the displayed project. */
-    function selectTransmitIuc(iuc, identity) {
-        if (!accepts("upstream", identity) || coverage.rejected) return false
-        const error = upstreamBackend.select_transmit_iuc(iuc) || ""
-        poll()
-        if (error) feedback(error)
-        return !error
-    }
-
     /** Request a native read-only draft of the exact accepted upstream configuration. */
     function beginDraft(section) {
         if (!accepts("upstream", presentation.upstreamIdentity)) {

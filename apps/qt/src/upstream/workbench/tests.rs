@@ -167,6 +167,15 @@ fn paused_stop_keeps_the_real_global_lease_until_terminal_and_retains_partial_re
     let token = application.active().unwrap().token;
     let selected = model.transmit_iuc_state()["selected"].as_i64().unwrap();
     assert_eq!(model.transmit_iuc_state()["editable"], false);
+    assert_eq!(model.execution_status()["policy"]["mode"], "allocation");
+    assert!(model
+        .simulation_setup(
+            i32::try_from(selected).unwrap(),
+            r#"{"mode":"allocation"}"#,
+            true,
+            &crate::shell::presentation::identity(token.key)
+        )
+        .is_err());
     assert!(model
         .select_transmit_iuc(i32::try_from(selected).unwrap())
         .is_err());

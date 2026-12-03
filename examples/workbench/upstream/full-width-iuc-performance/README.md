@@ -1,8 +1,8 @@
 # Full-width upstream IUC Performance
 
-Open the [25 kHz master](25khz/master.merlin.json) or [50 kHz master](50khz/master.merlin.json) with **File → Open**. Choose **Transmit IUC** beside **Start**. **Plan / progress** shows the admitted grant allocation for the next 1,048,576-byte run. Press **Start**, then open **CMTS Receiver → IUC Performance** to inspect the transmitted profile and its receiver results.
+Open the [25 kHz master](25khz/master.merlin.json) or [50 kHz master](50khz/master.merlin.json) with **File → Open**. Open **Simulation Setup** beside **Start**, choose the **Transmit IUC** and select **Apply**. **Plan / progress** shows the admitted grant allocation for the next 1,048,576-byte run. Press **Start**, then open **CMTS Receiver → IUC Performance** to inspect the transmitted profile and its receiver results.
 
-Both masters start with IUC 9. Once a run finishes, choose another profile in the same project. All five advertised profiles cover the same frequencies and reuse the same embedded RxMER within a numerology. Each selection schedules one modem with one IUC. **File → Save As** saves the accepted selection for the next session.
+Both masters start with IUC 9. Once a run finishes, choose and apply another profile in the same project. All five advertised profiles cover the same frequencies and reuse the same embedded RxMER within a numerology. Each selection schedules one modem with one IUC. **File → Save As** saves the accepted selection for the next session.
 
 The individual projects below preserve each original starting configuration for regression and reproduction.
 

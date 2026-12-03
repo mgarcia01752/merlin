@@ -16,6 +16,7 @@ use std::path::{Path, PathBuf};
 
 #[derive(Default)]
 pub(super) struct Files {
+    created_blank: Option<crate::shell::SessionKey>,
     path: Option<ProjectPath>,
     status: Status,
     intent: Option<Intent>,
@@ -102,6 +103,7 @@ impl Model {
         self.install_session(key, session);
         self.clear_project_views();
         self.project = Files {
+            created_blank: None,
             path,
             status: Status::Opened,
             intent: None,
@@ -305,6 +307,7 @@ impl Model {
         self.install_session(key, None);
         self.clear_project_views();
         self.project.path = None;
+        self.project.created_blank = Some(key);
         self.project.status = Status::Created;
         self.application.clear_input_paths(Direction::Upstream);
         Ok(())
@@ -421,6 +424,7 @@ impl Model {
     pub(super) fn project_state(&self) -> serde_json::Value {
         let snapshot = self.application.snapshot(Direction::Upstream);
         serde_json::json!({"dirty":snapshot.dirty,
+            "has_workbench":self.current() || self.project.created_blank == Some(snapshot.key),
         "path":self.project_path().map(|path|path.to_string_lossy()),
             "can_save":self.current()&&self.pending.is_none()&&!self.is_running(),
             "decision":self.project.intent.as_ref().map(|intent|match intent.kind {

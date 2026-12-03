@@ -62,6 +62,7 @@ pub(super) enum Pending {
         owner: ControllerSlot,
     },
     Execution {
+        purpose: super::simulation_setup::Purpose,
         expected: SessionKey,
         receiver:
             DeliveryReceiver<Result<Retained<super::execution_control::Candidate>, WorkerFailure>>,
@@ -113,6 +114,7 @@ pub(super) enum Prepared {
         delivery: Option<RetentionReservation>,
     },
     Execution {
+        purpose: super::simulation_setup::Purpose,
         expected: SessionKey,
         controller: UpstreamController,
         candidate: Result<Retained<super::execution_control::Candidate>, WorkerFailure>,
@@ -315,10 +317,12 @@ impl Pending {
                 delivery,
             }),
             Self::Execution {
+                purpose,
                 expected,
                 receiver,
                 owner,
             } => receive(receiver).map(|(delivery, candidate)| Prepared::Execution {
+                purpose: *purpose,
                 expected: *expected,
                 controller: take_controller(owner),
                 candidate,

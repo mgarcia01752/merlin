@@ -39,6 +39,24 @@ pub mod bridge {
         #[qinvokable]
         fn select_transmit_iuc(self: Pin<&mut UpstreamSession>, iuc: i32) -> QString;
 
+        /// Prepares a popup draft against its originating project revision.
+        #[qinvokable]
+        fn simulation_setup(
+            self: Pin<&mut UpstreamSession>,
+            iuc: i32,
+            entry: &QString,
+            apply: bool,
+            identity: &QString,
+        ) -> QString;
+
+        /// Returns this popup's own preview, completion and diagnostic.
+        #[qinvokable]
+        fn simulation_setup_status(self: &UpstreamSession) -> QString;
+
+        /// Cancels only a pending popup transaction and discards its preview.
+        #[qinvokable]
+        fn cancel_simulation_setup(self: Pin<&mut UpstreamSession>);
+
         /// Queues a bounded synthetic CMTS design through the public Rust API.
         /// # Arguments
         /// * `request` - Versioned design JSON; no computed data comes from QML.
@@ -313,6 +331,69 @@ impl bridge::UpstreamSession {
             );
         };
         QString::from(model.select_transmit_iuc(iuc).err().unwrap_or_default())
+    }
+
+    /// Stages the bounded popup request using the exact opening identity.
+    /// # Arguments
+    /// * `iuc`, `entry`, `apply`, `identity` - Proposed pair, commit choice and original shell key.
+    /// # Returns
+    /// Empty after dispatch, or an immediate admission diagnostic.
+    pub fn simulation_setup(
+        mut self: core::pin::Pin<&mut Self>,
+        iuc: i32,
+        entry: &QString,
+        apply: bool,
+        identity: &QString,
+    ) -> QString {
+        let mut owner = self.as_mut().rust_mut();
+        // Compare the Qt string before converting it. The actual shell key bounds the only copy.
+        let expected = crate::shell::presentation::identity(
+            owner
+                .application
+                .snapshot(crate::shell::Direction::Upstream)
+                .key,
+        );
+        if identity != &QString::from(expected.as_str()) {
+            return QString::from("The upstream project changed. Reopen Simulation Setup.");
+        }
+        if entry.len() > crate::shared::presentation::execution::MAX_ENTRY_BYTES as isize {
+            return QString::from("Execution control request exceeds the input limit.");
+        }
+        let Some(model) = owner.ensure_model() else {
+            return QString::from(
+                crate::shared::presentation::constants::RUNTIME_MODEL_ADMISSION_MESSAGE,
+            );
+        };
+        QString::from(
+            model
+                .simulation_setup(iuc, &entry.to_string(), apply, &expected)
+                .err()
+                .unwrap_or_default(),
+        )
+    }
+
+    /// Reads transient editor status, separately from actual run progress.
+    /// # Returns
+    /// A JSON projection with a scoped error, plan, pending and applied state.
+    pub fn simulation_setup_status(&self) -> QString {
+        let value = self
+            .rust()
+            .model
+            .as_ref()
+            .map(|model| model.simulation_setup_status())
+            .unwrap_or_else(
+                || serde_json::json!({"pending":false,"applied":false,"plan":null,"error":""}),
+            );
+        QString::from(value.to_string())
+    }
+
+    /// Discards the popup draft and ignores its uncommitted worker completion.
+    /// # Returns
+    /// Unit without stopping either direction's simulation or other preparations.
+    pub fn cancel_simulation_setup(mut self: core::pin::Pin<&mut Self>) {
+        if let Some(model) = self.as_mut().rust_mut().model.as_mut() {
+            model.cancel_simulation_setup();
+        }
     }
 
     /// Queues finite public execution planning and returns its immediate state.

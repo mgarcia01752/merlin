@@ -229,6 +229,7 @@ ApplicationWindow {
         onCancelled: window.resolveFileDecision(false, true)
     }
     TransmitterAnalyzer { id: transmitterAnalyzer }
+    property Component simulationSetupReviewComponent: Component { SimulationSetupReviewProbe {} }
     property Component iucSelectionReviewComponent: Component { IucSelectionReviewProbe {} }
     property Component cmtsReceiverReviewComponent: Component { CmtsReceiverReviewProbe {} }
     property Component cmTransmitterReviewComponent: Component { CmTransmitterReviewProbe {} }
@@ -245,7 +246,7 @@ ApplicationWindow {
             Qt.exit(1)
             return
         }
-        const probe = args[index+1].startsWith("iuc-selection-") ? iucSelectionReviewComponent : args[index+1].startsWith("cmts-receiver-") ? cmtsReceiverReviewComponent : args[index+1].startsWith("cm-transmitter-") ? cmTransmitterReviewComponent : flag === "--iuc-performance-review" ? iucPerformanceReviewComponent : flag === "--execution-review" ? executionReviewComponent : flag === "--prbs-review" ? prbsReviewComponent : args[index+1].startsWith("grid-") ? gridReviewComponent : ofdmaReviewComponent
+        const probe = args[index+1].startsWith("simulation-setup-") ? simulationSetupReviewComponent : args[index+1].startsWith("iuc-selection-") ? iucSelectionReviewComponent : args[index+1].startsWith("cmts-receiver-") ? cmtsReceiverReviewComponent : args[index+1].startsWith("cm-transmitter-") ? cmTransmitterReviewComponent : flag === "--iuc-performance-review" ? iucPerformanceReviewComponent : flag === "--execution-review" ? executionReviewComponent : flag === "--prbs-review" ? prbsReviewComponent : args[index+1].startsWith("grid-") ? gridReviewComponent : ofdmaReviewComponent
         probe.createObject(window, {mainWindow:window, host:directionHost,
             theme:applicationTheme, renderRoot:window.contentItem.parent, scenario:args[index+1], png:args[index+2]})
     }
@@ -738,38 +739,42 @@ ApplicationWindow {
             }
             onOpenRequested: window.routeFile("open", false)
         }
-        Repeater {
-            model: ["downstream", "upstream"]
-            SimulationControl {
-                required property string modelData
-                direction: modelData
-                visible: window.selectedDirection === direction
-                Layout.fillWidth: true
-                Layout.leftMargin: unifiedFrame.shellEdgeMargin
-                Layout.rightMargin: unifiedFrame.shellEdgeMargin
-                theme: applicationTheme
-                backend: direction === "downstream" ? closedLoop : upstreamSession
-                identity: directionTabs.identityFor(direction) || ""
-                available: direction === "downstream" ? !!window.workbench && window.workbench.hasProject
-                    && !window.workbench.loadingProject : !!directionHost.upstreamState.configured
-                busy: sharedControls.busy
-                activity: direction === "downstream"
-                    ? (window.workbench && window.workbench.runState.busy && !window.workbench.runState.diagnostic
-                        ? window.workbench.progressText : "")
-                    : (sharedControls.busy && directionHost.upstreamState.execution_view
-                        ? directionHost.upstreamState.execution_view.activity : "")
-                elapsed: direction === "downstream"
-                    ? (window.workbench ? window.workbench.elapsedText : "")
-                    : (directionHost.upstreamState.execution_view ? directionHost.upstreamState.execution_view.elapsed : "")
-                onAwaitingReplyChanged: {
-                    if (direction === "upstream") directionHost.upstreamExecutionPending = awaitingReply
+        SimulationControl {
+            id: downstreamExecution
+            direction: "downstream"
+            visible: window.selectedDirection === direction
+            Layout.fillWidth: true
+            Layout.leftMargin: unifiedFrame.shellEdgeMargin
+            Layout.rightMargin: unifiedFrame.shellEdgeMargin
+            theme: applicationTheme
+            backend: closedLoop
+            identity: directionTabs.identityFor(direction) || ""
+            available: !!window.workbench && window.workbench.hasProject && !window.workbench.loadingProject
+            busy: sharedControls.busy
+            activity: window.workbench && window.workbench.runState.busy && !window.workbench.runState.diagnostic
+                ? window.workbench.progressText : ""
+            elapsed: window.workbench ? window.workbench.elapsedText : ""
+            onErrorReported: diagnostic => workbenchError.report(qsTr("Downstream simulation control"), diagnostic, amountInput)
+            onPolicyAccepted: directionHost.poll()
+        }
+        UpstreamSimulationSetup {
+            id: upstreamSetup
+            theme: applicationTheme
+            backend: upstreamSession
+            state: directionHost.upstreamState
+            identity: directionTabs.identityFor("upstream") || ""
+            readonly property bool upstreamSelected: window.selectedDirection === "upstream"
+            onUpstreamSelectedChanged: {
+                if (!upstreamSelected) {
+                    if (visible) reject()
+                    editor.detailsPopup.close()
                 }
-                onErrorReported: diagnostic => workbenchError.report(
-                    direction === "upstream" ? qsTr("Upstream simulation control") : qsTr("Downstream simulation control"),
-                    diagnostic, amountInput)
-                onPolicyAccepted: directionHost.poll()
             }
-            id: executionControls
+            applicationBusy: !!directionHost.presentation.applicationBusy
+            activity: state.execution_view?.activity || ""
+            elapsed: state.execution_view?.elapsed || ""
+            onErrorReported: diagnostic => workbenchError.report(qsTr("Upstream Simulation Setup"), diagnostic, editor.amountInput)
+            onPolicyAccepted: directionHost.poll()
         }
         DirectionRunControls {
             id: sharedControls
@@ -783,16 +788,19 @@ ApplicationWindow {
             readonly property bool downstream: direction === "downstream"
             readonly property var currentState: downstream
                 ? (window.workbench ? window.workbench.runState : ({})) : directionHost.upstreamState
-            transmitIuc: downstream ? null : currentState.transmit_iuc
-            canSelectIuc: !downstream && directionHost.accepts(direction, identity)
-                && !directionHost.presentationRejected && !directionHost.presentation.applicationBusy
-                && !currentState.preparing && !directionHost.upstreamExecutionPending
-            onTransmitIucRequested: function(iuc, identity) { directionHost.selectTransmitIuc(iuc, identity) }
+            readonly property var setupPopup: upstreamSetup
+            setupAvailable: !downstream && directionHost.accepts(direction, identity)
+                && !directionHost.presentationRejected
+                && (!!currentState.configured || !!currentState.project?.has_workbench)
+            setupSummary: downstream ? "" : upstreamSetup.acceptedSummary()
+            progressAvailable: !downstream && !!currentState.configured
+            onSetupRequested: upstreamSetup.openSetup()
+            onPlanRequested: upstreamSetup.editor.openAcceptedDetails()
             canConfigure: !!directionTabs.downstreamItem && !!directionTabs.upstreamItem
                 && !currentState.busy && !directionHost.presentationRejected
                 && (!downstream || !window.workbench.loadingProject)
-            readonly property var executionEditor: executionControls.itemAt(downstream ? 0 : 1)
-            canStart: directionHost.accepts(direction, identity) && (!executionEditor || !executionEditor.blocksStart) && !!currentState.can_start && !directionHost.presentationRejected
+            readonly property var executionEditor: downstream ? downstreamExecution : upstreamSetup.editor
+            canStart: directionHost.accepts(direction, identity) && (downstream ? !downstreamExecution.blocksStart : !upstreamSetup.pending) && !!currentState.can_start && !directionHost.presentationRejected
                 && (!downstream || (window.workbench && window.workbench.hasProject
                     && window.workbench.allBlocksComplete && !window.workbench.loadingProject))
             busy: !!currentState.busy
@@ -829,11 +837,11 @@ ApplicationWindow {
                 window.workbench.pollRun()
             }
             // Applying an execution policy advances the session revision read by the shell.
-            for (let index = 0; index < executionControls.count; ++index) {
-                const editor = executionControls.itemAt(index)
-                if (editor && (editor.visible || editor.awaitingReply)) editor.refresh()
-            }
+            if (downstreamExecution.visible || downstreamExecution.awaitingReply) downstreamExecution.refresh()
+            if (window.selectedDirection === "upstream" || upstreamSetup.editor.detailsPopup.visible)
+                upstreamSetup.editor.refresh()
             directionHost.poll()
+            upstreamSetup.pollSetup()
             if (window.saveBeforeFileDecision && window.pendingFileDirection === window.upstreamFileDirection) {
                 const actual = JSON.parse(upstreamSession.state())
                 if (!actual.preparing) {

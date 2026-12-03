@@ -18,6 +18,7 @@ mod observation_policy;
 mod preparation;
 mod presentation;
 mod project;
+mod simulation_setup;
 mod transmit_iuc;
 pub(crate) use captures::MAX_DESIGN_OUTPUT_NAME_CHARACTERS;
 pub(crate) use captures::{Family as CaptureFamily, MAX_CAPTURE_FAMILY_CHARACTERS};
@@ -82,6 +83,7 @@ pub(crate) struct Model {
     instrument_sequence: u64,
     project: project::Files,
     execution_plan: Option<(SessionKey, merlin::common::ExecutionPlan)>,
+    setup: simulation_setup::Editor,
 
     // Drop controllers, pending slots and data aliases before this containing charge.
     _fixed_guard: Retained<()>,
@@ -127,6 +129,7 @@ impl Model {
             instrument_sequence: 0,
             project: project::Files::default(),
             execution_plan: None,
+            setup: Default::default(),
             _fixed_guard: fixed_guard,
         }))
     }
@@ -294,18 +297,23 @@ impl Model {
     fn adopt_prepared(&mut self, prepared: Prepared) -> Result<(), WorkerFailure> {
         match prepared {
             Prepared::Execution {
+                purpose,
                 expected,
                 controller,
                 candidate,
                 delivery: _delivery_guard,
             } => {
                 self.controller = Some(controller);
+                if purpose.is_setup() {
+                    self.finish_simulation_setup(expected, purpose, candidate);
+                    return Ok(());
+                }
                 if self.preparation_cancelled {
                     return Err(WorkerFailure::Static(
                         "Execution planning was cancelled. The previous policy is still active.",
                     ));
                 }
-                self.adopt_execution(expected, candidate?)?;
+                self.adopt_execution(expected, candidate?, purpose)?;
             }
             Prepared::ProjectSaved {
                 expected,
@@ -541,6 +549,7 @@ impl Model {
     /// * `key` - New upstream identity from the successful application transaction.
     /// * `session` - Prepared scientific owner, or None for a blank project.
     fn install_session(&mut self, key: SessionKey, session: Option<PreparedSession>) {
+        self.setup = Default::default();
         self.transmit_iuc = session
             .as_ref()
             .map(|prepared| prepared.transmit_iuc)

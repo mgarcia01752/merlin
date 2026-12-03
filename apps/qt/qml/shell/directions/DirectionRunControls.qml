@@ -8,7 +8,7 @@ import QtQuick.Layouts
 import "../../shared/components"
 import "../../shared/presentation"
 
-RowLayout {
+GridLayout {
     id: controls
     required property var theme
     required property string direction
@@ -17,8 +17,9 @@ RowLayout {
     property bool canStart: false
     property bool busy: false
     property bool paused: false
-    property var transmitIuc: null
-    property bool canSelectIuc: false
+    property bool setupAvailable: false
+    property string setupSummary: ""
+    property bool progressAvailable: false
     property string status: ""
     property string liveProgress: ""
     property string elapsed: ""
@@ -29,8 +30,21 @@ RowLayout {
     readonly property int statusGap: 4
     signal actionRequested(string action, string direction, var identity)
     signal helpRequested(string code, string direction, var identity)
-    signal transmitIucRequested(int iuc, var identity)
-    spacing: controlGap
+    signal setupRequested()
+    signal planRequested()
+    // Reserve enough horizontal space for the live grant and sample counters.
+    // If the actions would squeeze that text, place status and Plan on their own row.
+    readonly property int readableStatusWidth: 310
+    readonly property bool upstream: direction === "upstream"
+    readonly property bool compactFooter: upstream && width > 0
+        && width < readableStatusWidth + plan.implicitWidth + configure.implicitWidth
+            + setup.implicitWidth + 3 * actionWidth + 6 * controlGap
+    readonly property int actionRow: compactFooter ? 1 : 0
+    readonly property int configureColumn: compactFooter ? 0 : upstream ? 2 : 1
+    readonly property int startColumn: configureColumn + (upstream ? 2 : 1)
+    columns: upstream && !compactFooter ? 7 : 5
+    columnSpacing: controlGap
+    rowSpacing: statusGap
 
     readonly property bool contextCurrent: !!identity && !!coverage.value
         && coverage.value.direction === direction && coverage.value.identity === identity
@@ -70,6 +84,9 @@ RowLayout {
     onDiagnosticChanged: Qt.callLater(refreshText)
     onActivityTooltipChanged: Qt.callLater(refreshText)
     ColumnLayout {
+        Layout.row: 0
+        Layout.column: 0
+        Layout.columnSpan: controls.compactFooter ? controls.columns - 1 : 1
         Layout.fillWidth: true
         Layout.minimumWidth: 0
         spacing: controls.statusGap
@@ -107,52 +124,46 @@ RowLayout {
         }
     }
     WorkbenchActionButton {
+        id: plan
+        Layout.row: 0
+        Layout.column: controls.compactFooter ? controls.columns - 1 : 1
+        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+        objectName: "upstreamPlanProgress"
         theme: controls.theme
+        visible: controls.direction === "upstream"
+        text: qsTr("Plan / Progress")
+        compact: true
+        enabled: controls.progressAvailable && controls.contextCurrent
+        onClicked: controls.planRequested()
+    }
+    WorkbenchActionButton {
+        theme: controls.theme
+        id: configure
+        Layout.row: controls.actionRow
+        Layout.column: controls.configureColumn
         objectName: "directionConfigure"
         text: "Configure WorkBench"
         enabled: controls.canConfigure && controls.contextCurrent && !coverage.rejected
         onClicked: controls.actionRequested("configure", coverage.value.direction, coverage.value.identity)
     }
-    Label {
-        visible: iuc.visible
-        text: qsTr("Transmit IUC")
-        color: controls.theme.text
-    }
-    ComboBox {
-        id: iuc
-        objectName: "upstreamTransmitIuc"
-        visible: controls.direction === "upstream" && !!controls.transmitIuc
-        enabled: controls.canSelectIuc && !!controls.transmitIuc?.editable
-            && !controls.busy && controls.contextCurrent && !coverage.rejected
-        Accessible.name: qsTr("Transmit IUC")
-        Accessible.description: qsTr("Select the upstream burst profile for the next run.")
-        model: controls.transmitIuc?.choices ?? []
-        textRole: "label"
-        valueRole: "iuc"
-        implicitContentWidthPolicy: ComboBox.WidestText
-        readonly property int acceptedIndex: controls.transmitIuc
-            ? model.findIndex(choice => choice.iuc === controls.transmitIuc.selected) : -1
-        currentIndex: acceptedIndex
-        displayText: acceptedIndex >= 0 ? model[acceptedIndex].label : qsTr("Unavailable")
-        delegate: ItemDelegate {
-            required property var modelData
-            required property int index
-            width: iuc.popup.width
-            text: modelData.label
-            enabled: modelData.available
-            highlighted: iuc.highlightedIndex === index
-        }
-        onActivated: function(index) {
-            const requested = model[index]
-            // ComboBox selects on activation. Keep showing the admitted configuration
-            // until the asynchronous planner publishes a new accepted generation.
-            currentIndex = Qt.binding(() => acceptedIndex)
-            if (enabled && requested?.available)
-                controls.transmitIucRequested(requested.iuc, controls.identity)
-        }
+    WorkbenchActionButton {
+        id: setup
+        Layout.row: controls.actionRow
+        Layout.column: controls.configureColumn + 1
+        objectName: "upstreamSimulationSetup"
+        theme: controls.theme
+        visible: controls.direction === "upstream"
+        text: qsTr("Simulation Setup")
+        enabled: controls.setupAvailable && controls.contextCurrent && !coverage.rejected
+        Accessible.description: controls.setupSummary
+        ToolTip.text: controls.setupSummary
+        ToolTip.visible: (hovered || visualFocus) && ToolTip.text.length > 0
+        onClicked: controls.setupRequested()
     }
     WorkbenchActionButton {
         theme: controls.theme
+        Layout.row: controls.actionRow
+        Layout.column: controls.startColumn
         objectName: "directionStart"
         text: "▶  Start"
         primary: true
@@ -164,6 +175,8 @@ RowLayout {
     }
     WorkbenchActionButton {
         theme: controls.theme
+        Layout.row: controls.actionRow
+        Layout.column: controls.startColumn + 1
         objectName: "directionStop"
         text: "■  Stop"
         Layout.preferredWidth: controls.actionWidth
@@ -173,6 +186,8 @@ RowLayout {
     }
     WorkbenchActionButton {
         theme: controls.theme
+        Layout.row: controls.actionRow
+        Layout.column: controls.startColumn + 2
         objectName: "directionPause"
         text: controls.paused ? "▶  Resume" : "Ⅱ  Pause"
         Layout.preferredWidth: controls.actionWidth

@@ -362,8 +362,10 @@ acceptance tasks. See the
 
 ## Full-width IUC comparison
 
-Open the [25 kHz master](../../examples/workbench/upstream/full-width-iuc-performance/25khz/master.merlin.json) or [50 kHz master](../../examples/workbench/upstream/full-width-iuc-performance/50khz/master.merlin.json). In **Transmit IUC** beside **Start**, choose the profile for the next run. Wait for **Start** to become available. **Plan / progress** shows the grant count and physical duration for the accepted 1 MiB request.
+Open the [25 kHz master](../../examples/workbench/upstream/full-width-iuc-performance/25khz/master.merlin.json) or [50 kHz master](../../examples/workbench/upstream/full-width-iuc-performance/50khz/master.merlin.json). Choose **Simulation Setup** between **Configure Workbench** and **Start**. Select a transmitting IUC and an execution mode. For a payload, enter the amount and unit. **Preview** shows the draft grant allocation. **Apply** accepts the IUC and policy together. **Cancel** preserves the previous settings. Hover over **Simulation Setup** for the accepted profile and payload.
 
-![Transmit IUC selector on the upstream workbench](../images/workbench/upstream-transmit-iuc-dark.png)
+At startup, **Simulation Setup** is disabled. Selecting a configuration or opening a saved project enables editing once the configuration is accepted. **File → New** enables Setup immediately on the new blank workbench. Choose a PHY configuration before editing or starting a run. During a running or paused simulation, use Setup to inspect the accepted settings and the footer’s **Plan / Progress** to follow the run.
 
-Select **Start**, then open **CMTS Receiver → IUC Performance** after the run. Read verified bits and UFEC alongside BER to see how much traffic the receiver recovered. To exercise another IUC, select it on the same workbench and start a fresh run. An accepted change clears the previous result and keeps the channel, source and RxMER settings. **File → Save As** preserves the selected IUC. The selector is locked during execution and pause.
+![Upstream Simulation Setup on an opened full-width master](../images/workbench/upstream-simulation-setup-dark.png)
+
+Select **Start**, then open **CMTS Receiver → IUC Performance** after the run. Read verified bits and UFEC alongside BER to see how much traffic the receiver recovered. To exercise another IUC, select it in **Simulation Setup**, choose **Apply**, then start a fresh run. An accepted change clears the previous result and keeps the channel, source and RxMER settings. **File → Save As** preserves the selected IUC. The selector is locked during execution and pause.

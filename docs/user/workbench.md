@@ -484,4 +484,4 @@ models static sample delays and bounded CM-response reconstruction. Both remain
 explicit choices; default workbenches retain supplied-H reference correction and
 the per-subcarrier channel model.
 
-Use the [Simulation Control](simulation/execution-control.md) next to Start to select allocation-driven execution or an exact amount of meaningful payload.
+Use the downstream **Simulation Control** row or the upstream **Simulation Setup** button beside **Start** to choose allocation-driven execution or an exact meaningful payload. See [execution controls](simulation/execution-control.md).

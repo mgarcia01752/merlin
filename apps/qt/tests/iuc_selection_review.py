@@ -6,16 +6,11 @@ import argparse
 import hashlib
 import json
 import math
-import os
-import signal
-import subprocess
 import time
 from pathlib import Path
 
-from full_width_review import (
-    MAX_PENDING_BYTES, NativePicker, PICKER_DEADLINE_SECONDS, PICKER_TITLES,
-    POLL_SECONDS, ROOT, TEXT_READ_BYTES, summarize, write_json,
-)
+from full_width_review import PICKER_TITLES, ROOT, summarize, write_json
+from native_review_session import session
 
 COLLECTION = "full-width-iuc-performance"
 PROJECTS = ROOT / "examples/workbench/upstream" / COLLECTION
@@ -81,7 +76,6 @@ def verify_run(report, identity, original, reference):
 
 def run(spacing, output, binary):
     """Exercise the actual Qt desktop and preserve per-run receiver reports and screenshot receipts."""
-    require(os.environ.get("DISPLAY"), "Use a private X display such as xvfb-run -a")
     profiles = {row["iuc"]: row for row in read(FIXTURE_RESULTS) if row["spacing_khz"] == spacing}
     reference = read(MEASUREMENTS / f"{spacing}khz/provenance.json")["readings_db"]
     project = PROJECTS / f"{spacing}khz/master.merlin.json"
@@ -91,68 +85,45 @@ def run(spacing, output, binary):
     output.mkdir(parents=True, exist_ok=False)
     saved = output / "iuc-13-saved.merlin.json"
     command = [str(binary), "--iuc-performance-review", f"iuc-selection-{spacing}", str(output / "selector.png")]
-    sdk = Path(os.environ.get("QT_SDK_DIR", ROOT / "local/qt/6.8.3/gcc_64")).resolve()
-    env = {**os.environ, "LC_ALL": "C.UTF-8", "QT_QPA_PLATFORM": "xcb", "QT_QUICK_BACKEND": "software",
-           "QT_QUICK_CONTROLS_STYLE": "Fusion", "LD_LIBRARY_PATH": str(sdk / "lib"),
-           "QML_IMPORT_PATH": str(sdk / "qml"), "QT_PLUGIN_PATH": str(sdk / "plugins"),
-           "XDG_CONFIG_HOME": str(output / "config"), "XDG_CACHE_HOME": str(output / "cache"),
-           "GSETTINGS_BACKEND": "memory"}
     targets = {"original": project, "save-as": saved, "reopen": saved}
     receipt = {"project": str(project.relative_to(ROOT)), "source_sha256": source_digest,
                "executable_sha256": digest(binary), "pickers": [], "starts": [], "runs": [], "images": []}
     started = time.monotonic()
     log_path = output / "native.log"
-    with log_path.open("xb") as log, log_path.open("rb") as reader:
-        process = subprocess.Popen(command, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT,
-                                   start_new_session=True)
-        picker = None
-        try:
-            picker = NativePicker(process.pid)
+    process = None
+    try:
+        with session(command, output, RUN_SEQUENCE_TIMEOUT_SECONDS) as (process, picker, records):
             identity = None
             complete = False
-            pending = b""
-            while time.monotonic() - started < RUN_SEQUENCE_TIMEOUT_SECONDS:
-                chunk = reader.read(TEXT_READ_BYTES)
-                if not chunk:
-                    if process.poll() is not None:
-                        break
-                    time.sleep(POLL_SECONDS)
-                    continue
-                pending += chunk
-                require(len(pending) <= MAX_PENDING_BYTES, "oversized native record")
-                lines = pending.split(b"\n")
-                pending = lines.pop()
-                for line in lines:
-                    record = line.decode(errors="replace").partition("MERLIN_")[2]
-                    marker, _, data = record.partition(" ")
-                    if marker == "FULL_WIDTH_PICKER":
-                        tag = data.strip()
-                        require(tag == list(targets)[len(receipt["pickers"])], "unexpected picker sequence")
-                        window = picker.select(PICKER_TITLES[tag], targets[tag])
-                        receipt["pickers"].append({"operation": tag, "window": window, "path": str(targets[tag])})
-                    elif marker == "IUC_SELECTION_START":
-                        receipt["starts"].append(json.loads(data))
-                    elif marker == "IUC_SELECTION_IDENTITY":
-                        identity = json.loads(data)
-                    elif marker == "FULL_WIDTH_REPORT":
-                        report = json.loads(data)
-                        position = len(receipt["runs"])
-                        require(report["iuc"] == IUC_SERIES[position] and identity is not None, "unexpected run")
-                        require(identity["reopened"] == (position == len(IUC_SERIES) - 1), "wrong replay")
-                        filename = f"receiver-{position + 1}-iuc-{report['iuc']}.json"
-                        write_json(output / filename, report)
-                        row = verify_run(report, identity, profiles[report["iuc"]], reference)
-                        receipt["runs"].append(row)
-                        identity = None
-                        print(f"{spacing} kHz IUC {report['iuc']} verified, native result {filename}", flush=True)
-                    elif marker == "IUC_SELECTION_IMAGE":
-                        image = json.loads(data)
-                        path = Path(image["path"])
-                        require(path.parent == output and path.read_bytes().startswith(PNG_SIGNATURE),
-                                f"invalid native PNG {path}")
-                        receipt["images"].append(image)
-                    elif marker == "IUC_SELECTION_COMPLETE":
-                        complete = Path(data.strip()) == saved
+            for marker, data in records:
+                if marker == "FULL_WIDTH_PICKER":
+                    tag = data.strip()
+                    require(tag == list(targets)[len(receipt["pickers"])], "unexpected picker sequence")
+                    window = picker.select(PICKER_TITLES[tag], targets[tag])
+                    receipt["pickers"].append({"operation": tag, "window": window, "path": str(targets[tag])})
+                elif marker == "IUC_SELECTION_START":
+                    receipt["starts"].append(json.loads(data))
+                elif marker == "IUC_SELECTION_IDENTITY":
+                    identity = json.loads(data)
+                elif marker == "FULL_WIDTH_REPORT":
+                    report = json.loads(data)
+                    position = len(receipt["runs"])
+                    require(report["iuc"] == IUC_SERIES[position] and identity is not None, "unexpected run")
+                    require(identity["reopened"] == (position == len(IUC_SERIES) - 1), "wrong replay")
+                    filename = f"receiver-{position + 1}-iuc-{report['iuc']}.json"
+                    write_json(output / filename, report)
+                    row = verify_run(report, identity, profiles[report["iuc"]], reference)
+                    receipt["runs"].append(row)
+                    identity = None
+                    print(f"{spacing} kHz IUC {report['iuc']} verified, native result {filename}", flush=True)
+                elif marker == "IUC_SELECTION_IMAGE":
+                    image = json.loads(data)
+                    path = Path(image["path"])
+                    require(path.parent == output and path.read_bytes().startswith(PNG_SIGNATURE),
+                            f"invalid native PNG {path}")
+                    receipt["images"].append(image)
+                elif marker == "IUC_SELECTION_COMPLETE":
+                    complete = Path(data.strip()) == saved
             require(complete and process.poll() == 0, f"native review incomplete; inspect {log_path}")
             runs = receipt["runs"]
             require(len(runs) == len(IUC_SERIES) == len(receipt["starts"]), "incomplete IUC series")
@@ -169,18 +140,13 @@ def run(spacing, output, binary):
             require(decoded_project(saved) == expected, "Save As changed project data beyond selection and assignment")
             receipt["saved_sha256"] = digest(saved)
             receipt["success"] = True
-        except BaseException as error:
-            receipt["error"] = str(error)
-            raise
-        finally:
-            if process.poll() is None:
-                os.killpg(process.pid, signal.SIGTERM)
-                process.wait(timeout=PICKER_DEADLINE_SECONDS)
-            if picker:
-                picker.close()
-            receipt["exit_code"] = process.returncode
-            receipt["seconds"] = time.monotonic() - started
-            write_json(output / "results.json", receipt)
+    except BaseException as error:
+        receipt["error"] = str(error)
+        raise
+    finally:
+        receipt["exit_code"] = process.returncode if process is not None else None
+        receipt["seconds"] = time.monotonic() - started
+        write_json(output / "results.json", receipt)
 
 
 if __name__ == "__main__":
