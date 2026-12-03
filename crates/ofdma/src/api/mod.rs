@@ -40,7 +40,7 @@ pub use crate::measurements::{
     ProbeReference, RxmerPlayback, RxmerPolicy, SyntheticRxmer,
 };
 pub use crate::resources::CellRole;
-pub use crate::signal_processing::PreEqBank;
+pub use crate::signal_processing::{qam_decision_boundaries, PreEqBank};
 pub use crate::simulation::{
     BatchReport, ExperimentConfig, ExperimentOptions, ExperimentPreview, GrantReport,
     ProgressSnapshot, RunControl, RunStatus, StreamedGrantSummary,
@@ -50,6 +50,7 @@ pub use crate::PhyError;
 pub use error::{ApiError, ApiResult, CaptureFailure};
 pub use measured::MeasuredConfiguration;
 pub use merlin_api::ErrorCode;
+pub use merlin_dsp::qam::DecisionBoundary;
 pub use merlin_dsp::spectrum::{
     SpectralLevels, SpectrumSettings, SpectrumWindow, WindowCalibration, WindowParameters,
     DEFAULT_KAISER_BETA, MAX_KAISER_BETA,

@@ -4,6 +4,7 @@
 """Render native channel-workbench checkpoints from shipped directional projects."""
 import argparse
 import ctypes
+import json
 from pathlib import Path
 
 from native_review_session import session
@@ -12,8 +13,10 @@ ROOT = Path(__file__).resolve().parents[3]
 CASES = ("ideal", "ideal-light", "model", "measured", "measured-model", "no-run",
          "physical", "correction", "composite", "input-chooser", "output-chooser",
          "input-spectrum", "output-spectrum", "input-qam", "output-qam", "preview", "applied", "rejected",
-         "input-qam-light", "input-qam-zoom", "input-qam-pan", "input-qam-reset", "downstream", "downstream-qam", "output-qam-equalized")
+         "input-qam-light", "input-qam-zoom", "input-qam-pan", "input-qam-reset", "downstream", "downstream-qam", "output-qam-equalized", "output-qam-iuc11")
 REVIEW_TIMEOUT_SECONDS = 120
+# Same short observation as the Rust full-width receiver parity test.
+IUC_REVIEW_PAYLOAD_BITS = 1501
 
 
 WHEEL_UP = 4
@@ -46,14 +49,21 @@ def render(output, cases, source_qml=False):
         direction = "downstream" if case.startswith("downstream") else "upstream"
         if direction == "downstream":
             source = "single"
+        project = ROOT / "examples/workbench" / direction / source / "workbench.merlin.json"
+        case_output = output / stem
+        case_output.mkdir()
+        if case == "output-qam-iuc11":
+            project = ROOT / "examples/workbench/upstream/full-width-iuc-performance/50khz/iuc-11.merlin.json"
+            document = json.loads(project.read_text())
+            document["contents"]["options"]["execution_policy"]["requested_bits"] = IUC_REVIEW_PAYLOAD_BITS
+            project = case_output / "iuc-11-visual-review.merlin.json"
+            project.write_text(json.dumps(document))
         binary = "debug" if source_qml else "release"
         command = [str(ROOT / "apps/qt/target" / binary / "merlin-qt"), "--workbench",
-                   str(ROOT / "examples/workbench" / direction / source / "workbench.merlin.json"),
+                   str(project),
                    "--execution-review", stem, str(output / (stem + ".png"))]
         if source_qml:
             command.append("--review-source-qml")
-        case_output = output / stem
-        case_output.mkdir()
         with session(command, case_output, REVIEW_TIMEOUT_SECONDS) as (process, picker, records):
             for marker, data in records:
                 if marker == "QAM_POINTER":

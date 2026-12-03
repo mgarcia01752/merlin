@@ -23,7 +23,7 @@ pub(super) fn project(report: &BatchReport) -> Result<Value, String> {
     display["planned_words"] = report.planned.codewords.to_string().into();
     for tap in [Tap::TxGrid, Tap::TxPreEq] {
         display["plots"][format!("{tap:?}")] = match report.qam(tap, None, QAM_PREVIEW_POINTS) {
-            Ok(source) => qam::thumbnail(&source)?,
+            Ok(source) => qam::thumbnail(report, &source)?,
             Err(PhyError::Unsupported { .. }) => Value::Null,
             Err(error) => return Err(error.to_string()),
         };

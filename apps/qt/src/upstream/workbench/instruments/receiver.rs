@@ -184,7 +184,7 @@ pub(super) fn project(report: &BatchReport) -> Result<Value, String> {
     }
     if let Some(loading) = primary_loading(report) {
         if let Some(raw) = retained(report.qam(Tap::RxEqualized, Some(loading), CARD_COLUMNS))? {
-            plots["RxEqualized"] = qam::thumbnail(&raw)?;
+            plots["RxEqualized"] = qam::thumbnail(report, &raw)?;
             plots["RxEqualized"]["caption"] = "Equalized I/Q · received unit reference".into();
         }
     }

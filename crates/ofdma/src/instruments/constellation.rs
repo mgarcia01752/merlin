@@ -106,6 +106,37 @@ impl Default for QamConstellationRequest {
 }
 
 impl BatchReport {
+    /// Reads distinct nominal mapper references in a retained tap before the copy cap.
+    /// # Arguments
+    /// * `tap`, `loading` - Actual observation plane and optional payload bits per cell.
+    /// # Returns
+    /// Physical order and nominal amplitude. Raw FFT and Pre-Eq observations retain
+    /// channel/correction effects relative to this reference. Equalized cells use unit gain.
+    pub fn qam_reference_levels(&self, tap: Tap, loading: Option<u8>) -> Vec<(u16, f64)> {
+        let Some(trace) = self.observations.trace(tap) else {
+            return Vec::new();
+        };
+        if trace.role_gains.len() != trace.points.len() {
+            return Vec::new();
+        }
+        let mut levels = std::collections::BTreeSet::new();
+        for (point, gain) in trace.points.iter().zip(&trace.role_gains) {
+            if loading.is_some_and(|bits| bits != point.loading) {
+                continue;
+            }
+            let bits = point.loading.max(1); // Known pilots carry zero payload bits and use BPSK.
+            let amplitude = if tap == Tap::RxEqualized { 1.0 } else { *gain };
+            if amplitude.is_finite() && amplitude > 0.0 {
+                levels.insert((1_u16 << bits, amplitude.to_bits()));
+            }
+        }
+        levels
+            .into_iter()
+            .rev()
+            .map(|(order, gain)| (order, f64::from_bits(gain)))
+            .collect()
+    }
+
     /// Projects compatible actual QAM to unit reference with canonical upstream labels.
     /// # Arguments
     /// * `request` - Original stage/loading and independent positive copy ceilings.

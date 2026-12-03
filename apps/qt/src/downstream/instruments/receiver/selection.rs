@@ -364,11 +364,20 @@ pub(crate) fn qam(context: &Context, query: &Query) -> Value {
     let equalized_mer = mer(&selection, false);
     let raw_reference_mer = reference_mer(&selection, true);
     let equalized_reference_mer = reference_mer(&selection, false);
+    let grids = crate::shared::presentation::qam_grid::grids(
+        selection
+            .cells
+            .iter()
+            .map(|c| (c.modulation_order, c.reference_amplitude)),
+        extent,
+        merlin::downstream::qam_decision_boundaries,
+    );
     let mut state = selection.metadata;
     state["raw_reference_mer"] = raw_reference_mer;
     state["equalized_reference_mer"] = equalized_reference_mer;
     state["raw_mer"] = raw_mer;
     state["equalized_mer"] = equalized_mer;
+    state["decision_grids"] = grids;
     state["extent"] = json!(extent);
     state["selected"] = json!(selection.selected_count);
     state["available"] = json!(!points.is_empty());

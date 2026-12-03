@@ -9,6 +9,7 @@ pub mod common;
 pub mod complex;
 mod error;
 pub mod prbs15;
+pub mod qam;
 pub mod spectrum;
 pub mod transform;
 

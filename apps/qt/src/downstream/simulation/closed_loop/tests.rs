@@ -421,6 +421,15 @@ fn accepted_measurements_run_real_closed_loop_and_invalidate_views() {
     );
     let mapped = crate::transmitter_instruments::stage(context, 4, 0);
     assert_eq!(mapped["available"], true);
+    for stage in [4, 5, 7, 8] {
+        let view = crate::transmitter_instruments::stage(context, stage, 0);
+        if view["available"] == true {
+            assert!(!view["decision_grids"][0]["segments"]
+                .as_array()
+                .unwrap()
+                .is_empty());
+        }
+    }
     assert!(!mapped["points"].as_array().unwrap().is_empty());
     assert!(mapped["points"].as_array().unwrap().len() <= 2048);
     let bins = crate::transmitter_instruments::stage(context, 6, 0);
@@ -478,6 +487,10 @@ fn accepted_measurements_run_real_closed_loop_and_invalidate_views() {
     assert!(previews[0]["observation"]["rows"].is_null());
     let input = crate::transmitter_instruments::channel_input::qam(context, -1, -1);
     assert_eq!(input["available"], true, "{input}");
+    assert!(!input["decision_grids"][0]["segments"]
+        .as_array()
+        .unwrap()
+        .is_empty());
     let point = &input["points"][0];
     let bin = point["index"].as_i64().unwrap() as i32;
     let selected = crate::transmitter_instruments::channel_input::qam(context, bin, bin);

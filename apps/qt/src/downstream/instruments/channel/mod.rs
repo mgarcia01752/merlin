@@ -168,7 +168,16 @@ pub(crate) fn qam(context: &Context, tap: i32, document: &str) -> Value {
         let mer = crate::downstream::instruments::receiver::selection::mer(&selected, true);
         let reference_mer =
             crate::downstream::instruments::receiver::selection::reference_mer(&selected, true);
+        let grids = crate::shared::presentation::qam_grid::grids(
+            selected
+                .cells
+                .iter()
+                .map(|cell| (cell.modulation_order, cell.reference_amplitude)),
+            extent,
+            merlin::downstream::qam_decision_boundaries,
+        );
         let mut view = selected.metadata;
+        view["decision_grids"] = grids;
         view["reference_mer"] = reference_mer;
         view["mer"] = mer;
         view["selected"] = json!(selected.selected_count);

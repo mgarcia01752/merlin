@@ -13,6 +13,9 @@ high-level-api = ["simulation", "pnm-input"]
 pnm-input = ["dep:serde_json", "dep:sha2"]
 simulation = ["dep:fec-codec", "dep:serde_json", "dep:sha2"]
 
+[build-dependencies]
+delaunator = "=1.0.2"
+
 [dependencies]
 merlin-api = { path = "../phy-api" }
 merlin-dsp = { path = "../dsp" }

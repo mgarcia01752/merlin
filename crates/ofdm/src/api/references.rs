@@ -10,6 +10,17 @@ pub use views::{
     ReferenceView as QamReferenceView, RelativeReference as QamRelativeReference,
 };
 
+pub use merlin_dsp::qam::DecisionBoundary;
+
+/// Borrows the selected downstream mapper's merged nearest-symbol edges.
+/// # Arguments
+/// * `order` - Number of points in the physical constellation.
+/// # Returns
+/// Static unit-reference geometry, or None for an unsupported order.
+pub fn qam_decision_boundaries(order: u16) -> Option<&'static [DecisionBoundary]> {
+    Some(reference_for_order(usize::from(order))?.decision_boundaries)
+}
+
 fn check_order(order: u16) -> ApiResult<()> {
     if reference_for_order(usize::from(order)).is_none() {
         return Err(ApiError::new(

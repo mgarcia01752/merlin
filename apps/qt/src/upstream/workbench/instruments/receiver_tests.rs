@@ -138,6 +138,14 @@ fn received_graph_matches_frozen_full_width_planes_at_both_spacings_and_five_qam
         assert_eq!(observations.references.len(), 1 << bits);
         let equalized = super::qam::project(&report, request).unwrap();
         assert_eq!(equalized["metadata"]["iuc"], iuc);
+        let grid = &equalized["scatter"]["decision_grids"][0];
+        assert_eq!(grid["order"], 1_u16 << bits);
+        assert_eq!(grid["amplitude"], 1.0);
+        assert!(!grid["segments"].as_array().unwrap().is_empty());
+        assert!(!fft["scatter"]["decision_grids"]
+            .as_array()
+            .unwrap()
+            .is_empty());
         assert_eq!(
             equalized["scatter"]["points"][0]["detail"]["unit_value"],
             json!(observations.points[0].unit_value)

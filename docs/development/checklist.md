@@ -1164,6 +1164,16 @@ implementation. None earned graphical acceptance.
 
 ## Unified Qt presentation refinements
 
+<a id="task-qam-decision-grid-01"></a>
+- [x] **QAM-DECISION-GRID-01** Display the selected nominal decision grid across all constellation analyzers.
+  Requirements: [REQ-QAM-DECISION-GRID-01](../requirements.md#req-qam-decision-grid-01).
+  Architecture: [Shared scientific instruments](../architecture.md#unified-qt-shared-instruments).
+  Dependencies: [UIU-SHARED-01](#task-uiu-shared-01).
+  Implementation: [upstream mapper](../../crates/ofdma/src/signal_processing/qam.rs), [downstream mapper](../../crates/ofdm/src/signal_processing/modulation/qam.rs), [shared QAM plot](../../apps/qt/qml/shared/instruments/QamPlot.qml).
+  Tests: [mapper distance verification](../../crates/merlin/tests/qam_decision_grid.rs), [native Python geometry](../../bindings/python/tests/test_qam_decision_grid.py), [QAM presentation](../../apps/qt/tests/tst_qam_plot.qml), [native workbenches](../../apps/qt/tests/channel_workbench_review.py).
+  Evidence: [mapper, Qt and native acceptance](features/unified-qt-workbench/validation.md#qam-decision-grids-and-centered-iq-axes).
+  Acceptance: Verify supported square, cross and special mappings against symbol distances, scaled references and original plane selection, and verify unlabelled clipped drawing under navigation for both workbenches.
+
 <a id="task-us-channel-wb-01"></a>
 - [ ] **US-CHANNEL-WB-01** Deliver the graphical upstream Channel Simulator Workbench.
   Requirements: [REQ-US-CHANNEL-WB-01](../requirements.md#req-us-channel-wb-01).

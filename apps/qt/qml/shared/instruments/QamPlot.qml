@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 import QtQuick
+import QtQuick.Controls
 import "../components"
 
 // The parent owns and admits the original DTO. Rust supplies normalized
@@ -44,6 +45,25 @@ Canvas {
     readonly property real plotTop: (height - plotEdge) * centerFraction
     readonly property var points: observation.points || []
     property int paintedPointCount: 0
+    property int paintedDecisionSegments: 0
+    readonly property var decisionGrids: observation.decision_grids || []
+    property int gridIndex: 0
+    readonly property real gridOpacity: theme.dark ? 0.33 : 0.36
+
+    ComboBox {
+        id: gridSelector
+        objectName: "qamGridReference"
+        visible: plot.analyzer && plot.decisionGrids.length > 1
+        anchors.left: parent.left
+        anchors.top: parent.top
+        model: plot.decisionGrids
+        textRole: "label"
+        currentIndex: plot.gridIndex
+        displayText: qsTr("Grid: %1").arg(currentText)
+        Accessible.name: qsTr("Nominal decision grid reference")
+        onActivated: index => plot.gridIndex = index
+        z: 1
+    }
 
     // Stage thumbnails and the reference overlay remain passive.
     property bool analyzer: false
@@ -128,7 +148,36 @@ Canvas {
 
     /** Map only backend-normalized coordinates into the current square pixels. */
     function pointPosition(point) {
-        return Qt.point(plotLeft + (point[xCoordinate] * magnification + (1 - magnification) * centerFraction + panX) * plotEdge, plotTop + (point[yCoordinate] * magnification + (1 - magnification) * centerFraction + panY) * plotEdge);
+        return screenPosition(point[xCoordinate], point[yCoordinate])
+    }
+
+    /** Project samples, boundaries and axes through one isotropic transform. */
+    function screenPosition(x, y) {
+        return Qt.point(plotLeft + ((x - centerFraction) * magnification + centerFraction + panX) * plotEdge,
+                        plotTop + ((y - centerFraction) * magnification + centerFraction + panY) * plotEdge)
+    }
+
+    /** Draw finite segments in one clipped stroke behind the observations. */
+    function drawDecisionGrid(context) {
+        const segments = decisionGrids[gridIndex]?.segments || []
+        if (segments.length === 0 || plotEdge <= 0) return
+        context.save()
+        context.beginPath()
+        context.rect(plotLeft, plotTop, plotEdge, plotEdge)
+        context.clip()
+        context.beginPath()
+        for (const segment of segments) {
+            const a = screenPosition(segment[0], segment[1])
+            const b = screenPosition(segment[2], segment[3])
+            context.moveTo(a.x, a.y)
+            context.lineTo(b.x, b.y)
+        }
+        context.strokeStyle = theme.muted
+        context.globalAlpha = gridOpacity
+        context.lineWidth = axisLineWidth
+        context.stroke()
+        context.restore()
+        paintedDecisionSegments = segments.length
     }
 
     /** Test only the drawing rectangle, independent of physical signal units. */
@@ -153,6 +202,10 @@ Canvas {
             return false;
         }
         const next = Math.max(minimumMagnification, Math.min(maximumMagnification, magnification * factor));
+        if (next === minimumMagnification) {
+            resetView()
+            return true
+        }
         const ratio = next / magnification;
         const x = (Math.max(0, Math.min(1, horizontal)) - centerFraction) * (1 - ratio) + panX * ratio;
         const y = (Math.max(0, Math.min(1, vertical)) - centerFraction) * (1 - ratio) + panY * ratio;
@@ -181,7 +234,26 @@ Canvas {
         panY = 0;
     }
 
-    /** Label the backend extent through the inverse of the shared pixel transform. */
+    /** Use standard 1/2/5 tick intervals anchored on the physical origin. */
+    function tickStep(extent) {
+        const target = extent * 2 / (magnification * tickIntervals)
+        const decade = Math.pow(10, Math.floor(Math.log10(target)))
+        const leading = target / decade
+        return (leading >= 5 ? 5 : leading >= 2 ? 2 : 1) * decade
+    }
+
+    /** Physical tick coordinates for one axis, in ascending value order. */
+    function axisTicks(extent, vertical) {
+        const step = tickStep(extent)
+        const radius = extent / magnification
+        const center = (vertical ? panY : -panX) * radius / centerFraction
+        const ticks = []
+        for (let index = Math.ceil((center - radius) / step); index <= Math.floor((center + radius) / step); ++index)
+            ticks.push(index === 0 ? 0 : index * step)
+        return ticks
+    }
+
+    /** Place each I/Q tick at its actual physical coordinate. */
     function drawTicks(context) {
         const extent = observation.extent
         context.strokeStyle = theme.line
@@ -189,14 +261,15 @@ Canvas {
         context.fillStyle = theme.muted
         context.font = axisFontPixels + "px sans-serif"
         if (Number.isFinite(extent) && extent > 0) {
-            for (let tick = 0; tick <= tickIntervals; ++tick) {
-                const fraction = tick / tickIntervals
-                const i = (fraction - centerFraction - panX) * extent / (magnification * centerFraction)
-                const q = (centerFraction + panY - fraction) * extent / (magnification * centerFraction)
-                context.textAlign = "center"
-                context.fillText(Number(i.toPrecision(3)).toString(), plotLeft + fraction * plotEdge, plotTop + plotEdge + axisFontPixels + 2)
-                context.textAlign = "right"
-                context.fillText(Number(q.toPrecision(3)).toString(), plotLeft - axisLabelOffset, plotTop + fraction * plotEdge + axisFontPixels / 3)
+            context.textAlign = "center"
+            for (const i of axisTicks(extent, false)) {
+                const p = screenPosition(centerFraction + i / extent * centerFraction, centerFraction)
+                context.fillText(Number(i.toPrecision(4)).toString(), p.x, plotTop + plotEdge + axisFontPixels + 2)
+            }
+            context.textAlign = "right"
+            for (const q of axisTicks(extent, true)) {
+                const p = screenPosition(centerFraction, centerFraction - q / extent * centerFraction)
+                context.fillText(Number(q.toPrecision(4)).toString(), plotLeft - axisLabelOffset, p.y + axisFontPixels / 3)
             }
         }
         context.textAlign = "center"
@@ -212,6 +285,8 @@ Canvas {
         if (resetOnNewObservation) resetView()
         requestPaint()
     }
+    onDecisionGridsChanged: { gridIndex = 0; requestPaint() }
+    onGridIndexChanged: requestPaint()
     onXCoordinateChanged: requestPaint()
     onYCoordinateChanged: requestPaint()
     onReceivedSamplesChanged: requestPaint()
@@ -239,9 +314,11 @@ Canvas {
         const context = getContext("2d");
         context.reset();
         paintedPointCount = 0;
+        paintedDecisionSegments = 0;
         if (!showAxesWithoutData && !observation.available) {
             return;
         }
+        drawDecisionGrid(context);
         if (drawingClipped) {
             context.save();
             context.beginPath();

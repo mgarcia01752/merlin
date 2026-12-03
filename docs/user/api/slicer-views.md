@@ -74,3 +74,14 @@ Traceability: [architecture](../../architecture.md#unified-qt-public-api-boundar
 [requirements](../../requirements.md#req-uiu-19),
 [design](../../development/features/unified-qt-workbench/design.md#uiu-api-02-slicer-reference-and-soft-view-unit)
 and [task](../../development/checklist.md#task-uiu-api-02).
+
+## Whole-constellation decision boundaries
+
+Rust callers can look up the static unit-reference grid with
+`merlin::downstream::qam_decision_boundaries(order)` or
+`merlin::upstream::qam_decision_boundaries(order)`. Native Python exposes the same
+function in `merlin.downstream` and `merlin.upstream`. An unsupported order
+returns `None`. Each edge describes `origin + t * direction` in physical I/Q.
+Optional `minimum` and `maximum` bound the parameter, so an outer decision
+region can extend beyond the observed points. A display applies the known
+reference amplitude to both coordinates before projecting them onto its axes.

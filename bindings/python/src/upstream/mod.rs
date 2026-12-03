@@ -75,6 +75,10 @@ pub(crate) fn register(parent: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add("__version__", env!("CARGO_PKG_VERSION"))?;
     module.add("ApiError", parent.py().get_type::<crate::ApiError>())?;
     module.add("ErrorCode", parent.py().get_type::<crate::PyErrorCode>())?;
+    module.add_function(pyo3::wrap_pyfunction!(
+        crate::references::upstream_edges,
+        &module
+    )?)?;
     basic::register(&module)?;
     configuration::register(&module)?;
     document::register(&module)?;

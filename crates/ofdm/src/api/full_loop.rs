@@ -12,6 +12,7 @@ mod observations;
 mod options;
 mod performance;
 mod physical;
+mod qam_references;
 mod receiver_archive;
 mod request;
 mod result;

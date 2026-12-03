@@ -57,7 +57,7 @@ pub(crate) fn qam_at_boundary(
             return Err("Invalid physical-bin range.".into());
         }
         let result = latest(context).ok_or("Run the simulation to capture channel input.")?;
-        let observation = result
+        let amplifier = result
             .backend()
             .amplifier_bins(boundary, 0, 0, 0)
             .map_err(|cause| match cause.code() {
@@ -65,8 +65,8 @@ pub(crate) fn qam_at_boundary(
                     "No physical TX bins retained.".to_owned()
                 }
                 _ => cause.message().to_owned(),
-            })?
-            .observation;
+            })?;
+        let observation = &amplifier.observation;
         let selected = observation
             .bins
             .iter()
@@ -78,7 +78,7 @@ pub(crate) fn qam_at_boundary(
             })
             .filter_map(|(bin, carrier)| {
                 bin.iq
-                    .map(|iq| (bin.physical_bin, iq, carrier.frequency_hz))
+                    .map(|iq| (bin.physical_bin, iq, carrier.frequency_hz, carrier.role))
             })
             .collect::<Vec<_>>();
         // Only drawing coordinates use this extent; backend samples/roles are unchanged.
@@ -90,7 +90,7 @@ pub(crate) fn qam_at_boundary(
             } else {
                 1
             })
-            .flat_map(|(_, iq, _)| iq)
+            .flat_map(|(_, iq, _, _)| iq)
             .map(|value| value.abs())
             .fold(
                 if boundary == AmplifierBoundary::After {
@@ -103,7 +103,7 @@ pub(crate) fn qam_at_boundary(
             * SCATTER_HEADROOM_RATIO;
         let span = extent + extent;
         let symbol = observation.context.channel_symbol_index;
-        let points = selected.iter().step_by(stride).map(|(bin,iq,frequency)| json!({
+        let points = selected.iter().step_by(stride).map(|(bin,iq,frequency,_)| json!({
             "index":bin,"frequency_hz":frequency,"symbol":symbol,"i":iq[0],"q":iq[1],
             "x":SCATTER_AXIS_CENTER+iq[0]/span,"y":SCATTER_AXIS_CENTER-iq[1]/span,"role":"unknown"
         })).collect::<Vec<_>>();
@@ -111,11 +111,20 @@ pub(crate) fn qam_at_boundary(
             true => "No retained active bins match this range.",
             false => "",
         };
-        let mut view = json!({"available":!points.is_empty(),"points":points,"symbol":symbol,
-            "selected":selected.len(),"reason":reason});
-        if boundary == AmplifierBoundary::After {
-            view["extent"] = json!(extent);
-        }
+        let levels = result.backend().transmit_qam_references(
+            observation.stage,
+            selected.iter().map(|(bin, _, _, role)| (*bin, *role)),
+            observation.context.plc_phase,
+        );
+        let grids = crate::shared::presentation::qam_grid::grids(
+            levels
+                .into_iter()
+                .map(|(order, amplitude)| (order, amplitude * amplifier.amplitude)),
+            extent,
+            merlin::downstream::qam_decision_boundaries,
+        );
+        let view = json!({"available":!points.is_empty(),"points":points,"symbol":symbol,
+            "selected":selected.len(),"reason":reason,"extent":extent,"decision_grids":grids});
         Ok(view)
     };
     get().unwrap_or_else(|reason| json!({"available":false,"points":[],"reason":reason}))

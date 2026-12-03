@@ -19,6 +19,7 @@ Timer {
     readonly property var graph: view?.sectionDialogs.channel
     readonly property var editor: view?.configurationEditor("channel")
     readonly property bool observed: /^(input|output)-/.test(target)
+    readonly property bool equalizedQam: target === "output-qam-equalized" || target === "output-qam-iuc11"
     readonly property bool output: target.startsWith("output-")
     readonly property bool response: ["physical", "correction", "composite"].includes(target)
     readonly property int desktopWidth: 1600
@@ -56,7 +57,11 @@ Timer {
         if (Date.now() - captureSince < paintSettleMs) return
         if (!downstream && target.includes("-qam") && instrument?.displayable) {
             const plot = Actions.popupItem(instrument, "upstreamQamActualPlot")
+            check(plot.paintedDecisionSegments > 0, "Missing native upstream decision grid")
+            if (plot.magnification === plot.minimumMagnification)
+                check(plot.panX === 0 && plot.panY === 0, "Fitted origin displaced")
             const topLeft = plot.mapToItem(renderRoot, plot.plotLeft, plot.plotTop)
+            check(Math.abs(topLeft.x + plot.plotEdge / 2 - renderRoot.width / 2) <= 1, "Square is off-center in dialog")
             check(topLeft.x >= 0 && topLeft.y >= 0 && topLeft.x + plot.plotEdge <= renderRoot.width
                 && topLeft.y + plot.plotEdge <= renderRoot.height, "Clipped constellation")
             if (mainWindow.width === desktopWidth) {
@@ -103,6 +108,7 @@ Timer {
             const plot = Actions.popupItem(instrument, "receiverRawScatter")
             if (!plot?.paintedPointCount) return
             check(plot.observation.available && plot.observation.extent > 0, "Missing DS receiver extent")
+            check(plot.paintedDecisionSegments > 0, "Missing native downstream decision grid")
             console.info("MERLIN_DS_QAM", plot.plotEdge, plot.paintedPointCount)
             capture()
         }
@@ -135,7 +141,7 @@ Timer {
                 check(view.openSection("channel"), "Channel workbench refused")
                 step = "graph"
             } else if (step === "graph" && graph.opened) {
-                if (target === "output-qam-equalized") {
+                if (equalizedQam) {
                     check(view.openInstrument("qam", "rx_equalized"), "Equalized observation unavailable")
                     instrument = Array.from(view.data).find(item => item.objectName === "upstreamQamDialog")
                     step = "observation"
@@ -166,11 +172,13 @@ Timer {
                     const expected = {physical:"physical_channel", correction:"cm_pre_eq", composite:"composite"}
                     check(instrument.selection.source === expected[target], "Wrong configured response")
                 } else {
-                    const allowed = target === "output-qam-equalized" ? ["RxEqualized"] : target.includes("-qam") ? [output ? "RxFft" : "TxPreEq"]
+                    const allowed = equalizedQam ? ["RxEqualized"] : target.includes("-qam") ? [output ? "RxFft" : "TxPreEq"]
                         : output ? ["RxInput", "ChannelOutput"] : ["TxOutput", "ChannelInput"]
                     check(allowed.includes(instrument.selection.tap), "Wrong retained tap")
-                    if (target === "output-qam-equalized") {
+                    if (equalizedQam) {
                         check(instrument.receivedConstellation && instrument.snapshot.scatter.references.length > 0, "Missing canonical reference")
+                        if (target === "output-qam-iuc11")
+                            check(Number(instrument.snapshot.metadata.iuc) === 11, "Incorrect IUC for cross-QAM review")
                         console.info("MERLIN_RX_QAM", instrument.snapshot.metadata.iuc, instrument.selection.loading)
                     }
                 }

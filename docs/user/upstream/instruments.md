@@ -19,14 +19,14 @@ pilots and complementary cells; they are not a modem capability catalog.
   frame, symbol and physical carrier. Each side keeps its own amplitude plane;
   pairing does not apply a channel correction.
 
-Scroll over an I/Q coordinate to zoom there. Drag to pan, or choose **Reset Zoom** to fit the constellation. Select a point and open **Details** to inspect its
+Scroll over an I/Q coordinate to zoom there. Drag to pan, or choose **Reset Zoom** to fit the constellation. At 1× the I/Q origin is centered. I increases to the right and Q increases upward on the same scale. The faint lines separate nearest nominal symbols. In mixed-loading or mixed-gain views, **Grid** selects the reference. Raw observations retain their original channel effects. Select a point and open **Details** to inspect its
 original value, role, loading and lossless identities. References and actual
 points share the same screen transform. Copy limits and retained coverage remain
 separate from the number of transmitted or recovered bits.
 
-The same analyzer opens from **CMTS Receiver → RX QAM**. This ideal 50 kHz IUC 5 run shows equalized receive observations and their 16-QAM reference.
+The same analyzer opens from **CMTS Receiver → RX QAM**. This 50 kHz full-width IUC 11 example shows the received 512-QAM constellation after equalization. Its four outer corners contain no reference symbols. The diagonal lines separate the nearest valid symbols there.
 
-![Equalized IUC 5 receive constellation and reference points](../../images/workbench/upstream-qam-dark.png)
+![Equalized IUC 11 receive samples, centered axes and 512-QAM decision boundaries](../../images/workbench/upstream-qam-dark.png)
 
 ## IUC Performance
 

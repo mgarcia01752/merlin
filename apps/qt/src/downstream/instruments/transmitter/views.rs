@@ -105,6 +105,12 @@ pub(crate) fn stage(context: &Context, index: i32, offset: i32) -> Value {
             .collect();
         let roles = super::qam_points::roles(result.backend(), id, snapshot);
         let scatter = super::qam_points::scatter(values, snapshot.offset, roles.as_deref(), id);
+        let levels = result.backend().transmit_qam_references(id, [], None);
+        let grids = crate::shared::presentation::qam_grid::grids(
+            levels,
+            scatter["extent"].as_f64().unwrap_or_default(),
+            merlin::downstream::qam_decision_boundaries,
+        );
         let graph = super::graphs::project(
             id,
             snapshot,
@@ -118,7 +124,7 @@ pub(crate) fn stage(context: &Context, index: i32, offset: i32) -> Value {
             result.backend(),
         );
         Ok(
-            json!({"graph":graph,"available":true,"name":NAMES[index],"tap":id,"rows":rows,"points":scatter["points"],"offset":offset,"end":end,"retained":values.len(),"total":snapshot.total,"symbol":snapshot.symbol,"phase":snapshot.phase,"extent":scatter["extent"],"iq_count":scatter["iq_count"],"role_counts":scatter["role_counts"],"missing":values.iter().filter(|v|v.is_null()).count(),"reason":""}),
+            json!({"graph":graph,"available":true,"name":NAMES[index],"tap":id,"rows":rows,"points":scatter["points"],"decision_grids":grids,"offset":offset,"end":end,"retained":values.len(),"total":snapshot.total,"symbol":snapshot.symbol,"phase":snapshot.phase,"extent":scatter["extent"],"iq_count":scatter["iq_count"],"role_counts":scatter["role_counts"],"missing":values.iter().filter(|v|v.is_null()).count(),"reason":""}),
         )
     };
     get().unwrap_or_else(|reason|json!({"available":false,"rows":[],"points":[],"reason":reason,"offset":0,"end":0,"retained":0}))

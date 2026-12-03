@@ -225,7 +225,9 @@ WorkbenchDialog {
             Layout.fillWidth: true
         }
         Flow {
+            Layout.minimumWidth: 0
             Layout.fillWidth: true
+            Layout.preferredHeight: implicitHeight
             spacing: dialog.controlSpacing
             Label {
                 text: "Mode"

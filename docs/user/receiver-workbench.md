@@ -130,7 +130,7 @@ whole selected constellation reading.
 Missing-run messages provide hover/focus help and open the offline FAQ with
 click, Enter, Space or F1.
 
-Scroll over a point to zoom around its I/Q coordinates. Drag to pan and choose **Reset Zoom** to fit each plot. Raw and equalized panes use the same backend axis extent and retain their own display position.
+Scroll over a point to zoom around its I/Q coordinates. Drag to pan and choose **Reset Zoom** to fit each plot. At 1×, zero is centered and the horizontal I and vertical Q axes have equal scales. Raw and equalized panes use the same backend extent and can be navigated independently. The subtle lines mark nearest-symbol decisions for the selected modulation. When a TX or channel view contains several nominal references, use **Grid** to choose one. Changing the reference leaves the received samples in place.
 
 ![Calculated raw and equalized constellation MER](../images/workbench/receiver-qam-mer-dark.png)
 

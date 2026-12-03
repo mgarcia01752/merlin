@@ -37,6 +37,10 @@ For field RxMER/profile screening, FEC margin interpretation and empirical
 validation cases, use [docsis-pnm-rxmer-fec](../docsis-pnm-rxmer-fec/SKILL.md).
 Its PNM guidance supplements the versioned PHY evidence; it does not replace it.
 
+## QAM analyzers
+
+All constellation analyzers use the shared decision-grid renderer and the selected PHY mapper's normalized nearest-symbol boundaries. Preserve diagonal segments and unbounded outer rays for non-square mappings. Apply the declared reference amplitude and the same centered I/Q transform as the samples. At fit, center physical zero with equal axis scales, I rightward and Q upward. Keep tick values anchored to physical zero during navigation and recenter when returning to fit. Draw subtle lines behind markers without boundary numbers or labels. In a mixed or impaired display, identify the selected nominal reference separately from the observed data. Test the highest supported order, modulation changes and viewport interactions. [Requirement](../../docs/requirements.md#req-qam-decision-grid-01) · [Architecture](../../docs/architecture.md#unified-qt-shared-instruments).
+
 ## Upstream OFDMA work
 
 Use the [canonical unified owner map](../../docs/architecture.md#unified-backend-integration)

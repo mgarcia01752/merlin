@@ -193,17 +193,47 @@ Pane {
             tryCompare(transmitter, "paintedPointCount", 0)
         }
 
-        function test_zoom_out_at_opposite_edge_preserves_pointer() {
+        function test_zoom_out_to_fit_recenters_physical_origin() {
             transmitter.zoom(transmitter.zoomFactor, 0, 0)
             const sample = {x: 0.45, y: 0.48}
             const before = transmitter.pointPosition(sample)
             verify(transmitter.zoomAt(before.x, before.y, 1 / transmitter.zoomFactor))
-            const after = transmitter.pointPosition(sample)
-            fuzzyCompare(before.x, after.x, pixelTolerance)
-            fuzzyCompare(before.y, after.y, pixelTolerance)
-            transmitter.resetView()
+            const origin = transmitter.screenPosition(0.5, 0.5)
+            compare(origin, Qt.point(transmitter.width / 2, transmitter.height / 2))
             compare(transmitter.panX, 0)
             compare(transmitter.panY, 0)
+        }
+
+        function test_decision_grid_reference_and_physical_ticks() {
+            transmitter.analyzer = true
+            transmitter.showFitButton = false
+            const line = [0.25, 0, 0.25, 1]
+            transmitter.observation = {extent: 1.43, points: [{x: 0.25, y: 0.75}],
+                decision_grids: [{label: "First reference", segments: [line]},
+                                 {label: "Second reference", segments: [line, [0, 0.25, 1, 0.25]]}]}
+            tryCompare(transmitter, "paintedDecisionSegments", 1)
+            const p = transmitter.screenPosition(0.25, 0.6)
+            const image = grabImage(transmitter)
+            verify(String(image.pixel(Math.round(p.x), Math.round(p.y))) !==
+                   String(image.pixel(Math.round(p.x) + 4, Math.round(p.y))))
+            transmitter.gridIndex = 1
+            tryCompare(transmitter, "paintedDecisionSegments", 2)
+            for (const size of [[600, 260], [270, 550]]) {
+                transmitter.width = size[0]
+                transmitter.height = size[1]
+                compare(transmitter.screenPosition(0.5, 0.5), Qt.point(size[0]/2, size[1]/2))
+                const ticks = transmitter.axisTicks(1.43, false)
+                compare(ticks, transmitter.axisTicks(1.43, true))
+                verify(ticks.includes(0))
+                compare(ticks[0], -ticks[ticks.length - 1])
+            }
+            verify(transmitter.zoom(2, 0.2, 0.8))
+            verify(transmitter.axisTicks(1.43, true).includes(0))
+            verify(transmitter.pan(20, -10))
+            compare(transmitter.pointPosition(transmitter.points[0]), transmitter.screenPosition(0.25, 0.75))
+            transmitter.observation = {points: []}
+            tryCompare(transmitter, "paintedDecisionSegments", 0)
+            compare(transmitter.gridIndex, 0)
         }
 
         function test_transmitter_original_geometry_palette_and_alias() {

@@ -154,7 +154,22 @@ pub(super) fn project(report: &BatchReport, request: QamRequest) -> Result<Value
         }
     }
     display["metadata"] = metadata;
-    display["scatter"] = scatter(points, references)?;
+    let mut scatter = scatter(points, references)?;
+    let levels = match request {
+        QamRequest::Raw { tap, loading, .. } => report.qam_reference_levels(tap, loading),
+        QamRequest::Constellation(request) => vec![(1_u16 << request.loading.max(1), 1.0)],
+        QamRequest::Pairing(request) => {
+            let mut levels = report.qam_reference_levels(request.left, request.loading);
+            levels.extend(report.qam_reference_levels(request.right, request.loading));
+            levels
+        }
+    };
+    scatter["decision_grids"] = crate::shared::presentation::qam_grid::grids(
+        levels,
+        scatter["extent"].as_f64().unwrap(),
+        merlin::upstream::qam_decision_boundaries,
+    );
+    display["scatter"] = scatter;
     Ok(display)
 }
 
@@ -165,7 +180,10 @@ pub(super) fn project(report: &BatchReport, request: QamRequest) -> Result<Value
 /// Only the two drawing coordinates per point for the small stage card.
 /// # Errors
 /// Nonfinite samples and screen extent overflow propagate to the worker.
-pub(super) fn thumbnail(source: &merlin::upstream::QamSnapshot) -> Result<Value, String> {
+pub(super) fn thumbnail(
+    report: &BatchReport,
+    source: &merlin::upstream::QamSnapshot,
+) -> Result<Value, String> {
     let values = source.points.iter().map(|point| point.value);
     let extent = scatter_extent(values.clone())?;
     let points: Vec<_> = values
@@ -174,7 +192,12 @@ pub(super) fn thumbnail(source: &merlin::upstream::QamSnapshot) -> Result<Value,
             json!({"x":x, "y":y})
         })
         .collect();
-    Ok(json!({"extent":extent, "points":points}))
+    let grids = crate::shared::presentation::qam_grid::grids(
+        report.qam_reference_levels(source.tap, None),
+        extent,
+        merlin::upstream::qam_decision_boundaries,
+    );
+    Ok(json!({"extent":extent, "points":points, "decision_grids":grids}))
 }
 
 fn choices(report: &BatchReport, selected: Tap) -> Result<Value, String> {

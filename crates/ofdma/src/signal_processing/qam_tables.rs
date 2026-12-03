@@ -8,55 +8,28 @@
  * ../ofdm/resources/qam-table; see its provenance.json for source/hashes.
  */
 //! Integer source coordinates, indexed by the MSB-first cell-word label.
+use merlin_dsp::qam::DecisionBoundary;
+
+struct CompiledGrid {
+    decision_boundaries: &'static [DecisionBoundary],
+}
+
+/// Retrieves merged nearest-symbol lines for a supported upstream mapping.
+/// # Arguments
+/// * `order` - Physical number of reference symbols.
+/// # Returns
+/// Static unit-reference boundaries, or None for an unsupported order.
+pub fn qam_decision_boundaries(order: u16) -> Option<&'static [DecisionBoundary]> {
+    GRIDS
+        .iter()
+        .find(|(size, _)| *size == order)
+        .map(|(_, grid)| grid.decision_boundaries)
+}
 include!(concat!(env!("OUT_DIR"), "/qam_tables.rs"));
 
-// Independently transcribed PHY I20 Figure 101, p198 (not rectangular Gray QAM).
-const QAM8: [[i16; 2]; 8] = [
-    [1, -3],
-    [-1, -1],
-    [3, -1],
-    [1, 1],
-    [-3, -3],
-    [-3, 1],
-    [3, 3],
-    [-1, 3],
-];
-
-// Independently transcribed Figure 103, p198, including the four missing corners.
-const QAM32: [[i16; 2]; 32] = [
-    [3, 5],
-    [5, 3],
-    [1, 5],
-    [5, 1],
-    [1, 3],
-    [3, 3],
-    [1, 1],
-    [3, 1],
-    [3, -5],
-    [5, -3],
-    [1, -5],
-    [5, -1],
-    [1, -3],
-    [3, -3],
-    [1, -1],
-    [3, -1],
-    [-3, 5],
-    [-5, 3],
-    [-1, 5],
-    [-5, 1],
-    [-1, 3],
-    [-3, 3],
-    [-1, 1],
-    [-3, 1],
-    [-3, -5],
-    [-5, -3],
-    [-1, -5],
-    [-5, -1],
-    [-1, -3],
-    [-3, -3],
-    [-1, -1],
-    [-3, -1],
-];
+#[path = "qam_small_tables.rs"]
+mod small_tables;
+use small_tables::{QAM32, QAM8};
 
 pub(super) fn coordinates(bits: u8) -> Option<&'static [[i16; 2]]> {
     match bits {

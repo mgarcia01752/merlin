@@ -8,6 +8,36 @@ use pyo3::prelude::*;
 fn transport_error(cause: serde_json::Error) -> api::ApiError {
     api::ApiError::new(api::ErrorCode::InvalidInput, cause.to_string())
 }
+/// Return normalized nearest-symbol edges from the selected native mapper.
+/// An unsupported order returns None, matching the Rust reference lookup.
+fn decision_edges(py: Python<'_>, edges: Option<&[api::DecisionBoundary]>) -> PyResult<Py<PyAny>> {
+    let text = serde_json::to_string(&edges).map_err(|cause| error(transport_error(cause)))?;
+    object_from_json(py, &text)
+}
+
+/// Looks up the original downstream mapper's unit-reference decision edges.
+/// # Arguments
+/// * `order` - Number of constellation symbols.
+/// # Returns
+/// Native edge dictionaries, or None when the mapper has no such order.
+/// # Errors
+/// Propagates serialization or Python allocation failures.
+#[pyfunction(name = "qam_decision_boundaries")]
+pub(crate) fn downstream_edges(py: Python<'_>, order: u16) -> PyResult<Py<PyAny>> {
+    decision_edges(py, api::qam_decision_boundaries(order))
+}
+
+/// Looks up the original upstream mapper's unit-reference decision edges.
+/// # Arguments
+/// * `order` - Number of constellation symbols.
+/// # Returns
+/// Native edge dictionaries, or None when the mapper has no such order.
+/// # Errors
+/// Propagates serialization or Python allocation failures.
+#[pyfunction(name = "qam_decision_boundaries")]
+pub(crate) fn upstream_edges(py: Python<'_>, order: u16) -> PyResult<Py<PyAny>> {
+    decision_edges(py, merlin::upstream::qam_decision_boundaries(order))
+}
 #[pymethods]
 impl PyMerlin {
     /// Copies original label-ordered reference points through the Rust modulation owner.

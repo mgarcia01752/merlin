@@ -9,6 +9,9 @@ rust-version = "1.85"
 license = "Apache-2.0"
 publish = false
 
+[build-dependencies]
+delaunator = "=1.0.2"
+
 [dependencies]
 merlin-api = { path = "../phy-api" }
 fec-codec = { path = "../fec-codec" }

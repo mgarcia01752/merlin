@@ -464,6 +464,7 @@ dependencies = [
 name = "docsis-ofdm-fec"
 version = "0.5.1"
 dependencies = [
+ "delaunator",
  "fec-codec",
  "log",
  "merlin-api",
@@ -480,6 +481,7 @@ dependencies = [
 name = "docsis-ofdma"
 version = "0.5.1"
 dependencies = [
+ "delaunator",
  "fec-codec",
  "merlin-api",
  "merlin-dsp",

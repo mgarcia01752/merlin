@@ -17,5 +17,6 @@ pub(crate) use demapping::{max_log_work, MAX_LOG_LLR_MAGNITUDE};
 pub use estimation::{equalize, estimate};
 pub use pre_eq::PreEqBank;
 pub use qam::{map_symbol, reference_energy};
+pub use qam_tables::qam_decision_boundaries;
 pub use transform::Transform;
 pub use transmit_window::transmit_window;

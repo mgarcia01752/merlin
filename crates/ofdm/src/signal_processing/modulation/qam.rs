@@ -9,6 +9,7 @@ use crate::{
     types::{ofdm_modulation::ConstellationOrder, BitsPerSymbol, IqPair},
     SimulationError,
 };
+use merlin_dsp::qam::DecisionBoundary;
 
 /// Integer value of an MSB-first binary cell word;14bits covers16384-QAM.
 pub type SymbolLabel = u16;
@@ -29,6 +30,8 @@ pub struct QamReference {
     pub scale_factor: QamScaleFactor,
     /// Normalized coordinates; row index equals the binary cell-word label.
     pub iq: &'static [IqPair],
+    /// Nearest-symbol bisectors compiled from exactly these mapper sites.
+    pub decision_boundaries: &'static [DecisionBoundary],
 }
 include!(concat!(env!("OUT_DIR"), "/qam_references.rs"));
 
