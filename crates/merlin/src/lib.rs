@@ -49,7 +49,12 @@ pub mod common {
         PayloadUnit, RetainedFootprint, RunControl,
     };
     #[cfg(feature = "native-input")]
-    pub use pnm_input::common::constants::MAX_PROJECT_COLLECTION_COUNT;
+    pub use pnm_input::common::constants::{
+        MAX_PROJECT_COLLECTION_BYTES, MAX_PROJECT_COLLECTION_COUNT,
+    };
     #[cfg(feature = "native-input")]
-    pub use pnm_input::project::{Project, ProjectCollectionInfo, ProjectDirection, ProjectError};
+    pub use pnm_input::project::{
+        CombinedProject, Project, ProjectCollectionInfo, ProjectDirection, ProjectError,
+        COMBINED_PROJECT_SCHEMA_VERSION,
+    };
 }

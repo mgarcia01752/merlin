@@ -33,6 +33,7 @@ fn limits() -> Limits {
 
 fn fixture() -> Bundle {
     Bundle {
+        combined: None,
         downstream: ProjectState {
             document: Some(LITERAL_DOCUMENT_BYTES.to_vec()),
             path: Some(PathBuf::from("downstream-a.merlin.json")),
@@ -474,4 +475,28 @@ fn non_utf8_paths_fail_without_altering_exact_binary_documents() {
         bundle.downstream.document.as_deref(),
         Some(LITERAL_DOCUMENT_BYTES)
     );
+}
+
+#[test]
+fn combined_restart_metadata_requires_its_matching_transport_version() {
+    let mut bundle = fixture();
+    bundle.combined = Some(CombinedDestination {
+        path: Some(PathBuf::from("paired.merlin.json")),
+        dirty: true,
+    });
+    let bytes = bundle.encode().unwrap();
+    assert_eq!(Bundle::decode(&bytes).unwrap(), bundle);
+    let original: Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(original["version"], PAIRED_RECOVERY_VERSION);
+    for key in ["remove", "null", "older"] {
+        let mut bad = original.clone();
+        match key {
+            "remove" => {
+                bad.as_object_mut().unwrap().remove("combined");
+            }
+            "null" => bad["combined"] = Value::Null,
+            _ => bad["version"] = json!(RECOVERY_VERSION),
+        }
+        assert!(Bundle::decode(&serde_json::to_vec(&bad).unwrap()).is_err());
+    }
 }

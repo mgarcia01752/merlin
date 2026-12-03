@@ -23,6 +23,7 @@ const RECOVERY_FORMAT: &str = "merlin.qt.update-recovery";
 
 /// Private restart transport version; unrelated to public project/editor schemas.
 const RECOVERY_VERSION: u32 = 1;
+const PAIRED_RECOVERY_VERSION: u32 = 2;
 const RECOVERY_DIRECTION_COUNT: usize = 2;
 const BASE64_INPUT_GROUP_BYTES: usize = 3;
 const BASE64_OUTPUT_GROUP_BYTES: usize = 4;
@@ -70,9 +71,18 @@ pub(crate) struct OriginalPath {
     pub(crate) upstream: bool,
 }
 
+/// User-facing pair destination and dirty status retained across updater restart.
+#[derive(Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct CombinedDestination {
+    pub(crate) path: Option<PathBuf>,
+    pub(crate) dirty: bool,
+}
+
 /// Fixed two-direction restart candidate, prepared before application adoption.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) struct Bundle {
+    pub(crate) combined: Option<CombinedDestination>,
     /// Required downstream project, including valid legacy partial editor state.
     pub(crate) downstream: ProjectState,
     /// Independent upstream project, or explicit blank state with no destination.
@@ -87,6 +97,8 @@ pub(crate) struct Bundle {
 
 #[derive(Serialize)]
 struct Wire<'bundle> {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    combined: Option<&'bundle CombinedDestination>,
     application: &'static str,
     format: &'static str,
     version: u32,
@@ -107,6 +119,8 @@ struct WireProject<'bundle> {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct DecodedWire {
+    #[serde(default, deserialize_with = "present_combined")]
+    combined: Option<CombinedDestination>,
     application: String,
     format: String,
     version: u32,
@@ -115,6 +129,20 @@ struct DecodedWire {
     selected: ProjectDirection,
     dark: bool,
     original_paths: Vec<OriginalPath>,
+}
+
+fn present_combined<'de, D: Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Option<CombinedDestination>, D::Error> {
+    CombinedDestination::deserialize(deserializer).map(Some)
+}
+
+fn recovery_version(combined: Option<&CombinedDestination>) -> u32 {
+    if combined.is_some() {
+        PAIRED_RECOVERY_VERSION
+    } else {
+        RECOVERY_VERSION
+    }
 }
 
 #[derive(Deserialize)]
@@ -238,7 +266,8 @@ fn encode_with_limits(bundle: &Bundle, limits: Limits) -> Result<Vec<u8>, String
     let mut wire = Wire {
         application: RECOVERY_APPLICATION,
         format: RECOVERY_FORMAT,
-        version: RECOVERY_VERSION,
+        combined: bundle.combined.as_ref(),
+        version: recovery_version(bundle.combined.as_ref()),
         downstream: WireProject {
             document: bundle.downstream.document.as_ref().map(|_| ""),
             path: bundle.downstream.path.as_deref(),
@@ -280,7 +309,7 @@ fn decode_with_limits(bytes: &[u8], limits: Limits) -> Result<Bundle, String> {
     let wire: DecodedWire = serde_json::from_slice(bytes).map_err(|error| error.to_string())?;
     if wire.application != RECOVERY_APPLICATION
         || wire.format != RECOVERY_FORMAT
-        || wire.version != RECOVERY_VERSION
+        || wire.version != recovery_version(wire.combined.as_ref())
     {
         return Err("Unsupported update recovery application, format or version.".into());
     }
@@ -293,7 +322,8 @@ fn decode_with_limits(bytes: &[u8], limits: Limits) -> Result<Bundle, String> {
     let metadata = Wire {
         application: RECOVERY_APPLICATION,
         format: RECOVERY_FORMAT,
-        version: RECOVERY_VERSION,
+        combined: wire.combined.as_ref(),
+        version: wire.version,
         downstream: WireProject {
             document: wire.downstream.document.as_ref().map(|_| ""),
             path: wire.downstream.path.as_deref(),
@@ -324,6 +354,7 @@ fn decode_with_limits(bytes: &[u8], limits: Limits) -> Result<Bundle, String> {
     let downstream = decode_project(wire.downstream, downstream_length)?;
     let upstream = decode_project(wire.upstream, upstream_length)?;
     Ok(Bundle {
+        combined: wire.combined,
         downstream,
         upstream,
         selected: wire.selected,

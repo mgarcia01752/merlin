@@ -50,3 +50,17 @@ fn cached_original_storage_admits_the_inclusive_boundary_and_rejects_sum_overflo
         ErrorCode::ResourceLimit
     );
 }
+
+#[test]
+fn combined_native_admission_counts_both_original_owners_against_one_budget() {
+    let downstream = Project::from_bytes(include_bytes!(
+        "../../../../examples/workbench/downstream/single/workbench.merlin.json"
+    ))
+    .unwrap();
+    let mut upstream = Project::from_bytes(include_bytes!("../../../../examples/workbench/upstream/full-width-iuc-performance/50khz/master.merlin.json")).unwrap();
+    // Vary the validated original-storage counters at the collection boundary without allocating 96 MiB.
+    upstream.original_input_bytes = MAX_TOTAL_ORIGINAL_BYTES - downstream.original_input_bytes;
+    assert!(Project::collection_info(&[&downstream, &upstream]).is_ok());
+    upstream.original_input_bytes += 1;
+    assert!(CombinedProject::new(Arc::new(downstream), Arc::new(upstream)).is_err());
+}

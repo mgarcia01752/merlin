@@ -64,6 +64,35 @@ pub(crate) fn write_recovery_bytes(
 }
 
 fn write_bytes_with_limit(path: &Path, bytes: &[u8], maximum_bytes: usize) -> Result<(), String> {
+    stage_bytes(path, bytes, maximum_bytes)?.publish(path)
+}
+
+/// Synced exclusive sibling. Dropping it on cancellation or a stale revision removes it.
+pub(crate) struct StagedFile(std::path::PathBuf);
+impl StagedFile {
+    pub(crate) fn path_bytes(&self) -> usize {
+        self.0.capacity()
+    }
+    pub(crate) fn publish(mut self, path: &Path) -> Result<(), String> {
+        fs::rename(&self.0, path).map_err(|error| error.to_string())?;
+        self.0.clear();
+        Ok(())
+    }
+}
+impl Drop for StagedFile {
+    fn drop(&mut self) {
+        if !self.0.as_os_str().is_empty() {
+            let _ = fs::remove_file(&self.0);
+        }
+    }
+}
+
+/// Stage validated bytes off the GUI thread for a later guarded atomic rename.
+pub(crate) fn stage_bytes(
+    path: &Path,
+    bytes: &[u8],
+    maximum_bytes: usize,
+) -> Result<StagedFile, String> {
     if bytes.len() > maximum_bytes {
         return Err("Workbench exceeds 144 MiB.".into());
     }
@@ -87,26 +116,25 @@ fn write_bytes_with_limit(path: &Path, bytes: &[u8], maximum_bytes: usize) -> Re
             .map_err(|error| error.to_string())?
             .as_nanos()
     ));
-    write_sibling(path, &temporary, bytes)
+    stage_sibling(&temporary, bytes)
 }
 
+#[cfg(test)]
 fn write_sibling(path: &Path, temporary: &Path, bytes: &[u8]) -> Result<(), String> {
+    stage_sibling(temporary, bytes)?.publish(path)
+}
+
+fn stage_sibling(temporary: &Path, bytes: &[u8]) -> Result<StagedFile, String> {
     let mut file = fs::OpenOptions::new()
         .write(true)
         .create_new(true)
         .open(temporary)
         .map_err(|error| error.to_string())?;
-    let result = (|| -> Result<(), String> {
-        file.write_all(bytes).map_err(|error| error.to_string())?;
-        file.sync_all().map_err(|error| error.to_string())?;
-        fs::rename(temporary, path).map_err(|error| error.to_string())?;
-        Ok(())
-    })();
+    let staged = StagedFile(temporary.to_owned());
+    let result = file.write_all(bytes).and_then(|()| file.sync_all());
     drop(file);
-    if result.is_err() {
-        let _ = fs::remove_file(temporary);
-    }
-    result
+    result.map_err(|error| error.to_string())?;
+    Ok(staged)
 }
 
 #[cfg(test)]

@@ -12,6 +12,10 @@ MenuBar {
     property bool saveActionsEnabled: fileActionsEnabled
     signal newRequested()
     signal openRequested()
+    property bool combinedAvailable: false
+    property bool combinedAttached: false
+    signal combinedSaveRequested()
+    signal exportDirectionRequested()
     signal saveRequested(bool saveAs)
     signal globalSettingsRequested()
     signal aboutRequested()
@@ -37,6 +41,19 @@ MenuBar {
         }
         MenuItem { objectName: "saveWorkbenchAs"; action: Action { text: "Save As"; shortcut: StandardKey.SaveAs; enabled: bar.saveActionsEnabled; onTriggered: bar.saveRequested(true) }
             Accessible.description: "Save accepted block settings and original inputs in workbench JSON." }
+        MenuItem {
+            objectName: "saveCombinedWorkbench"
+            text: "Save Combined Workbench As…"
+            enabled: bar.combinedAvailable
+            onTriggered: bar.combinedSaveRequested()
+        }
+        MenuItem {
+            objectName: "exportDirectionWorkbench"
+            text: "Export Active Direction As…"
+            visible: bar.combinedAttached
+            enabled: visible && bar.saveActionsEnabled
+            onTriggered: bar.exportDirectionRequested()
+        }
     }
     Menu {
         title: "&Settings"

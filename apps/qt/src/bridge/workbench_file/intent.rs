@@ -68,6 +68,21 @@ impl WorkbenchFileRust {
         Ok(self.loader.start_save(request))
     }
 
+    /// Refresh the exact File intent after either single or paired publication.
+    pub(super) fn refresh_save_guard(&mut self, expected: crate::shell::ProjectSnapshot) {
+        if let Some(intent) = self.intent.as_ref() {
+            let current = self.context.application.snapshot(Direction::Downstream);
+            match &mut *intent.value().borrow_mut() {
+                Intent::New(guard) => {
+                    if *guard == expected {
+                        *guard = current;
+                    }
+                }
+                Intent::Open(candidate) => candidate.refresh_saved_guard(expected, current),
+            }
+        }
+    }
+
     /// Acknowledges a real completed write before adopting its destination.
     /// # Returns
     /// Saved path metadata, refreshing only an exactly matching pending guard.
@@ -82,18 +97,7 @@ impl WorkbenchFileRust {
             .application
             .acknowledge_save(saved.value().expected)
             .map_err(|error| format!("{error:?}"))?;
-        if let Some(intent) = self.intent.as_ref() {
-            let expected = saved.value().expected;
-            let current = self.context.application.snapshot(Direction::Downstream);
-            match &mut *intent.value().borrow_mut() {
-                Intent::New(guard) => {
-                    if *guard == expected {
-                        *guard = current;
-                    }
-                }
-                Intent::Open(candidate) => candidate.refresh_saved_guard(expected, current),
-            }
-        }
+        self.refresh_save_guard(saved.value().expected);
         let (saved, _guard) = (*saved).into_parts();
         let result = json!({"saved":true,"path":saved.path.value().to_string_lossy()});
         self.path = Some(saved.path);

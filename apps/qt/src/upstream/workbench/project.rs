@@ -55,6 +55,15 @@ pub(crate) struct Opened {
 }
 
 impl Model {
+    /// Refresh only the pending replacement that requested this exact successful Save.
+    pub(crate) fn refresh_save_guard(&mut self, expected: ProjectSnapshot) {
+        if let Some(intent) = self.project.intent.as_mut() {
+            if intent.expected == expected {
+                intent.expected = self.application.snapshot(Direction::Upstream);
+            }
+        }
+    }
+
     /// Checks that private recovery can attach to this genuine idle target.
     /// # Arguments
     /// * `application` - Canonical host that admitted the recovery candidates.
@@ -79,6 +88,18 @@ impl Model {
     /// Pending work, unresolved file decision, stale controller or active execution.
     pub(crate) fn recovery_source(&self) -> Result<Option<crate::upstream::ProjectSource>, String> {
         self.ensure_project_intent_available()?;
+        self.source_for_save(&self.application)
+    }
+
+    /// Borrow the current scientific source while a file replacement waits for Save.
+    pub(crate) fn source_for_save(
+        &self,
+        host: &crate::shell::ApplicationSessions,
+    ) -> Result<Option<crate::upstream::ProjectSource>, String> {
+        if !host.budget().owns(&self._fixed_guard) {
+            return Err("A combined Save requires both sessions from the same application.".into());
+        }
+        self.ensure_project_idle()?;
         match &self.controller {
             Some(controller) if self.current() => controller.project_source().map(Some),
             Some(_) => Err("The upstream project changed before recovery preparation.".into()),
@@ -359,11 +380,7 @@ impl Model {
         self.application
             .acknowledge_save(expected)
             .map_err(|error| self.admit_error(format!("{error:?}")))?;
-        if let Some(intent) = self.project.intent.as_mut() {
-            if intent.expected == expected {
-                intent.expected = self.application.snapshot(Direction::Upstream);
-            }
-        }
+        self.refresh_save_guard(expected);
         let (written, _guard) = candidate.into_parts();
         self.project.path = Some(written.path);
         self.project.status = Status::Saved;

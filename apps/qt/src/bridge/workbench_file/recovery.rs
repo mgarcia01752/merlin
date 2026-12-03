@@ -6,11 +6,16 @@
 use super::*;
 use crate::{
     downstream::workbench::{
-        project_load::{PreparedProject, SaveOptions},
+        project_load::{
+            combined::{document, unchanged, Attachment, Document},
+            PreparedProject, SaveOptions,
+        },
         session::{self, SectionSnapshot, Snapshot},
     },
     shared::{
-        update_recovery::{Bundle, OriginalPath, ProjectState, MAX_RECOVERY_BYTES},
+        update_recovery::{
+            Bundle, CombinedDestination, OriginalPath, ProjectState, MAX_RECOVERY_BYTES,
+        },
         worker_failure::WorkerFailure,
     },
     shell::{
@@ -25,16 +30,24 @@ use std::{io::Read, mem::size_of, path::Path, sync::mpsc::TryRecvError};
 const RECOVERY_COMPLETION_CAPACITY: usize = 1;
 type Guards = (ProjectSnapshot, ProjectSnapshot);
 
+struct RecoveryPair {
+    destination: CombinedDestination,
+    downstream: Option<Document>,
+    upstream: Option<Document>,
+}
+
 pub(super) struct Job {
     receiver: DeliveryReceiver<Result<Product, WorkerFailure>>,
 }
-enum Product {
+pub(super) enum Product {
+    Combined(Box<super::combined::Write>),
     Written {
         expected: Guards,
         selected: Direction,
         originals: Box<Retained<Vec<OriginalPath>>>,
     },
     Prepared {
+        combined: Option<Box<Attachment>>,
         expected: Guards,
         downstream: Box<PreparedProject>,
         upstream: Option<PreparedSession>,
@@ -72,7 +85,7 @@ fn check(application: &ApplicationSessions, expected: Guards) -> Result<(), Stri
     }
     Ok(())
 }
-fn launch(
+pub(super) fn launch(
     application: &ApplicationSessions,
     work: impl FnOnce() -> Result<Product, String> + Send + 'static,
 ) -> Result<Box<Retained<Job>>, String> {
@@ -107,7 +120,7 @@ fn launch(
         .map_err(|error| error.to_string())?;
     Ok(Box::new(fixed.retain(Job { receiver })))
 }
-fn admit_options(
+pub(super) fn admit_options(
     options: Vec<u8>,
     budget: &RetentionBudget,
 ) -> Result<Box<Retained<Vec<u8>>>, String> {
@@ -178,7 +191,7 @@ pub(super) unsafe fn with_target<T>(
 }
 
 impl WorkbenchFileRust {
-    fn recovery_idle(&self, upstream: &Model) -> Result<(), String> {
+    pub(super) fn recovery_idle(&self, upstream: &Model) -> Result<(), String> {
         if self.recovery.is_some() || self.loader.is_loading() || self.intent.is_some() {
             return Err("Finish the pending project file action before update recovery.".into());
         }
@@ -216,12 +229,25 @@ impl WorkbenchFileRust {
         let upstream_path = copy_path(upstream.project_path(), application.budget())?;
         let sections = session::saved_sections(&self.context);
         let expected = guards(&application);
+        let combined = self.combined.as_ref().map(|pair| {
+            let ds_same = unchanged(pair.baseline.0, expected.0);
+            let us_same = unchanged(pair.baseline.1, expected.1);
+            RecoveryPair {
+                destination: CombinedDestination {
+                    path: pair.path.as_ref().map(|p| p.value().clone()),
+                    dirty: pair.recovery_dirty || !ds_same || !us_same,
+                },
+                downstream: ds_same.then(|| pair.documents.0.clone()),
+                upstream: us_same.then(|| pair.documents.1.clone()),
+            }
+        });
         let selected = application.selected_direction();
         let originals = application.snapshot_input_paths()?;
         let destination = project_path::admit(path, application.budget())?;
         let worker_application = application.clone();
         self.recovery = Some(launch(&application, move || {
             write_bundle(
+                combined,
                 worker_application,
                 *options,
                 sections,
@@ -296,6 +322,7 @@ impl WorkbenchFileRust {
         let (product, _delivery) = product.into_parts();
         let product = product.map_err(|error| error.message().to_owned())?;
         match product {
+            Product::Combined(write) => self.publish_combined(upstream, *write),
             Product::Written {
                 expected,
                 selected,
@@ -311,6 +338,7 @@ impl WorkbenchFileRust {
                 Ok(json!({"saved":true,"preparing":false}))
             }
             Product::Prepared {
+                mut combined,
                 expected,
                 downstream,
                 upstream: prepared,
@@ -339,10 +367,15 @@ impl WorkbenchFileRust {
                     upstream.attach_recovery(prepared, upstream_path, keys.1);
                     Ok(keys.0)
                 })?;
+                if let Some(pair) = combined.as_mut() {
+                    pair.baseline = guards(&application);
+                }
+                self.combined = combined.map(|pair| *pair);
                 self.path = adopted.path;
                 // Bounded metadata already admitted by downstream preparation;
                 // return only that existing editor projection and scalar route tags.
                 let mut metadata = adopted.metadata.value().clone();
+                metadata["combined_attached"] = json!(self.combined.is_some());
                 metadata["restored"] = json!(true);
                 metadata["selected_direction"] = json!(match selected {
                     Direction::Downstream => "downstream",
@@ -355,7 +388,7 @@ impl WorkbenchFileRust {
     }
 }
 
-fn destination_identity(path: &Path) -> Result<PathBuf, String> {
+pub(super) fn destination_identity(path: &Path) -> Result<PathBuf, String> {
     if let Ok(path) = std::fs::canonicalize(path) {
         return Ok(path);
     }
@@ -394,6 +427,7 @@ fn reject_private_destinations(
 
 #[allow(clippy::too_many_arguments)]
 fn write_bundle(
+    paired: Option<RecoveryPair>,
     application: ApplicationSessions,
     options: Retained<Vec<u8>>,
     sections: SectionSnapshot,
@@ -414,9 +448,27 @@ fn write_bundle(
     let options: SaveOptions =
         serde_json::from_slice(options.value()).map_err(|error| error.to_string())?;
     let dark = options.dark;
-    let downstream = options.encode(sections)?;
-    let upstream = source.map(|source| source.document()).transpose()?;
+    let (combined, ds_original, us_original) = match paired {
+        Some(pair) => {
+            reject_private_destinations(
+                pair.destination.path.as_deref(),
+                None,
+                destination.value(),
+            )?;
+            (Some(pair.destination), pair.downstream, pair.upstream)
+        }
+        None => (None, None, None),
+    };
+    let downstream = match ds_original {
+        Some(original) => original.value().clone(),
+        None => options.encode(sections)?,
+    };
+    let upstream = match us_original {
+        Some(original) => Some(original.value().clone()),
+        None => source.map(|source| source.document()).transpose()?,
+    };
     let bundle = Bundle {
+        combined,
         downstream: ProjectState {
             document: Some(downstream),
             path: downstream_path.as_ref().map(|path| path.value().clone()),
@@ -484,6 +536,7 @@ fn decode_bundle(bytes: &[u8]) -> Result<Bundle, String> {
     {
         let decoded = crate::downstream::workbench::project_envelope::decode(bytes)?;
         return Ok(Bundle {
+            combined: None,
             downstream: ProjectState {
                 document: Some(bytes.into()),
                 path: None,
@@ -563,8 +616,38 @@ fn prepare_bundle(
         accepted,
         bundle.dark,
     )?;
+    let combined = if let Some(destination) = bundle.combined {
+        reject_private_destinations(destination.path.as_deref(), None, path.value())?;
+        let budget = application.budget();
+        let ds = bundle
+            .downstream
+            .document
+            .take()
+            .ok_or("Missing combined downstream project")?;
+        let us = bundle
+            .upstream
+            .document
+            .take()
+            .ok_or("Missing combined upstream project")?;
+        let down = merlin::common::Project::from_bytes(&ds).map_err(|error| error.to_string())?;
+        let up = merlin::common::Project::from_bytes(&us).map_err(|error| error.to_string())?;
+        merlin::common::CombinedProject::new(std::sync::Arc::new(down), std::sync::Arc::new(up))
+            .map_err(|error| error.to_string())?;
+        Some(Box::new(Attachment {
+            recovery_dirty: destination.dirty,
+            path: destination
+                .path
+                .map(|p| project_path::admit(p, budget))
+                .transpose()?,
+            documents: (document(ds, budget)?, document(us, budget)?),
+            baseline: expected,
+        }))
+    } else {
+        None
+    };
     let paths = application.prepare_input_paths(bundle.original_paths)?;
     Ok(Product::Prepared {
+        combined,
         expected,
         downstream: Box::new(downstream),
         upstream,

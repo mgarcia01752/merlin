@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 //! Direction-tagged original-preserving project admission; no scientific implementation.
+mod combined;
+pub use combined::{CombinedProject, COMBINED_PROJECT_SCHEMA_VERSION};
 mod error;
 #[cfg(test)]
 mod tests;
@@ -85,6 +87,25 @@ fn malformed(cause: serde_json::Error) -> ProjectError {
 }
 fn io(cause: std::io::Error) -> ProjectError {
     ApiError::new(ErrorCode::Io, cause.to_string()).into()
+}
+fn read_document(path: &Path, maximum: usize) -> Result<Vec<u8>, ProjectError> {
+    let metadata = std::fs::metadata(path).map_err(io)?;
+    if !metadata.is_file() {
+        return Err(ApiError::new(ErrorCode::Io, "Project input must be a regular file").into());
+    }
+    let file = std::fs::File::open(path).map_err(io)?;
+    let metadata = file.metadata().map_err(io)?;
+    if !metadata.is_file() {
+        return Err(ApiError::new(ErrorCode::Io, "Project input must be a regular file").into());
+    }
+    if metadata.len() > maximum as u64 {
+        return Err(limit("Project file exceeds the saved-document byte budget"));
+    }
+    let mut bytes = Vec::new();
+    file.take((maximum + 1) as u64)
+        .read_to_end(&mut bytes)
+        .map_err(io)?;
+    Ok(bytes)
 }
 impl Project {
     /// Admits complete original legacy or direction-tagged project bytes while idle.
@@ -169,26 +190,7 @@ impl Project {
     /// # Errors
     /// Returns structured I/O, size, schema, integrity and scientific admission errors.
     pub fn from_file(path: impl AsRef<Path>) -> Result<Self, ProjectError> {
-        let metadata = std::fs::metadata(path.as_ref()).map_err(io)?;
-        if !metadata.is_file() {
-            return Err(
-                ApiError::new(ErrorCode::Io, "Project input must be a regular file").into(),
-            );
-        }
-        let file = std::fs::File::open(path).map_err(io)?;
-        let metadata = file.metadata().map_err(io)?;
-        if !metadata.is_file() {
-            return Err(
-                ApiError::new(ErrorCode::Io, "Project input must be a regular file").into(),
-            );
-        }
-        if metadata.len() > MAX_WORKBENCH_BYTES as u64 {
-            return Err(limit("Project file exceeds the saved-document byte budget"));
-        }
-        let mut bytes = Vec::new();
-        file.take((MAX_WORKBENCH_BYTES + 1) as u64)
-            .read_to_end(&mut bytes)
-            .map_err(io)?;
+        let bytes = read_document(path.as_ref(), MAX_WORKBENCH_BYTES)?;
         Self::from_bytes(&bytes)
     }
 

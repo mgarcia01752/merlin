@@ -512,3 +512,7 @@ key remains `attenuation_db`; the new name is accepted as a JSON alias. Rust
 callers using the old public field name must update to `cpa_attenuation_db`.
 
 [Run the full-width upstream experiment from a standalone Rust or installed Python application](../user/api/third-party-upstream.md) covers both programmatic configuration and loading a saved workbench.
+
+### Combined Workbench project API
+
+With native input support, `merlin::common::CombinedProject` admits both original project documents through `new`, `from_file` or `from_bytes`. Use `component(ProjectDirection)` for an independent shared handle, `info()` for aggregate admission, `identity()` for the content digest, and `to_json()` to serialize. The installed `merlin.common.CombinedProject` wraps the same owner with `downstream`, `upstream`, `info` and `identity` properties. Errors use the existing native project categories. See the [schema, limits and runnable examples](../user/api/projects.md#combined-workbench).

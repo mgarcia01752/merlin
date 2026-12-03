@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "application": "MERLIN",
+  "combined_projects": ["combined/ds-us-full-workbench.merlin.json"],
   "bundles": [
     {
       "id": "single",

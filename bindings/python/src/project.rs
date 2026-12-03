@@ -3,7 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 //! Owned project handles over native Rust admission; no scientific reconstruction.
-use merlin::common::{Project, ProjectDirection, ProjectError, MAX_PROJECT_COLLECTION_COUNT};
+use merlin::common::{
+    CombinedProject, Project, ProjectDirection, ProjectError, MAX_PROJECT_COLLECTION_COUNT,
+};
 use pyo3::{
     prelude::*,
     types::{PyBytes, PySequence},
@@ -149,6 +151,64 @@ impl PyProject {
         crate::object_from_json(py, &json)
     }
 }
+/// Native pair of immutable component handles. No scientific data crosses Python during admission.
+#[pyclass(frozen, module = "merlin.common", name = "CombinedProject")]
+struct PyCombinedProject(CombinedProject);
+
+#[pymethods]
+impl PyCombinedProject {
+    /// Compose two admitted direction projects, retaining their original documents.
+    #[new]
+    fn new(py: Python<'_>, downstream: &PyProject, upstream: &PyProject) -> PyResult<Self> {
+        py.detach(|| CombinedProject::new(downstream.0.clone(), upstream.0.clone()))
+            .map(Self)
+            .map_err(error)
+    }
+    /// Admit both components from bounded UTF-8 JSON bytes.
+    #[staticmethod]
+    fn from_bytes(py: Python<'_>, data: &[u8]) -> PyResult<Self> {
+        py.detach(|| CombinedProject::from_bytes(data))
+            .map(Self)
+            .map_err(error)
+    }
+    /// Read a regular combined file using the same Rust admission rules.
+    #[staticmethod]
+    fn from_file(py: Python<'_>, path: String) -> PyResult<Self> {
+        py.detach(|| CombinedProject::from_file(path))
+            .map(Self)
+            .map_err(error)
+    }
+    /// Return an immutable downstream Project independently of this handle.
+    #[getter]
+    fn downstream(&self) -> PyProject {
+        PyProject(self.0.component(ProjectDirection::Downstream))
+    }
+    /// Return an immutable upstream Project independently of this handle.
+    #[getter]
+    fn upstream(&self) -> PyProject {
+        PyProject(self.0.component(ProjectDirection::Upstream))
+    }
+    /// Return the content identity of both originally admitted documents.
+    #[getter]
+    fn identity(&self, py: Python<'_>) -> String {
+        py.detach(|| self.0.identity())
+    }
+    /// Return aggregate byte accounting and the ordered pair of directions.
+    #[getter]
+    fn info(&self, py: Python<'_>) -> PyResult<Py<PyAny>> {
+        let text = serde_json::to_string(self.0.info()).map_err(|cause| {
+            crate::error(merlin::downstream::ApiError::new(
+                merlin::common::ErrorCode::InvalidInput,
+                cause.to_string(),
+            ))
+        })?;
+        crate::object_from_json(py, &text)
+    }
+    /// Serialize both complete original documents without filesystem side effects.
+    fn to_json(&self, py: Python<'_>) -> PyResult<String> {
+        py.detach(|| self.0.to_json()).map_err(error)
+    }
+}
 /// Registers the actual immutable native Project type; imports perform no simulation.
 /// # Arguments
 /// * `module` - One shared private native extension module.
@@ -157,5 +217,6 @@ impl PyProject {
 /// # Errors
 /// Propagates native Python class registration failures.
 pub(crate) fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
-    module.add_class::<PyProject>()
+    module.add_class::<PyProject>()?;
+    module.add_class::<PyCombinedProject>()
 }

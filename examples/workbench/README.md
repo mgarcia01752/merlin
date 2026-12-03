@@ -11,7 +11,7 @@ self-contained and require no device, network or Python process.
 
 For a 1,500-byte run open the [downstream](downstream/single/payload-1500-bytes.merlin.json) or [upstream](upstream/ideal-50khz/payload-1500-bytes.merlin.json) payload workbench. Each uses the same accepted scientific inputs as its bundle’s primary project.
 
-The manifest lists nine primary projects, twelve downstream notch companions, two 1,500-byte payload companions and twelve [full-width upstream projects](upstream/full-width-iuc-performance/README.md) (two selectable masters and ten individual fixtures), for 35 saved workbenches. Its `companions` entries list each additional
+The manifest lists nine primary projects, twelve downstream notch companions, two 1,500-byte payload companions and twelve [full-width upstream projects](upstream/full-width-iuc-performance/README.md) (two selectable masters and ten individual fixtures), for 35 direction-specific saved workbenches, plus one paired project in combined_projects. Its `companions` entries list each additional
 `.merlin.json` file. [Workbench manifest](manifest.json)
 
 Each bundle includes provenance and applicable LICENSE/NOTICE files. Original downstream
@@ -28,3 +28,5 @@ workbench, press Start, then inspect PRBS-RX for actual source and FEC results.
 Ideal upstream examples intentionally use no RxMER target. Their RxMER indicator
 says **Not used**; PRBS-RX says **Awaiting results** until execution. Neither
 state is a missing-configuration warning or a claim that verification passed.
+
+The [combined downstream/upstream example](combined/README.md) opens both tabs from one file. Its original direction fixtures are also available individually.

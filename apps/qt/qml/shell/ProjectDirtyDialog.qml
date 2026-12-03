@@ -40,13 +40,13 @@ WorkbenchDialog {
 
     /** Accept only the compiled shell direction/action tags. */
     function validTags() {
-        return (direction === "downstream" || direction === "upstream") && (action === "open" || action === "new" || action === "close");
+        return (direction === "downstream" || direction === "upstream" || direction === "combined") && (action === "open" || action === "new" || action === "close");
     }
 
     /** Build only compiled presentation labels; no native context is copied. */
     function labels() {
-        const name = direction === "downstream" ? "Downstream" : "Upstream";
-        const lowerName = direction === "downstream" ? "downstream" : "upstream";
+        const name = direction === "combined" ? "Combined" : direction === "downstream" ? "Downstream" : "Upstream";
+        const lowerName = name.toLowerCase();
         const purpose = action === "open" ? "opening another project" : action === "new" ? "creating a new workbench" : "closing";
         return {
             direction: direction,

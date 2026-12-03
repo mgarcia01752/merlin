@@ -5581,3 +5581,31 @@ with the prefix `publication-release-`. The optimized build also passed the
 [loaded RxMER curve](../upstream-synthetic-rxmer/viewer.md#live-designer-checks)
 with a live tilt edit. The integrated shell, upstream workbench and Designer
 QML suites passed 16, 16 and 29 cases.
+
+### WB-COMBINED-01 paired project acceptance
+
+The [architecture](../../../architecture.md#combined-workbench-projects), [requirement](../../../requirements.md#req-wb-combined-01), [checklist](../../checklist.md#task-wb-combined-01) and [user guide](../../../user/api/projects.md#combined-workbench) describe the public schema and native file transactions. The pre-planning revision is `0a68a26afdfcdef6f4e7c6d07502e0698761f50a`. The [example](../../../../examples/workbench/combined/ds-us-full-workbench.merlin.json) embeds 54,078 downstream and 14,108 upstream original UTF-8 bytes. Each direction retains its own receiver, accepted configuration, independent source verification and result lifetime.
+
+| Linux native receiver check | Downstream compared / errors | Upstream compared / errors | Upstream UFEC |
+| --- | ---: | ---: | ---: |
+| Open supplied example, IUC 9, 50 kHz | 12,000 / 0 | 8,388,608 / 185,777 | 648 |
+| Save As after selecting IUC 13, Save, close, restart, reopen | 12,000 / 0 | 8,388,608 / 0 | 0 |
+| Alternate downstream duration and 25 kHz master, IUC 9 | 1,779,000 / 0 | 8,388,608 / 186,637 | 585 |
+
+The stressed IUC 9 results are actual receiver outcomes. The Qt test checks the receiver's observation identity against its direction session and completed run, checks the configured RxMER reference, and inspects PRBS-RX and IUC Performance. Opening initializes both tabs with empty results and comparison history. Editing only the upstream IUC preserves the downstream session and receiver result. The saved downstream JSON is byte-identical to the opened original. Both upstream settings and effective independent receiver results survive restart.
+
+Executed: `scripts/cargo-local.sh test --release --locked -p pnm-input -p merlin` — exit 0 — 166 passed, one existing ignored exhaustive sweep. The [paired admission and full-loop tests](../../../../crates/pnm-input/tests/combined_project.rs) cover both scientific receivers, 25 and 50 kHz admission, corrupt/direction-mismatched or missing members, unsupported/duplicate fields, a sparse oversized transport and exact serialization. The [collection boundary test](../../../../crates/pnm-input/src/project/tests.rs) passes at exactly 96 MiB of original input and rejects one excess byte across two independently budgeted members.
+
+Executed: installed the freshly built CPython 3.10 Linux wheel in an isolated environment, then ran `python -m unittest discover -s bindings/python/tests -p test_combined_project.py` — exit 0 — four tests passed. The independently runnable component handles, SHA-256 identity, original bytes, corrupted measurements, oversized file and both receiver totals matched the Rust contract. Eight existing project/edit tests passed with fresh separate-process Rust reference JSON from `run_project` and `project_configuration_edits`.
+
+Executed: `python3 -m unittest discover -s tools/validation -p 'test_*traceability.py'` — exit 0 — 55 governance tests passed. The Qt dependency boundary check reported zero direct scientific dependencies.
+
+The single-active-run policy remains in force. Waveforms, history and receiver results are runtime data. Local execution covers Linux Qt and the installed CPython wheel. Hosted release, Windows lifecycle and simultaneous simulation are outside this local acceptance.
+
+Executed: `scripts/cargo-local.sh test --release --locked --manifest-path apps/qt/Cargo.toml -- --test-threads=2` — exit 0 — 710 passed and two pre-existing ignored tests. Coverage includes dirty downstream, dirty upstream, both dirty, Cancel, paired Save before pending New/Open, directional export, stale revision after staging, failed rename, corruption of either candidate, protected originals, active and paused leases in either direction, private version-1 and version-2 restart and unchanged-file preservation.
+
+Executed: `qmltestrunner -input apps/qt/tests` with the Linux Qt 6.8.3 software backend — exit 0 — 589 passed. `scripts/qt-desktop.sh build` and the resulting `merlin-qt --check-workbench examples/workbench/combined/ds-us-full-workbench.merlin.json` passed. Release Clippy with all targets and warnings denied passed for the PNM adapter, Rust facade, Qt and Python manifests. Workspace and Qt rustfmt and the edited Python binding source passed. The separate full Python-manifest rustfmt check identified existing layout differences in `bindings/python/src/upstream/configured_rxmer_export.rs`; its bytes match the planning revision.
+
+Executed: `xvfb-run -a -s '-noreset -screen 0 1600x900x24' python3 apps/qt/tests/combined_project_review.py docs/development/local/ui-review/combined-delivery` — exit 0 — three independent native application processes opened, ran and closed through the actual desktop. The first also used the native Save As picker and then ordinary Save. The second reopened that destination with IUC 13. The third exercised a different downstream configuration and the full-width 25 kHz upstream master. The release executable drives the actual CXX-Qt adapters, receiver windows and instrument results.
+
+Native PNGs and process logs are under `docs/development/local/ui-review/combined-delivery/`. Each case contains its downstream PRBS-RX capture named for the case and its upstream IUC Performance capture with the suffix `-upstream.png`. The dark captures are 1600×900. The light captures use the minimum 960×640 window. The header metrics, plots and Close controls are visible. The existing PRBS-RX details table scrolls at minimum height. The status of these scientific runs is local closed-loop evidence.

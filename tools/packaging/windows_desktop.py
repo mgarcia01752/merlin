@@ -229,8 +229,9 @@ def smoke(payload):
         raise ValueError('Deployed version mismatch')
     manifest = payload / 'files/examples/workbench/manifest.json'
     data = json.loads(manifest.read_text(encoding='utf-8'))
-    for bundle in data['bundles']:
-        workbench = manifest.parent / bundle['workbench']
+    projects = [bundle['workbench'] for bundle in data['bundles']] + data['combined_projects']
+    for project in projects:
+        workbench = manifest.parent / project
         subprocess.run([str(binary), '--check-workbench', str(workbench)], env=environment, cwd=payload.parent, check=True, timeout=60)
     result = subprocess.run([str(binary), '--smoke-test'], env=environment, cwd=payload.parent,
                             check=True, timeout=45, text=True, capture_output=True)

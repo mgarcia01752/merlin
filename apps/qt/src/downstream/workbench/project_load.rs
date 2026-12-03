@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 //! Single-flight background Open; only completed owned state crosses threads.
+pub(crate) mod combined;
 mod save;
 use super::{
     project_file::{Editors, Project, MAX_PROJECT_BYTES},
@@ -472,6 +473,7 @@ const LOADER_BUSY_MESSAGE: &str = "A workbench is already loading.";
 const LOADER_COMPLETION_CAPACITY: usize = 1;
 
 enum LoadCandidate {
+    Combined(Box<combined::Prepared>),
     Downstream(Box<PreparedProject>),
     Upstream(Box<Retained<crate::upstream::workbench::PreparedProject>>),
     Saved(Box<Retained<save::Saved>>),
@@ -489,6 +491,7 @@ struct Job {
 /// One tracked worker, with nonblocking progress/completion and cancellation.
 #[derive(Default)]
 pub(crate) struct Loader {
+    pub(crate) combined: Option<Box<combined::Prepared>>,
     job: Option<Job>,
     upstream: Option<Box<Retained<crate::upstream::workbench::PreparedProject>>>,
     saved: Option<Box<Retained<save::Saved>>>,
@@ -497,8 +500,15 @@ impl Loader {
     /// Reports whether a load is still tracked, including cancellation.
     /// # Returns
     /// True until completion is drained; prevents conflicting file operations.
+    pub(crate) fn worker_running(&self) -> bool {
+        self.job.is_some()
+    }
+
     pub(crate) fn is_loading(&self) -> bool {
-        self.job.is_some() || self.upstream.is_some() || self.saved.is_some()
+        self.job.is_some()
+            || self.combined.is_some()
+            || self.upstream.is_some()
+            || self.saved.is_some()
     }
 
     /// Transfers a direction-detected candidate directly to its native adapter.
@@ -571,6 +581,7 @@ impl Loader {
             .application
             .snapshot(crate::shell::Direction::Downstream)
             .key;
+        let pair_guards = combined::guards(&application);
         let expected = super::session::snapshot(context);
         let budget = application.budget().clone();
         self.start_candidate(&budget, move |stage, cancelled| {
@@ -614,7 +625,9 @@ impl Loader {
                         let file =
                             std::fs::File::open(path.value()).map_err(|error| error.to_string())?;
                         let metadata = file.metadata().map_err(|error| error.to_string())?;
-                        if !metadata.is_file() || metadata.len() > MAX_PROJECT_BYTES as u64 {
+                        if !metadata.is_file()
+                            || metadata.len() > merlin::common::MAX_PROJECT_COLLECTION_BYTES as u64
+                        {
                             return Err(
                                 "Choose a regular workbench file within the input limit.".into()
                             );
@@ -622,16 +635,30 @@ impl Loader {
                         (Box::new(file), remember.then_some(path))
                     }
                 };
-            let Some(bytes) = read_bounded(&mut reader, cancelled, MAX_PROJECT_BYTES)? else {
+            let Some(bytes) = read_bounded(
+                &mut reader,
+                cancelled,
+                merlin::common::MAX_PROJECT_COLLECTION_BYTES,
+            )?
+            else {
                 return Ok(None);
             };
             stage.store(PROJECT_CONFIGURATION_PHASE, Ordering::Relaxed);
-            #[derive(serde::Deserialize)]
-            struct DirectionHeader {
-                direction: Option<merlin::common::ProjectDirection>,
-            }
-            let header: DirectionHeader = serde_json::from_slice(&bytes)
+            let header: super::project_file::CheckHeader = serde_json::from_slice(&bytes)
                 .map_err(|error| format!("Invalid workbench JSON: {error}"))?;
+            if header.combined() {
+                return combined::Prepared::prepare(
+                    &bytes,
+                    destination,
+                    &application,
+                    pair_guards,
+                    expected,
+                )
+                .map(|candidate| Some(LoadCandidate::Combined(Box::new(candidate))));
+            }
+            if bytes.len() > MAX_PROJECT_BYTES {
+                return Err("Single-direction workbench exceeds its input limit.".into());
+            }
             if header.direction == Some(merlin::common::ProjectDirection::Upstream) {
                 // Public admission verifies schema, direction and complete source;
                 // the header merely routes to that authority and never accepts it.
@@ -800,6 +827,10 @@ impl Loader {
             return (json!({"cancelled":true}), None);
         }
         match message {
+            Ok(Some(LoadCandidate::Combined(prepared))) => {
+                self.combined = Some(prepared);
+                (json!({"loading":false,"combined_detected":true}), None)
+            }
             Ok(Some(LoadCandidate::Downstream(prepared))) => {
                 log::debug!(
                     "workbench_open_completed elapsed_ms={}",

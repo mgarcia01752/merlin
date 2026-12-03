@@ -10,6 +10,30 @@ use super::{
 use crate::shell::ReplacePermission;
 
 impl ApplicationSessions {
+    /// Publish one staged combined file while both captured projects are current and idle.
+    /// Both clean acknowledgements follow the successful rename under the same session lock.
+    pub(crate) fn publish_pair(
+        &self,
+        expected: (ProjectSnapshot, ProjectSnapshot),
+        acknowledge: bool,
+        publish: impl FnOnce() -> Result<(), String>,
+    ) -> Result<(), String> {
+        let mut sessions = lock(self.sessions.value());
+        sessions.ensure_open().map_err(|e| format!("{e:?}"))?;
+        if self.gate.active().is_some()
+            || sessions.snapshot(Direction::Downstream) != expected.0
+            || sessions.snapshot(Direction::Upstream) != expected.1
+        {
+            return Err("A Workbench component changed during Save. Retry saving the current configurations.".into());
+        }
+        publish()?;
+        if acknowledge {
+            sessions.snapshot_mut(Direction::Downstream).dirty = false;
+            sessions.snapshot_mut(Direction::Upstream).dirty = false;
+        }
+        Ok(())
+    }
+
     /// Restores both native identities and original-source protection atomically.
     /// # Arguments
     /// * `expected` - Exact downstream/upstream guards captured before preparation.

@@ -65,10 +65,90 @@ ApplicationWindow {
     property bool saveBeforeFileDecision: false
     property bool configureAfterFileDecision: false
 
+    property bool combinedAttached: false
+    property bool combinedSaving: false
+    property string combinedDecision: ""
+    property string afterCombinedSave: ""
+    function combinedFeedback(result) {
+        if (result.error) directionHost.feedback(result.error)
+        return !result.error
+    }
+    function savePair(mode, saveAs, continuation = "") {
+        const result = JSON.parse(workbenchFile.save_combined(upstreamSession, mode, saveAs, workbench.saveOptionsPacket()))
+        combinedSaving = !!result.preparing
+        afterCombinedSave = combinedSaving ? continuation : ""
+        combinedFeedback(result)
+        if (!combinedSaving && continuation) finishSaveDecision(continuation, false)
+        return combinedSaving
+    }
+    function finishSaveDecision(continuation, saved) {
+        if (continuation === "single") resolveFileDecision(false, !saved)
+        else finishPairDecision(false, !saved)
+    }
+    function finishNewProject() {
+        if (combinedAttached) {
+            workbenchFile.detach_combined()
+            combinedAttached = false
+        }
+    }
+    function beginPairDecision(action) {
+        const state = action === "close" ? JSON.parse(workbenchFile.combined_close("begin")) : JSON.parse(workbenchFile.combined_state())
+        combinedDecision = action
+        if (!state.downstream_dirty && !state.upstream_dirty && !state.dirty) {
+            finishPairDecision(false, false)
+        } else if (!combinedDirty.openChecked()) {
+            finishPairDecision(false, true)
+        }
+    }
+    function finishPairDecision(discard, cancel) {
+        const action = combinedDecision
+        combinedDecision = ""
+        if (action === "close") {
+            const result = JSON.parse(workbenchFile.combined_close(cancel ? "cancel" : discard ? "discard" : "clean"))
+            if (combinedFeedback(result) && result.closed) {
+                finalCloseAccepted = true
+                Qt.callLater(window.close)
+            }
+        } else if (action === "open") {
+            const result = JSON.parse(workbenchFile.resolve_combined(upstreamSession, discard, cancel))
+            if (combinedFeedback(result) && result.combined_opened) {
+                combinedAttached = true
+                workbench.adoptState({load:result})
+                workbench.adoptProject(result)
+                directionHost.poll()
+            }
+        }
+    }
+    ProjectDirtyDialog {
+        id: combinedDirty
+        objectName: "combinedDirtyDialog"
+        theme: applicationTheme
+        direction: "combined"
+        action: window.combinedDecision
+        saveAllowed: !!window.workbench && window.workbench.allBlocksComplete && !!directionHost.upstreamState.project?.can_save
+        onSaveRequested: window.savePair("combined", false, window.combinedDecision)
+        onDiscardRequested: window.finishPairDecision(true, false)
+        onCancelled: window.finishPairDecision(false, true)
+    }
+    Timer {
+        interval: applicationTheme.sessionPollIntervalMs
+        running: window.combinedSaving
+        repeat: true
+        onTriggered: {
+            const result=JSON.parse(workbenchFile.poll_update_recovery(upstreamSession))
+            if (result.preparing) return
+            window.combinedSaving=false
+            if (result.combined_saved) window.combinedAttached=true
+            directionHost.poll()
+            window.combinedFeedback(result)
+            if (window.afterCombinedSave) window.finishSaveDecision(window.afterCombinedSave, !!result.combined_saved)
+            window.afterCombinedSave=""
+        }
+    }
     /** Route Open by native content detection and Save/New by their captured origin. */
     function routeFile(action, saveAs, showConfiguration = false) {
         const identity = directionTabs.identityFor(selectedDirection);
-        if (!workbench || pendingFileDirection !== noFileDirection || !directionHost.accepts(selectedDirection, identity)) {
+        if (!workbench || combinedDecision || combinedSaving || pendingFileDirection !== noFileDirection || !directionHost.accepts(selectedDirection, identity)) {
             return false;
         }
         if (action === "open") {
@@ -90,6 +170,8 @@ ApplicationWindow {
                 }
                 showFileDecision(false);
             }
+        } else if (action === "save" && combinedAttached) {
+            return savePair("combined", saveAs);
         } else if (action === "save") {
             if (selectedDirection === "upstream") {
                 const error = upstreamSession.save_project(saveAs) || "";
@@ -150,6 +232,7 @@ ApplicationWindow {
             const error = upstreamSession.resolve_project(discard, cancel) || "";
             directionHost.poll();
             directionHost.feedback(error);
+            if (!error && !cancel && !opening) finishNewProject()
             if (!error && !cancel && opening) {
                 directionHost.selectDirection("upstream");
             }
@@ -166,6 +249,7 @@ ApplicationWindow {
             if (result.error) {
                 workbench.showFileMessage(result.error);
             }
+            if (result.created) finishNewProject()
             if (result.created || result.opened) {
                 workbench.configureAfterOpen = showConfiguration;
                 workbench.adoptProject(result);
@@ -178,6 +262,10 @@ ApplicationWindow {
     }
     /** Continue only after the exact captured Save succeeds; chooser Cancel aborts. */
     function saveForFileDecision() {
+        if (combinedAttached) {
+            savePair("combined", false, "single")
+            return
+        }
         saveBeforeFileDecision = true;
         if (pendingFileDirection === upstreamFileDirection) {
             const error = upstreamSession.save_project(false) || "";
@@ -262,6 +350,7 @@ ApplicationWindow {
     TransmitterAnalyzer { id: transmitterAnalyzer }
     property Component configuredRxmerExportReview: Component { ConfiguredRxmerExportProbe {} }
     property Component simulationSetupReviewComponent: Component { SimulationSetupReviewProbe {} }
+    property Component combinedProjectReviewComponent: Component { CombinedProjectReviewProbe {} }
     property Component iucSelectionReviewComponent: Component { IucSelectionReviewProbe {} }
     property Component cmtsReceiverReviewComponent: Component { CmtsReceiverReviewProbe {} }
     property Component cmTransmitterReviewComponent: Component { CmTransmitterReviewProbe {} }
@@ -278,7 +367,8 @@ ApplicationWindow {
             Qt.exit(1)
             return
         }
-        const probe = args[index+1].startsWith("configured-rxmer-") ? configuredRxmerExportReview
+        const probe = args[index+1].startsWith("combined-") ? combinedProjectReviewComponent
+            : args[index+1].startsWith("configured-rxmer-") ? configuredRxmerExportReview
             : args[index+1].startsWith("simulation-setup-") ? simulationSetupReviewComponent : args[index+1].startsWith("iuc-selection-") ? iucSelectionReviewComponent : args[index+1].startsWith("cmts-receiver-") ? cmtsReceiverReviewComponent : args[index+1].startsWith("cm-transmitter-") ? cmTransmitterReviewComponent : flag === "--iuc-performance-review" ? iucPerformanceReviewComponent : flag === "--execution-review" ? executionReviewComponent : flag === "--prbs-review" ? prbsReviewComponent : args[index+1].startsWith("grid-") ? gridReviewComponent : ofdmaReviewComponent
         probe.createObject(window, {mainWindow:window, host:directionHost,
             theme:applicationTheme, renderRoot:window.contentItem.parent, scenario:args[index+1], png:args[index+2]})
@@ -597,6 +687,7 @@ ApplicationWindow {
             }
             window.restoringUpdate = false
             if (result.restored === true) {
+                window.combinedAttached = !!result.combined_attached
                 workbench.adoptState({load:result})
                 workbench.adoptProject(result)
                 directionHost.poll()
@@ -667,6 +758,8 @@ ApplicationWindow {
             directionHost.feedback("Wait for the project file operation to finish before closing.")
             return
         }
+        if (combinedSaving || combinedDecision) return
+        if (combinedAttached) { beginPairDecision("close"); return }
         continueClose(JSON.parse(directionBackend.begin_close()))
     }
     menuBar: Item {
@@ -678,7 +771,11 @@ ApplicationWindow {
                 id: topMenu
                 Layout.fillWidth: true
                 theme: applicationTheme
-                fileActionsEnabled: !!window.workbench && window.pendingFileDirection === window.noFileDirection
+                combinedAttached: window.combinedAttached
+                combinedAvailable: fileActionsEnabled && !!window.workbench?.allBlocksComplete && !!directionHost.upstreamState.project?.can_save
+                onCombinedSaveRequested: window.savePair("combined", true)
+                onExportDirectionRequested: window.savePair(window.selectedDirection, true)
+                fileActionsEnabled: !window.combinedSaving && !window.combinedDecision && !!window.workbench && window.pendingFileDirection === window.noFileDirection
                     && !window.workbench.runState.busy && !window.workbench.loadingProject
                     && !directionHost.upstreamState.busy && !updates.state.installing && !updates.preparingRecovery && !window.restoringUpdate
                 saveActionsEnabled: fileActionsEnabled && (window.selectedDirection === "downstream"
@@ -739,6 +836,7 @@ ApplicationWindow {
                     runBackend: closedLoop
                     fileBackend: workbenchFile
                     onProjectDecisionRequested: window.showFileDecision(false, takeConfigureAfterOpen())
+                    onCombinedProjectDetected: window.beginPairDecision("open")
                     onUpstreamProjectDetected: window.receiveUpstreamProject()
                     onProjectWriteSettled: function(saved) { window.downstreamWriteSettled(saved) }
                     onUpdatesRequested: { updates.showUpdates(); updates.refresh() }

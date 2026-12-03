@@ -141,6 +141,8 @@ Item {
     property bool hasProject: false
     property bool loadingProject: false
     signal projectDecisionRequested()
+    signal combinedProjectDetected()
+    property bool pendingCombinedDelivery: false
     signal upstreamProjectDetected()
     signal projectWriteSettled(bool saved)
     property bool pendingProjectDecision: false
@@ -223,6 +225,7 @@ Item {
             });
         }
         pendingProjectDecision = !!result.downstream_decision;
+        pendingCombinedDelivery = !!result.combined_detected;
         pendingUpstreamDelivery = !!result.upstream_detected;
         pendingWriteCompletion = savingProject;
         pendingWriteSucceeded = !!result.saved;
@@ -249,6 +252,10 @@ Item {
         if (pendingProjectDecision) {
             pendingProjectDecision = false;
             projectDecisionRequested();
+        }
+        if (pendingCombinedDelivery) {
+            pendingCombinedDelivery = false;
+            combinedProjectDetected();
         }
         if (pendingUpstreamDelivery) {
             pendingUpstreamDelivery = false;

@@ -65,9 +65,21 @@ fn manifest_includes_every_delivered_saved_workbench_without_duplicates() {
         .flat_map(workbenches)
         .map(|relative| root.join(relative))
         .collect();
+    let manifest: Value =
+        serde_json::from_slice(&std::fs::read(root.join("manifest.json")).unwrap()).unwrap();
+    let combined = manifest["combined_projects"].as_array().unwrap();
+    assert_eq!(combined.len(), 1);
+    for project in combined {
+        let path = root.join(project.as_str().unwrap());
+        pnm_input::project::CombinedProject::from_file(&path).unwrap();
+        advertised.push(path);
+    }
     actual.sort();
     advertised.sort();
-    assert_eq!(advertised.len(), DOWNSTREAM_PROJECTS + UPSTREAM_PROJECTS);
+    assert_eq!(
+        advertised.len(),
+        DOWNSTREAM_PROJECTS + UPSTREAM_PROJECTS + combined.len()
+    );
     assert_eq!(advertised, actual);
 }
 

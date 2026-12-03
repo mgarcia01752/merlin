@@ -762,6 +762,17 @@ The strategy's risk expansion applies to every level; preserve all criteria belo
   Acceptance: From either empty tab use Configure → Open Existing and File → Open. Verify real DS/US restoration, Create New, active-project Configure, cancellation, dirty-target isolation and one corrective popup on a misplaced saved project.
   Evidence: [Qt entry, native picker and dirty-target verification](features/unified-qt-workbench/validation.md#wb-open-01-shared-workbench-entry).
 
+<a id="task-wb-combined-01"></a>
+- [x] **WB-COMBINED-01** Open, execute, save and restore one complete downstream/upstream Workbench.
+  Requirements: [REQ-WB-COMBINED-01](../requirements.md#req-wb-combined-01).
+  Architecture: [Combined Workbench projects](../architecture.md#combined-workbench-projects).
+  Dependencies: [UIU-FILE-01](#task-uiu-file-01), [UIU-RECOVERY-01](#task-uiu-recovery-01), [IUC-PERF-COMPARE](#task-iuc-perf-compare).
+  Implementation: [public admission](../../crates/pnm-input/src/project), [native Python](../../bindings/python/src/project.rs), [paired native adoption](../../apps/qt/src/bridge/workbench_file/recovery.rs), [File menu](../../apps/qt/qml/shell/WorkbenchMenuBar.qml).
+  Tests: [native admission and receivers](../../crates/pnm-input/tests/combined_project.rs), [installed Python](../../bindings/python/tests/test_combined_project.py), [dirty/restart/rollback](../../apps/qt/src/bridge/workbench_file/recovery_tests.rs) and [desktop acceptance](../../apps/qt/tests/combined_project_review.py).
+  Status: Complete on the local Linux desktop and installed native wheel.
+  Acceptance: verify both scientific configurations, original inputs, independent execution and failure isolation with actual Rust, installed Python and Qt.
+  Evidence: [executed paired project validation](features/unified-qt-workbench/validation.md#wb-combined-01-paired-project-acceptance).
+
 <a id="task-uiu-recovery-01"></a>
 - [x] **UIU-RECOVERY-01** Preserve both direction projects across application restart/update.
   Requirements: [REQ-UIU-23](../requirements.md#req-uiu-23).

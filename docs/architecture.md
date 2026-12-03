@@ -2142,6 +2142,16 @@ cancellation preserve accepted inputs/completed trials. See the
 Requirements: [REQ-UIU-05](requirements.md#req-uiu-05), [REQ-UIU-06](requirements.md#req-uiu-06), [REQ-UIU-07](requirements.md#req-uiu-07), [REQ-UIU-22](requirements.md#req-uiu-22), [REQ-UIU-23](requirements.md#req-uiu-23).
 Delivery: [UIU-SESSION-01](development/checklist.md#task-uiu-session-01), [UIU-SHELL-01](development/checklist.md#task-uiu-shell-01), [UIU-FILE-01](development/checklist.md#task-uiu-file-01), [UIU-RECOVERY-01](development/checklist.md#task-uiu-recovery-01).
 
+### Combined Workbench projects
+
+Revision: 2026-12-03. [WB-COMBINED-01](development/checklist.md#task-wb-combined-01) extends the single-direction File contract with explicit pair persistence. The version space already assigns 1/2 to downstream, 3 to tagged projects and 4 to Basic upstream. Version 5 identifies a combined `MERLIN` project with `project_type: combined` and exactly two named UTF-8 project strings, downstream and upstream. Strings preserve every original component byte including outer whitespace. Each component has its own SHA-256 identity. The combined content identity hashes the two binary digests in downstream/upstream order. No path or runtime report forms part of the public document.
+
+The public Rust `merlin::common::CombinedProject` composes the existing direction-specific `Project` owners in pnm-input. Python wraps those same immutable handles. The outer file and sum of nested files each have a 288 MiB ceiling, each member has a 144 MiB ceiling and all original inputs together have a 96 MiB ceiling. Existing per-input limits still apply. Escaped JSON occupies space in the outer limit. During native preparation the original sessions remain live while both replacement sessions obtain reservations from the same desktop budget. The existing paired adoption transaction checks both captured project revisions and the application run lease before replacing either session.
+
+File → Open recognizes the tagged pair and checks both dirty owners. Save on an attached pair writes both directions. An explicit combined save can create that attachment from two runnable tabs. Individual exports and private restart recovery retain their separate ownership. Combined dirtiness follows either component's accepted revisions, independently of the last single-direction export. The single active simulation slot and upstream history invalidation on replacement continue to apply.
+
+Contract [REQ-WB-COMBINED-01](requirements.md#req-wb-combined-01). [Schema and delivery evidence](development/features/unified-qt-workbench/design.md#wb-combined-01-paired-project-persistence).
+
 ### Unified Qt upstream scientific presentation
 
 The upstream data path is **CM transmitter → physical channel → CMTS receiver**.

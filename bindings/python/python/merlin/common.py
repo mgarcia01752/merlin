@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Shared native error categories and one-way cooperative cancellation."""
-from ._native import ErrorCode, Project, RetainedFootprint, RunControl, __version__
+from ._native import CombinedProject, ErrorCode, Project, RetainedFootprint, RunControl, __version__
 
 from ._native import payload_policy, validate_execution_policy
 
-__all__ = ["ErrorCode", "RunControl", "Project", "RetainedFootprint", "payload_policy", "validate_execution_policy"]
+__all__ = ["ErrorCode", "RunControl", "Project", "CombinedProject", "RetainedFootprint", "payload_policy", "validate_execution_policy"]

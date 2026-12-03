@@ -23,6 +23,7 @@ use cxx_qt_lib::{QString, QUrl};
 use merlin::downstream::MAX_TRANSMISSION_DOCUMENT_BYTES;
 use serde_json::json;
 use std::path::PathBuf;
+mod combined;
 mod intent;
 mod recovery;
 #[cxx_qt::bridge]
@@ -85,6 +86,36 @@ pub mod bridge {
         /// Requests cooperative cancellation while preserving the current WB.
         #[qinvokable]
         fn cancel_open(self: &WorkbenchFile);
+        /// Inspect native combined attachment and pending dirty guards.
+        #[qinvokable]
+        fn combined_state(self: &WorkbenchFile) -> QString;
+        /// End the paired destination after successful explicit creation of a blank project.
+        #[qinvokable]
+        fn detach_combined(self: Pin<&mut WorkbenchFile>);
+        /// Capture or resolve both close guards for an attached combined Workbench.
+        #[qinvokable]
+        fn combined_close(self: Pin<&mut WorkbenchFile>, action: &QString) -> QString;
+        /// Resolve the fully prepared pair, or cancel before either owner changes.
+        /// # Safety
+        /// Qt supplies a live exclusively borrowed same-thread upstream QObject.
+        #[qinvokable]
+        unsafe fn resolve_combined(
+            self: Pin<&mut WorkbenchFile>,
+            target: *mut UpstreamSession,
+            discard: bool,
+            cancel: bool,
+        ) -> QString;
+        /// Stage combined Save or an explicit directional export on the file worker.
+        /// # Safety
+        /// Qt supplies a live exclusively borrowed same-thread upstream QObject.
+        #[qinvokable]
+        unsafe fn save_combined(
+            self: Pin<&mut WorkbenchFile>,
+            target: *mut UpstreamSession,
+            mode: &QString,
+            save_as: bool,
+            options: &QString,
+        ) -> QString;
         /// Queues a private bundle containing both accepted direction projects.
         /// # Arguments
         /// * `target` - Live same-thread upstream QObject, exclusively borrowed.
@@ -144,6 +175,8 @@ pub mod bridge {
 pub struct WorkbenchFileRust {
     pub(super) context: crate::downstream::workbench::session::Context,
     path: Option<ProjectPath>,
+    combined: Option<crate::downstream::workbench::project_load::combined::Attachment>,
+    close_pair_guard: Option<crate::downstream::workbench::project_load::combined::Guards>,
     loader: crate::downstream::workbench::project_load::Loader,
     recovery: Option<Box<Retained<recovery::Job>>>,
     intent: Option<Box<Retained<std::cell::RefCell<intent::Intent>>>>,

@@ -103,11 +103,41 @@ A legacy document near the complete-file ceiling remains readable even if adding
 the schema-3 wrapper would exceed the export ceiling. Export fails without
 truncating or modifying that original.
 
-The current Qt Open/Save consumer retains its legacy format until the separate
-direction-aware file task is integrated. This public backend operation does not
-change existing Qt file behavior. See the
+Qt opens a direction-specific file in its owning tab. See the
 [schema and ownership design](../../development/features/unified-qt-workbench/design.md#uiu-api-05-direction-aware-public-project-admission),
 [operation matrix](../../development/features/high-level-api/compatibility-matrix.md)
 and [standalone Rust reference](../../../examples/api/rust/run_project.rs).
 
 [Run the full-width upstream experiment from a standalone Rust or installed Python application](third-party-upstream.md) covers both programmatic configuration and loading a saved workbench.
+
+## Combined Workbench
+
+Open the [paired example](../../../examples/workbench/combined/ds-us-full-workbench.merlin.json) with **File → Open**. Both tabs receive a configured session. Start either direction from its tab. Downstream verification is in PRBS-RX. Upstream results are in CMTS Receiver → IUC Performance. Change the transmitting IUC in upstream Simulation Setup.
+
+Use **File → Save Combined Workbench As…** to create a pair from two configured tabs. While a pair is attached, **Save** and **Save As** write both directions. **Export Active Direction As…** writes a standalone copy and leaves the pair's edit status intact. An edit in either tab makes the pair dirty. Opening an individual file while attached replaces that member. File → New creates a blank project in the selected tab and restores independent Save behavior. Opening a combined file prepares both members before asking whether to replace edited sessions. Cancel preserves the current sessions. Opening the saved pair starts with fresh receiver and comparison history.
+
+Schema 5 has four required keys. `application` is `MERLIN`, `project_type` is `combined`, and `schema_version` is the integer 5. The `projects` object has exactly two keys, `downstream` and `upstream`. Each value is the complete original UTF-8 JSON document encoded as a JSON string. This preserves the member's whitespace, embedded measurements, and provenance. Each member uses its own project schema. Unchanged members retain their exact bytes on Save. The pair's content identity is the lower-case hex SHA-256 of the downstream and upstream binary SHA-256 digests concatenated in that order.
+
+The complete combined file, including JSON escaping, is limited to 288 MiB. The per-project and aggregate original-input limits above also apply. Duplicate directions, malformed members, or insufficient resources reject the pair. Private updater recovery also preserves the attached combined destination and dirty state. Execution still uses one shared active slot.
+
+### Installed Python
+
+```python
+from merlin.common import CombinedProject
+
+pair = CombinedProject.from_file("examples/workbench/combined/ds-us-full-workbench.merlin.json")
+downstream = pair.downstream.downstream_plan().request(0).run().report()
+upstream = pair.upstream.upstream_simulation().run().iuc_performance(0, 1)
+assert CombinedProject.from_bytes(pair.to_json().encode()).identity == pair.identity
+```
+
+### Rust
+
+```rust
+use merlin::common::{CombinedProject, ProjectDirection};
+
+let pair = CombinedProject::from_file("examples/workbench/combined/ds-us-full-workbench.merlin.json")?;
+let downstream = pair.component(ProjectDirection::Downstream).downstream_plan()?;
+let upstream = pair.component(ProjectDirection::Upstream).upstream_simulation()?;
+let serialized = pair.to_json()?;
+```

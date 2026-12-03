@@ -36,9 +36,18 @@ const SAVED_EDITOR_SECTIONS: [&str; 5] = [
 ];
 /// Minimal version dispatch; the selected existing owner validates the contents.
 #[derive(Deserialize)]
-struct CheckHeader {
-    schema_version: u32,
+pub(super) struct CheckHeader {
+    pub(super) schema_version: u32,
+    project_type: Option<String>,
+    pub(super) direction: Option<merlin::common::ProjectDirection>,
 }
+impl CheckHeader {
+    pub(super) fn combined(&self) -> bool {
+        self.schema_version == merlin::common::COMBINED_PROJECT_SCHEMA_VERSION
+            || self.project_type.is_some()
+    }
+}
+
 /// Encodes original file bytes and their digest without storing a path dependency.
 /// # Arguments
 /// * `name` - Display basename.
@@ -217,10 +226,10 @@ pub(crate) fn check_file(path: &Path) -> Result<(), String> {
         return Err("Choose a regular workbench file.".into());
     }
     let mut bytes = Vec::new();
-    file.take(MAX_PROJECT_BYTES as u64 + 1)
+    file.take(merlin::common::MAX_PROJECT_COLLECTION_BYTES as u64 + 1)
         .read_to_end(&mut bytes)
         .map_err(|error| error.to_string())?;
-    if bytes.len() > MAX_PROJECT_BYTES {
+    if bytes.len() > merlin::common::MAX_PROJECT_COLLECTION_BYTES {
         return Err("Workbench exceeds input limits.".into());
     }
     check_bytes(&bytes)
@@ -228,6 +237,13 @@ pub(crate) fn check_file(path: &Path) -> Result<(), String> {
 
 fn check_bytes(bytes: &[u8]) -> Result<(), String> {
     let header: CheckHeader = serde_json::from_slice(bytes).map_err(|error| error.to_string())?;
+    if header.combined() {
+        merlin::common::CombinedProject::from_bytes(bytes).map_err(|error| error.to_string())?;
+        return Ok(());
+    }
+    if bytes.len() > MAX_PROJECT_BYTES {
+        return Err("Workbench exceeds the single-project input limit.".into());
+    }
     if !super::project_envelope::LEGACY_EDITOR_SCHEMAS.contains(&header.schema_version) {
         // Public admission prepares and validates both current direction types
         // while idle. GUI observation/view policies remain separate UI limits.

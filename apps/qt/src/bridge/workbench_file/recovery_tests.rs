@@ -43,6 +43,8 @@ fn blank() -> (WorkbenchFileRust, Box<Model>) {
             loader: Default::default(),
             intent: None,
             recovery: None,
+            close_pair_guard: None,
+            combined: None,
         },
         upstream,
     )
@@ -448,5 +450,211 @@ fn private_file_cannot_become_either_normal_destination_on_export_or_restore() {
             .contains("private update recovery"));
         assert_eq!(std::fs::read(path).unwrap(), before);
         assert_eq!(guards(&application), expected);
+    }
+}
+
+const PAIRED_EXAMPLE: &[u8] =
+    include_bytes!("../../../../../examples/workbench/combined/ds-us-full-workbench.merlin.json");
+
+fn load_pair(file: &mut WorkbenchFileRust, path: &Path) -> serde_json::Value {
+    use crate::platform::startup::AdmittedSource;
+    let path = project_path::admit(path.to_owned(), file.context.application.budget()).unwrap();
+    let started = file
+        .loader
+        .start_requested(&file.context, AdmittedSource::File(path));
+    if started["error"].is_string() {
+        return started;
+    }
+    let deadline = Instant::now() + WATCHDOG;
+    loop {
+        let (status, _) = file.loader.poll();
+        if status["loading"] != true {
+            return status;
+        }
+        assert!(Instant::now() < deadline);
+        std::thread::sleep(POLL_INTERVAL);
+    }
+}
+
+#[test]
+fn pair_dirty_cancel_stale_and_corruption_preserve_both_sessions() {
+    let directory = Directory::new();
+    let path = directory.0.join("pair.json");
+    std::fs::write(&path, PAIRED_EXAMPLE).unwrap();
+    let (mut file, mut us) = blank();
+    let application = file.context.application.clone();
+    assert_eq!(load_pair(&mut file, &path)["combined_detected"], true);
+    file.resolve_pair(&mut us, false, false).unwrap();
+    for directions in [
+        vec![Direction::Downstream],
+        vec![Direction::Upstream],
+        vec![Direction::Downstream, Direction::Upstream],
+    ] {
+        for direction in directions {
+            application.mark_project_dirty(direction).unwrap();
+        }
+        let expected = guards(&application);
+        assert_eq!(file.pair_state()["dirty"], true);
+        assert_eq!(load_pair(&mut file, &path)["combined_detected"], true);
+        assert_eq!(
+            file.resolve_pair(&mut us, false, true).unwrap()["cancelled"],
+            true
+        );
+        assert_eq!(guards(&application), expected);
+        assert_eq!(load_pair(&mut file, &path)["combined_detected"], true);
+        assert!(file.resolve_pair(&mut us, false, false).is_err());
+        assert_eq!(guards(&application), expected);
+        assert_eq!(load_pair(&mut file, &path)["combined_detected"], true);
+        file.resolve_pair(&mut us, true, false).unwrap();
+        assert_eq!(file.pair_state()["dirty"], false);
+    }
+    assert_eq!(load_pair(&mut file, &path)["combined_detected"], true);
+    application.mark_project_dirty(Direction::Upstream).unwrap();
+    let expected = guards(&application);
+    assert!(file.resolve_pair(&mut us, true, false).is_err());
+    for key in ["upstream", "downstream"] {
+        let mut bad: serde_json::Value = serde_json::from_slice(PAIRED_EXAMPLE).unwrap();
+        bad["projects"][key] = json!("{}");
+        std::fs::write(&path, serde_json::to_vec(&bad).unwrap()).unwrap();
+        assert!(load_pair(&mut file, &path)["error"].is_string());
+        assert_eq!(guards(&application), expected);
+    }
+}
+
+#[test]
+fn pair_atomic_save_exports_and_private_restart_keep_destination_and_originals() {
+    let directory = Directory::new();
+    let original = directory.0.join("pair.merlin.json");
+    std::fs::write(&original, PAIRED_EXAMPLE).unwrap();
+    let (mut file, mut us) = blank();
+    assert_eq!(load_pair(&mut file, &original)["combined_detected"], true);
+    file.resolve_pair(&mut us, false, false).unwrap();
+    let destination = directory.0.join("saved.merlin.json");
+    file.save_pair(&us, "combined", options(true), destination.clone())
+        .unwrap();
+    assert_eq!(finish(&mut file, &mut us).unwrap()["combined_saved"], true);
+    let saved = std::fs::read(&destination).unwrap();
+    let project = merlin::common::CombinedProject::from_bytes(&saved).unwrap();
+    let input = merlin::common::CombinedProject::from_bytes(PAIRED_EXAMPLE).unwrap();
+    assert_eq!(project.identity(), input.identity());
+    file.context
+        .application
+        .mark_project_dirty(Direction::Upstream)
+        .unwrap();
+    let expected = guards(&file.context.application);
+    assert!(file
+        .save_pair(&us, "upstream", options(true), destination.clone())
+        .is_err());
+    file.save_pair(
+        &us,
+        "downstream",
+        options(true),
+        directory.0.join("direction.merlin.json"),
+    )
+    .unwrap();
+    assert_eq!(finish(&mut file, &mut us).unwrap()["exported"], true);
+    assert_eq!(file.pair_state()["dirty"], true);
+    assert_eq!(guards(&file.context.application), expected);
+    file.save_pair(&us, "combined", options(true), destination.clone())
+        .unwrap();
+    file.context
+        .application
+        .mark_project_dirty(Direction::Upstream)
+        .unwrap();
+    assert!(finish(&mut file, &mut us).is_err());
+    assert_eq!(std::fs::read(&destination).unwrap(), saved);
+    let private = directory.0.join("update.json");
+    file.start_recovery_write(&us, options(true), private.clone())
+        .unwrap();
+    assert_eq!(finish(&mut file, &mut us).unwrap()["saved"], true);
+    let (mut fresh, mut restored) = blank();
+    fresh.start_recovery_restore(&restored, private).unwrap();
+    assert_eq!(
+        finish(&mut fresh, &mut restored).unwrap()["combined_attached"],
+        true
+    );
+    assert_eq!(fresh.pair_state()["dirty"], true);
+    assert_eq!(
+        fresh
+            .combined
+            .as_ref()
+            .unwrap()
+            .path
+            .as_ref()
+            .unwrap()
+            .value(),
+        &destination
+    );
+    fresh
+        .save_pair(&restored, "combined", options(true), destination)
+        .unwrap();
+    assert_eq!(
+        finish(&mut fresh, &mut restored).unwrap()["combined_saved"],
+        true
+    );
+    assert_eq!(fresh.pair_state()["dirty"], false);
+}
+
+#[test]
+fn running_and_paused_owners_block_paired_replacement_for_either_direction() {
+    struct Control;
+    impl crate::shell::RunCancellation for Control {
+        fn request_cancel(&self) {}
+    }
+    let directory = Directory::new();
+    let path = directory.0.join("pair.merlin.json");
+    std::fs::write(&path, PAIRED_EXAMPLE).unwrap();
+    let (mut file, mut upstream) = blank();
+    assert_eq!(load_pair(&mut file, &path)["combined_detected"], true);
+    file.resolve_pair(&mut upstream, false, false).unwrap();
+    let application = file.context.application.clone();
+    for direction in [Direction::Downstream, Direction::Upstream] {
+        let before = guards(&application);
+        let lease = application
+            .begin(
+                application.snapshot(direction).key,
+                std::sync::Arc::new(Control),
+            )
+            .unwrap();
+        for paused in [false, true] {
+            application
+                .acknowledge_pause(lease.token(), paused)
+                .unwrap();
+            assert!(load_pair(&mut file, &path)["error"].is_string());
+            assert_eq!(before, guards(&application));
+        }
+        application.finish(lease).unwrap();
+    }
+}
+
+#[test]
+fn pending_single_member_replacement_can_save_the_attached_pair_first() {
+    for direction in [Direction::Downstream, Direction::Upstream] {
+        let directory = Directory::new();
+        let path = directory.0.join("paired.merlin.json");
+        std::fs::write(&path, PAIRED_EXAMPLE).unwrap();
+        let (mut file, mut us) = blank();
+        assert_eq!(load_pair(&mut file, &path)["combined_detected"], true);
+        file.resolve_pair(&mut us, false, false).unwrap();
+        file.context
+            .application
+            .mark_project_dirty(direction)
+            .unwrap();
+        match direction {
+            Direction::Downstream => {
+                file.request_new().unwrap();
+            }
+            Direction::Upstream => us.request_project_new().unwrap(),
+        }
+        file.save_pair(&us, "combined", options(true), path.clone())
+            .unwrap();
+        assert_eq!(finish(&mut file, &mut us).unwrap()["combined_saved"], true);
+        assert!(merlin::common::CombinedProject::from_file(path).is_ok());
+        match direction {
+            Direction::Downstream => {
+                assert_eq!(file.resolve_intent(false, false).unwrap()["created"], true);
+            }
+            Direction::Upstream => us.resolve_project(false, false).unwrap(),
+        }
     }
 }
