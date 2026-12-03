@@ -43,6 +43,7 @@ ApplicationWindow {
         downstreamView: window.workbench
         upstreamView: directionTabs.upstreamItem
         onErrorReported: diagnostic => workbenchError.report(qsTr("Workbench error"), diagnostic)
+        onUpstreamEntryRequested: identity => upstreamEntry.showFor(identity)
     }
     readonly property var workbench: directionTabs.downstreamItem
     property alias tabs: directionTabs
@@ -62,15 +63,16 @@ ApplicationWindow {
     property int pendingFileDirection: noFileDirection
     property int pendingFileAction: newFileAction
     property bool saveBeforeFileDecision: false
+    property bool configureAfterFileDecision: false
 
     /** Route Open by native content detection and Save/New by their captured origin. */
-    function routeFile(action, saveAs) {
+    function routeFile(action, saveAs, showConfiguration = false) {
         const identity = directionTabs.identityFor(selectedDirection);
         if (!workbench || pendingFileDirection !== noFileDirection || !directionHost.accepts(selectedDirection, identity)) {
             return false;
         }
         if (action === "open") {
-            workbench.openProject();
+            workbench.openProject(showConfiguration);
         } else if (action === "new") {
             if (selectedDirection === "upstream") {
                 const error = upstreamSession.request_new_project() || "";
@@ -79,7 +81,7 @@ ApplicationWindow {
                     directionHost.feedback(error);
                     return false;
                 }
-                showFileDecision(true);
+                showFileDecision(true, showConfiguration);
             } else {
                 const result = JSON.parse(workbenchFile.request_new_project());
                 if (result.error) {
@@ -102,12 +104,13 @@ ApplicationWindow {
         return true;
     }
     /** Open one compiled prompt for the native target, independent of selected tab. */
-    function showFileDecision(upstream) {
+    function showFileDecision(upstream, showConfiguration = false) {
         const value = upstream ? JSON.parse(upstreamSession.state()).project : JSON.parse(workbenchFile.file_decision());
         if (!value || !value.decision) {
             return;
         }
         pendingFileDirection = upstream ? upstreamFileDirection : downstreamFileDirection;
+        configureAfterFileDecision = showConfiguration;
         pendingFileAction = value.decision === "open" ? openFileAction : newFileAction;
         if (!value.dirty) {
             resolveFileDecision(false, false);
@@ -120,13 +123,14 @@ ApplicationWindow {
     }
     /** Transfer actual native ownership; neither paths nor documents pass through QML. */
     function receiveUpstreamProject() {
+        const showConfiguration = workbench.takeConfigureAfterOpen();
         const error = workbenchFile.handoff_upstream(upstreamSession) || "";
         directionHost.poll();
         if (error) {
             directionHost.feedback(error);
             return;
         }
-        showFileDecision(true);
+        showFileDecision(true, showConfiguration);
     }
     /** Resolve only the original native intent; failed/stale actions preserve both tabs. */
     function resolveFileDecision(discard, cancel) {
@@ -138,6 +142,8 @@ ApplicationWindow {
         }
         const upstream = pendingFileDirection === upstreamFileDirection;
         const opening = pendingFileAction === openFileAction;
+        const showConfiguration = configureAfterFileDecision;
+        configureAfterFileDecision = false;
         pendingFileDirection = noFileDirection;
         saveBeforeFileDecision = false;
         if (upstream) {
@@ -147,12 +153,21 @@ ApplicationWindow {
             if (!error && !cancel && opening) {
                 directionHost.selectDirection("upstream");
             }
+            if (showConfiguration && !error && !cancel) {
+                const identity = directionHost.presentation.upstreamIdentity;
+                Qt.callLater(function() {
+                    if (directionHost.accepts("upstream", identity)) {
+                        directionTabs.upstreamItem.openConfigurationWorkspace("overview");
+                    }
+                });
+            }
         } else {
             const result = JSON.parse(workbenchFile.resolve_project(discard, cancel));
             if (result.error) {
                 workbench.showFileMessage(result.error);
             }
             if (result.created || result.opened) {
+                workbench.configureAfterOpen = showConfiguration;
                 workbench.adoptProject(result);
                 if (opening) {
                     directionHost.selectDirection("downstream");
@@ -212,6 +227,22 @@ ApplicationWindow {
     }
     WorkbenchFile {
         id: workbenchFile
+    }
+    WorkbenchEntryDialog {
+        id: upstreamEntry
+        theme: applicationTheme
+        property string originIdentity: ""
+        function showFor(identity) {
+            originIdentity = identity;
+            openChecked();
+        }
+        function choose(action) {
+            if (directionHost.accepts("upstream", originIdentity)) {
+                window.routeFile(action, false, true);
+            }
+        }
+        onCreateRequested: choose("new")
+        onOpenRequested: choose("open")
     }
     WorkbenchErrorDialog {
         id: workbenchError
@@ -707,7 +738,7 @@ ApplicationWindow {
                     receiverBackend: receiverInstruments
                     runBackend: closedLoop
                     fileBackend: workbenchFile
-                    onProjectDecisionRequested: window.showFileDecision(false)
+                    onProjectDecisionRequested: window.showFileDecision(false, takeConfigureAfterOpen())
                     onUpstreamProjectDetected: window.receiveUpstreamProject()
                     onProjectWriteSettled: function(saved) { window.downstreamWriteSettled(saved) }
                     onUpdatesRequested: { updates.showUpdates(); updates.refresh() }

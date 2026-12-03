@@ -32,7 +32,9 @@ After a run, open **CMTS Receiver → IUC Performance**. The header identifies t
 
 ## Load a configuration
 
-Open **Configure** for the channel overview. **UCD / OFDMA Configuration**,
+To open a saved workbench on either empty tab, choose **Configure WorkBench → Open Existing…**, then select a file such as the [mixed 50 kHz workbench](../../examples/workbench/upstream/basic-mixed-50khz/workbench.merlin.json). **File → Open** also works from either tab. MERLIN reads the file to select the direction and prompts before replacing unsaved changes in the target workbench.
+
+To start from a configuration, choose **Configure WorkBench → Create New**. On an active upstream workbench, **Configure WorkBench** opens the channel overview directly. **UCD / OFDMA Configuration**,
 **IUC / Burst Profiles** and **MAP / Grants** also open the upstream configuration
 workspace. Choose **Load configuration…** to open a Basic recipe, an existing
 canonical configuration or a measured experiment. For a first run, use

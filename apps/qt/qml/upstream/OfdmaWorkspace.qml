@@ -29,6 +29,8 @@ WorkbenchDialog {
     property bool grantOpenFailed: false
     readonly property var runtime: host.upstreamState || ({})
     readonly property var observation: host.instrumentState || ({})
+    // The shell already displays the current action error in its own popup.
+    readonly property string inspectionReason: observation.reason === runtime.error ? "" : observation.reason || ""
     // Read directly from the shell's admitted presentation. Scientific arrays have one display owner.
     readonly property var snapshot: visible && identityCurrent && runtime.configured && observation.snapshot && observation.snapshot.kind === "workspace" ? observation.snapshot : null
     readonly property var profile: snapshot ? snapshot.profile : null
@@ -287,7 +289,8 @@ WorkbenchDialog {
                 Caption {
                     visible: !workspace.snapshot
                     Layout.fillWidth: true
-                    text: workspace.runtime.configured ? (workspace.observation.reason || "Reading the accepted configuration…") : "Load a Basic recipe, a canonical configuration or a measured experiment."
+                    text: workspace.runtime.configured ? workspace.inspectionReason || "Reading the accepted configuration…"
+                        : "Load a Basic recipe, a canonical configuration or a measured experiment. For a saved workbench, use File → Open."
                 }
                 Loader {
                     id: frequencyLoader
@@ -434,12 +437,12 @@ WorkbenchDialog {
             Layout.fillWidth: true
             objectName: "ofcfgStatus"
             visible: !workspace.showingPilots || !workspace.snapshot || workspace.openFailed || workspace.admissionRejected || workspace.observation.status === "error"
-            color: workspace.runtime.error || workspace.admissionRejected || workspace.openFailed ? workspace.theme.statusError : workspace.theme.muted
+            color: workspace.admissionRejected || workspace.openFailed ? workspace.theme.statusError : workspace.theme.muted
             text: workspace.admissionRejected ? "Presentation limits reached. Retry after freeing display space."
-                : workspace.runtime.error || (workspace.openFailed ? "Could not open the configuration inspection."
-                : workspace.observation.status !== "ready" ? workspace.observation.reason || ""
+                : workspace.openFailed ? "Could not open the configuration inspection."
+                : workspace.observation.status !== "ready" ? workspace.inspectionReason
                 : workspace.display.edits || workspace.display.validation ||
-                    (workspace.runtime.can_start ? "Ready to run the accepted configuration." : ""))
+                    (workspace.runtime.can_start ? "Ready to run the accepted configuration." : "")
         }
     }
     footer: RowLayout {

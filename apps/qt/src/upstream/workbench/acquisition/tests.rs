@@ -114,6 +114,31 @@ fn invalid_uri_and_invalid_document_preserve_previous_accepted_owner() {
     std::fs::remove_file(invalid).unwrap();
 }
 
+#[test]
+fn saved_workbench_in_configuration_picker_preserves_accepted_project_and_names_open() {
+    let application = ApplicationSessions::desktop().unwrap();
+    let mut model = Model::new(application.clone()).unwrap();
+    let (_, uri) = source();
+    model.load_configuration_uri(Some(&uri)).unwrap();
+    drain(&mut model);
+    let upstream = application.snapshot(Direction::Upstream);
+    let downstream = application.snapshot(Direction::Downstream);
+    let workbench = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../examples/workbench/upstream/basic-mixed-50khz/workbench.merlin.json");
+    let project_uri = url::Url::from_file_path(workbench).unwrap();
+    model
+        .load_configuration_uri(Some(project_uri.as_str()))
+        .unwrap();
+    drain(&mut model);
+    assert_eq!(
+        model.error.message(),
+        "This is a saved MERLIN workbench. Use File → Open to restore it."
+    );
+    assert!(model.current());
+    assert_eq!(application.snapshot(Direction::Upstream), upstream);
+    assert_eq!(application.snapshot(Direction::Downstream), downstream);
+}
+
 struct Control;
 impl RunCancellation for Control {
     /// Supplies a nonblocking fixture control without executing any engine.

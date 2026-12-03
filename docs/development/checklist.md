@@ -752,6 +752,16 @@ The strategy's risk expansion applies to every level; preserve all criteria belo
   Acceptance: Legacy DS plus new DS/US round trips and Rust/Python load/run, direction routing and target-tab dirty guard, cancel/failure preservation, safe writes and both-tab close behavior.
   Evidence: [persistence acceptance plan](features/unified-qt-workbench/validation.md#persistence), [edited-configuration prerequisite](features/unified-qt-workbench/design.md#uiu-file-01-edited-configuration-provenance-prerequisite), [native source/write unit](features/unified-qt-workbench/validation.md#uiu-file-01-native-source-and-safe-write-unit); [native routing/dirty acceptance](features/unified-qt-workbench/validation.md#uiu-file-01-native-routing-and-dirty-transactions) passes 610 Qt Rust cases plus the explicit actual-GUI artifact gate, six affected QML suites (177 records), eight installed native parity cases and 28 real Main file checkpoints. Independent paths, target-tab Save/Discard/Cancel, protected originals, both dirty Close cancellations and actual Start after aborted Close pass; declared native clean Close succeeds. Startup false-dirty and probe-only binding failures remain recorded. Continue UIU-RECOVERY-01.
 
+<a id="task-wb-open-01"></a>
+- [x] **WB-OPEN-01** Match upstream and downstream saved-workbench entry.
+  Requirements: [REQ-WB-OPEN-01](../requirements.md#req-wb-open-01), [REQ-UIU-22](../requirements.md#req-uiu-22).
+  Dependencies: [UIU-FILE-01](#task-uiu-file-01), [OFCFG-M5](#task-ofcfg-m5).
+  Architecture: [Opening a workbench from either tab](../architecture.md#opening-a-workbench-from-either-tab).
+  Implementation: [shell routing](../../apps/qt/qml/Main.qml), [shared entry dialog](../../apps/qt/qml/shell/WorkbenchEntryDialog.qml), [direction dispatch](../../apps/qt/qml/shell/directions/DirectionShellHost.qml), [configuration import](../../apps/qt/src/upstream/workbench/preparation.rs).
+  Tests: [downstream entry](../../apps/qt/tests/tst_workbench.qml), [direction dispatch](../../apps/qt/tests/shell/tst_shell_host.qml), [upstream workspace](../../apps/qt/tests/upstream/tst_ofdma_workspace.qml), [native import](../../apps/qt/src/upstream/workbench/acquisition/tests.rs).
+  Acceptance: From either empty tab use Configure → Open Existing and File → Open. Verify real DS/US restoration, Create New, active-project Configure, cancellation, dirty-target isolation and one corrective popup on a misplaced saved project.
+  Evidence: [Qt entry, native picker and dirty-target verification](features/unified-qt-workbench/validation.md#wb-open-01-shared-workbench-entry).
+
 <a id="task-uiu-recovery-01"></a>
 - [x] **UIU-RECOVERY-01** Preserve both direction projects across application restart/update.
   Requirements: [REQ-UIU-23](../requirements.md#req-uiu-23).

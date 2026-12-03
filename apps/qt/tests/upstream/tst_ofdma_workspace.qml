@@ -176,6 +176,15 @@ Pane {
             nativeHost.presentationRejected = false
             tryCompare(workspace, "ready", true)
         }
+        function test_configuration_import_error_is_not_repeated_in_the_footer() {
+            const diagnostic = "This is a saved MERLIN workbench. Use File → Open to restore it."
+            nativeHost.upstreamState = {configured: false, error: diagnostic}
+            nativeHost.instrumentState = {status: "error", reason: diagnostic}
+            verify(workspace.showSection("overview"))
+            tryCompare(workspace, "opened", true)
+            compare(findChild(workspace, "ofcfgStatus").text, "")
+            compare(workspace.inspectionReason, "")
+        }
         function test_display_admission_failure_preserves_previous_page_and_recovers() {
             openReady()
             workspace.advanced = true

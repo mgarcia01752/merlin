@@ -5381,6 +5381,22 @@ history script initially rejected any completion; the explicit FILE01-only
 transition audit confirms 19/21 accepted, 27 bidirectional requirements, 31
 unchanged dependency edges and all historical downstream states preserved.
 
+## WB-OPEN-01 shared workbench entry
+
+[Official task](../../checklist.md#task-wb-open-01) · [Navigation requirement](../../../requirements.md#req-wb-open-01) · [Architecture](../../../architecture.md#opening-a-workbench-from-either-tab).
+
+Executed: `scripts/qt-desktop.sh build` — exit 0 — optimized Ubuntu desktop, SHA-256 `c1063c5940fc4ee4648a109a4529723b94703ddf6caa12a204e21f21d7f07969`, based on `89125746` plus the navigation change.
+
+The built desktop was exercised on isolated X11 displays with fresh profiles, real pointer and keyboard input and the GTK picker. The visible Create New, Open Existing and Cancel dialog area was pixel-identical on both empty tabs. Chooser Cancel returned to the empty upstream canvas. Configure → Open Existing restored the upstream mixed 50 kHz project and the downstream single-capture project into their respective settings. Ctrl+O from downstream opened the upstream project on its canvas. Upstream Create New opened the blank editor. Reopening Configure on that blank workbench bypassed the entry choice. A saved project sent to Load configuration produced one actionable popup and preserved the previous 50 kHz settings. With an unsaved upstream recipe, opening an upstream project from the downstream entry prompted for the upstream owner. Cancel kept the downstream tab selected and the original upstream settings accessible. Local captures are under `docs/development/local/wb-open/final-restore/` and `final-new/`.
+
+Executed: `scripts/cargo-local.sh test --manifest-path apps/qt/Cargo.toml --locked upstream::workbench::acquisition::tests` — exit 0 — five actual acquisition tests, including wrong-entry rejection and preservation of both project snapshots.
+
+Executed: `apps/qt/target/debug/deps/merlin_qt-979b1cd90704b270 project --test-threads=1` — exit 0 — 134 passed. Two opt-in tests require artifact-generation inputs. The initial parallel filter run passed 132 and failed two downstream worker/target timing checks during compilation. Both passed in the serial run with the original limits.
+
+Executed: `qmltestrunner -input apps/qt/tests/shell/tst_shell_host.qml` — exit 0 — 18 records. The same Qt 6.8.3 runner executed `shell/tst_project_dirty_dialog.qml` (37), `upstream/tst_ofdma_workspace.qml` (12) and `tst_workbench.qml` (60). All four suites passed.
+
+Executed: `scripts/cargo-local.sh clippy --manifest-path apps/qt/Cargo.toml --all-targets --locked -- -D warnings` — exit 0 — final Qt Clippy passed after an interrupted first invocation. Qt formatting, the final API boundary with the checkout toolchain, integration traceability, the functional-range documentation gate and 55 traceability regressions passed. The first boundary invocation lacked the local Cargo environment. The initial documentation gate identified the missing parent return link and revision rationale, both corrected before acceptance. The change affects Qt navigation and source-kind feedback. Packaging, Windows desktop, Python wheels and full scientific regression suites were outside this focused run.
+
 ## UIU-RECOVERY-01 dual-project restart acceptance
 
 [REQ-UIU-23](../../../requirements.md#req-uiu-23) is accepted for native

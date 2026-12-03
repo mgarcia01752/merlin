@@ -1592,6 +1592,19 @@ File adapters and dirty transactions now pass [UIU-FILE-01 acceptance](developme
 Source preparation remains distinct from that executed acceptance. Recovery and final platform/numeric gates retain their
 separate official tasks.
 
+#### Opening a workbench from either tab
+
+The shared shell owns saved-project navigation. On an empty Downstream or
+Upstream tab, **Configure WorkBench** presents the same `WorkbenchEntryDialog`
+with **Create New**, **Open Existing…** and **Cancel**. Open Existing and
+**File → Open** use the same native project chooser, content detection and
+target-direction dirty guard. A successful Configure entry opens the restored
+direction’s settings. With a workbench already active, Configure opens that
+direction’s settings directly. The upstream settings editor owns configuration
+import. A saved project selected there gets one popup directing the user to
+File → Open. [Requirement](requirements.md#req-wb-open-01) ·
+[Acceptance task](development/checklist.md#task-wb-open-01).
+
 Accepted user choices: **one active run across both tabs initially** and
 **Save the active direction's project**. Each direction owns configuration,
 inputs, accepted generation, session, run identity, worker control, results,

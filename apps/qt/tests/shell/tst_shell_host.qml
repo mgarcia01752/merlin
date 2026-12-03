@@ -55,6 +55,8 @@ Item {
             property string designerAdmissionError: ""
             property string designerSaveError: ""
             property bool preparing: false
+            property bool configured: true
+            property bool hasWorkbench: false
             property bool voidControls: false
             property string reason: ""
             property string resultToken: "original"
@@ -62,7 +64,7 @@ Item {
             property bool finishImmediately: false
             property var calls: []
             function state() { return poll() }
-            function poll() { return JSON.stringify({configured:true,preparing:preparing,busy:busy,
+            function poll() { return JSON.stringify({configured:configured,project:{has_workbench:hasWorkbench},preparing:preparing,busy:busy,
                 can_start:canStart && !busy,has_result:false,result:null,error:asynchronousError,progress:null,
                 reason:reason,result_token:resultToken,timing:timing}) }
             function start() {
@@ -206,6 +208,21 @@ Item {
             verify(value.runAction("stop","upstream",metadata.upstreamIdentity))
             compare(upstream.calls,["start","pause","stop"])
             compare(downstream.calls.length,0)
+        }
+        function test_empty_upstream_configure_offers_entry_before_configuration() {
+            const value = host()
+            verify(value.selectDirection("upstream"))
+            const identity = metadata.upstreamIdentity
+            let requests = []
+            value.upstreamEntryRequested.connect(origin => requests.push(origin))
+            upstream.configured = false
+            verify(value.runAction("configure", "upstream", identity))
+            compare(requests, [identity])
+            compare(upstreamFixture.openedSection, "")
+            upstream.hasWorkbench = true
+            verify(value.runAction("configure", "upstream", identity))
+            compare(upstreamFixture.openedSection, "overview")
+            compare(requests, [identity])
         }
         function test_stale_key_and_downstream_readiness_never_dispatch() {
             const value=host()

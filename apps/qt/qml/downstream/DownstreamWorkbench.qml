@@ -174,11 +174,18 @@ Item {
         return !!result.created
     }
     readonly property string fileMessage: states.value ? states.value.fileMessage : ""
-    function openProject() {
+    function openProject(showConfiguration = false) {
         if (runState.busy || loadingProject) {
             return;
         }
+        configureAfterOpen = showConfiguration;
         beginOpen(JSON.parse(fileBackend.open()));
+    }
+    /** Move the entry action to its target's dirty decision across Save or Cancel. */
+    function takeConfigureAfterOpen() {
+        const requested = configureAfterOpen;
+        configureAfterOpen = false;
+        return requested;
     }
     function beginOpen(result) {
         if (result.error) {
@@ -191,6 +198,9 @@ Item {
         });
         loadingProject = !!result.loading;
         savingProject = !!result.saving;
+        if (result.cancelled) {
+            configureAfterOpen = false;
+        }
         if (loadingProject) {
             loadingDialog.openChecked();
         }
@@ -230,7 +240,7 @@ Item {
         if (result.error) {
             showFileMessage(result.error);
         }
-        if (!pendingProjectDecision) {
+        if (!pendingProjectDecision && !pendingUpstreamDelivery) {
             configureAfterOpen = false;
         }
     }
@@ -584,7 +594,7 @@ Item {
         id: workbenchEntry
         theme: workbench.theme
         onCreateRequested: { if (workbench.newProject()) wbConfig.openChecked() }
-        onOpenRequested: { workbench.configureAfterOpen=true;workbench.openProject() }
+        onOpenRequested: workbench.openProject(true)
     }
     WorkbenchConfigurationDialog {
         id: wbConfig; theme: workbench.theme; backend: workbench.runBackend

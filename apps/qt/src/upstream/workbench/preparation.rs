@@ -39,7 +39,8 @@ const DERIVED_MEASURED_INPUT_FORMAT: &str = "merlin.upstream.derived-measured-ex
 
 #[derive(Deserialize)]
 struct InputFormat {
-    format: String,
+    format: Option<String>,
+    application: Option<String>,
 }
 
 type ControllerSlot = Arc<Retained<Mutex<Option<UpstreamController>>>>;
@@ -395,7 +396,16 @@ impl Pending {
 
 fn prepare_input(bytes: &[u8], budget: &RetentionBudget) -> Result<PreparedSession, String> {
     let identity = serde_json::from_slice::<InputFormat>(bytes).ok();
-    let format = identity.as_ref().map(|header| header.format.as_str());
+    if identity
+        .as_ref()
+        .and_then(|header| header.application.as_deref())
+        == Some("MERLIN")
+    {
+        return Err("This is a saved MERLIN workbench. Use File → Open to restore it.".into());
+    }
+    let format = identity
+        .as_ref()
+        .and_then(|header| header.format.as_deref());
     if format == Some(merlin::upstream::BASIC_OFDMA_FORMAT) {
         let basic = merlin::upstream::BasicOfdmaConfiguration::from_json(bytes)
             .map_err(crate::upstream::workbench::basic_diagnostic)?;

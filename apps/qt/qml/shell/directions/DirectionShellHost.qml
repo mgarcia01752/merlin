@@ -21,6 +21,7 @@ QtObject {
     property bool liveDesignerCalculationPending: false
     property bool upstreamExecutionPending: false
     signal errorReported(string diagnostic)
+    signal upstreamEntryRequested(string identity)
     readonly property var presentation: coverage.value || ({})
     readonly property var upstreamState: presentation.upstreamState || ({})
     readonly property var draftState: upstreamState.draft || ({})
@@ -397,8 +398,10 @@ QtObject {
             }
             if (downstream) {
                 view.configureProject()
-            } else {
+            } else if (current.configured || current.project?.has_workbench) {
                 view.openConfigurationWorkspace("overview")
+            } else {
+                upstreamEntryRequested(identity)
             }
         } else if (action === "start") {
             if (!current.can_start || (downstream && (!view || !view.hasProject

@@ -5628,6 +5628,14 @@ record independent backend/native acceptance before pending Qt consumption.
 
 #### UIU-FILE-01 native direction routing and dirty transactions
 
+[WB-OPEN-01](../../checklist.md#task-wb-open-01) extends the entry navigation covered by [REQ-WB-OPEN-01](../../../requirements.md#req-wb-open-01). The upstream footer previously opened the OFDMA source importer on an empty tab. The [shared navigation contract](../../../architecture.md#opening-a-workbench-from-either-tab) makes the existing downstream choice available there.
+
+| Owner | Existing behavior | Change |
+| --- | --- | --- |
+| `shell/WorkbenchEntryDialog.qml` and `shell/directions/DirectionShellHost.qml` | The downstream entry offers Create New and Open Existing. The host reads the selected session. | Reuse the dialog for empty upstream sessions. Existing and explicitly created workbenches enter settings directly. |
+| `Main.qml` and `DownstreamWorkbench.openProject` | One native chooser identifies the project and guards replacement in its own direction. | Carry the Configure action through successful adoption so the restored direction opens its editor. Menu Open keeps its existing behavior. |
+| `upstream/workbench/preparation.rs` and `upstream/OfdmaWorkspace.qml` | The configuration picker admits Basic, canonical and measured inputs. The shell reports action errors. | Recognize the saved-project envelope at this entry and direct the user to File → Open once. |
+
 The native file transaction uses the existing owners and transports. Downstream
 `project_load::Loader` detects the bounded source's public direction before
 preparing a target. Its typed upstream product moves synchronously between the
