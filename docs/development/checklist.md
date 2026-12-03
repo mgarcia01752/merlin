@@ -1162,6 +1162,16 @@ implementation. None earned graphical acceptance.
   Revision: 2026-12-02. Verify a single right-to-left row, physical arrow-key navigation, compact pre-run state and aligned observation cards at 960 px and the reviewed intermediate width.
   Evidence: [stage mapping](features/ofdma/receiver.md#graphical-cmts-receiver) and [native results](features/ofdma/receiver.md#native-receiver-review). The [single-row revision](features/ofdma/receiver.md#single-row-receiver-layout-revision) tracks the updated visual checkpoint. User approved the receiver implementation in the WB-US-IUC-SELECT-01 brief.
 
+<a id="task-wb-spectrum-scale-01"></a>
+- [x] **WB-SPECTRUM-SCALE-01** Select linear or simulator-referenced dBmV spectrum density.
+  Requirements: [REQ-WB-SPECTRUM-SCALE-01](../requirements.md#req-wb-spectrum-scale-01).
+  Architecture: [Shared spectrum display scale](../architecture.md#shared-spectrum-display-scale).
+  Dependencies: [US-CMTS-RX-UI-01](#task-us-cmts-rx-ui-01).
+  Implementation: [shared density axes](../../apps/qt/src/shared/presentation/spectrum_axis.rs), [upstream projection](../../apps/qt/src/upstream/workbench/instruments/spectrum.rs), [downstream projection](../../apps/qt/src/shared/presentation/spectrum.rs), [shared plot](../../apps/qt/qml/shared/instruments/SpectrumPlot.qml).
+  Tests: [upstream FFT comparison](../../apps/qt/src/upstream/workbench/instruments/tests.rs), [downstream calibrated buckets](../../apps/qt/src/downstream/simulation/closed_loop/tests.rs), [shared radio and cursor](../../apps/qt/tests/tst_spectrum_plot.qml), [receiver review](../../apps/qt/tests/cmts_receiver_review.py).
+  Acceptance: verify mode switching, logarithmic ticks, reference scaling, exact zero, retained bin identity and zoom in both numerologies.
+  Evidence: [spectrum scale validation](features/ofdma/receiver.md#spectrum-display-scales).
+
 <a id="task-wb-run-controls-01"></a>
 - [x] **WB-RUN-CONTROLS-01** Align both startup simulation footers with the upstream layout.
   Requirements: [REQ-WB-RUN-CONTROLS-01](../requirements.md#req-wb-run-controls-01).

@@ -99,7 +99,7 @@ See the [workbench guide](docs/user/workbench.md) and [saved examples](examples/
 
 ## Signal analyzers and RxMER Designer
 
-Select a screenshot to open its instrument guide.
+Both Spectrum analyzers open in **dBmV/Hz**. Select **Linear** to inspect the same bins in **mV²/Hz**. Select a screenshot to open its instrument guide.
 
 | Spectrum Analyzer | QAM Analyzer | Channel Response / Echo |
 | :---: | :---: | :---: |

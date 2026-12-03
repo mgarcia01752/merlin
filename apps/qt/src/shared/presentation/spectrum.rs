@@ -3,7 +3,10 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 //! Spectrum drawing coordinates and labels over authoritative public API observations.
-use super::constants::*;
+use super::{
+    constants::*,
+    spectrum_axis::{linear_density, Axes},
+};
 use merlin::downstream::{ChannelSpectrum, PhysicalLayoutView};
 use serde_json::{json, Value};
 
@@ -19,7 +22,7 @@ use serde_json::{json, Value};
 ///
 /// # Returns
 /// Existing bounded SA shape, PLC shading, units and full-band power readout. All
-/// PSD, integration, calibration and logarithmic conversion come from the backend.
+/// PSD, integration and electrical calibration come from the backend. The shared axis formatter also prepares equivalent linear display coordinates.
 pub(crate) fn viewport(
     spectrum: &ChannelSpectrum,
     full: &ChannelSpectrum,
@@ -33,16 +36,8 @@ pub(crate) fn viewport(
         .buckets
         .iter()
         .filter_map(|bucket| bucket.maximum_db)
-        .fold(f64::NEG_INFINITY, f64::max);
-    let top = if highest.is_finite() {
-        (highest / SPECTRUM_TOP_GRID_DB).ceil() * SPECTRUM_TOP_GRID_DB + SPECTRUM_HEADROOM_DB
-    } else {
-        0.0
-    };
-    let bottom = top - SPECTRUM_DISPLAY_SPAN_DB;
-    let normalize = |db: Option<f64>| {
-        (top - db.unwrap_or(bottom).clamp(bottom, top)) / SPECTRUM_DISPLAY_SPAN_DB
-    };
+        .reduce(f64::max);
+    let axes = Axes::new(highest, linear_density(highest));
     let frequency = |bin: f64| {
         if capture_axis {
             f64::from(spectrum.zero_frequency_hz) + bin * f64::from(spectrum.spacing_hz)
@@ -54,24 +49,20 @@ pub(crate) fn viewport(
         db.map(|value| format!("{value:.2}"))
             .unwrap_or_else(|| "−∞ (zero)".into())
     };
-    let electrical = spectrum.millivolts_squared_per_unit.is_some();
-    let density_label = if electrical {
-        // Preserve the backend's explicit electrical PSD reference.
-        "dBmV/Hz"
-    } else {
-        "dB/Hz"
-    };
     let points: Vec<_> = spectrum
         .buckets
         .iter()
         .map(|bucket| {
+            let min = linear_density(bucket.minimum_db);
+            let max = linear_density(bucket.maximum_db);
+            let span = format!("{:.3}–{:.3} MHz", frequency(bucket.first_bin as f64)/HERTZ_PER_MEGAHERTZ,
+                    frequency(bucket.last_bin as f64)/HERTZ_PER_MEGAHERTZ);
             json!({
                 "x":((bucket.first_bin+bucket.last_bin) as f64/2.0-start as f64)/(count-1) as f64,
-                "y":normalize(bucket.maximum_db),"minimum_y":normalize(bucket.minimum_db),
-                "readout":format!("{:.3}–{:.3} MHz · peak {} · min {} {density_label}",
-                    frequency(bucket.first_bin as f64)/HERTZ_PER_MEGAHERTZ,
-                    frequency(bucket.last_bin as f64)/HERTZ_PER_MEGAHERTZ,
-                    display(bucket.maximum_db),display(bucket.minimum_db))
+                "y":axes.db_y(bucket.maximum_db),"minimum_y":axes.db_y(bucket.minimum_db),
+                "linear_y":axes.linear_y(max),"linear_minimum_y":axes.linear_y(min),
+                "readout":format!("{span} · peak {} · min {} dBmV/Hz",display(bucket.maximum_db),display(bucket.minimum_db)),
+                "linear_readout":format!("{span} · peak {max:.4e} · min {min:.4e} mV²/Hz")
             })
         })
         .collect();
@@ -85,12 +76,6 @@ pub(crate) fn viewport(
             };
             json!({"x":(bin-start) as f64/(count-1) as f64,
             "label":format!("{:.3}",frequency(bin as f64)/HERTZ_PER_MEGAHERTZ)})
-        })
-        .collect();
-    let y_ticks: Vec<_> = (0..=SPECTRUM_POWER_TICK_INTERVALS)
-        .map(|tick| {
-            let y = f64::from(tick) / f64::from(SPECTRUM_POWER_TICK_INTERVALS);
-            json!({"y":y,"label":format!("{:.0}",top-y*SPECTRUM_DISPLAY_SPAN_DB)})
         })
         .collect();
     let reading = &spectrum.channel_power;
@@ -107,15 +92,12 @@ pub(crate) fn viewport(
     let equivalent = reading
         .equivalent_dbmv_per_6mhz
         .map(|value| format!(" · {value:.2} dBmV / 6 MHz avg"))
-        .unwrap_or_else(|| " · Relative units; set TX reference for dBmV".into());
+        .unwrap_or_else(|| {
+            " · Relative channel power · set TX reference for calibrated channel power".into()
+        });
     let sample_rate_millions = f64::from(spectrum.sample_rate_hz) / SAMPLES_PER_MEGASAMPLE;
-    let mut view = json!({"points":points,"x_ticks":x_ticks,"y_ticks":y_ticks,
+    let mut view = json!({"points":points,"x_ticks":x_ticks,
         "start":start,"count":count,"total":spectrum.fft_samples,
-        "axis_label":if electrical {
-            "PSD · dBmV/Hz"
-        } else {
-            "PSD · dB re 1 normalized unit²/Hz"
-        },
         "frequency_label":if capture_axis {
             "Capture frequency mapping (MHz) · no RF upconversion"
         } else {
@@ -127,6 +109,7 @@ pub(crate) fn viewport(
         "detail":detail,"trace_label":"Peak trace and min/max envelope within each displayed bin group",
         "channel_power":reading,"channel_power_text":format!("{power_text}{equivalent} · {:.3} MHz band",reading.bandwidth_hz/HERTZ_PER_MEGAHERTZ),
         "bands":[],"plc_summary":""});
+    axes.annotate(&mut view, spectrum.millivolts_squared_per_unit);
     let first = usize::from(layout.plc_first_bin);
     let last = usize::from(layout.plc_end_exclusive) - 1;
     if last >= start && first < start + count {

@@ -56,11 +56,7 @@ the axis choices.
 
 ![The same PSD with capture frequency labels](../images/workbench/sa-tx-mapped-dark.png)
 
-The vertical axis is normalized power spectral density, **dB re one sample unit
-squared per Hz**. It is not calibrated dBm, dBmV or dBFS. No RF output level or
-reference impedance is assumed. This is a simulation analyzer, not RF compliance
-evidence. The same unit/reference-plane distinction must be preserved when more
-workbench taps are connected.
+Select **dBmV** (default) for power spectral density in dBmV/Hz or **Linear** for mV²/Hz. Both Workbenches use the same Y-axis controls. The trace, tick labels and cursor change together at the current zoom. A configured downstream CMTS transmitter level in dBmV per 6 MHz supplies the electrical reference. Otherwise the plot explicitly uses a simulator reference of 1 mV RMS per normalized amplitude unit, as upstream does. The frequency mapping and the separate integrated channel-power reading are independent of this display setting.
 
 Generation uses actual selected PRBS/file bits, existing FEC/control coding,
 mapping, interleaving, pilots and OFDM synthesis. Idle priming establishes

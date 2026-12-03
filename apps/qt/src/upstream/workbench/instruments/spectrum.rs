@@ -2,17 +2,14 @@
  * Copyright 2026 MERLIN contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
-//! Linear PSD display over the public FFT result; no logarithmic science in Qt.
+//! Plot retained public FFT results with the shared simulator voltage reference.
 use super::{common, SpectrumRequest};
 use crate::shared::presentation::constants::{
     HERTZ_PER_MEGAHERTZ, NORMALIZED_AXIS_CENTER, SPECTRUM_FREQUENCY_TICK_INTERVALS,
-    SPECTRUM_POWER_TICK_INTERVALS,
 };
+use crate::shared::presentation::spectrum_axis::{density_dbmv, Axes, SIMULATED_MV_PER_UNIT};
 use merlin::upstream::{BatchReport, IucPerformanceSnapshot, SpectrumSnapshot, Tap};
 use serde_json::{json, Value};
-
-// Linear-axis extent when the entire supplied PSD is exactly zero; values stay zero.
-const ZERO_POWER_DISPLAY_EXTENT: f64 = 1.0;
 
 /// Queries the actual public PSD using the report's configured numerology.
 /// # Arguments
@@ -117,9 +114,9 @@ fn viewport(
         }
         top = top.max(power);
     }
-    if top == 0.0 {
-        top = ZERO_POWER_DISPLAY_EXTENT;
-    }
+    let voltage_scale = SIMULATED_MV_PER_UNIT.powi(2);
+    let peak = top * voltage_scale;
+    let axes = Axes::new(density_dbmv(peak), peak);
     let x = |index: usize| {
         if count == 1 {
             NORMALIZED_AXIS_CENTER
@@ -133,10 +130,15 @@ fn viewport(
     let points: Vec<_> = (first..first + count)
         .map(|index| {
             let power = source.power_per_hz[index];
-            let y = 1.0 - power / top;
-            json!({"x":x(index),"y":y,"minimum_y":y,"gap":false,"bin":index,
+            let density = power * voltage_scale;
+            let db = density_dbmv(density);
+            let y = axes.db_y(db);
+            let linear_y = axes.linear_y(density);
+            let level = db.map_or_else(|| "−∞ (zero)".to_owned(), |v| format!("{v:.2}"));
+            json!({"x":x(index),"y":y,"minimum_y":y,"linear_y":linear_y,"linear_minimum_y":linear_y,"gap":false,"bin":index,
             "frequency_hz":frequency(index),"baseband_frequency_hz":source.frequency_hz[index],"power_per_hz":power,
-            "readout":format!("{} Hz · {} {}",frequency(index),power,source.units)})
+            "readout":format!("{} Hz · {level} dBmV/Hz",frequency(index)),
+            "linear_readout":format!("{} Hz · {density:.4e} mV²/Hz",frequency(index))})
         })
         .collect();
     let intervals = (count - 1).min(SPECTRUM_FREQUENCY_TICK_INTERVALS);
@@ -150,17 +152,11 @@ fn viewport(
             json!({"x":x(index),"label":format!("{:.6}",frequency(index)/HERTZ_PER_MEGAHERTZ)})
         })
         .collect();
-    let y_ticks: Vec<_> = (0..=SPECTRUM_POWER_TICK_INTERVALS)
-        .map(|tick| {
-            let y = f64::from(tick) / f64::from(SPECTRUM_POWER_TICK_INTERVALS);
-            json!({"y":y,"label":format!("{:.4e}",top*(1.0-y))})
-        })
-        .collect();
-    Ok(
-        json!({"points":points,"x_ticks":x_ticks,"y_ticks":y_ticks,"bands":[],
-        "axis_label":format!("Linear {} · {} window · {} samples",source.units,source.analysis_window,source.fft_len),
-        "frequency_label":if physical {"Physical frequency (MHz)"} else {"Centered baseband frequency (MHz)"},"start":first,"count":count,"total":total}),
-    )
+    let mut view = json!({"points":points,"x_ticks":x_ticks,"bands":[],
+        "acquisition":format!("{} window · {} samples",source.analysis_window,source.fft_len),
+        "frequency_label":if physical {"Physical frequency (MHz)"} else {"Centered baseband frequency (MHz)"},"start":first,"count":count,"total":total});
+    axes.annotate(&mut view, None);
+    Ok(view)
 }
 
 // Bound the number of columns independently of the public FFT length.

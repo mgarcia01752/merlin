@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 import QtQuick
+import "NativeReviewControls.js" as Actions
 
 // Native checkpoint over an opened full-width project. Every instrument reads the same run.
 Timer {
@@ -168,10 +169,12 @@ Timer {
     function afterInstrumentImage() {
         const s = instrument.snapshot
         if (!missingHistory && destination[0] === "rx_input") {
-            zoomCount = Math.floor(s.viewport.total / 2)
-            zoomFirst = Math.floor(zoomCount / 2)
-            check(instrument.requestViewport(zoomFirst, zoomCount), "RX Spectrum zoom refused")
-            phase = "zoom"
+            const plot = Actions.popupItem(instrument, "upstreamSpectrumPlot")
+            check(plot.hasDensityScales && !plot.showLinear && plot.axisTitle === "PSD (dBmV/Hz)", "Missing default dBmV spectrum")
+            Actions.click(Actions.item(plot, "spectrumLinearScale"), "Linear spectrum")
+            check(plot.showLinear && plot.axisTitle === "PSD (mV²/Hz)", "Linear spectrum did not switch")
+            settled = Date.now()
+            phase = "linearSpectrumImage"
         } else if (destination[0] === "rx_estimate") {
             const choices = instrument.choices.metrics
             check(instrument.editChoice("metric", choices, instrument.choiceIndex(choices, "phase"))
@@ -291,6 +294,16 @@ Timer {
                 phase = "instrumentImage"
             } else if (phase === "instrumentImage" && readyForImage()) {
                 snapshot(destination[0], afterInstrumentImage)
+            } else if (phase === "linearSpectrumImage" && readyForImage()) {
+                snapshot("rx_input-linear", function() {
+                    const plot = Actions.popupItem(instrument, "upstreamSpectrumPlot")
+                    Actions.click(Actions.item(plot, "spectrumDbmvScale"), "dBmV spectrum")
+                    const total = instrument.snapshot.viewport.total
+                    zoomCount = Math.floor(total / 2)
+                    zoomFirst = Math.floor(zoomCount / 2)
+                    check(instrument.requestViewport(zoomFirst, zoomCount), "RX Spectrum zoom refused")
+                    phase = "zoom"
+                })
             } else if (phase === "zoom" && instrument.displayable && instrument.snapshot.viewport.start === zoomFirst) {
                 const viewport = instrument.snapshot.viewport
                 check(viewport.count === zoomCount && viewport.points[0].frequency_hz === carrierZeroHz + zoomFirst * expectedSpacingHz,

@@ -33,6 +33,32 @@ Pane {
                 axis_label: "Original backend response (dB)", frequency_label: "Original frequency"};
         }
 
+        function test_density_buttons_switch_axis_readout_and_keep_bin() {
+            plot.viewport = Object.assign(viewport([
+                {x:0, y:null, minimum_y:null, linear_y:1, linear_minimum_y:1, readout:"zero dBmV/Hz", linear_readout:"0 mV²/Hz"},
+                {x:1, y:0.3, minimum_y:0.3, linear_y:0.99, linear_minimum_y:0.99, readout:"−20 dBmV/Hz", linear_readout:"0.01 mV²/Hz"}
+            ]), {axis_label:"PSD (dBmV/Hz)",linear_axis_label:"PSD (mV²/Hz)",linear_y_ticks:[{y:1,label:"0"}]})
+            plot.selectedIndex = 1
+            const db = findChild(plot,"spectrumDbmvScale")
+            const linear = findChild(plot,"spectrumLinearScale")
+            tryCompare(linear,"visible",true)
+            waitForRendering(linear)
+            verify(db.checked)
+            mouseClick(linear)
+            verify(linear.checked && !db.checked)
+            compare(plot.axisTitle,"PSD (mV²/Hz)")
+            compare(plot.selectedReadout,"0.01 mV²/Hz")
+            compare(plot.yValue(plot.selectedPoint),0.99)
+            waitForRendering(db)
+            mouseClick(db)
+            tryCompare(db,"checked",true)
+            compare(plot.selectedIndex,1)
+            compare(plot.axisTitle,"PSD (dBmV/Hz)")
+            compare(plot.yValue(plot.selectedPoint),0.3)
+            compare(plot.selectedReadout,"−20 dBmV/Hz")
+            plot.viewport = viewport([])
+        }
+
         function centerAlpha() {
             const canvas = findChild(plot, "saCanvas");
             verify(canvas && canvas.available);

@@ -1236,6 +1236,28 @@ fn tx_spectra_keep_independent_frame_output_budgets_and_authoritative_calibrated
         let full = crate::transmitter_instruments::spectrum(context, index as i32, 0, 0, false);
         assert!(full.get("error").is_none(), "{full}");
         assert_eq!(full["total"], 8192);
+        assert_eq!(full["axis_label"], "PSD (dBmV/Hz)");
+        assert_eq!(full["linear_axis_label"], "PSD (mV²/Hz)");
+        assert!(full["voltage_reference"]
+            .as_str()
+            .unwrap()
+            .contains("Configured TX"));
+        let peak = expected
+            .buckets
+            .iter()
+            .filter_map(|b| b.maximum_db)
+            .reduce(f64::max)
+            .unwrap();
+        for (bucket, point) in expected
+            .buckets
+            .iter()
+            .zip(full["points"].as_array().unwrap())
+        {
+            let fraction = bucket
+                .maximum_db
+                .map_or(0.0, |db| 10_f64.powf((db - peak) / 10.0));
+            assert!((point["linear_y"].as_f64().unwrap() - (1.0 - fraction)).abs() < 1e-12);
+        }
         assert!(full["summary"]
             .as_str()
             .unwrap()
@@ -1251,6 +1273,8 @@ fn tx_spectra_keep_independent_frame_output_budgets_and_authoritative_calibrated
         let zoom = crate::transmitter_instruments::spectrum(context, index as i32, 100, 32, true);
         assert!(zoom.get("error").is_none(), "{zoom}");
         assert_eq!(zoom["channel_power"], full["channel_power"]);
+        assert_eq!(zoom["y_ticks"], full["y_ticks"]);
+        assert_eq!(zoom["linear_y_ticks"], full["linear_y_ticks"]);
         assert_eq!(zoom["summary"], full["summary"]);
         assert_eq!(zoom["start"], 100);
         assert_eq!(zoom["count"], 32);

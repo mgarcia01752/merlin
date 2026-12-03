@@ -236,6 +236,13 @@ fn both_numerologies_use_actual_linear_psd_and_original_frequency_bins_without_p
         assert!(display["metadata"]["first_sample"].is_string());
         let viewport = &display["viewport"];
         assert_eq!(viewport["total"], fft);
+        assert_eq!(viewport["axis_label"], "PSD (dBmV/Hz)");
+        assert_eq!(viewport["linear_axis_label"], "PSD (mV²/Hz)");
+        assert!(viewport["voltage_reference"]
+            .as_str()
+            .unwrap()
+            .contains("1 mV RMS"));
+        let peak = source.power_per_hz.iter().copied().fold(0.0, f64::max);
         assert_eq!(viewport["bands"], json!([]));
         assert_eq!(viewport["points"][0]["frequency_hz"], -51_200_000.0);
         assert_eq!(
@@ -243,7 +250,18 @@ fn both_numerologies_use_actual_linear_psd_and_original_frequency_bins_without_p
             -51_200_000.0 + f64::from(spacing)
         );
         for (index, point) in viewport["points"].as_array().unwrap().iter().enumerate() {
-            assert_eq!(point["power_per_hz"], source.power_per_hz[index]);
+            let density = source.power_per_hz[index];
+            assert_eq!(point["power_per_hz"], density);
+            close(&point["linear_y"], 1.0 - density / peak);
+            if density > 0.0 {
+                let db = 10.0 * density.log10();
+                assert!(point["readout"]
+                    .as_str()
+                    .unwrap()
+                    .contains(&format!("{db:.2} dBmV/Hz")));
+            } else {
+                assert!(point["y"].is_null());
+            }
             assert_eq!(point["bin"], index);
             close(&point["x"], index as f64 / 2.0);
             assert_eq!(point["gap"], false);

@@ -34,6 +34,7 @@ WorkbenchDialog {
     height: Math.min(740, parent ? parent.height - 40 : 740)
     modal: true
     onOpened: {
+        plot.linearScale = false
         updateResult()
         if (dialog.autoGenerate && dialog.state.can_generate && !dialog.state.has_result) { backend.generate() }
     }

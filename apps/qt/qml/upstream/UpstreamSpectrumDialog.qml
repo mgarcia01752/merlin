@@ -113,7 +113,7 @@ WorkbenchDialog {
 
     onIncomingStateChanged: if (visible)
         receiveState()
-    onOpened: receiveState()
+    onOpened: { spectrumPlot.linearScale = false; receiveState() }
     Component.onDestruction: coverage.clear()
     title: "Upstream Spectrum"
     parent: Overlay.overlay

@@ -88,6 +88,39 @@ Timer {
                                 + ", compared " + JSON.stringify((mainWindow.runControls.executionEditor.snapshot.progress || {}).compared_bits) + ")")
             const controls = mainWindow.runControls
             const panel = controls.executionEditor
+            if (scenario.startsWith("downstream-spectrum-")) {
+                const wb = mainWindow.workbench
+                const tx = wb && wb.transmitterPopup
+                const sa = tx && tx.spectrumPopup
+                if (stage === "load" && wb && controls.canStart) {
+                    theme.dark = true
+                    mainWindow.width = desktopWidth
+                    mainWindow.height = desktopHeight
+                    Actions.click(Actions.item(wb, "transmitterBlock"), "CMTS Transmitter")
+                    stage = "tx-spectrum"
+                } else if (stage === "tx-spectrum" && tx.opened) {
+                    tx.openSpectrum(0)
+                    stage = "trace"
+                } else if (stage === "trace" && sa.opened && sa.viewport.linear_y_ticks) {
+                    if (scenario.includes("mapped")) sa.selectFrequencyAxis(true)
+                    if (scenario.includes("zoom")) {
+                        const quarter = Math.floor(sa.viewport.total / 4)
+                        sa.showView(quarter, quarter)
+                    }
+                    const linear = scenario.includes("linear")
+                    if (linear) Actions.click(Actions.popupItem(sa, "spectrumLinearScale"), "Linear")
+                    if (Actions.popupItem(sa, "spectrumDbmvScale").checked === linear)
+                        throw new Error("Wrong downstream scale")
+                    console.info("MERLIN_DS_SPECTRUM", sa.viewport.voltage_reference, sa.viewport.count)
+                    readyAt = Date.now()
+                    stage = "spectrum-image"
+                } else if (stage === "spectrum-image" && Date.now() - readyAt >= screenshotSettleMs) {
+                    stop()
+                    if (!renderRoot.grabToImage(result => Qt.exit(result.saveToFile(png) ? 0 : 1)))
+                        throw new Error("Could not capture the downstream spectrum")
+                }
+                return
+            }
             if (stage === "load" && scenario.includes("startup-footer")) {
                 if (!host.selectDirection(direction) || controls.direction !== direction || !controls.contextCurrent) return
                 const configured = !scenario.includes("empty")

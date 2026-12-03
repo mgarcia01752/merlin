@@ -113,7 +113,7 @@ pub(super) fn qam(
 /// * `budget` - Canonical counter covering simultaneous old/new presentation.
 ///
 /// # Returns
-/// An admitted SpectrumPlot-compatible linear normalized power/Hz viewport. All
+/// An admitted SpectrumPlot viewport with both density scales and original normalized power/Hz. All
 /// FFT/PSD/window/frequency values come from the public operation; no logarithm,
 /// electrical calibration or downstream PLC overlay is introduced in the adapter.
 /// Unsupported or insufficient history stays explicitly unavailable.

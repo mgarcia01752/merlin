@@ -19,7 +19,7 @@ RECEIVER_CASES = {
     "50k-13-no-history": "50khz/iuc-13.merlin.json",
     "50k-13-partial": "50khz/iuc-13.merlin.json",
 }
-EXPECTED_VIEWS = ("", "-light-compact", "-rx_input", "-rx_fft", "-rx_estimate",
+EXPECTED_VIEWS = ("", "-light-compact", "-rx_input", "-rx_input-linear", "-rx_fft", "-rx_estimate",
                   "-rx_equalized", "-rx_soft", "-fec", "-iuc_performance")
 OBSERVATION_ROOT = ROOT / "examples/workbench/upstream/full-width-iuc-performance"
 

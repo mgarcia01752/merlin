@@ -39,10 +39,7 @@ The backend calculates the centered complex-baseband PSD from a complete
 contiguous retained window, using the report's numerology. Metadata states the
 FFT length, sample rate, original first sample, window and units.
 
-Upstream uses **linear normalized complex-baseband power per Hz**. It does not
-inherit downstream electrical calibration or PLC bands. Scroll, drag or use the
-chart keyboard navigation to request original frequency-bin windows. Selected
-readouts retain the original frequency and power values.
+Select **dBmV** or **Linear** above the plot in either Workbench. The default dBmV view shows power spectral density in dBmV/Hz. Linear shows the same bins in mV²/Hz. The voltage reference appears beside the buttons. Upstream uses 1 mV RMS per normalized amplitude unit. Downstream uses the configured CMTS transmitter reference when available and the same 1 mV RMS simulator reference otherwise. Switching scales keeps the current tap, zoom and cursor. A zero-power bin appears at zero on Linear and as a gap on dBmV. Channel power is a separate, integrated reading. Scroll, drag or use the chart keyboard navigation to request original frequency-bin windows.
 
 A configured tap can lack enough retained samples, especially in a partial run.
 That state stays unavailable. To retain additional supported taps or samples,

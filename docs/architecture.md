@@ -2203,6 +2203,9 @@ count. Selecting a stage cannot regenerate a burst.
 [Requirement](requirements.md#req-us-cm-tx-ui-01) ·
 [Checklist](development/checklist.md#task-us-cm-tx-ui-01).
 
+<a id="shared-spectrum-display-scale"></a>
+**Shared spectrum display scale.** Both Spectrum dialogs use a shared Y-axis selector over the retained Rust observations. Downstream preserves its configured CMTS transmitter voltage calibration. When no electrical calibration is supplied, each direction uses 1 mV RMS per normalized unit as the labeled simulator reference. Linear shows mV²/Hz and dBmV shows dBmV/Hz. The selected scale applies to both the trace and cursor. A scale switch preserves the bin, FFT, frequency mapping, sample plane and viewport. [Requirement](requirements.md#req-wb-spectrum-scale-01) · [Checklist](development/checklist.md#task-wb-spectrum-scale-01).
+
 <a id="shared-workbench-run-controls"></a>
 **Shared startup simulation controls.** Both tabs use the upstream footer layout from the first launch. One responsive QML layout owns live status, Plan / Progress, Configure Workbench, Simulation Setup and the Start, Stop and Pause/Resume actions. Switching direction retains the order, labels and compact layout. Simulation Setup owns the direction's allocation/payload draft and shared grid. Downstream plans retain their per-profile scope. Upstream alone supplies the transmitting IUC. The respective native adapters retain ownership of planning, acceptance and execution. [Requirement](requirements.md#req-wb-run-controls-01) · [Checklist](development/checklist.md#task-wb-run-controls-01).
 
