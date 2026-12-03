@@ -44,6 +44,15 @@ pub mod bridge {
         /// Display points/labels or a structured diagnostic document.
         #[qinvokable]
         fn view(self: &TransmitterAnalyzer, start: i32, count: i32, capture_axis: bool) -> QString;
+        #[qinvokable]
+        fn view_rbw(
+            self: &TransmitterAnalyzer,
+            start: i32,
+            count: i32,
+            capture_axis: bool,
+            rbw_hz: u32,
+            window: u8,
+        ) -> QString;
         /// Queries completed-snapshot window timing and optional cable estimates.
         /// # Arguments
         /// * `velocity` - Cable VF in (0,1]; NaN explicitly means unknown.
@@ -99,6 +108,16 @@ pub mod bridge {
             start: i32,
             count: i32,
             capture_axis: bool,
+        ) -> QString;
+        #[qinvokable]
+        fn view_tap_rbw(
+            self: &TransmitterAnalyzer,
+            tap: i32,
+            start: i32,
+            count: i32,
+            capture_axis: bool,
+            rbw_hz: u32,
+            window: u8,
         ) -> QString;
     }
 }
@@ -219,6 +238,35 @@ impl bridge::TransmitterAnalyzer {
             .to_string(),
         )
     }
+    /// Acquires the selected time spectrum at the requested Hann RBW in Hz.
+    pub fn view_tap_rbw(
+        &self,
+        tap: i32,
+        start: i32,
+        count: i32,
+        capture_axis: bool,
+        rbw_hz: u32,
+        window: u8,
+    ) -> QString {
+        let settings = match crate::shared::presentation::spectrum_axis::acquisition(rbw_hz, window)
+        {
+            Ok(settings) => settings,
+            Err(error) => {
+                return QString::from(serde_json::json!({"points":[],"error":error}).to_string())
+            }
+        };
+        QString::from(
+            crate::transmitter_instruments::spectrum_with_rbw(
+                &self.rust().context,
+                tap,
+                start,
+                count,
+                capture_axis,
+                Some(settings),
+            )
+            .to_string(),
+        )
+    }
     /// Resolves accepted Rust snapshots and validates supported transmitter readiness.
     /// # Arguments
     /// * `settings` - Bounded accepted OCD settings document.
@@ -292,6 +340,31 @@ impl bridge::TransmitterAnalyzer {
             .as_deref()
             .map_or_else(TransmitterAnalyzerRust::unavailable_state, |model| {
                 model.view(start, count, capture_axis)
+            });
+        QString::from(view.to_string())
+    }
+    /// Acquires the selected time spectrum at the requested Hann RBW in Hz.
+    pub fn view_rbw(
+        &self,
+        start: i32,
+        count: i32,
+        capture_axis: bool,
+        rbw_hz: u32,
+        window: u8,
+    ) -> QString {
+        let settings = match crate::shared::presentation::spectrum_axis::acquisition(rbw_hz, window)
+        {
+            Ok(settings) => settings,
+            Err(error) => {
+                return QString::from(serde_json::json!({"points":[],"error":error}).to_string())
+            }
+        };
+        let view = self
+            .rust()
+            .model
+            .as_deref()
+            .map_or_else(TransmitterAnalyzerRust::unavailable_state, |model| {
+                model.view_with_rbw(start, count, capture_axis, Some(settings))
             });
         QString::from(view.to_string())
     }

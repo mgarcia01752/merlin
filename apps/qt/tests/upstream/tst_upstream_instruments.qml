@@ -454,6 +454,8 @@ Pane {
             compare(spectrumSpy.count, 1);
             compare(JSON.stringify(spectrumSpy.signalArguments[0][1]), JSON.stringify({
                 tap: "RxEqualized",
+                rbw_hz: 30000,
+                window: 0,
                 first: 0,
                 count: 0
             }));
@@ -471,6 +473,8 @@ Pane {
             mouseClick(child(spectrum, "upstreamSpectrumRefresh"));
             compare(JSON.stringify(spectrumSpy.signalArguments[0][1]), JSON.stringify({
                 tap: "TxGrid",
+                rbw_hz: 30000,
+                window: 0,
                 first: 20,
                 count: 40
             }));

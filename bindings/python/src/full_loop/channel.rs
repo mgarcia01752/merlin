@@ -18,9 +18,11 @@ impl PyFullLoopResult {
     /// # Errors
     /// Shared missing/stage/grid/work/window/calibration failures raise ApiError.
     #[pyo3(
-        text_signature = "($self, stage='tx.overlap_add.samples', snapshot=0, max_averages=32, start=0, count=0)"
+        text_signature = "($self, stage='tx.overlap_add.samples', snapshot=0, max_averages=32, start=0, count=0, *, rbw_hz=None,window=None)"
     )]
-    #[pyo3(signature=(stage="tx.overlap_add.samples",snapshot=0,max_averages=api::FullLoopSpectrumQuery::default().max_averages,start=0,count=0))]
+    #[pyo3(signature=(stage="tx.overlap_add.samples",snapshot=0,max_averages=api::FullLoopSpectrumQuery::default().max_averages,start=0,count=0,*,rbw_hz=None,window=None))]
+    // Preserve the positional Python contract and expose new settings as keywords.
+    #[allow(clippy::too_many_arguments)]
     fn calibrated_spectrum(
         &self,
         py: Python<'_>,
@@ -29,17 +31,24 @@ impl PyFullLoopResult {
         max_averages: usize,
         start: usize,
         count: usize,
+        rbw_hz: Option<u32>,
+        window: Option<&str>,
     ) -> PyResult<Py<PyAny>> {
+        let settings = crate::spectrum_settings(rbw_hz, window)?;
         let stage = crate::physical::stage_id(stage)?;
         let text = py
             .detach(|| {
-                let view = self.0.calibrated_spectrum(api::FullLoopSpectrumQuery {
+                let query = api::FullLoopSpectrumQuery {
                     stage,
                     snapshot,
                     max_averages,
                     start,
                     count,
-                })?;
+                };
+                let view = match settings {
+                    Some(rbw) => self.0.windowed_spectrum(query, None, rbw),
+                    None => self.0.calibrated_spectrum(query),
+                }?;
                 serde_json::to_string(&view).map_err(transport_error)
             })
             .map_err(error)?;
@@ -57,9 +66,11 @@ impl PyFullLoopResult {
     /// # Errors
     /// Unknown taps and shared sample/work/window/calibration failures raise ApiError.
     #[pyo3(
-        text_signature = "($self, tap='before_amplifier', snapshot=0, max_averages=32, start=0, count=0)"
+        text_signature = "($self, tap='before_amplifier', snapshot=0, max_averages=32, start=0, count=0, *, rbw_hz=None,window=None)"
     )]
-    #[pyo3(signature=(tap="before_amplifier",snapshot=0,max_averages=api::FullLoopSpectrumQuery::default().max_averages,start=0,count=0))]
+    #[pyo3(signature=(tap="before_amplifier",snapshot=0,max_averages=api::FullLoopSpectrumQuery::default().max_averages,start=0,count=0,*,rbw_hz=None,window=None))]
+    // Preserve the positional Python contract and expose new settings as keywords.
+    #[allow(clippy::too_many_arguments)]
     fn channel_spectrum(
         &self,
         py: Python<'_>,
@@ -68,7 +79,10 @@ impl PyFullLoopResult {
         max_averages: usize,
         start: usize,
         count: usize,
+        rbw_hz: Option<u32>,
+        window: Option<&str>,
     ) -> PyResult<Py<PyAny>> {
+        let settings = crate::spectrum_settings(rbw_hz, window)?;
         let tap = match tap {
             "before_amplifier" => api::FullLoopChannelTap::BeforeAmplifier,
             "after_amplifier" => api::FullLoopChannelTap::AfterAmplifier,
@@ -86,16 +100,17 @@ impl PyFullLoopResult {
         };
         let text = py
             .detach(|| {
-                let view = self.0.channel_spectrum(
-                    tap,
-                    api::FullLoopSpectrumQuery {
-                        stage,
-                        snapshot,
-                        max_averages,
-                        start,
-                        count,
-                    },
-                )?;
+                let query = api::FullLoopSpectrumQuery {
+                    stage,
+                    snapshot,
+                    max_averages,
+                    start,
+                    count,
+                };
+                let view = match settings {
+                    Some(rbw) => self.0.windowed_spectrum(query, Some(tap), rbw),
+                    None => self.0.channel_spectrum(tap, query),
+                }?;
                 serde_json::to_string(&view).map_err(transport_error)
             })
             .map_err(error)?;

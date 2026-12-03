@@ -98,6 +98,14 @@ fn sample_budget_capacity_preserves_the_actual_long_cp_legacy_spectrum_prefix() 
     let full = result
         .calibrated_spectrum(FullLoopSpectrumQuery::default())
         .unwrap();
+    for rbw in [30_000, 60_000] {
+        let selected = result
+            .windowed_spectrum(FullLoopSpectrumQuery::default(), None, rbw)
+            .unwrap();
+        assert_eq!(selected.first_sample, full.first_sample);
+        assert_eq!(selected.source_reference_plane, full.source_reference_plane);
+        assert!((selected.power.equivalent_noise_bandwidth_hz - f64::from(rbw)).abs() < 1e-6);
+    }
     // Independent original geometry: four (8192+1024)-sample blocks are 36864
     // samples/eight Welch windows. The legacy 32768 prefix holds seven windows.
     assert_eq!(full.available_samples, 36864);

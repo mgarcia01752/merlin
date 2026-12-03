@@ -95,15 +95,20 @@ pub(crate) fn viewport(
         .unwrap_or_else(|| {
             " · Relative channel power · set TX reference for calibrated channel power".into()
         });
+    let window_name = spectrum.acquisition.as_ref().map_or("Hann", |a| a.window);
+    let window_samples = spectrum
+        .acquisition
+        .as_ref()
+        .map_or(spectrum.fft_samples, |a| a.window_samples);
     let sample_rate_millions = f64::from(spectrum.sample_rate_hz) / SAMPLES_PER_MEGASAMPLE;
     let mut view = json!({"points":points,"x_ticks":x_ticks,
-        "start":start,"count":count,"total":spectrum.fft_samples,
+        "rbw_hz":spectrum.equivalent_noise_bandwidth_hz,"start":start,"count":count,"total":spectrum.fft_samples,
         "frequency_label":if capture_axis {
             "Capture frequency mapping (MHz) · no RF upconversion"
         } else {
             "Baseband frequency offset (MHz)"
         },
-        "summary":format!("{sample_rate_millions} MS/s · FFT {} · Hann · {} averages · bin {:.1} kHz · ENBW {:.1} kHz",
+        "summary":format!("{sample_rate_millions} MS/s · FFT {} · {window_name} · {window_samples} window samples · {} averages · bin {:.1} kHz · ENBW {:.1} kHz",
             spectrum.fft_samples,spectrum.averages,f64::from(spectrum.spacing_hz)/HERTZ_PER_KILOHERTZ,
             spectrum.equivalent_noise_bandwidth_hz/HERTZ_PER_KILOHERTZ),
         "detail":detail,"trace_label":"Peak trace and min/max envelope within each displayed bin group",
@@ -112,10 +117,13 @@ pub(crate) fn viewport(
     axes.annotate(&mut view, spectrum.millivolts_squared_per_unit);
     let first = usize::from(layout.plc_first_bin);
     let last = usize::from(layout.plc_end_exclusive) - 1;
-    if last >= start && first < start + count {
+    let ratio = f64::from(layout.spacing_hz) / f64::from(spectrum.spacing_hz);
+    let first_analysis = first as f64 * ratio;
+    let last_analysis = last as f64 * ratio;
+    if last_analysis >= start as f64 && first_analysis < (start + count) as f64 {
         let denominator = (count - 1) as f64;
-        view["bands"] = json!([{"first":((first as f64-start as f64)/denominator).clamp(0.0,1.0),
-            "last":((last as f64-start as f64)/denominator).clamp(0.0,1.0),"label":"PLC"}]);
+        view["bands"] = json!([{"first":((first_analysis-start as f64)/denominator).clamp(0.0,1.0),
+            "last":((last_analysis-start as f64)/denominator).clamp(0.0,1.0),"label":"PLC"}]);
         view["plc_summary"] = json!(format!("PLC shaded · first–last bins {first}–{last}"));
     }
     view

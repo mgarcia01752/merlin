@@ -130,7 +130,7 @@ WorkbenchDialog {
     QtObject {
         id: spectrumProxy
         function cancel() {}
-        function view(start,count,captureAxis) { return dialog.backend.view_tap(dialog.presentationCoverage.value.tap,start,count,captureAxis) }
+        function view(start,count,captureAxis,rbwHz,windowIndex) { return dialog.backend.view_tap_rbw(dialog.presentationCoverage.value.tap,start,count,captureAxis,rbwHz,windowIndex) }
     }
     SpectrumAnalyzerDialog {
         id: spectrum; theme: dialog.theme; backend: spectrumProxy; state: dialog.spectrumState

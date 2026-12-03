@@ -203,22 +203,19 @@ fn original_point_identity_stays_lossless_beyond_javascript_integer_precision() 
 
 #[test]
 fn both_numerologies_use_actual_linear_psd_and_original_frequency_bins_without_plc_overlay() {
-    for (bytes, fft, spacing) in [(SOURCE_50, 2048, 50_000), (SOURCE_25, 4096, 25_000)] {
+    for bytes in [SOURCE_50, SOURCE_25] {
         let report = actual_report(bytes);
         let budget = budget();
         let source = report
-            .spectrum(
-                Tap::TxOutput,
-                report
-                    .configuration
-                    .us_configuration
-                    .waveform()
-                    .numerology(),
-            )
+            .windowed_spectrum(Tap::TxOutput, merlin::upstream::DEFAULT_RBW_HZ)
             .unwrap();
+        let fft = source.fft_len;
+        let spacing = source.sample_rate_hz / fft as u32;
         let value = spectrum(
             &report,
             SpectrumRequest {
+                rbw_hz: merlin::upstream::DEFAULT_RBW_HZ,
+                window: 0,
                 tap: Tap::TxOutput,
                 first: 0,
                 count: 3,
@@ -228,7 +225,7 @@ fn both_numerologies_use_actual_linear_psd_and_original_frequency_bins_without_p
         .unwrap();
         let display = &value.value().snapshot;
         assert_eq!(display["metadata"]["fft_len"], fft);
-        assert_eq!(display["metadata"]["analysis_window"], "rectangular");
+        assert_eq!(display["metadata"]["analysis_window"], "Hann");
         assert_eq!(
             display["metadata"]["units"],
             "normalized-complex-baseband-power-per-hz"
@@ -270,6 +267,8 @@ fn both_numerologies_use_actual_linear_psd_and_original_frequency_bins_without_p
         let single = spectrum(
             &report,
             SpectrumRequest {
+                rbw_hz: merlin::upstream::DEFAULT_RBW_HZ,
+                window: 0,
                 tap: Tap::TxOutput,
                 first: fft - 1,
                 count: 1,
@@ -300,6 +299,8 @@ fn missing_history_is_explicit_but_bad_copy_or_viewport_bounds_reject() {
     let spectrum = spectrum(
         &report,
         SpectrumRequest {
+            rbw_hz: merlin::upstream::DEFAULT_RBW_HZ,
+            window: 0,
             tap: Tap::TxOutput,
             first: 0,
             count: 0,
@@ -323,8 +324,10 @@ fn missing_history_is_explicit_but_bad_copy_or_viewport_bounds_reject() {
     assert!(super::spectrum(
         &available,
         SpectrumRequest {
+            rbw_hz: merlin::upstream::DEFAULT_RBW_HZ,
+            window: 0,
             tap: Tap::TxOutput,
-            first: 2048,
+            first: usize::MAX,
             count: 1
         },
         &budget
@@ -338,6 +341,8 @@ fn exact_current_payload_admission_overlaps_and_final_drop_release_only_the_view
     let original = report.to_json().unwrap();
     let budget = budget();
     let request = SpectrumRequest {
+        rbw_hz: merlin::upstream::DEFAULT_RBW_HZ,
+        window: 0,
         tap: Tap::TxOutput,
         first: 0,
         count: 3,

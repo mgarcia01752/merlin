@@ -48,7 +48,11 @@ impl TransformPlan {
     /// Reusable O(N) plan; each execution owns its O(N) result allocation.
     #[inline]
     pub fn new(size: TransformSize) -> Self {
-        let length = size.samples();
+        Self::from_length(size.samples())
+    }
+
+    pub(crate) fn from_length(length: usize) -> Self {
+        debug_assert!(length.is_power_of_two());
         let bits = length.trailing_zeros();
         Self {
             order: (0..length)

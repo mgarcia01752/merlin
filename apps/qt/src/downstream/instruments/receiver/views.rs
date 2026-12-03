@@ -25,6 +25,17 @@ pub(crate) fn spectrum(
     count: i32,
     capture_axis: bool,
 ) -> Result<Value, String> {
+    spectrum_with_rbw(context, tap, start, count, capture_axis, None)
+}
+
+pub(crate) fn spectrum_with_rbw(
+    context: &Context,
+    tap: i32,
+    start: i32,
+    count: i32,
+    capture_axis: bool,
+    rbw_hz: Option<merlin::downstream::SpectrumSettings>,
+) -> Result<Value, String> {
     let result = latest(context).ok_or("Run the closed loop to retain RX samples.")?;
     // Stable widget protocol: channel output, framing, CP removal, then FFT.
     // These ordinals select existing public observations; they are not PHY limits.
@@ -40,10 +51,10 @@ pub(crate) fn spectrum(
             result.backend(),
             stage,
             None,
-            start,
-            count,
+            (start, count),
             capture_axis,
             "Retained contiguous RX samples from the completed/partial run",
+            rbw_hz,
         );
     }
     let observation = result

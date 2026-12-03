@@ -19,6 +19,8 @@ use serde_json::{json, Value};
 /// # Errors
 /// Public request failure or inconsistent/nonfinite source/viewport metadata.
 pub(super) fn project(report: &BatchReport, request: SpectrumRequest) -> Result<Value, String> {
+    let settings =
+        crate::shared::presentation::spectrum_axis::acquisition(request.rbw_hz, request.window)?;
     let mode = report
         .configuration
         .us_configuration
@@ -33,7 +35,7 @@ pub(super) fn project(report: &BatchReport, request: SpectrumRequest) -> Result<
         .copied()
         .filter(|tap| common::time_tap(*tap))
     {
-        let result = report.spectrum(tap, mode);
+        let result = report.windowed_spectrum(tap, settings);
         // A declared retained tap may still lack a complete contiguous window in
         // a partial report. Query actual availability instead of promising a PSD.
         if let Err(error) = &result {
@@ -49,9 +51,9 @@ pub(super) fn project(report: &BatchReport, request: SpectrumRequest) -> Result<
     let mut display = common::envelope(
         "spectrum",
         json!({"taps":choices}),
-        json!({"tap":request.tap,"first":request.first,"count":request.count}),
+        json!({"tap":request.tap,"rbw_hz":request.rbw_hz,"window":request.window,"first":request.first,"count":request.count}),
     );
-    let source = match selected.unwrap_or_else(|| report.spectrum(request.tap, mode)) {
+    let source = match selected.unwrap_or_else(|| report.windowed_spectrum(request.tap, settings)) {
         Ok(source) => source,
         Err(error @ merlin::upstream::PhyError::Unsupported { field })
             if request.tap == Tap::RxInput
@@ -60,8 +62,8 @@ pub(super) fn project(report: &BatchReport, request: SpectrumRequest) -> Result<
             let mut unavailable = common::unavailable(display, error)?;
             unavailable["metadata"]["reason"] = field.into();
             unavailable["message"] = format!(
-                "RX spectrum needs a contiguous window of {} received samples. This run did not retain that window.",
-                mode.fft_len()
+                "RX spectrum needs a longer contiguous recording for {} kHz RBW. Select a wider RBW in Details.",
+                request.rbw_hz / 1000
             )
             .into();
             return Ok(unavailable);
@@ -69,6 +71,16 @@ pub(super) fn project(report: &BatchReport, request: SpectrumRequest) -> Result<
         Err(error) => return common::unavailable(display, error),
     };
     display["metadata"] = common::report_metadata(report);
+    let acquisition = source
+        .acquisition
+        .as_ref()
+        .ok_or("Missing spectrum acquisition metadata.")?;
+    display["metadata"]["requested_rbw_hz"] = request.rbw_hz.into();
+    display["metadata"]["achieved_rbw_hz"] = acquisition.achieved_rbw_hz.into();
+    display["metadata"]["window_samples"] = acquisition.window_samples.into();
+    display["metadata"]["averages"] = acquisition.averages.into();
+    display["metadata"]["bin_spacing_hz"] =
+        (f64::from(source.sample_rate_hz) / source.fft_len as f64).into();
     display["metadata"]["tap"] = json!(source.tap);
     display["metadata"]["identity"] = json!({"run":source.identity.run.to_string(),
         "generation":source.identity.generation.to_string(),"grant":source.identity.grant.to_string()});
@@ -81,11 +93,12 @@ pub(super) fn project(report: &BatchReport, request: SpectrumRequest) -> Result<
         "Actual retained contiguous time samples at the selected tap; centered complex baseband."
             .into();
     let context = if source.tap == Tap::RxInput {
-        super::receiver::carrier_context(report, 0, source.fft_len)?
+        super::receiver::carrier_context(report, 0, mode.fft_len())?
     } else {
         None
     };
     display["viewport"] = viewport(&source, context.as_ref(), request.first, request.count)?;
+    display["viewport"]["rbw_hz"] = acquisition.achieved_rbw_hz.into();
     Ok(display)
 }
 
@@ -124,18 +137,40 @@ fn viewport(
             (index - first) as f64 / (count - 1) as f64
         }
     };
-    let rf = |index: usize| context.and_then(|snapshot| snapshot.carriers.get(index)?.frequency_hz);
-    let frequency = |index: usize| rf(index).map_or(source.frequency_hz[index], |hz| hz as f64);
-    let physical = rf(first).is_some();
-    let points: Vec<_> = (first..first + count)
-        .map(|index| {
+    // Anchor the independent analyzer grid to a known physical carrier.
+    let origin = context.and_then(|snapshot| {
+        let spacing = f64::from(source.sample_rate_hz) / snapshot.carriers.len() as f64;
+        snapshot
+            .carriers
+            .iter()
+            .enumerate()
+            .find_map(|(bin, carrier)| {
+                carrier
+                    .frequency_hz
+                    .map(|hz| hz as f64 - bin as f64 * spacing)
+            })
+    });
+    let frequency = |index: usize| {
+        origin.map_or(source.frequency_hz[index], |first_hz| {
+            first_hz + source.frequency_hz[index] - source.frequency_hz[0]
+        })
+    };
+    let physical = origin.is_some();
+    // Keep full-span views within the same bounded presentation budget as a 2K trace.
+    const MAX_PLOT_POINTS: usize = 2048;
+    let width = count.div_ceil(MAX_PLOT_POINTS);
+    let points: Vec<_> = source.power_per_hz[first..first+count].chunks(width).enumerate()
+        .map(|(column, bins)| {
+            let offset = bins.iter().enumerate().max_by(|left,right| left.1.total_cmp(right.1)).unwrap().0;
+            let index = first + column * width + offset;
+            let minimum = bins.iter().copied().fold(f64::INFINITY, f64::min) * voltage_scale;
             let power = source.power_per_hz[index];
             let density = power * voltage_scale;
             let db = density_dbmv(density);
             let y = axes.db_y(db);
             let linear_y = axes.linear_y(density);
             let level = db.map_or_else(|| "−∞ (zero)".to_owned(), |v| format!("{v:.2}"));
-            json!({"x":x(index),"y":y,"minimum_y":y,"linear_y":linear_y,"linear_minimum_y":linear_y,"gap":false,"bin":index,
+            json!({"x":x(index),"y":y,"minimum_y":axes.db_y(density_dbmv(minimum)),"linear_y":linear_y,"linear_minimum_y":axes.linear_y(minimum),"gap":false,"bin":index,
             "frequency_hz":frequency(index),"baseband_frequency_hz":source.frequency_hz[index],"power_per_hz":power,
             "readout":format!("{} Hz · {level} dBmV/Hz",frequency(index)),
             "linear_readout":format!("{} Hz · {density:.4e} mV²/Hz",frequency(index))})
@@ -153,7 +188,7 @@ fn viewport(
         })
         .collect();
     let mut view = json!({"points":points,"x_ticks":x_ticks,"bands":[],
-        "acquisition":format!("{} window · {} samples",source.analysis_window,source.fft_len),
+        "acquisition":format!("{} window · {} FFT bins",source.analysis_window,source.fft_len),
         "frequency_label":if physical {"Physical frequency (MHz)"} else {"Centered baseband frequency (MHz)"},"start":first,"count":count,"total":total});
     axes.annotate(&mut view, None);
     Ok(view)

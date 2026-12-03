@@ -46,6 +46,7 @@ pub struct FullLoopSpectrum {
 
 /// Internal full-resolution observation shared by normalized and electrical-unit views.
 pub(super) struct PreparedSpectrum {
+    pub(super) window_samples: usize,
     pub context: FullLoopStageContext,
     pub first_sample: u64,
     pub available_samples: usize,
@@ -67,7 +68,7 @@ impl FullLoopResult {
     /// Rejects frequency-domain stages, invalid work/viewports, unavailable or fewer than N
     /// retained samples. Gaps stop accumulation; no zero padding, interpolation or hidden run.
     pub fn spectrum(&self, query: FullLoopSpectrumQuery) -> ApiResult<FullLoopSpectrum> {
-        let prepared = self.prepare_spectrum(&query, 1.0)?;
+        let prepared = self.prepare_spectrum(&query, 1.0, None)?;
         Ok(FullLoopSpectrum {
             stage: query.stage,
             context: prepared.context,
@@ -91,6 +92,7 @@ impl FullLoopResult {
         &self,
         query: &FullLoopSpectrumQuery,
         amplitude: f64,
+        rbw_hz: Option<crate::api::SpectrumSettings>,
     ) -> ApiResult<PreparedSpectrum> {
         let reference_plane = match query.stage {
             FullLoopStage::TxIfft => "tx_after_ifft_before_prefix",
@@ -125,8 +127,16 @@ impl FullLoopResult {
             .ok_or_else(|| {
                 super::super::super::error::invalid("Retained PSD has no sample origin")
             })?;
-        let length = grid.spacing.fft_samples() as usize;
-        let limit = length + (query.max_averages - 1) * (length / owner::WELCH_HOP_DIVISOR);
+        let plan = rbw_hz.map(owner::analysis_plan).transpose()?;
+        let length = plan
+            .as_ref()
+            .map_or(grid.spacing.fft_samples() as usize, |plan| {
+                plan.window_samples()
+            });
+        let sample_budget =
+            |window| window + (query.max_averages - 1) * (window / owner::WELCH_HOP_DIVISOR);
+        let limit = sample_budget(length)
+            .min(length.max(sample_budget(grid.spacing.fft_samples() as usize)));
         let join = matches!(
             query.stage,
             FullLoopStage::TxOverlap
@@ -168,8 +178,12 @@ impl FullLoopResult {
                     crate::signal_processing::channel::spectrum::scale_iq(*sample, amplitude)?;
             }
         }
-        let spectrum = owner::estimate(grid.spacing, grid.zero_frequency_hz, &samples)?;
+        let spectrum = match plan {
+            Some(plan) => owner::estimate_windowed(&plan, grid.zero_frequency_hz, &samples)?,
+            None => owner::estimate(grid.spacing, grid.zero_frequency_hz, &samples)?,
+        };
         Ok(PreparedSpectrum {
+            window_samples: length,
             context: first.context.clone(),
             first_sample,
             available_samples: samples.len(),

@@ -63,6 +63,17 @@ pub(crate) fn spectrum(
     count: i32,
     capture_axis: bool,
 ) -> Value {
+    spectrum_with_rbw(context, tap, start, count, capture_axis, None)
+}
+
+pub(crate) fn spectrum_with_rbw(
+    context: &Context,
+    tap: i32,
+    start: i32,
+    count: i32,
+    capture_axis: bool,
+    rbw_hz: Option<merlin::downstream::SpectrumSettings>,
+) -> Value {
     let get = || -> Result<Value, String> {
         if !(CHANNEL_BEFORE_AMPLIFIER_TAP..=CHANNEL_RECEIVER_INPUT_TAP).contains(&tap) {
             return Err("Invalid TapPoint.".into());
@@ -85,10 +96,10 @@ pub(crate) fn spectrum(
             result.backend(),
             stage,
             Some(boundary),
-            start,
-            count,
+            (start, count),
             capture_axis,
             NAMES[tap as usize],
+            rbw_hz,
         )?;
         if tap == CHANNEL_RECEIVER_INPUT_TAP {
             if let Some(level) = view["channel_power"]["equivalent_dbmv_per_6mhz"].as_f64() {
@@ -185,11 +196,12 @@ pub(crate) fn observed_spectrum(
     result: &FullLoopResult,
     stage: FullLoopStage,
     tap: Option<FullLoopChannelTap>,
-    start: i32,
-    count: i32,
+    bins: (i32, i32),
     capture_axis: bool,
     detail: &str,
+    rbw_hz: Option<merlin::downstream::SpectrumSettings>,
 ) -> Result<Value, String> {
+    let (start, count) = bins;
     let transmission = &result.inputs().transmission;
     let query = FullLoopSpectrumQuery {
         stage,
@@ -198,9 +210,10 @@ pub(crate) fn observed_spectrum(
             .map_err(|error| error.to_string())?,
         ..Default::default()
     };
-    let observe = |query| match tap {
-        Some(tap) => result.channel_spectrum(tap, query),
-        None => result.calibrated_spectrum(query),
+    let observe = |query| match (rbw_hz, tap) {
+        (Some(rbw), tap) => result.windowed_spectrum(query, tap, rbw),
+        (None, Some(tap)) => result.channel_spectrum(tap, query),
+        (None, None) => result.calibrated_spectrum(query),
     };
     let full = observe(query.clone())
         .map_err(|error| error.to_string())?

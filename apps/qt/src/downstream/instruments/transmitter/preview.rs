@@ -402,7 +402,17 @@ impl Analyzer {
     /// At most 2048 points, normalized drawing coordinates and formatted readouts.
     /// Invalid requests return an error document without changing scientific results.
     pub(crate) fn view(&self, start: i32, count: i32, capture_axis: bool) -> Value {
-        match self.viewport(start, count, capture_axis) {
+        self.view_with_rbw(start, count, capture_axis, None)
+    }
+
+    pub(crate) fn view_with_rbw(
+        &self,
+        start: i32,
+        count: i32,
+        capture_axis: bool,
+        rbw_hz: Option<merlin::downstream::SpectrumSettings>,
+    ) -> Value {
+        match self.viewport(start, count, capture_axis, rbw_hz) {
             Ok(view) => view,
             Err(error) => json!({"error":error,"points":[],"x_ticks":[],"y_ticks":[]}),
         }
@@ -538,7 +548,13 @@ impl Analyzer {
         self.notice = "";
     }
 
-    fn viewport(&self, start: i32, count: i32, capture_axis: bool) -> Result<Value, String> {
+    fn viewport(
+        &self,
+        start: i32,
+        count: i32,
+        capture_axis: bool,
+        rbw_hz: Option<merlin::downstream::SpectrumSettings>,
+    ) -> Result<Value, String> {
         let result = self
             .result
             .as_deref()
@@ -551,25 +567,31 @@ impl Analyzer {
             .ok_or("No accepted TX configuration.")?;
         let info = result.info();
         let start = usize::try_from(start).map_err(|_| "Invalid spectrum start.")?;
-        // Preserve the original UI zero-count convention: full FFT width, not remaining bins.
+        let channel = ChannelConfiguration::new(ChannelConfigurationInput::default())
+            .map_err(|cause| cause.message().to_owned())?;
+        let observe = |first, count| {
+            match rbw_hz {
+                Some(rbw) => result.windowed_spectrum(&channel, rbw, first, count),
+                None => result.calibrated_spectrum(&channel, first, count),
+            }
+            .map_err(|cause| cause.message().to_owned())
+        };
+        let full = observe(0, 0)?;
         let count = if count == 0 {
-            info.settings.subcarrier_spacing.fft_samples() as usize
+            full.fft_samples
         } else {
             usize::try_from(count).map_err(|_| "Invalid spectrum count.")?
         };
         if count < MIN_SPECTRUM_DISPLAY_BINS {
             return Err("Display at least two spectrum bins.".into());
         }
-        let channel = ChannelConfiguration::new(ChannelConfigurationInput::default())
-            .map_err(|cause| cause.message().to_owned())?;
-        let spectrum = result
-            .calibrated_spectrum(&channel, start, count)
-            .map_err(|cause| cause.message().to_owned())?;
-        let full = result
-            .calibrated_spectrum(&channel, 0, 0)
-            .map_err(|cause| cause.message().to_owned())?;
+        let selected = if start == 0 && count == full.fft_samples {
+            None
+        } else {
+            Some(observe(start, count)?)
+        };
         Ok(crate::shared::presentation::spectrum::viewport(
-            &spectrum,
+            selected.as_ref().unwrap_or(&full),
             &full,
             &prepared.layout,
             start,

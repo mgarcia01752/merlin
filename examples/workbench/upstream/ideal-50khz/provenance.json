@@ -22,7 +22,7 @@
     {
       "file": "workbench.merlin.json",
       "bytes": 4409,
-      "sha256": "7156e5f4be94ac96fcacaa9d8fee117340c5e6982d6e4fc34ef82b7109eb6460"
+      "sha256": "ab8bde71873a5fb48e69c1927ed1ed1d409cd61680520a91491dd3960afb6689"
     },
     {
       "file": "README.md",
@@ -32,7 +32,7 @@
     {
       "file": "payload-1500-bytes.merlin.json",
       "bytes": 4505,
-      "sha256": "4b8c80c8f65481d1071f838f88343174c7fb01589f0de7ad66c6d32941a3d635",
+      "sha256": "d894c22732532f082e0ce52c50892e6f7983d0c717db5e570a874c402394c879",
       "description": "MERLIN payload example, same scientific inputs as workbench.merlin.json."
     }
   ],

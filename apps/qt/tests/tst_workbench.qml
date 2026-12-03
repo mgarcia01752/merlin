@@ -125,6 +125,8 @@ Pane {
         }
         function channel_qam(first,last) {return JSON.stringify({available:false,points:[],reason:"No TX bins retained"})}
         function spectrum_tap(tap) { return JSON.stringify({has_result:false,can_generate:false,busy:false,tap_name:["TX IFFT","TX Cyclic Prefix","TX Window","TX Output"][tap],tap_id:["tx.ifft.samples","tx.cp.samples","tx.window.samples","tx.overlap_add.samples"][tap],result_token:"",reason:"Use Start to capture TX samples"}) }
+        function view_rbw(start,count,axis,rbwHz) { return view(start,count,axis) }
+        function view_tap_rbw(tap,start,count,axis,rbwHz) { return view_tap(tap,start,count,axis) }
         function view_tap(tap,start,count,captureAxis) { return view(start,count,captureAxis) }
         function poll() { return JSON.stringify({status: ready ? "complete" : "attention", reason: ready ? "Accepted source, profile and settings form a transmitter" : "Accept compatible OCD, DPD and PRBS-TX inputs to configure the transmitter.", tap_name: "TX Output", tap_id: "tx.overlap_add.samples", tap_description: "Complex baseband I/Q before channel", busy: busy, can_generate: ready && !busy, has_result: resultAvailable, result_token: token, progress: busy ? 0.5 : 0, message: ""}) }
         function timing(velocity) {
@@ -143,6 +145,7 @@ Pane {
         function power_current(){return JSON.stringify(power)}
         function power_apply(document){const draft=JSON.parse(document);if(draft.amplifier_gain_db<0 || draft.attenuation_db<0){return "Invalid gain"};power=draft;return ""}
         function tap_state(tap){return JSON.stringify({has_result:false,can_generate:false,tap_name:["Before Amplifier","After Amplifier","Channel Output / RX Input"][tap],reason:"No retained data",result_token:""})}
+        function tap_spectrum_rbw(tap,start,count,axis,rbwHz){return tap_spectrum(tap,start,count,axis)}
         function tap_spectrum(tap,start,count,axis){return JSON.stringify({points:[],total:8192,start:start,count:count || 8192,channel_power_text:"Channel Power: Test"})}
         function tap_qam(tap,query){return JSON.stringify({available:false,points:[],reason:"No retained data"})}
 
@@ -1028,17 +1031,14 @@ Pane {
             transmitterBackend.finish()
             tryVerify(() => dialog.viewport.points.length === 3)
             tryCompare(findChild(dialog.footer,"saCancel"),"visible",false)
-            const details=findChild(dialog,"saAcquisitionDetails")
-            verify(details!==null)
-            compare(details.visible,true)
-            const canvas=findChild(dialog,"saCanvas")
-            tryVerify(() => details.mapToItem(window,0,0).y >= canvas.mapToItem(window,0,canvas.height).y)
-            const toggle=findChild(dialog,"saDetailsToggle")
-            mouseClick(toggle)
-            compare(details.visible,false)
+            const details=findChild(dialog.contentItem,"saSpectrumPlot").detailsPopup
+            verify(!details.visible)
+            verify(!findChild(dialog.contentItem,"saAcquisitionDetails").visible)
+            mouseClick(findChild(dialog.footer,"saDetails"))
+            tryCompare(details,"opened",true)
             compare(dialog.viewport.points.length,3)
-            mouseClick(toggle)
-            compare(details.visible,true)
+            details.close()
+            tryCompare(details,"visible",false)
             compare(findChild(dialog, "saReadout"), null)
             compare(findChild(dialog, "saStatus"), null)
             const timingPanel = findChild(dialog, "saTimingPanel")

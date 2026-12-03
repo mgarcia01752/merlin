@@ -36,17 +36,23 @@ impl PyTransmitterPreview {
     /// Owned PSD and zoom-independent full-band power before the amplifier; GIL released.
     /// # Errors
     /// Shared original geometry, viewport and calibration failures raise ApiError.
-    #[pyo3(signature=(channel,start=0,count=0))]
+    #[pyo3(signature=(channel,start=0,count=0,*,rbw_hz=None,window=None))]
     fn calibrated_spectrum(
         &self,
         py: Python<'_>,
         channel: &crate::channel::PyChannelConfiguration,
         start: usize,
         count: usize,
+        rbw_hz: Option<u32>,
+        window: Option<&str>,
     ) -> PyResult<Py<PyAny>> {
+        let settings = crate::spectrum_settings(rbw_hz, window)?;
         let text = py
             .detach(|| {
-                let view = self.0.calibrated_spectrum(&channel.0, start, count)?;
+                let view = match settings {
+                    Some(rbw) => self.0.windowed_spectrum(&channel.0, rbw, start, count),
+                    None => self.0.calibrated_spectrum(&channel.0, start, count),
+                }?;
                 serde_json::to_string(&view).map_err(transport_error)
             })
             .map_err(error)?;

@@ -150,6 +150,20 @@ pub fn channel_power(
         return Err(invalid("Channel power integration overflow."));
     }
     let bandwidth_hz = (last - first + 1) as f64 * f64::from(spectrum.spacing_hz);
+    power_reading(conditioning, first, last, power, bandwidth_hz)
+}
+
+pub(super) fn power_reading(
+    conditioning: &PowerConditioning,
+    first: usize,
+    last: usize,
+    power: f64,
+    bandwidth_hz: f64,
+) -> Result<ChannelPower, SimulationError> {
+    conditioning.validate()?;
+    if !power.is_finite() {
+        return Err(invalid("Channel power integration overflow."));
+    }
     let dbmv = conditioning
         .millivolts_squared_per_unit()
         .filter(|_| power > 0.0)

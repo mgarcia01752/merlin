@@ -58,6 +58,28 @@ fn idle_calibrated_spectrum_keeps_full_band_power_zoom_independent_and_does_not_
     })
     .unwrap();
     let full = output.calibrated_spectrum(&channel, 0, 0).unwrap();
+    // The physical band and RF origin stay fixed on the independent analysis grid.
+    for rbw in [30_000, 60_000] {
+        let observed = output
+            .windowed_spectrum(&channel, rbw, VIEW_START_BIN, VIEW_BIN_COUNT)
+            .unwrap();
+        assert!((observed.equivalent_noise_bandwidth_hz - f64::from(rbw)).abs() < 1e-6);
+        assert_eq!(observed.spacing_hz, 12_500);
+        assert_eq!(observed.zero_frequency_hz, full.zero_frequency_hz);
+        assert_eq!(
+            observed.channel_power.bandwidth_hz,
+            full.channel_power.bandwidth_hz
+        );
+        assert_eq!(
+            observed.channel_power.first_bin,
+            full.channel_power.first_bin
+        );
+        assert_eq!(observed.channel_power.last_bin, full.channel_power.last_bin);
+        assert_eq!(
+            observed.millivolts_squared_per_unit,
+            full.millivolts_squared_per_unit
+        );
+    }
     let zoom = output
         .calibrated_spectrum(&channel, VIEW_START_BIN, VIEW_BIN_COUNT)
         .unwrap();

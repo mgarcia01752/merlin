@@ -185,6 +185,16 @@ pub mod bridge {
             count: i32,
             capture_axis: bool,
         ) -> QString;
+        #[qinvokable]
+        fn tap_spectrum_rbw(
+            self: &MeasurementInputs,
+            tap: i32,
+            start: i32,
+            count: i32,
+            capture_axis: bool,
+            rbw_hz: u32,
+            window: u8,
+        ) -> QString;
         /// Returns bounded raw I/Q from the selected TapPoint and bin window.
         #[qinvokable]
         fn tap_qam(self: &MeasurementInputs, tap: i32, query: &QString) -> QString;
@@ -848,6 +858,35 @@ impl bridge::MeasurementInputs {
                 start,
                 count,
                 capture_axis,
+            )
+            .to_string(),
+        )
+    }
+    /// Acquires the selected time spectrum at the requested Hann RBW in Hz.
+    pub fn tap_spectrum_rbw(
+        &self,
+        tap: i32,
+        start: i32,
+        count: i32,
+        capture_axis: bool,
+        rbw_hz: u32,
+        window: u8,
+    ) -> QString {
+        let settings = match crate::shared::presentation::spectrum_axis::acquisition(rbw_hz, window)
+        {
+            Ok(settings) => settings,
+            Err(error) => {
+                return QString::from(serde_json::json!({"points":[],"error":error}).to_string())
+            }
+        };
+        QString::from(
+            crate::downstream::instruments::channel::spectrum_with_rbw(
+                &self.rust().context,
+                tap,
+                start,
+                count,
+                capture_axis,
+                Some(settings),
             )
             .to_string(),
         )

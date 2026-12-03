@@ -32,10 +32,21 @@ pub struct ChannelSpectrumBucket {
     pub maximum_db: Option<f64>,
 }
 
+/// Parameters used for a bandwidth-selected acquisition on actual time samples.
+#[derive(Serialize)]
+pub struct WindowAcquisition {
+    pub window: &'static str,
+    pub window_samples: usize,
+    pub requested_rbw_hz: u32,
+}
+
 /// Existing PSD with explicit electrical units and full-band power independent of viewport.
 #[derive(Serialize)]
 #[non_exhaustive]
 pub struct ChannelSpectrum {
+    /// Acquisition window and sample count for bandwidth-selected queries.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub acquisition: Option<WindowAcquisition>,
     pub reference_plane: &'static str,
     pub density_units: &'static str,
     pub bucket_units: &'static str,
@@ -74,8 +85,11 @@ pub(crate) fn view(
     start: usize,
     count: usize,
 ) -> Result<ChannelSpectrum, SimulationError> {
-    if spectrum.fft_samples != layout.static_roles().len()
-        || spectrum.spacing_hz != layout.subcarrier_spacing().frequency_hz()
+    if spectrum.fft_samples != spectrum.density.len()
+        || spectrum
+            .fft_samples
+            .checked_mul(spectrum.spacing_hz as usize)
+            != Some(SAMPLE_RATE_HZ as usize)
         || Some(spectrum.zero_frequency_hz) != layout.frequency_hz(0)
         || spectrum
             .density
@@ -96,7 +110,29 @@ pub(crate) fn view(
         .next()
         .ok_or_else(|| invalid("Channel has no occupied physical band"))?;
     let last = active.last().unwrap_or(first);
-    let reading = channel_power(spectrum, first, last, power)?;
+    let phy_bin_hz = f64::from(layout.subcarrier_spacing().frequency_hz());
+    let analysis_bin_hz = f64::from(spectrum.spacing_hz);
+    let reading = if analysis_bin_hz == phy_bin_hz {
+        channel_power(spectrum, first, last, power)?
+    } else {
+        // Integrate each analysis bin only over its overlap with the original
+        // occupied PHY band. The FFT's lowest bin straddles the Nyquist seam.
+        let lower = (first as f64 - 0.5) * phy_bin_hz;
+        let upper = (last as f64 + 0.5) * phy_bin_hz;
+        let overlap = |center: f64| {
+            ((center + analysis_bin_hz / 2.0).min(upper)
+                - (center - analysis_bin_hz / 2.0).max(lower))
+            .max(0.0)
+        };
+        let integrated = spectrum
+            .density
+            .iter()
+            .enumerate()
+            .map(|(bin, density)| density * overlap(bin as f64 * analysis_bin_hz))
+            .sum::<f64>()
+            + spectrum.density[0] * overlap(f64::from(SAMPLE_RATE_HZ));
+        super::power::power_reading(power, first, last, integrated, upper - lower)?
+    };
     let scale = power.millivolts_squared_per_unit();
     let mut calibrated = spectrum.clone();
     if let Some(scale) = scale {
@@ -126,6 +162,7 @@ pub(crate) fn view(
         })
         .collect();
     Ok(ChannelSpectrum {
+        acquisition: None,
         reference_plane,
         density_units: if scale.is_some() {
             "millivolts_squared_per_hz"

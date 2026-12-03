@@ -36,31 +36,103 @@ ColumnLayout {
     onSelectedIndexChanged: plot.requestPaint()
     spacing: 6
     ButtonGroup { id: scaleGroup }
-    RowLayout {
-        Layout.fillWidth: true
-        RadioButton {
-            objectName: "spectrumDbmvScale"
-            visible: chart.hasDensityScales
-            text: qsTr("dBmV")
-            ButtonGroup.group: scaleGroup
-            checked: !chart.linearScale
-            onClicked: chart.linearScale = false
+    property var metadataRows: []
+    property bool adjustableRbw: false
+    readonly property int defaultRbwHz: 30000
+    readonly property int hertzPerKilohertz: 1000
+    property int requestedRbwHz: defaultRbwHz
+    property int requestedWindow: 0
+    signal rbwRequested(int hz, int windowIndex)
+    property WorkbenchDialog detailsPopup: WorkbenchDialog {
+        id: details
+        objectName: "spectrumDetailsPopup"
+        theme: chart.theme
+        title: qsTr("Spectrum details")
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: Math.min(600, parent ? parent.width - 32 : 600)
+        height: Math.min(contentColumn.implicitHeight + header.implicitHeight + footer.implicitHeight + 40,
+                         parent ? parent.height - 32 : 600)
+        modal: true
+        focus: true
+        standardButtons: Dialog.Close
+        contentItem: ScrollView {
+            id: detailsScroll
+            clip: true
+            contentWidth: availableWidth
+            ColumnLayout {
+                id: contentColumn
+                width: detailsScroll.availableWidth
+                RowLayout {
+                    visible: chart.adjustableRbw
+                    Label { text: qsTr("Window"); color: chart.theme.text }
+                    ComboBox {
+                        objectName: "spectrumWindow"
+                        model: ["Hann", "Hamming", "Blackman", "Rectangular"]
+                        currentIndex: chart.requestedWindow
+                        onActivated: function(index) { chart.rbwRequested(chart.requestedRbwHz,index) }
+                    }
+                }
+                RowLayout {
+                    visible: chart.adjustableRbw
+                    Label { text: qsTr("Resolution bandwidth (kHz)"); color: chart.theme.text }
+                    ComboBox {
+                        objectName: "spectrumRbw"
+                        model: [30, 60, 120]
+                        currentIndex: model.indexOf(chart.requestedRbwHz / chart.hertzPerKilohertz)
+                        onActivated: function(index) { chart.rbwRequested(model[index] * chart.hertzPerKilohertz,chart.requestedWindow) }
+                    }
+                }
+                RowLayout {
+                    visible: chart.hasDensityScales
+                    RadioButton {
+                        objectName: "spectrumDbmvScale"
+                        visible: chart.hasDensityScales
+                        text: qsTr("dBmV")
+                        ButtonGroup.group: scaleGroup
+                        checked: !chart.linearScale
+                        onClicked: chart.linearScale = false
+                    }
+                    RadioButton {
+                        objectName: "spectrumLinearScale"
+                        visible: chart.hasDensityScales
+                        text: qsTr("Linear")
+                        ButtonGroup.group: scaleGroup
+                        checked: chart.linearScale
+                        onClicked: chart.linearScale = true
+                    }
+                }
+                Label {
+                    objectName: "spectrumValueAxis"
+                    Layout.fillWidth: true
+                    color: chart.theme.text
+                    wrapMode: Text.WrapAnywhere
+                    text: [chart.viewport.voltage_reference, chart.viewport.acquisition, chart.detailsText].filter(Boolean).join("\n")
+                }
+                Repeater {
+                    model: chart.metadataRows
+                    Label {
+                        required property string modelData
+                        text: modelData
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WrapAnywhere
+                        color: chart.theme.muted
+                        Layout.fillWidth: true
+                    }
+                }
+            }
         }
-        RadioButton {
-            objectName: "spectrumLinearScale"
-            visible: chart.hasDensityScales
-            text: qsTr("Linear")
-            ButtonGroup.group: scaleGroup
-            checked: chart.linearScale
-            onClicked: chart.linearScale = true
-        }
-        Label {
-            objectName: "spectrumValueAxis"
-            Layout.fillWidth: true
-            wrapMode: Text.WordWrap
-            color: chart.theme.muted
-            text: chart.hasDensityScales ? [chart.viewport.voltage_reference, chart.viewport.acquisition].filter(Boolean).join(" · ") : chart.axisTitle
-        }
+    }
+    onVisibleChanged: if (!visible && details.visible) details.close()
+    Label {
+        visible: !chart.hasDensityScales && !chart.adjustableRbw && !!chart.viewport.axis_label
+        text: chart.axisTitle
+        color: chart.theme.muted
+    }
+    Label {
+        visible: chart.viewport.rbw_hz > 0
+        text: visible ? qsTr("RBW %1 kHz").arg(Number((chart.viewport.rbw_hz / chart.hertzPerKilohertz).toFixed(3))) : ""
+        color: chart.theme.text
     }
     Rectangle {
         Layout.fillWidth: true; Layout.fillHeight: true

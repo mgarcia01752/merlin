@@ -35,6 +35,7 @@ pub use error::{ApiError, ApiResult, ErrorCode};
 pub use full_loop::*;
 pub use inputs::*;
 pub use measurement::*;
+pub use merlin_dsp::spectrum::{SpectrumSettings, SpectrumWindow};
 pub use physical::*;
 pub use references::*;
 pub use reports::*;

@@ -37,7 +37,6 @@ WorkbenchDialog {
     readonly property real controlSpacing: 8
     readonly property real tapWidth: 280
     readonly property real plotMinimumHeight: 360
-    readonly property int detailIndentSpaces: 2
     property PresentationOwner presentationCoverage: PresentationOwner {
         id: coverage
         theme: dialog.theme
@@ -60,8 +59,7 @@ WorkbenchDialog {
             envelope: value,
             selection: draft,
             pending: waiting,
-            rowStrings: (result.metadata_rows || []).map(row => row.label + ": " + row.value),
-            metadataText: result.metadata ? JSON.stringify(result.metadata, null, detailIndentSpaces) : ""
+            rowStrings: (result.metadata_rows || []).map(row => row.label + ": " + row.value)
         };
     }
 
@@ -94,12 +92,14 @@ WorkbenchDialog {
     }
 
     /** Send unchanged backend viewport coordinates after coupled presentation admission. */
-    function requestViewport(first, count) {
-        if (!actionsEnabled || !tapAvailable() || first === undefined || count === undefined) {
+    function requestViewport(first, count, rbwHz, windowIndex) {
+        if (!actionsEnabled || (rbwHz === undefined && !tapAvailable()) || first === undefined || count === undefined) {
             return false;
         }
         const value = {
             tap: selection.tap,
+            rbw_hz: rbwHz === undefined ? spectrumPlot.requestedRbwHz : rbwHz,
+            window: windowIndex === undefined ? spectrumPlot.requestedWindow : windowIndex,
             first: first,
             count: count
         };
@@ -122,101 +122,86 @@ WorkbenchDialog {
     height: Math.min(preferredHeight, parent ? parent.height - windowMargin * 2 : preferredHeight)
     modal: true
     focus: true
-    standardButtons: Dialog.Close
+    onClosed: spectrumPlot.detailsPopup.close()
     closePolicy: Popup.CloseOnEscape
-    contentItem: ScrollView {
-        id: scroll
-        clip: true
-        contentWidth: availableWidth
-        ColumnLayout {
-            width: scroll.availableWidth
-            spacing: dialog.sectionSpacing
+    contentItem: ColumnLayout {
+        spacing: dialog.sectionSpacing
+        Label {
+            objectName: "upstreamSpectrumStatus"
+            text: dialog.statusText
+            textFormat: Text.PlainText
+            visible: text.length > 0
+            color: dialog.theme.statusAttention
+            wrapMode: Text.WordWrap
+            Layout.fillWidth: true
+        }
+        Flow {
+            Layout.fillWidth: true
+            spacing: dialog.controlSpacing
             Label {
-                objectName: "upstreamSpectrumSummary"
-                text: dialog.snapshot.summary || ""
-                textFormat: Text.PlainText
+                text: "Tap"
                 color: dialog.theme.text
-                wrapMode: Text.WordWrap
-                Layout.fillWidth: true
             }
-            Label {
-                objectName: "upstreamSpectrumStatus"
-                text: dialog.statusText
-                textFormat: Text.PlainText
-                visible: text.length > 0
-                color: dialog.theme.statusAttention
-                wrapMode: Text.WordWrap
-                Layout.fillWidth: true
-            }
-            Flow {
-                Layout.fillWidth: true
-                spacing: dialog.controlSpacing
-                Label {
-                    text: "Tap"
-                    color: dialog.theme.text
+            ComboBox {
+                objectName: "upstreamSpectrumTap"
+                width: dialog.tapWidth
+                model: dialog.tapChoices
+                textRole: "label"
+                enabled: dialog.actionsEnabled
+                currentIndex: dialog.tapChoices.findIndex(choice => choice.value === dialog.selection.tap)
+                delegate: ItemDelegate {
+                    required property var modelData
+                    text: modelData.label
+                    enabled: modelData.available === true
                 }
-                ComboBox {
-                    objectName: "upstreamSpectrumTap"
-                    width: dialog.tapWidth
-                    model: dialog.tapChoices
-                    textRole: "label"
-                    enabled: dialog.actionsEnabled
-                    currentIndex: dialog.tapChoices.findIndex(choice => choice.value === dialog.selection.tap)
-                    delegate: ItemDelegate {
-                        required property var modelData
-                        text: modelData.label
-                        enabled: modelData.available === true
-                    }
-                    onActivated: function (index) {
-                        dialog.editTap(index);
-                    }
-                }
-                WorkbenchActionButton {
-                    objectName: "upstreamSpectrumRefresh"
-                    theme: dialog.theme
-                    text: "Refresh"
-                    enabled: dialog.actionsEnabled && dialog.tapAvailable() && dialog.selection.first !== undefined && dialog.selection.count !== undefined
-                    onClicked: dialog.requestViewport(dialog.selection.first, dialog.selection.count)
+                onActivated: function (index) {
+                    dialog.editTap(index);
                 }
             }
-
-            SpectrumPlot {
-                id: spectrumPlot
-                objectName: "upstreamSpectrumPlot"
-                Layout.fillWidth: true
-                Layout.preferredHeight: dialog.plotMinimumHeight
+            WorkbenchActionButton {
+                objectName: "upstreamSpectrumRefresh"
                 theme: dialog.theme
-                valueAxisWidth: extendedValueAxisWidth
-                viewport: dialog.displayable ? dialog.snapshot.viewport || dialog.emptyViewport : dialog.emptyViewport
-                zoomEnabled: dialog.actionsEnabled
-                detailsText: dialog.snapshot.summary || ""
-                onViewportRequested: function (first, count) {
-                    dialog.requestViewport(first, count);
-                }
+                text: "Refresh"
+                enabled: dialog.actionsEnabled && dialog.tapAvailable() && dialog.selection.first !== undefined && dialog.selection.count !== undefined
+                onClicked: dialog.requestViewport(dialog.selection.first, dialog.selection.count)
             }
-            Repeater {
-                model: coverage.value ? coverage.value.rowStrings : []
-                Label {
-                    required property string modelData
-                    text: modelData
-                    textFormat: Text.PlainText
-                    color: dialog.theme.muted
-                    wrapMode: Text.WrapAnywhere
-                    Layout.fillWidth: true
-                }
+        }
+
+        SpectrumPlot {
+            id: spectrumPlot
+            objectName: "upstreamSpectrumPlot"
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            theme: dialog.theme
+            valueAxisWidth: extendedValueAxisWidth
+            viewport: dialog.displayable ? dialog.snapshot.viewport || dialog.emptyViewport : dialog.emptyViewport
+            zoomEnabled: dialog.actionsEnabled
+            adjustableRbw: dialog.actionsEnabled
+            requestedRbwHz: dialog.selection.rbw_hz || defaultRbwHz
+            requestedWindow: dialog.selection.window || 0
+            onRbwRequested: function(hz, windowIndex) { dialog.requestViewport(dialog.selection.first || 0, dialog.selection.count || 0, hz, windowIndex) }
+            showDetails: false
+            metadataRows: coverage.value ? coverage.value.rowStrings : []
+            detailsText: dialog.snapshot.summary || ""
+            onViewportRequested: function (first, count) {
+                dialog.requestViewport(first, count);
             }
-            CheckBox {
-                id: details
+        }
+    }
+    footer: Pane {
+        contentItem: RowLayout {
+            Item { Layout.fillWidth: true }
+            WorkbenchActionButton {
                 objectName: "upstreamSpectrumDetails"
-                text: "Details"
+                theme: dialog.theme
+                text: qsTr("Details")
+                onClicked: spectrumPlot.detailsPopup.openChecked()
             }
-            TextArea {
-                Layout.fillWidth: true
-                visible: details.checked
-                readOnly: true
-                textFormat: TextEdit.PlainText
-                text: coverage.value ? coverage.value.metadataText : ""
-                wrapMode: TextEdit.WrapAnywhere
+            WorkbenchActionButton {
+                objectName: "upstreamSpectrumClose"
+                theme: dialog.theme
+                text: qsTr("Close")
+                onClicked: dialog.close()
             }
         }
     }

@@ -13,7 +13,7 @@ from test_upstream_experiment import configuration, us_configuration
 class OperationConversions(unittest.TestCase):
     def test_owned_configuration_preview_and_actual_report_field_projections(self):
         """Inspect native copies and exact Rust-derived field/reference-plane data."""
-        simulation = upstream.Simulation()
+        simulation = upstream.Simulation(upstream.ExperimentOptions(retained_points=8192, retained_taps=["TxOutput"]))
         self.assertIsNone(simulation.configuration())
         simulation.configure(configuration())
         accepted = simulation.configuration()
@@ -29,6 +29,16 @@ class OperationConversions(unittest.TestCase):
         self.assertEqual(spectrum.frequency_hz, snapshot['frequency_hz'])
         self.assertEqual(spectrum.frequency_hz[0], -51_200_000.0)
         self.assertEqual(spectrum.frequency_hz[1024], 0.0)
+        for rbw in (30_000, 60_000):
+            acquired = json.loads(report.windowed_spectrum("TxOutput", rbw).to_json())
+            self.assertEqual(acquired["first_sample"], spectrum.first_sample)
+            self.assertEqual(acquired["analysis_window"], "Hann")
+            self.assertAlmostEqual(acquired["acquisition"]["achieved_rbw_hz"], rbw, places=6)
+        for window in ("Hamming", "Blackman", "Rectangular"):
+            acquired = json.loads(report.windowed_spectrum("TxOutput", 60_000, window).to_json())
+            self.assertEqual(acquired["analysis_window"], window)
+            self.assertAlmostEqual(acquired["acquisition"]["achieved_rbw_hz"], 60_000, delta=30)
+        self.assertEqual(snapshot["analysis_window"], "rectangular")
         del simulation
         another = upstream.Simulation()
         another.configure(accepted)

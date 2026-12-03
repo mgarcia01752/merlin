@@ -40,6 +40,13 @@ class TransmitterPreviewTests(unittest.TestCase):
         self.assertEqual(spectrum['averages'], 32)
         self.assertEqual(spectrum['fft_samples'], 8192)
         self.assertAlmostEqual(spectrum['equivalent_noise_bandwidth_hz'], 37500, places=7)
+        for rbw in (30_000, 60_000):
+            acquired = result.calibrated_spectrum(m.ChannelConfiguration(), rbw_hz=rbw)
+            self.assertAlmostEqual(acquired['equivalent_noise_bandwidth_hz'], rbw, places=6)
+            self.assertEqual(acquired['fft_samples'], 16_384)
+        other = result.calibrated_spectrum(m.ChannelConfiguration(), rbw_hz=60_000, window="Hamming")
+        self.assertEqual(other['acquisition']['window'], "Hamming")
+        self.assertAlmostEqual(other['equivalent_noise_bandwidth_hz'], 60_000, delta=30)
         self.assertEqual(len(spectrum['buckets']), 2048)
         self.assertEqual(len(result.sample_view()['samples']), 4096)
         self.assertEqual(result.sample_view(135160)['first_sample'], 265720)

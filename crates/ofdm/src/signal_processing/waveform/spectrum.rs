@@ -111,6 +111,40 @@ pub fn estimate(
     })
 }
 
+/// Measures contiguous downstream samples at a selected Hann bandwidth.
+#[cfg(all(feature = "simulation", feature = "pnm-input"))]
+pub(crate) fn analysis_plan(
+    rbw_hz: merlin_dsp::spectrum::SpectrumSettings,
+) -> Result<merlin_dsp::spectrum::SpectrumPlan, SimulationError> {
+    merlin_dsp::spectrum::SpectrumPlan::new(SAMPLE_RATE_HZ, rbw_hz)
+        .map_err(|_| invalid("Choose a supported spectrum resolution bandwidth."))
+}
+
+#[cfg(all(feature = "simulation", feature = "pnm-input"))]
+pub(crate) fn estimate_windowed(
+    plan: &merlin_dsp::spectrum::SpectrumPlan,
+    zero_frequency_hz: u32,
+    samples: &[IqPair],
+) -> Result<PowerSpectrum, SimulationError> {
+    if samples.len() < plan.window_samples() {
+        return Err(invalid(
+            "Too few contiguous samples for this RBW. Select a wider RBW in Details.",
+        ));
+    }
+    let (density, averages) = plan
+        .estimate(samples, |point| *point)
+        .map_err(|_| invalid("Invalid samples in Hann spectrum acquisition."))?;
+    let fft_samples = density.len();
+    Ok(PowerSpectrum {
+        zero_frequency_hz,
+        spacing_hz: SAMPLE_RATE_HZ / fft_samples as u32,
+        fft_samples,
+        averages,
+        equivalent_noise_bandwidth_hz: plan.enbw_hz,
+        density,
+    })
+}
+
 /// Counts complete Welch windows fitting a sample budget without estimating a spectrum.
 ///
 /// # Arguments

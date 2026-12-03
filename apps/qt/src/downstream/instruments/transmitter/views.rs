@@ -189,7 +189,11 @@ pub(crate) fn spectrum_state(context: &Context, tap: i32) -> Value {
 fn observed_power(
     result: &FullLoopResult,
     query: FullLoopSpectrumQuery,
+    rbw_hz: Option<merlin::downstream::SpectrumSettings>,
 ) -> ApiResult<ChannelSpectrum> {
+    if let Some(rbw) = rbw_hz {
+        return Ok(result.windowed_spectrum(query, None, rbw)?.power);
+    }
     match query.stage {
         TestPointId::TxOverlap => Ok(result.calibrated_spectrum(query)?.power),
         _ => Ok(result.calibrated_spectrum_sequence(query)?.power),
@@ -214,6 +218,17 @@ pub(crate) fn spectrum(
     count: i32,
     capture_axis: bool,
 ) -> Value {
+    spectrum_with_rbw(context, tap, start, count, capture_axis, None)
+}
+
+pub(crate) fn spectrum_with_rbw(
+    context: &Context,
+    tap: i32,
+    start: i32,
+    count: i32,
+    capture_axis: bool,
+    rbw_hz: Option<merlin::downstream::SpectrumSettings>,
+) -> Value {
     let get = || -> Result<Value, String> {
         let result = latest(context).ok_or("Run the simulation to capture TX samples.")?;
         let stage = *WAVE_STAGES
@@ -234,12 +249,13 @@ pub(crate) fn spectrum(
         };
         // Preserve the old missing-sample presentation and numerical-error ordering.
         // This is an error label, not an independently enforced analysis work limit.
-        let full = observed_power(backend, query.clone()).map_err(|cause| match cause.code() {
-            ErrorCode::MissingCoverage | ErrorCode::InvalidIdentifier => {
-                "Spectrum needs 1..32 complete overlapping FFT windows.".to_owned()
-            }
-            _ => cause.message().to_owned(),
-        })?;
+        let full =
+            observed_power(backend, query.clone(), rbw_hz).map_err(|cause| match cause.code() {
+                ErrorCode::MissingCoverage | ErrorCode::InvalidIdentifier => {
+                    "Spectrum needs 1..32 complete overlapping FFT windows.".to_owned()
+                }
+                _ => cause.message().to_owned(),
+            })?;
         let start = usize::try_from(start).map_err(|_| "Invalid spectrum start.")?;
         let count = if count == 0 {
             full.fft_samples
@@ -261,6 +277,7 @@ pub(crate) fn spectrum(
                         count,
                         ..query
                     },
+                    rbw_hz,
                 )
                 .map_err(|cause| cause.message().to_owned())?,
             )

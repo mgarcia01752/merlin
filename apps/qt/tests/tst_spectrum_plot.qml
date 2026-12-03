@@ -5,6 +5,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtTest
+import "fixtures"
 import "../qml/shared/theme"
 import "../qml/shared/instruments"
 
@@ -15,7 +16,8 @@ Pane {
     height: 480
     visible: true
     padding: 0
-    Theme { id: theme }
+    PresentationBudget { id: budget }
+    Theme { id: theme; presentationBackendFactory: budget.createAdapter }
     SpectrumPlot {
         id: plot
         anchors.fill: parent
@@ -39,8 +41,10 @@ Pane {
                 {x:1, y:0.3, minimum_y:0.3, linear_y:0.99, linear_minimum_y:0.99, readout:"−20 dBmV/Hz", linear_readout:"0.01 mV²/Hz"}
             ]), {axis_label:"PSD (dBmV/Hz)",linear_axis_label:"PSD (mV²/Hz)",linear_y_ticks:[{y:1,label:"0"}]})
             plot.selectedIndex = 1
-            const db = findChild(plot,"spectrumDbmvScale")
-            const linear = findChild(plot,"spectrumLinearScale")
+            verify(plot.detailsPopup.openChecked())
+            tryCompare(plot.detailsPopup,"opened",true)
+            const db = findChild(plot.detailsPopup.contentItem,"spectrumDbmvScale")
+            const linear = findChild(plot.detailsPopup.contentItem,"spectrumLinearScale")
             tryCompare(linear,"visible",true)
             waitForRendering(linear)
             verify(db.checked)
@@ -56,6 +60,7 @@ Pane {
             compare(plot.axisTitle,"PSD (dBmV/Hz)")
             compare(plot.yValue(plot.selectedPoint),0.3)
             compare(plot.selectedReadout,"−20 dBmV/Hz")
+            plot.detailsPopup.close()
             plot.viewport = viewport([])
         }
 

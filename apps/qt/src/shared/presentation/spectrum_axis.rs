@@ -104,6 +104,17 @@ impl Axes {
     }
 }
 
+/// Resolves one Workbench window selector to its public scientific settings.
+pub(crate) fn acquisition(
+    rbw_hz: u32,
+    window: u8,
+) -> Result<merlin::downstream::SpectrumSettings, String> {
+    let window = *merlin::downstream::SpectrumWindow::ALL
+        .get(usize::from(window))
+        .ok_or("Unknown spectrum analysis window.")?;
+    Ok(merlin::downstream::SpectrumSettings { rbw_hz, window })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

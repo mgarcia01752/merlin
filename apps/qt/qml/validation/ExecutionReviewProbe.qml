@@ -108,9 +108,20 @@ Timer {
                         sa.showView(quarter, quarter)
                     }
                     const linear = scenario.includes("linear")
-                    if (linear) Actions.click(Actions.popupItem(sa, "spectrumLinearScale"), "Linear")
-                    if (Actions.popupItem(sa, "spectrumDbmvScale").checked === linear)
+                    const plot = Actions.popupItem(sa,"saSpectrumPlot")
+                    Actions.click(Actions.item(sa.footer,"saDetails"), "Details")
+                    if (linear) Actions.click(Actions.popupItem(plot.detailsPopup, "spectrumLinearScale"), "Linear")
+                    if (Actions.popupItem(plot.detailsPopup, "spectrumDbmvScale").checked === linear)
                         throw new Error("Wrong downstream scale")
+                    if (!(Math.abs(sa.viewport.rbw_hz - 30000) < 0.01)) throw new Error("Wrong default downstream RBW")
+                    if (scenario.includes("details")) {
+                        Actions.popupItem(plot.detailsPopup, "spectrumRbw").activated(1)
+                        if (!(Math.abs(sa.viewport.rbw_hz - 60000) < 0.01)) throw new Error("Downstream RBW did not change")
+                        Actions.popupItem(plot.detailsPopup, "spectrumWindow").activated(1)
+                        if (!sa.viewport.summary.includes("Hamming")) throw new Error("Downstream window did not change")
+                    } else {
+                        plot.detailsPopup.close()
+                    }
                     console.info("MERLIN_DS_SPECTRUM", sa.viewport.voltage_reference, sa.viewport.count)
                     readyAt = Date.now()
                     stage = "spectrum-image"

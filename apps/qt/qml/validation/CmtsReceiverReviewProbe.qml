@@ -129,7 +129,7 @@ Timer {
         if (name === "rx_input") {
             const points = s.viewport.points
             check(s.selection.tap === "RxInput" && s.viewport.frequency_label.includes("MHz"), "Wrong spectrum plane or axis")
-            check(points.length > 1 && points[0].frequency_hz === carrierZeroHz
+            check(points.length > 1 && s.metadata.analysis_window === "Hann" && s.metadata.requested_rbw_hz === 30000 && Math.abs(s.viewport.rbw_hz - 30000) < 0.01 && points[0].frequency_hz === carrierZeroHz + points[0].bin * s.metadata.bin_spacing_hz
                   && points[points.length - 1].frequency_hz > carrierZeroHz
                   && points.some(p => p.power_per_hz > 0), "Missing physical RF spectrum")
             record = {bins:s.metadata.fft_len, units:s.metadata.units, first:points[0], last:points[points.length - 1]}
@@ -171,10 +171,10 @@ Timer {
         if (!missingHistory && destination[0] === "rx_input") {
             const plot = Actions.popupItem(instrument, "upstreamSpectrumPlot")
             check(plot.hasDensityScales && !plot.showLinear && plot.axisTitle === "PSD (dBmV/Hz)", "Missing default dBmV spectrum")
-            Actions.click(Actions.item(plot, "spectrumLinearScale"), "Linear spectrum")
-            check(plot.showLinear && plot.axisTitle === "PSD (mV²/Hz)", "Linear spectrum did not switch")
+            Actions.click(Actions.item(instrument.footer, "upstreamSpectrumDetails"), "Details")
+            check(plot.detailsPopup.visible, "Spectrum Details did not open")
             settled = Date.now()
-            phase = "linearSpectrumImage"
+            phase = "spectrumDetailsImage"
         } else if (destination[0] === "rx_estimate") {
             const choices = instrument.choices.metrics
             check(instrument.editChoice("metric", choices, instrument.choiceIndex(choices, "phase"))
@@ -294,10 +294,21 @@ Timer {
                 phase = "instrumentImage"
             } else if (phase === "instrumentImage" && readyForImage()) {
                 snapshot(destination[0], afterInstrumentImage)
+            } else if (phase === "spectrumDetailsImage" && readyForImage()) {
+                snapshot("rx_input-details", function() {
+                    const plot = Actions.popupItem(instrument, "upstreamSpectrumPlot")
+                    Actions.click(Actions.popupItem(plot.detailsPopup, "spectrumLinearScale"), "Linear spectrum")
+                    check(plot.showLinear && plot.axisTitle === "PSD (mV²/Hz)", "Linear spectrum did not switch")
+                    plot.detailsPopup.close()
+                    settled = Date.now()
+                    phase = "linearSpectrumImage"
+                })
             } else if (phase === "linearSpectrumImage" && readyForImage()) {
                 snapshot("rx_input-linear", function() {
                     const plot = Actions.popupItem(instrument, "upstreamSpectrumPlot")
-                    Actions.click(Actions.item(plot, "spectrumDbmvScale"), "dBmV spectrum")
+                    Actions.click(Actions.item(instrument.footer, "upstreamSpectrumDetails"), "Details")
+                    Actions.click(Actions.popupItem(plot.detailsPopup, "spectrumDbmvScale"), "dBmV spectrum")
+                    plot.detailsPopup.close()
                     const total = instrument.snapshot.viewport.total
                     zoomCount = Math.floor(total / 2)
                     zoomFirst = Math.floor(zoomCount / 2)
@@ -306,12 +317,24 @@ Timer {
                 })
             } else if (phase === "zoom" && instrument.displayable && instrument.snapshot.viewport.start === zoomFirst) {
                 const viewport = instrument.snapshot.viewport
-                check(viewport.count === zoomCount && viewport.points[0].frequency_hz === carrierZeroHz + zoomFirst * expectedSpacingHz,
+                check(viewport.count === zoomCount && viewport.points[0].frequency_hz ===
+                        carrierZeroHz + viewport.points[0].bin * instrument.snapshot.metadata.bin_spacing_hz,
                     "Zoom lost its physical RF origin")
                 check(instrument.requestViewport(0, 0), "Could not restore the full spectrum")
                 phase = "fullSpan"
             } else if (phase === "fullSpan" && instrument.displayable && instrument.snapshot.viewport.start === 0) {
                 check(instrument.snapshot.viewport.count === instrument.snapshot.viewport.total, "Incomplete restored spectrum")
+                const plot = Actions.popupItem(instrument, "upstreamSpectrumPlot")
+                Actions.click(Actions.item(instrument.footer, "upstreamSpectrumDetails"), "Details")
+                Actions.popupItem(plot.detailsPopup,"spectrumRbw").activated(1)
+                phase = "changedSpectrumRbw"
+            } else if (phase === "changedSpectrumRbw" && instrument.displayable && instrument.snapshot.metadata.requested_rbw_hz === 60000) {
+                check(Math.abs(instrument.snapshot.viewport.rbw_hz - 60000) < 0.01, "RBW did not change")
+                const plot = Actions.popupItem(instrument,"upstreamSpectrumPlot")
+                Actions.popupItem(plot.detailsPopup,"spectrumWindow").activated(1)
+                phase = "changedSpectrumWindow"
+            } else if (phase === "changedSpectrumWindow" && instrument.displayable && instrument.snapshot.metadata.analysis_window === "Hamming") {
+                Actions.popupItem(instrument,"upstreamSpectrumPlot").detailsPopup.close()
                 advance()
             } else if (phase === "estimatePhase" && instrument.displayable && instrument.snapshot.selection.metric === "phase") {
                 check(instrument.snapshot.viewport.points.some(p => !p.gap && Number.isFinite(p.detail.phase_radians)),

@@ -102,6 +102,16 @@ pub mod bridge {
             count: i32,
             capture_axis: bool,
         ) -> QString;
+        #[qinvokable]
+        fn view_tap_rbw(
+            self: &ReceiverInstruments,
+            tap: i32,
+            start: i32,
+            count: i32,
+            capture_axis: bool,
+            rbw_hz: u32,
+            window: u8,
+        ) -> QString;
         /// Preserves the shared SA cancellation interface; this instrument does not own the shared run worker.
         #[qinvokable]
         fn cancel(self: &ReceiverInstruments);
@@ -294,6 +304,36 @@ impl bridge::ReceiverInstruments {
             views::spectrum(&self.rust().context, tap, start, count, capture_axis)
                 .unwrap_or_else(|e| json!({"error":e,"points":[],"x_ticks":[],"y_ticks":[]}))
                 .to_string(),
+        )
+    }
+    /// Acquires the selected time spectrum at the requested Hann RBW in Hz.
+    pub fn view_tap_rbw(
+        &self,
+        tap: i32,
+        start: i32,
+        count: i32,
+        capture_axis: bool,
+        rbw_hz: u32,
+        window: u8,
+    ) -> QString {
+        let settings = match crate::shared::presentation::spectrum_axis::acquisition(rbw_hz, window)
+        {
+            Ok(settings) => settings,
+            Err(error) => {
+                return QString::from(serde_json::json!({"points":[],"error":error}).to_string())
+            }
+        };
+        QString::from(
+            views::spectrum_with_rbw(
+                &self.rust().context,
+                tap,
+                start,
+                count,
+                capture_axis,
+                Some(settings),
+            )
+            .unwrap_or_else(|e| json!({"error":e,"points":[],"x_ticks":[],"y_ticks":[]}))
+            .to_string(),
         )
     }
     /// Completes the shared SA close operation without changing scientific state.

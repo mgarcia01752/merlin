@@ -90,6 +90,8 @@ impl Request {
             "tx_path" => Ok(Self::Transmitter),
             "rx_path" => Ok(Self::Receiver),
             "rx_input" => Ok(Self::Spectrum(SpectrumRequest {
+                rbw_hz: merlin::upstream::DEFAULT_RBW_HZ,
+                window: 0,
                 tap: Tap::RxInput,
                 first: 0,
                 count: 0,
@@ -123,6 +125,8 @@ impl Request {
                 maximum_points: MAX_SCATTER_PLOT_POINTS,
             })),
             "tx_useful" | "tx_output" => Ok(Self::Spectrum(SpectrumRequest {
+                rbw_hz: merlin::upstream::DEFAULT_RBW_HZ,
+                window: 0,
                 tap: if kind == "tx_useful" {
                     Tap::TxUseful
                 } else {
@@ -177,6 +181,8 @@ impl Request {
                     })
                     .unwrap_or(preferred);
                 Ok(Self::Spectrum(SpectrumRequest {
+                    rbw_hz: merlin::upstream::DEFAULT_RBW_HZ,
+                    window: 0,
                     tap,
                     first: 0,
                     count: 0,

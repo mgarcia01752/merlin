@@ -137,10 +137,10 @@ WorkbenchDialog {
         id:spectrumProxy
         function generate() { if (dialog.usePreview) { dialog.backend.generate() } }
         function cancel() { if (dialog.usePreview) { dialog.backend.cancel() } }
-        function view(start,count,captureAxis) {
+        function view(start,count,captureAxis,rbwHz,windowIndex) {
             const tap=dialog.presentationCoverage.value.selectedTap
             const preview=tap===0 && !dialog.runState.has_result && !dialog.runState.busy
-            return preview ? dialog.backend.view(start,count,captureAxis) : dialog.backend.view_tap(tap===0 ? 3 : tap-1,start,count,captureAxis)
+            return preview ? dialog.backend.view_rbw(start,count,captureAxis,rbwHz,windowIndex) : dialog.backend.view_tap_rbw(tap===0 ? 3 : tap-1,start,count,captureAxis,rbwHz,windowIndex)
         }
         function timing(velocity) { return dialog.backend.timing(velocity) }
     }

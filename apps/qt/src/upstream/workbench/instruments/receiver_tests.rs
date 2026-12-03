@@ -76,21 +76,16 @@ fn received_graph_matches_frozen_full_width_planes_at_both_spacings_and_five_qam
             );
         }
 
-        let original = report
-            .spectrum(
-                Tap::RxInput,
-                report
-                    .configuration
-                    .us_configuration
-                    .waveform()
-                    .numerology(),
-            )
-            .unwrap();
+        let original = report.windowed_spectrum(Tap::RxInput, 60_000).unwrap();
+        let analysis_spacing = u64::from(original.sample_rate_hz) / original.fft_len as u64;
+        let analysis_first = (first as u64 * spacing / analysis_spacing) as usize;
         let psd = spectrum::project(
             &report,
             SpectrumRequest {
+                rbw_hz: 60_000,
+                window: 0,
                 tap: Tap::RxInput,
-                first,
+                first: analysis_first,
                 count: 2,
             },
         )
@@ -100,14 +95,17 @@ fn received_graph_matches_frozen_full_width_planes_at_both_spacings_and_five_qam
         assert_eq!(points[0]["frequency_hz"], FIRST_ACTIVE_HZ as f64);
         assert_eq!(
             points[1]["frequency_hz"],
-            (FIRST_ACTIVE_HZ + spacing) as f64
+            (FIRST_ACTIVE_HZ + analysis_spacing) as f64
         );
         assert_eq!(UCD_BIN_ZERO_HZ + first as u64 * spacing, FIRST_ACTIVE_HZ);
         assert_eq!(
             points[0]["baseband_frequency_hz"],
-            original.frequency_hz[first]
+            original.frequency_hz[analysis_first]
         );
-        assert_eq!(points[0]["power_per_hz"], original.power_per_hz[first]);
+        assert_eq!(
+            points[0]["power_per_hz"],
+            original.power_per_hz[analysis_first]
+        );
 
         let fft = super::qam::project(
             &report,
@@ -263,6 +261,8 @@ fn transmitter_capture_cannot_populate_missing_receiver_taps() {
     let psd = spectrum::project(
         &report,
         SpectrumRequest {
+            rbw_hz: merlin::upstream::DEFAULT_RBW_HZ,
+            window: 0,
             tap: Tap::RxInput,
             first: 0,
             count: 0,
@@ -271,10 +271,7 @@ fn transmitter_capture_cannot_populate_missing_receiver_taps() {
     .unwrap();
     assert_eq!(psd["status"], "unavailable");
     assert_eq!(psd["metadata"]["reason"], "spectrum.unretained_tap");
-    assert!(psd["message"]
-        .as_str()
-        .unwrap()
-        .contains("2048 received samples"));
+    assert!(psd["message"].as_str().unwrap().contains("30 kHz RBW"));
     assert_eq!(psd["viewport"]["points"], json!([]));
     let equalized = super::qam::project(&report, receiver::equalized_request(&report)).unwrap();
     assert_eq!(equalized["selection"]["tap"], "RxEqualized");

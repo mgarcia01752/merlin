@@ -56,3 +56,40 @@ a proposal and is not runtime evidence.
 The lower plot displays actual TX window coefficients with relative symbol time,
 not an IQ amplitude trace or acquired echo. Ideal cable estimates assume a uniform
 cable, nominal VF, two-way reflection for spacing and zero reserved timing margin.
+
+## Workbench spectrum acquisition
+
+[WB-SPECTRUM-RBW-01](../../checklist.md#task-wb-spectrum-rbw-01) · [Requirement](../../../requirements.md#req-wb-spectrum-rbw-01) · [Architecture](../../../architecture.md#shared-spectrum-acquisition).
+
+On Ubuntu with Qt 6.8.3, the shared DSP tests checked the Hann 30/60/120 kHz
+vectors at both clocks and the Hamming, Blackman and Rectangular ENBW, unit-tone
+peak and integrated power. The 26 downstream waveform, full-loop observation and
+preview cases passed. The 30 upstream Qt instrument tests and 90 affected QML
+tests passed. A freshly built Linux Python wheel passed the upstream report and
+downstream preview acquisition tests. Both legacy PSD queries retained their
+original numerical contracts. The Qt API-boundary audit found zero direct
+scientific dependencies.
+
+The Linux desktop rendered the 30 kHz Hann receiver trace from the full-width
+50 kHz IUC 13 project and the 30 kHz downstream transmitter trace. Both showed
+Details immediately before Close. The upstream popup contained the acquisition
+rows and the downstream popup displayed a fresh Hamming measurement at a
+requested 60 kHz. [Downstream trace](../../../images/workbench/sa-tx-baseband-dark.png)
+· [Upstream trace](../../../images/workbench/upstream-spectrum-dark.png).
+Local full-resolution popup captures are under
+`docs/development/local/ui-review/spectrum-windows/`.
+
+Shipped upstream projects reserve 6,144 entries per selected tap, enough for
+the longest of these four windows at 30 kHz on the upstream sample clock.
+Their embedded scientific input documents remain byte-identical. Projects saved
+with smaller limits can select a wider RBW. A short or discontinuous record
+never supplies invented time samples. Packaging and hosted OS jobs were outside
+this local acquisition check.
+
+The final native IUC 13 review changed RBW and window, zoomed and restored
+the RF span, opened the other instruments, and replaced the active project.
+It verified 11 required PNGs. The additional Details PNG is in
+`spectrum-windows/reviewed-50k/cmts-receiver-50k-13-rx_input-details.png`
+under the local UI review directory.
+
+Executed: `python3 apps/qt/tests/cmts_receiver_review.py 50k-13 docs/development/local/ui-review/spectrum-windows/reviewed-50k` — exit 0 — verified native RX spectrum, Details, bandwidth/window changes and replacement with the opposite-numerology project.

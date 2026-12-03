@@ -162,6 +162,20 @@ impl BatchReport {
     ) -> crate::PhyResult<crate::instruments::SpectrumSnapshot> {
         self.observations.spectrum(tap, mode)
     }
+    /// Acquires an independently bandwidth-selected PSD from retained samples.
+    /// # Arguments
+    /// * `tap`, `rbw_hz` - Time observation and desired window ENBW in Hz.
+    /// # Returns
+    /// Linear density and acquisition parameters for complete contiguous windows.
+    /// # Errors
+    /// Propagates invalid selection, unavailable history and numerical failures.
+    pub fn windowed_spectrum(
+        &self,
+        tap: crate::instruments::Tap,
+        rbw_hz: impl Into<merlin_dsp::spectrum::SpectrumSettings>,
+    ) -> crate::PhyResult<crate::instruments::SpectrumSnapshot> {
+        self.observations.windowed_spectrum(tap, rbw_hz)
+    }
 }
 
 impl RetainedPayload for RunFailure {

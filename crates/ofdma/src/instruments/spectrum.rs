@@ -5,7 +5,7 @@
  * 69b38071cd3ebebc4eb96849f82b7871ab8da5ec.
  * Changes: local crate ownership and shared DSP/FEC imports.
  */
-//! Rectangular two-sided PSD from retained actual contiguous sample intervals.
+//! Retained two-sided PSD from retained actual contiguous sample intervals.
 use super::{ObservationStore, Tap};
 use crate::{
     configuration::{Numerology, SAMPLE_RATE_HZ},
@@ -28,6 +28,9 @@ pub struct SpectrumSnapshot {
     pub units: &'static str,
     /// Analysis window, independent from TX taper.
     pub analysis_window: &'static str,
+    /// Acquisition parameters for a bandwidth-selected Hann observation.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub acquisition: Option<SpectrumAcquisition>,
     /// Exact bounded analysis FFT length.
     pub fft_len: usize,
     /// Absolute first sample tick of this FFT window.
@@ -36,6 +39,15 @@ pub struct SpectrumSnapshot {
     pub frequency_hz: Vec<f64>,
     /// Linear two-sided normalized power/Hz; no logarithm of zero is fabricated.
     pub power_per_hz: Vec<f64>,
+}
+
+/// Window and FFT parameters used to acquire a retained windowed spectrum.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct SpectrumAcquisition {
+    pub requested_rbw_hz: u32,
+    pub achieved_rbw_hz: f64,
+    pub window_samples: usize,
+    pub averages: usize,
 }
 
 impl ObservationStore {
@@ -77,6 +89,7 @@ impl ObservationStore {
             sample_rate_hz: SAMPLE_RATE_HZ,
             units: "normalized-complex-baseband-power-per-hz",
             analysis_window: "rectangular",
+            acquisition: None,
             fft_len: n,
             first_sample: trace.origin.ok_or(PhyError::Unsupported {
                 field: "spectrum.origin",
@@ -85,6 +98,64 @@ impl ObservationStore {
                 .map(|k| (k as f64 - n as f64 / 2.0) * f64::from(mode.spacing_hz()))
                 .collect(),
             power_per_hz: power,
+        })
+    }
+    /// Measures a retained time tap using an independently selected analysis window.
+    /// # Arguments
+    /// * `tap`, `rbw_hz` - Contiguous time-domain observation and requested ENBW.
+    /// # Returns
+    /// Centered two-sided PSD in normalized sample power/Hz with acquisition metadata.
+    /// # Errors
+    /// Rejects invalid RBW or tap and reports unavailable for short or absent history.
+    pub fn windowed_spectrum(
+        &self,
+        tap: Tap,
+        settings: impl Into<merlin_dsp::spectrum::SpectrumSettings>,
+    ) -> PhyResult<SpectrumSnapshot> {
+        if !matches!(
+            tap,
+            Tap::TxUseful | Tap::TxOutput | Tap::ChannelInput | Tap::ChannelOutput | Tap::RxInput
+        ) {
+            return Err(invalid("spectrum.tap_plane"));
+        }
+        let settings = settings.into();
+        let plan = merlin_dsp::spectrum::SpectrumPlan::new(SAMPLE_RATE_HZ, settings)
+            .map_err(|_| invalid("spectrum.rbw_hz"))?;
+        let trace = self.trace(tap).ok_or(PhyError::Unsupported {
+            field: "spectrum.unretained_tap",
+        })?;
+        if trace.samples.len() < plan.window_samples() {
+            return Err(PhyError::Unsupported {
+                field: "spectrum.unavailable",
+            });
+        }
+        let (power_per_hz, averages) = plan
+            .estimate(&trace.samples, |iq| [iq.re, iq.im])
+            .map_err(|_| invalid("spectrum.power"))?;
+        let fft_len = power_per_hz.len();
+        let bin_hz = f64::from(SAMPLE_RATE_HZ) / fft_len as f64;
+        Ok(SpectrumSnapshot {
+            tap,
+            identity: trace.identity.ok_or(PhyError::Unsupported {
+                field: "spectrum.identity",
+            })?,
+            first_sample: trace.origin.ok_or(PhyError::Unsupported {
+                field: "spectrum.origin",
+            })?,
+            sample_rate_hz: SAMPLE_RATE_HZ,
+            units: "normalized-complex-baseband-power-per-hz",
+            analysis_window: settings.window.name(),
+            acquisition: Some(SpectrumAcquisition {
+                requested_rbw_hz: settings.rbw_hz,
+                achieved_rbw_hz: plan.enbw_hz,
+                window_samples: plan.window_samples(),
+                averages,
+            }),
+            fft_len,
+            frequency_hz: (0..fft_len)
+                .map(|i| (i as f64 - (fft_len / 2) as f64) * bin_hz)
+                .collect(),
+            power_per_hz,
         })
     }
 }

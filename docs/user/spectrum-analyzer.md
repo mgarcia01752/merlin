@@ -15,21 +15,17 @@ TX Output can generate its independent preview; **Run simulation** regenerates
 that preview from frozen source settings. This does not start the full closed
 loop. Opening the SA while the main run is busy never starts another preview.
 
-IFFT, cyclic-prefix and window selections analyze consecutive retained frame
-samples, using at most 16,384 samples. This ordered frame diagnostic preserves
-frames that can have physical gaps or overlaps. TX Output instead uses up to
-32,768 actual continuous output samples. The displayed average count reflects
-the complete analysis windows available within the selected prefix. Both views
-use the backend's authoritative spectrum and electrical/relative calibration;
-switching taps or zooming starts no new simulation.
+Choose **Details**, immediately to the left of **Close**, to select a window, change bandwidth or
+switch between dBmV and Linear. Both directions start at **30 kHz RBW**.
+The **Window** dropdown defaults to **Hann** and also offers **Hamming**, **Blackman** and **Rectangular**. The plot shows the achieved RBW for the selected window. Details lists the sample rate, FFT size,
+averaging, voltage reference and acquisition plane. Upstream also gives the
+run and grant identity. Close Details to return to the same trace.
 
-**Run simulation** is at the lower left; **Close** stays at the lower right.
-**Cancel preview** appears only while the separate TX preview is running. It
-cancels that preview, preserving accepted inputs and any previous completed
-snapshot. Use **Stop** on the main workbench to stop the full simulation.
-Sample rate, FFT length, window, averaging and bin/ENBW details appear as a compact
-strip below the frequency axis. Clear **Details** to hide this readout;
-mouse zoom and Full Span keep working. Warnings and Channel Power stay visible.
+Select 60 or 120 kHz for a shorter analysis window. The analyzer reads complete
+contiguous windows from the selected tap. For a short retained stage, choose a
+wider bandwidth. The PHY settings and the original recording stay intact.
+Downstream's **Run simulation** and **Cancel preview** operate on the separate
+TX preview. The main Workbench **Stop** controls the full simulation.
 
 ![Actual shared SA showing TX baseband output](../images/workbench/sa-tx-baseband-dark.png)
 
@@ -43,8 +39,7 @@ The signal is **complex baseband**, centered at DC. There is no RF upconversion.
 Baseband describes the frequency range around zero; complex describes its I/Q
 representation, which retains amplitude and phase and distinguishes positive
 from negative frequency offsets. It is the same baseband signal, not another band.
-The default axis shows positive and negative frequency offset: at 25 kHz spacing
-the 8192-point FFT spans −102.4 through +102.375 MHz. **Capture frequency mapping**
+The default axis shows positive and negative frequency offset: the downstream 16,384-bin analysis grid spans −102.4 through +102.3875 MHz. **Capture frequency mapping**
 instead labels the same bins using the selected capture's frequency origin.
 Changing the axis never changes or upconverts samples.
 
@@ -65,12 +60,18 @@ accepted optional fill is honored, with idle/filler after EOF. Generated source
 bit counts include queued preview words and do not prove full transmission or
 recovery. No receiver runs for this preview.
 
-The transmitter-only preview uses 32 periodic-Hann FFT windows with 50% overlap;
-retained run taps use the available complete windows, with the count displayed.
-Both average **linear
-power before conversion to dB**. FFT size is 8192 or 4096 at 204.8 MS/s; displayed
-bin spacing and equivalent noise bandwidth follow that geometry. This analysis
-window is separate from the transmitter's OFDM roll-off window.
+Both analyzers use 50% overlap, averaging up to 32
+complete windows in linear power. At 30 kHz RBW the default Hann acquisition requires
+10,240 consecutive downstream samples or 5,120 upstream samples. The independent
+FFT grid preserves the frequency coordinates at each supported bandwidth.
+The analysis window is separate from the transmitter's roll-off window.
+
+For API access, upstream Rust and Python reports expose `windowed_spectrum(tap, rbw_hz)`.
+Downstream Rust exposes `windowed_spectrum` on a full-loop result and on a transmitter
+preview. Downstream Python accepts the keyword `rbw_hz` and optional `window="Hamming"` in `calibrated_spectrum`
+and the full-loop `channel_spectrum` operation. Omitting the keyword keeps the
+original PHY-grid acquisition. Upstream `spectrum(tap, spacing_khz)` retains its
+original rectangular-window contract.
 
 Scroll the mouse wheel over the trace to zoom in/out around the pointer. Drag
 left or right with the left mouse button to select a frequency range; the shaded

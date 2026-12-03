@@ -26,6 +26,25 @@ mod sequence;
 mod transmitter;
 mod workbench;
 use merlin::downstream as api;
+
+fn spectrum_settings(
+    rbw_hz: Option<u32>,
+    window: Option<&str>,
+) -> pyo3::PyResult<Option<api::SpectrumSettings>> {
+    if rbw_hz.is_none() && window.is_none() {
+        return Ok(None);
+    }
+    let name = window.unwrap_or("Hann");
+    let taper = api::SpectrumWindow::ALL
+        .into_iter()
+        .find(|item| item.name().eq_ignore_ascii_case(name))
+        .ok_or_else(|| pyo3::exceptions::PyValueError::new_err("Unknown spectrum window."))?;
+    Ok(Some(api::SpectrumSettings {
+        rbw_hz: rbw_hz.unwrap_or(merlin::upstream::DEFAULT_RBW_HZ),
+        window: taper,
+    }))
+}
+
 mod upstream;
 use pyo3::exceptions::PyException;
 use pyo3::prelude::*;

@@ -65,7 +65,7 @@ impl FullLoopResult {
         &self,
         query: FullLoopSpectrumQuery,
     ) -> ApiResult<FullLoopChannelSpectrum> {
-        self.channel_spectrum_view(&query, 1.0, None)
+        self.channel_spectrum_view(&query, 1.0, None, None)
     }
 
     /// Inspects a fixed channel tap using actual samples or the exact amplifier-only scalar.
@@ -82,6 +82,34 @@ impl FullLoopResult {
         &self,
         tap: FullLoopChannelTap,
         query: FullLoopSpectrumQuery,
+    ) -> ApiResult<FullLoopChannelSpectrum> {
+        self.channel_tap_spectrum(tap, query, None)
+    }
+
+    /// Measures actual contiguous stage or channel samples at a selected window and RBW.
+    /// # Arguments
+    /// * `query`, `tap`, `rbw_hz` - Stage selection, optional channel boundary and bandwidth in Hz.
+    /// # Returns
+    /// Calibrated spectrum with achieved ENBW and original sample identity.
+    /// # Errors
+    /// Rejects invalid choices and insufficient contiguous history.
+    pub fn windowed_spectrum(
+        &self,
+        query: FullLoopSpectrumQuery,
+        tap: Option<FullLoopChannelTap>,
+        rbw_hz: impl Into<crate::api::SpectrumSettings>,
+    ) -> ApiResult<FullLoopChannelSpectrum> {
+        match tap {
+            Some(tap) => self.channel_tap_spectrum(tap, query, Some(rbw_hz.into())),
+            None => self.channel_spectrum_view(&query, 1.0, None, Some(rbw_hz.into())),
+        }
+    }
+
+    fn channel_tap_spectrum(
+        &self,
+        tap: FullLoopChannelTap,
+        query: FullLoopSpectrumQuery,
+        rbw_hz: Option<crate::api::SpectrumSettings>,
     ) -> ApiResult<FullLoopChannelSpectrum> {
         let expected_stage = match tap {
             FullLoopChannelTap::ReceiverInput => FullLoopStage::ChannelOutput,
@@ -101,7 +129,7 @@ impl FullLoopResult {
             FullLoopChannelTap::BeforeAmplifier => (1.0, "before_amplifier"),
             FullLoopChannelTap::ReceiverInput => (1.0, "channel_output_receiver_input"),
         };
-        self.channel_spectrum_view(&query, amplitude, Some(reference))
+        self.channel_spectrum_view(&query, amplitude, Some(reference), rbw_hz)
     }
 
     /// Copies actual TX physical bins at the selected scalar amplifier boundary.
@@ -152,15 +180,21 @@ impl FullLoopResult {
         query: &FullLoopSpectrumQuery,
         amplitude: f64,
         reference_plane: Option<&'static str>,
+        rbw_hz: Option<crate::api::SpectrumSettings>,
     ) -> ApiResult<FullLoopChannelSpectrum> {
-        let prepared = self.prepare_spectrum(query, amplitude)?;
-        let power = self.calibrated_power(
+        let prepared = self.prepare_spectrum(query, amplitude, rbw_hz)?;
+        let mut power = self.calibrated_power(
             &prepared.power,
             &prepared.context,
             reference_plane.unwrap_or(prepared.reference_plane),
             query.start,
             query.count,
         )?;
+        power.acquisition = rbw_hz.map(|settings| electrical::WindowAcquisition {
+            window: settings.window.name(),
+            requested_rbw_hz: settings.rbw_hz,
+            window_samples: prepared.window_samples,
+        });
         Ok(FullLoopChannelSpectrum {
             stage: query.stage,
             context: prepared.context,
