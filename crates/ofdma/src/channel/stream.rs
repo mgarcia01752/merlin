@@ -28,7 +28,9 @@ use std::{collections::VecDeque, f64::consts::TAU};
 #[serde(deny_unknown_fields)]
 pub struct ChannelConfig {
     /// Causal impulse taps h[0..L], 1..256; exact [1+j0] selects bypass.
-    #[serde(deserialize_with = "crate::configuration::serde_limits::bounded_vec::<_, _, 256>")]
+    #[serde(
+        deserialize_with = "crate::configuration::serde_limits::bounded_vec::<_, _, {ChannelConfig::MAX_TAPS}>"
+    )]
     pub taps: Vec<Iq>,
     /// Complex circular sample-noise power E|n|²; zero consumes no RNG draws.
     pub noise_variance: f64,
@@ -59,21 +61,28 @@ impl Default for ChannelConfig {
 }
 
 impl ChannelConfig {
+    /// Maximum causal FIR length accepted by the public channel.
+    pub const MAX_TAPS: usize = 256;
+    /// Maximum integer propagation delay in sample ticks.
+    pub const MAX_DELAY_SAMPLES: usize = 4096;
+    /// Nyquist bound for the signed emitted-clock frequency offset.
+    pub const MAX_FREQUENCY_OFFSET_HZ: f64 = SAMPLE_RATE_HZ as f64 / 2.0;
+
     /// Checks the complete synthetic stage composition before accepting samples.
     ///
     /// Returns unit; rejects nonfinite settings, tap/delay/work limits and invalid
     /// variance/CFO without changing the candidate or any accepted pipeline.
     pub fn validate(&self) -> PhyResult<()> {
         if self.taps.is_empty()
-            || self.taps.len() > 256
+            || self.taps.len() > Self::MAX_TAPS
             || self.taps.iter().any(|z| !z.is_finite())
             || !self.noise_variance.is_finite()
             || self.noise_variance < 0.0
             || self.noise_variance > 0.0 && (self.noise_variance * 0.5).sqrt() == 0.0
-            || self.delay_samples > 4096
+            || self.delay_samples > Self::MAX_DELAY_SAMPLES
             || !self.phase_radians.is_finite()
             || !self.frequency_offset_hz.is_finite()
-            || self.frequency_offset_hz.abs() > f64::from(SAMPLE_RATE_HZ) / 2.0
+            || self.frequency_offset_hz.abs() > Self::MAX_FREQUENCY_OFFSET_HZ
         {
             return Err(invalid("channel.configuration"));
         }

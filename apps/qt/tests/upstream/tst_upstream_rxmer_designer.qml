@@ -465,27 +465,35 @@ Pane {
         function test_dark_light_narrow_layout_data() {return [{tag:"dark",dark:true},{tag:"light",dark:false}]}
         function test_dark_light_narrow_layout(data) {
             fixtureTheme.dark=data.dark
+            // The dialog is owned by the native overlay. Resize that window too.
+            const surface = window.Window.window
+            const originalWidth = surface.width, originalHeight = surface.height
             window.width=640;window.height=480
-            wait(50)
-            verify(popup.width<=window.width)
-            verify(popup.height<=window.height)
+            surface.width = window.width
+            surface.height = window.height
+            tryVerify(() => popup.width <= window.width && popup.height <= window.height)
             const apply=control("usDesignerApply"),cancel=control("usDesignerCancel"),save=control("usDesignerSave")
             const origin=apply.mapToItem(window,0,0),right=cancel.mapToItem(window,0,0),left=save.mapToItem(window,0,0)
             verify(left.x < origin.x)
             verify(origin.x < right.x)
             verify(right.x+cancel.width<=window.width)
             checkPlotBounds()
+            surface.width = originalWidth
+            surface.height = originalHeight
         }
         function checkPlotBounds() {
             const plot = control("usDesignerPlot"), legend = control("usDesignerLegend")
             const fullSpan = control("usDesignerFullSpan"), settings = control("usDesignerEffectsScroll")
             const content = popup.contentItem
-            const top = plot.mapToItem(content,0,0), bottom = plot.mapToItem(content,plot.width,plot.height)
+            const top = plot.mapToItem(content,0,0)
             const legendBottom = legend.mapToItem(content,0,legend.height)
             const actionsBottom = fullSpan.mapToItem(content,fullSpan.width,fullSpan.height)
             verify(top.x >= 0 && top.y >= legendBottom.y)
             verify(top.y >= actionsBottom.y && actionsBottom.x <= content.width + 1)
-            verify(bottom.x <= content.width + 1 && bottom.y <= content.height + 1)
+            tryVerify(() => {
+                const corner = plot.mapToItem(content, plot.width, plot.height)
+                return corner.x <= content.width + 1 && corner.y <= content.height + 1
+            })
             verify(plot.height >= 100 && plot.width > 0)
             verify(settings.contentHeight > settings.height)
         }

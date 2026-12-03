@@ -451,6 +451,7 @@ impl Model {
                 }
             }
             Prepared::Edit {
+                intent,
                 delivery: _delivery_guard,
                 controller,
                 draft,
@@ -482,9 +483,13 @@ impl Model {
                         return Err(error);
                     }
                 };
+                if intent == drafts::EditIntent::Preview {
+                    self.draft_outcome = drafts::Outcome::Previewed;
+                    return Ok(());
+                }
                 let key = match self
                     .application
-                    .configure_upstream_if(draft.value().base, true)
+                    .configure_idle_upstream_if(draft.value().base, true)
                 {
                     Ok(key) => key,
                     Err(error) => {

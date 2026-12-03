@@ -376,3 +376,14 @@ At startup, **Simulation Setup** is disabled. Selecting a configuration or openi
 ![Upstream Simulation Setup on an opened full-width master](../images/workbench/upstream-simulation-setup-dark.png)
 
 Select **Start**, then open **CMTS Receiver → IUC Performance** after the run. Read verified bits and UFEC alongside BER to see how much traffic the receiver recovered. To exercise another IUC, select it in **Simulation Setup**, choose **Apply**, then start a fresh run. An accepted change clears the previous result and keeps the channel, source and RxMER settings. **File → Save As** preserves the selected IUC. The selector is locked during execution and pause.
+
+
+### Channel Simulator Workbench
+
+![Upstream channel workbench showing CM correction, physical channel, residual impairment and receiver input](../images/workbench/upstream-channel-workbench-dark.png)
+
+Open **Upstream → Channel Simulator**. Select **Channel Model** to inspect the accepted causal FIR, delay in samples, circular complex noise variance and seed, initial phase in radians and signed frequency offset in Hz. **Preview** validates the displayed synthetic settings. **Apply** adopts them, marks the upstream project modified and clears results from the previous configuration. **Cancel** discards a draft. For captured input, **Replace measured plan…** loads a complete supported input and preserves the association between the capture bytes and their configuration. File → Save or Save As persists the accepted model in the workbench.
+
+Select **CM Pre-Eq**, **Physical response H** or **Effective response C×H** to inspect configured responses before a run. The response viewer offers magnitude, phase, impulse and group delay where defined. A nonzero frequency offset makes a static physical or composite transfer unavailable. **CMTS RxMER** opens the configured residual input. Receiver MER belongs to the receiver instruments.
+
+After Start completes, **Channel Input** and **Channel Output** open the Spectrum and QAM instrument chooser. Input Spectrum uses actual CM samples after correction. Input QAM uses the corresponding post-correction TX bins. Output Spectrum uses the delivered waveform, including the FIR/delay tail. Output QAM uses raw CMTS FFT bins before equalization. Each viewer identifies its actual tap and reports missing retained data. Spectrum Details controls RBW, window and scale. [Architecture and acceptance](../architecture.md#upstream-channel-workbench).

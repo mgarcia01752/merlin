@@ -36,11 +36,18 @@ pub(super) struct Draft {
     has_source: bool,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum EditIntent {
+    Preview,
+    Apply,
+}
+
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub(super) enum Outcome {
     #[default]
     Editing,
     Pending,
+    Previewed,
     Accepted,
     Rejected,
     Cancelled,
@@ -51,6 +58,7 @@ impl Outcome {
     fn name(self) -> &'static str {
         match self {
             Self::Editing => "editing",
+            Self::Previewed => "previewed",
             Self::Pending => "pending",
             Self::Accepted => "accepted",
             Self::Rejected => "rejected",
@@ -183,7 +191,10 @@ impl Model {
                 draft.loaded_rxmer_id.is_some()
                     && draft.section == "rxmerDesigner"
                     && draft.base == self.application.snapshot(Direction::Upstream).key
-                    && matches!(self.draft_outcome, Outcome::Editing | Outcome::Rejected)
+                    && matches!(
+                        self.draft_outcome,
+                        Outcome::Editing | Outcome::Previewed | Outcome::Rejected
+                    )
             });
         let supplied = serde_json::from_slice::<Envelope>(bytes)
             .ok()
@@ -261,6 +272,20 @@ impl Model {
                 bindings: Vec::new(),
                 presentation: json!({"options":{"fields":[],"read_only":measured},"values":{}}),
             }
+        } else if measured && section == "channel" {
+            self.controller
+                .as_ref()
+                .ok_or("Upstream source is unavailable.")?
+                .inspect(|simulation| {
+                    fields::channel_fields(
+                        &simulation
+                            .configuration()
+                            .ok_or("Missing accepted channel.")?
+                            .channel,
+                        true,
+                    )
+                })
+                .map_err(|error| format!("{error:?}"))??
         } else if measured {
             let mut options = json!({"fields":[],"read_only":true});
             if section == "source" {
@@ -349,13 +374,29 @@ impl Model {
         token: &str,
         changes: &str,
     ) -> Result<(), String> {
+        self.submit_draft(section, token, changes, EditIntent::Apply)
+    }
+
+    /// Validates a channel candidate through the same worker as Apply.
+    /// The candidate is released before the accepted generation can change.
+    pub(crate) fn preview_channel(&mut self, token: &str, changes: &str) -> Result<(), String> {
+        self.submit_draft("channel", token, changes, EditIntent::Preview)
+    }
+
+    fn submit_draft(
+        &mut self,
+        section: &str,
+        token: &str,
+        changes: &str,
+        intent: EditIntent,
+    ) -> Result<(), String> {
         let matches = self.draft.as_ref().is_some_and(|draft| {
             draft.value().section == section && draft.value().token() == token
         });
         if !matches {
             return Err("This upstream configuration draft is no longer current.".into());
         }
-        let result = self.queue_draft(changes);
+        let result = self.queue_draft(changes, intent);
         if let Err(error) = &result {
             self.draft_outcome = if self.draft.as_ref().unwrap().value().base
                 != self.application.snapshot(Direction::Upstream).key
@@ -395,7 +436,7 @@ impl Model {
         }
     }
 
-    fn queue_draft(&mut self, changes: &str) -> Result<(), String> {
+    fn queue_draft(&mut self, changes: &str, intent: EditIntent) -> Result<(), String> {
         self.ensure_configuration_idle()?;
         let draft = self
             .draft
@@ -410,7 +451,10 @@ impl Model {
         if draft.value().base != self.application.snapshot(Direction::Upstream).key {
             return Err("Upstream configuration changed. Close and reopen this draft.".into());
         }
-        if !matches!(self.draft_outcome, Outcome::Editing | Outcome::Rejected) {
+        if !matches!(
+            self.draft_outcome,
+            Outcome::Editing | Outcome::Previewed | Outcome::Rejected
+        ) {
             return Err("This upstream draft has already ended.".into());
         }
         if changes.len() > MAX_DRAFT_CHANGE_BYTES {
@@ -441,6 +485,7 @@ impl Model {
             controller,
             self.application.budget().clone(),
             draft,
+            intent,
             changes,
         ) {
             Ok(pending) => self.pending = Some(pending),
@@ -492,8 +537,10 @@ impl Model {
             return Value::Null;
         };
         let mut state = draft.fields.presentation.clone();
-        let outcome = if matches!(self.draft_outcome, Outcome::Editing | Outcome::Rejected)
-            && draft.base != self.application.snapshot(Direction::Upstream).key
+        let outcome = if matches!(
+            self.draft_outcome,
+            Outcome::Editing | Outcome::Previewed | Outcome::Rejected
+        ) && draft.base != self.application.snapshot(Direction::Upstream).key
         {
             Outcome::Stale
         } else {
@@ -508,7 +555,7 @@ impl Model {
             .expect("Native fields supply an object");
         object.extend(json!({"section":draft.section,"token":draft.token(),
             "baseSession":draft.base.session.to_string(),"baseGeneration":draft.base.generation.to_string(),
-            "can_apply":draft.has_source && !draft.read_only() && matches!(outcome, Outcome::Editing | Outcome::Rejected)
+            "can_apply":draft.has_source && !draft.read_only() && matches!(outcome, Outcome::Editing | Outcome::Previewed | Outcome::Rejected)
                 && !pending && self.application.active().is_none(),
             "pending":pending,"outcome":outcome.name(),
             "error":if draft.read_only() { MEASURED_READ_ONLY_MESSAGE } else if draft.has_source { self.error.message() } else { "Load a supported upstream configuration document to supply these fields." }

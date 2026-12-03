@@ -120,6 +120,13 @@ Pane {
                 if (popup === workbench.configurationWorkspace) {
                     compare(popup.entrySection, key);
                     verify(!popup.advanced);
+                } else if (key === "channel") {
+                    verify(!popup.configured);
+                    verify(!findChild(popup.contentItem, "usChannelResponse").enabled);
+                    mouseClick(findChild(popup.contentItem, "usChannelInput"));
+                    tryCompare(popup.instrumentChooser, "opened", true);
+                    verify(!popup.instrumentChooser.available);
+                    closeWithX(popup.instrumentChooser);
                 } else {
                     verify(findChild(popup, "upstreamObservationSummary").text.indexOf("Unavailable") === 0);
                 }

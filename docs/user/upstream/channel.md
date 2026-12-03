@@ -1,7 +1,7 @@
 # OFDMA channel simulator
 
 The typed channel transports indexed complex samples between the upstream
-[transmitter](transmitter.md) and a separately configured receiver.
+[transmitter](transmitter.md) and a separately configured receiver. For desktop editing and retained input/output instruments, see the [Channel Simulator Workbench](../upstream-workbench.md#channel-simulator-workbench).
 
 ```mermaid
 flowchart LR

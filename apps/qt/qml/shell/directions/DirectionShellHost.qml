@@ -229,6 +229,15 @@ QtObject {
         return !error
     }
 
+    /** Validate changed channel values against the current accepted source. */
+    function previewChannel(token, values) {
+        if (!accepts("upstream", presentation.upstreamIdentity)) return false
+        const error = upstreamBackend.preview_channel(token, JSON.stringify(values)) || ""
+        poll()
+        feedback(error)
+        return !error
+    }
+
     /** Target the original draft even after a tab change; never call run Stop. */
     function cancelDraft(token) {
         const error = upstreamBackend.cancel_draft(token) || ""

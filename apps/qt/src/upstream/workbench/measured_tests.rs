@@ -206,7 +206,13 @@ fn all_seven_measured_drafts_are_read_only_and_forged_edits_preserve_science() {
         model.begin_draft(section).unwrap();
         let draft = model.draft_state();
         assert_eq!(draft["options"]["read_only"], true, "{section}: {draft}");
-        assert!(draft["options"]["fields"].as_array().unwrap().is_empty());
+        let fields = draft["options"]["fields"].as_array().unwrap();
+        if section == "channel" {
+            assert!(fields.iter().any(|field| field["field"] == "fir_taps"));
+            assert!(fields.iter().all(|field| field["editable"] == false));
+        } else {
+            assert!(fields.is_empty());
+        }
         assert_eq!(draft["can_apply"], false);
         assert_eq!(draft["pending"], false);
         let explanation = draft["error"].as_str().unwrap().to_lowercase();

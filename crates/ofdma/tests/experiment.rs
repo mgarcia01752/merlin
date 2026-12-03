@@ -218,25 +218,27 @@ fn passive_qam_sa_queries_and_retention_leave_all_science_unchanged() {
 
 #[test]
 fn synthetic_gain_is_recovered_from_pilots_but_destructive_channel_is_not_success() {
-    let mut session = Simulation::new(ExperimentOptions::default()).unwrap();
-    let mut config = configuration(Numerology::Khz50, 4);
-    config.channel.taps = vec![Iq { re: 2.0, im: 3.0 }];
-    session.configure(config.clone()).unwrap();
-    assert!(session.run().unwrap().reference_recovered);
-    config.channel.taps = vec![Iq::default()];
-    session.configure(config).unwrap();
-    let destroyed = session.run().unwrap();
-    assert_eq!(destroyed.status, RunStatus::Completed);
-    assert!(!destroyed.reference_recovered);
-    assert!(destroyed.bit_errors > 0);
-    assert_eq!(
-        destroyed.generated_source_bits,
-        destroyed.compared_source_bits
-    );
-    assert!(destroyed
-        .grants
-        .iter()
-        .all(|grant| grant.missing_symbols == 0));
+    for mode in [Numerology::Khz25, Numerology::Khz50] {
+        let mut session = Simulation::new(ExperimentOptions::default()).unwrap();
+        let mut config = configuration(mode, 4);
+        config.channel.taps = vec![Iq { re: 2.0, im: 3.0 }];
+        session.configure(config.clone()).unwrap();
+        assert!(session.run().unwrap().reference_recovered);
+        config.channel.taps = vec![Iq::default()];
+        session.configure(config).unwrap();
+        let destroyed = session.run().unwrap();
+        assert_eq!(destroyed.status, RunStatus::Completed);
+        assert!(!destroyed.reference_recovered);
+        assert!(destroyed.bit_errors > 0);
+        assert_eq!(
+            destroyed.generated_source_bits,
+            destroyed.compared_source_bits
+        );
+        assert!(destroyed
+            .grants
+            .iter()
+            .all(|grant| grant.missing_symbols == 0));
+    }
 }
 
 #[test]

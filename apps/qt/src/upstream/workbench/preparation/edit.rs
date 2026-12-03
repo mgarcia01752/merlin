@@ -21,6 +21,7 @@ impl Pending {
         controller: UpstreamController,
         budget: RetentionBudget,
         draft: SharedDraft,
+        intent: super::super::drafts::EditIntent,
         changes: Box<Retained<Value>>,
     ) -> Result<Self, (UpstreamController, String)> {
         if controller.has_measured_input() && draft.value().loaded_rxmer_id.is_none() {
@@ -87,6 +88,7 @@ impl Pending {
             return Err((take_controller(&owner), error_text(error.to_string())));
         }
         Ok(Self::Edit {
+            intent,
             draft,
             receiver,
             owner,

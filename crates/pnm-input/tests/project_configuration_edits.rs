@@ -217,3 +217,52 @@ fn original_configuration_keeps_the_existing_independent_document_byte_ceiling()
         ErrorCode::ResourceLimit
     );
 }
+
+#[test]
+fn combined_save_reopens_edited_channel_and_both_original_sources() {
+    use docsis_ofdma::api::{ChannelConfig, Iq};
+    use pnm_input::project::{CombinedProject, ProjectDirection};
+    use std::sync::Arc;
+
+    const DOWNSTREAM: &[u8] = include_bytes!(
+        "../../../examples/workbench/downstream/single/payload-1500-bytes.merlin.json"
+    );
+    let downstream = Arc::new(Project::from_bytes(DOWNSTREAM).unwrap());
+    for source in [SOURCE_25, SOURCE_50] {
+        let mut accepted = ConfigurationDocument::from_json(source).unwrap();
+        let channel = ChannelConfig {
+            taps: vec![
+                Iq { re: 1.0, im: 0.0 },
+                Iq {
+                    re: 0.125,
+                    im: -0.25,
+                },
+            ],
+            delay_samples: 2,
+            noise_variance: 0.0001,
+            phase_radians: -0.5,
+            frequency_offset_hz: 125.0,
+            noise_seed: [127; 32],
+        };
+        accepted.simulation.channel = Some(channel.clone());
+        let wire = envelope(
+            &accepted.to_json().unwrap(),
+            Some(std::str::from_utf8(source).unwrap()),
+        );
+        let upstream = Project::from_bytes(&serde_json::to_vec(&wire).unwrap()).unwrap();
+        let combined = CombinedProject::new(Arc::clone(&downstream), Arc::new(upstream)).unwrap();
+        let opened = CombinedProject::from_bytes(combined.to_json().unwrap().as_bytes()).unwrap();
+        assert_eq!(
+            opened
+                .component(ProjectDirection::Downstream)
+                .original_document(),
+            DOWNSTREAM
+        );
+        let sim = opened
+            .component(ProjectDirection::Upstream)
+            .upstream_simulation()
+            .unwrap();
+        assert_eq!(sim.configuration().unwrap().channel, channel);
+        assert_eq!(sim.document().unwrap().original_bytes(), Some(source));
+    }
+}

@@ -127,6 +127,7 @@ These dispositions describe the audit snapshot. Subsequent [directional science 
 
 | Tasks | Disposition and next acceptance criterion |
 | --- | --- |
+| [US-CHANNEL-WB-01](checklist.md#task-us-channel-wb-01) | Pending user implementation review of the [channel workbench](features/unified-qt-workbench/validation.md#upstream-channel-workbench-validation). |
 | [WB-SPECTRUM-WINDOW-01](checklist.md#task-wb-spectrum-window-01) | Accepted eight periodic windows, independent calibration, directional persistence and native presentation. [Window validation](features/transmitter-spectrum/validation.md#window-selection). |
 | [WB-SPECTRUM-RBW-01](checklist.md#task-wb-spectrum-rbw-01) | Shared Hann-default acquisition, bandwidth and footer popup. [Numerical and desktop evidence](features/transmitter-spectrum/validation.md#workbench-spectrum-acquisition). |
 | [UI-01](checklist.md#task-ui-01), [UI-02](checklist.md#task-ui-02) | Partial historical workspace and input gates. Unified sessions, PRBS/file source and independent recovery are accepted. Remaining details are [OCD pilot/timing configuration](ui-checklist.md#task-ui-01-detail-5), [input-role picker coverage](ui-checklist.md#task-ui-02-detail-3) and [next-run replacement](ui-checklist.md#task-ui-02-detail-10). |

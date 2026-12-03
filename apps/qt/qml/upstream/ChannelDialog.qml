@@ -6,10 +6,10 @@ import QtQuick
 
 UpstreamConfigurationDraftDialog {
     sectionId: "channel"
-    responseInspection: true
-    approvedFields: ["delay_samples", "noise_seed", "noise_variance", "phase_radians", "frequency_offset_hz"]
-    title: "Channel Simulator"
-    purpose: "Inspect the admitted upstream physical channel and measurement-driven impairment model."
-    referencePlane: "Physical response H and effective response C×H are distinct. CMTS-measured RxMER follows the admitted residual model."
+    channelPreview: true
+    approvedFields: ["fir_taps", "delay_samples", "noise_seed", "noise_variance", "phase_radians", "frequency_offset_hz"]
+    title: "Physical Channel Model"
+    purpose: "Causal complex FIR, propagation delay, phase rotation and sample noise."
+    referencePlane: hostState.options?.read_only ? "Captured plan · Read-only. Replace the complete plan to preserve its source associations." : "Physical response H and effective response C×H are distinct. CMTS-measured RxMER follows the admitted residual model."
     stages: []
 }

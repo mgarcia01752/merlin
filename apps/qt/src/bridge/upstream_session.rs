@@ -232,6 +232,18 @@ pub mod bridge {
             changes: &QString,
         ) -> QString;
 
+        /// Prepares a candidate physical channel without adopting it.
+        /// # Arguments
+        /// * `token`, `changes` - Current channel draft and bounded changed fields.
+        /// # Returns
+        /// Empty once queued. Poll supplies the guarded preview outcome.
+        #[qinvokable]
+        fn preview_channel(
+            self: Pin<&mut UpstreamSession>,
+            token: &QString,
+            changes: &QString,
+        ) -> QString;
+
         /// Discards only the exact configuration draft identified by its token.
         /// # Arguments
         /// * `token` - Original native draft token; foreign tokens reject.
@@ -929,10 +941,31 @@ impl bridge::UpstreamSession {
     /// # Returns
     /// Empty means queued; Poll returns its eventual accepted/rejected outcome.
     pub fn apply_draft(
+        self: core::pin::Pin<&mut Self>,
+        section: &QString,
+        token: &QString,
+        changes: &QString,
+    ) -> QString {
+        self.submit_edit(section, token, changes, false)
+    }
+
+    /// Previews bounded channel changes using the current native draft token.
+    /// # Returns
+    /// An immediate admission error or an empty string for an asynchronous result.
+    pub fn preview_channel(
+        self: core::pin::Pin<&mut Self>,
+        token: &QString,
+        changes: &QString,
+    ) -> QString {
+        self.submit_edit(&QString::from("channel"), token, changes, true)
+    }
+
+    fn submit_edit(
         mut self: core::pin::Pin<&mut Self>,
         section: &QString,
         token: &QString,
         changes: &QString,
+        preview: bool,
     ) -> QString {
         if section.len() > MAX_DRAFT_ID_CHARACTERS || token.len() > MAX_DRAFT_ID_CHARACTERS {
             return QString::from("Upstream draft request exceeds its transport limit.");
@@ -948,16 +981,14 @@ impl bridge::UpstreamSession {
             model.reject_draft_request(&section.to_string(), &token.to_string(), MESSAGE);
             return QString::from(MESSAGE);
         }
-        QString::from(
-            model
-                .apply_draft(
-                    &section.to_string(),
-                    &token.to_string(),
-                    &changes.to_string(),
-                )
-                .err()
-                .unwrap_or_default(),
-        )
+        let token = token.to_string();
+        let changes = changes.to_string();
+        let result = if preview {
+            model.preview_channel(&token, &changes)
+        } else {
+            model.apply_draft(&section.to_string(), &token, &changes)
+        };
+        QString::from(result.err().unwrap_or_default())
     }
 
     /// Cancels this configuration draft without dispatching any simulation control.

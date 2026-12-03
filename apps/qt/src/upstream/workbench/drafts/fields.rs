@@ -94,6 +94,7 @@ pub(super) enum ReceiverField {
 /// Existing synthetic channel scalars; taps stay in the complete source document.
 #[derive(Clone, Copy, Debug)]
 pub(super) enum ChannelField {
+    Taps,
     Delay,
     Variance,
     Phase,
@@ -413,43 +414,7 @@ pub(super) fn build(simulation: &Simulation, section: &str) -> Result<Fields, St
                 usize::MAX.to_string().len(),
             )?;
         }
-        "channel" => {
-            let channel = &configuration.channel;
-            builder.integer(
-                Binding::Channel(ChannelField::Delay),
-                "delay_samples",
-                "Synthetic channel delay (sample ticks)",
-                channel.delay_samples.to_string(),
-                usize::MAX.to_string().len(),
-            )?;
-            builder.decimal(
-                Binding::Channel(ChannelField::Variance),
-                "noise_variance",
-                "Complex sample-noise variance",
-                channel.noise_variance,
-            )?;
-            builder.decimal(
-                Binding::Channel(ChannelField::Phase),
-                "phase_radians",
-                "First-tick phase (radians)",
-                channel.phase_radians,
-            )?;
-            builder.decimal(
-                Binding::Channel(ChannelField::Frequency),
-                "frequency_offset_hz",
-                "Frequency offset (Hz)",
-                channel.frequency_offset_hz,
-            )?;
-            for (index, value) in channel.noise_seed.iter().enumerate() {
-                builder.integer(
-                    Binding::NoiseSeed(index),
-                    "noise_seed",
-                    &format!("Synthetic noise seed byte {index}"),
-                    value.to_string(),
-                    u8::MAX.to_string().len(),
-                )?;
-            }
-        }
+        "channel" => return channel_fields(&configuration.channel, false),
         "preEqualization" => {
             if let Some(value) = &run.synthetic_pre_eq {
                 builder.integer(
@@ -468,6 +433,83 @@ pub(super) fn build(simulation: &Simulation, section: &str) -> Result<Fields, St
     Ok(Fields {
         bindings: builder.bindings,
         presentation: json!({"section":section,"options":{"fields":builder.descriptors,"numeric_choices":numeric_choices},"values":builder.values,"summary":summary}),
+    })
+}
+
+/// Projects the admitted physical model in its original tap order.
+pub(super) fn channel_fields(channel: &ChannelConfig, read_only: bool) -> Result<Fields, String> {
+    let mut builder = Builder::default();
+    builder.integer(
+        Binding::Channel(ChannelField::Delay),
+        "delay_samples",
+        "Synthetic channel delay (sample ticks)",
+        channel.delay_samples.to_string(),
+        usize::MAX.to_string().len(),
+    )?;
+    builder.decimal(
+        Binding::Channel(ChannelField::Variance),
+        "noise_variance",
+        "Complex sample-noise variance",
+        channel.noise_variance,
+    )?;
+    builder.decimal(
+        Binding::Channel(ChannelField::Phase),
+        "phase_radians",
+        "First-tick phase (radians)",
+        channel.phase_radians,
+    )?;
+    builder.decimal(
+        Binding::Channel(ChannelField::Frequency),
+        "frequency_offset_hz",
+        "Frequency offset (Hz)",
+        channel.frequency_offset_hz,
+    )?;
+    let taps: Vec<_> = channel
+        .taps
+        .iter()
+        .flat_map(|z| [z.re.to_string(), z.im.to_string()])
+        .collect();
+    builder.add(Binding::Channel(ChannelField::Taps), "fir_taps", "Causal FIR coefficients",
+                json!(taps), json!({"kind":"fir","max_items":ChannelConfig::MAX_TAPS,"max_length":MAX_DECIMAL_TEXT_CHARACTERS}))?;
+    for (index, value) in channel.noise_seed.iter().enumerate() {
+        builder.integer(
+            Binding::NoiseSeed(index),
+            "noise_seed",
+            &format!("Synthetic noise seed byte {index}"),
+            value.to_string(),
+            u8::MAX.to_string().len(),
+        )?;
+    }
+
+    for descriptor in &mut builder.descriptors {
+        descriptor["editable"] = (!read_only).into();
+        let help = match descriptor["field"].as_str() {
+            Some("delay_samples") => {
+                format!("0–{} samples. Default 0.", ChannelConfig::MAX_DELAY_SAMPLES)
+            }
+            Some("noise_variance") => {
+                "Circular complex AWGN power E|n|². Finite and nonnegative. Default 0.".into()
+            }
+            Some("phase_radians") => "Any finite first-sample phase. Default 0 rad.".into(),
+            Some("frequency_offset_hz") => format!(
+                "Signed offset within ±{} Hz. Default 0 Hz.",
+                ChannelConfig::MAX_FREQUENCY_OFFSET_HZ
+            ),
+            Some("fir_taps") => format!(
+                "1–{} ordered finite complex taps. Default [1 + 0j].",
+                ChannelConfig::MAX_TAPS
+            ),
+            Some("noise_seed") if descriptor["label"] == "Synthetic noise seed byte 0" => {
+                "Each seed byte is 0–255. Default 1 in every position.".into()
+            }
+            _ => continue,
+        };
+        descriptor["help"] = help.into();
+    }
+    Ok(Fields {
+        bindings: builder.bindings,
+        presentation: json!({"section":"channel","options":{"fields":builder.descriptors,"read_only":read_only},
+            "values":builder.values,"summary":if read_only {super::MEASURED_READ_ONLY_MESSAGE} else {"Accepted synthetic physical channel."}}),
     })
 }
 
@@ -714,6 +756,27 @@ fn check_value(descriptor: &Value, value: &Value) -> Result<(), String> {
         }
         return Ok(());
     }
+    if kind == "fir" {
+        let components = value
+            .as_array()
+            .ok_or("Supply ordered real and imaginary FIR coefficients.")?;
+        if components.is_empty()
+            || components.len() % 2 != 0
+            || components.len() / 2 > ChannelConfig::MAX_TAPS
+        {
+            return Err(format!(
+                "Supply 1–{} complete complex FIR taps.",
+                ChannelConfig::MAX_TAPS
+            ));
+        }
+        if components.iter().any(|part| {
+            part.as_str()
+                .is_none_or(|text| text.len() > MAX_DECIMAL_TEXT_CHARACTERS)
+        }) {
+            return Err("FIR coefficient text exceeds its input bound.".into());
+        }
+        return Ok(());
+    }
     let text = value.as_str().ok_or("Draft values must be strings.")?;
     if kind == "choice" {
         if !has_choice(descriptor, text) {
@@ -838,10 +901,44 @@ fn apply(
         Binding::Channel(field) => {
             let channel = run.channel.get_or_insert_with(ChannelConfig::default);
             match field {
-                ChannelField::Delay => channel.delay_samples = unsigned(value)?,
-                ChannelField::Variance => channel.noise_variance = decimal(value)?,
+                ChannelField::Taps => {
+                    channel.taps = value
+                        .as_array()
+                        .ok_or("Expected complex FIR taps.")?
+                        .chunks_exact(2)
+                        .map(|parts| {
+                            Ok(merlin::upstream::Iq {
+                                re: decimal(&parts[0])?,
+                                im: decimal(&parts[1])?,
+                            })
+                        })
+                        .collect::<Result<_, String>>()?;
+                }
+                ChannelField::Delay => {
+                    channel.delay_samples = unsigned(value)?;
+                    if channel.delay_samples > ChannelConfig::MAX_DELAY_SAMPLES {
+                        return Err(format!(
+                            "Channel delay must be 0–{} samples.",
+                            ChannelConfig::MAX_DELAY_SAMPLES
+                        ));
+                    }
+                }
+                ChannelField::Variance => {
+                    channel.noise_variance = decimal(value)?;
+                    if channel.noise_variance < 0.0 {
+                        return Err("Complex noise variance must be nonnegative.".into());
+                    }
+                }
                 ChannelField::Phase => channel.phase_radians = decimal(value)?,
-                ChannelField::Frequency => channel.frequency_offset_hz = decimal(value)?,
+                ChannelField::Frequency => {
+                    channel.frequency_offset_hz = decimal(value)?;
+                    if channel.frequency_offset_hz.abs() > ChannelConfig::MAX_FREQUENCY_OFFSET_HZ {
+                        return Err(format!(
+                            "Frequency offset must be within ±{} Hz.",
+                            ChannelConfig::MAX_FREQUENCY_OFFSET_HZ
+                        ));
+                    }
+                }
             }
         }
         Binding::NoiseSeed(index) => {

@@ -431,3 +431,84 @@ fn draft_admission_rejection_keeps_its_previous_guard_and_releases_after_final_a
     let after = application.budget().usage();
     assert_eq!(after.checked_add(guard).unwrap(), usage);
 }
+
+#[test]
+fn channel_preview_rejection_cancel_and_apply_preserve_owner_boundaries() {
+    let (application, mut model) = configured();
+    let downstream = application.snapshot(Direction::Downstream);
+    let upstream = application.snapshot(Direction::Upstream);
+    let original = source(&model);
+    model.start().unwrap();
+    let deadline = Instant::now() + COMPLETION_DEADLINE;
+    while model.poll()["busy"] == true {
+        assert!(Instant::now() < deadline);
+        std::thread::sleep(POLL_INTERVAL);
+    }
+    let retained = Arc::clone(&model.report.as_ref().unwrap().1);
+    model.begin_draft("channel").unwrap();
+    let (token, fir) = field(&model, "fir_taps");
+    let (_, delay) = field(&model, "delay_samples");
+    let candidate = json!({&fir:["1","0","0.25","-0.125"],&delay:"2"}).to_string();
+    model.preview_channel(&token, &candidate).unwrap();
+    drain(&mut model);
+    assert_eq!(model.draft_state()["outcome"], "previewed");
+    assert_eq!(source(&model), original);
+    assert_eq!(application.snapshot(Direction::Upstream), upstream);
+    model
+        .apply_draft("channel", &token, &changes(&delay, "4097"))
+        .unwrap();
+    drain(&mut model);
+    assert_eq!(model.draft_state()["outcome"], "rejected");
+    assert_eq!(source(&model), original);
+    assert!(Arc::ptr_eq(&retained, &model.report.as_ref().unwrap().1));
+    model.cancel_draft(&token).unwrap();
+    assert_eq!(application.snapshot(Direction::Upstream), upstream);
+    model.begin_draft("channel").unwrap();
+    let (token, _) = field(&model, "fir_taps");
+    model.apply_draft("channel", &token, &candidate).unwrap();
+    drain(&mut model);
+    assert_eq!(model.draft_state()["outcome"], "accepted");
+    assert!(model.report.is_none());
+    let edited = source(&model);
+    let channel = edited.simulation.channel.as_ref().unwrap();
+    assert_eq!(channel.delay_samples, 2);
+    assert_eq!(channel.taps.len(), 2);
+    assert_eq!((channel.taps[1].re, channel.taps[1].im), (0.25, -0.125));
+    let mut expected = original;
+    expected.simulation.channel = edited.simulation.channel.clone();
+    assert_eq!(edited, expected);
+    let bytes = model
+        .controller
+        .as_ref()
+        .unwrap()
+        .project_document()
+        .unwrap();
+    let restored = merlin::common::Project::from_bytes(&bytes)
+        .unwrap()
+        .upstream_simulation()
+        .unwrap();
+    assert_eq!(restored.document().unwrap(), &edited);
+    assert_eq!(
+        restored.document().unwrap().original_bytes(),
+        edited.original_bytes()
+    );
+    assert_eq!(application.snapshot(Direction::Downstream), downstream);
+}
+
+#[test]
+fn channel_apply_cannot_commit_after_another_direction_starts() {
+    let (application, mut model) = configured();
+    let original = source(&model);
+    model.begin_draft("channel").unwrap();
+    let (token, key) = field(&model, "delay_samples");
+    model
+        .apply_draft("channel", &token, &changes(&key, "1"))
+        .unwrap();
+    let key = application.configure_downstream(true).unwrap();
+    let lease = application.begin(key, Arc::new(Control)).unwrap();
+    drain(&mut model);
+    assert_eq!(model.draft_state()["outcome"], "rejected");
+    assert_eq!(source(&model), original);
+    assert_eq!(application.active().unwrap().token, lease.token());
+    application.finish(lease).unwrap();
+}

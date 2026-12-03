@@ -72,9 +72,13 @@ impl Request {
         if kind == "workspace" {
             return Ok(Self::Workspace(Default::default()));
         }
-        if kind == "response" {
+        if matches!(kind, "response" | "channel_c" | "channel_ch") {
             return Ok(Self::Response(ResponseRequest {
-                source: ResponseSource::PhysicalChannel,
+                source: match kind {
+                    "channel_c" => ResponseSource::CmPreEq,
+                    "channel_ch" => ResponseSource::Composite,
+                    _ => ResponseSource::PhysicalChannel,
+                },
                 metric: ResponseMetric::Amplitude,
                 grant_symbol: 0,
                 retained_index: 0,
@@ -89,6 +93,27 @@ impl Request {
         match kind {
             "tx_path" => Ok(Self::Transmitter),
             "rx_path" => Ok(Self::Receiver),
+            "channel_input" | "channel_output" => {
+                // Both pairs record the identical SampleBlock, including the receiver drain.
+                let (channel, endpoint) = if kind == "channel_input" {
+                    (Tap::ChannelInput, Tap::TxOutput)
+                } else {
+                    (Tap::ChannelOutput, Tap::RxInput)
+                };
+                let tap = if report.options.retained_taps.contains(&channel)
+                    || !report.options.retained_taps.contains(&endpoint)
+                {
+                    channel
+                } else {
+                    endpoint
+                };
+                Ok(Self::Spectrum(SpectrumRequest {
+                    spectrum_analyzer: controller.spectrum_analyzer,
+                    tap,
+                    first: 0,
+                    count: 0,
+                }))
+            }
             "rx_input" => Ok(Self::Spectrum(SpectrumRequest {
                 spectrum_analyzer: controller.spectrum_analyzer,
                 tap: Tap::RxInput,

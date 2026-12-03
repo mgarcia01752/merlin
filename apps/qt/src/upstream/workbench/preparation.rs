@@ -85,6 +85,7 @@ pub(super) enum Pending {
         receiver: DeliveryReceiver<Result<Retained<CaptureDisplay>, WorkerFailure>>,
     },
     Edit {
+        intent: super::drafts::EditIntent,
         draft: SharedDraft,
         receiver: DeliveryReceiver<Result<PreparedSession, WorkerFailure>>,
         owner: ControllerSlot,
@@ -144,6 +145,7 @@ pub(super) enum Prepared {
         delivery: Option<RetentionReservation>,
     },
     Edit {
+        intent: super::drafts::EditIntent,
         draft: SharedDraft,
         controller: UpstreamController,
         candidate: Result<PreparedSession, WorkerFailure>,
@@ -367,10 +369,12 @@ impl Pending {
                 designer: *designer,
             }),
             Self::Edit {
+                intent,
                 draft,
                 receiver,
                 owner,
             } => receive(receiver).map(|(delivery, candidate)| Prepared::Edit {
+                intent: *intent,
                 draft: Arc::clone(draft),
                 controller: take_controller(owner),
                 candidate,

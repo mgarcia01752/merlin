@@ -556,6 +556,8 @@ fn transmitter_shortcuts_keep_exact_taps_even_when_only_receiver_qam_is_retained
         ("tx_corrected", "qam", "TxPreEq"),
         ("tx_useful", "spectrum", "TxUseful"),
         ("tx_output", "spectrum", "TxOutput"),
+        ("channel_input", "spectrum", "TxOutput"),
+        ("channel_output", "spectrum", "ChannelOutput"),
     ] {
         model.begin_instrument(destination).unwrap();
         let view = settle(&mut model);

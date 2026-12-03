@@ -1161,6 +1161,16 @@ implementation. None earned graphical acceptance.
 
 ## Unified Qt presentation refinements
 
+<a id="task-us-channel-wb-01"></a>
+- [ ] **US-CHANNEL-WB-01** Deliver the graphical upstream Channel Simulator Workbench.
+  Requirements: [REQ-US-CHANNEL-WB-01](../requirements.md#req-us-channel-wb-01).
+  Architecture: [Upstream Channel Simulator Workbench](../architecture.md#upstream-channel-workbench).
+  Dependencies: [UIU-US-01](#task-uiu-us-01), [UIU-US-04](#task-uiu-us-04), [WB-SPECTRUM-WINDOW-01](#task-wb-spectrum-window-01).
+  Implementation: [graphical workbench](../../apps/qt/qml/upstream/UpstreamChannelWorkbench.qml), [channel editor](../../apps/qt/qml/upstream/ChannelDialog.qml), [draft admission](../../apps/qt/src/upstream/workbench/drafts.rs), [instrument routing](../../apps/qt/src/upstream/workbench/instruments/request.rs).
+  Tests: [drafts](../../apps/qt/src/upstream/workbench/drafts/tests.rs), [Qt navigation](../../apps/qt/tests/upstream/tst_upstream_workbench.qml), [native review](../../apps/qt/tests/channel_workbench_review.py), [scientific recovery](../../crates/ofdma/tests/experiment.rs), [paired project round trips](../../crates/pnm-input/tests/project_configuration_edits.rs).
+  Acceptance: Verify synthetic and measured behavior at 25 and 50 kHz, retained input/output and configured response planes, safe draft admission, persistence and native dark/light/960×640 review. User implementation review required.
+  Evidence: [validation record](features/unified-qt-workbench/validation.md#upstream-channel-workbench-validation). User implementation review pending.
+
 <a id="task-us-cmts-rx-ui-01"></a>
 - [x] **US-CMTS-RX-UI-01** Present the graphical CMTS receiver and observed stages.
   Requirements: [REQ-US-CMTS-RX-UI-01](../requirements.md#req-us-cmts-rx-ui-01).

@@ -27,6 +27,8 @@ WorkbenchDialog {
     property string purpose: ""
     property string referencePlane: ""
     property string captureFamily: ""
+    property bool channelPreview: false
+    property bool previewCurrent: false
     property bool responseInspection: false
     signal responseRequested()
     property Component receiverInstrumentAction
@@ -70,7 +72,7 @@ WorkbenchDialog {
     readonly property bool textAdmitted: textCapacityCurrent && textOwner.textAdmitted
     readonly property bool matchingState: matchesEnvelope()
     readonly property bool pending: submitting || cancellationRequested || (matchingState && hostState.pending === true)
-    readonly property bool editable: valuesLoaded && textAdmitted && !draftOwner.rejected && matchingState && !pending && (hostState.outcome === "editing" || hostState.outcome === "rejected")
+    readonly property bool editable: valuesLoaded && textAdmitted && !draftOwner.rejected && matchingState && !pending && (hostState.outcome === "editing" || hostState.outcome === "previewed" || hostState.outcome === "rejected")
     readonly property bool configurationBusy: host && host.upstreamState ? host.upstreamState.busy === true || host.upstreamState.application_busy === true : false
     readonly property bool canLoadConfiguration: !pending && hostState.pending !== true && !configurationBusy
     readonly property bool canApply: editable && hostState.can_apply === true && Object.keys(changes).length > 0
@@ -144,6 +146,7 @@ WorkbenchDialog {
         if (field.kind === "integer" || field.kind === "decimal") {
             return Number.isInteger(field.max_length) && field.max_length > 0 && typeof originalValues[field.key] === "string";
         }
+        if (field.kind === "fir") return Array.isArray(originalValues[field.key]);
         if (!Array.isArray(field.choices) || field.choices.length === 0 || !field.choices.every(choice => typeof choice.value === "string")) {
             return false;
         }
@@ -163,6 +166,7 @@ WorkbenchDialog {
         if (!fieldAvailable(field)) {
             return false;
         }
+        previewCurrent = false;
         const changed = Object.assign({}, changes);
         if (sameValue(value, originalValues[field.key])) {
             delete changed[field.key];
@@ -336,6 +340,9 @@ WorkbenchDialog {
             } else {
                 dialog.reject();
             }
+        } else if (state.outcome === "previewed" && submitting) {
+            previewCurrent = true;
+            submitting = false;
         } else if (state.outcome === "rejected" || state.outcome === "stale") {
             submitting = false;
             if (cancellationRequested) {
@@ -354,6 +361,7 @@ WorkbenchDialog {
             return;
         }
         submitting = true;
+        previewCurrent = false;
         draftApplyRequested(sectionId, token, Object.assign({}, changes));
     }
 
@@ -402,6 +410,7 @@ WorkbenchDialog {
         valuesLoaded = false;
         textCapacityCurrent = false;
         submitting = false;
+        previewCurrent = false;
         cancellationRequested = false;
         cancellationSent = false;
         terminalReceived = false;
@@ -427,6 +436,7 @@ WorkbenchDialog {
         valuesLoaded = false;
         textCapacityCurrent = false;
         submitting = false;
+        previewCurrent = false;
         cancellationRequested = false;
         draftOwner.clear();
         observationOwner.clear();
@@ -495,7 +505,15 @@ WorkbenchDialog {
             else if (top + height > flickable.contentY + flickable.height)
                 flickable.contentY = top + height - flickable.height
         }
-        sourceComponent: fixedNumbers ? fixedNumericEditor : fieldEditor.field.kind === "choice" ? choiceEditor : (fieldEditor.field.kind === "integer" || fieldEditor.field.kind === "decimal") ? numericEditor : fieldEditor.field.kind === "selection" ? selectionEditor : unavailableEditor
+        sourceComponent: fieldEditor.field.kind === "fir" ? firEditor : fixedNumbers ? fixedNumericEditor : fieldEditor.field.kind === "choice" ? choiceEditor : (fieldEditor.field.kind === "integer" || fieldEditor.field.kind === "decimal") ? numericEditor : fieldEditor.field.kind === "selection" ? selectionEditor : unavailableEditor
+        Component {
+            id: firEditor
+            ChannelFirEditor {
+                form: dialog
+                descriptor: fieldEditor.field
+                onEditorsChanged: Qt.callLater(dialog.refreshTextAdmission)
+            }
+        }
         Component {
             id: fixedNumericEditor
             ComboBox {
@@ -656,6 +674,9 @@ WorkbenchDialog {
                                 }
                             } else {
                                 if (!scalar.item || !scalar.item.textReady) return false
+                                if (scalar.item.field.kind === "fir") {
+                                    return scalar.item.item && scalar.item.item.collectEditors(editors)
+                                }
                                 if (scalar.item.needsText) editors.push(scalar.item.item)
                             }
                             return true
@@ -751,7 +772,7 @@ WorkbenchDialog {
             Label {
                 objectName: "upstreamDraftStatus"
                 Layout.fillWidth: true
-                text: dialog.cancellationRequested ? "Waiting for draft cancellation." : dialog.pending ? "Waiting for configuration admission." : !dialog.valuesLoaded ? "Editable draft unavailable. Waiting for the configuration adapter." : dialog.fields.length === 0 ? "Editable fields are unavailable for this configuration." : "Only Apply submits these draft changes."
+                text: dialog.cancellationRequested ? "Waiting for draft cancellation." : dialog.pending ? "Waiting for configuration admission." : !dialog.valuesLoaded ? "Editable draft unavailable. Waiting for the configuration adapter." : dialog.fields.length === 0 ? "Editable fields are unavailable for this configuration." : dialog.previewCurrent ? "Preview validated. Apply to adopt the displayed channel." : "Apply adopts these draft changes."
                 color: dialog.theme.muted
                 wrapMode: Text.WordWrap
             }
@@ -768,7 +789,7 @@ WorkbenchDialog {
                 objectName: "upstreamDraftError"
                 Layout.fillWidth: true
                 visible: text.length > 0
-                text: dialog.diagnostic
+                text: dialog.channelPreview ? "" : dialog.diagnostic
                 textFormat: Text.PlainText
                 color: dialog.theme.statusError
                 wrapMode: Text.WrapAnywhere
@@ -782,6 +803,23 @@ WorkbenchDialog {
         applyEnabled: dialog.canApply
         onApplied: dialog.applyDraft()
         onCancelled: dialog.cancelDraft()
+        Label {
+            visible: dialog.channelPreview && dialog.previewCurrent
+            text: "Preview validated"
+            color: dialog.theme.accent
+        }
+        WorkbenchActionButton {
+            objectName: "upstreamChannelPreview"
+            theme: dialog.theme
+            text: "Preview"
+            visible: dialog.channelPreview
+            enabled: dialog.canApply
+            onClicked: {
+                dialog.submitting = true
+                if (!dialog.host.previewChannel(dialog.token, dialog.changes))
+                    dialog.submitting = false
+            }
+        }
         WorkbenchActionButton {
             objectName: "upstreamFecInspect"
             theme: dialog.theme
@@ -818,7 +856,7 @@ WorkbenchDialog {
         WorkbenchActionButton {
             objectName: "upstreamConfigurationLoad"
             theme: dialog.theme
-            text: "Load Configuration"
+            text: dialog.channelPreview && dialog.hostState.options?.read_only ? "Replace measured plan…" : "Load Configuration"
             enabled: dialog.canLoadConfiguration
             onClicked: dialog.loadConfiguration()
         }

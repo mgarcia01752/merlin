@@ -632,7 +632,7 @@ QtObject {
                 }
                 const draft = host.draftState;
                 const apply = findItem(popup.footer, "upstreamDraftApply");
-                require(draft.section === section && draft.options && draft.options.read_only === true && draft.can_apply === false && popup.fields.length === 0 && !popup.canApply && apply && !apply.enabled && typeof draft.token === "string" && draft.token.length > 0 && draft.token !== state.draftToken && draft.baseSession === state.planSession && draft.baseGeneration === state.planGeneration, "An actual measured configuration window exposed editable or uncorrelated synthetic fields.");
+                require(draft.section === section && draft.options && draft.options.read_only === true && draft.can_apply === false && (section === "channel" ? popup.fields.length > 0 && popup.fields.every(field => !field.editable) : popup.fields.length === 0) && !popup.canApply && apply && !apply.enabled && typeof draft.token === "string" && draft.token.length > 0 && draft.token !== state.draftToken && draft.baseSession === state.planSession && draft.baseGeneration === state.planGeneration, "An actual measured configuration window exposed editable or uncorrelated synthetic fields.");
                 require(typeof draft.error === "string" && draft.error.length > 0 && popup.diagnostic === draft.error, "The native measured read-only explanation was not preserved.");
                 state.draftToken = draft.token;
                 state.drafts = state.drafts.concat([

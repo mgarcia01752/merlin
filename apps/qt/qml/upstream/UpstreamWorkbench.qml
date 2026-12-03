@@ -143,7 +143,7 @@ Item {
 
     /** Map native draft sections to their editors, including the receiver's separate setup form. */
     function configurationEditor(section) {
-        return section === "receiver" ? receiverConfiguration : sectionDialogs[section];
+        return section === "channel" ? channelConfiguration : section === "receiver" ? receiverConfiguration : sectionDialogs[section];
     }
 
     function openConfigurationEditor(section) {
@@ -695,13 +695,23 @@ Item {
             workbench.openSection("source");
         }
     }
-    ChannelDialog {
+    UpstreamChannelWorkbench {
         id: channelDialog
+        objectName: "upstreamChannelWorkbench"
+        theme: workbench.theme
+        host: workbench.host
+        presentation: workbench.detailPresentation("channel")
+        onModelRequested: workbench.openConfigurationEditor("channel")
+        onRxmerRequested: workbench.openSection("rxmer")
+        onNavigateRequested: (kind, destination) => workbench.openInstrument(kind, destination)
+        onClosed: channelBlock.forceActiveFocus()
+    }
+    ChannelDialog {
+        id: channelConfiguration
         objectName: "upstreamChannelDialog"
         theme: workbench.theme
         host: workbench.host
         presentation: workbench.detailPresentation("channel")
-        onClosed: channelBlock.forceActiveFocus()
         onDraftRequested: function(sectionId) { workbench.draftRequested(sectionId); }
         onDraftApplyRequested: function(sectionId, token, values) { workbench.draftApplyRequested(sectionId, token, values); }
         onDraftCancelled: function(token) { workbench.draftCancelled(token); }

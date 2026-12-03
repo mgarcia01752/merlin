@@ -352,6 +352,7 @@ ApplicationWindow {
     property Component simulationSetupReviewComponent: Component { SimulationSetupReviewProbe {} }
     property Component combinedProjectReviewComponent: Component { CombinedProjectReviewProbe {} }
     property Component iucSelectionReviewComponent: Component { IucSelectionReviewProbe {} }
+    property Component channelWorkbenchReviewComponent: Component { ChannelWorkbenchReviewProbe {} }
     property Component cmtsReceiverReviewComponent: Component { CmtsReceiverReviewProbe {} }
     property Component cmTransmitterReviewComponent: Component { CmTransmitterReviewProbe {} }
     property Component ofdmaReviewComponent: Component { OfdmaWorkspaceProbe {} }
@@ -368,6 +369,7 @@ ApplicationWindow {
             return
         }
         const probe = args[index+1].startsWith("combined-") ? combinedProjectReviewComponent
+            : args[index+1].startsWith("channel-wb-") ? channelWorkbenchReviewComponent
             : args[index+1].startsWith("configured-rxmer-") ? configuredRxmerExportReview
             : args[index+1].startsWith("simulation-setup-") ? simulationSetupReviewComponent : args[index+1].startsWith("iuc-selection-") ? iucSelectionReviewComponent : args[index+1].startsWith("cmts-receiver-") ? cmtsReceiverReviewComponent : args[index+1].startsWith("cm-transmitter-") ? cmTransmitterReviewComponent : flag === "--iuc-performance-review" ? iucPerformanceReviewComponent : flag === "--execution-review" ? executionReviewComponent : flag === "--prbs-review" ? prbsReviewComponent : args[index+1].startsWith("grid-") ? gridReviewComponent : ofdmaReviewComponent
         probe.createObject(window, {mainWindow:window, host:directionHost,
