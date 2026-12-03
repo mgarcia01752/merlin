@@ -177,13 +177,16 @@ fn check_original_budget(sections: &Sections) -> ApiResult<usize> {
 /// # Arguments
 /// * `bytes` - Complete original project, already admitted through the shared owner.
 /// # Returns
-/// Checked sum of every declared original, including dormant and unselected inputs.
+/// Checked original-byte total and admitted analyzer settings from the same document.
 /// # Errors
 /// Rejects malformed input, oversized originals, count overflow or aggregate overflow.
-pub(crate) fn original_byte_count(bytes: &[u8]) -> ApiResult<usize> {
+pub(crate) fn project_metadata(bytes: &[u8]) -> ApiResult<(usize, SpectrumSettings)> {
     let document: Document =
         serde_json::from_slice(bytes).map_err(|cause| invalid(cause.to_string()))?;
-    check_original_budget(&document.sections)
+    Ok((
+        check_original_budget(&document.sections)?,
+        document.spectrum_analyzer,
+    ))
 }
 
 fn source(source: &Source, decoded_bytes: &mut usize) -> ApiResult<SourceInput> {

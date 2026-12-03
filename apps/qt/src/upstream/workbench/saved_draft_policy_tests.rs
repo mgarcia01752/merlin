@@ -9,7 +9,8 @@ use merlin::upstream::{ExperimentOptions, ReceiverObservationPolicy};
 use serde_json::{json, Value};
 
 // Independent (point capacity, selected tap count) oracles from the shipped ideal-50khz project.
-const SAVED_RETENTION: (usize, usize) = (12_288, 6);
+// Shipped 30 kHz analyzer budget, independent of the embedded input override.
+const SAVED_RETENTION: (usize, usize) = (36_864, 6);
 const EMBEDDED_RETENTION: (usize, usize) = (4_096, 2);
 
 fn ideal_fixture() -> PathBuf {

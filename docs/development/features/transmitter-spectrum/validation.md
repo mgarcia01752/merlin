@@ -93,3 +93,25 @@ It verified 11 required PNGs. The additional Details PNG is in
 under the local UI review directory.
 
 Executed: `python3 apps/qt/tests/cmts_receiver_review.py 50k-13 docs/development/local/ui-review/spectrum-windows/reviewed-50k` — exit 0 — verified native RX spectrum, Details, bandwidth/window changes and replacement with the opposite-numerology project.
+
+## Window selection
+
+Independent reference coefficients and leakage vectors use periodic SciPy 1.15.3 definitions. [Reference definitions](https://github.com/scipy/scipy/blob/v1.15.3/scipy/signal/windows/_windows.py)
+
+[WB-SPECTRUM-WINDOW-01](../../checklist.md#task-wb-spectrum-window-01) · [Requirement](../../../requirements.md#req-wb-spectrum-window-01) · [Architecture](../../../architecture.md#shared-spectrum-windows).
+
+Executed: `cargo test --release --locked -p merlin-dsp -p pnm-input --lib` — exit 0 — verified eight independent coefficient, gain, scalloping and sidelobe vectors, time-domain versus PSD noise power, both sample clocks, valid and invalid JSON, and directional settings through a combined project.
+
+Executed: `cargo test --release --locked -p docsis-ofdm-fec --features high-level-api --test api_transmitter_preview --test api_full_loop_observations` — exit 0 — 24 public downstream preview and retained-observation tests passed.
+
+The installed CPython 3.10 wheel exercised all eight windows against both native
+directional reports, the Python string enum, independent combined-project settings
+and separate Rust transmitter and full-loop reference processes. All 11 Python cases passed.
+
+Executed: `cargo test --release --locked -p pnm-input --test directional_workbench_examples` — exit 0 — verified native admission, source recovery and the 30 kHz Hann plus legacy PHY FFT on the shipped upstream bundles. The original saved-example test assumed one PHY FFT per tap. Its revised assertion checks the shipped 6,144-point retention budget and both actual spectrum operations. The exhaustive downstream profile sweep remains opt-in.
+
+Executed: `python3 apps/qt/tests/cmts_receiver_review.py 50k-13 docs/development/local/ui-review/spectrum-windows/final-upstream` — exit 0 — verified live bandwidth and Kaiser changes on one completed 50 kHz IUC 13 run and subsequent opening of the 25 kHz project.
+
+All 92 affected QML cases passed across the shared plot, upstream instruments and shell. The Qt Rust checks passed 30 upstream instrument cases, nine downstream project-file cases, 17 upstream project transport cases and the native save/new/open regression. The upstream transport suite retains one opt-in reference generator. The native desktop review also captured downstream baseband, mapped, zoom and Details views. The downstream and upstream Details captures show Kaiser with β = 12, 6.25 kHz FFT bin spacing and approximately 60 kHz effective noise bandwidth.
+
+The Linux scopes include root/Qt formatting, formatting of changed native Python sources, Clippy and the Qt dependency audit. The audit found zero direct scientific-engine dependencies. Package publication, hosted platforms and unrelated FEC development are outside this local instrument change.

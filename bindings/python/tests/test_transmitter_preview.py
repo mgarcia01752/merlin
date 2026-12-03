@@ -43,8 +43,15 @@ class TransmitterPreviewTests(unittest.TestCase):
         for rbw in (30_000, 60_000):
             acquired = result.calibrated_spectrum(m.ChannelConfiguration(), rbw_hz=rbw)
             self.assertAlmostEqual(acquired['equivalent_noise_bandwidth_hz'], rbw, places=6)
-            self.assertEqual(acquired['fft_samples'], 16_384)
+            self.assertEqual(acquired['fft_samples'], 32_768)
         other = result.calibrated_spectrum(m.ChannelConfiguration(), rbw_hz=60_000, window="Hamming")
+        from merlin.common import SpectrumCalibration
+        for name in ("hann","hamming","blackman","rectangular","blackman_harris","flat_top","nuttall","kaiser"):
+            beta = 12 if name == "kaiser" else None
+            observed=result.calibrated_spectrum(m.ChannelConfiguration(),rbw_hz=120_000,window=name,beta=beta)
+            self.assertEqual(observed["acquisition"]["settings"]["window"], name)
+            self.assertEqual(observed["acquisition"]["calibration"],SpectrumCalibration(
+                observed["sample_rate_hz"],rbw_hz=120_000,window=name,beta=beta).properties)
         self.assertEqual(other['acquisition']['window'], "Hamming")
         self.assertAlmostEqual(other['equivalent_noise_bandwidth_hz'], 60_000, delta=30)
         self.assertEqual(len(spectrum['buckets']), 2048)

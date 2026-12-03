@@ -6,65 +6,51 @@
 use crate::{transform::TransformPlan, ComplexSample, DspError};
 use std::f64::consts::TAU;
 
-/// Supported operator-selected equivalent noise bandwidths, in hertz.
-pub const RBW_PRESETS_HZ: [u32; 3] = [30_000, 60_000, 120_000];
-/// Default spectrum acquisition in both workbenches.
-pub const DEFAULT_RBW_HZ: u32 = RBW_PRESETS_HZ[0];
-/// Longest analysis FFT at the downstream sample clock and narrowest RBW.
-const MAX_ANALYSIS_FFT: usize = 16_384;
-/// Cap Welch work and scratch independently of the retained recording duration.
+mod window;
+pub use window::{
+    SpectralLevels, SpectrumSettings, SpectrumWindow, WindowCalibration, WindowParameters,
+    DEFAULT_KAISER_BETA, DEFAULT_RBW_HZ, MAX_KAISER_BETA, RBW_PRESETS_HZ,
+};
+
+/// Largest independent analysis grid covering Flat Top at 30 kHz downstream.
+const MAX_ANALYSIS_FFT: usize = 32_768;
 const MAX_WINDOWS: usize = 32;
+// The widest admitted taper is Flat Top at 3.771 unpadded bins.
+const MAX_WINDOW_WIDTH_BINS: f64 = 4.0;
+// Numerical quadrature for the non-cosine Kaiser's initial length estimate.
+const KAISER_PLANNING_POINTS: usize = 2048;
 
-/// Periodic analysis windows, in stable Workbench selector order.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum SpectrumWindow {
-    #[default]
-    Hann,
-    Hamming,
-    Blackman,
-    Rectangular,
-}
-
-impl SpectrumWindow {
-    /// Stable selector order for the common public instrument.
-    pub const ALL: [Self; 4] = [Self::Hann, Self::Hamming, Self::Blackman, Self::Rectangular];
-
-    /// Returns the window name used by native acquisition metadata and Python.
-    pub fn name(self) -> &'static str {
-        match self {
-            Self::Hann => "Hann",
-            Self::Hamming => "Hamming",
-            Self::Blackman => "Blackman",
-            Self::Rectangular => "Rectangular",
+/// Modified Bessel I0 power series. The admitted beta bound keeps all terms finite.
+fn bessel_i0(x: f64) -> f64 {
+    let quarter_square = (x / 2.0).powi(2);
+    let (mut term, mut sum) = (1.0, 1.0);
+    const MAX_SERIES_TERMS: i32 = 96;
+    for k in 1..=MAX_SERIES_TERMS {
+        term *= quarter_square / f64::from(k).powi(2);
+        sum += term;
+        if term <= sum * f64::EPSILON {
+            break;
         }
     }
-
-    // Standard periodic cosine series: a0 - a1*cos(t) + a2*cos(2t).
-    fn coefficients(self) -> [f64; 3] {
-        match self {
-            Self::Hann => [0.5, 0.5, 0.0],
-            Self::Hamming => [0.54, 0.46, 0.0],
-            Self::Blackman => [0.42, 0.5, 0.08],
-            Self::Rectangular => [1.0, 0.0, 0.0],
-        }
-    }
+    sum
 }
 
-/// Bandwidth request for a time-domain analyzer, independent of the PHY grid.
-#[derive(Clone, Copy, Debug)]
-pub struct SpectrumSettings {
-    pub rbw_hz: u32,
-    pub window: SpectrumWindow,
-}
-
-impl From<u32> for SpectrumSettings {
-    /// Selects the default Hann taper for an explicit bandwidth.
-    fn from(rbw_hz: u32) -> Self {
-        Self {
-            rbw_hz,
-            window: SpectrumWindow::Hann,
-        }
+fn coefficient(settings: SpectrumSettings, phase: f64, kaiser_normalizer: f64) -> f64 {
+    if let Some(parameters) = settings.window_parameters {
+        let position = 2.0 * phase - 1.0;
+        return bessel_i0(parameters.beta * (1.0 - position.powi(2)).max(0.0).sqrt())
+            / kaiser_normalizer;
     }
+    settings
+        .window
+        .coefficients()
+        .iter()
+        .enumerate()
+        .map(|(harmonic, amplitude)| {
+            let sign = if harmonic % 2 == 0 { 1.0 } else { -1.0 };
+            sign * amplitude * (TAU * harmonic as f64 * phase).cos()
+        })
+        .sum()
 }
 
 /// A bounded acquisition plan for a uniformly sampled contiguous interval.
@@ -75,6 +61,10 @@ pub struct SpectrumPlan {
     density_scale: f64,
     /// Achieved noise bandwidth from the actual window sums, in hertz.
     pub enbw_hz: f64,
+    /// Validated request including the effective Kaiser beta.
+    pub settings: SpectrumSettings,
+    /// Gains and bandwidths measured from the actual segment coefficients.
+    pub calibration: WindowCalibration,
 }
 
 impl SpectrumPlan {
@@ -86,41 +76,51 @@ impl SpectrumPlan {
     /// # Errors
     /// Rejects unsupported settings and sample counts outside the FFT bound.
     pub fn new(clock: u32, settings: impl Into<SpectrumSettings>) -> Result<Self, DspError> {
-        let SpectrumSettings {
-            rbw_hz,
-            window: taper,
-        } = settings.into();
-        if !RBW_PRESETS_HZ.contains(&rbw_hz) {
+        let settings = settings.into().validated()?;
+        let normalizer = settings
+            .window_parameters
+            .map_or(1.0, |p| bessel_i0(p.beta));
+        let weights =
+            |n: usize| (0..n).map(move |i| coefficient(settings, i as f64 / n as f64, normalizer));
+        let width_bins = if settings.window == SpectrumWindow::Kaiser {
+            let (sum, energy) =
+                weights(KAISER_PLANNING_POINTS).fold((0.0, 0.0), |(s, e), w| (s + w, e + w * w));
+            KAISER_PLANNING_POINTS as f64 * energy / (sum * sum)
+        } else {
+            let c = settings.window.coefficients();
+            1.0 + c[1..].iter().map(|a| a * a).sum::<f64>() / (2.0 * c[0] * c[0])
+        };
+        let length = (width_bins * f64::from(clock) / f64::from(settings.rbw_hz)).round() as usize;
+        let covering_length =
+            (MAX_WINDOW_WIDTH_BINS * f64::from(clock) / f64::from(DEFAULT_RBW_HZ)).ceil() as usize;
+        if !(3..=MAX_ANALYSIS_FFT).contains(&length) || covering_length > MAX_ANALYSIS_FFT {
             return Err(DspError::InvalidSamples);
         }
-        let [dc, fundamental, second] = taper.coefficients();
-        // Orthogonality of the periodic harmonics gives ENBW in unpadded bins.
-        let width_bins = 1.0 + (fundamental.powi(2) + second.powi(2)) / (2.0 * dc.powi(2));
-        let length = (width_bins * f64::from(clock) / f64::from(rbw_hz)).round() as usize;
-        if !(3..=MAX_ANALYSIS_FFT).contains(&length) {
-            return Err(DspError::InvalidSamples);
-        }
-        // Keep zoom and cursor bin identity stable when the operator changes RBW.
-        // Two bins cover our widest taper (Blackman, about 1.727 bins).
-        let narrowest = (2.0 * f64::from(clock) / f64::from(RBW_PRESETS_HZ[0])).round() as usize;
-        if narrowest > MAX_ANALYSIS_FFT {
-            return Err(DspError::InvalidSamples);
-        }
-        let fft_len = narrowest.next_power_of_two();
-        let window: Vec<_> = (0..length)
-            .map(|index| {
-                let phase = TAU * index as f64 / length as f64;
-                dc - fundamental * phase.cos() + second * (2.0 * phase).cos()
-            })
-            .collect();
+        let fft_len = covering_length.next_power_of_two();
+        let window: Vec<_> = weights(length).collect();
         let energy: f64 = window.iter().map(|weight| weight * weight).sum();
         let sum: f64 = window.iter().sum();
+        let coherent_gain = sum / length as f64;
+        let window_power_gain = energy / length as f64;
+        let enbw_hz = f64::from(clock) * energy / sum.powi(2);
+        let calibration = WindowCalibration {
+            coherent_gain,
+            window_power_gain,
+            enbw_bins: window_power_gain / coherent_gain.powi(2),
+            effective_noise_bandwidth_hz: enbw_hz,
+            amplitude_correction_factor: 1.0 / coherent_gain,
+            power_normalization_factor: 1.0 / window_power_gain,
+            fft_bin_spacing_hz: f64::from(clock) / fft_len as f64,
+            unpadded_bin_spacing_hz: f64::from(clock) / length as f64,
+        };
         Ok(Self {
+            settings,
+            calibration,
             window,
             fft_len,
             transform: TransformPlan::from_length(fft_len),
             density_scale: fft_len as f64 / (f64::from(clock) * energy),
-            enbw_hz: f64::from(clock) * energy / sum.powi(2),
+            enbw_hz,
         })
     }
 
@@ -207,6 +207,7 @@ mod tests {
                     clock,
                     SpectrumSettings {
                         window,
+                        window_parameters: None,
                         rbw_hz: 30_000,
                     },
                 )
@@ -224,3 +225,6 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+mod window_vectors;

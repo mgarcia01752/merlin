@@ -250,6 +250,7 @@ fn input_above_private_fixture_ceiling_rejects_before_serialization() {
             Input::Configuration(CONFIGURATION_50),
             &options(),
             observations(),
+            Default::default(),
             CONFIGURATION_50.len() - 1
         )
         .unwrap_err(),
@@ -272,6 +273,7 @@ fn complete_output_is_inclusive_and_one_byte_below_rejects() {
             Input::Configuration(CONFIGURATION_50),
             &options,
             observations(),
+            Default::default(),
             bytes.len()
         )
         .unwrap(),
@@ -281,6 +283,7 @@ fn complete_output_is_inclusive_and_one_byte_below_rejects() {
         Input::Configuration(CONFIGURATION_50),
         &options,
         observations(),
+        Default::default(),
         bytes.len() - 1
     )
     .is_err());

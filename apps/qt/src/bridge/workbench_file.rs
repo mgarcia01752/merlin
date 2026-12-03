@@ -234,6 +234,7 @@ impl WorkbenchFileRust {
             .or(self.path.as_ref())
             .ok_or("Missing project destination")?;
         let project = Project {
+            spectrum_analyzer: Default::default(),
             schema_version: crate::downstream::common::constants::WORKBENCH_SCHEMA_VERSION,
             application: "MERLIN".into(),
             transmission: serde_json::from_str(settings).map_err(|error| error.to_string())?,

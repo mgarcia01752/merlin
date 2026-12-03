@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from merlin.common import CombinedProject, Project
+from merlin.common import CombinedProject, Project, SpectrumWindow
 from merlin import downstream, upstream
 
 ROOT = Path(__file__).resolve().parents[3] / "examples/workbench"
@@ -33,6 +33,20 @@ class CombinedProjectTests(unittest.TestCase):
             Project.from_bytes(PAIR.read_bytes())
         with self.assertRaises(downstream.ApiError):
             CombinedProject.from_bytes(b"{}")
+
+    def test_spectrum_settings_roundtrip_independently(self):
+        pair = CombinedProject.from_file(str(PAIR))
+        self.assertEqual(pair.downstream.spectrum_analyzer, {"window": "hann"})
+        self.assertEqual(pair.upstream.spectrum_analyzer, {"window": "hann"})
+        ds = pair.downstream.with_spectrum_analyzer(SpectrumWindow.BLACKMAN_HARRIS)
+        us = pair.upstream.with_spectrum_analyzer(SpectrumWindow.KAISER, rbw_hz=60_000, beta=12.5)
+        saved = CombinedProject.from_bytes(CombinedProject(ds, us).to_json().encode())
+        self.assertEqual(saved.downstream.spectrum_analyzer, {"window": "blackman_harris"})
+        self.assertEqual(saved.upstream.spectrum_analyzer, {
+            "window": "kaiser", "rbw_hz": 60_000, "window_parameters": {"beta": 12.5}})
+        with self.assertRaises(ValueError):
+            us.with_spectrum_analyzer("hann", beta=12.5)
+        self.assertEqual(pair.upstream.original_document, US.read_bytes())
 
     def test_independent_receiver_results(self):
         pair = CombinedProject.from_file(str(PAIR))

@@ -6,6 +6,7 @@
 import json
 import unittest
 
+from merlin.common import SpectrumCalibration
 import merlin.upstream as upstream
 from test_upstream_experiment import configuration, us_configuration
 
@@ -38,6 +39,18 @@ class OperationConversions(unittest.TestCase):
             acquired = json.loads(report.windowed_spectrum("TxOutput", 60_000, window).to_json())
             self.assertEqual(acquired["analysis_window"], window)
             self.assertAlmostEqual(acquired["acquisition"]["achieved_rbw_hz"], 60_000, delta=30)
+        for name in ("hann","hamming","blackman","rectangular","blackman_harris","flat_top","nuttall","kaiser"):
+            beta = 12 if name == "kaiser" else None
+            acquired = json.loads(report.windowed_spectrum("TxOutput", 120_000, name, beta).to_json())
+            self.assertEqual(acquired["acquisition"]["settings"]["window"], name)
+            if beta is not None:
+                self.assertEqual(acquired["acquisition"]["settings"]["window_parameters"]["beta"], beta)
+            native_cal = SpectrumCalibration(acquired["sample_rate_hz"],rbw_hz=120_000,window=name,beta=beta)
+            self.assertEqual(native_cal.properties, acquired["acquisition"]["calibration"])
+            unit = native_cal.levels(1 / native_cal.properties["effective_noise_bandwidth_hz"])
+            self.assertAlmostEqual(unit["tone_amplitude"],1)
+        with self.assertRaises(ValueError):
+            report.windowed_spectrum("TxOutput",30_000,"hann",8.6)
         self.assertEqual(snapshot["analysis_window"], "rectangular")
         del simulation
         another = upstream.Simulation()

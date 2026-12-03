@@ -13,6 +13,8 @@ use std::path::PathBuf;
 const DOWNSTREAM_BUNDLES: usize = 4;
 // Four canonical/measured bundles plus the schema-4 Basic starter.
 const UPSTREAM_BUNDLES: usize = 5;
+// Shipped directional projects retain six Ki-samples per tap for the 30 kHz instrument.
+const SPECTRUM_POINTS_PER_TAP: usize = 6_144;
 const DOWNSTREAM_NOTCH_COMPARISONS: usize = 12;
 const PAYLOAD_EXAMPLES_PER_DIRECTION: usize = 1;
 const DOWNSTREAM_PROJECTS: usize =
@@ -202,9 +204,21 @@ fn every_upstream_saved_example_recovers_source_and_exports_native_parity() {
             .numerology();
         assert_eq!(
             result.options.retained_points,
-            result.options.retained_taps.len() * mode.fft_len()
+            result.options.retained_taps.len() * SPECTRUM_POINTS_PER_TAP
         );
         for tap in [Tap::TxOutput, Tap::RxInput] {
+            let windowed = result
+                .windowed_spectrum(tap, docsis_ofdma::api::DEFAULT_RBW_HZ)
+                .unwrap_or_else(|e| panic!("{relative} {tap:?}: {e}"));
+            let acquisition = windowed.acquisition.unwrap();
+            assert_eq!(
+                acquisition.settings.window,
+                docsis_ofdma::api::SpectrumWindow::Hann
+            );
+            assert!(
+                (acquisition.achieved_rbw_hz - f64::from(docsis_ofdma::api::DEFAULT_RBW_HZ)).abs()
+                    < 1e-6
+            );
             assert_eq!(
                 result.spectrum(tap, mode).unwrap().fft_len,
                 mode.fft_len(),

@@ -452,13 +452,12 @@ Pane {
             navigation.forceActiveFocus();
             keyClick(Qt.Key_Home);
             compare(spectrumSpy.count, 1);
-            compare(JSON.stringify(spectrumSpy.signalArguments[0][1]), JSON.stringify({
+            compare(spectrumSpy.signalArguments[0][1], {
                 tap: "RxEqualized",
-                rbw_hz: 30000,
-                window: 0,
+                spectrum_analyzer: {rbw_hz:30000, window:"hann"},
                 first: 0,
                 count: 0
-            }));
+            });
             compare(spectrumSpy.signalArguments[0][2].query_sequence, "9007199254740993");
             verify(spectrum.pending && !spectrum.actionsEnabled);
         }
@@ -471,13 +470,12 @@ Pane {
             taps.activated(2);
             compare(spectrum.selection.tap, "TxGrid");
             mouseClick(child(spectrum, "upstreamSpectrumRefresh"));
-            compare(JSON.stringify(spectrumSpy.signalArguments[0][1]), JSON.stringify({
+            compare(spectrumSpy.signalArguments[0][1], {
                 tap: "TxGrid",
-                rbw_hz: 30000,
-                window: 0,
+                spectrum_analyzer: {rbw_hz:30000, window:"hann"},
                 first: 20,
                 count: 40
-            }));
+            });
             refreshState("spectrum", "next-spectrum");
             tryCompare(spectrum, "actionsEnabled", true);
             compare(spectrum.selection.tap, "RxEqualized");

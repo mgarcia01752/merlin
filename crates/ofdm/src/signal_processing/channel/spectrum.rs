@@ -35,6 +35,9 @@ pub struct ChannelSpectrumBucket {
 /// Parameters used for a bandwidth-selected acquisition on actual time samples.
 #[derive(Serialize)]
 pub struct WindowAcquisition {
+    /// Original acquisition choice with effective shape parameters.
+    pub settings: merlin_dsp::spectrum::SpectrumSettings,
+    pub calibration: merlin_dsp::spectrum::WindowCalibration,
     pub window: &'static str,
     pub window_samples: usize,
     pub requested_rbw_hz: u32,

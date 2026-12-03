@@ -72,6 +72,7 @@ struct DownstreamContents {
 
 /// Immutable admitted original project; loading never starts a worker or consumes source.
 pub struct Project {
+    spectrum_analyzer: docsis_ofdm_fec::api::SpectrumSettings,
     original: Arc<[u8]>,
     contents: Contents,
     original_input_bytes: usize,
@@ -163,12 +164,12 @@ impl Project {
                 .into())
             }
         };
-        let original_input_bytes = match &contents {
+        let (original_input_bytes, spectrum_analyzer) = match &contents {
             Contents::Downstream(saved) => {
                 crate::workbench::prepare(saved.workbench.as_bytes(), saved.observations.clone())?;
-                crate::workbench::original_byte_count(saved.workbench.as_bytes())?
+                crate::workbench::project_metadata(saved.workbench.as_bytes())?
             }
-            Contents::Upstream(saved) => saved.simulation()?.1,
+            Contents::Upstream(saved) => (saved.simulation()?.1, saved.spectrum_analyzer),
         };
         if original_input_bytes > MAX_TOTAL_ORIGINAL_BYTES {
             return Err(limit(
@@ -176,6 +177,7 @@ impl Project {
             ));
         }
         Ok(Self {
+            spectrum_analyzer,
             original: Arc::from(bytes),
             contents,
             original_input_bytes,
@@ -202,6 +204,42 @@ impl Project {
             Contents::Downstream(_) => ProjectDirection::Downstream,
             Contents::Upstream(_) => ProjectDirection::Upstream,
         }
+    }
+
+    /// Returns the directional analyzer settings, including legacy defaults.
+    pub fn spectrum_analyzer(&self) -> docsis_ofdm_fec::api::SpectrumSettings {
+        self.spectrum_analyzer
+    }
+
+    /// Produces a newly admitted project with only the analyzer setting changed.
+    /// # Arguments
+    /// * `settings` - Validated bandwidth, periodic window and optional shape.
+    /// # Returns
+    /// A separate project in the original schema, preserving embedded source data.
+    /// # Errors
+    /// Invalid settings, document size limits and admission errors leave the original intact.
+    pub fn with_spectrum_analyzer(
+        &self,
+        settings: docsis_ofdm_fec::api::SpectrumSettings,
+    ) -> Result<Self, ProjectError> {
+        let settings = settings
+            .validated()
+            .map_err(|_| invalid("Invalid spectrum analyzer settings"))?;
+        let mut document: serde_json::Value =
+            serde_json::from_slice(self.original_document()).map_err(malformed)?;
+        let value = serde_json::to_value(settings).map_err(malformed)?;
+        match &self.contents {
+            Contents::Upstream(_) => document["contents"]["spectrum_analyzer"] = value,
+            Contents::Downstream(saved) if document.get("contents").is_some() => {
+                let mut member: serde_json::Value =
+                    serde_json::from_str(&saved.workbench).map_err(malformed)?;
+                member["spectrum_analyzer"] = value;
+                document["contents"]["workbench"] =
+                    crate::upstream::bounded_json(&member, MAX_WORKBENCH_BYTES)?.into();
+            }
+            Contents::Downstream(_) => document["spectrum_analyzer"] = value,
+        }
+        Self::from_bytes(crate::upstream::bounded_json(&document, MAX_WORKBENCH_BYTES)?.as_bytes())
     }
 
     /// Borrows the exact originally admitted complete document bytes.

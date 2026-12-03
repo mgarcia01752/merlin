@@ -114,6 +114,7 @@ impl PreparedProject {
     pub(crate) fn blank(context: &Context) -> Result<Self, String> {
         Self::prepare_guarded(
             Project {
+                spectrum_analyzer: Default::default(),
                 schema_version: crate::downstream::common::constants::WORKBENCH_SCHEMA_VERSION,
                 application: "MERLIN".into(),
                 transmission: Default::default(),
@@ -224,7 +225,7 @@ impl PreparedProject {
             budget,
         )?;
         let mut metadata = json!({"opened":true,"prepared":true,"path":path.as_ref().map(|p|p.value().to_string_lossy()),
-            "transmission":project.transmission,"receiver":project.receiver,
+            "spectrum_analyzer":project.spectrum_analyzer,"transmission":project.transmission,"receiver":project.receiver,
             "verified":project.comparison_enabled,"dark":project.dark,
             "source_state":source.state(),"profile_state":profile.state(&settings),
             "measurement_state":measurements.state(Ok(project.transmission.clone()), &inputs)});
@@ -1032,6 +1033,7 @@ mod tests {
         loader.start_with(context.application.budget(), move |_, _| {
             wait.recv().unwrap();
             let project = Project {
+                spectrum_analyzer: Default::default(),
                 schema_version: 2,
                 application: "MERLIN".into(),
                 transmission: Default::default(),

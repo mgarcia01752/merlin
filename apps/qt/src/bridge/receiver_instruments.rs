@@ -109,8 +109,7 @@ pub mod bridge {
             start: i32,
             count: i32,
             capture_axis: bool,
-            rbw_hz: u32,
-            window: u8,
+            document: &QString,
         ) -> QString;
         /// Preserves the shared SA cancellation interface; this instrument does not own the shared run worker.
         #[qinvokable]
@@ -313,16 +312,18 @@ impl bridge::ReceiverInstruments {
         start: i32,
         count: i32,
         capture_axis: bool,
-        rbw_hz: u32,
-        window: u8,
+        document: &QString,
     ) -> QString {
-        let settings = match crate::shared::presentation::spectrum_axis::acquisition(rbw_hz, window)
-        {
-            Ok(settings) => settings,
-            Err(error) => {
-                return QString::from(serde_json::json!({"points":[],"error":error}).to_string())
-            }
-        };
+        let settings =
+            match crate::shared::presentation::spectrum_axis::parse_settings(&document.to_string())
+            {
+                Ok(settings) => settings,
+                Err(error) => {
+                    return QString::from(
+                        serde_json::json!({"points":[],"error":error}).to_string(),
+                    )
+                }
+            };
         QString::from(
             views::spectrum_with_rbw(
                 &self.rust().context,

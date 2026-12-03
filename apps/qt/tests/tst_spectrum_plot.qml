@@ -64,6 +64,35 @@ Pane {
             plot.viewport = viewport([])
         }
 
+        function test_periodic_window_selection_and_kaiser_parameter() {
+            // Independent wire/label fixture for a native catalog at the QML boundary.
+            plot.windowCatalog={default_beta:8.6,maximum_beta:32,choices:[
+                {value:"hann",label:"Hann"}, {value:"hamming",label:"Hamming"}, {value:"blackman",label:"Blackman"},
+                {value:"rectangular",label:"Rectangular (None)"}, {value:"blackman_harris",label:"Blackman-Harris (4-term)"},
+                {value:"flat_top",label:"Flat Top (5-term)"}, {value:"nuttall",label:"Nuttall (4-term)"}, {value:"kaiser",label:"Kaiser"}]}
+            plot.adjustableRbw = true
+            plot.restoreSettings({})
+            verify(plot.detailsPopup.openChecked())
+            tryCompare(plot.detailsPopup,"opened",true)
+            const chooser=findChild(plot.detailsPopup.contentItem,"spectrumWindow")
+            const beta=findChild(plot.detailsPopup.contentItem,"spectrumKaiserBeta")
+            compare(chooser.count,8)
+            compare(chooser.currentText,"Hann")
+            verify(!beta.visible)
+            const kaiser={window:"kaiser",rbw_hz:60000,window_parameters:{beta:12.5}}
+            plot.restoreSettings(kaiser)
+            compare(chooser.currentText,"Kaiser")
+            verify(beta.visible)
+            compare(Number(beta.text),12.5)
+            compare(plot.settings(plot.requestedRbwHz,plot.requestedWindow),kaiser)
+            plot.restoreSettings({window:"flat_top"})
+            verify(!beta.visible)
+            compare(plot.settings(plot.requestedRbwHz,plot.requestedWindow),{window:"flat_top",rbw_hz:30000})
+            plot.restoreSettings({})
+            plot.detailsPopup.close()
+            plot.adjustableRbw=false
+        }
+
         function centerAlpha() {
             const canvas = findChild(plot, "saCanvas");
             verify(canvas && canvas.available);

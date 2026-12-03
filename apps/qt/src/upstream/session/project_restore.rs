@@ -102,8 +102,10 @@ impl PreparedSession {
                 (Some(inventory), Some(source))
             }
         };
-        Self::retain_simulation(simulation, budget, inventory, source)
-            .map_err(|error| format!("{error:?}"))
+        let mut prepared = Self::retain_simulation(simulation, budget, inventory, source)
+            .map_err(|error| format!("{error:?}"))?;
+        prepared.spectrum_analyzer = project.spectrum_analyzer();
+        Ok(prepared)
     }
 }
 

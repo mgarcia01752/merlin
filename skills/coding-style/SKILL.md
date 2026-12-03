@@ -258,6 +258,13 @@ Use domain types when they prevent mixing unrelated identities. Do not wrap ever
 counter or text string. Do not create closed enums for extensible domains without
 an explicit unknown/unsupported path.
 
+Represent a closed set of mutually exclusive domain choices with one authoritative
+enum. Give each persisted variant a stable, documented wire name independent of
+display text, translation and declaration order. Document the exact JSON field
+path, allowed values, defaults for older files, variant-specific parameters,
+validation errors and representative round trips. Test every variant, missing
+fields, invalid values and the behavior of existing consumers.
+
 ## Simulation ownership and named constants
 
 Verify protocol constants against the applicable pinned PHY or OSSI source.

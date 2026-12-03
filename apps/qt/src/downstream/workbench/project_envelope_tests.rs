@@ -29,6 +29,7 @@ fn runnable() -> Project {
 
 fn blank(version: u32) -> Project {
     Project {
+        spectrum_analyzer: Default::default(),
         schema_version: version,
         application: "MERLIN".into(),
         transmission: Default::default(),
@@ -181,6 +182,7 @@ fn borrowed_sections_encode_identically_to_owned_sections() {
     let project = runnable();
     let second: Project = serde_json::from_slice(&serde_json::to_vec(&project).unwrap()).unwrap();
     let borrowed = Project {
+        spectrum_analyzer: Default::default(),
         schema_version: second.schema_version,
         application: second.application,
         transmission: second.transmission,

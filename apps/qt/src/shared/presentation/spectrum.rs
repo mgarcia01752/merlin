@@ -114,6 +114,9 @@ pub(crate) fn viewport(
         "detail":detail,"trace_label":"Peak trace and min/max envelope within each displayed bin group",
         "channel_power":reading,"channel_power_text":format!("{power_text}{equivalent} · {:.3} MHz band",reading.bandwidth_hz/HERTZ_PER_MEGAHERTZ),
         "bands":[],"plc_summary":""});
+    if let Some(acquisition) = &spectrum.acquisition {
+        view["window_calibration"] = json!(acquisition.calibration);
+    }
     axes.annotate(&mut view, spectrum.millivolts_squared_per_unit);
     let first = usize::from(layout.plc_first_bin);
     let last = usize::from(layout.plc_end_exclusive) - 1;

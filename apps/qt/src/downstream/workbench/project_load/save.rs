@@ -10,6 +10,8 @@ use crate::shell::{ApplicationSessions, Direction, ProjectSnapshot};
 #[derive(serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct SaveOptions {
+    #[serde(default)]
+    pub(crate) spectrum_analyzer: merlin::downstream::SpectrumSettings,
     pub(crate) settings: String,
     pub(crate) receiver: String,
     pub(crate) observations: String,
@@ -46,6 +48,7 @@ impl SaveOptions {
         sections: super::super::session::SectionSnapshot,
     ) -> Result<Vec<u8>, String> {
         let Self {
+            spectrum_analyzer,
             settings,
             receiver,
             observations,
@@ -54,6 +57,7 @@ impl SaveOptions {
             runnable,
         } = self;
         let project = Project {
+            spectrum_analyzer,
             schema_version: crate::downstream::common::constants::WORKBENCH_SCHEMA_VERSION,
             application: "MERLIN".into(),
             transmission: serde_json::from_str(&settings).map_err(|error| error.to_string())?,

@@ -44,6 +44,9 @@ pub mod upstream {
 
 /// Genuinely shared contracts, without universal configurations or reports.
 pub mod common {
+    pub use docsis_ofdm_fec::api::{
+        SpectralLevels, SpectrumSettings, SpectrumWindow, WindowCalibration, WindowParameters,
+    };
     pub use merlin_api::{
         Cancellation, ErrorCode, ExecutionPlan, ExecutionPolicy, ExecutionProgress, PayloadAmount,
         PayloadUnit, RetainedFootprint, RunControl,

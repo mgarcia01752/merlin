@@ -47,6 +47,7 @@ pub(super) fn retain_measured_source(
 /// Immutable, charged scientific owner shared with a finite recovery worker.
 /// No scientific payload or allocation is copied by this handle.
 pub(crate) struct ProjectSource {
+    spectrum_analyzer: merlin::upstream::SpectrumSettings,
     session: super::SharedSession,
 }
 
@@ -79,6 +80,7 @@ impl UpstreamController {
             return Err(format!("{:?}", ControllerError::Busy));
         }
         Ok(ProjectSource {
+            spectrum_analyzer: self.spectrum_analyzer,
             session: std::sync::Arc::clone(&self.session),
         })
     }
@@ -105,6 +107,13 @@ impl ProjectSource {
         if simulation.basic_source().is_some() {
             let project = merlin::common::Project::from_upstream_basic(simulation)
                 .map_err(|error| error.to_string())?;
+            let project = if self.spectrum_analyzer.is_default() {
+                project
+            } else {
+                project
+                    .with_spectrum_analyzer(self.spectrum_analyzer)
+                    .map_err(|error| error.to_string())?
+            };
             return Ok(project.original_document().to_vec());
         }
         let current;
@@ -133,10 +142,12 @@ impl ProjectSource {
                 }
             }
         };
-        project::encode(
+        project::encode_with_limit(
             input,
             simulation.options(),
             simulation.receiver_observation_policy(),
+            self.spectrum_analyzer,
+            crate::shared::project_file::MAX_PROJECT_BYTES,
         )
     }
 }

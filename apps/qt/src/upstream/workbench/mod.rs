@@ -494,7 +494,7 @@ impl Model {
                 };
                 // This key is issued by the upstream host; the sole constructor
                 // error is a downstream direction, which cannot occur here.
-                self.install_session(key, Some(candidate));
+                self.install_edited_session(key, candidate);
                 self.report = None;
                 self.grid = None;
                 self.instrument = None;
@@ -521,7 +521,7 @@ impl Model {
                     .application
                     .configure_upstream(true)
                     .map_err(|error| self.admit_error(format!("{error:?}")))?;
-                self.install_session(key, Some(candidate));
+                self.install_edited_session(key, candidate);
                 self.report = None;
                 self.grid = None;
                 self.instrument = None;
@@ -581,6 +581,13 @@ impl Model {
     /// # Arguments
     /// * `key` - New upstream identity from the successful application transaction.
     /// * `session` - Prepared scientific owner, or None for a blank project.
+    fn install_edited_session(&mut self, key: SessionKey, mut candidate: PreparedSession) {
+        if let Some(current) = self.controller.as_ref() {
+            candidate.spectrum_analyzer = current.spectrum_analyzer;
+        }
+        self.install_session(key, Some(candidate));
+    }
+
     fn install_session(&mut self, key: SessionKey, session: Option<PreparedSession>) {
         self.setup = Default::default();
         self.rxmer_export = None;

@@ -334,8 +334,23 @@ Timer {
                 Actions.popupItem(plot.detailsPopup,"spectrumWindow").activated(1)
                 phase = "changedSpectrumWindow"
             } else if (phase === "changedSpectrumWindow" && instrument.displayable && instrument.snapshot.metadata.analysis_window === "Hamming") {
-                Actions.popupItem(instrument,"upstreamSpectrumPlot").detailsPopup.close()
-                advance()
+                const plot = Actions.popupItem(instrument,"upstreamSpectrumPlot")
+                Actions.popupItem(plot.detailsPopup,"spectrumWindow").activated(plot.windowKeys.indexOf("kaiser"))
+                phase="changedKaiser"
+            } else if (phase==="changedKaiser" && instrument.displayable && instrument.snapshot.metadata.analysis_window==="Kaiser") {
+                const plot = Actions.popupItem(instrument,"upstreamSpectrumPlot")
+                const beta=Actions.popupItem(plot.detailsPopup,"spectrumKaiserBeta")
+                beta.text="12"
+                beta.editingFinished()
+                phase="changedBeta"
+            } else if (phase==="changedBeta" && instrument.displayable && instrument.snapshot.viewport.window_calibration.enbw_bins > 2) {
+                phase="kaiserImage"
+                settled=Date.now()
+            } else if (phase==="kaiserImage" && readyForImage()) {
+                snapshot("rx_input-kaiser", function() {
+                    Actions.popupItem(instrument,"upstreamSpectrumPlot").detailsPopup.close()
+                    advance()
+                })
             } else if (phase === "estimatePhase" && instrument.displayable && instrument.snapshot.selection.metric === "phase") {
                 check(instrument.snapshot.viewport.points.some(p => !p.gap && Number.isFinite(p.detail.phase_radians)),
                     "Pilot estimate phase absent")
@@ -344,6 +359,10 @@ Timer {
                 check(instrument.snapshot.data.input_llrs.length > 0 && instrument.snapshot.data.input_llrs.every(Number.isFinite),
                     "Actual LDPC input missing")
                 advance()
+            } else if (phase === "replacement" && mainWindow.projectDirtyDialog.opened && mainWindow.projectDirtyDialog.decisionPending) {
+                const prompt=mainWindow.projectDirtyDialog
+                check(prompt.contextCurrent && prompt.action==="open" && prompt.direction==="upstream","Unexpected dirty project decision")
+                Actions.click(Actions.item(prompt.footer,"projectDirtyDiscard"),"Discard review-only analyzer edits")
             } else if (phase === "replacement" && state.session !== terminalSession && state.project.status === "opened") {
                 check(!state.result && !state.has_result && !state.progress && !receiver.currentPath,
                     "Previous receiver observations survived replacement")

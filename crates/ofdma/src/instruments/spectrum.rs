@@ -28,7 +28,7 @@ pub struct SpectrumSnapshot {
     pub units: &'static str,
     /// Analysis window, independent from TX taper.
     pub analysis_window: &'static str,
-    /// Acquisition parameters for a bandwidth-selected Hann observation.
+    /// Acquisition parameters for a bandwidth-selected periodic window.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub acquisition: Option<SpectrumAcquisition>,
     /// Exact bounded analysis FFT length.
@@ -44,6 +44,9 @@ pub struct SpectrumSnapshot {
 /// Window and FFT parameters used to acquire a retained windowed spectrum.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct SpectrumAcquisition {
+    /// Original acquisition choice with effective shape parameters.
+    pub settings: merlin_dsp::spectrum::SpectrumSettings,
+    pub calibration: merlin_dsp::spectrum::WindowCalibration,
     pub requested_rbw_hz: u32,
     pub achieved_rbw_hz: f64,
     pub window_samples: usize,
@@ -146,6 +149,8 @@ impl ObservationStore {
             units: "normalized-complex-baseband-power-per-hz",
             analysis_window: settings.window.name(),
             acquisition: Some(SpectrumAcquisition {
+                settings: plan.settings,
+                calibration: plan.calibration,
                 requested_rbw_hz: settings.rbw_hz,
                 achieved_rbw_hz: plan.enbw_hz,
                 window_samples: plan.window_samples(),

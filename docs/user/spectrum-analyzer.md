@@ -17,7 +17,7 @@ loop. Opening the SA while the main run is busy never starts another preview.
 
 Choose **Details**, immediately to the left of **Close**, to select a window, change bandwidth or
 switch between dBmV and Linear. Both directions start at **30 kHz RBW**.
-The **Window** dropdown defaults to **Hann** and also offers **Hamming**, **Blackman** and **Rectangular**. The plot shows the achieved RBW for the selected window. Details lists the sample rate, FFT size,
+The **Window function** dropdown offers eight periodic tapers. **Hann** is the default. **Kaiser** adds an editable beta field. Each change reanalyzes the available time samples. See [window names and JSON examples](#saved-analyzer-settings). The plot shows the achieved RBW for the selected window. Details lists the sample rate, FFT size,
 averaging, voltage reference and acquisition plane. Upstream also gives the
 run and grant identity. Close Details to return to the same trace.
 
@@ -39,7 +39,7 @@ The signal is **complex baseband**, centered at DC. There is no RF upconversion.
 Baseband describes the frequency range around zero; complex describes its I/Q
 representation, which retains amplitude and phase and distinguishes positive
 from negative frequency offsets. It is the same baseband signal, not another band.
-The default axis shows positive and negative frequency offset: the downstream 16,384-bin analysis grid spans −102.4 through +102.3875 MHz. **Capture frequency mapping**
+The default axis shows positive and negative frequency offset: the downstream 32,768-bin analysis grid spans −102.4 through +102.39375 MHz. **Capture frequency mapping**
 instead labels the same bins using the selected capture's frequency origin.
 Changing the axis never changes or upconverts samples.
 
@@ -72,6 +72,8 @@ preview. Downstream Python accepts the keyword `rbw_hz` and optional `window="Ha
 and the full-loop `channel_spectrum` operation. Omitting the keyword keeps the
 original PHY-grid acquisition. Upstream `spectrum(tap, spacing_khz)` retains its
 original rectangular-window contract.
+
+Both Rust directions accept `SpectrumSettings` and the shared `SpectrumWindow` enum. Their windowed results expose the calibration that produced the trace. In Python, pass a `merlin.common.SpectrumWindow` member (for example `SpectrumWindow.KAISER`) or its JSON string, and optional Kaiser beta, to the directional spectrum method. For example, `report.windowed_spectrum("RxInput", 60_000, "kaiser", beta=12)` reads the retained upstream receiver input. `merlin.common.SpectrumCalibration(sample_rate_hz, rbw_hz=60_000, window="kaiser", beta=12)` exposes the same `properties` and a native `levels(linear_density)` conversion. The tone result refers to a bin-centered complex sinusoid.
 
 Scroll the mouse wheel over the trace to zoom in/out around the pointer. Drag
 left or right with the left mouse button to select a frequency range; the shaded
@@ -177,3 +179,38 @@ reference to report rms dBmV and a separate band-average dBmV/6 MHz level. FFT-b
 views remain separately labeled bin power. See [channel conditioning](channel-measurements.md#launch-amplifier-attenuator-and-tappoints)
 for calibration, noise and saved settings. Plotting capture frequencies does not
 perform RF upconversion.
+
+
+## Saved analyzer settings
+
+| Workbench document | Where to read the settings |
+|---|---|
+| Downstream schema 1 or 2 | Root `spectrum_analyzer`, beside `sections`. |
+| Downstream schema 3 | Decode the JSON string at `contents.workbench`, then read its root `spectrum_analyzer`. |
+| Upstream schema 3 or 4 | Read the object at `contents.spectrum_analyzer`. |
+| Combined schema 5 | Decode `projects.downstream` and `projects.upstream` separately, then use the matching directional rule above. |
+
+Missing settings select periodic Hann at 30 kHz. Writers may omit the whole setting when it has these defaults. The following snippets show the member at its directional location.
+
+```json
+{"spectrum_analyzer":{"window":"hann"}}
+```
+
+```json
+{"spectrum_analyzer":{"rbw_hz":60000,"window":"kaiser","window_parameters":{"beta":8.6}}}
+```
+
+| JSON window | FFT taper |
+|---|---|
+| `rectangular` | Rectangular (None) |
+| `hann` | Hann |
+| `hamming` | Hamming |
+| `blackman` | Blackman |
+| `blackman_harris` | Four-term Blackman-Harris |
+| `flat_top` | Five-term Flat Top |
+| `nuttall` | Four-term minimum-sidelobe Nuttall (Nuttall4c) |
+| `kaiser` | Kaiser |
+
+`rbw_hz` accepts 30000, 60000 or 120000. Only Kaiser accepts a `window_parameters` object. Its finite beta ranges from 0 through 32 and defaults to 8.6 when the object is omitted. Window tags are case-sensitive JSON strings. Unknown names, numeric ordinals, unknown fields, a beta object without a numeric `beta`, and unsupported bandwidths fail validation. A narrower bandwidth may require a longer contiguous recording.
+
+Coherent gain is the mean coefficient and power gain is the mean squared coefficient. ENBW in unpadded bins is power gain divided by squared coherent gain. Multiplying PSD by ENBW in Hz yields bin-centered tone power. Its square root gives tone amplitude. For broadband integration, sum PSD times FFT bin spacing. Zero padding changes the plotted bin spacing independently of the measured noise bandwidth. The separation at which two tones can be resolved also depends on the window’s main-lobe width and their relative levels.

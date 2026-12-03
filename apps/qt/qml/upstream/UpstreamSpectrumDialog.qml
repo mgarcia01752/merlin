@@ -98,8 +98,7 @@ WorkbenchDialog {
         }
         const value = {
             tap: selection.tap,
-            rbw_hz: rbwHz === undefined ? spectrumPlot.requestedRbwHz : rbwHz,
-            window: windowIndex === undefined ? spectrumPlot.requestedWindow : windowIndex,
+            spectrum_analyzer: spectrumPlot.settings(rbwHz === undefined ? spectrumPlot.requestedRbwHz : rbwHz, windowIndex === undefined ? spectrumPlot.requestedWindow : windowIndex),
             first: first,
             count: count
         };
@@ -176,9 +175,17 @@ WorkbenchDialog {
             valueAxisWidth: extendedValueAxisWidth
             viewport: dialog.displayable ? dialog.snapshot.viewport || dialog.emptyViewport : dialog.emptyViewport
             zoomEnabled: dialog.actionsEnabled
+            windowCatalog: (dialog.snapshot.choices || {}).window_catalog || ({})
             adjustableRbw: dialog.actionsEnabled
-            requestedRbwHz: dialog.selection.rbw_hz || defaultRbwHz
-            requestedWindow: dialog.selection.window || 0
+            requestedRbwHz: (dialog.selection.spectrum_analyzer || {}).rbw_hz || defaultRbwHz
+            requestedWindow: Math.max(0, windowKeys.indexOf((dialog.selection.spectrum_analyzer || {}).window || "hann"))
+            Connections {
+                target: dialog
+                function onSelectionChanged() {
+                    const config = dialog.selection.spectrum_analyzer || {}
+                    spectrumPlot.betaOverride = config.window_parameters ? config.window_parameters.beta : null
+                }
+            }
             onRbwRequested: function(hz, windowIndex) { dialog.requestViewport(dialog.selection.first || 0, dialog.selection.count || 0, hz, windowIndex) }
             showDetails: false
             metadataRows: coverage.value ? coverage.value.rowStrings : []

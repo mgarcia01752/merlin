@@ -24,6 +24,17 @@ pub mod bridge {
         #[qml_element]
         type OfdmSettings = super::OfdmSettingsRust;
 
+        #[qinvokable]
+        fn spectrum_window_catalog(self: &OfdmSettings) -> QString;
+        #[qinvokable]
+        fn spectrum_analyzer(self: &OfdmSettings) -> QString;
+        #[qinvokable]
+        fn accept_spectrum(
+            self: Pin<&mut OfdmSettings>,
+            document: &QString,
+            restoring: bool,
+        ) -> QString;
+
         /// Returns bundled field metadata as JSON for presentation.
         #[qinvokable]
         fn registry(self: &OfdmSettings) -> QString;
@@ -60,6 +71,7 @@ pub mod bridge {
 /// Accepted transmission configuration, independent of transient dialog drafts.
 #[derive(Default)]
 pub struct OfdmSettingsRust {
+    spectrum_analyzer: merlin::downstream::SpectrumSettings,
     accepted: TransmissionSettings,
 }
 
@@ -114,6 +126,40 @@ impl OfdmSettingsRust {
 }
 
 impl bridge::OfdmSettings {
+    /// Returns native spectrum choices and numeric editor limits.
+    pub fn spectrum_window_catalog(&self) -> QString {
+        QString::from(crate::shared::presentation::spectrum_axis::window_catalog().to_string())
+    }
+
+    /// Returns the current directional analyzer settings for Save and spectrum queries.
+    pub fn spectrum_analyzer(&self) -> QString {
+        QString::from(
+            serde_json::to_string(&self.spectrum_analyzer)
+                .expect("validated scalar settings serialize"),
+        )
+    }
+    /// Validates and adopts a direction-local edit or an already admitted project setting.
+    pub fn accept_spectrum(
+        mut self: core::pin::Pin<&mut Self>,
+        document: &QString,
+        restoring: bool,
+    ) -> QString {
+        let accepted =
+            match crate::shared::presentation::spectrum_axis::parse_settings(&document.to_string())
+            {
+                Ok(s) => s,
+                Err(e) => return QString::from(e),
+            };
+        if self.spectrum_analyzer != accepted && !restoring {
+            let application = crate::downstream::workbench::session::Context::default().application;
+            if let Err(e) = application.mark_project_dirty(crate::shell::Direction::Downstream) {
+                return QString::from(format!("{e:?}"));
+            }
+        }
+        self.as_mut().rust_mut().spectrum_analyzer = accepted;
+        QString::default()
+    }
+
     /// Returns the immutable bundled registry for the five editable fields.
     /// # Returns
     /// Owned presentation metadata; this does not validate or execute a simulation.

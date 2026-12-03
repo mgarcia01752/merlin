@@ -13,7 +13,7 @@ use crate::CaptureLoader;
 use base64::{engine::general_purpose::STANDARD, Engine};
 pub use designer::{RxMerDesign, RxMerDesignLimits, RxMerDesignPosition, MAX_RXMER_RECIPE_BYTES};
 use docsis_ofdm_fec::{api::*, transmission::TransmissionSettings};
-pub(crate) use full_loop::{original_byte_count, prepare};
+pub(crate) use full_loop::{prepare, project_metadata};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{collections::BTreeSet, io::Read, path::Path, sync::Arc};
@@ -23,6 +23,8 @@ pub use crate::common::constants::MAX_WORKBENCH_BYTES;
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Document {
+    #[serde(default)]
+    spectrum_analyzer: SpectrumSettings,
     schema_version: u32,
     application: String,
     transmission: TransmissionSettings,

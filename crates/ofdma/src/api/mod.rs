@@ -50,7 +50,10 @@ pub use crate::PhyError;
 pub use error::{ApiError, ApiResult, CaptureFailure};
 pub use measured::MeasuredConfiguration;
 pub use merlin_api::ErrorCode;
-pub use merlin_dsp::spectrum::{SpectrumSettings, SpectrumWindow};
+pub use merlin_dsp::spectrum::{
+    SpectralLevels, SpectrumSettings, SpectrumWindow, WindowCalibration, WindowParameters,
+    DEFAULT_KAISER_BETA, MAX_KAISER_BETA,
+};
 pub use merlin_dsp::spectrum::{DEFAULT_RBW_HZ, RBW_PRESETS_HZ};
 pub(crate) use reports::bounded_json;
 pub use reports::ReportJson;

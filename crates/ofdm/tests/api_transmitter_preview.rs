@@ -64,7 +64,7 @@ fn idle_calibrated_spectrum_keeps_full_band_power_zoom_independent_and_does_not_
             .windowed_spectrum(&channel, rbw, VIEW_START_BIN, VIEW_BIN_COUNT)
             .unwrap();
         assert!((observed.equivalent_noise_bandwidth_hz - f64::from(rbw)).abs() < 1e-6);
-        assert_eq!(observed.spacing_hz, 12_500);
+        assert_eq!(observed.spacing_hz, 6_250);
         assert_eq!(observed.zero_frequency_hz, full.zero_frequency_hz);
         assert_eq!(
             observed.channel_power.bandwidth_hz,

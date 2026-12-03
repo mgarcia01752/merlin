@@ -14,6 +14,8 @@ use serde::{Deserialize, Serialize};
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct UpstreamContents {
+    #[serde(default, skip_serializing_if = "api::SpectrumSettings::is_default")]
+    pub(super) spectrum_analyzer: api::SpectrumSettings,
     input: Input,
     options: Options,
     receiver_observations: Observations,
@@ -92,6 +94,7 @@ impl UpstreamContents {
         let options = simulation.options();
         let policy = simulation.receiver_observation_policy().info();
         Ok(Self {
+            spectrum_analyzer: Default::default(),
             input: Input::BasicOfdma(Box::new(BasicInput::capture(simulation)?)),
             options: Options {
                 execution_policy: options.execution_policy,

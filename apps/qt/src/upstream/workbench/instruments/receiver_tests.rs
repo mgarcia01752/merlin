@@ -82,8 +82,7 @@ fn received_graph_matches_frozen_full_width_planes_at_both_spacings_and_five_qam
         let psd = spectrum::project(
             &report,
             SpectrumRequest {
-                rbw_hz: 60_000,
-                window: 0,
+                spectrum_analyzer: 60_000.into(),
                 tap: Tap::RxInput,
                 first: analysis_first,
                 count: 2,
@@ -261,8 +260,7 @@ fn transmitter_capture_cannot_populate_missing_receiver_taps() {
     let psd = spectrum::project(
         &report,
         SpectrumRequest {
-            rbw_hz: merlin::upstream::DEFAULT_RBW_HZ,
-            window: 0,
+            spectrum_analyzer: merlin::upstream::DEFAULT_RBW_HZ.into(),
             tap: Tap::RxInput,
             first: 0,
             count: 0,

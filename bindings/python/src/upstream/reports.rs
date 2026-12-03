@@ -196,9 +196,15 @@ impl PyBatchReport {
             .map_err(error)
     }
     /// Acquires windowed density from actual retained samples at the requested RBW.
-    #[pyo3(signature=(tap_name, rbw_hz, window="Hann"))]
-    fn windowed_spectrum(&self, tap_name: &str, rbw_hz: u32, window: &str) -> PyResult<PySpectrum> {
-        let settings = crate::spectrum_settings(Some(rbw_hz), Some(window))?
+    #[pyo3(signature=(tap_name, rbw_hz, window="Hann",beta=None))]
+    fn windowed_spectrum(
+        &self,
+        tap_name: &str,
+        rbw_hz: u32,
+        window: &str,
+        beta: Option<f64>,
+    ) -> PyResult<PySpectrum> {
+        let settings = crate::spectrum_settings(Some(rbw_hz), Some(window), beta)?
             .expect("Explicit bandwidth yields settings");
         self.0
             .windowed_spectrum(tap(tap_name)?, settings)

@@ -37,6 +37,7 @@ impl Drop for Directory {
 fn options(runnable: bool) -> Vec<u8> {
     let project: Project = serde_json::from_slice(PROJECT).unwrap();
     serde_json::to_vec(&crate::downstream::workbench::project_load::SaveOptions {
+        spectrum_analyzer: Default::default(),
         settings: serde_json::to_string(&project.transmission).unwrap(),
         receiver: serde_json::to_string(&project.receiver).unwrap(),
         observations: serde_json::to_string(&Some(

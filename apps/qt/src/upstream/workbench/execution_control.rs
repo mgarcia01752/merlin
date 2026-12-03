@@ -161,7 +161,7 @@ impl Model {
                 self.application.configure_upstream_if(expected, true)
             };
             let key = result.map_err(|error| self.admit_error(format!("{error:?}")))?;
-            self.install_session(key, Some(session));
+            self.install_edited_session(key, session);
             self.report = None;
             self.grid = None;
             self.instrument = None;

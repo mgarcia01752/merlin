@@ -119,6 +119,12 @@ Timer {
                         if (!(Math.abs(sa.viewport.rbw_hz - 60000) < 0.01)) throw new Error("Downstream RBW did not change")
                         Actions.popupItem(plot.detailsPopup, "spectrumWindow").activated(1)
                         if (!sa.viewport.summary.includes("Hamming")) throw new Error("Downstream window did not change")
+                        Actions.popupItem(plot.detailsPopup,"spectrumWindow").activated(plot.windowKeys.indexOf("kaiser"))
+                        const beta=Actions.popupItem(plot.detailsPopup,"spectrumKaiserBeta")
+                        beta.text="12"
+                        beta.editingFinished()
+                        if (!sa.viewport.summary.includes("Kaiser") || !(sa.viewport.window_calibration.enbw_bins > 2))
+                            throw new Error("Downstream Kaiser beta did not update the retained spectrum")
                     } else {
                         plot.detailsPopup.close()
                     }

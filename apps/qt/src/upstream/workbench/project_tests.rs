@@ -167,6 +167,12 @@ fn curated_upstream_projects_open_idle_and_complete_through_the_qt_model() {
 #[test]
 fn native_save_open_new_uses_actual_public_project_and_independent_target() {
     let (application, mut model) = configured();
+    let spectrum = merlin::common::SpectrumSettings {
+        window: merlin::common::SpectrumWindow::Kaiser,
+        window_parameters: Some(merlin::common::WindowParameters { beta: 12.5 }),
+        ..Default::default()
+    };
+    model.controller.as_mut().unwrap().spectrum_analyzer = spectrum;
     let downstream = application.snapshot(Direction::Downstream);
     let directory = Directory::new();
     let raw = directory.0.join("saved");
@@ -210,6 +216,10 @@ fn native_save_open_new_uses_actual_public_project_and_independent_target() {
         model.state()
     );
     assert!(model.current());
+    assert_eq!(
+        model.controller.as_ref().unwrap().spectrum_analyzer,
+        spectrum
+    );
     assert!(!application.snapshot(Direction::Upstream).dirty);
     model
         .controller

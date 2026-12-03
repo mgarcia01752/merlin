@@ -37,6 +37,7 @@ fn fixture(profile: Value, rxmer: Value) -> (Inputs, TransmissionSettings, Secti
         ),
     ]);
     let project = Project {
+        spectrum_analyzer: Default::default(),
         schema_version: 2,
         application: "MERLIN".into(),
         transmission: Default::default(),
@@ -1049,6 +1050,7 @@ fn unnamed_file_source_retains_bytes_and_ignores_its_dormant_continuous_seed() {
         "mode":"file","seed":0,"append":false,"target_bits":0,"fill_seed":0}}),
     );
     let project = Project {
+        spectrum_analyzer: Default::default(),
         schema_version: 2,
         application: "MERLIN".into(),
         transmission: transmission.clone(),
@@ -1143,6 +1145,7 @@ fn response_admission_honors_its_independent_accepted_epoch_tolerance() {
     sections.get_mut("measurements").unwrap()["response_tolerance"] =
         json!(TEST_RESPONSE_DELTA_SECONDS);
     let mut project = Project {
+        spectrum_analyzer: Default::default(),
         schema_version: 2,
         application: "MERLIN".into(),
         transmission: transmission.clone(),

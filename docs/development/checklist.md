@@ -1162,6 +1162,26 @@ implementation. None earned graphical acceptance.
   Revision: 2026-12-02. Verify a single right-to-left row, physical arrow-key navigation, compact pre-run state and aligned observation cards at 960 px and the reviewed intermediate width.
   Evidence: [stage mapping](features/ofdma/receiver.md#graphical-cmts-receiver) and [native results](features/ofdma/receiver.md#native-receiver-review). The [single-row revision](features/ofdma/receiver.md#single-row-receiver-layout-revision) tracks the updated visual checkpoint. User approved the receiver implementation in the WB-US-IUC-SELECT-01 brief.
 
+<a id="task-wb-cmts-heading-01"></a>
+- [x] **WB-CMTS-HEADING-01** Label the downstream OCD/DPD group CMTS Configuration.
+  Requirements: [UI-SHELL-09](../requirements.md#ds-ui-shell-09).
+  Architecture: [Directional configuration heading](../architecture.md#downstream-cmts-configuration-heading).
+  Dependencies: none.
+  Implementation: [downstream workbench](../../apps/qt/qml/downstream/DownstreamWorkbench.qml).
+  Tests: [native heading assertion](../../apps/qt/tests/tst_workbench.qml).
+  Acceptance: Both startup groups identify CMTS ownership, with the downstream heading visible at desktop size.
+  Evidence: [Native downstream heading](features/visual-workspace/validation.md#downstream-cmts-group-heading).
+
+<a id="task-wb-spectrum-window-01"></a>
+- [x] **WB-SPECTRUM-WINDOW-01** Extend both analyzers to eight periodic windows.
+  Requirements: [REQ-WB-SPECTRUM-WINDOW-01](../requirements.md#req-wb-spectrum-window-01).
+  Architecture: [Window ownership](../architecture.md#shared-spectrum-windows).
+  Dependencies: [WB-SPECTRUM-RBW-01](#task-wb-spectrum-rbw-01).
+  Implementation: [shared DSP](../../crates/dsp/src/spectrum.rs), [project owner](../../crates/pnm-input/src/project/mod.rs), [shared Details](../../apps/qt/qml/shared/instruments/SpectrumPlot.qml), [native Python](../../bindings/python/src/lib.rs).
+  Tests: [independent numerical vectors](../../crates/dsp/src/spectrum/window_vectors.rs), [Qt selection](../../apps/qt/tests/tst_spectrum_plot.qml), [project tests](../../crates/pnm-input/src/project/tests.rs).
+  Acceptance: Verify periodic coefficients, gain, noise bandwidth, on-bin amplitude, scalloping, sidelobes and integrated noise. Exercise Rust/Python parity, native live refresh and directional, combined and legacy project persistence.
+  Evidence: [Validation record](features/transmitter-spectrum/validation.md#window-selection).
+
 <a id="task-wb-spectrum-rbw-01"></a>
 - [x] **WB-SPECTRUM-RBW-01** Provide adjustable Hann RBW and one Details control in both Spectrum analyzers.
   Requirements: [REQ-WB-SPECTRUM-RBW-01](../requirements.md#req-wb-spectrum-rbw-01).
@@ -2628,7 +2648,7 @@ buttons and cancellation semantics; see the [design](features/popup-close-contro
 UI-SHELL-07 relocates RxMER above Channel Simulator, splits the DS Channel
 Estimate input into channel/receiver branches and removes the top comparison
 connector; verification behavior remains unchanged.
-UI-SHELL-09 groups OCD/DPD inside CMTS Configuration with a merged visual
+UI-SHELL-09 groups OCD/DPD inside Transmitter Configuration with a merged visual
 TX input and revised branded diagram; each block retains independent readiness.
 UI-SHELL-10 centers merge/split connectors, refines the header pulse/underline
 and identifies OSSI PNM types inside the three capture-input cards.

@@ -19,8 +19,7 @@ use serde_json::{json, Value};
 /// # Errors
 /// Public request failure or inconsistent/nonfinite source/viewport metadata.
 pub(super) fn project(report: &BatchReport, request: SpectrumRequest) -> Result<Value, String> {
-    let settings =
-        crate::shared::presentation::spectrum_axis::acquisition(request.rbw_hz, request.window)?;
+    let settings = request.spectrum_analyzer;
     let mode = report
         .configuration
         .us_configuration
@@ -50,8 +49,8 @@ pub(super) fn project(report: &BatchReport, request: SpectrumRequest) -> Result<
     }
     let mut display = common::envelope(
         "spectrum",
-        json!({"taps":choices}),
-        json!({"tap":request.tap,"rbw_hz":request.rbw_hz,"window":request.window,"first":request.first,"count":request.count}),
+        json!({"taps":choices,"window_catalog":crate::shared::presentation::spectrum_axis::window_catalog()}),
+        json!({"tap":request.tap,"spectrum_analyzer":settings,"first":request.first,"count":request.count}),
     );
     let source = match selected.unwrap_or_else(|| report.windowed_spectrum(request.tap, settings)) {
         Ok(source) => source,
@@ -63,7 +62,7 @@ pub(super) fn project(report: &BatchReport, request: SpectrumRequest) -> Result<
             unavailable["metadata"]["reason"] = field.into();
             unavailable["message"] = format!(
                 "RX spectrum needs a longer contiguous recording for {} kHz RBW. Select a wider RBW in Details.",
-                request.rbw_hz / 1000
+                settings.rbw_hz / 1000
             )
             .into();
             return Ok(unavailable);
@@ -75,7 +74,7 @@ pub(super) fn project(report: &BatchReport, request: SpectrumRequest) -> Result<
         .acquisition
         .as_ref()
         .ok_or("Missing spectrum acquisition metadata.")?;
-    display["metadata"]["requested_rbw_hz"] = request.rbw_hz.into();
+    display["metadata"]["requested_rbw_hz"] = settings.rbw_hz.into();
     display["metadata"]["achieved_rbw_hz"] = acquisition.achieved_rbw_hz.into();
     display["metadata"]["window_samples"] = acquisition.window_samples.into();
     display["metadata"]["averages"] = acquisition.averages.into();
@@ -98,6 +97,7 @@ pub(super) fn project(report: &BatchReport, request: SpectrumRequest) -> Result<
         None
     };
     display["viewport"] = viewport(&source, context.as_ref(), request.first, request.count)?;
+    display["viewport"]["window_calibration"] = json!(acquisition.calibration);
     display["viewport"]["rbw_hz"] = acquisition.achieved_rbw_hz.into();
     Ok(display)
 }

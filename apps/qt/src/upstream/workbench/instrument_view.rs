@@ -76,6 +76,18 @@ impl Model {
             self.check_performance_run(kind)?;
             let request = instruments::Request::parse(kind, selection)?;
             self.observation_for_context(context)?;
+            if let instruments::Request::Spectrum(spectrum) = &request {
+                let controller = self
+                    .controller
+                    .as_mut()
+                    .ok_or("Upstream spectrum is busy.")?;
+                if controller.spectrum_analyzer != spectrum.spectrum_analyzer {
+                    self.application
+                        .mark_project_dirty(crate::shell::Direction::Upstream)
+                        .map_err(|e| format!("{e:?}"))?;
+                    controller.spectrum_analyzer = spectrum.spectrum_analyzer;
+                }
+            }
             self.queue_instrument(request)
         })();
         self.instrument_request_result(result)

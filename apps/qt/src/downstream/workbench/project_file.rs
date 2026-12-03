@@ -12,6 +12,11 @@ use std::{borrow::Borrow, collections::BTreeMap, path::Path};
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Project<Sections = BTreeMap<String, Value>> {
+    #[serde(
+        default,
+        skip_serializing_if = "merlin::downstream::SpectrumSettings::is_default"
+    )]
+    pub spectrum_analyzer: merlin::downstream::SpectrumSettings,
     pub schema_version: u32,
     pub application: String,
     pub transmission: merlin::downstream::TransmissionSettings,
@@ -560,6 +565,7 @@ mod tests {
             ),
         ]);
         let project = Project {
+            spectrum_analyzer: Default::default(),
             schema_version: 1,
             application: "MERLIN".into(),
             transmission: Default::default(),

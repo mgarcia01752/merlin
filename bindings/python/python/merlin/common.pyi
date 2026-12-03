@@ -36,6 +36,9 @@ class CombinedProject:
     def to_json(self) -> str: ...
 
 class Project:
+    @property
+    def spectrum_analyzer(self) -> dict: ...
+    def with_spectrum_analyzer(self, window: str, *, rbw_hz: int | None = None, beta: float | None = None) -> Project: ...
     @staticmethod
     def from_upstream_basic(simulation: UpstreamSimulation) -> Project: ...
     @staticmethod
@@ -54,3 +57,22 @@ class Project:
 
 def payload_policy(value: int, unit: str) -> dict[str, object]: ...
 def validate_execution_policy(mapping: dict[str, object]) -> dict[str, object]: ...
+
+
+from enum import Enum
+
+class SpectrumWindow(str, Enum):
+    HANN = "hann"
+    HAMMING = "hamming"
+    BLACKMAN = "blackman"
+    RECTANGULAR = "rectangular"
+    BLACKMAN_HARRIS = "blackman_harris"
+    FLAT_TOP = "flat_top"
+    NUTTALL = "nuttall"
+    KAISER = "kaiser"
+
+class SpectrumCalibration:
+    def __init__(self, sample_rate_hz: int, *, rbw_hz: int | None = None, window: str = "hann", beta: float | None = None) -> None: ...
+    @property
+    def properties(self) -> dict[str, float]: ...
+    def levels(self, density: float) -> dict[str, float]: ...

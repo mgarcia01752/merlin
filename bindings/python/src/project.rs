@@ -81,6 +81,25 @@ impl PyProject {
             ProjectDirection::Upstream => "upstream",
         }
     }
+    /// Returns the saved directional settings using canonical wire names.
+    #[getter]
+    fn spectrum_analyzer(&self, py: Python<'_>) -> PyResult<Py<PyAny>> {
+        crate::spectrum::dictionary(py, serde_json::to_value(self.0.spectrum_analyzer()))
+    }
+    /// Returns a new project after native validation of the selected window.
+    #[pyo3(signature=(window,*,rbw_hz=None,beta=None))]
+    fn with_spectrum_analyzer(
+        &self,
+        py: Python<'_>,
+        window: &str,
+        rbw_hz: Option<u32>,
+        beta: Option<f64>,
+    ) -> PyResult<Self> {
+        let settings = crate::spectrum_settings(rbw_hz, Some(window), beta)?.unwrap_or_default();
+        py.detach(|| self.0.with_spectrum_analyzer(settings))
+            .map(|project| Self(Arc::new(project)))
+            .map_err(error)
+    }
     /// Copies complete exact originally admitted bytes, independent of project lifetime.
     /// # Returns
     /// Owned Python bytes; no original is canonicalized or overwritten.

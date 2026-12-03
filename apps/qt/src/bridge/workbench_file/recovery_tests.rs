@@ -88,6 +88,7 @@ fn configured(directory: &Directory) -> (WorkbenchFileRust, Box<Model>) {
 fn options(runnable: bool) -> Vec<u8> {
     let project: Project = serde_json::from_slice(DOWNSTREAM).unwrap();
     serde_json::to_vec(&SaveOptions {
+        spectrum_analyzer: Default::default(),
         settings: serde_json::to_string(&project.transmission).unwrap(),
         receiver: serde_json::to_string(&project.receiver).unwrap(),
         observations: serde_json::to_string(&Some(
@@ -211,6 +212,7 @@ fn partial_downstream_and_blank_upstream_remain_nonrunnable_native_states() {
     let directory = Directory::new();
     let (mut file, mut upstream) = blank();
     let packet = serde_json::to_vec(&SaveOptions {
+        spectrum_analyzer: Default::default(),
         settings: serde_json::to_string(&merlin::downstream::TransmissionSettings::default())
             .unwrap(),
         receiver: "null".into(),

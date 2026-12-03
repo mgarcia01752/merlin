@@ -8,7 +8,9 @@
 //! actual current options/policy and owns off-GUI execution, reservations and I/O.
 //! This module never reconstructs source documents or implements scientific logic.
 
-use crate::shared::project_file::{MAX_PROJECT_BYTES, PROJECT_SCHEMA_VERSION};
+#[cfg(test)]
+use crate::shared::project_file::MAX_PROJECT_BYTES;
+use crate::shared::project_file::PROJECT_SCHEMA_VERSION;
 use merlin::{
     common::{Project, ProjectDirection},
     upstream::{ExperimentOptions, ReceiverObservationPolicy, SoftObservationPolicyInfo},
@@ -41,6 +43,8 @@ struct Wire<'input> {
 
 #[derive(Serialize)]
 struct Contents<'input> {
+    #[serde(skip_serializing_if = "merlin::upstream::SpectrumSettings::is_default")]
+    spectrum_analyzer: merlin::upstream::SpectrumSettings,
     input: Source<'input>,
     options: &'input ExperimentOptions,
     receiver_observations: Observations,
@@ -96,18 +100,26 @@ struct ProjectOutput {
 /// Rejects input/output byte limits, invalid UTF-8, serialization/allocation errors
 /// and all errors from public `Project::from_bytes` admission. No file is opened
 /// and no caller-owned input, options or policy is changed on failure.
-pub(super) fn encode(
+#[cfg(test)]
+fn encode(
     input: Input<'_>,
     options: &ExperimentOptions,
     observations: ReceiverObservationPolicy,
 ) -> Result<Vec<u8>, String> {
-    encode_with_limit(input, options, observations, MAX_PROJECT_BYTES)
+    encode_with_limit(
+        input,
+        options,
+        observations,
+        Default::default(),
+        MAX_PROJECT_BYTES,
+    )
 }
 
-fn encode_with_limit(
+pub(super) fn encode_with_limit(
     input: Input<'_>,
     options: &ExperimentOptions,
     observations: ReceiverObservationPolicy,
+    spectrum_analyzer: merlin::upstream::SpectrumSettings,
     maximum_bytes: usize,
 ) -> Result<Vec<u8>, String> {
     let original = match &input {
@@ -144,6 +156,7 @@ fn encode_with_limit(
         application: "MERLIN",
         direction: ProjectDirection::Upstream,
         contents: Contents {
+            spectrum_analyzer,
             input: source,
             options,
             receiver_observations: Observations {

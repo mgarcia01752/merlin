@@ -16,6 +16,7 @@ fn borrowed_sections_preserve_schema_originals_and_old_owner_during_atomic_write
     session::restore(&context, original.validate().unwrap(), original.sections).unwrap();
     let before = context.application.budget().usage();
     let borrowed = Project {
+        spectrum_analyzer: Default::default(),
         schema_version: original.schema_version,
         application: original.application,
         transmission: original.transmission,
@@ -58,6 +59,7 @@ fn empty_legacy_and_current_borrowed_projects_keep_the_exact_typed_encoding() {
         let context = Context::isolated();
         session::restore(&context, Default::default(), Default::default()).unwrap();
         let borrowed = Project {
+            spectrum_analyzer: Default::default(),
             schema_version,
             application: "MERLIN".into(),
             transmission: Default::default(),
@@ -101,6 +103,7 @@ fn project_write_protects_the_actual_host_union_without_touching_original_bytes(
         )
         .unwrap();
     let project = Project {
+        spectrum_analyzer: Default::default(),
         schema_version: crate::downstream::common::constants::WORKBENCH_SCHEMA_VERSION,
         application: "MERLIN".into(),
         transmission: Default::default(),

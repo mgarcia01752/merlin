@@ -46,7 +46,7 @@ pub struct FullLoopSpectrum {
 
 /// Internal full-resolution observation shared by normalized and electrical-unit views.
 pub(super) struct PreparedSpectrum {
-    pub(super) window_samples: usize,
+    pub(super) acquisition: Option<crate::signal_processing::channel::spectrum::WindowAcquisition>,
     pub context: FullLoopStageContext,
     pub first_sample: u64,
     pub available_samples: usize,
@@ -178,12 +178,21 @@ impl FullLoopResult {
                     crate::signal_processing::channel::spectrum::scale_iq(*sample, amplitude)?;
             }
         }
+        let acquisition = plan.as_ref().map(|plan| {
+            crate::signal_processing::channel::spectrum::WindowAcquisition {
+                settings: plan.settings,
+                calibration: plan.calibration,
+                requested_rbw_hz: plan.settings.rbw_hz,
+                window: plan.settings.window.name(),
+                window_samples: plan.window_samples(),
+            }
+        });
         let spectrum = match plan {
             Some(plan) => owner::estimate_windowed(&plan, grid.zero_frequency_hz, &samples)?,
             None => owner::estimate(grid.spacing, grid.zero_frequency_hz, &samples)?,
         };
         Ok(PreparedSpectrum {
-            window_samples: length,
+            acquisition,
             context: first.context.clone(),
             first_sample,
             available_samples: samples.len(),

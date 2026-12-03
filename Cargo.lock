@@ -504,6 +504,9 @@ dependencies = [
 [[package]]
 name = "merlin-dsp"
 version = "0.5.1"
+dependencies = [
+ "serde",
+]
 
 [[package]]
 name = "ndarray"

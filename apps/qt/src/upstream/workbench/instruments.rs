@@ -61,20 +61,14 @@ pub(super) enum QamRequest {
 #[derive(Clone, Copy, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct SpectrumRequest {
-    #[serde(default = "default_rbw_hz")]
-    pub(super) rbw_hz: u32,
     #[serde(default)]
-    pub(super) window: u8,
+    pub(super) spectrum_analyzer: merlin::upstream::SpectrumSettings,
     /// Existing actual time-domain tap; frequency-grid taps reject explicitly.
     pub(super) tap: Tap,
     /// First original bin inside the public complete centered spectrum.
     pub(super) first: usize,
     /// Positive span, or zero for the remaining original bins.
     pub(super) count: usize,
-}
-
-fn default_rbw_hz() -> u32 {
-    merlin::upstream::DEFAULT_RBW_HZ
 }
 
 impl Serialize for QamRequest {

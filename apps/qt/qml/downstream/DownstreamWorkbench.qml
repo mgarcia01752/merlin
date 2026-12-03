@@ -270,6 +270,7 @@ Item {
     function adoptProject(result) {
         hasProject = true;
         settingsBackend.restore(JSON.stringify(result.transmission));
+        if (settingsBackend.accept_spectrum) settingsBackend.accept_spectrum(JSON.stringify(result.spectrum_analyzer || {}), true)
         profileBackend.reload();
         sourceBackend.reload();
         measurementBackend.reload();
@@ -298,7 +299,7 @@ Item {
     /** Existing Save packet shared by normal project and private recovery writers. */
     function saveOptionsPacket() {
         const current = JSON.parse(runBackend.poll());
-        return JSON.stringify({settings:settingsBackend.current(),
+        return JSON.stringify({spectrum_analyzer:settingsBackend.spectrum_analyzer ? JSON.parse(settingsBackend.spectrum_analyzer()) : {},settings:settingsBackend.current(),
             receiver:JSON.stringify(current.accepted_options || null),
             observations:JSON.stringify(current.accepted_observations || null),
             verified:current.verified,dark:theme.dark,
@@ -625,7 +626,7 @@ Item {
         id: responseDialog; theme: workbench.theme; backend: workbench.measurementBackend; settingsBackend: workbench.settingsBackend
         onMeasurementApplied: workbench.refreshMeasurements()
     }
-    ChannelWorkbenchDialog {
+    ChannelWorkbenchDialog { spectrumSettingsOwner: workbench.settingsBackend;
         onContextHelpRequested:function(code){workbench.openHelp(code)}
         id: channelDialog; theme: workbench.theme; configuration: workbench.measurementState
         runBackend:workbench.runBackend
@@ -634,7 +635,7 @@ Item {
         onRxmerRequested: rxmerDialog.openChecked()
         onResponseRequested: responseDialog.openChecked()
     }
-    ReceiverWorkbenchDialog { id: receiverDialog;onContextHelpRequested:function(code){workbench.openHelp(code)}; theme: workbench.theme; backend: workbench.receiverBackend; runState: workbench.runState; onConfigurationRequested: receiverConfig.openChecked() }
+    ReceiverWorkbenchDialog { spectrumSettingsOwner: workbench.settingsBackend; id: receiverDialog;onContextHelpRequested:function(code){workbench.openHelp(code)}; theme: workbench.theme; backend: workbench.receiverBackend; runState: workbench.runState; onConfigurationRequested: receiverConfig.openChecked() }
     ReceiverConfigurationDialog { id: receiverConfig; onContextHelpRequested:function(code){workbench.openHelp(code)}; theme: workbench.theme; backend: workbench.runBackend; settingsBackend: workbench.settingsBackend; runState: workbench.runState; onConfigurationApplied: workbench.pollRun() }
     VerificationDialog {
         id: verificationDialog
@@ -679,7 +680,7 @@ Item {
         interval: workbench.theme.sessionPollIntervalMs; running: workbench.pollInView; repeat: true
         onTriggered: { workbench.adoptTransmitterState(JSON.parse(workbench.transmitterBackend.poll()));workbench.pollRun() }
     }
-    TransmitterWorkbenchDialog {
+    TransmitterWorkbenchDialog { spectrumSettingsOwner: workbench.settingsBackend;
         id: transmitterDialog
         theme: workbench.theme
         backend: workbench.transmitterBackend

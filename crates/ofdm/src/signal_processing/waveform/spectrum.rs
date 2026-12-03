@@ -111,7 +111,7 @@ pub fn estimate(
     })
 }
 
-/// Measures contiguous downstream samples at a selected Hann bandwidth.
+/// Measures contiguous downstream samples at the selected analysis bandwidth.
 #[cfg(all(feature = "simulation", feature = "pnm-input"))]
 pub(crate) fn analysis_plan(
     rbw_hz: merlin_dsp::spectrum::SpectrumSettings,
@@ -133,7 +133,7 @@ pub(crate) fn estimate_windowed(
     }
     let (density, averages) = plan
         .estimate(samples, |point| *point)
-        .map_err(|_| invalid("Invalid samples in Hann spectrum acquisition."))?;
+        .map_err(|_| invalid("Invalid samples in windowed spectrum acquisition."))?;
     let fft_samples = density.len();
     Ok(PowerSpectrum {
         zero_frequency_hz,

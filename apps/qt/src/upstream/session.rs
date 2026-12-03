@@ -66,6 +66,7 @@ pub(crate) struct MeasuredInputInfo {
 
 /// Off-GUI admitted scientific session, carrying a backend-derived ownership charge.
 pub struct PreparedSession {
+    pub(crate) spectrum_analyzer: merlin::upstream::SpectrumSettings,
     /// Accepted residual input presence for the canvas while the worker owns the session.
     pub(crate) uses_rxmer: bool,
     pub(super) transmit_iuc: super::transmit_iuc::Inventory,
@@ -159,6 +160,7 @@ struct Active {
 /// transport and DTO owners need separate host charges. The canonical host already
 /// admits its fixed session, gate and accounting pointees.
 pub struct UpstreamController {
+    pub(crate) spectrum_analyzer: merlin::upstream::SpectrumSettings,
     key: SessionKey,
     // Immutable admission route; available even while the scientific owner runs.
     measured_input: Option<MeasuredInputInfo>,
@@ -396,6 +398,7 @@ impl PreparedSession {
             measured_source,
         })));
         Ok(Self {
+            spectrum_analyzer: Default::default(),
             uses_rxmer,
             transmit_iuc,
             session,
@@ -473,6 +476,7 @@ impl UpstreamController {
         }
         Ok(Self {
             key,
+            spectrum_analyzer: prepared.spectrum_analyzer,
             measured_input: prepared.measured_input,
             active: None,
             session: prepared.session,

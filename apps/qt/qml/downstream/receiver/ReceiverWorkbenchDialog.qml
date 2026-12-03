@@ -15,6 +15,7 @@ import "../instruments/slicer"
 import "../instruments/spectrum"
 
 WorkbenchDialog {
+    property var spectrumSettingsOwner: null
     id: dialog
     required property var backend
     required property var runState
@@ -130,9 +131,9 @@ WorkbenchDialog {
     QtObject {
         id: spectrumProxy
         function cancel() {}
-        function view(start,count,captureAxis,rbwHz,windowIndex) { return dialog.backend.view_tap_rbw(dialog.presentationCoverage.value.tap,start,count,captureAxis,rbwHz,windowIndex) }
+        function view(start,count,captureAxis,settingsDocument) { return dialog.backend.view_tap_rbw(dialog.presentationCoverage.value.tap,start,count,captureAxis,settingsDocument) }
     }
-    SpectrumAnalyzerDialog {
+    SpectrumAnalyzerDialog { settingsOwner: dialog.spectrumSettingsOwner;
         id: spectrum; theme: dialog.theme; backend: spectrumProxy; state: dialog.spectrumState
         autoGenerate: false; showTiming: false; frequencyAxisAvailable: dialog.selectedTap < 3
         tapOptions: ["RX Input / Channel Output", "RX Framed Samples", "RX Useful Samples", "RX FFT Bin Power"]

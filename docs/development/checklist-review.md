@@ -127,6 +127,7 @@ These dispositions describe the audit snapshot. Subsequent [directional science 
 
 | Tasks | Disposition and next acceptance criterion |
 | --- | --- |
+| [WB-SPECTRUM-WINDOW-01](checklist.md#task-wb-spectrum-window-01) | Accepted eight periodic windows, independent calibration, directional persistence and native presentation. [Window validation](features/transmitter-spectrum/validation.md#window-selection). |
 | [WB-SPECTRUM-RBW-01](checklist.md#task-wb-spectrum-rbw-01) | Shared Hann-default acquisition, bandwidth and footer popup. [Numerical and desktop evidence](features/transmitter-spectrum/validation.md#workbench-spectrum-acquisition). |
 | [UI-01](checklist.md#task-ui-01), [UI-02](checklist.md#task-ui-02) | Partial historical workspace and input gates. Unified sessions, PRBS/file source and independent recovery are accepted. Remaining details are [OCD pilot/timing configuration](ui-checklist.md#task-ui-01-detail-5), [input-role picker coverage](ui-checklist.md#task-ui-02-detail-3) and [next-run replacement](ui-checklist.md#task-ui-02-detail-10). |
 | [UI-03](checklist.md#task-ui-03), [UI-04](checklist.md#task-ui-04) | Partial. Separate the outstanding [raw I/Q trace](ui-checklist.md#task-ui-03) from the accepted spectrum taps. Broad UI-04 still requires a criterion-by-criterion account of observation invariance, accessibility and native platform coverage. The [unified Qt completion record](features/unified-qt-workbench/completion-report.md) establishes the scoped UIU gates. |

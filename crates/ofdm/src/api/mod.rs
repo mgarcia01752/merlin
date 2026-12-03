@@ -35,7 +35,10 @@ pub use error::{ApiError, ApiResult, ErrorCode};
 pub use full_loop::*;
 pub use inputs::*;
 pub use measurement::*;
-pub use merlin_dsp::spectrum::{SpectrumSettings, SpectrumWindow};
+pub use merlin_dsp::spectrum::{
+    SpectralLevels, SpectrumSettings, SpectrumWindow, WindowCalibration, WindowParameters,
+    DEFAULT_KAISER_BETA, MAX_KAISER_BETA,
+};
 pub use physical::*;
 pub use references::*;
 pub use reports::*;

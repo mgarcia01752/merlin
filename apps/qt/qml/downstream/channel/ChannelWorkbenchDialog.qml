@@ -10,6 +10,7 @@ import "../../shared/presentation"
 import "../instruments/qam"
 import "../instruments/spectrum"
 WorkbenchDialog {
+    property var spectrumSettingsOwner: null
     id:dialog
     required property var configuration
     signal contextHelpRequested(string code)
@@ -165,12 +166,12 @@ WorkbenchDialog {
     QtObject {
         id:spectrumProxy
         function cancel(){}
-        function view(start,count,captureAxis,rbwHz,windowIndex){
+        function view(start,count,captureAxis,settingsDocument){
             if (!presentation.value || dialog.seenToken!==(dialog.runState.result_token || "")) {
                 return JSON.stringify({error:presentation.message || dialog.unavailableMessage})
             }
-            return dialog.measurementBackend.tap_spectrum_rbw(dialog.presentationCoverage.value.tapIndex,start,count,captureAxis,rbwHz,windowIndex)
+            return dialog.measurementBackend.tap_spectrum_rbw(dialog.presentationCoverage.value.tapIndex,start,count,captureAxis,settingsDocument)
         }
     }
-    SpectrumAnalyzerDialog {id:spectrum;theme:dialog.theme;backend:spectrumProxy;state:dialog.spectrumState;autoGenerate:false;showTiming:false;tapOptions:presentation.value ? presentation.value.tapOptions : [];selectedTap:0;generateDescription:"Use Start on the main workbench to run the simulation."}
+    SpectrumAnalyzerDialog { settingsOwner: dialog.spectrumSettingsOwner;id:spectrum;theme:dialog.theme;backend:spectrumProxy;state:dialog.spectrumState;autoGenerate:false;showTiming:false;tapOptions:presentation.value ? presentation.value.tapOptions : [];selectedTap:0;generateDescription:"Use Start on the main workbench to run the simulation."}
 }

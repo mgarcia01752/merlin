@@ -23,6 +23,7 @@ mod reports;
 mod retention;
 mod rxmer_export;
 mod sequence;
+mod spectrum;
 mod transmitter;
 mod workbench;
 use merlin::downstream as api;
@@ -30,19 +31,34 @@ use merlin::downstream as api;
 fn spectrum_settings(
     rbw_hz: Option<u32>,
     window: Option<&str>,
+    beta: Option<f64>,
 ) -> pyo3::PyResult<Option<api::SpectrumSettings>> {
-    if rbw_hz.is_none() && window.is_none() {
+    if rbw_hz.is_none() && window.is_none() && beta.is_none() {
         return Ok(None);
     }
     let name = window.unwrap_or("Hann");
-    let taper = api::SpectrumWindow::ALL
-        .into_iter()
-        .find(|item| item.name().eq_ignore_ascii_case(name))
-        .ok_or_else(|| pyo3::exceptions::PyValueError::new_err("Unknown spectrum window."))?;
-    Ok(Some(api::SpectrumSettings {
-        rbw_hz: rbw_hz.unwrap_or(merlin::upstream::DEFAULT_RBW_HZ),
-        window: taper,
-    }))
+    let taper =
+        serde_json::from_value::<api::SpectrumWindow>(serde_json::Value::String(name.into()))
+            .ok()
+            .or_else(|| {
+                api::SpectrumWindow::ALL
+                    .into_iter()
+                    .find(|item| item.name().eq_ignore_ascii_case(name))
+            })
+            .ok_or_else(|| pyo3::exceptions::PyValueError::new_err("Unknown spectrum window."))?;
+    Ok(Some(
+        api::SpectrumSettings {
+            rbw_hz: rbw_hz.unwrap_or(merlin::upstream::DEFAULT_RBW_HZ),
+            window: taper,
+            window_parameters: beta.map(|beta| api::WindowParameters { beta }),
+        }
+        .validated()
+        .map_err(|_| {
+            pyo3::exceptions::PyValueError::new_err(
+                "Unsupported RBW or window parameters; only Kaiser accepts beta in [0,32].",
+            )
+        })?,
+    ))
 }
 
 mod upstream;
@@ -94,6 +110,18 @@ pub(crate) fn object_from_json(py: Python<'_>, json: &str) -> PyResult<Py<PyAny>
 fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add("__version__", env!("CARGO_PKG_VERSION"))?;
     module.add_class::<PyErrorCode>()?;
+    module.add_class::<spectrum::PySpectrumCalibration>()?;
+    let window_keys: Vec<String> = api::SpectrumWindow::ALL
+        .iter()
+        .map(|window| {
+            let serde_json::Value::String(key) = serde_json::json!(window) else {
+                unreachable!("spectrum window variants are string tags")
+            };
+            key
+        })
+        .collect();
+    module.add("_spectrum_window_keys", window_keys)?;
+
     module.add("ApiError", module.py().get_type::<ApiError>())?;
     for name in ["field", "offset", "legacy_code", "engine_code"] {
         module

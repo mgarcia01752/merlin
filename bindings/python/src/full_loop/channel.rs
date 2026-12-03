@@ -18,9 +18,9 @@ impl PyFullLoopResult {
     /// # Errors
     /// Shared missing/stage/grid/work/window/calibration failures raise ApiError.
     #[pyo3(
-        text_signature = "($self, stage='tx.overlap_add.samples', snapshot=0, max_averages=32, start=0, count=0, *, rbw_hz=None,window=None)"
+        text_signature = "($self, stage='tx.overlap_add.samples', snapshot=0, max_averages=32, start=0, count=0, *, rbw_hz=None,window=None,beta=None)"
     )]
-    #[pyo3(signature=(stage="tx.overlap_add.samples",snapshot=0,max_averages=api::FullLoopSpectrumQuery::default().max_averages,start=0,count=0,*,rbw_hz=None,window=None))]
+    #[pyo3(signature=(stage="tx.overlap_add.samples",snapshot=0,max_averages=api::FullLoopSpectrumQuery::default().max_averages,start=0,count=0,*,rbw_hz=None,window=None,beta=None))]
     // Preserve the positional Python contract and expose new settings as keywords.
     #[allow(clippy::too_many_arguments)]
     fn calibrated_spectrum(
@@ -33,8 +33,9 @@ impl PyFullLoopResult {
         count: usize,
         rbw_hz: Option<u32>,
         window: Option<&str>,
+        beta: Option<f64>,
     ) -> PyResult<Py<PyAny>> {
-        let settings = crate::spectrum_settings(rbw_hz, window)?;
+        let settings = crate::spectrum_settings(rbw_hz, window, beta)?;
         let stage = crate::physical::stage_id(stage)?;
         let text = py
             .detach(|| {
@@ -66,9 +67,9 @@ impl PyFullLoopResult {
     /// # Errors
     /// Unknown taps and shared sample/work/window/calibration failures raise ApiError.
     #[pyo3(
-        text_signature = "($self, tap='before_amplifier', snapshot=0, max_averages=32, start=0, count=0, *, rbw_hz=None,window=None)"
+        text_signature = "($self, tap='before_amplifier', snapshot=0, max_averages=32, start=0, count=0, *, rbw_hz=None,window=None,beta=None)"
     )]
-    #[pyo3(signature=(tap="before_amplifier",snapshot=0,max_averages=api::FullLoopSpectrumQuery::default().max_averages,start=0,count=0,*,rbw_hz=None,window=None))]
+    #[pyo3(signature=(tap="before_amplifier",snapshot=0,max_averages=api::FullLoopSpectrumQuery::default().max_averages,start=0,count=0,*,rbw_hz=None,window=None,beta=None))]
     // Preserve the positional Python contract and expose new settings as keywords.
     #[allow(clippy::too_many_arguments)]
     fn channel_spectrum(
@@ -81,8 +82,9 @@ impl PyFullLoopResult {
         count: usize,
         rbw_hz: Option<u32>,
         window: Option<&str>,
+        beta: Option<f64>,
     ) -> PyResult<Py<PyAny>> {
-        let settings = crate::spectrum_settings(rbw_hz, window)?;
+        let settings = crate::spectrum_settings(rbw_hz, window, beta)?;
         let tap = match tap {
             "before_amplifier" => api::FullLoopChannelTap::BeforeAmplifier,
             "after_amplifier" => api::FullLoopChannelTap::AfterAmplifier,

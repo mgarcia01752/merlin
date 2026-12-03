@@ -192,8 +192,7 @@ pub mod bridge {
             start: i32,
             count: i32,
             capture_axis: bool,
-            rbw_hz: u32,
-            window: u8,
+            document: &QString,
         ) -> QString;
         /// Returns bounded raw I/Q from the selected TapPoint and bin window.
         #[qinvokable]
@@ -869,16 +868,18 @@ impl bridge::MeasurementInputs {
         start: i32,
         count: i32,
         capture_axis: bool,
-        rbw_hz: u32,
-        window: u8,
+        document: &QString,
     ) -> QString {
-        let settings = match crate::shared::presentation::spectrum_axis::acquisition(rbw_hz, window)
-        {
-            Ok(settings) => settings,
-            Err(error) => {
-                return QString::from(serde_json::json!({"points":[],"error":error}).to_string())
-            }
-        };
+        let settings =
+            match crate::shared::presentation::spectrum_axis::parse_settings(&document.to_string())
+            {
+                Ok(settings) => settings,
+                Err(error) => {
+                    return QString::from(
+                        serde_json::json!({"points":[],"error":error}).to_string(),
+                    )
+                }
+            };
         QString::from(
             crate::downstream::instruments::channel::spectrum_with_rbw(
                 &self.rust().context,

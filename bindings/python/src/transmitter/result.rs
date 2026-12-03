@@ -36,7 +36,9 @@ impl PyTransmitterPreview {
     /// Owned PSD and zoom-independent full-band power before the amplifier; GIL released.
     /// # Errors
     /// Shared original geometry, viewport and calibration failures raise ApiError.
-    #[pyo3(signature=(channel,start=0,count=0,*,rbw_hz=None,window=None))]
+    #[pyo3(signature=(channel,start=0,count=0,*,rbw_hz=None,window=None,beta=None))]
+    // Preserve the released Python positional parameters and explicit acquisition keywords.
+    #[allow(clippy::too_many_arguments)]
     fn calibrated_spectrum(
         &self,
         py: Python<'_>,
@@ -45,8 +47,9 @@ impl PyTransmitterPreview {
         count: usize,
         rbw_hz: Option<u32>,
         window: Option<&str>,
+        beta: Option<f64>,
     ) -> PyResult<Py<PyAny>> {
-        let settings = crate::spectrum_settings(rbw_hz, window)?;
+        let settings = crate::spectrum_settings(rbw_hz, window, beta)?;
         let text = py
             .detach(|| {
                 let view = match settings {

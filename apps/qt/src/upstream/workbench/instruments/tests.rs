@@ -214,8 +214,7 @@ fn both_numerologies_use_actual_linear_psd_and_original_frequency_bins_without_p
         let value = spectrum(
             &report,
             SpectrumRequest {
-                rbw_hz: merlin::upstream::DEFAULT_RBW_HZ,
-                window: 0,
+                spectrum_analyzer: merlin::upstream::DEFAULT_RBW_HZ.into(),
                 tap: Tap::TxOutput,
                 first: 0,
                 count: 3,
@@ -267,8 +266,7 @@ fn both_numerologies_use_actual_linear_psd_and_original_frequency_bins_without_p
         let single = spectrum(
             &report,
             SpectrumRequest {
-                rbw_hz: merlin::upstream::DEFAULT_RBW_HZ,
-                window: 0,
+                spectrum_analyzer: merlin::upstream::DEFAULT_RBW_HZ.into(),
                 tap: Tap::TxOutput,
                 first: fft - 1,
                 count: 1,
@@ -299,8 +297,7 @@ fn missing_history_is_explicit_but_bad_copy_or_viewport_bounds_reject() {
     let spectrum = spectrum(
         &report,
         SpectrumRequest {
-            rbw_hz: merlin::upstream::DEFAULT_RBW_HZ,
-            window: 0,
+            spectrum_analyzer: merlin::upstream::DEFAULT_RBW_HZ.into(),
             tap: Tap::TxOutput,
             first: 0,
             count: 0,
@@ -324,8 +321,7 @@ fn missing_history_is_explicit_but_bad_copy_or_viewport_bounds_reject() {
     assert!(super::spectrum(
         &available,
         SpectrumRequest {
-            rbw_hz: merlin::upstream::DEFAULT_RBW_HZ,
-            window: 0,
+            spectrum_analyzer: merlin::upstream::DEFAULT_RBW_HZ.into(),
             tap: Tap::TxOutput,
             first: usize::MAX,
             count: 1
@@ -341,8 +337,7 @@ fn exact_current_payload_admission_overlaps_and_final_drop_release_only_the_view
     let original = report.to_json().unwrap();
     let budget = budget();
     let request = SpectrumRequest {
-        rbw_hz: merlin::upstream::DEFAULT_RBW_HZ,
-        window: 0,
+        spectrum_analyzer: merlin::upstream::DEFAULT_RBW_HZ.into(),
         tap: Tap::TxOutput,
         first: 0,
         count: 3,

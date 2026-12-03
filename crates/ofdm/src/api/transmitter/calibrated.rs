@@ -65,6 +65,8 @@ impl TransmitterPreview {
             count,
         )?;
         view.acquisition = Some(spectrum::WindowAcquisition {
+            settings: plan.settings,
+            calibration: plan.calibration,
             window: settings.window.name(),
             window_samples: plan.window_samples(),
             requested_rbw_hz: settings.rbw_hz,

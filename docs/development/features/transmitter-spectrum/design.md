@@ -210,3 +210,11 @@ Validation: focused Rust PLC bounds and shared-axis integration checks pass,
 as do the QML shading/contrast checks, native Qt build, formatting and scoped
 Clippy. Coverage includes both carrier spacings and clipped/outside viewports.
 The full test suite was not run for this change.
+
+## Periodic analysis window selection
+
+[Architecture](../../../architecture.md#shared-spectrum-windows) · [Requirement](../../../requirements.md#req-wb-spectrum-window-01) · [Checklist](../../checklist.md#task-wb-spectrum-window-01) · [Saved JSON](../../../user/spectrum-analyzer.md#saved-analyzer-settings).
+
+The [Rust window model](../../../../crates/dsp/src/spectrum/window.rs) owns the enum, wire names, valid shape parameters and correction factors. The [acquisition plan](../../../../crates/dsp/src/spectrum.rs) samples each periodic window and derives measurements directly from its coefficients. On the downstream and upstream clocks the independent analysis grids contain 32,768 and 16,384 bins respectively. Both clocks yield 6.25 kHz bin spacing. A common grid per clock preserves cursor positions while switching windows. The waveform and legacy numerology-based API use their existing transforms.
+
+Kaiser uses a bounded modified-Bessel series. A numerical ENBW estimate selects the segment length, then the final sample coefficients determine all reported gains. A short recording reports unavailability for the selected window and RBW. Selecting a wider bandwidth can admit the same retained samples. [Independent reference and execution evidence](validation.md#window-selection).

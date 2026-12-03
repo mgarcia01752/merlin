@@ -12,6 +12,7 @@ import "../../../shared/presentation"
 WorkbenchDialog {
     id: dialog
     objectName: "spectrumAnalyzerDialog"
+    property var settingsOwner: null
     required property var backend
     required property var state
     readonly property var viewport: presentation.value ? presentation.value.viewport : ({points:[],x_ticks:[],y_ticks:[]})
@@ -34,8 +35,10 @@ WorkbenchDialog {
     height: Math.min(740, parent ? parent.height - 40 : 740)
     modal: true
     onOpened: {
+        if (settingsOwner && settingsOwner.spectrum_analyzer) plot.restoreSettings(JSON.parse(settingsOwner.spectrum_analyzer()))
         plot.linearScale = false
-        updateResult()
+        if (state.has_result) showView(0,0)
+        else updateResult()
         if (dialog.autoGenerate && dialog.state.can_generate && !dialog.state.has_result) { backend.generate() }
     }
     onClosed: { plot.detailsPopup.close(); backend.cancel() }
@@ -71,7 +74,7 @@ WorkbenchDialog {
     }
     /** Query through the existing backend and admit before replacing a viewport. */
     function showView(start,count) {
-        return adoptViewport(JSON.parse(backend.view(start,count,captureFrequencyAxis,plot.requestedRbwHz,plot.requestedWindow)),state.result_token || "")
+        return adoptViewport(JSON.parse(backend.view(start,count,captureFrequencyAxis,JSON.stringify(plot.settings(plot.requestedRbwHz,plot.requestedWindow)))),state.result_token || "")
     }
     /** Keep the displayed axis context unchanged when a new axis is rejected. */
     function selectFrequencyAxis(capture) {
@@ -123,8 +126,13 @@ WorkbenchDialog {
             theme: dialog.theme
             viewport: dialog.viewport
             detailsText: [dialog.viewport.summary, dialog.viewport.detail].filter(Boolean).join("\n")
+            windowCatalog: dialog.settingsOwner && dialog.settingsOwner.spectrum_window_catalog ? JSON.parse(dialog.settingsOwner.spectrum_window_catalog()) : ({})
             adjustableRbw: dialog.frequencyAxisAvailable
             onRbwRequested: function(hz, windowIndex) {
+                if (dialog.settingsOwner && dialog.settingsOwner.accept_spectrum) {
+                    const error = dialog.settingsOwner.accept_spectrum(JSON.stringify(settings(hz,windowIndex)),false)
+                    if (error) { dialog.adoptViewport({error:error,points:[],x_ticks:[],y_ticks:[]},""); return }
+                }
                 requestedRbwHz = hz
                 requestedWindow = windowIndex
                 if (dialog.state.has_result) dialog.showView(viewport.start || 0, viewport.count || 0)

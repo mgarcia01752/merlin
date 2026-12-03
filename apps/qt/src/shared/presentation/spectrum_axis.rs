@@ -104,15 +104,34 @@ impl Axes {
     }
 }
 
-/// Resolves one Workbench window selector to its public scientific settings.
-pub(crate) fn acquisition(
-    rbw_hz: u32,
-    window: u8,
+/// Builds the display catalog from the same enum and limits used in saved projects.
+pub(crate) fn window_catalog() -> Value {
+    use merlin::downstream::{SpectrumWindow, DEFAULT_KAISER_BETA, MAX_KAISER_BETA};
+    let choices: Vec<_> = SpectrumWindow::ALL
+        .into_iter()
+        .map(|value| {
+            let label = match value {
+                SpectrumWindow::Rectangular => "Rectangular (None)",
+                SpectrumWindow::BlackmanHarris => "Blackman-Harris (4-term)",
+                SpectrumWindow::FlatTop => "Flat Top (5-term)",
+                SpectrumWindow::Nuttall => "Nuttall (4-term)",
+                _ => value.name(),
+            };
+            json!({"value":value,"label":label})
+        })
+        .collect();
+    json!({"choices":choices,"default_beta":DEFAULT_KAISER_BETA,"maximum_beta":MAX_KAISER_BETA})
+}
+
+/// Decodes the public, bounded spectrum configuration received from Qt.
+pub(crate) fn parse_settings(
+    document: &str,
 ) -> Result<merlin::downstream::SpectrumSettings, String> {
-    let window = *merlin::downstream::SpectrumWindow::ALL
-        .get(usize::from(window))
-        .ok_or("Unknown spectrum analysis window.")?;
-    Ok(merlin::downstream::SpectrumSettings { rbw_hz, window })
+    const MAX_ANALYZER_SETTINGS_BYTES: usize = 512;
+    if document.len() > MAX_ANALYZER_SETTINGS_BYTES {
+        return Err("Spectrum settings exceed the transport limit.".into());
+    }
+    serde_json::from_str(document).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]

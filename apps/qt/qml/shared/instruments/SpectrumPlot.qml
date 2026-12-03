@@ -42,6 +42,22 @@ ColumnLayout {
     readonly property int hertzPerKilohertz: 1000
     property int requestedRbwHz: defaultRbwHz
     property int requestedWindow: 0
+    property var windowCatalog: ({})
+    readonly property var windowNames: (windowCatalog.choices || []).map(choice => choice.label)
+    readonly property var windowKeys: (windowCatalog.choices || []).map(choice => choice.value)
+    readonly property real defaultKaiserBeta: windowCatalog.default_beta || 0
+    property var betaOverride: null
+    readonly property real requestedBeta: betaOverride === null ? defaultKaiserBeta : betaOverride
+    function settings(hz, index) {
+        const value = {window: windowKeys[index] || "hann", rbw_hz: hz}
+        if (value.window === "kaiser") value.window_parameters = {beta: requestedBeta}
+        return value
+    }
+    function restoreSettings(value) {
+        requestedWindow = Math.max(0,windowKeys.indexOf(value.window || "hann"))
+        requestedRbwHz = value.rbw_hz || defaultRbwHz
+        betaOverride = value.window_parameters ? value.window_parameters.beta : null
+    }
     signal rbwRequested(int hz, int windowIndex)
     property WorkbenchDialog detailsPopup: WorkbenchDialog {
         id: details
@@ -65,12 +81,28 @@ ColumnLayout {
                 width: detailsScroll.availableWidth
                 RowLayout {
                     visible: chart.adjustableRbw
-                    Label { text: qsTr("Window"); color: chart.theme.text }
+                    Label { text: qsTr("Window function"); color: chart.theme.text }
                     ComboBox {
                         objectName: "spectrumWindow"
-                        model: ["Hann", "Hamming", "Blackman", "Rectangular"]
+                        model: chart.windowNames
                         currentIndex: chart.requestedWindow
                         onActivated: function(index) { chart.rbwRequested(chart.requestedRbwHz,index) }
+                    }
+                }
+                RowLayout {
+                    visible: chart.adjustableRbw && chart.windowKeys[chart.requestedWindow] === "kaiser"
+                    Label { text: qsTr("Kaiser beta (β)"); color: chart.theme.text }
+                    TextField {
+                        objectName: "spectrumKaiserBeta"
+                        text: String(chart.requestedBeta)
+                        validator: DoubleValidator { bottom: 0; top: chart.windowCatalog.maximum_beta || 0; locale: "C"; notation: DoubleValidator.StandardNotation }
+                        onEditingFinished: {
+                            if (acceptableInput && Number(text) !== chart.requestedBeta) {
+                                chart.betaOverride = Number(text)
+                                chart.rbwRequested(chart.requestedRbwHz,chart.requestedWindow)
+                            }
+                            text = Qt.binding(function(){ return String(chart.requestedBeta) })
+                        }
                     }
                 }
                 RowLayout {
@@ -108,6 +140,19 @@ ColumnLayout {
                     color: chart.theme.text
                     wrapMode: Text.WrapAnywhere
                     text: [chart.viewport.voltage_reference, chart.viewport.acquisition, chart.detailsText].filter(Boolean).join("\n")
+                }
+                Repeater {
+                    model: chart.viewport.window_calibration ? [
+                        [qsTr("Coherent gain"), "coherent_gain"], [qsTr("Window power gain"), "window_power_gain"],
+                        [qsTr("Amplitude correction"), "amplitude_correction_factor"], [qsTr("Power normalization"), "power_normalization_factor"],
+                        [qsTr("ENBW (unpadded bins)"), "enbw_bins"], [qsTr("Effective noise bandwidth (Hz)"), "effective_noise_bandwidth_hz"],
+                        [qsTr("FFT bin spacing (Hz)"), "fft_bin_spacing_hz"], [qsTr("Unpadded bin spacing (Hz)"), "unpadded_bin_spacing_hz"]
+                    ] : []
+                    Label {
+                        required property var modelData
+                        color: chart.theme.text
+                        text: modelData[0] + ": " + Number(chart.viewport.window_calibration[modelData[1]]).toPrecision(7)
+                    }
                 }
                 Repeater {
                     model: chart.metadataRows

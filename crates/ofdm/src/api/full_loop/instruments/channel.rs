@@ -190,11 +190,7 @@ impl FullLoopResult {
             query.start,
             query.count,
         )?;
-        power.acquisition = rbw_hz.map(|settings| electrical::WindowAcquisition {
-            window: settings.window.name(),
-            requested_rbw_hz: settings.rbw_hz,
-            window_samples: prepared.window_samples,
-        });
+        power.acquisition = prepared.acquisition;
         Ok(FullLoopChannelSpectrum {
             stage: query.stage,
             context: prepared.context,
