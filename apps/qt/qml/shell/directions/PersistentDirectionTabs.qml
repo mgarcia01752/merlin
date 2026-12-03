@@ -292,13 +292,22 @@ FocusScope {
                         id: tab
                         required property string modelData
                         readonly property bool selected: root.selectedDirection === modelData
+                        readonly property bool downstream: modelData === root.downstreamDirection
+                        readonly property string directionName: downstream ? qsTr("Downstream") : qsTr("Upstream")
+                        readonly property bool unsaved: (downstream ? root.presentationHost?.downstreamDirty
+                                                                    : root.presentationHost?.upstreamDirty) === true
+                        TextMetrics {
+                            id: markedLabel
+                            font: tab.font
+                            text: tab.directionName + "*"
+                        }
                         objectName: modelData + "DirectionTab"
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
                         Layout.maximumWidth: implicitWidth
 
                         // Prevent whole-pixel layout rounding from clipping fractional font widths.
-                        implicitWidth: Math.ceil(contentItem.implicitWidth) + leftPadding + rightPadding
+                        implicitWidth: Math.ceil(markedLabel.advanceWidth) + leftPadding + rightPadding
                         implicitHeight: Math.max(root.tabHeight,
                             contentItem.implicitHeight + topPadding + bottomPadding)
                         leftPadding: root.tabPadding
@@ -307,9 +316,9 @@ FocusScope {
                         focusPolicy: Qt.StrongFocus
                         autoExclusive: false
                         checked: selected
-                        text: modelData === root.downstreamDirection
-                            ? "Downstream" : "Upstream"
-                        Accessible.name: text
+                        text: unsaved ? markedLabel.text : directionName
+                        Accessible.name: directionName
+                        Accessible.description: unsaved ? qsTr("Unsaved configuration changes") : ""
                         ThemePalette { targetControl: tab; theme: root.theme }
                         onClicked: {
                             root.requestDirection(modelData)
@@ -350,7 +359,7 @@ FocusScope {
                             color: tab.selected ? root.theme.accent : root.theme.text
                             wrapMode: Text.NoWrap
                             elide: Text.ElideRight
-                            horizontalAlignment: Text.AlignHCenter
+                            horizontalAlignment: Text.AlignLeft
                             verticalAlignment: Text.AlignVCenter
                         }
                     }

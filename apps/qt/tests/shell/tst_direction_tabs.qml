@@ -37,6 +37,8 @@ Item {
             presentationHost: QtObject {
                 id: host
                 property string selectedDirection: "downstream"
+                property bool downstreamDirty: false
+                property bool upstreamDirty: false
                 // String anchors exceed JavaScript's exact integer range on purpose.
                 property var downstreamIdentity: "ds/session/18446744073709551614/generation/9007199254740993"
                 property var upstreamIdentity: "us/session/18446744073709551613/generation/9007199254740995"
@@ -175,6 +177,45 @@ Item {
             compare(shell.requestSave(false, "downstream", shell.hostObject.downstreamIdentity), false)
             compare(shell.runRequests.length, 2)
             compare(shell.saves.length, 2)
+        }
+
+        function test_unsaved_labels_follow_only_their_project_data() {
+            return [{tag: "dark", dark: true}, {tag: "light", dark: false}]
+        }
+
+        function test_unsaved_labels_follow_only_their_project(data) {
+            window.width = window.narrowWidth
+            testTheme.dark = data.dark
+            const shell = createShell()
+            const ds = findChild(shell, "downstreamDirectionTab")
+            const us = findChild(shell, "upstreamDirectionTab")
+            const widths = [ds.width, us.width]
+            function check(tab, name, dirty) {
+                compare(tab.contentItem.text, dirty ? name + "*" : name)
+                compare(tab.Accessible.name, name)
+                compare(tab.Accessible.description, dirty ? "Unsaved configuration changes" : "")
+                verify(!tab.contentItem.truncated)
+            }
+            shell.downstreamItem.firstField.text = "Unapplied draft"
+            shell.hostObject.executionDirection = "upstream"
+            check(ds, "Downstream", false)
+            check(us, "Upstream", false)
+            shell.hostObject.upstreamDirty = true
+            check(ds, "Downstream", false)
+            check(us, "Upstream", true)
+            shell.hostObject.downstreamDirty = true
+            selectWithPointer(shell, "upstream")
+            verify(shell.requestSave(true))
+            check(ds, "Downstream", true)
+            check(us, "Upstream", true)
+            compare([ds.width, us.width], widths)
+            grabImage(findChild(shell, "directionTabStrip")).save("tabs-unsaved-" + data.tag + ".png")
+            shell.hostObject.upstreamDirty = false
+            check(ds, "Downstream", true)
+            check(us, "Upstream", false)
+            shell.hostObject.downstreamDirty = false
+            check(ds, "Downstream", false)
+            compare([ds.width, us.width], widths)
         }
 
         function test_paused_other_owner_and_busy_error_remain_host_supplied() {

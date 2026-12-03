@@ -1292,6 +1292,16 @@ implementation. None earned graphical acceptance.
   Acceptance: Content-sized tabs, rounded top corners, shared baseline and selected-page connection in both themes and narrow layouts; preserve pointer/keyboard switching, focus and persistent children. Run affected QML tests, native build/visual checks and documentation traceability; update the dark user-guide image.
   Evidence: [executed validation](features/unified-qt-workbench/design.md#ui-tabs-01-folder-style-direction-tabs) records 60 passing shell QML checks, Qt formatting/Clippy, final API boundary and documentation checks, optimized native build and real VM pointer switching. Updated dark guides/README show the simple Downstream/Upstream labels. Historical UIU task states remain unchanged.
 
+<a id="task-ui-tabs-02"></a>
+- [x] **UI-TABS-02** Indicate unsaved configuration on each workbench tab.
+  Requirements: [REQ-UI-TABS-DIRTY-01](../requirements.md#req-ui-tabs-dirty-01).
+  Architecture: [Shared shell and file lifecycle](../architecture.md#unified-qt-session-and-file-lifecycle).
+  Dependencies: [UI-TABS-01](#task-ui-tabs-01).
+  Implementation: [Folder tabs](../../apps/qt/qml/shell/directions/PersistentDirectionTabs.qml) consume the [native shell projection](../../apps/qt/src/shell/presentation.rs).
+  Tests: [Direction tabs](../../apps/qt/tests/shell/tst_direction_tabs.qml).
+  Acceptance: Check clean and independently modified tabs, acknowledged saves, cancelled actions, tab switching, accessible descriptions and stable layout in both themes.
+  Evidence: [Unsaved direction tabs](features/unified-qt-workbench/validation.md#unsaved-direction-tabs).
+
 <a id="task-ui-us-layout-01"></a>
 - [x] **UI-US-LAYOUT-01** Match canvas framing and simplify upstream CMTS control routing.
   Requirements: [REQ-UIU-08](../requirements.md#req-uiu-08), [REQ-UIU-10](../requirements.md#req-uiu-10), [REQ-UIU-25](../requirements.md#req-uiu-25).

@@ -5609,3 +5609,11 @@ Executed: `qmltestrunner -input apps/qt/tests` with the Linux Qt 6.8.3 software 
 Executed: `xvfb-run -a -s '-noreset -screen 0 1600x900x24' python3 apps/qt/tests/combined_project_review.py docs/development/local/ui-review/combined-delivery` — exit 0 — three independent native application processes opened, ran and closed through the actual desktop. The first also used the native Save As picker and then ordinary Save. The second reopened that destination with IUC 13. The third exercised a different downstream configuration and the full-width 25 kHz upstream master. The release executable drives the actual CXX-Qt adapters, receiver windows and instrument results.
 
 Native PNGs and process logs are under `docs/development/local/ui-review/combined-delivery/`. Each case contains its downstream PRBS-RX capture named for the case and its upstream IUC Performance capture with the suffix `-upstream.png`. The dark captures are 1600×900. The light captures use the minimum 960×640 window. The header metrics, plots and Close controls are visible. The existing PRBS-RX details table scrolls at minimum height. The status of these scientific runs is local closed-loop evidence.
+
+### Unsaved direction tabs
+
+[UI-TABS-02](../../checklist.md#task-ui-tabs-02) · [REQ-UI-TABS-DIRTY-01](../../../requirements.md#req-ui-tabs-dirty-01).
+
+Executed: `qmltestrunner -input apps/qt/tests/shell` — exit 0 — 83 checks passed. The light and dark tab cases verified both dirty flags, switching focus, a pending save, accessible descriptions and stable widths at a 360-pixel viewport.
+
+The rebuilt Linux Qt desktop opened the shipped downstream single and upstream ideal-25khz workbenches separately. Each accepted a change to 1,500 bytes, recovered 12,000 bits and showed an asterisk on its own tab. Both native renders were inspected under `docs/development/local/ui-review/unsaved-tabs/`. The native shell projection and combined save/export tests passed, as did Qt formatting and its dependency-boundary check. This label reads existing state, so the scientific workspace and wheel suites were outside this change.

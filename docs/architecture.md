@@ -2067,6 +2067,12 @@ labelled Downstream and Upstream on a shared content edge; the selected tab
 joins the canvas without a bottom seam.
 [UI-TABS-01](development/checklist.md#task-ui-tabs-01) owns this presentation
 refinement and its [design](development/features/unified-qt-workbench/design.md#ui-tabs-01-folder-style-direction-tabs).
+The folder-tab delegate binds a trailing asterisk to its direction’s existing
+Rust shell dirty flag. Both labels update even when their page is hidden.
+The tab keeps its width and selection styling and exposes the unsaved state
+to assistive technology. [Unsaved tab requirement](requirements.md#req-ui-tabs-dirty-01)
+and [delivery task](development/checklist.md#task-ui-tabs-02).
+
 Main polls both real adapters regardless of selected tab.
 The thin `bridge/direction_shell.rs` projects canonical scalar keys, dirty flags,
 selection and dispatch phase through `shell/presentation.rs`; opaque identity

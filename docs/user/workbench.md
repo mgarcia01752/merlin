@@ -61,6 +61,9 @@ capture-tree arrows retain their own shapes. See
 The native Qt workbench has persistent **Downstream** and **Upstream**
 folder-style tabs below the shared menus. The tabs fit their labels and share an
 edge with the canvas; the selected tab joins its page.
+An asterisk after a tab name, such as **Upstream\***, means that direction has
+unsaved configuration changes. Saving the active project clears its marker. Saving
+a combined project clears both markers.
 Switching tabs preserves each direction's work. One simulation can run at a time;
 a paused run still owns that slot. The lower-right controls always address the
 selected direction. To stop or resume a downstream run while viewing Upstream,

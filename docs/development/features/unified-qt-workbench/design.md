@@ -5882,6 +5882,8 @@ This refines [REQ-UIU-05](../../../requirements.md#req-uiu-05) and
 | `apps/qt/tests/shell/tst_direction_tabs.qml` | Actual pointer/keyboard, declined selection, both themes, resize and persistent-child checks. | REUSE the complete suite; extend rendered seam/geometry and full single-line label checks across both selections and themes. |
 | `apps/qt/qml/Main.qml` | Native shared shell, two direction adapters and project startup. | REUSE unchanged; capture the actual owned VM window and switch tabs with real pointer events. No new runtime probe or registration. |
 
+[UI-TABS-02](../../checklist.md#task-ui-tabs-02) displays accepted, unsaved configuration by appending one asterisk to the affected label. The shared delegate reserves its width using the tab font and reads each native dirty flag independently. The accessible description spells out the marker’s meaning. [Requirement](../../../requirements.md#req-ui-tabs-dirty-01) · [Validation](validation.md#unsaved-direction-tabs).
+
 Tabs are labelled Downstream and Upstream without OFDM/OFDMA suffixes. They
 occupy their label widths and share a baseline immediately above the page.
 Only upper corners are rounded. The selected tab uses the canvas surface and
