@@ -1162,6 +1162,16 @@ implementation. None earned graphical acceptance.
   Revision: 2026-12-02. Verify a single right-to-left row, physical arrow-key navigation, compact pre-run state and aligned observation cards at 960 px and the reviewed intermediate width.
   Evidence: [stage mapping](features/ofdma/receiver.md#graphical-cmts-receiver) and [native results](features/ofdma/receiver.md#native-receiver-review). The [single-row revision](features/ofdma/receiver.md#single-row-receiver-layout-revision) tracks the updated visual checkpoint. User approved the receiver implementation in the WB-US-IUC-SELECT-01 brief.
 
+<a id="task-wb-spectrum-rbw-01"></a>
+- [ ] **WB-SPECTRUM-RBW-01** Provide adjustable Hann RBW and one Details control in both Spectrum analyzers.
+  Requirements: [REQ-WB-SPECTRUM-RBW-01](../requirements.md#req-wb-spectrum-rbw-01).
+  Architecture: [Shared spectrum acquisition](../architecture.md#shared-spectrum-acquisition).
+  Dependencies: [WB-SPECTRUM-SCALE-01](#task-wb-spectrum-scale-01).
+  Implementation: [owner map and current behavior](features/transmitter-spectrum/design.md#shared-hann-rbw).
+  Tests: [downstream PSD](../../crates/ofdm/tests/waveform_spectrum.rs), [upstream retained PSD](../../crates/ofdma/src/instruments/spectrum.rs), [shared plot](../../apps/qt/tests/tst_spectrum_plot.qml), [planned API and desktop cases](features/transmitter-spectrum/design.md#shared-hann-rbw).
+  Acceptance: Exercise the default and another supported RBW on both sample clocks and PHY numerologies. Compare achieved bandwidth, tone and integrated power against independent vectors. Verify tap identity, error handling, existing API compatibility and both rendered Details dialogs.
+  Evidence: [Acceptance cases and pending execution](features/transmitter-spectrum/design.md#shared-hann-rbw).
+
 <a id="task-wb-spectrum-scale-01"></a>
 - [x] **WB-SPECTRUM-SCALE-01** Select linear or simulator-referenced dBmV spectrum density.
   Requirements: [REQ-WB-SPECTRUM-SCALE-01](../requirements.md#req-wb-spectrum-scale-01).

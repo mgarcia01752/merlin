@@ -2203,6 +2203,9 @@ count. Selecting a stage cannot regenerate a burst.
 [Requirement](requirements.md#req-us-cm-tx-ui-01) ·
 [Checklist](development/checklist.md#task-us-cm-tx-ui-01).
 
+<a id="shared-spectrum-acquisition"></a>
+**Shared spectrum acquisition and Details (planned).** Both time-domain Spectrum analyzers use a periodic Hann analysis window and an independently selectable resolution bandwidth (RBW). Rust accepts the requested RBW in Hz, initially 30,000 Hz, and reports the achieved equivalent noise bandwidth, analysis grid, window length, sample rate, averaging and observation identity. Direction-specific adapters obtain this information through the public MERLIN API. The plot shows the achieved RBW beside the trace. A shared **Details** button opens the RBW editor, Linear/dBmV selector, voltage reference and acquisition metadata. Changing RBW reanalyzes contiguous samples from the selected tap and run. The PHY numerology, RF mapping, MAC schedule and transmitted waveform remain owned by the existing simulation. [Requirement](requirements.md#req-wb-spectrum-rbw-01) · [Checklist](development/checklist.md#task-wb-spectrum-rbw-01) · [Analysis and acceptance design](development/features/transmitter-spectrum/design.md#shared-hann-rbw).
+
 <a id="shared-spectrum-display-scale"></a>
 **Shared spectrum display scale.** Both Spectrum dialogs use a shared Y-axis selector over the retained Rust observations. Downstream preserves its configured CMTS transmitter voltage calibration. When no electrical calibration is supplied, each direction uses 1 mV RMS per normalized unit as the labeled simulator reference. Linear shows mV²/Hz and dBmV shows dBmV/Hz. The selected scale applies to both the trace and cursor. A scale switch preserves the bin, FFT, frequency mapping, sample plane and viewport. [Requirement](requirements.md#req-wb-spectrum-scale-01) · [Checklist](development/checklist.md#task-wb-spectrum-scale-01).
 
