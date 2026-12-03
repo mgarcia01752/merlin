@@ -1,6 +1,6 @@
 # Receiver Workbench
 
-Click **Receiver** for the processing path and instruments. Use **Configure
+Click **CM Receiver** for the processing path and instruments. Use **Configure
 Receiver…**, accept the inputs and enable PRBS-RX comparison, then use main
 Start. Instruments inspect the same retained complete/partial run and never
 advance the simulation. Each popup has X and its existing Close/Cancel controls.

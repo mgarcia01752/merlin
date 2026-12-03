@@ -35,7 +35,7 @@ pilots, with MCE also estimating decoder noise confidence. See the
 
 ![Current Receiver Configuration with the supplied CM mode](../images/workbench/receiver-configuration-dark.png)
 
-![Ready workbench with accepted inputs](../images/workbench/workbench-header-dark.png)
+![Ready workbench with accepted inputs](../images/workbench/unified-downstream-dark.png)
 
 ## Inspect actual results
 

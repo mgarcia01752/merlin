@@ -1,5 +1,9 @@
 # PNG asset audit
 
+For the unified desktop and current README gallery, see the
+[3 December 2026 audit](2026-12-03-png-audit.md). The entries below record
+earlier reviews beginning with MERLIN 0.2.9.
+
 UI-DOC-02 reviews the 99 PNGs tracked at the start of this task. There are
 82 workbench images, nine scientific figures and eight branding assets.
 The result is 21 refreshed native screenshots, two unused images removed,
@@ -50,7 +54,7 @@ documentation uses the same instrument state.
 | [channel-instrument-icons-dark.png](../../../images/workbench/channel-instrument-icons-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
 | [channel-loss-dark.png](../../../images/workbench/channel-loss-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
 | [channel-model-dark.png](../../../images/workbench/channel-model-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
-| [channel-output-qam-dark.png](../../../images/workbench/channel-output-qam-dark.png) | Refreshed | Small constellation points and TX-reference/nearest MER. |
+| [channel-output-qam-dark.png](https://github.com/mgarcia01752/merlin/blob/891257463d871f929c68756ff66da34abf780b5c/docs/images/workbench/channel-output-qam-dark.png) | Refreshed | Small constellation points and TX-reference/nearest MER. |
 | [channel-power-sa-dark.png](../../../images/workbench/channel-power-sa-dark.png) | Refreshed | Calibrated amplifier tap with PLC overlay. |
 | [channel-power-staging-proposal-dark.png](../../../images/workbench/channel-power-staging-proposal-dark.png) | Retained historical | Labeled design proposal, not a current application screenshot. |
 | [channel-qam-mer-dark.png](../../../images/workbench/channel-qam-mer-dark.png) | Refreshed | Shared channel QAM capture with current MER labels. |
@@ -88,11 +92,11 @@ documentation uses the same instrument state.
 | [rxmer-animation-dark.png](../../../images/workbench/rxmer-animation-dark.png) | Refreshed | Playback active with frame position and PLC band. |
 | [rxmer-capture-configuration-dark.png](../../../images/workbench/rxmer-capture-configuration-dark.png) | Refreshed | Five-input capture controls and PLC band. |
 | [rxmer-designer-dark.png](../../../images/workbench/rxmer-designer-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
-| [rxmer-designer-main-dark.png](../../../images/workbench/rxmer-designer-main-dark.png) | Refreshed | 50 generated captures, three selected within CWB capacity. |
+| [rxmer-designer-main-dark.png](https://github.com/mgarcia01752/merlin/blob/891257463d871f929c68756ff66da34abf780b5c/docs/images/workbench/rxmer-designer-main-dark.png) | Refreshed | 50 generated captures, three selected within CWB capacity. |
 | [rxmer-designer-plc-zoom-dark.png](../../../images/workbench/rxmer-designer-plc-zoom-dark.png) | Refreshed | Imported capture zoomed to continuous PLC region. |
 | [rxmer-interpolation-dark.png](../../../images/workbench/rxmer-interpolation-dark.png) | Refreshed | Preview symbol 5 between captures spaced 10 symbols apart. |
 | [rxmer-selection-dark.png](../../../images/workbench/rxmer-selection-dark.png) | Refreshed | 23 of 132 selected within the CWB replay capacity. |
-| [rxmer-single-dark.png](../../../images/workbench/rxmer-single-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
+| [rxmer-single-dark.png](https://github.com/mgarcia01752/merlin/blob/891257463d871f929c68756ff66da34abf780b5c/docs/images/workbench/rxmer-single-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
 | [sa-mouse-zoom-dark.png](../../../images/workbench/sa-mouse-zoom-dark.png) | Refreshed | Mapped spectrum zoom with PLC band and full timing. |
 | [sa-timing-proposal-dark.png](../../../images/workbench/sa-timing-proposal-dark.png) | Retained historical | Labeled design proposal, not a current application screenshot. |
 | [sa-tx-baseband-dark.png](../../../images/workbench/sa-tx-baseband-dark.png) | Refreshed | Baseband spectrum with PLC overlay and current timing. |
@@ -104,7 +108,7 @@ documentation uses the same instrument state.
 | [transmitter-message-bytes-dark.png](../../../images/workbench/transmitter-message-bytes-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
 | [transmitter-messages-dark.png](../../../images/workbench/transmitter-messages-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
 | [transmitter-ordered-cells-dark.png](../../../images/workbench/transmitter-ordered-cells-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
-| [transmitter-output-sa-dark.png](../../../images/workbench/transmitter-output-sa-dark.png) | Refreshed | Shared actual TX spectrum, PLC overlay and full timing. |
+| [transmitter-output-sa-dark.png](https://github.com/mgarcia01752/merlin/blob/891257463d871f929c68756ff66da34abf780b5c/docs/images/workbench/transmitter-output-sa-dark.png) | Refreshed | Shared actual TX spectrum, PLC overlay and full timing. |
 | [transmitter-physical-bins-dark.png](../../../images/workbench/transmitter-physical-bins-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
 | `transmitter-qam-interleaved-dark.png` | Removed | Unused obsolete transmitter image; no maintained references. |
 | [transmitter-source-dark.png](../../../images/workbench/transmitter-source-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
@@ -113,16 +117,16 @@ documentation uses the same instrument state.
 | `transmitter-workbench-proposal.png` | Removed | Unused obsolete transmitter image; no maintained references. |
 | [updates-dark.png](../../../images/workbench/updates-dark.png) | Refreshed | Actual up-to-date result; no fabricated available release. |
 | [verification-results-dark.png](../../../images/workbench/verification-results-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
-| [workbench-completed-elapsed-dark.png](../../../images/workbench/workbench-completed-elapsed-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
+| [workbench-completed-elapsed-dark.png](https://github.com/mgarcia01752/merlin/blob/891257463d871f929c68756ff66da34abf780b5c/docs/images/workbench/workbench-completed-elapsed-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
 | [workbench-configuration-profiles-dark.png](../../../images/workbench/workbench-configuration-profiles-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
 | [workbench-configuration-run-dark.png](../../../images/workbench/workbench-configuration-run-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
-| [workbench-controls-dark.png](../../../images/workbench/workbench-controls-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
+| [workbench-controls-dark.png](https://github.com/mgarcia01752/merlin/blob/891257463d871f929c68756ff66da34abf780b5c/docs/images/workbench/workbench-controls-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
 | [workbench-entry-dark.png](../../../images/workbench/workbench-entry-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
-| [workbench-header-dark.png](../../../images/workbench/workbench-header-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
+| [workbench-header-dark.png](https://github.com/mgarcia01752/merlin/blob/891257463d871f929c68756ff66da34abf780b5c/docs/images/workbench/workbench-header-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
 | [workbench-loading-dark.png](../../../images/workbench/workbench-loading-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
 | [workbench-loading-debug-dark.png](../../../images/workbench/workbench-loading-debug-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
-| [workbench-multi-rxmer-dark.png](../../../images/workbench/workbench-multi-rxmer-dark.png) | Refreshed | Five-input bundled multi-rxmer example, average mode. |
-| [workbench-running-elapsed-dark.png](../../../images/workbench/workbench-running-elapsed-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
+| [workbench-multi-rxmer-dark.png](https://github.com/mgarcia01752/merlin/blob/891257463d871f929c68756ff66da34abf780b5c/docs/images/workbench/workbench-multi-rxmer-dark.png) | Refreshed | Five-input bundled multi-rxmer example, average mode. |
+| [workbench-running-elapsed-dark.png](https://github.com/mgarcia01752/merlin/blob/891257463d871f929c68756ff66da34abf780b5c/docs/images/workbench/workbench-running-elapsed-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
 
 ## Validation
 

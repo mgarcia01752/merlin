@@ -21,9 +21,8 @@
 MERLIN is a Rust toolkit for **DOCSIS downstream OFDM and upstream OFDMA PHY
 simulation**. Two independent engines share DSP and FEC infrastructure, with one
 public Rust facade, one native Python distribution and one command-line executable.
-The native Qt workbench provides downstream and upstream configuration and
-instruments. Downstream runs from CMTS Transmitter through the channel to CM
-Receiver; upstream runs from CM Transmitter to CMTS Receiver.
+The native Qt workbench opens each direction in its own tab. Each project keeps
+its own inputs, execution settings and results. One simulation runs at a time.
 
 Application source, including the licensed PNM decoder and its tests, lives in
 this checkout. Builds do not require another project repository or private source
@@ -51,8 +50,7 @@ selecting operating modes or combining captures.
 Full CMTS MAC services, channel bonding, multi-channel simulation and wider
 upstream acquisition/ranging are outside the accepted scope. Closed-loop results
 describe MERLIN's modeled experiment; they do not establish external modem
-interoperability. The native Qt workbench presents both directions with independent projects,
-validated configuration and shared instruments. One simulation runs at a time.
+interoperability.
 
 <a id="rust-and-python-apis"></a>
 
@@ -76,13 +74,22 @@ Browse the [CLI examples](examples/cli/README.md) and
 | :---: | :---: |
 | [<img src="docs/images/workbench/unified-downstream-dark.png" alt="Downstream workspace" width="430">](docs/images/workbench/unified-downstream-dark.png) | [<img src="docs/images/workbench/unified-upstream-dark.png" alt="Upstream workspace" width="430">](docs/images/workbench/unified-upstream-dark.png) |
 
-Select either native workspace image to view it full size. See the
-[workbench guide](docs/user/workbench.md) and
-[saved examples](examples/workbench/README.md) for configuration and execution.
+**Open a saved workbench.** Choose **File → Open** from either tab. On an empty
+tab, **Configure WorkBench → Open Existing…** opens the same file chooser.
+Select a `.merlin.json` project. MERLIN opens it in the matching direction.
+
+| Try a project | Set the run and inspect the result |
+| --- | --- |
+| [Downstream, single capture](examples/workbench/downstream/single/workbench.merlin.json) | Use **Simulation control** beside **Start** to run the configured allocation or request a payload in bits, bytes, KiB or MiB. |
+| Upstream full-width master · [25 kHz](examples/workbench/upstream/full-width-iuc-performance/25khz/master.merlin.json) · [50 kHz](examples/workbench/upstream/full-width-iuc-performance/50khz/master.merlin.json) | Open **Simulation Setup** beside **Start**. The master opens on IUC 9. Select the transmitting IUC and payload together, then **Preview** or **Apply**. |
+
+Select **Start**. Open **Plan / Progress** for execution counters and **PRBS-RX**
+for the independent bit comparison. Each workspace image opens at full size.
+See the [workbench guide](docs/user/workbench.md) and [saved examples](examples/workbench/README.md).
 
 | CMTS Transmitter · downstream | CM Transmitter · upstream |
 | :---: | :---: |
-| [<img src="docs/images/workbench/transmitter-workbench-dark.png" alt="Downstream OFDM transmitter stages and instruments" width="430">](docs/user/transmitter-workbench.md) | [<img src="docs/images/workbench/upstream-cm-transmitter-dark.png" alt="Upstream OFDMA transmitter stages with actual retained grid and output spectrum" width="430">](docs/user/upstream-workbench.md#cm-transmitter-signal-path) |
+| [<img src="docs/images/workbench/transmitter-workbench-dark.png" alt="Downstream OFDM transmitter stages and instruments" width="430">](docs/user/transmitter-workbench.md) | [<img src="docs/images/workbench/upstream-cm-transmitter-dark.png" alt="Upstream CM Transmitter stages and retained resource-grid observations" width="430">](docs/user/upstream-workbench.md#cm-transmitter-signal-path) |
 
 | CM Receiver · downstream | CMTS Receiver · upstream |
 | :---: | :---: |
@@ -108,7 +115,7 @@ Open **RxMER** on either workbench to inspect the project’s configured input b
 | **Downstream RxMER Designer** | **Upstream RxMER Designer** |
 | [<img src="docs/images/workbench/rxmer-designer-dark.png" alt="Downstream Designer with effect value fields, step arrows and frequency preview" width="430">](docs/user/measurement-inputs/rxmer-designer.md) | [<img src="docs/images/workbench/upstream-rxmer-designer-loaded-dark.png" alt="The upstream Designer opens on the actual loaded CMTS capture across 1,896 carriers" width="430">](docs/user/upstream/synthetic-rxmer.md#upstream-rxmer-designer) |
 
-The upstream Designer opens on the loaded 50 kHz capture, from 85.600 to 180.350 MHz. Typing a value, stepping an arrow or enabling an effect updates the curve live. Choose **Apply** to use the edited curve. A project without RxMER starts with a flat curve across its configured CMTS channel.
+The upstream Designer opens on the loaded 50 kHz capture, from 85.600 to 180.350 MHz. Typing a value, stepping an arrow or enabling an effect updates the curve live. Choose **Apply** to use the edited curve. A project without RxMER starts with a flat curve across its configured CMTS channel. The upstream viewer can also [export the configured CMTS RxMER as binary PNM](docs/user/upstream/synthetic-rxmer.md#export-the-configured-measurement-from-a-workbench).
 
 ## Measurements and demos
 
@@ -127,6 +134,7 @@ The upstream Designer opens on the loaded 50 kHz capture, from 85.600 to 180.350
 - [Upstream OFDMA Guide](docs/user/upstream/README.md): configuration, stages, captures, sessions and CLI.
 - [Rust API Guide](docs/reference/public-api.md): use both simulation engines directly.
 - [Python Guide](docs/user/python/README.md): native bindings, local wheel setup and examples.
+- [Run upstream from another application](docs/user/api/third-party-upstream.md). Standalone Rust and Python clients run a saved workbench or build the same experiment from inputs.
 - [Architecture](docs/architecture.md), [requirements](docs/requirements.md) and [checklist](docs/development/checklist.md): canonical ownership, contracts and acceptance evidence.
 
 See the [documentation index](docs/README.md) for CLI usage, simulation models,

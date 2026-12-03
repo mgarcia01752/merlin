@@ -29,7 +29,7 @@ While the selected direction runs, the main footer shows its live counters and e
 
 **Plan / progress** opens a separate read-only popup for the active direction. It shows calculated requirements, elapsed time, live counters and the most recent result held by that session. Closing it leaves the simulation and result intact. Reopen it to inspect the counters again. **PRBS-RX / Recovered Data** shows independent verification and BER. **FEC** shows decoder outcomes and retained word detail. A saved workbench preserves the accepted execution policy and inputs. Run it again after reopening to produce fresh results.
 
-[Main workbench after a run](../../images/workbench/payload-controls-main-dark.png) · [Upstream results popup](../../images/workbench/execution-details-upstream-dark.png) · [Downstream results popup](../../images/workbench/execution-details-downstream-light.png)
+[Main workbench after a run](../../images/workbench/upstream-example-completed-dark.png) · [Upstream results popup](../../images/workbench/execution-details-upstream-dark.png) · [Downstream results popup](../../images/workbench/execution-details-downstream-light.png)
 
 ## Run the same policy from Python or Rust
 

@@ -15,6 +15,17 @@ This task changes documentation and PNG assets only. The existing executable is
 current; no compilation or signal-processing tests are needed. Verify image
 integrity, documentation links, actual captured states and diff whitespace.
 
+The [3 December 2026 PNG audit](2026-12-03-png-audit.md) covers the unified
+workbench, the shared Open workflow, the README gallery and all tracked PNGs.
+It identifies the current guide images and the original captures kept as evidence.
+
+When a Qt change alters a visible control, layout or result, check the README
+and guide images that show that view as part of the change. Reproduce the
+documented state with its example, inspect the rendered replacement and update
+the caption. Reuse one image where two guides show the same state. If an
+acceptance receipt pins the old bytes, give the current guide image its own
+filename and keep the receipt's original available.
+
 ## Historical design material
 
 These are proposals, not screenshots of the current application:
@@ -68,20 +79,20 @@ No source changed and no build or automated simulation suite was run.
 | [receiver-spectrum-dark.png](../../../images/workbench/receiver-spectrum-dark.png) | Refreshed native capture |
 | [receiver-workbench-dark.png](../../../images/workbench/receiver-workbench-dark.png) | Refreshed native capture |
 | [rxmer-interpolation-dark.png](../../../images/workbench/rxmer-interpolation-dark.png) | Refreshed native capture |
-| [rxmer-single-dark.png](../../../images/workbench/rxmer-single-dark.png) | Refreshed native capture |
+| [rxmer-single-dark.png](https://github.com/mgarcia01752/merlin/blob/891257463d871f929c68756ff66da34abf780b5c/docs/images/workbench/rxmer-single-dark.png) | Refreshed native capture |
 | [sa-mouse-zoom-dark.png](../../../images/workbench/sa-mouse-zoom-dark.png) | Current native capture retained |
 | [sa-tx-baseband-dark.png](../../../images/workbench/sa-tx-baseband-dark.png) | Current native capture retained |
 | [sa-tx-mapped-dark.png](../../../images/workbench/sa-tx-mapped-dark.png) | Current native capture retained |
 | [settings-global-dark.png](../../../images/workbench/settings-global-dark.png) | Refreshed native capture |
 | [transmitter-message-bytes-dark.png](../../../images/workbench/transmitter-message-bytes-dark.png) | Refreshed native capture |
 | [transmitter-messages-dark.png](../../../images/workbench/transmitter-messages-dark.png) | Refreshed native capture |
-| [transmitter-output-sa-dark.png](../../../images/workbench/transmitter-output-sa-dark.png) | Current native capture retained |
+| [transmitter-output-sa-dark.png](https://github.com/mgarcia01752/merlin/blob/891257463d871f929c68756ff66da34abf780b5c/docs/images/workbench/transmitter-output-sa-dark.png) | Current native capture retained |
 | [receiver-qam-mer-dark.png](../../../images/workbench/receiver-qam-mer-dark.png) | Paired receiver view replaces the retired TX thumbnail |
 | [transmitter-stage-dark.png](../../../images/workbench/transmitter-stage-dark.png) | Refreshed native capture |
 | [transmitter-workbench-dark.png](../../../images/workbench/transmitter-workbench-dark.png) | Refreshed native capture |
 | [verification-results-dark.png](../../../images/workbench/verification-results-dark.png) | Refreshed native capture |
-| [workbench-header-dark.png](../../../images/workbench/workbench-header-dark.png) | Refreshed native capture |
-| [workbench-multi-rxmer-dark.png](../../../images/workbench/workbench-multi-rxmer-dark.png) | Refreshed native capture |
+| [workbench-header-dark.png](https://github.com/mgarcia01752/merlin/blob/891257463d871f929c68756ff66da34abf780b5c/docs/images/workbench/workbench-header-dark.png) | Refreshed native capture |
+| [workbench-multi-rxmer-dark.png](https://github.com/mgarcia01752/merlin/blob/891257463d871f929c68756ff66da34abf780b5c/docs/images/workbench/workbench-multi-rxmer-dark.png) | Refreshed native capture |
 
 ## UI-DOC-02: Audit all tracked PNGs and refresh stale UI captures
 

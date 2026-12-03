@@ -50,7 +50,7 @@ inspection or clear the relevant inputs through their normal controls. Save the
 accepted project before restarting if you need to release all retained views.
 A rejected optional display does not change the scientific simulation limits.
 
-![Presentation limit notice on the actual dark workbench](../images/workbench/presentation-limit-dark.png)
+The [original presentation-limit capture](../images/workbench/presentation-limit-dark.png) records the notice in the desktop version used for acceptance.
 
 Actions throughout the workbench and its windows share rounded buttons with
 consistent spacing and visible keyboard focus. Apply accepts an editor's draft;
@@ -339,7 +339,7 @@ the current tab and accepted data. Closing asks about both dirty projects before
 shutting down. Save runs in the background; wait for an atomic write already in
 progress to finish before closing.
 
-![Native Save/Discard/Cancel prompt for the actual target project](../images/workbench/directional-file-dirty-dark.png)
+![Native Save/Discard/Cancel prompt for the actual target project](../images/workbench/unsaved-upstream-target-dark.png)
 
 The main Open chooser filters to **MERLIN Workbenches (*.merlin.json)**,
 so example PNM files and metadata are hidden while folders stay navigable.
@@ -426,7 +426,7 @@ Installation waits for the private bundle to finish writing. See the
 [Windows update flow](install/windows.md) for retry paths and platform limits.
 Unapplied drafts and simulation results are excluded.
 
-![Upstream run after restoring both projects](../images/workbench/workbench-dual-project-recovery-dark.png)
+The [original restart-recovery capture](../images/workbench/workbench-dual-project-recovery-dark.png) records an upstream run after both projects were restored.
 
 ## Help and chart details
 
@@ -438,7 +438,7 @@ use the current playback settings.
 Spectrum acquisition details appear below the axes and can be hidden with
 **Details**, independently of warnings and power readings.
 
-![Offline FAQ with actual playback timing advice](../images/workbench/playback-faq-dark.png)
+![Bundled FAQ with playback timing advice](../images/workbench/playback-faq-dark.png)
 
 ## Open a workbench from the command line
 

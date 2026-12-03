@@ -24,7 +24,9 @@ original value, role, loading and lossless identities. References and actual
 points share the same screen transform. Copy limits and retained coverage remain
 separate from the number of transmitted or recovered bits.
 
-![Actual native upstream QAM](../../images/workbench/upstream-qam-dark.png)
+The same analyzer opens from **CMTS Receiver → RX QAM**. This 50 kHz IUC 13 run shows equalized receive observations and their 16-QAM reference.
+
+![Equalized IUC 13 receive constellation and reference points](../../images/workbench/upstream-qam-dark.png)
 
 ## IUC Performance
 
@@ -47,7 +49,9 @@ That state stays unavailable. To retain additional supported taps or samples,
 load a configuration with explicit `retained_taps` and `retained_points` settings;
 viewing cannot reconstruct discarded history.
 
-![Actual native upstream spectrum](../../images/workbench/upstream-spectrum-dark.png)
+From **CMTS Receiver → RX Spectrum**, the analyzer opens on the received burst. The figure shows that receiver-input tap.
+
+![Received burst spectrum from the 50 kHz IUC 13 run](../../images/workbench/upstream-spectrum-dark.png)
 
 ## Response and periodic impulse
 
@@ -75,7 +79,7 @@ undefined logarithms or phases produce gaps rather than a finite floor. Inspect 
 point for its original complex value and metadata. Configuration, active work or
 stale context can make a view unavailable without replacing its previous data.
 
-![Actual native upstream response](../../images/workbench/upstream-response-dark.png)
+![Amplitude of the actual received-pilot effective estimate](../../images/workbench/upstream-response-dark.png)
 
 ## Original RxMER capture plot
 
@@ -97,9 +101,8 @@ an explicitly supported experiment.
 
 ## LDPC and soft observations
 
-After a run, open **CMTS Receiver → Inspect FEC / LLR**, or use the same action
-from **PRBS-RX**. The receiver action closes its configuration draft without
-applying it. Select an observation plane:
+After a run, open **FEC Monitor** or **LLR** in the CMTS Receiver Workbench.
+**PRBS-RX → Inspect FEC / LLR** also opens these observations. Select an observation plane:
 
 - **Completed LDPC words** shows the actual selected started grant's completed
   words, upstream code family, iterations, convergence, parity, shortened-zero
@@ -134,9 +137,9 @@ exact zero is `0`, and nonzero BER uses scientific notation. Convergence, parity
 fill and ordinary lifecycle completion do not independently prove recovery.
 Cancelled work retains its original completed observations and incomplete coverage.
 
-![Actual native upstream LDPC observations](../../images/workbench/upstream-fec-dark.png)
+![Actual native upstream LDPC observations](../../images/workbench/upstream-iuc13-fec-dark.png)
 
-![Actual native upstream LDPC input metrics](../../images/workbench/upstream-llr-dark.png)
+![Raw and derandomized cell LLRs from the IUC 13 receiver](../../images/workbench/upstream-iuc13-cell-llrs-dark.png)
 
 The [receiver soft-observation contract](soft-observations.md) and
 [recovery guide](recovery.md) explain the backend's supported planes and limits.

@@ -48,7 +48,7 @@ Expand a tree row for identity, frequency, capture time, format and original has
 Select a row to inspect its original values, or **Effective RxMER / playback**
 to inspect the proposed combination. Duplicate byte-identical files reject.
 
-![Single Shot RxMER capture with PLC shading](../images/workbench/rxmer-single-dark.png)
+![Single Shot RxMER capture with PLC shading](../images/workbench/downstream-rxmer-input-dark.png)
 
 | Mode | Effective model |
 | --- | --- |
@@ -187,7 +187,7 @@ can shift, rotate or spread the points; changing their marker shape does not
 change those samples. High-order QAM can still have a square overall footprint.
 The display limit reports when only a subset of retained cells is shown.
 
-![Raw Channel Output QAM](../images/workbench/channel-output-qam-dark.png)
+![Raw Channel Output QAM](../images/workbench/channel-qam-mer-dark.png)
 
 There is no separate SA block. Opening an instrument does not run the simulation;
 use the main workbench Start/Stop/Pause controls. After changing accepted settings,
@@ -240,7 +240,7 @@ received FFT cells before equalization, with received role/bin/symbol selectors.
 After-amplifier points include the accepted gain; automatic axis scaling keeps
 them visible and the displayed axis extent reports their actual scale.
 
-![Raw received QAM at channel output](../images/workbench/channel-output-qam-dark.png)
+![Raw received QAM at channel output](../images/workbench/channel-qam-mer-dark.png)
 
 ### Electrical reference and amplifier target
 

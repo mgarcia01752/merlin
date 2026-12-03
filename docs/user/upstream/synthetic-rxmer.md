@@ -18,7 +18,7 @@ distinguishes generated data from a field measurement.
 
 Open a saved upstream project, click **RxMER** on the canvas, then choose **Export PNM Binary**. If the project contains multiple captures, select an individual source on the left first. For a single source the effective view can export it directly. The file contains all represented carriers, including any unavailable positions outside the visible graph. You can export before pressing Start.
 
-![Export PNM Binary in the configured upstream RxMER viewer](../../images/workbench/upstream-configured-rxmer-export.png)
+![Export PNM Binary in the configured upstream RxMER viewer](../../images/workbench/upstream-rxmer-input-dark.png)
 
 Choose a new filename in the native save dialog. MERLIN writes the binary and a sibling named `<filename>.merlin.json`. Keep both files together. A name collision with either file prevents publication. Cancel returns to the graph.
 

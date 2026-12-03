@@ -44,7 +44,7 @@ The WBs embed exact input bytes with hashes, so copying a WB alone preserves
 its configuration. Each bundle also carries original files, provenance and
 upstream LICENSE/NOTICE. See the [source inventory](../../examples/workbench/README.md).
 
-![Five compatible RxMER inputs restored from the multi-rxmer WB](../images/workbench/workbench-multi-rxmer-dark.png)
+![Five compatible RxMER inputs restored from the multi-rxmer WB](../images/workbench/rxmer-capture-configuration-dark.png)
 
 ## Upstream examples
 
@@ -92,10 +92,11 @@ checkout's executable with this exact project.
    file use **RxMER → Inspect File…**. UCD and CM Pre-Eq retain **View Capture**.
 4. Press **Start** and wait for **Upstream Completed**. Open **PRBS-RX**:
    full reference recovery must be Verified, with zero unverified bits and
-   zero bit errors. Its stripe becomes green only after those actual results.
-5. In **CM Transmitter**, use **QAM**, **Spectrum** and **Resource Grid**.
-   In **Channel Simulator** or **CMTS Receiver**, inspect the response; use
-   **Inspect FEC / LLR** in the receiver or PRBS-RX for decoder observations.
+   zero bit errors. The green stripe indicates that automatic comparison is
+   enabled. The dialog shows the measured outcome.
+5. In **CM Transmitter**, inspect the retained QAM, spectrum and resource grid.
+   Open **CMTS Receiver → FEC Monitor** for decoded words or **LLR** for
+   soft-bit observations. **PRBS-RX → Inspect FEC / LLR** opens the same instrument.
 
 Repeat with the 50 kHz project to exercise the other numerology. Yellow
 configuration blocks or a disabled Start after a successful Open are not an
@@ -104,7 +105,7 @@ which executable was launched; do not substitute green indicators for missing
 accepted configuration. See [upstream controls](upstream-workbench.md) for
 editing, capture inspection and instrument limits.
 
-![Synthetic 25 kHz upstream workbench after Start, with PRBS-RX showing complete recovery and zero bit errors](../images/workbench/upstream-example-verified-dark.png)
+![Synthetic 25 kHz upstream workbench after Start, with PRBS-RX showing complete recovery and zero bit errors](../images/workbench/upstream-example-verification-dark.png)
 
 ## Expected results with the saved settings
 
@@ -171,7 +172,7 @@ When the example resources are unavailable, native Open starts in the OS file
 picker's default location. For the Ubuntu installation and launcher, see the
 [desktop installation guide](install/ubuntu-desktop.md).
 
-![Native Open filters workbench files in an example bundle](../images/workbench/open-examples-native-dark.png)
+![Native Open chooser at the downstream and upstream example folders](../images/workbench/open-examples-native-dark.png)
 
 ## CLI requests versus workbench files
 

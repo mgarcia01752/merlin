@@ -9,7 +9,7 @@ loaded captures or choose **New flat sequence**. The flat sequence uses the exac
 profile grid and keeps excluded carriers unavailable. Its profile epoch is only
 an association anchor; it is not a measured acquisition time.
 
-![RxMER Designer with seeded random variation and PLC shading](../../images/workbench/rxmer-designer-dark.png)
+![RxMER Designer opened on an imported downstream capture with PLC shading](../../images/workbench/rxmer-designer-dark.png)
 
 The preview shows the Designer's starting-variation and frequency-effect controls.
 The controls obtain recipe limits from the public Rust backend. If that report is
@@ -124,7 +124,7 @@ The supported limits are 256 captures, 4 million values, 32 value ranges, ±60 d
 reject without clipping or changing original input files. Hover or focus known
 recipe errors for help; click or press Enter/F1 to open the offline FAQ.
 
-![Main RxMER chart with the same PLC region and zoom controls](../../images/workbench/rxmer-designer-main-dark.png)
+![Main RxMER chart with the same PLC region and zoom controls](../../images/workbench/measurement-mouse-zoom-dark.png)
 
 **Apply** builds the designed collection on a cancellable Rust worker and stages
 it in Capture Configuration. Progress counts completed captures. Then select the

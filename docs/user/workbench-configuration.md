@@ -1,7 +1,7 @@
 # Workbench configuration
 
 Choose **File → New** to create a blank workbench, or **File → Open** to load
-one. **Configure WorkBench** sits immediately before Start at the lower right. It is
+one. **Configure WorkBench** sits in the lower-right run controls on both tabs. It is
 available while idle: without an active WB, it asks you to **Create New** or
 **Open Existing…**, then opens settings. Cancel or X dismisses the choice; a
 canceled or failed Open does not open settings. It is disabled during a simulation.
@@ -10,7 +10,7 @@ The same action style appears in inputs, instrument windows, settings and About,
 including Close and the aligned Apply/Cancel row. Existing actions and shortcuts
 work as before; disabled actions remain unavailable.
 
-![Workbench controls](../images/workbench/workbench-controls-dark.png)
+![Workbench controls](../images/workbench/unified-downstream-dark.png)
 
 ![Create or open a workbench](../images/workbench/workbench-entry-dark.png)
 
@@ -36,7 +36,7 @@ configuration to repeat a run; change the seed to try a different noise pattern
 at the same target noise level. It does not set noise strength or the PRBS data
 seed. Hover over the label or value, or focus the value with Tab, for this help.
 
-![Workbench run settings with Noise Seed help](../images/workbench/workbench-configuration-run-dark.png)
+![Downstream run grid with duration, active run budget and noise seed](../images/workbench/workbench-configuration-run-dark.png)
 
 ## Profiles
 

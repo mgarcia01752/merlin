@@ -7,7 +7,7 @@ response model is independent of MCE and persists with accepted run settings in
 the WB. Apply validates the draft; Cancel/X discards it. Stop an active run before
 applying changes.
 
-![Actual waveform channel editor with an integer-delay echo](../../images/workbench/mce-waveform-channel-dark.png)
+![Echo / Delay editor showing the accepted per-subcarrier response mode](../../images/workbench/mce-waveform-channel-dark.png)
 
 | Response model | Behavior |
 | --- | --- |

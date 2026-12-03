@@ -28,7 +28,7 @@ previous preview. Loading a prepared transmitter checks the destination budget
 before replacing the current analyzer. Ordinary invalid-input handling and the
 scientific preview remain unchanged.
 
-![TX output Spectrum Analyzer](../images/workbench/transmitter-output-sa-dark.png)
+![TX output Spectrum Analyzer](../images/workbench/sa-tx-baseband-dark.png)
 
 Use main **Start** to capture the other stages. Missing data is reported explicitly.
 Click **Bits**, **LDPC Word**, **Bits / Labels**, **Mapped I/Q**, **Ordered Cells**

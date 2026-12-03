@@ -104,11 +104,13 @@ Each row shows an advertised IUC and its grant count. In the ideal 50 kHz
 example, applying **1 MiB** schedules 4,246 grants on IUC 5. IUC 13 is
 advertised and receives zero grants. Choose **Inspect profile** on its row
 to see its modulation and pilots. To transmit using IUC 13 in that example,
-open **Advanced → Burst profiles**, set **Scheduled data IUC** to **13**
-and apply the change. The scheduler uses one selected IUC for each run.
+open **Simulation Setup** next to Start, choose **13** as the transmitting IUC
+and select **Apply**. The scheduler uses one selected IUC for each run.
 Previewing a payload amount leaves the map on the last applied settings.
 
-![Planned 1 MiB upstream allocation across IUC 5 and IUC 13](../images/workbench/upstream-grant-schedule-dark.png)
+The [50 kHz full-width master](../../examples/workbench/upstream/full-width-iuc-performance/50khz/master.merlin.json) has a different allocation. Its 1 MiB schedule assigns 81 grants to IUC 9. IUCs 10 through 13 remain available for inspection.
+
+![Full-width 50 kHz master showing 81 planned grants on IUC 9](../images/workbench/upstream-grant-schedule-dark.png)
 
 Choose **Inspect base-grant cells** to see the repeated layout on the CM transmit
 side. **Back to whole schedule** returns to all IUCs. Read the frame symbol across
@@ -174,7 +176,7 @@ requires explicit association and supported model combinations; measured RxMER
 currently requires unity physical H and unity effective C. A last-update Pre-Eq
 operand needs its explicit operation, base and probe context.
 
-![Original Pre-Eq view retained after rejected input](../images/workbench/upstream-inputs-dark.png)
+![Original applied CM Pre-Eq capture from the 25 kHz measured example](../images/workbench/upstream-inputs-dark.png)
 
 ## Edit accepted settings
 
