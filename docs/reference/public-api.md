@@ -510,3 +510,5 @@ Launch gain overrides a target level; its getter returns effective gain.
 `PowerConditioning::cpa_attenuation_db` names the core scalar loss. The persisted
 key remains `attenuation_db`; the new name is accepted as a JSON alias. Rust
 callers using the old public field name must update to `cpa_attenuation_db`.
+
+[Run the full-width upstream experiment from a standalone Rust or installed Python application](../user/api/third-party-upstream.md) covers both programmatic configuration and loading a saved workbench.

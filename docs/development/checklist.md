@@ -1118,14 +1118,14 @@ implementation. None earned graphical acceptance.
   Evidence: [live Designer checks](features/upstream-synthetic-rxmer/viewer.md#live-designer-checks).
 
 <a id="task-api-us-thirdparty-01"></a>
-- [ ] **API-US-THIRDPARTY-01** Defer standalone third-party upstream integration validation.
+- [ ] **API-US-THIRDPARTY-01** Validate independent third-party upstream Rust and Python consumers.
   Requirements: [REQ-API-US-THIRDPARTY-01](../requirements.md#req-api-us-thirdparty-01).
   Architecture: [Standalone scope](../architecture.md#full-width-upstream-workbench-experiment).
-  Dependencies: WB-US-TEST-07.
-  Implementation: [project loader](../../crates/pnm-input/src/project/mod.rs).
-  Tests: [native API runner](../../tools/testing/native_api.py).
-  Acceptance: Separately authorize and verify both configuration paths in Rust and installed Python, input fidelity, IUC Performance, units, limits, errors, documentation, examples and compatibility.
-  Evidence: [deferred scope](features/profile-performance/full-width-validation.md#third-party).
+  Dependencies: [WB-US-TEST-07](#task-wb-us-test-07), established IUC Performance and measured-source contracts.
+  Implementation: [project loader](../../crates/pnm-input/src/project/mod.rs), [Rust consumer](../../examples/api/third-party-upstream-rust/src/main.rs), [native Python consumer](../../examples/api/python/run_third_party_upstream.py), [Python exports](../../bindings/python/python/merlin/upstream.py).
+  Tests: [independent clients](../../tools/validation/third_party_upstream_runs.py), [receiver comparisons](../../tools/validation/third_party_upstream_evidence.py), [installed-wheel tests](../../bindings/python/tests/test_third_party_upstream.py).
+  Acceptance: Exercise public construction and saved-project execution from a standalone Rust application and a fresh installed wheel, both numerologies, all fixture admissions, exact 1 MiB runs, lifecycle, inputs and immutable receiver reports against native Qt.
+  Evidence: [original deferral](features/profile-performance/full-width-validation.md#third-party), [standalone validation](features/profile-performance/third-party-api.md) and [forty independent executions](features/profile-performance/third-party-results.json). Implementation and local automated acceptance passed; user implementation review remains open.
 
 ## Unified Qt presentation refinements
 

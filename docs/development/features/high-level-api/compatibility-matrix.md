@@ -4,8 +4,8 @@ Subordinate to [API architecture](../../../architecture.md#unified-rust-python-a
 [requirements](../../../requirements.md#req-com-api-09) and the
 [official checklist](../../checklist.md#int-rust-01). This is the single operation
 matrix required by master §7. The [full row data](operation-matrix.json) records
-680 recorded Rust operations, including two source-checked serialization helpers, and
-639 recorded Python operations across 120 directional and common class exports
+692 recorded Rust operations, including two source-checked serialization helpers, and
+651 recorded Python operations across 122 directional and common class exports
 and two module functions. Each row identifies the scientific or conversion
 owner, exact declaration, requirements and named acceptance cases. The session
 table below summarizes part of this matrix.
@@ -545,3 +545,7 @@ The same immutable artifact is available at `merlin::upstream::inputs::Configure
 | Publish to new paths | `save(path, &cancel)` | `save(destination)` raises a native API error on failure |
 
 [Requirement](../../../requirements.md#req-wb-us-rxmer-export-01) · [Rust and installed-wheel test record](../upstream-synthetic-rxmer/configured-export-operation-results.json).
+
+### Third-party upstream acceptance
+
+Standalone clients exercised both construction modes for all five full-width profiles at both numerologies. The compiled and installed inventories now include the previously prose-only pilot, IUC Performance and configured/edited RxMER projections. A wheel check restored `MeasuredExperiment` to Python’s public export list. [Operation validation](../profile-performance/third-party-operations.json) · [Scientific comparison](../profile-performance/third-party-api.md) · [Third-party guide](../../../user/api/third-party-upstream.md)

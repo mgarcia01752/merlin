@@ -1,0 +1,168 @@
+{
+  "host": "Linux x86_64, rustc 1.85.1, installed CPython 3.10",
+  "base_revision": "aed0e3f671e55c597f0f3f8300d6140ce7bbea91",
+  "wheel_sha256": "ab295f2c4142606824c32f7d4dd2cc17e03d17263c931d218dba680eb2801e54",
+  "compiler_inventory_sha256": "0ac88266b422f0b0ba1acbeb3de0928a8ca5807eb24b099d2bedea38d8e3ea8d",
+  "installed_inventory_sha256": "7f6af81a8689875d7a3c7321e1c97304dc18c78e247d303b11237f8bc8224f16",
+  "scope": "Restored missing rows for existing APIs. Tests below exercised the native owners and installed projections on the task candidate. No new public methods. Rust-only selection on complete documents/associations has no native direct projection.",
+  "runs": [
+    {
+      "command": "scripts/cargo-local.sh test --release --locked -p docsis-ofdma --test measurement_playback --test iuc_performance --test pilot_viewer_vectors -p pnm-input --test configured_rxmer_export --test upstream_loaded_rxmer_design",
+      "exit_code": 0,
+      "passed": 23,
+      "cases": [
+        {
+          "test_file": "crates/ofdma/tests/iuc_performance.rs",
+          "qualified_test_case": "mixed_25_and_50_khz_runs_preserve_physical_holes_pilots_and_group_boundaries"
+        },
+        {
+          "test_file": "crates/ofdma/tests/iuc_performance.rs",
+          "qualified_test_case": "uniform_iuc_thirteen_nonbyte_source_and_prior_run_stay_associated"
+        },
+        {
+          "test_file": "crates/ofdma/tests/iuc_performance.rs",
+          "qualified_test_case": "awgn_and_frequency_selective_channel_match_individually_indexed_complex_pairs"
+        },
+        {
+          "test_file": "crates/ofdma/tests/iuc_performance.rs",
+          "qualified_test_case": "decoder_only_failures_keep_actual_iterations_independent_source_and_no_fabricated_mer"
+        },
+        {
+          "test_file": "crates/ofdma/tests/iuc_performance.rs",
+          "qualified_test_case": "configured_targets_use_accepted_power_domain_and_preserve_dynamic_and_missing_scope"
+        },
+        {
+          "test_file": "crates/ofdma/tests/iuc_performance.rs",
+          "qualified_test_case": "unassigned_and_zero_loaded_bins_keep_distinct_roles_and_never_acquire_mer"
+        },
+        {
+          "test_file": "crates/ofdma/tests/iuc_performance.rs",
+          "qualified_test_case": "corrected_words_are_counted_from_actual_hard_decision_changes"
+        },
+        {
+          "test_file": "crates/ofdma/tests/measurement_playback.rs",
+          "qualified_test_case": "literal_power_average_hold_interpolation_nulls_and_boundaries"
+        },
+        {
+          "test_file": "crates/ofdma/tests/measurement_playback.rs",
+          "qualified_test_case": "snapshots_replace_and_adjustments_use_explicit_older_probe_base"
+        },
+        {
+          "test_file": "crates/ofdma/tests/measurement_playback.rs",
+          "qualified_test_case": "configured_rxmer_preserves_original_and_effective_grids_before_execution"
+        },
+        {
+          "test_file": "crates/ofdma/tests/pilot_viewer_vectors.rs",
+          "qualified_test_case": "every_printed_ordinary_data_mask_has_the_independent_known_and_complementary_positions"
+        },
+        {
+          "test_file": "crates/ofdma/tests/pilot_viewer_vectors.rs",
+          "qualified_test_case": "mixed_projects_match_literal_physical_bins_pattern_groups_holes_and_unscheduled_selection"
+        },
+        {
+          "test_file": "crates/ofdma/tests/pilot_viewer_vectors.rs",
+          "qualified_test_case": "zero_loading_sparse_grant_edges_and_a_missing_rf_origin_stay_distinguishable"
+        },
+        {
+          "test_file": "crates/ofdma/tests/pilot_viewer_vectors.rs",
+          "qualified_test_case": "full_fft_aggregation_bounds_output_and_recovers_the_independent_unaggregated_counts"
+        },
+        {
+          "test_file": "crates/pnm-input/tests/configured_rxmer_export.rs",
+          "qualified_test_case": "both_masters_preserve_wire_identity_and_every_physical_coordinate_after_iuc_and_reopen"
+        },
+        {
+          "test_file": "crates/pnm-input/tests/configured_rxmer_export.rs",
+          "qualified_test_case": "applied_edit_retains_missing_bins_header_and_other_source_after_reopen"
+        },
+        {
+          "test_file": "crates/pnm-input/tests/configured_rxmer_export.rs",
+          "qualified_test_case": "native_source_rounds_once_preserves_full_grid_and_rejects_out_of_range_readings"
+        },
+        {
+          "test_file": "crates/pnm-input/tests/configured_rxmer_export.rs",
+          "qualified_test_case": "single_file_pair_is_complete_or_preserves_existing_destinations"
+        },
+        {
+          "test_file": "crates/pnm-input/tests/configured_rxmer_export.rs",
+          "qualified_test_case": "admitted_vendor_header_survives_without_synthetic_identity_normalization"
+        },
+        {
+          "test_file": "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs",
+          "qualified_test_case": "measured_derivative_reopens_in_both_numerologies_and_preserves_all_original_bytes"
+        },
+        {
+          "test_file": "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs",
+          "qualified_test_case": "measured_multisource_edits_reject_foreign_stale_tampered_or_recursive_inputs"
+        },
+        {
+          "test_file": "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs",
+          "qualified_test_case": "synthetic_edit_preserves_native_precision_and_every_other_selection_field"
+        },
+        {
+          "test_file": "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs",
+          "qualified_test_case": "measured_edits_export_the_exact_admitted_wire_header_for_opaque_ccap_identities"
+        }
+      ]
+    },
+    {
+      "command": "local/third-party-upstream/final-venv/bin/python -I -c \"import sys, unittest; sys.path.insert(0, sys.argv.pop(1)); unittest.main(module=None)\" bindings/python/tests -v test_upstream_iuc_performance test_configured_rxmer test_upstream_pilot_pattern test_loaded_rxmer_design",
+      "rust_reference_inputs": {
+        "MERLIN_UPSTREAM_RUST_RESOURCE_GRID_JSON": "local/third-party-upstream/resource_grid.json",
+        "MERLIN_UPSTREAM_RUST_IUC_PERFORMANCE_JSON": "local/third-party-upstream/iuc_performance.json"
+      },
+      "exit_code": 0,
+      "passed": 12,
+      "cases": [
+        {
+          "test_file": "bindings/python/tests/test_upstream_iuc_performance.py",
+          "qualified_test_case": "UpstreamIucPerformanceTests.test_report_identity_owned_window_and_scope_match_native_ledgers"
+        },
+        {
+          "test_file": "bindings/python/tests/test_upstream_iuc_performance.py",
+          "qualified_test_case": "UpstreamIucPerformanceTests.test_unobserved_run_and_destructive_channel_have_different_availability"
+        },
+        {
+          "test_file": "bindings/python/tests/test_upstream_iuc_performance.py",
+          "qualified_test_case": "UpstreamIucPerformanceTests.test_changing_reference_uses_the_first_playback_symbol_of_the_run"
+        },
+        {
+          "test_file": "bindings/python/tests/test_upstream_iuc_performance.py",
+          "qualified_test_case": "UpstreamIucPerformanceTests.test_full_rust_and_installed_python_results_agree_on_each_physical_carrier"
+        },
+        {
+          "test_file": "bindings/python/tests/test_configured_rxmer.py",
+          "qualified_test_case": "ConfiguredRxmerTests.test_accepted_reference_matches_each_original_during_idle_inspection"
+        },
+        {
+          "test_file": "bindings/python/tests/test_configured_rxmer.py",
+          "qualified_test_case": "ConfiguredRxmerTests.test_ideal_project_has_no_configured_input"
+        },
+        {
+          "test_file": "bindings/python/tests/test_upstream_pilot_pattern.py",
+          "qualified_test_case": "UpstreamPilotPatternTests.test_advertised_unscheduled_iuc_is_passive_and_payload_plan_is_unchanged"
+        },
+        {
+          "test_file": "bindings/python/tests/test_upstream_pilot_pattern.py",
+          "qualified_test_case": "UpstreamPilotPatternTests.test_physical_location_matches_profile_frequency_and_group_for_both_modes"
+        },
+        {
+          "test_file": "bindings/python/tests/test_upstream_pilot_pattern.py",
+          "qualified_test_case": "UpstreamPilotPatternTests.test_typed_baseband_and_request_errors"
+        },
+        {
+          "test_file": "bindings/python/tests/test_upstream_pilot_pattern.py",
+          "qualified_test_case": "UpstreamPilotPatternTests.test_scheduled_pilots_match_separate_rust_resource_plan_for_each_coordinate"
+        },
+        {
+          "test_file": "bindings/python/tests/test_loaded_rxmer_design.py",
+          "qualified_test_case": "LoadedRxmerDesignTests.test_synthetic_source_edit_preserves_other_input_missing_bins_and_playback"
+        },
+        {
+          "test_file": "bindings/python/tests/test_loaded_rxmer_design.py",
+          "qualified_test_case": "LoadedRxmerDesignTests.test_edit_preview_apply_and_restore"
+        }
+      ]
+    }
+  ]
+}

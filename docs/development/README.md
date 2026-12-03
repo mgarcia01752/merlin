@@ -200,3 +200,5 @@ The [numerical configuration grid inventory](features/configuration-grids/design
 The [full-width workbench validation record](features/profile-performance/full-width-validation.md) traces the native 1 MiB experiments to the scientific inputs, receiver evidence and canonical checklist.
 
 The [accepted upstream RxMER viewer](features/upstream-synthetic-rxmer/viewer.md) records the shared editor controls, direct pre-run query and native screenshot checks.
+
+[Standalone upstream Rust and Python acceptance](features/profile-performance/third-party-api.md) validates both construction paths against the native receiver evidence.

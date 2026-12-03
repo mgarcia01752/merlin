@@ -109,3 +109,5 @@ change existing Qt file behavior. See the
 [schema and ownership design](../../development/features/unified-qt-workbench/design.md#uiu-api-05-direction-aware-public-project-admission),
 [operation matrix](../../development/features/high-level-api/compatibility-matrix.md)
 and [standalone Rust reference](../../../examples/api/rust/run_project.rs).
+
+[Run the full-width upstream experiment from a standalone Rust or installed Python application](third-party-upstream.md) covers both programmatic configuration and loading a saved workbench.

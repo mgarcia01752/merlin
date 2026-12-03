@@ -1,0 +1,42 @@
+{
+  "format": "merlin.ofdma",
+  "schema_version": 1,
+  "channel": {
+    "lower_frequency_hz": 85600000,
+    "upper_frequency_hz": 180400000,
+    "subcarrier_zero_hz": 81800000,
+    "subcarrier_spacing_khz": 50,
+    "symbols_per_frame": 6
+  },
+  "iuc_profiles": [
+    {
+      "iuc": 9,
+      "default_modulation": "2048qam",
+      "default_pilot_pattern": 1
+    },
+    {
+      "iuc": 10,
+      "default_modulation": "1024qam",
+      "default_pilot_pattern": 1
+    },
+    {
+      "iuc": 11,
+      "default_modulation": "512qam",
+      "default_pilot_pattern": 1
+    },
+    {
+      "iuc": 12,
+      "default_modulation": "256qam",
+      "default_pilot_pattern": 1
+    },
+    {
+      "iuc": 13,
+      "default_modulation": "16qam",
+      "default_pilot_pattern": 1
+    }
+  ],
+  "simulation": {
+    "selected_iuc": 9,
+    "frames": 1
+  }
+}

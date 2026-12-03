@@ -280,3 +280,5 @@ the default receiver mode. This named example makes both choices explicit.
 Shared Rust example checks include its elapsed time. Native wheel checks run both
 Python single-capture examples, record each name/time under `examples`, and
 report their summed `example_elapsed_seconds` separately from total validation.
+
+[Run the full-width upstream experiment from a standalone Rust or installed Python application](../../docs/user/api/third-party-upstream.md) covers both programmatic configuration and loading a saved workbench.

@@ -2,8 +2,8 @@
   "schema_version": 1,
   "authority": "This is the complete per-operation row data for compatibility-matrix.md; docs/development/checklist.md alone owns delivery completion.",
   "scope": "Complete per-operation Rust and installed native Python rows, including aliases, macro-expanded methods, language-specific constructors, fields and constants. Named regressions establish their declared owner scope; metadata alone is not scientific execution.",
-  "compiler_inventory_command": "python3 -B tools/validation/rust_api_inventory.py --docs \"$CARGO_TARGET_DIR/doc\" --output docs/development/local/simulation-control/accepted-rust-exports-full.json (build the merlin/native-input facade feature and both PHY documentation roots first).",
-  "native_metadata_origin": "docs/development/local/simulation-control/final-native-reconciled/verified-exports/native-exports.json",
+  "compiler_inventory_command": "scripts/cargo-local.sh doc --locked --no-deps -p merlin -p docsis-ofdma -p docsis-ofdm-fec -p pnm-input --features merlin/native-input, then python3 tools/validation/rust_api_inventory.py --docs target/doc --output local/third-party-upstream/rust-exports.json",
+  "native_metadata_origin": "local/third-party-upstream/native-exports.json",
   "contracts": {
     "ownership.borrowed": "Rust borrows input/self for the declared lifetime. Returned references remain tied to the owner; native counterparts return owned copies. No zero-copy Python claim.",
     "ownership.mutable": "Exclusive mutable Rust session; accepted values are owned snapshots. Invalid replacement preserves prior accepted state; configuration does not start work.",
@@ -194,7 +194,9 @@
     "status.execution": "Both PHYs expose native planning, execution intent and factual outcome counts within their admitted schedules. Local compiler metadata, installed Python operations and named executed cases establish the scope of each row.",
     "evidence.execution": "../simulation-control/operation-test-results.json and ../simulation-control/validation.md record the executed Rust/installed-Python cases, wheel identity and explicit scope.",
     "errors.execution.quantity": "Checked Rust quantity conversion returns None for zero or overflow. The Python-native function rejects the corresponding input before planning.",
-    "evidence.configured_rxmer_export": "../upstream-synthetic-rxmer/configured-export-operation-results.json and ../upstream-synthetic-rxmer/design.md#configured-source-export: executed Rust and installed Python source, binary, metadata and destination checks."
+    "evidence.configured_rxmer_export": "../upstream-synthetic-rxmer/configured-export-operation-results.json and ../upstream-synthetic-rxmer/design.md#configured-source-export: executed Rust and installed Python source, binary, metadata and destination checks.",
+    "evidence.third-party-upstream": "../profile-performance/third-party-operations.json: native Rust cases and installed Python projections linked to each applicable operation; independent consumer execution and Qt comparisons are recorded separately in ../profile-performance/third-party-api.md.",
+    "units.third-party.iuc": "Measured payload MER and configured RxMER in dB, RF center in Hz, physical FFT carrier index, observed sample duration in ns, wall runtime in ms and whole-run codeword, iteration and meaningful source-bit counts. BER is a ratio over compared bits."
   },
   "type_exports": {
     "downstream": [
@@ -1217,6 +1219,10 @@
         "kind": "enum"
       },
       {
+        "export": "merlin::upstream::ConfiguredRxmerSnapshot",
+        "kind": "struct"
+      },
+      {
         "export": "merlin::upstream::ErrorCode",
         "kind": "enum"
       },
@@ -1269,6 +1275,30 @@
         "kind": "struct"
       },
       {
+        "export": "merlin::upstream::IucAllocation",
+        "kind": "enum"
+      },
+      {
+        "export": "merlin::upstream::IucCarrierPerformance",
+        "kind": "struct"
+      },
+      {
+        "export": "merlin::upstream::IucFecStatistics",
+        "kind": "struct"
+      },
+      {
+        "export": "merlin::upstream::IucMerState",
+        "kind": "enum"
+      },
+      {
+        "export": "merlin::upstream::IucPerformanceSnapshot",
+        "kind": "struct"
+      },
+      {
+        "export": "merlin::upstream::IucRxmerReference",
+        "kind": "struct"
+      },
+      {
         "export": "merlin::upstream::MeasuredConfiguration",
         "kind": "struct"
       },
@@ -1291,6 +1321,30 @@
       {
         "export": "merlin::upstream::PhyError",
         "kind": "enum"
+      },
+      {
+        "export": "merlin::upstream::PilotPatternBin",
+        "kind": "struct"
+      },
+      {
+        "export": "merlin::upstream::PilotPatternCounts",
+        "kind": "struct"
+      },
+      {
+        "export": "merlin::upstream::PilotPatternDetail",
+        "kind": "struct"
+      },
+      {
+        "export": "merlin::upstream::PilotPatternMode",
+        "kind": "enum"
+      },
+      {
+        "export": "merlin::upstream::PilotPatternRole",
+        "kind": "enum"
+      },
+      {
+        "export": "merlin::upstream::PilotPatternSnapshot",
+        "kind": "struct"
       },
       {
         "export": "merlin::upstream::PowerSnapshot",
@@ -1502,6 +1556,10 @@
       },
       {
         "export": "merlin::upstream::SpectrumSnapshot",
+        "kind": "struct"
+      },
+      {
+        "export": "merlin::upstream::StreamedGrantSummary",
         "kind": "struct"
       },
       {
@@ -17132,8 +17190,8 @@
       "python_namespace": "merlin.upstream",
       "python_type_method": {
         "availability": "installed native method",
-        "declaration": "Simulation.configure_measured_json(self, /, bytes)",
-        "native_operation": "merlin.upstream.Simulation.configure_measured_json"
+        "declaration": "MeasuredExperiment.from_json(document)",
+        "native_operation": "merlin.upstream.MeasuredExperiment.from_json"
       },
       "input_ownership": "ownership.borrowed",
       "units": "units.none",
@@ -17336,8 +17394,8 @@
       "python_namespace": "merlin.upstream",
       "python_type_method": {
         "availability": "installed native method",
-        "declaration": "Simulation.configure_measured_json(self, /, bytes)",
-        "native_operation": "merlin.upstream.Simulation.configure_measured_json"
+        "declaration": "MeasuredExperiment.to_json(self, /)",
+        "native_operation": "merlin.upstream.MeasuredExperiment.to_json"
       },
       "input_ownership": "ownership.borrowed",
       "units": "units.none",
@@ -38455,6 +38513,589 @@
         "rust_return": "Result<(), ExportError>",
         "scope": "One accepted individual source; native Rust owns full-grid quantization or original capture preservation, physical metadata and exclusive publication."
       }
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "merlin::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.third-party.iuc",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-IUC-PERF-02",
+        "REQ-API-US-THIRDPARTY-01"
+      ],
+      "checklist": [
+        "IUC-PERF-API",
+        "API-US-THIRDPARTY-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/iuc_performance.rs::mixed_25_and_50_khz_runs_preserve_physical_holes_pilots_and_group_boundaries",
+          "crates/ofdma/tests/iuc_performance.rs::uniform_iuc_thirteen_nonbyte_source_and_prior_run_stay_associated",
+          "crates/ofdma/tests/iuc_performance.rs::awgn_and_frequency_selective_channel_match_individually_indexed_complex_pairs",
+          "crates/ofdma/tests/iuc_performance.rs::decoder_only_failures_keep_actual_iterations_independent_source_and_no_fabricated_mer",
+          "crates/ofdma/tests/iuc_performance.rs::configured_targets_use_accepted_power_domain_and_preserve_dynamic_and_missing_scope",
+          "crates/ofdma/tests/iuc_performance.rs::unassigned_and_zero_loaded_bins_keep_distinct_roles_and_never_acquire_mer",
+          "crates/ofdma/tests/iuc_performance.rs::corrected_words_are_counted_from_actual_hard_decision_changes"
+        ],
+        "python": {
+          "status": "Installed native wheel checked against the public Rust owner.",
+          "cases": [
+            "bindings/python/tests/test_upstream_iuc_performance.py::UpstreamIucPerformanceTests.test_report_identity_owned_window_and_scope_match_native_ledgers",
+            "bindings/python/tests/test_upstream_iuc_performance.py::UpstreamIucPerformanceTests.test_unobserved_run_and_destructive_channel_have_different_availability",
+            "bindings/python/tests/test_upstream_iuc_performance.py::UpstreamIucPerformanceTests.test_changing_reference_uses_the_first_playback_symbol_of_the_run",
+            "bindings/python/tests/test_upstream_iuc_performance.py::UpstreamIucPerformanceTests.test_full_rust_and_installed_python_results_agree_on_each_physical_carrier"
+          ]
+        }
+      },
+      "evidence": "evidence.third-party-upstream",
+      "operation": "merlin::upstream::BatchReport::has_iuc_performance",
+      "rust_type_method": {
+        "signature": "pub fn has_iuc_performance(&self) -> bool",
+        "source_file": "crates/ofdma/src/instruments/iuc_performance/projection.rs",
+        "rustdoc": "docsis_ofdma/simulation/struct.BatchReport.html"
+      },
+      "python_type_method": {
+        "availability": "installed native projection",
+        "declaration": "BatchReport.has_iuc_performance(self, /)",
+        "native_operation": "merlin.upstream.BatchReport.has_iuc_performance"
+      },
+      "report_contract": {
+        "rust_return": "bool",
+        "scope": "Whether this particular immutable run has usable receiver measurements or decoder decisions."
+      },
+      "status": "status.us"
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "merlin::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.third-party.iuc",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-IUC-PERF-02",
+        "REQ-API-US-THIRDPARTY-01"
+      ],
+      "checklist": [
+        "IUC-PERF-API",
+        "API-US-THIRDPARTY-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/iuc_performance.rs::mixed_25_and_50_khz_runs_preserve_physical_holes_pilots_and_group_boundaries",
+          "crates/ofdma/tests/iuc_performance.rs::uniform_iuc_thirteen_nonbyte_source_and_prior_run_stay_associated",
+          "crates/ofdma/tests/iuc_performance.rs::awgn_and_frequency_selective_channel_match_individually_indexed_complex_pairs",
+          "crates/ofdma/tests/iuc_performance.rs::decoder_only_failures_keep_actual_iterations_independent_source_and_no_fabricated_mer",
+          "crates/ofdma/tests/iuc_performance.rs::configured_targets_use_accepted_power_domain_and_preserve_dynamic_and_missing_scope",
+          "crates/ofdma/tests/iuc_performance.rs::unassigned_and_zero_loaded_bins_keep_distinct_roles_and_never_acquire_mer",
+          "crates/ofdma/tests/iuc_performance.rs::corrected_words_are_counted_from_actual_hard_decision_changes"
+        ],
+        "python": {
+          "status": "Installed native wheel checked against the public Rust owner.",
+          "cases": [
+            "bindings/python/tests/test_upstream_iuc_performance.py::UpstreamIucPerformanceTests.test_report_identity_owned_window_and_scope_match_native_ledgers",
+            "bindings/python/tests/test_upstream_iuc_performance.py::UpstreamIucPerformanceTests.test_unobserved_run_and_destructive_channel_have_different_availability",
+            "bindings/python/tests/test_upstream_iuc_performance.py::UpstreamIucPerformanceTests.test_changing_reference_uses_the_first_playback_symbol_of_the_run",
+            "bindings/python/tests/test_upstream_iuc_performance.py::UpstreamIucPerformanceTests.test_full_rust_and_installed_python_results_agree_on_each_physical_carrier"
+          ]
+        }
+      },
+      "evidence": "evidence.third-party-upstream",
+      "operation": "merlin::upstream::BatchReport::iuc_performance",
+      "rust_type_method": {
+        "signature": "pub fn iuc_performance( &self, first_carrier: usize, carrier_count: usize, ) -> PhyResult<IucPerformanceSnapshot>",
+        "source_file": "crates/ofdma/src/instruments/iuc_performance/projection.rs",
+        "rustdoc": "docsis_ofdma/simulation/struct.BatchReport.html"
+      },
+      "python_type_method": {
+        "availability": "installed native projection",
+        "declaration": "BatchReport.iuc_performance(self, /, first_carrier=0, carrier_count=0)",
+        "native_operation": "merlin.upstream.BatchReport.iuc_performance"
+      },
+      "report_contract": {
+        "rust_return": "PhyResult<IucPerformanceSnapshot>",
+        "scope": "Full or windowed physical carriers with actual MER, configured RxMER, modulation/pilots, separate whole-run FEC, LDPC and source verification."
+      },
+      "status": "status.us"
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "merlin::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.configuration",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-WB-US-IUC-SELECT-01",
+        "REQ-API-US-THIRDPARTY-01"
+      ],
+      "checklist": [
+        "WB-US-IUC-SELECT-01",
+        "API-US-THIRDPARTY-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/configured_rxmer_export.rs::both_masters_preserve_wire_identity_and_every_physical_coordinate_after_iuc_and_reopen"
+        ],
+        "python": {
+          "status": "No native Python projection of this operation. Basic recipe IUC selection is a separate operation.",
+          "cases": []
+        }
+      },
+      "evidence": "evidence.third-party-upstream",
+      "operation": "merlin::upstream::ConfigurationDocument::with_synthetic_transmit_iuc",
+      "rust_type_method": {
+        "signature": "pub fn with_synthetic_transmit_iuc(&self, iuc: u8) -> ApiResult<Self>",
+        "source_file": "crates/ofdma/src/configuration/document.rs",
+        "rustdoc": "docsis_ofdma/configuration/struct.ConfigurationDocument.html"
+      },
+      "python_type_method": {
+        "availability": "Rust-only document or association selection; no direct installed Python equivalent"
+      },
+      "report_contract": {
+        "rust_return": "ApiResult<Self>",
+        "scope": "Independent admitted document with the requested advertised IUC. A synthetic singleton assignment follows the selection; captured scheduling rejects. The measured variant preserves source associations."
+      },
+      "status": "status.us"
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "merlin::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.configuration",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-US-PILOT-VIEW-01",
+        "REQ-API-US-THIRDPARTY-01"
+      ],
+      "checklist": [
+        "US-PILOT-API",
+        "API-US-THIRDPARTY-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/pilot_viewer_vectors.rs::every_printed_ordinary_data_mask_has_the_independent_known_and_complementary_positions",
+          "crates/ofdma/tests/pilot_viewer_vectors.rs::mixed_projects_match_literal_physical_bins_pattern_groups_holes_and_unscheduled_selection",
+          "crates/ofdma/tests/pilot_viewer_vectors.rs::zero_loading_sparse_grant_edges_and_a_missing_rf_origin_stay_distinguishable",
+          "crates/ofdma/tests/pilot_viewer_vectors.rs::full_fft_aggregation_bounds_output_and_recovers_the_independent_unaggregated_counts"
+        ],
+        "python": {
+          "status": "Installed native wheel checked against the public Rust owner.",
+          "cases": [
+            "bindings/python/tests/test_upstream_pilot_pattern.py::UpstreamPilotPatternTests.test_advertised_unscheduled_iuc_is_passive_and_payload_plan_is_unchanged",
+            "bindings/python/tests/test_upstream_pilot_pattern.py::UpstreamPilotPatternTests.test_physical_location_matches_profile_frequency_and_group_for_both_modes",
+            "bindings/python/tests/test_upstream_pilot_pattern.py::UpstreamPilotPatternTests.test_typed_baseband_and_request_errors",
+            "bindings/python/tests/test_upstream_pilot_pattern.py::UpstreamPilotPatternTests.test_scheduled_pilots_match_separate_rust_resource_plan_for_each_coordinate"
+          ]
+        }
+      },
+      "evidence": "evidence.third-party-upstream",
+      "operation": "merlin::upstream::PilotPatternSnapshot::to_json",
+      "rust_type_method": {
+        "signature": "pub fn to_json(&self) -> ApiResult<String>",
+        "source_file": "crates/ofdma/src/api/resources.rs",
+        "rustdoc": "docsis_ofdma/api/struct.PilotPatternSnapshot.html"
+      },
+      "python_type_method": {
+        "availability": "installed native projection",
+        "declaration": "PilotPatternSnapshot.to_json(self, /)",
+        "native_operation": "merlin.upstream.PilotPatternSnapshot.to_json"
+      },
+      "report_contract": {
+        "rust_return": "ApiResult<String>",
+        "scope": "Bounded native JSON serialization of the same owned pilot projection, including physical coordinates, counts and missing detail."
+      },
+      "status": "status.us"
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "merlin::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.measurement",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-US-RXMER-VIEW-01",
+        "REQ-API-US-THIRDPARTY-01"
+      ],
+      "checklist": [
+        "US-RXMER-VIEW-01",
+        "API-US-THIRDPARTY-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/measurement_playback.rs::configured_rxmer_preserves_original_and_effective_grids_before_execution"
+        ],
+        "python": {
+          "status": "Installed native wheel checked against the public Rust owner.",
+          "cases": [
+            "bindings/python/tests/test_configured_rxmer.py::ConfiguredRxmerTests.test_accepted_reference_matches_each_original_during_idle_inspection",
+            "bindings/python/tests/test_configured_rxmer.py::ConfiguredRxmerTests.test_ideal_project_has_no_configured_input"
+          ]
+        }
+      },
+      "evidence": "evidence.third-party-upstream",
+      "operation": "merlin::upstream::Simulation::configured_rxmer",
+      "rust_type_method": {
+        "signature": "pub fn configured_rxmer( &self, source_index: Option<usize>, symbol: usize, ) -> ApiResult<Option<ConfiguredRxmerSnapshot>>",
+        "source_file": "crates/ofdma/src/api/session.rs",
+        "rustdoc": "docsis_ofdma/api/struct.Simulation.html"
+      },
+      "python_type_method": {
+        "availability": "installed native projection",
+        "declaration": "Simulation.configured_rxmer(self, /, source_index=None, symbol=0)",
+        "native_operation": "merlin.upstream.Simulation.configured_rxmer"
+      },
+      "report_contract": {
+        "rust_return": "ApiResult<Option<ConfiguredRxmerSnapshot>>",
+        "scope": "Accepted original source or effective playback at the requested symbol. Retains native FFT coordinates and unavailable dB readings, or is absent."
+      },
+      "status": "status.us"
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "merlin::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.configuration",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-US-PILOT-VIEW-01",
+        "REQ-API-US-THIRDPARTY-01"
+      ],
+      "checklist": [
+        "US-PILOT-API",
+        "API-US-THIRDPARTY-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/pilot_viewer_vectors.rs::every_printed_ordinary_data_mask_has_the_independent_known_and_complementary_positions",
+          "crates/ofdma/tests/pilot_viewer_vectors.rs::mixed_projects_match_literal_physical_bins_pattern_groups_holes_and_unscheduled_selection",
+          "crates/ofdma/tests/pilot_viewer_vectors.rs::zero_loading_sparse_grant_edges_and_a_missing_rf_origin_stay_distinguishable",
+          "crates/ofdma/tests/pilot_viewer_vectors.rs::full_fft_aggregation_bounds_output_and_recovers_the_independent_unaggregated_counts"
+        ],
+        "python": {
+          "status": "Installed native wheel checked against the public Rust owner.",
+          "cases": [
+            "bindings/python/tests/test_upstream_pilot_pattern.py::UpstreamPilotPatternTests.test_advertised_unscheduled_iuc_is_passive_and_payload_plan_is_unchanged",
+            "bindings/python/tests/test_upstream_pilot_pattern.py::UpstreamPilotPatternTests.test_physical_location_matches_profile_frequency_and_group_for_both_modes",
+            "bindings/python/tests/test_upstream_pilot_pattern.py::UpstreamPilotPatternTests.test_typed_baseband_and_request_errors",
+            "bindings/python/tests/test_upstream_pilot_pattern.py::UpstreamPilotPatternTests.test_scheduled_pilots_match_separate_rust_resource_plan_for_each_coordinate"
+          ]
+        }
+      },
+      "evidence": "evidence.third-party-upstream",
+      "operation": "merlin::upstream::Simulation::pilot_pattern",
+      "rust_type_method": {
+        "signature": "pub fn pilot_pattern( &self, iuc: u8, mode: PilotPatternMode, request: ResourceGridRequest, ) -> ApiResult<PilotPatternSnapshot>",
+        "source_file": "crates/ofdma/src/api/session.rs",
+        "rustdoc": "docsis_ofdma/api/struct.Simulation.html"
+      },
+      "python_type_method": {
+        "availability": "installed native projection",
+        "declaration": "Simulation.pilot_pattern(self, /, iuc, mode='configured', frame_index=0, first_symbol=0, symbol_count=1, first_carrier=0, carrier_count=0, max_cells=16384)",
+        "native_operation": "merlin.upstream.Simulation.pilot_pattern"
+      },
+      "report_contract": {
+        "rust_return": "ApiResult<PilotPatternSnapshot>",
+        "scope": "Owned configured or scheduled pilot roles for the specified IUC and bounded physical window, before waveform execution."
+      },
+      "status": "status.us"
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "pnm_input::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.measurement",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-US-RXMER-EDIT-01",
+        "REQ-API-US-THIRDPARTY-01"
+      ],
+      "checklist": [
+        "US-RXMER-EDIT-01",
+        "API-US-THIRDPARTY-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs::measured_derivative_reopens_in_both_numerologies_and_preserves_all_original_bytes",
+          "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs::measured_multisource_edits_reject_foreign_stale_tampered_or_recursive_inputs",
+          "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs::measured_edits_export_the_exact_admitted_wire_header_for_opaque_ccap_identities"
+        ],
+        "python": {
+          "status": "Installed native wheel checked against the public Rust owner.",
+          "cases": [
+            "bindings/python/tests/test_loaded_rxmer_design.py::LoadedRxmerDesignTests.test_edit_preview_apply_and_restore"
+          ]
+        }
+      },
+      "evidence": "evidence.third-party-upstream",
+      "operation": "pnm_input::upstream::MeasuredExperiment::rxmer_source_design",
+      "rust_type_method": {
+        "signature": "pub fn rxmer_source_design(&self, source_id: u64) -> ApiResult<String>",
+        "source_file": "crates/pnm-input/src/upstream/association/derived.rs",
+        "rustdoc": "pnm_input/upstream/struct.MeasuredExperiment.html"
+      },
+      "python_type_method": {
+        "availability": "installed native projection",
+        "declaration": "MeasuredExperiment.rxmer_source_design(self, /, source_id)",
+        "native_operation": "merlin.upstream.MeasuredExperiment.rxmer_source_design"
+      },
+      "report_contract": {
+        "rust_return": "ApiResult<String>",
+        "scope": "Owned editable design bound to the selected measured source identity, original grid and current readings."
+      },
+      "status": "status.us"
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "pnm_input::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.measurement",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-US-RXMER-EDIT-01",
+        "REQ-API-US-THIRDPARTY-01"
+      ],
+      "checklist": [
+        "US-RXMER-EDIT-01",
+        "API-US-THIRDPARTY-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs::measured_derivative_reopens_in_both_numerologies_and_preserves_all_original_bytes",
+          "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs::measured_multisource_edits_reject_foreign_stale_tampered_or_recursive_inputs",
+          "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs::measured_edits_export_the_exact_admitted_wire_header_for_opaque_ccap_identities"
+        ],
+        "python": {
+          "status": "Installed native wheel checked against the public Rust owner.",
+          "cases": [
+            "bindings/python/tests/test_loaded_rxmer_design.py::LoadedRxmerDesignTests.test_edit_preview_apply_and_restore"
+          ]
+        }
+      },
+      "evidence": "evidence.third-party-upstream",
+      "operation": "pnm_input::upstream::MeasuredExperiment::with_rxmer_source_design",
+      "rust_type_method": {
+        "signature": "pub fn with_rxmer_source_design( &self, source_id: u64, design: &str, ) -> ApiResult<Self>",
+        "source_file": "crates/pnm-input/src/upstream/association/derived.rs",
+        "rustdoc": "pnm_input/upstream/struct.MeasuredExperiment.html"
+      },
+      "python_type_method": {
+        "availability": "installed native projection",
+        "declaration": "MeasuredExperiment.with_rxmer_source_design(self, /, source_id, design)",
+        "native_operation": "merlin.upstream.MeasuredExperiment.with_rxmer_source_design"
+      },
+      "report_contract": {
+        "rust_return": "ApiResult<Self>",
+        "scope": "New admitted measured derivative for one selected source with its original binary and other sources preserved. Stale source bindings reject."
+      },
+      "status": "status.us"
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "pnm_input::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.configuration",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-WB-US-IUC-SELECT-01",
+        "REQ-API-US-THIRDPARTY-01"
+      ],
+      "checklist": [
+        "WB-US-IUC-SELECT-01",
+        "API-US-THIRDPARTY-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/configured_rxmer_export.rs::both_masters_preserve_wire_identity_and_every_physical_coordinate_after_iuc_and_reopen"
+        ],
+        "python": {
+          "status": "No native Python projection of this operation. Basic recipe IUC selection is a separate operation.",
+          "cases": []
+        }
+      },
+      "evidence": "evidence.third-party-upstream",
+      "operation": "pnm_input::upstream::MeasuredExperiment::with_synthetic_transmit_iuc",
+      "rust_type_method": {
+        "signature": "pub fn with_synthetic_transmit_iuc(&self, iuc: u8) -> ApiResult<Self>",
+        "source_file": "crates/pnm-input/src/upstream/association/derived.rs",
+        "rustdoc": "pnm_input/upstream/struct.MeasuredExperiment.html"
+      },
+      "python_type_method": {
+        "availability": "Rust-only document or association selection; no direct installed Python equivalent"
+      },
+      "report_contract": {
+        "rust_return": "ApiResult<Self>",
+        "scope": "Independent admitted document with the requested advertised IUC. A synthetic singleton assignment follows the selection; captured scheduling rejects. The measured variant preserves source associations."
+      },
+      "status": "status.us"
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "pnm_input::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.measurement",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-US-RXMER-EDIT-01",
+        "REQ-API-US-THIRDPARTY-01"
+      ],
+      "checklist": [
+        "US-RXMER-EDIT-01",
+        "API-US-THIRDPARTY-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs::synthetic_edit_preserves_native_precision_and_every_other_selection_field"
+        ],
+        "python": {
+          "status": "Installed native wheel checked against the public Rust owner.",
+          "cases": [
+            "bindings/python/tests/test_loaded_rxmer_design.py::LoadedRxmerDesignTests.test_synthetic_source_edit_preserves_other_input_missing_bins_and_playback"
+          ]
+        }
+      },
+      "evidence": "evidence.third-party-upstream",
+      "operation": "pnm_input::upstream::SyntheticRxmerCapture::apply_to_configuration_source",
+      "rust_type_method": {
+        "signature": "pub fn apply_to_configuration_source( document: &ConfigurationDocument, source_id: u64, design: &str, ) -> ApiResult<ConfigurationDocument>",
+        "source_file": "crates/pnm-input/src/upstream/synthetic_rxmer/source.rs",
+        "rustdoc": "pnm_input/upstream/struct.SyntheticRxmerCapture.html"
+      },
+      "python_type_method": {
+        "availability": "installed native projection",
+        "declaration": "SyntheticRxmerCapture.apply_to_configuration_source(document, source_id, design)",
+        "native_operation": "merlin.upstream.SyntheticRxmerCapture.apply_to_configuration_source"
+      },
+      "report_contract": {
+        "rust_return": "ApiResult<ConfigurationDocument>",
+        "scope": "Independent configuration with one selected native synthetic input edited, preserving all other sources, playback and original document."
+      },
+      "status": "status.us"
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "pnm_input::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.measurement",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-US-RXMER-EDIT-01",
+        "REQ-API-US-THIRDPARTY-01"
+      ],
+      "checklist": [
+        "US-RXMER-EDIT-01",
+        "API-US-THIRDPARTY-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs::synthetic_edit_preserves_native_precision_and_every_other_selection_field"
+        ],
+        "python": {
+          "status": "Installed native wheel checked against the public Rust owner.",
+          "cases": [
+            "bindings/python/tests/test_loaded_rxmer_design.py::LoadedRxmerDesignTests.test_synthetic_source_edit_preserves_other_input_missing_bins_and_playback"
+          ]
+        }
+      },
+      "evidence": "evidence.third-party-upstream",
+      "operation": "pnm_input::upstream::SyntheticRxmerCapture::configuration_source_design",
+      "rust_type_method": {
+        "signature": "pub fn configuration_source_design( document: &ConfigurationDocument, source_id: u64, ) -> ApiResult<String>",
+        "source_file": "crates/pnm-input/src/upstream/synthetic_rxmer/source.rs",
+        "rustdoc": "pnm_input/upstream/struct.SyntheticRxmerCapture.html"
+      },
+      "python_type_method": {
+        "availability": "installed native projection",
+        "declaration": "SyntheticRxmerCapture.configuration_source_design(document, source_id)",
+        "native_operation": "merlin.upstream.SyntheticRxmerCapture.configuration_source_design"
+      },
+      "report_contract": {
+        "rust_return": "ApiResult<String>",
+        "scope": "Owned editable design for a single synthetic source of a configuration document, preserving model precision, identity and grid."
+      },
+      "status": "status.us"
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "pnm_input::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.measurement",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-US-RXMER-EDIT-01",
+        "REQ-API-US-THIRDPARTY-01"
+      ],
+      "checklist": [
+        "US-RXMER-EDIT-01",
+        "API-US-THIRDPARTY-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs::measured_derivative_reopens_in_both_numerologies_and_preserves_all_original_bytes",
+          "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs::measured_multisource_edits_reject_foreign_stale_tampered_or_recursive_inputs",
+          "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs::synthetic_edit_preserves_native_precision_and_every_other_selection_field",
+          "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs::measured_edits_export_the_exact_admitted_wire_header_for_opaque_ccap_identities"
+        ],
+        "python": {
+          "status": "Installed native wheel checked against the public Rust owner.",
+          "cases": [
+            "bindings/python/tests/test_loaded_rxmer_design.py::LoadedRxmerDesignTests.test_synthetic_source_edit_preserves_other_input_missing_bins_and_playback",
+            "bindings/python/tests/test_loaded_rxmer_design.py::LoadedRxmerDesignTests.test_edit_preview_apply_and_restore"
+          ]
+        }
+      },
+      "evidence": "evidence.third-party-upstream",
+      "operation": "pnm_input::upstream::SyntheticRxmerCapture::source_design_readings",
+      "rust_type_method": {
+        "signature": "pub fn source_design_readings(design: &str) -> ApiResult<Vec<Option<f64>>>",
+        "source_file": "crates/pnm-input/src/upstream/synthetic_rxmer/source.rs",
+        "rustdoc": "pnm_input/upstream/struct.SyntheticRxmerCapture.html"
+      },
+      "python_type_method": {
+        "availability": "installed native projection",
+        "declaration": "SyntheticRxmerCapture.source_design_readings(design)",
+        "native_operation": "merlin.upstream.SyntheticRxmerCapture.source_design_readings"
+      },
+      "report_contract": {
+        "rust_return": "ApiResult<Vec<Option<f64>>>",
+        "scope": "Native source-bound edit preview retaining original physical order, null readings and applicable source precision."
+      },
+      "status": "status.us"
     }
   ],
   "executed_records": [
@@ -38514,7 +39155,8 @@
     "docs/development/features/upstream-synthetic-rxmer/designer-api-results.json",
     "docs/development/features/simplified-ofdma/operation-test-results.json",
     "docs/development/features/simulation-control/operation-test-results.json",
-    "docs/development/features/upstream-synthetic-rxmer/configured-export-operation-results.json"
+    "docs/development/features/upstream-synthetic-rxmer/configured-export-operation-results.json",
+    "docs/development/features/profile-performance/third-party-operations.json"
   ],
   "python_operations": [
     {
@@ -79539,6 +80181,661 @@
         "python_return": "None",
         "scope": "One accepted individual source; native Rust owns full-grid quantization or original capture preservation, physical metadata and exclusive publication."
       }
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "merlin::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.third-party.iuc",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-IUC-PERF-02",
+        "REQ-API-US-THIRDPARTY-01"
+      ],
+      "checklist": [
+        "IUC-PERF-API",
+        "API-US-THIRDPARTY-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/iuc_performance.rs::mixed_25_and_50_khz_runs_preserve_physical_holes_pilots_and_group_boundaries",
+          "crates/ofdma/tests/iuc_performance.rs::uniform_iuc_thirteen_nonbyte_source_and_prior_run_stay_associated",
+          "crates/ofdma/tests/iuc_performance.rs::awgn_and_frequency_selective_channel_match_individually_indexed_complex_pairs",
+          "crates/ofdma/tests/iuc_performance.rs::decoder_only_failures_keep_actual_iterations_independent_source_and_no_fabricated_mer",
+          "crates/ofdma/tests/iuc_performance.rs::configured_targets_use_accepted_power_domain_and_preserve_dynamic_and_missing_scope",
+          "crates/ofdma/tests/iuc_performance.rs::unassigned_and_zero_loaded_bins_keep_distinct_roles_and_never_acquire_mer",
+          "crates/ofdma/tests/iuc_performance.rs::corrected_words_are_counted_from_actual_hard_decision_changes"
+        ],
+        "python": {
+          "status": "Installed native wheel checked against the public Rust owner.",
+          "cases": [
+            "bindings/python/tests/test_upstream_iuc_performance.py::UpstreamIucPerformanceTests.test_report_identity_owned_window_and_scope_match_native_ledgers",
+            "bindings/python/tests/test_upstream_iuc_performance.py::UpstreamIucPerformanceTests.test_unobserved_run_and_destructive_channel_have_different_availability",
+            "bindings/python/tests/test_upstream_iuc_performance.py::UpstreamIucPerformanceTests.test_changing_reference_uses_the_first_playback_symbol_of_the_run",
+            "bindings/python/tests/test_upstream_iuc_performance.py::UpstreamIucPerformanceTests.test_full_rust_and_installed_python_results_agree_on_each_physical_carrier"
+          ]
+        }
+      },
+      "evidence": "evidence.third-party-upstream",
+      "operation": "merlin.upstream.BatchReport.has_iuc_performance",
+      "python_type_method": {
+        "availability": "installed native projection",
+        "name": "has_iuc_performance",
+        "kind": "method",
+        "signature": "(self, /)",
+        "declaration": "BatchReport.has_iuc_performance(self, /)"
+      },
+      "rust_type_method": {
+        "export": "merlin::upstream::BatchReport",
+        "source_file": "bindings/python/src/upstream/reports/recovery.rs",
+        "symbol": "PyBatchReport",
+        "signature": "pub fn has_iuc_performance(&self) -> bool",
+        "mapping": "Whether this particular immutable run has usable receiver measurements or decoder decisions.",
+        "delegated_operation": "merlin::upstream::BatchReport::has_iuc_performance"
+      },
+      "report_contract": {
+        "python_return": "bool",
+        "scope": "Whether this particular immutable run has usable receiver measurements or decoder decisions."
+      },
+      "status": "status.native"
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "merlin::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.third-party.iuc",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-IUC-PERF-02",
+        "REQ-API-US-THIRDPARTY-01"
+      ],
+      "checklist": [
+        "IUC-PERF-API",
+        "API-US-THIRDPARTY-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/iuc_performance.rs::mixed_25_and_50_khz_runs_preserve_physical_holes_pilots_and_group_boundaries",
+          "crates/ofdma/tests/iuc_performance.rs::uniform_iuc_thirteen_nonbyte_source_and_prior_run_stay_associated",
+          "crates/ofdma/tests/iuc_performance.rs::awgn_and_frequency_selective_channel_match_individually_indexed_complex_pairs",
+          "crates/ofdma/tests/iuc_performance.rs::decoder_only_failures_keep_actual_iterations_independent_source_and_no_fabricated_mer",
+          "crates/ofdma/tests/iuc_performance.rs::configured_targets_use_accepted_power_domain_and_preserve_dynamic_and_missing_scope",
+          "crates/ofdma/tests/iuc_performance.rs::unassigned_and_zero_loaded_bins_keep_distinct_roles_and_never_acquire_mer",
+          "crates/ofdma/tests/iuc_performance.rs::corrected_words_are_counted_from_actual_hard_decision_changes"
+        ],
+        "python": {
+          "status": "Installed native wheel checked against the public Rust owner.",
+          "cases": [
+            "bindings/python/tests/test_upstream_iuc_performance.py::UpstreamIucPerformanceTests.test_report_identity_owned_window_and_scope_match_native_ledgers",
+            "bindings/python/tests/test_upstream_iuc_performance.py::UpstreamIucPerformanceTests.test_unobserved_run_and_destructive_channel_have_different_availability",
+            "bindings/python/tests/test_upstream_iuc_performance.py::UpstreamIucPerformanceTests.test_changing_reference_uses_the_first_playback_symbol_of_the_run",
+            "bindings/python/tests/test_upstream_iuc_performance.py::UpstreamIucPerformanceTests.test_full_rust_and_installed_python_results_agree_on_each_physical_carrier"
+          ]
+        }
+      },
+      "evidence": "evidence.third-party-upstream",
+      "operation": "merlin.upstream.BatchReport.iuc_performance",
+      "python_type_method": {
+        "availability": "installed native projection",
+        "name": "iuc_performance",
+        "kind": "method",
+        "signature": "(self, /, first_carrier=0, carrier_count=0)",
+        "declaration": "BatchReport.iuc_performance(self, /, first_carrier=0, carrier_count=0)"
+      },
+      "rust_type_method": {
+        "export": "merlin::upstream::BatchReport",
+        "source_file": "bindings/python/src/upstream/reports/recovery.rs",
+        "symbol": "PyBatchReport",
+        "signature": "pub fn iuc_performance( &self, first_carrier: usize, carrier_count: usize, ) -> PhyResult<IucPerformanceSnapshot>",
+        "mapping": "Full or windowed physical carriers with actual MER, configured RxMER, modulation/pilots, separate whole-run FEC, LDPC and source verification.",
+        "delegated_operation": "merlin::upstream::BatchReport::iuc_performance"
+      },
+      "report_contract": {
+        "python_return": "dict",
+        "scope": "Full or windowed physical carriers with actual MER, configured RxMER, modulation/pilots, separate whole-run FEC, LDPC and source verification."
+      },
+      "status": "status.native"
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "pnm_input::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.measurement",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-US-RXMER-EDIT-01",
+        "REQ-API-US-THIRDPARTY-01"
+      ],
+      "checklist": [
+        "US-RXMER-EDIT-01",
+        "API-US-THIRDPARTY-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs::measured_derivative_reopens_in_both_numerologies_and_preserves_all_original_bytes",
+          "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs::measured_multisource_edits_reject_foreign_stale_tampered_or_recursive_inputs",
+          "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs::measured_edits_export_the_exact_admitted_wire_header_for_opaque_ccap_identities"
+        ],
+        "python": {
+          "status": "Installed native wheel checked against the public Rust owner.",
+          "cases": [
+            "bindings/python/tests/test_loaded_rxmer_design.py::LoadedRxmerDesignTests.test_edit_preview_apply_and_restore"
+          ]
+        }
+      },
+      "evidence": "evidence.third-party-upstream",
+      "operation": "merlin.upstream.MeasuredExperiment.from_json",
+      "python_type_method": {
+        "availability": "installed native projection",
+        "name": "from_json",
+        "kind": "method",
+        "signature": "(document)",
+        "declaration": "MeasuredExperiment.from_json(document)"
+      },
+      "rust_type_method": {
+        "export": "pnm_input::upstream::MeasuredExperiment",
+        "source_file": "bindings/python/src/upstream/measured_experiment.rs",
+        "symbol": "PyMeasuredExperiment",
+        "signature": "pub fn from_json(bytes: &[u8]) -> ApiResult<Self>",
+        "mapping": "Bounded parser and admission of one original or source-preserving edited measurement plan, retaining input bytes.",
+        "delegated_operation": "pnm_input::upstream::MeasuredExperiment::from_json"
+      },
+      "report_contract": {
+        "python_return": "MeasuredExperiment",
+        "scope": "Bounded parser and admission of one original or source-preserving edited measurement plan, retaining input bytes."
+      },
+      "status": "status.native"
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "pnm_input::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.measurement",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-US-RXMER-EDIT-01",
+        "REQ-API-US-THIRDPARTY-01"
+      ],
+      "checklist": [
+        "US-RXMER-EDIT-01",
+        "API-US-THIRDPARTY-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs::measured_derivative_reopens_in_both_numerologies_and_preserves_all_original_bytes",
+          "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs::measured_multisource_edits_reject_foreign_stale_tampered_or_recursive_inputs",
+          "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs::measured_edits_export_the_exact_admitted_wire_header_for_opaque_ccap_identities"
+        ],
+        "python": {
+          "status": "Installed native wheel checked against the public Rust owner.",
+          "cases": [
+            "bindings/python/tests/test_loaded_rxmer_design.py::LoadedRxmerDesignTests.test_edit_preview_apply_and_restore"
+          ]
+        }
+      },
+      "evidence": "evidence.third-party-upstream",
+      "operation": "merlin.upstream.MeasuredExperiment.rxmer_source_design",
+      "python_type_method": {
+        "availability": "installed native projection",
+        "name": "rxmer_source_design",
+        "kind": "method",
+        "signature": "(self, /, source_id)",
+        "declaration": "MeasuredExperiment.rxmer_source_design(self, /, source_id)"
+      },
+      "rust_type_method": {
+        "export": "pnm_input::upstream::MeasuredExperiment",
+        "source_file": "bindings/python/src/upstream/measured_experiment.rs",
+        "symbol": "PyMeasuredExperiment",
+        "signature": "pub fn rxmer_source_design(&self, source_id: u64) -> ApiResult<String>",
+        "mapping": "Owned editable design bound to the selected measured source identity, original grid and current readings.",
+        "delegated_operation": "pnm_input::upstream::MeasuredExperiment::rxmer_source_design"
+      },
+      "report_contract": {
+        "python_return": "str",
+        "scope": "Owned editable design bound to the selected measured source identity, original grid and current readings."
+      },
+      "status": "status.native"
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "pnm_input::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.measurement",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-US-RXMER-EDIT-01",
+        "REQ-API-US-THIRDPARTY-01"
+      ],
+      "checklist": [
+        "US-RXMER-EDIT-01",
+        "API-US-THIRDPARTY-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs::measured_derivative_reopens_in_both_numerologies_and_preserves_all_original_bytes",
+          "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs::measured_multisource_edits_reject_foreign_stale_tampered_or_recursive_inputs",
+          "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs::measured_edits_export_the_exact_admitted_wire_header_for_opaque_ccap_identities"
+        ],
+        "python": {
+          "status": "Installed native wheel checked against the public Rust owner.",
+          "cases": [
+            "bindings/python/tests/test_loaded_rxmer_design.py::LoadedRxmerDesignTests.test_edit_preview_apply_and_restore"
+          ]
+        }
+      },
+      "evidence": "evidence.third-party-upstream",
+      "operation": "merlin.upstream.MeasuredExperiment.to_json",
+      "python_type_method": {
+        "availability": "installed native projection",
+        "name": "to_json",
+        "kind": "method",
+        "signature": "(self, /)",
+        "declaration": "MeasuredExperiment.to_json(self, /)"
+      },
+      "rust_type_method": {
+        "export": "pnm_input::upstream::MeasuredExperiment",
+        "source_file": "bindings/python/src/upstream/measured_experiment.rs",
+        "symbol": "PyMeasuredExperiment",
+        "signature": "pub fn to_json(&self) -> ApiResult<String>",
+        "mapping": "Owned bounded serialization of original or derived measured input, preserving its original source identity.",
+        "delegated_operation": "pnm_input::upstream::MeasuredExperiment::to_json"
+      },
+      "report_contract": {
+        "python_return": "str",
+        "scope": "Owned bounded serialization of original or derived measured input, preserving its original source identity."
+      },
+      "status": "status.native"
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "pnm_input::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.measurement",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-US-RXMER-EDIT-01",
+        "REQ-API-US-THIRDPARTY-01"
+      ],
+      "checklist": [
+        "US-RXMER-EDIT-01",
+        "API-US-THIRDPARTY-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs::measured_derivative_reopens_in_both_numerologies_and_preserves_all_original_bytes",
+          "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs::measured_multisource_edits_reject_foreign_stale_tampered_or_recursive_inputs",
+          "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs::measured_edits_export_the_exact_admitted_wire_header_for_opaque_ccap_identities"
+        ],
+        "python": {
+          "status": "Installed native wheel checked against the public Rust owner.",
+          "cases": [
+            "bindings/python/tests/test_loaded_rxmer_design.py::LoadedRxmerDesignTests.test_edit_preview_apply_and_restore"
+          ]
+        }
+      },
+      "evidence": "evidence.third-party-upstream",
+      "operation": "merlin.upstream.MeasuredExperiment.with_rxmer_source_design",
+      "python_type_method": {
+        "availability": "installed native projection",
+        "name": "with_rxmer_source_design",
+        "kind": "method",
+        "signature": "(self, /, source_id, design)",
+        "declaration": "MeasuredExperiment.with_rxmer_source_design(self, /, source_id, design)"
+      },
+      "rust_type_method": {
+        "export": "pnm_input::upstream::MeasuredExperiment",
+        "source_file": "bindings/python/src/upstream/measured_experiment.rs",
+        "symbol": "PyMeasuredExperiment",
+        "signature": "pub fn with_rxmer_source_design( &self, source_id: u64, design: &str, ) -> ApiResult<Self>",
+        "mapping": "New admitted measured derivative for one selected source with its original binary and other sources preserved. Stale source bindings reject.",
+        "delegated_operation": "pnm_input::upstream::MeasuredExperiment::with_rxmer_source_design"
+      },
+      "report_contract": {
+        "python_return": "MeasuredExperiment",
+        "scope": "New admitted measured derivative for one selected source with its original binary and other sources preserved. Stale source bindings reject."
+      },
+      "status": "status.native"
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "merlin::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.configuration",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-US-PILOT-VIEW-01",
+        "REQ-API-US-THIRDPARTY-01"
+      ],
+      "checklist": [
+        "US-PILOT-API",
+        "API-US-THIRDPARTY-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/pilot_viewer_vectors.rs::every_printed_ordinary_data_mask_has_the_independent_known_and_complementary_positions",
+          "crates/ofdma/tests/pilot_viewer_vectors.rs::mixed_projects_match_literal_physical_bins_pattern_groups_holes_and_unscheduled_selection",
+          "crates/ofdma/tests/pilot_viewer_vectors.rs::zero_loading_sparse_grant_edges_and_a_missing_rf_origin_stay_distinguishable",
+          "crates/ofdma/tests/pilot_viewer_vectors.rs::full_fft_aggregation_bounds_output_and_recovers_the_independent_unaggregated_counts"
+        ],
+        "python": {
+          "status": "Installed native wheel checked against the public Rust owner.",
+          "cases": [
+            "bindings/python/tests/test_upstream_pilot_pattern.py::UpstreamPilotPatternTests.test_advertised_unscheduled_iuc_is_passive_and_payload_plan_is_unchanged",
+            "bindings/python/tests/test_upstream_pilot_pattern.py::UpstreamPilotPatternTests.test_physical_location_matches_profile_frequency_and_group_for_both_modes",
+            "bindings/python/tests/test_upstream_pilot_pattern.py::UpstreamPilotPatternTests.test_typed_baseband_and_request_errors",
+            "bindings/python/tests/test_upstream_pilot_pattern.py::UpstreamPilotPatternTests.test_scheduled_pilots_match_separate_rust_resource_plan_for_each_coordinate"
+          ]
+        }
+      },
+      "evidence": "evidence.third-party-upstream",
+      "operation": "merlin.upstream.PilotPatternSnapshot.to_json",
+      "python_type_method": {
+        "availability": "installed native projection",
+        "name": "to_json",
+        "kind": "method",
+        "signature": "(self, /)",
+        "declaration": "PilotPatternSnapshot.to_json(self, /)"
+      },
+      "rust_type_method": {
+        "export": "merlin::upstream::PilotPatternSnapshot",
+        "source_file": "bindings/python/src/upstream/simulation/grid.rs",
+        "symbol": "PyPilotPatternSnapshot",
+        "signature": "pub fn to_json(&self) -> ApiResult<String>",
+        "mapping": "Bounded native JSON serialization of the same owned pilot projection, including physical coordinates, counts and missing detail.",
+        "delegated_operation": "merlin::upstream::PilotPatternSnapshot::to_json"
+      },
+      "report_contract": {
+        "python_return": "str",
+        "scope": "Bounded native JSON serialization of the same owned pilot projection, including physical coordinates, counts and missing detail."
+      },
+      "status": "status.native"
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "merlin::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.measurement",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-US-RXMER-VIEW-01",
+        "REQ-API-US-THIRDPARTY-01"
+      ],
+      "checklist": [
+        "US-RXMER-VIEW-01",
+        "API-US-THIRDPARTY-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/measurement_playback.rs::configured_rxmer_preserves_original_and_effective_grids_before_execution"
+        ],
+        "python": {
+          "status": "Installed native wheel checked against the public Rust owner.",
+          "cases": [
+            "bindings/python/tests/test_configured_rxmer.py::ConfiguredRxmerTests.test_accepted_reference_matches_each_original_during_idle_inspection",
+            "bindings/python/tests/test_configured_rxmer.py::ConfiguredRxmerTests.test_ideal_project_has_no_configured_input"
+          ]
+        }
+      },
+      "evidence": "evidence.third-party-upstream",
+      "operation": "merlin.upstream.Simulation.configured_rxmer",
+      "python_type_method": {
+        "availability": "installed native projection",
+        "name": "configured_rxmer",
+        "kind": "method",
+        "signature": "(self, /, source_index=None, symbol=0)",
+        "declaration": "Simulation.configured_rxmer(self, /, source_index=None, symbol=0)"
+      },
+      "rust_type_method": {
+        "export": "merlin::upstream::Simulation",
+        "source_file": "bindings/python/src/upstream/simulation/rxmer.rs",
+        "symbol": "PySimulation",
+        "signature": "pub fn configured_rxmer( &self, source_index: Option<usize>, symbol: usize, ) -> ApiResult<Option<ConfiguredRxmerSnapshot>>",
+        "mapping": "Accepted original source or effective playback at the requested symbol. Retains native FFT coordinates and unavailable dB readings, or is absent.",
+        "delegated_operation": "merlin::upstream::Simulation::configured_rxmer"
+      },
+      "report_contract": {
+        "python_return": "Optional[dict]",
+        "scope": "Accepted original source or effective playback at the requested symbol. Retains native FFT coordinates and unavailable dB readings, or is absent."
+      },
+      "status": "status.native"
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "merlin::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.configuration",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-US-PILOT-VIEW-01",
+        "REQ-API-US-THIRDPARTY-01"
+      ],
+      "checklist": [
+        "US-PILOT-API",
+        "API-US-THIRDPARTY-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/pilot_viewer_vectors.rs::every_printed_ordinary_data_mask_has_the_independent_known_and_complementary_positions",
+          "crates/ofdma/tests/pilot_viewer_vectors.rs::mixed_projects_match_literal_physical_bins_pattern_groups_holes_and_unscheduled_selection",
+          "crates/ofdma/tests/pilot_viewer_vectors.rs::zero_loading_sparse_grant_edges_and_a_missing_rf_origin_stay_distinguishable",
+          "crates/ofdma/tests/pilot_viewer_vectors.rs::full_fft_aggregation_bounds_output_and_recovers_the_independent_unaggregated_counts"
+        ],
+        "python": {
+          "status": "Installed native wheel checked against the public Rust owner.",
+          "cases": [
+            "bindings/python/tests/test_upstream_pilot_pattern.py::UpstreamPilotPatternTests.test_advertised_unscheduled_iuc_is_passive_and_payload_plan_is_unchanged",
+            "bindings/python/tests/test_upstream_pilot_pattern.py::UpstreamPilotPatternTests.test_physical_location_matches_profile_frequency_and_group_for_both_modes",
+            "bindings/python/tests/test_upstream_pilot_pattern.py::UpstreamPilotPatternTests.test_typed_baseband_and_request_errors",
+            "bindings/python/tests/test_upstream_pilot_pattern.py::UpstreamPilotPatternTests.test_scheduled_pilots_match_separate_rust_resource_plan_for_each_coordinate"
+          ]
+        }
+      },
+      "evidence": "evidence.third-party-upstream",
+      "operation": "merlin.upstream.Simulation.pilot_pattern",
+      "python_type_method": {
+        "availability": "installed native projection",
+        "name": "pilot_pattern",
+        "kind": "method",
+        "signature": "(self, /, iuc, mode='configured', frame_index=0, first_symbol=0, symbol_count=1, first_carrier=0, carrier_count=0, max_cells=16384)",
+        "declaration": "Simulation.pilot_pattern(self, /, iuc, mode='configured', frame_index=0, first_symbol=0, symbol_count=1, first_carrier=0, carrier_count=0, max_cells=16384)"
+      },
+      "rust_type_method": {
+        "export": "merlin::upstream::Simulation",
+        "source_file": "bindings/python/src/upstream/simulation/grid.rs",
+        "symbol": "PySimulation",
+        "signature": "pub fn pilot_pattern( &self, iuc: u8, mode: PilotPatternMode, request: ResourceGridRequest, ) -> ApiResult<PilotPatternSnapshot>",
+        "mapping": "Owned configured or scheduled pilot roles for the specified IUC and bounded physical window, before waveform execution.",
+        "delegated_operation": "merlin::upstream::Simulation::pilot_pattern"
+      },
+      "report_contract": {
+        "python_return": "PilotPatternSnapshot",
+        "scope": "Owned configured or scheduled pilot roles for the specified IUC and bounded physical window, before waveform execution."
+      },
+      "status": "status.native"
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "pnm_input::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.measurement",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-US-RXMER-EDIT-01",
+        "REQ-API-US-THIRDPARTY-01"
+      ],
+      "checklist": [
+        "US-RXMER-EDIT-01",
+        "API-US-THIRDPARTY-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs::synthetic_edit_preserves_native_precision_and_every_other_selection_field"
+        ],
+        "python": {
+          "status": "Installed native wheel checked against the public Rust owner.",
+          "cases": [
+            "bindings/python/tests/test_loaded_rxmer_design.py::LoadedRxmerDesignTests.test_synthetic_source_edit_preserves_other_input_missing_bins_and_playback"
+          ]
+        }
+      },
+      "evidence": "evidence.third-party-upstream",
+      "operation": "merlin.upstream.SyntheticRxmerCapture.apply_to_configuration_source",
+      "python_type_method": {
+        "availability": "installed native projection",
+        "name": "apply_to_configuration_source",
+        "kind": "method",
+        "signature": "(document, source_id, design)",
+        "declaration": "SyntheticRxmerCapture.apply_to_configuration_source(document, source_id, design)"
+      },
+      "rust_type_method": {
+        "export": "pnm_input::upstream::SyntheticRxmerCapture",
+        "source_file": "bindings/python/src/upstream/synthetic_rxmer.rs",
+        "symbol": "PySyntheticRxmerCapture",
+        "signature": "pub fn apply_to_configuration_source( document: &ConfigurationDocument, source_id: u64, design: &str, ) -> ApiResult<ConfigurationDocument>",
+        "mapping": "Independent configuration with one selected native synthetic input edited, preserving all other sources, playback and original document.",
+        "delegated_operation": "pnm_input::upstream::SyntheticRxmerCapture::apply_to_configuration_source"
+      },
+      "report_contract": {
+        "python_return": "ConfigurationDocument",
+        "scope": "Independent configuration with one selected native synthetic input edited, preserving all other sources, playback and original document."
+      },
+      "status": "status.native"
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "pnm_input::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.measurement",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-US-RXMER-EDIT-01",
+        "REQ-API-US-THIRDPARTY-01"
+      ],
+      "checklist": [
+        "US-RXMER-EDIT-01",
+        "API-US-THIRDPARTY-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs::synthetic_edit_preserves_native_precision_and_every_other_selection_field"
+        ],
+        "python": {
+          "status": "Installed native wheel checked against the public Rust owner.",
+          "cases": [
+            "bindings/python/tests/test_loaded_rxmer_design.py::LoadedRxmerDesignTests.test_synthetic_source_edit_preserves_other_input_missing_bins_and_playback"
+          ]
+        }
+      },
+      "evidence": "evidence.third-party-upstream",
+      "operation": "merlin.upstream.SyntheticRxmerCapture.configuration_source_design",
+      "python_type_method": {
+        "availability": "installed native projection",
+        "name": "configuration_source_design",
+        "kind": "method",
+        "signature": "(document, source_id)",
+        "declaration": "SyntheticRxmerCapture.configuration_source_design(document, source_id)"
+      },
+      "rust_type_method": {
+        "export": "pnm_input::upstream::SyntheticRxmerCapture",
+        "source_file": "bindings/python/src/upstream/synthetic_rxmer.rs",
+        "symbol": "PySyntheticRxmerCapture",
+        "signature": "pub fn configuration_source_design( document: &ConfigurationDocument, source_id: u64, ) -> ApiResult<String>",
+        "mapping": "Owned editable design for a single synthetic source of a configuration document, preserving model precision, identity and grid.",
+        "delegated_operation": "pnm_input::upstream::SyntheticRxmerCapture::configuration_source_design"
+      },
+      "report_contract": {
+        "python_return": "str",
+        "scope": "Owned editable design for a single synthetic source of a configuration document, preserving model precision, identity and grid."
+      },
+      "status": "status.native"
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "pnm_input::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.measurement",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-US-RXMER-EDIT-01",
+        "REQ-API-US-THIRDPARTY-01"
+      ],
+      "checklist": [
+        "US-RXMER-EDIT-01",
+        "API-US-THIRDPARTY-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs::measured_derivative_reopens_in_both_numerologies_and_preserves_all_original_bytes",
+          "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs::measured_multisource_edits_reject_foreign_stale_tampered_or_recursive_inputs",
+          "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs::synthetic_edit_preserves_native_precision_and_every_other_selection_field",
+          "crates/pnm-input/tests/upstream_loaded_rxmer_design.rs::measured_edits_export_the_exact_admitted_wire_header_for_opaque_ccap_identities"
+        ],
+        "python": {
+          "status": "Installed native wheel checked against the public Rust owner.",
+          "cases": [
+            "bindings/python/tests/test_loaded_rxmer_design.py::LoadedRxmerDesignTests.test_synthetic_source_edit_preserves_other_input_missing_bins_and_playback",
+            "bindings/python/tests/test_loaded_rxmer_design.py::LoadedRxmerDesignTests.test_edit_preview_apply_and_restore"
+          ]
+        }
+      },
+      "evidence": "evidence.third-party-upstream",
+      "operation": "merlin.upstream.SyntheticRxmerCapture.source_design_readings",
+      "python_type_method": {
+        "availability": "installed native projection",
+        "name": "source_design_readings",
+        "kind": "method",
+        "signature": "(design)",
+        "declaration": "SyntheticRxmerCapture.source_design_readings(design)"
+      },
+      "rust_type_method": {
+        "export": "pnm_input::upstream::SyntheticRxmerCapture",
+        "source_file": "bindings/python/src/upstream/synthetic_rxmer.rs",
+        "symbol": "PySyntheticRxmerCapture",
+        "signature": "pub fn source_design_readings(design: &str) -> ApiResult<Vec<Option<f64>>>",
+        "mapping": "Native source-bound edit preview retaining original physical order, null readings and applicable source precision.",
+        "delegated_operation": "pnm_input::upstream::SyntheticRxmerCapture::source_design_readings"
+      },
+      "report_contract": {
+        "python_return": "list[Optional[float]]",
+        "scope": "Native source-bound edit preview retaining original physical order, null readings and applicable source precision."
+      },
+      "status": "status.native"
     }
   ],
   "native_type_exports": {
@@ -80197,11 +81494,25 @@
         "constructible": false
       },
       {
+        "name": "MeasuredExperiment",
+        "canonical_name": "MeasuredExperiment",
+        "module": "merlin.upstream",
+        "signature": "()",
+        "constructible": false
+      },
+      {
         "name": "Minislot",
         "canonical_name": "Minislot",
         "module": "merlin.upstream",
         "signature": "(first_carrier, loading, pilot_pattern)",
         "constructible": true
+      },
+      {
+        "name": "PilotPatternSnapshot",
+        "canonical_name": "PilotPatternSnapshot",
+        "module": "merlin.upstream",
+        "signature": "()",
+        "constructible": false
       },
       {
         "name": "PreEqBank",
@@ -80868,7 +82179,8 @@
     },
     "docs/development/local/unified-qt-workbench/file-01-options/native/native-exports.json",
     "docs/development/local/unified-qt-workbench/file-01-edited-configuration/native/native-exports.json",
-    "docs/development/local/ofcfg-audit/native-exports.json"
+    "docs/development/local/ofcfg-audit/native-exports.json",
+    "docs/development/local/simulation-control/final-native-reconciled/verified-exports/native-exports.json"
   ],
   "historical_rust_export_corrections": [
     {

@@ -1,0 +1,43 @@
+{
+  "preset_description": "Synthetic 5–204 MHz high-split; nominal 85–181 MHz OFDMA envelope, centered at 133 MHz. Active carrier centers use [85.6, 180.4) MHz on the 50 kHz raster.",
+  "timeout_ms": 300000,
+  "source_id": 1,
+  "association": {
+    "ccap_id_raw": [102, 117, 108, 108, 45, 119, 105, 100, 116, 104, 46, 115, 121, 110, 116, 104, 101, 116, 105, 99, 46, 109, 101, 114, 108, 105, 110, 46, 105, 110, 118, 97, 108, 105, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "if_index": 101,
+    "rpd_id": [0, 0, 0, 0, 0, 0],
+    "rpd_port": 0,
+    "cmts_mac": [2, 0, 0, 0, 0, 2],
+    "earliest_epoch_seconds": 1700000000,
+    "latest_epoch_seconds": 1700000000,
+    "adapter_evidence": "MERLIN synthetic CCAP-OSSI I18 Table 410, MS-octet first, Boolean 0/1. ChaCha8 seed 50181, 32 dB mean, 0.5 dB detrended population SD, -4 dB tilt. SHA-256 a30b66a4d6fa812c07e3b661f68dfc64e50290016adedb8b9a9ee5b76fff68a4."
+  },
+  "options": {
+    "execution_policy": {
+      "mode": "payload",
+      "requested_bits": 8388608
+    },
+    "grants": 1,
+    "maximum_samples": 16777216,
+    "chunk_samples": 997,
+    "timeout_ms": 300000,
+    "retained_points": 12288,
+    "retained_taps": [
+      "TxOutput",
+      "RxInput",
+      "TxGrid",
+      "TxPreEq",
+      "RxFft",
+      "RxEqualized"
+    ]
+  },
+  "receiver_observations": {
+    "maximum_frames": 1,
+    "maximum_scalar_slots": 8192,
+    "soft": {
+      "maximum_cells": 4,
+      "maximum_words": 1,
+      "maximum_word_llrs": 16200
+    }
+  }
+}

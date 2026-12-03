@@ -13,7 +13,8 @@ MANIFESTS = ('crates/merlin/Cargo.toml', 'crates/phy-api/Cargo.toml', 'crates/of
              'crates/cli/Cargo.toml', 'crates/pnm-input/Cargo.toml',
              'bindings/python/Cargo.toml',
              'apps/qt/Cargo.toml')
-LOCKS = ('Cargo.lock', 'apps/qt/Cargo.lock', 'bindings/python/Cargo.lock')
+LOCKS = ('Cargo.lock', 'apps/qt/Cargo.lock', 'bindings/python/Cargo.lock',
+         'examples/api/third-party-upstream-rust/Cargo.lock')
 
 
 def validate(version):

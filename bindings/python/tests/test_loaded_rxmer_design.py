@@ -17,6 +17,34 @@ RUN_PAYLOAD_BYTES = 1_500
 
 
 class LoadedRxmerDesignTests(unittest.TestCase):
+    def test_synthetic_source_edit_preserves_other_input_missing_bins_and_playback(self):
+        fixture = PROJECTS.parents[1] / "cli/upstream/us-synthetic-playback.json"
+        original = fixture.read_bytes()
+        document = upstream.ConfigurationDocument.from_json(original)
+        expected = json.loads(document.to_json())
+        first, selected = expected["simulation"]["synthetic_rxmer"]["sources"]
+        readings = selected["mer_db"]
+        carrier = next(index for index, db in enumerate(readings) if db is not None)
+        self.assertIn(None, readings)
+        api = upstream.SyntheticRxmerCapture
+        draft = json.loads(api.configuration_source_design(document, selected["id"]))
+        self.assertEqual(draft["request"]["values"]["readings_db"], readings)
+        # A native synthetic input retains precision beyond the quarter-dB wire format.
+        edited_db = 36.12345
+        draft["request"]["values"]["readings_db"][carrier] = edited_db
+        encoded = json.dumps(draft)
+        preview = api.source_design_readings(encoded)
+        edited = api.apply_to_configuration_source(document, selected["id"], encoded)
+        self.assertEqual(json.loads(document.to_json()), expected)
+        readings[carrier] = edited_db
+        self.assertEqual(preview, readings)
+        self.assertEqual(json.loads(edited.to_json()), expected)
+        self.assertEqual(edited.original_bytes(), original)
+        with self.assertRaises(upstream.ApiError):
+            api.apply_to_configuration_source(edited, selected["id"], encoded)
+        with self.assertRaises(upstream.ApiError):
+            api.apply_to_configuration_source(document, first["id"], encoded)
+
     def test_edit_preview_apply_and_restore(self):
         for spacing in ("25khz", "50khz"):
             with self.subTest(spacing=spacing):

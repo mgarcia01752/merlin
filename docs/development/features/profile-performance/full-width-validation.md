@@ -138,7 +138,7 @@ Executed: `scripts/cargo-local.sh clippy --manifest-path apps/qt/Cargo.toml --al
 
 ## Third party
 
-[API-US-THIRDPARTY-01](../../checklist.md#task-api-us-thirdparty-01) is deferred. Existing per-operation Rust and installed Python coverage is the starting point for the separately authorized standalone application milestone.
+[API-US-THIRDPARTY-01](../../checklist.md#task-api-us-thirdparty-01) was deferred during the original desktop milestone. The authorized [standalone acceptance record](third-party-api.md) now owns the independent consumer results, installations and runnable examples.
 
 ## Selectable IUC master projects
 

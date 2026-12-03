@@ -1,0 +1,18 @@
+# Copyright 2026 MERLIN contributors
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "merlin-upstream-consumer"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "Apache-2.0"
+publish = false
+
+# This is a standalone consumer, independently of MERLIN's workspace membership.
+[workspace]
+resolver = "2"
+
+[dependencies]
+merlin = { path = "../../../crates/merlin", default-features = false, features = ["native-input"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"

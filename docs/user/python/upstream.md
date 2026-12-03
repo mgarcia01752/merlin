@@ -125,3 +125,5 @@ The [configured response diagnostic](../upstream/response.md) is available on an
 idle Simulation and frozen BatchReport. It distinguishes admitted C, deterministic
 H and their composite, with optional complete periodic impulse data. It does not
 replace actual received-pilot estimates or calculate science in Python.
+
+[Run the full-width upstream experiment from a standalone Rust or installed Python application](../api/third-party-upstream.md) covers both programmatic configuration and loading a saved workbench.
