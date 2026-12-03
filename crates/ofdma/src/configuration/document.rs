@@ -144,6 +144,54 @@ impl ConfigurationDocument {
             )
     }
 
+    /// Applies one requested transmitting profile to this synthetic one-CM schedule.
+    ///
+    /// # Arguments
+    /// * `iuc` - An advertised data profile in the selected preset.
+    /// # Returns
+    /// A candidate with the same RF, source, receiver and grant geometry. A synthetic
+    /// registered singleton assignment follows the selection. Explicit pairs and
+    /// pre-registration retain their existing assignment rules.
+    /// # Errors
+    /// Captured MAP/P-MAP, unsupported scheduling, unavailable IUC or invalid
+    /// resulting configuration. This operation never mutates the original.
+    pub fn with_synthetic_transmit_iuc(&self, iuc: u8) -> ApiResult<Self> {
+        let mut candidate = self.clone();
+        let preset = candidate
+            .presets
+            .iter_mut()
+            .find(|preset| preset.id == candidate.selected_preset)
+            .ok_or_else(|| invalid("configuration.selection"))?;
+        if candidate.simulation.mode != "scheduled_data"
+            || preset.map.is_some()
+            || preset.probe_map.is_some()
+        {
+            return Err(PhyError::Unsupported {
+                field: "configuration.execution_mode",
+            }
+            .into());
+        }
+        if !preset
+            .channel
+            .bursts
+            .iter()
+            .any(|burst| burst.iuc == iuc && burst.data_profile.is_some())
+        {
+            return Err(invalid("profile.unadvertised_iuc").into());
+        }
+        if preset.assignment.registered
+            && preset.assignment.assigned_iucs.as_slice() == [candidate.simulation.selected_iuc]
+        {
+            preset.assignment.assigned_iucs[0] = iuc;
+        }
+        candidate.simulation.selected_iuc = iuc;
+        let (_, _, preview) = candidate.prepare_with_preview()?;
+        if !preview.grant_plan.transmit {
+            return Err(invalid("grant.no_transmit").into());
+        }
+        Ok(candidate)
+    }
+
     /// Parses a borrowed UTF-8 JSON document, bounded to 16 MiB before decoding.
     ///
     /// Returns an owned source-valid inventory; unknown typed fields, versions,

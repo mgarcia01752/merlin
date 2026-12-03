@@ -1120,7 +1120,7 @@ implementation. None earned graphical acceptance.
 ## Unified Qt presentation refinements
 
 <a id="task-us-cmts-rx-ui-01"></a>
-- [ ] **US-CMTS-RX-UI-01** Present the graphical CMTS receiver and observed stages.
+- [x] **US-CMTS-RX-UI-01** Present the graphical CMTS receiver and observed stages.
   Requirements: [REQ-US-CMTS-RX-UI-01](../requirements.md#req-us-cmts-rx-ui-01).
   Architecture: [CMTS Receiver Workbench](../architecture.md#upstream-cmts-receiver-workbench).
   Dependencies: [US-CM-TX-UI-01](#task-us-cm-tx-ui-01), [UIU-US-04](#task-uiu-us-04).
@@ -1128,7 +1128,17 @@ implementation. None earned graphical acceptance.
   Tests: [navigation](../../apps/qt/tests/upstream/tst_upstream_workbench.qml), [adapter tests](../../apps/qt/src/upstream/workbench/instruments/receiver_tests.rs).
   Acceptance: Inspect real full-width runs at both spacings, clean and high-UFEC outcomes, partial history, replacement, stage routes, native dark/light and compact screenshots. User implementation review required.
   Revision: 2026-12-02. Verify a single right-to-left row, physical arrow-key navigation, compact pre-run state and aligned observation cards at 960 px and the reviewed intermediate width.
-  Evidence: [stage mapping](features/ofdma/receiver.md#graphical-cmts-receiver) and [native results](features/ofdma/receiver.md#native-receiver-review). The [single-row revision](features/ofdma/receiver.md#single-row-receiver-layout-revision) tracks the updated visual checkpoint. User implementation review pending.
+  Evidence: [stage mapping](features/ofdma/receiver.md#graphical-cmts-receiver) and [native results](features/ofdma/receiver.md#native-receiver-review). The [single-row revision](features/ofdma/receiver.md#single-row-receiver-layout-revision) tracks the updated visual checkpoint. User approved the receiver implementation in the WB-US-IUC-SELECT-01 brief.
+
+<a id="task-wb-us-iuc-select-01"></a>
+- [ ] **WB-US-IUC-SELECT-01** Select one advertised IUC directly on the upstream workbench.
+  Requirements: [REQ-WB-US-IUC-SELECT-01](../requirements.md#req-wb-us-iuc-select-01).
+  Architecture: [Upstream transmitting IUC](../architecture.md#upstream-workbench-transmit-iuc).
+  Dependencies: [WB-US-TEST-07](#task-wb-us-test-07), [US-CMTS-RX-UI-01](#task-us-cmts-rx-ui-01).
+  Implementation: [one-CM grant edit](../../crates/ofdma/src/configuration/document.rs), [measured input edit](../../crates/pnm-input/src/upstream/association/derived.rs), [transaction](../../apps/qt/src/upstream/workbench/transmit_iuc.rs), [native bridge](../../apps/qt/src/bridge/upstream_session.rs), [run controls](../../apps/qt/qml/shell/directions/DirectionRunControls.qml).
+  Tests: [adoption and rollback](../../apps/qt/src/upstream/workbench/transmit_iuc_tests.rs), [keyboard selection](../../apps/qt/tests/shell/tst_shell_host.qml), [native selector and receiver](../../apps/qt/tests/iuc_selection_review.py), [Python project admission](../../bindings/python/tests/test_full_width_workbenches.py).
+  Acceptance: Drive the selector across all five IUCs at both spacings. Verify accepted assignment and preview, independent terminal evidence, rejected and busy selection, and Save As/Open at IUC 13 followed by Start.
+  Evidence: [Native selector, receiver, persistence and scientific results](features/profile-performance/full-width-validation.md#selectable-iuc-master-projects). Implementation and automated acceptance passed. Only user implementation review remains open.
 
 <a id="task-us-cm-tx-ui-01"></a>
 - [x] **US-CM-TX-UI-01** Present the CM transmitter stages and their actual observations.

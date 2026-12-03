@@ -1,6 +1,10 @@
 # Full-width upstream IUC Performance
 
-Each file is a complete one-modem upstream experiment inside the 5–204 MHz high split. Choose **File → Open**, select a project, press **Start**, then open **CMTS Receiver → IUC Performance**. Each file requests exactly 1,048,576 bytes. Its five advertised profiles cover the same frequencies. Only the selected IUC transmits.
+Open the [25 kHz master](25khz/master.merlin.json) or [50 kHz master](50khz/master.merlin.json) with **File → Open**. Choose **Transmit IUC** beside **Start**. **Plan / progress** shows the admitted grant allocation for the next 1,048,576-byte run. Press **Start**, then open **CMTS Receiver → IUC Performance** to inspect the transmitted profile and its receiver results.
+
+Both masters start with IUC 9. Once a run finishes, choose another profile in the same project. All five advertised profiles cover the same frequencies and reuse the same embedded RxMER within a numerology. Each selection schedules one modem with one IUC. **File → Save As** saves the accepted selection for the next session.
+
+The individual projects below preserve each original starting configuration for regression and reproduction.
 
 | Selected IUC | Modulation | 25 kHz project | 50 kHz project |
 | ---: | --- | --- | --- |

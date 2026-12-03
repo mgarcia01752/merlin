@@ -13,6 +13,7 @@
 //! preparation, worker/transport and presentation owners remain separate work. This
 //! component and its QObject registration do not establish aggregate acceptance.
 mod session;
+mod transmit_iuc;
 pub(crate) use session::ProjectSource;
 pub(crate) mod workbench;
 

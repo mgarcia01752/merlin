@@ -67,6 +67,7 @@ pub(crate) struct MeasuredInputInfo {
 pub struct PreparedSession {
     /// Accepted residual input presence for the canvas while the worker owns the session.
     pub(crate) uses_rxmer: bool,
+    pub(super) transmit_iuc: super::transmit_iuc::Inventory,
     session: SharedSession,
     budget: RetentionBudget,
     measured_input: Option<MeasuredInputInfo>,
@@ -350,6 +351,26 @@ impl PreparedSession {
         Self::retain_simulation(simulation, budget, Some(inventory), Some(measured_source))
     }
 
+    /// Plans the complete accepted policy on this unpublished, idle candidate.
+    /// # Returns
+    /// Backend-derived allocation and payload counters for atomic publication.
+    /// # Errors
+    /// Public resource or scheduling rejection before any project revision changes.
+    pub(crate) fn execution_plan(&self) -> Result<merlin::common::ExecutionPlan, String> {
+        let storage = self
+            .session
+            .value()
+            .lock()
+            .unwrap_or_else(|error| error.into_inner());
+        let simulation = storage
+            .simulation
+            .as_ref()
+            .ok_or("Upstream candidate is busy.")?;
+        simulation
+            .execution_plan(simulation.options().execution_policy)
+            .map_err(|error| error.to_string())
+    }
+
     fn retain_simulation(
         simulation: Simulation,
         budget: &RetentionBudget,
@@ -366,12 +387,15 @@ impl PreparedSession {
         let uses_rxmer = simulation
             .configuration()
             .is_some_and(|config| config.rxmer.is_some());
+        let transmit_iuc =
+            super::transmit_iuc::Inventory::from_simulation(&simulation, measured_input);
         let session = Arc::new(reservation.retain(Mutex::new(SessionStorage {
             simulation: Some(simulation),
             measured_source,
         })));
         Ok(Self {
             uses_rxmer,
+            transmit_iuc,
             session,
             budget: budget.clone(),
             measured_input,

@@ -18,6 +18,7 @@ mod observation_policy;
 mod preparation;
 mod presentation;
 mod project;
+mod transmit_iuc;
 pub(crate) use captures::MAX_DESIGN_OUTPUT_NAME_CHARACTERS;
 pub(crate) use captures::{Family as CaptureFamily, MAX_CAPTURE_FAMILY_CHARACTERS};
 pub(crate) use drafts::{MAX_DRAFT_CHANGE_BYTES, MAX_DRAFT_ID_CHARACTERS};
@@ -64,6 +65,7 @@ pub(crate) struct Model {
     preparation_cancelled: bool,
     key: Option<SessionKey>,
     accepted_rxmer: bool,
+    transmit_iuc: super::transmit_iuc::Inventory,
     report: Option<(RunToken, RetainedReport)>,
     // A failed new worker must never make a previous run current again.
     last_dispatched_run: Option<RunToken>,
@@ -109,6 +111,7 @@ impl Model {
             preparation_cancelled: false,
             key: None,
             accepted_rxmer: false,
+            transmit_iuc: Default::default(),
             report: None,
             last_dispatched_run: None,
             error: WorkerFailure::default(),
@@ -538,6 +541,10 @@ impl Model {
     /// * `key` - New upstream identity from the successful application transaction.
     /// * `session` - Prepared scientific owner, or None for a blank project.
     fn install_session(&mut self, key: SessionKey, session: Option<PreparedSession>) {
+        self.transmit_iuc = session
+            .as_ref()
+            .map(|prepared| prepared.transmit_iuc)
+            .unwrap_or_default();
         self.accepted_rxmer = session.as_ref().is_some_and(|prepared| prepared.uses_rxmer);
         self.key = session.as_ref().map(|_| key);
         self.controller = session.map(|prepared| {

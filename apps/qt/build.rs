@@ -111,6 +111,7 @@ fn main() {
                     "qml/validation/ExecutionReviewProbe.qml",
                     "qml/validation/CmTransmitterReviewProbe.qml",
                     "qml/validation/CmtsReceiverReviewProbe.qml",
+                    "qml/validation/IucSelectionReviewProbe.qml",
                     "qml/validation/OfdmaWorkspaceProbe.qml",
                     "qml/validation/UpstreamExecutionProbe.qml",
                     "qml/validation/UpstreamInputsProbe.qml",

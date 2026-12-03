@@ -16,6 +16,8 @@ The MERLIN RxMER Designer draws seeded Gaussian variation using ChaCha8 on conse
 
 The capture header uses integrated CCAP identity, one observation, and pre-equalization disabled. Native measured-experiment association applies each decoded target under the single-source policy. The channel has unity propagation and reset-unity pre-equalization. The saved workbench uses the same frame-flat pilot estimator and maximum of 50 LDPC iterations for every IUC.
 
+The [selectable masters](../../../workbench/upstream/full-width-iuc-performance/README.md) use the exact initial IUC 9 document and embedded capture for their spacing. The exporter writes each master alongside the five individual fixtures.
+
 ## Reproduce the artifacts
 
 From a configured MERLIN development checkout, run the native input generator and desktop Save exporter. Each command requires a fresh output directory to preserve prior files. Qt compilation uses the same SDK selection as the desktop build helper.

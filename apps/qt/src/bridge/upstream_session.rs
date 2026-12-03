@@ -35,6 +35,10 @@ pub mod bridge {
         #[qinvokable]
         fn execution_status(self: &UpstreamSession) -> QString;
 
+        /// Requests native admission of one advertised IUC for the next upstream run.
+        #[qinvokable]
+        fn select_transmit_iuc(self: Pin<&mut UpstreamSession>, iuc: i32) -> QString;
+
         /// Queues a bounded synthetic CMTS design through the public Rust API.
         /// # Arguments
         /// * `request` - Versioned design JSON; no computed data comes from QML.
@@ -296,6 +300,21 @@ impl UpstreamSessionRust {
 }
 
 impl bridge::UpstreamSession {
+    /// Queues a single-modem selection against the accepted upstream project.
+    /// # Arguments
+    /// * `iuc` - Advertised interval usage code chosen on the workbench.
+    /// # Returns
+    /// Empty after dispatch, or the original admission error for the UI.
+    pub fn select_transmit_iuc(mut self: core::pin::Pin<&mut Self>, iuc: i32) -> QString {
+        let mut owner = self.as_mut().rust_mut();
+        let Some(model) = owner.ensure_model() else {
+            return QString::from(
+                crate::shared::presentation::constants::RUNTIME_MODEL_ADMISSION_MESSAGE,
+            );
+        };
+        QString::from(model.select_transmit_iuc(iuc).err().unwrap_or_default())
+    }
+
     /// Queues finite public execution planning and returns its immediate state.
     /// # Arguments
     /// * `entry`, `apply` - Exact input JSON and whether to adopt the validated revision.

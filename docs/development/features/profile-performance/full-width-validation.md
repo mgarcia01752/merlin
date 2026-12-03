@@ -139,3 +139,47 @@ Executed: `scripts/cargo-local.sh clippy --manifest-path apps/qt/Cargo.toml --al
 ## Third party
 
 [API-US-THIRDPARTY-01](../../checklist.md#task-api-us-thirdparty-01) is deferred. Existing per-operation Rust and installed Python coverage is the starting point for the separately authorized standalone application milestone.
+
+## Selectable IUC master projects
+
+[WB-US-IUC-SELECT-01](../../checklist.md#task-wb-us-iuc-select-01) links the [selection requirement](../../../requirements.md#req-wb-us-iuc-select-01) and [session design](../../../architecture.md#upstream-workbench-transmit-iuc). Both masters use the exact saved IUC 9 starting document for their spacing. The historical individual projects and their previous results remain independently reproducible.
+
+Executed: `scripts/cargo-local.sh test --release --manifest-path apps/qt/Cargo.toml --locked -- --test-threads=2` — exit 0 — 694 passed and two opt-in exports were ignored. Coverage includes actual selection, busy and paused state, asynchronous finite-budget rejection with rollback, immutable assignments, edited RxMER, retained source identity, downstream isolation and saved-project restoration.
+
+Executed: `scripts/cargo-local.sh test --release --locked --manifest-path apps/qt/Cargo.toml export_full_width_iuc_projects -- --ignored` — exit 0 — the native exporter reproduced both masters and all ten individual fixtures byte for byte from the existing measured inputs. The exported directories were compared with the delivered projects.
+
+Executed: `qmltestrunner -input apps/qt/tests` — exit 0 — 574 passed in the Qt 6.8.3 software renderer. Keyboard selection dispatched the requested IUC, showed the previously accepted one until adoption, and remained disabled during a run. The downstream controls retained their existing layout.
+
+Executed: `scripts/cargo-local.sh test -p docsis-ofdma -p pnm-input --locked --release -- --test-threads=2` — exit 0 — 354 tests passed, two opt-in cases ignored. The installed native Python full-width project suite passed three tests. The directional saved-file parity suite passed against a fresh independently generated Rust reference. Clippy for the two crates and all Qt targets passed with warnings denied. Workspace and Qt formatting passed.
+
+The local acceptance scope is the optimized Ubuntu Qt desktop, native project admission and the existing finite 1 MiB PHY configuration. Full release packaging, hosted CI and other operating systems are separate gates.
+
+### Sequential native runs
+
+Executed: `xvfb-run -a -s '-noreset -screen 0 1600x900x24' python3 apps/qt/tests/iuc_selection_review.py 25 docs/development/local/ui-review/iuc-selection/verified-25khz` — exit 0 — all five independent master selections and the reopened IUC 13 run passed. Each terminal receiver report matched the corresponding individual fixture.
+
+Executed: `xvfb-run -a -s '-noreset -screen 0 1600x900x24' python3 apps/qt/tests/iuc_selection_review.py 50 docs/development/local/ui-review/iuc-selection/verified-50khz` — exit 0 — all five independent master selections and the reopened IUC 13 run passed. Each terminal receiver report matched the corresponding individual fixture.
+
+Both native processes used the optimized desktop executable with SHA-256 `c1c968e475a3ba1c29308d684b5b6c1bc9a86023ffe37725cce71352917761e1`. Each original session retained its project identity across generations 0–4 and application run tokens 1–5. Each reopened project used a new session identity. All rows completed and compared 8,388,608 meaningful source bits. The physical duration covers the observed burst samples. Wall time measures Start to terminal status on this VM. Receiver MER is the unweighted mean of finite native per-carrier dB observations. The input reference averaged 32.0015 dB at 25 kHz and 31.9984 dB at 50 kHz.
+
+| kHz | IUC | Grants | Physical ms | Wall s | TotalCW | CleanCW | CCW | UFEC | Mean LDPC iterations | Bit errors | BER | RX MER dB |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 25 | 9 | 39 | 9.823125 | 103.2 | 585 | 0 | 0 | 585 | 50.000 | 186,637 | 0.022248864 | 32.375 |
+| 25 | 10 | 43 | 10.830625 | 118.5 | 645 | 0 | 0 | 645 | 50.000 | 58,777 | 0.0070067644 | 32.375 |
+| 25 | 11 | 48 | 12.090000 | 115.9 | 624 | 3 | 0 | 621 | 49.760 | 6,702 | 0.00079894066 | 32.374 |
+| 25 | 12 | 54 | 13.601250 | 42.0 | 594 | 385 | 0 | 209 | 17.593 | 295 | 3.516674e-05 | 32.374 |
+| 25 | 13 | 109 | 27.454375 | 5.4 | 763 | 763 | 0 | 0 | 0.000 | 0 | 0 | 32.374 |
+| 50 | 9 | 81 | 10.681875 | 106.0 | 648 | 0 | 0 | 648 | 50.000 | 185,777 | 0.022146344 | 32.347 |
+| 50 | 10 | 89 | 11.736875 | 114.7 | 712 | 0 | 0 | 712 | 50.000 | 56,962 | 0.0067903996 | 32.354 |
+| 50 | 11 | 99 | 13.055625 | 97.6 | 594 | 99 | 0 | 495 | 41.667 | 5,614 | 0.00066924095 | 32.355 |
+| 50 | 12 | 112 | 14.770000 | 44.2 | 672 | 458 | 0 | 214 | 15.923 | 210 | 2.5033951e-05 | 32.355 |
+| 50 | 13 | 229 | 30.199375 | 5.2 | 916 | 916 | 0 | 0 | 0.000 | 0 | 0 | 32.356 |
+
+File → Save As retained IUC 13, its assigned grant, the original embedded measurement, source, receiver and execution policy. File → Open established a fresh session at IUC 13. Start ran immediately in each reopened project.
+
+- 25 kHz reopened at session 4 and completed 109 grants in 5.6 wall seconds with 0 bit errors. Saved file SHA-256 `fb4fae3f86214dbf94b862bf90330b71577a1a6f7206cdf60ac6ab03b43aa3bf`.
+- 50 kHz reopened at session 4 and completed 229 grants in 5.4 wall seconds with 0 bit errors. Saved file SHA-256 `4c7e7818eb5a26fa10cc94459463d306b959d5ce419f7d680ebbffe6a9921148`.
+
+Each local evidence directory contains `results.json`, one original receiver viewport per run and the native PNGs. Inspect `selector.png` (1600×900 dark), `selector-light-compact.png` (960×640 light), `selector-iuc-9-performance.png` (stress) and `selector-iuc-13-reopened-performance.png` (clean replay). At minimum width all five choices and the run controls fit. The existing signal-path canvas clips its wider diagram at this size. The [selector in the upstream guide](../../../images/workbench/upstream-transmit-iuc-dark.png) shows the native 50 kHz master.
+
+The first native attempt stopped at an assertion that compared the workbench dispatch token with the scientific report ID. The corrected driver checks each identifier against its own native owner. The passing runs above use that corrected executable; the earlier attempt is excluded from the results. User implementation review remains pending.

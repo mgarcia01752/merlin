@@ -17,6 +17,8 @@ RowLayout {
     property bool canStart: false
     property bool busy: false
     property bool paused: false
+    property var transmitIuc: null
+    property bool canSelectIuc: false
     property string status: ""
     property string liveProgress: ""
     property string elapsed: ""
@@ -27,6 +29,7 @@ RowLayout {
     readonly property int statusGap: 4
     signal actionRequested(string action, string direction, var identity)
     signal helpRequested(string code, string direction, var identity)
+    signal transmitIucRequested(int iuc, var identity)
     spacing: controlGap
 
     readonly property bool contextCurrent: !!identity && !!coverage.value
@@ -109,6 +112,44 @@ RowLayout {
         text: "Configure WorkBench"
         enabled: controls.canConfigure && controls.contextCurrent && !coverage.rejected
         onClicked: controls.actionRequested("configure", coverage.value.direction, coverage.value.identity)
+    }
+    Label {
+        visible: iuc.visible
+        text: qsTr("Transmit IUC")
+        color: controls.theme.text
+    }
+    ComboBox {
+        id: iuc
+        objectName: "upstreamTransmitIuc"
+        visible: controls.direction === "upstream" && !!controls.transmitIuc
+        enabled: controls.canSelectIuc && !!controls.transmitIuc?.editable
+            && !controls.busy && controls.contextCurrent && !coverage.rejected
+        Accessible.name: qsTr("Transmit IUC")
+        Accessible.description: qsTr("Select the upstream burst profile for the next run.")
+        model: controls.transmitIuc?.choices ?? []
+        textRole: "label"
+        valueRole: "iuc"
+        implicitContentWidthPolicy: ComboBox.WidestText
+        readonly property int acceptedIndex: controls.transmitIuc
+            ? model.findIndex(choice => choice.iuc === controls.transmitIuc.selected) : -1
+        currentIndex: acceptedIndex
+        displayText: acceptedIndex >= 0 ? model[acceptedIndex].label : qsTr("Unavailable")
+        delegate: ItemDelegate {
+            required property var modelData
+            required property int index
+            width: iuc.popup.width
+            text: modelData.label
+            enabled: modelData.available
+            highlighted: iuc.highlightedIndex === index
+        }
+        onActivated: function(index) {
+            const requested = model[index]
+            // ComboBox selects on activation. Keep showing the admitted configuration
+            // until the asynchronous planner publishes a new accepted generation.
+            currentIndex = Qt.binding(() => acceptedIndex)
+            if (enabled && requested?.available)
+                controls.transmitIucRequested(requested.iuc, controls.identity)
+        }
     }
     WorkbenchActionButton {
         theme: controls.theme

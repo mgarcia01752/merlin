@@ -39,6 +39,15 @@ QtObject {
 
     /** Couple native scalar metadata with its derived display strings before retention. */
     function candidate(metadata, upstream, message, isError) {
+        // Keep keyboard focus on the same popup row across ordinary session polls.
+        const previousChoices = upstreamState.transmit_iuc?.choices
+        const choices = upstream.transmit_iuc?.choices
+        if (previousChoices && choices && choices.length === previousChoices.length
+                && choices.every((row, index) => row.iuc === previousChoices[index].iuc
+                    && row.label === previousChoices[index].label
+                    && row.available === previousChoices[index].available)) {
+            upstream.transmit_iuc.choices = previousChoices
+        }
         // A native query sequence changes with actual view requests. Preserve the
         // admitted envelope between polls so inspected/hovered cells stay visible.
         for (const name of ["resource_grid_view", "instrument_view"]) {
@@ -184,6 +193,15 @@ QtObject {
             }
         }
         return accepted
+    }
+
+    /** Submit one IUC to the native admission worker for the displayed project. */
+    function selectTransmitIuc(iuc, identity) {
+        if (!accepts("upstream", identity) || coverage.rejected) return false
+        const error = upstreamBackend.select_transmit_iuc(iuc) || ""
+        poll()
+        if (error) feedback(error)
+        return !error
     }
 
     /** Request a native read-only draft of the exact accepted upstream configuration. */

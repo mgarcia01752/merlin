@@ -10,8 +10,8 @@ use merlin::common::{ExecutionPlan, Project};
 use serde_json::{json, Value};
 
 pub(super) struct Candidate {
-    plan: ExecutionPlan,
-    session: Option<PreparedSession>,
+    pub(super) plan: ExecutionPlan,
+    pub(super) session: Option<PreparedSession>,
 }
 
 /// Explain a rejected native plan at the editor using the original public diagnostic field.
@@ -146,6 +146,13 @@ impl Model {
         }
         let (candidate, _guard) = candidate.into_parts();
         let key = if let Some(session) = candidate.session {
+            if session.transmit_iuc.selected != self.transmit_iuc.selected
+                && self.application.active().is_some()
+            {
+                return Err(WorkerFailure::Static(
+                    "A simulation started during IUC selection. The previous selection is still active.",
+                ));
+            }
             let key = self
                 .application
                 .configure_upstream_if(expected, true)

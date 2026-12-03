@@ -152,6 +152,36 @@ impl Derived {
 }
 
 impl MeasuredExperiment {
+    /// Changes the synthetic transmission selection while retaining every capture and RxMER edit.
+    ///
+    /// # Arguments
+    /// * `iuc` - Advertised data IUC for the explicit JSON UCD and synthetic schedule.
+    /// # Returns
+    /// An admitted plan using the existing source schema. A Designer derivative keeps
+    /// its original capture octets and sealed derived readings, under the edited schedule.
+    /// # Errors
+    /// Captured UCD controls, immutable MAPs, invalid assignment, association or size.
+    pub fn with_synthetic_transmit_iuc(&self, iuc: u8) -> ApiResult<Self> {
+        self.prepare()?;
+        if !self.ucd_fragments.is_empty() {
+            return Err(invalid("measured.captured_ucd_assignment"));
+        }
+        if iuc == self.configuration.simulation.selected_iuc {
+            return Ok(self.clone());
+        }
+        let mut candidate = self.clone();
+        candidate.configuration = self.configuration.with_synthetic_transmit_iuc(iuc)?;
+        candidate.original = None;
+        let wrapper = candidate.derived.take();
+        let updated_document = candidate.to_json()?;
+        if let Some(mut wrapper) = wrapper {
+            wrapper.original_document = updated_document;
+            let wire = bounded_json(&wrapper, MAX_MEASURED_EXPERIMENT_BYTES)?;
+            return Self::from_json(wire.as_bytes());
+        }
+        Self::from_json(updated_document.as_bytes())
+    }
+
     fn source_captures(&self, id: u64) -> ApiResult<(RxmerCapture, Option<RxmerCapture>)> {
         let source = self
             .rxmer

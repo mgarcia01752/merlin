@@ -129,6 +129,8 @@ Item {
             status: "Accepted downstream status"
             property var requests: []
             property var helpRequests: []
+            property var requestedIuc: null
+            onTransmitIucRequested: function(iuc, identity) { requestedIuc = [iuc, identity] }
             onActionRequested: function(action, direction, identity) {
                 requests=requests.concat([{action:action,direction:direction,identity:identity}])
             }
@@ -141,6 +143,32 @@ Item {
         id: cases
         name: "DirectionShellHost"
         when: windowShown
+        function test_transmit_iuc_follows_admitted_selection_and_keyboard() {
+            const advertised = [{iuc: 9, label: "IUC 9 · 2048-QAM", available: true},
+                {iuc: 13, label: "IUC 13 · 16-QAM", available: true}]
+            const controls = createTemporaryObject(controlsFactory, window, {
+                direction: "upstream", identity: metadata.upstreamIdentity, busy: false,
+                width: 960, canSelectIuc: true,
+                transmitIuc: {choices: advertised, selected: 9, editable: true}
+            })
+            const selector = findChild(controls, "upstreamTransmitIuc")
+            tryCompare(selector, "enabled", true)
+            compare(selector.displayText, advertised[0].label)
+            selector.forceActiveFocus(Qt.TabFocusReason)
+            keyClick(Qt.Key_Down)
+            compare(controls.requestedIuc, [13, metadata.upstreamIdentity])
+            compare(selector.displayText, advertised[0].label)
+            controls.transmitIuc = {choices: advertised, selected: 13, editable: true}
+            tryCompare(selector, "currentIndex", 1)
+            compare(selector.displayText, advertised[1].label)
+            controls.busy = true
+            tryCompare(selector, "enabled", false)
+            controls.busy = false
+            controls.transmitIuc = {choices: advertised, selected: 13, editable: false}
+            compare(selector.enabled, false)
+            controls.direction = "downstream"
+            compare(selector.visible, false)
+        }
         function init() {
             compare(budget.bytes,0)
             compare(budget.entries,0)

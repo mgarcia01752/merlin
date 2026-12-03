@@ -11,7 +11,7 @@ self-contained and require no device, network or Python process.
 
 For a 1,500-byte run open the [downstream](downstream/single/payload-1500-bytes.merlin.json) or [upstream](upstream/ideal-50khz/payload-1500-bytes.merlin.json) payload workbench. Each uses the same accepted scientific inputs as its bundle’s primary project.
 
-The manifest lists nine primary projects, twelve downstream notch companions two 1,500-byte payload companions and ten [full-width upstream IUC experiments](upstream/full-width-iuc-performance/README.md), for 33 saved workbenches. Its `companions` entries list each additional
+The manifest lists nine primary projects, twelve downstream notch companions, two 1,500-byte payload companions and twelve [full-width upstream projects](upstream/full-width-iuc-performance/README.md) (two selectable masters and ten individual fixtures), for 35 saved workbenches. Its `companions` entries list each additional
 `.merlin.json` file. [Workbench manifest](manifest.json)
 
 Each bundle includes provenance and applicable LICENSE/NOTICE files. Original downstream

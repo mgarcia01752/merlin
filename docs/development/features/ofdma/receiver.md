@@ -150,6 +150,8 @@ The checklist stays open for user review. [Architecture](../../../architecture.m
 
 This work changes the Qt presentation and passive projection of public observations. The public Rust/Python interface, simulator, examples and persistence schema have no changes. Python wheel, CLI, packaging, hosted and cross-platform suites were outside this focused validation.
 
+Executed: `qmltestrunner -input apps/qt/tests/upstream/tst_upstream_workbench.qml` — exit 0 — 17 receiver/navigation and upstream canvas cases passed again at the selectable-IUC integration gate.
+
 ### Single-row receiver layout revision
 
 [US-CMTS-RX-UI-01](../../checklist.md#task-us-cmts-rx-ui-01) revises the visual layout following the initial native review. RX input sits on the right and source verification on the left. The nine stage chips retain their native processing order in the model. Left and Right move focus in the direction indicated by the key. Selecting a stage exposes its description and action. Once a run is available, its observation cards provide direct instrument access. The header keeps Configure Receiver and IUC Performance available in the same positions before and after a run.
@@ -159,3 +161,5 @@ The [navigation regression](../../../../apps/qt/tests/upstream/tst_upstream_work
 The 17 upstream navigation checks passed at 960, 1177 and 1280 logical pixels. Five shared button checks and 60 downstream workbench checks passed after making the shared chip highlight the selected stage. The native API boundary check found zero direct scientific dependencies. This revision changes QML layout and routing to existing actions. Scientific algorithms, public contracts, saved data and packaging are outside the change, so their full regression suites were not repeated.
 
 Executed: `xvfb-run -a -s '-noreset -screen 0 1800x1100x24' python3 apps/qt/tests/cmts_receiver_review.py 50k-13 docs/development/local/ui-review/cmts-receiver-single-row/reviewed-50k-13` — exit 0 — the optimized 50 kHz IUC 13 project produced ten native PNGs and cleared its receiver data on replacement. Visual inspection confirmed one readable right-to-left row before Start in the 1177 px dark window and after completion in the 960×640 light window. The selected-stage detail and Close button fit in both. The [desktop gallery image](../../../images/workbench/upstream-cmts-receiver-dark.png) shows the completed run. User visual approval remains pending.
+
+The user subsequently approved this revision in the selectable-IUC task brief. The [receiver task](../../checklist.md#task-us-cmts-rx-ui-01) is complete.

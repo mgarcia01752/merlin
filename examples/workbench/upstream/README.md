@@ -17,7 +17,7 @@ remains explicit.
 
 | Bundle | Channel spacing | Input |
 | --- | --- | --- |
-| [Full-width IUC Performance](full-width-iuc-performance/README.md) | 25 and 50 kHz | Ten independent 1 MiB runs with a tilted 32 dB RxMER target on one nominal 85–181 MHz channel. |
+| [Full-width IUC Performance](full-width-iuc-performance/README.md) | 25 and 50 kHz | Two master projects with five selectable IUCs and ten individual regression fixtures. Each run requests 1 MiB over a nominal 85–181 MHz channel with a tilted 32 dB RxMER target. |
 | [basic-mixed-50khz](basic-mixed-50khz/README.md) | 50 kHz | Basic recipe with two frequency overrides, independent IUC inspection and an ideal waveform run. |
 | [ideal-50khz](ideal-50khz/README.md) | 50 kHz | Ideal synthetic channel. |
 | [ideal-25khz](ideal-25khz/README.md) | 25 kHz | Ideal synthetic channel. |

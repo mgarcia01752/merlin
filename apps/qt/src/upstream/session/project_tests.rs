@@ -337,13 +337,14 @@ fn export_full_width_iuc_projects() {
     use std::{env, fs, path::PathBuf};
 
     const ONE_MIB_BITS: u64 = 8 * 1024 * 1024;
+    const MASTER_INITIAL_IUC: u8 = 9;
     let inputs = PathBuf::from(env::var_os("MERLIN_FULL_WIDTH_INPUTS").unwrap());
     let output = PathBuf::from(env::var_os("MERLIN_FULL_WIDTH_PROJECTS").unwrap());
     fs::create_dir(&output).unwrap();
     for spacing in ["50khz", "25khz"] {
         let target = output.join(spacing);
         fs::create_dir(&target).unwrap();
-        for iuc in 9..=13 {
+        for iuc in MASTER_INITIAL_IUC..=13 {
             let stem = format!("iuc-{iuc:02}");
             let source =
                 fs::read(inputs.join(spacing).join(format!("{stem}.measured.json"))).unwrap();
@@ -369,6 +370,9 @@ fn export_full_width_iuc_projects() {
                 settings.info()
             );
             assert_eq!(restored.preview().unwrap(), session.preview().unwrap());
+            if iuc == MASTER_INITIAL_IUC {
+                fs::write(target.join("master.merlin.json"), &bytes).unwrap();
+            }
             fs::write(target.join(format!("{stem}.merlin.json")), bytes).unwrap();
         }
     }

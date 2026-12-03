@@ -165,6 +165,12 @@ fn paused_stop_keeps_the_real_global_lease_until_terminal_and_retains_partial_re
             .is_some_and(|run| run.phase == DispatchPhase::Paused)
     });
     let token = application.active().unwrap().token;
+    let selected = model.transmit_iuc_state()["selected"].as_i64().unwrap();
+    assert_eq!(model.transmit_iuc_state()["editable"], false);
+    assert!(model
+        .select_transmit_iuc(i32::try_from(selected).unwrap())
+        .is_err());
+    assert_eq!(application.active().unwrap().token, token);
     assert!(model.start().is_err());
     model.stop().unwrap();
     assert_eq!(

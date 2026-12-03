@@ -2180,6 +2180,9 @@ count. Selecting a stage cannot regenerate a burst.
 [Requirement](requirements.md#req-us-cm-tx-ui-01) ·
 [Checklist](development/checklist.md#task-us-cm-tx-ui-01).
 
+<a id="upstream-workbench-transmit-iuc"></a>
+**Upstream transmitting IUC.** The main run controls display the profiles advertised by the accepted upstream configuration and its effective transmitting IUC. A deliberate selection changes the single simulated CM/grant assignment through a validated native transaction. MERLIN stages the replacement and its finite-payload plan before publishing it. A rejected candidate preserves the previous selection, plan and results. An accepted change invalidates prior observations and dirties the project. The session excludes selection during active or paused execution. The native `ConfigurationDocument` owner edits the synthetic assignment and validates its grant. The `MeasuredExperiment` owner preserves original RxMER capture bytes, any accepted Designer readings, and channel, receiver, source and execution options. Captured UCD assignments and captured MAP schedules remain immutable through this control. Basic recipes retain their explicit assignment restrictions. Save/Open uses the existing directional project schema. [Requirement](requirements.md#req-wb-us-iuc-select-01) · [Task](development/checklist.md#task-wb-us-iuc-select-01).
+
 <a id="upstream-cmts-receiver-workbench"></a>
 **CMTS Receiver Workbench.** The graphical entry point follows the
 [received-sample pipeline](development/features/ofdma/receiver.md#ordered-stage-boundaries).
@@ -2190,7 +2193,7 @@ It projects bounded thumbnails and report counts. Waveform spectrum uses RX
 input, FFT uses raw physical bins, channel estimation uses the received estimate,
 and QAM uses equalized data. The demapper and decoder expose separate soft-bit
 planes. Source comparison belongs to the independent verifier. Absent history
-has a visible reason. Project replacement invalidates the displayed run.
+has a visible reason. Project replacement and an admitted change of transmitting IUC invalidate the displayed receiver run.
 The receiver path occupies one horizontal row from RX input on the right to
 independent verification on the left, including at the minimum desktop width.
 Observation cards appear beneath their stages after a run. Before Start the

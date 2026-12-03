@@ -36,6 +36,18 @@ def edited(document, path, value):
 
 
 class FullWidthProjects(unittest.TestCase):
+    def test_master_opens_with_same_payload_and_measurement_as_initial_iuc(self):
+        for spacing in PILOT_BY_SPACING:
+            with self.subTest(spacing=spacing):
+                initial = project_path(spacing, 9)
+                master = initial.with_name("master.merlin.json")
+                self.assertEqual(json.loads(master.read_bytes()), json.loads(initial.read_bytes()))
+                project = common.Project.from_file(str(master))
+                self.assertEqual(project.direction, "upstream")
+                simulation = project.upstream_simulation()
+                self.assertEqual(simulation.execution_plan(simulation.options().execution_policy),
+                                 admit(initial.read_bytes()))
+
     def test_independent_restoration_of_each_selected_profile(self):
         for spacing, pilot in PILOT_BY_SPACING.items():
             measurement = None

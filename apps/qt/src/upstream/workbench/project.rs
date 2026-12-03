@@ -198,7 +198,7 @@ impl Model {
         }
     }
 
-    fn ensure_project_intent_available(&self) -> Result<(), String> {
+    pub(super) fn ensure_project_intent_available(&self) -> Result<(), String> {
         self.ensure_project_idle()?;
         if self.project.intent.is_some() {
             return Err("Finish the pending upstream project decision first.".into());

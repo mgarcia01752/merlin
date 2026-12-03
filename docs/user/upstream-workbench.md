@@ -353,9 +353,8 @@ and unavailable states.
 
 Switching tabs preserves each direction's accepted settings. One simulation may
 run across the application, including a paused simulation. Return to its direction
-to control it. File project actions currently remain available on Downstream only;
-loading upstream configuration cannot replace the downstream project or its Save
-destination. Settings and About are shared.
+to control it. **File → Save As** writes the active direction’s accepted project.
+Opening an upstream file preserves the downstream project and its save destination.
 
 Shared FEC/verification presentation and final integration retain their separate
 acceptance tasks. See the
@@ -363,4 +362,8 @@ acceptance tasks. See the
 
 ## Full-width IUC comparison
 
-Choose a spacing and IUC in the [full-width collection](../../examples/workbench/upstream/full-width-iuc-performance/README.md). In **File → Open**, select the saved project, press **Start**, then open **CMTS Receiver → IUC Performance**. All five profiles share the same allocation and embedded RxMER within a spacing. Each file selects one profile and requests exactly 1 MiB. Compare verified bits and UFEC alongside BER to see how much traffic the receiver recovered.
+Open the [25 kHz master](../../examples/workbench/upstream/full-width-iuc-performance/25khz/master.merlin.json) or [50 kHz master](../../examples/workbench/upstream/full-width-iuc-performance/50khz/master.merlin.json). In **Transmit IUC** beside **Start**, choose the profile for the next run. Wait for **Start** to become available. **Plan / progress** shows the grant count and physical duration for the accepted 1 MiB request.
+
+![Transmit IUC selector on the upstream workbench](../images/workbench/upstream-transmit-iuc-dark.png)
+
+Select **Start**, then open **CMTS Receiver → IUC Performance** after the run. Read verified bits and UFEC alongside BER to see how much traffic the receiver recovered. To exercise another IUC, select it on the same workbench and start a fresh run. An accepted change clears the previous result and keeps the channel, source and RxMER settings. **File → Save As** preserves the selected IUC. The selector is locked during execution and pause.
