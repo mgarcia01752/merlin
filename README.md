@@ -84,7 +84,9 @@ Select a `.merlin.json` project. MERLIN opens it in the matching direction.
 | Upstream full-width master · [25 kHz](examples/workbench/upstream/full-width-iuc-performance/25khz/master.merlin.json) · [50 kHz](examples/workbench/upstream/full-width-iuc-performance/50khz/master.merlin.json) | Open **Simulation Setup** beside **Start**. The master opens on IUC 9. Select the transmitting IUC and payload together, then **Preview** or **Apply**. |
 
 Select **Start**. Open **Plan / Progress** for execution counters and **PRBS-RX**
-for the independent bit comparison. Each workspace image opens at full size.
+for the independent bit comparison. After running several upstream IUCs in the
+same project, open **CMTS Receiver → IUC Performance → Compare IUCs** to inspect
+their receiver MER, FEC and BER. [Historical comparison guide](docs/user/upstream/recovery.md#compare-independently-transmitted-iucs)
 See the [workbench guide](docs/user/workbench.md) and [saved examples](examples/workbench/README.md).
 
 | CMTS Transmitter · downstream | CM Transmitter · upstream |

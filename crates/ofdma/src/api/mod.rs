@@ -10,6 +10,10 @@ mod resources;
 mod session;
 pub use crate::channel::ChannelConfig;
 pub use crate::configuration::*;
+pub use crate::instruments::iuc_performance::history::{
+    IucComparison, IucCompatibility, IucHistoryEntry, IucHistoryRecord, IucPerformanceHistory,
+    MAX_IUC_HISTORY_BYTES, MAX_IUC_HISTORY_RUNS,
+};
 pub use crate::instruments::{
     ConfiguredResponsePoint, ConfiguredResponseRequest, ConfiguredResponseSnapshot,
     ConfiguredResponseSource, FecSummary, FecWordPage, FecWordRequest, FecWordSnapshot,

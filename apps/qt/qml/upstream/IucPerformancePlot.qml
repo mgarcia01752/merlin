@@ -13,6 +13,11 @@ Item {
     required property var viewport
     required property var loadingPalette
     property bool showReference: false
+    // Additional lines have the same original RF grid, admitted by the Rust comparison.
+    property var comparisonRuns: []
+    property var comparisonColor: null
+    readonly property bool comparing: comparisonRuns.length > 0
+    readonly property int referenceDashPixels: 5
     property int inspected: -1
     signal rangeRequested(int first, int count)
     readonly property int selected: Math.max(0, Math.min(viewport.count - 1, inspected))
@@ -28,7 +33,7 @@ Item {
     readonly property int stripHeight: 11
     readonly property int tickIntervals: 4
     readonly property int labelSize: 12
-    readonly property int markerSize: 2
+    readonly property int tickLabelBaselineOffset: 2
     readonly property int flatAxisPaddingDb: 1
     readonly property int zeroErrorLineHeight: 3
     readonly property string missingReason: {
@@ -72,12 +77,33 @@ Item {
     function stepCarrier(step) {
         inspected = Math.min(viewport.count - 1, Math.max(0, selected + step))
     }
+    // Stroke adjacent finite carrier centers. A lone sample spans only its own bin.
+    function traceCarriers(ctx, values, x, edge, y) {
+        let start = -1
+        for (let index = 0; index <= values.length; index++) {
+            const valid = index < values.length && Number.isFinite(values[index])
+                && (!comparing || viewport.frequencies[index] != null)
+            if (!valid) {
+                if (start >= 0 && index === start + 1) {
+                    ctx.moveTo(edge(start), y(values[start]))
+                    ctx.lineTo(edge(index), y(values[start]))
+                }
+                start = -1
+            } else if (start < 0) {
+                start = index
+            } else {
+                if (index === start + 1) ctx.moveTo(x(start), y(values[start]))
+                ctx.lineTo(x(index), y(values[index]))
+            }
+        }
+    }
     onViewportChanged: {
         const spans = viewport.spans || []
         const observed = spans.find(span => span.mer_state === "finite" || span.mer_state === "zero_error")
         inspected = observed ? observed.first - viewport.start : 0
         canvas.requestPaint()
     }
+    onComparisonRunsChanged: canvas.requestPaint()
     onShowReferenceChanged: canvas.requestPaint()
     onSelectedChanged: canvas.requestPaint()
 
@@ -106,7 +132,11 @@ Item {
                     }
                 }
             }
-            extent(v.points)
+            if (plot.comparing) {
+                for (const run of plot.comparisonRuns) extent(run.mer_db)
+            } else {
+                extent(v.points)
+            }
             if (plot.showReference) extent(v.reference)
             const finite = Number.isFinite(low)
             if (finite && high === low) {
@@ -121,7 +151,7 @@ Item {
                 ctx.fillRect(left, tickY, right - left, 1)
                 ctx.textAlign = "right"
                 ctx.fillStyle = plot.theme.muted
-                if (finite) ctx.fillText((low + f * (high - low)).toFixed(1), left - plot.stripGap, tickY + plot.markerSize)
+                if (finite) ctx.fillText((low + f * (high - low)).toFixed(1), left - plot.stripGap, tickY + plot.tickLabelBaselineOffset)
                 const index = Math.round(f * (v.count - 1))
                 ctx.textAlign = tick === 0 ? "left" : tick === plot.tickIntervals ? "right" : "center"
                 ctx.fillText(v.first_hz == null ? String(v.start + index) : plot.mhz(v.frequencies[index]), x(index), bottom + plot.stripHeight + plot.stripGap * 3 + plot.labelSize)
@@ -129,27 +159,41 @@ Item {
             ctx.textAlign = "center"
             ctx.fillText(v.first_hz == null ? "Physical carrier index" : "Carrier center frequency (MHz)",
                 (left + right) / 2, height - plot.stripGap)
-            if (v.spans.some(span => span.mer_state === "zero_error")) {
+            if (v.spans.some(span => span.mer_state === "zero_error") ||
+                    plot.comparisonRuns.some(run => (run.zero_error_hz || []).length > 0)) {
                 ctx.textAlign = "right"
                 ctx.fillText("+∞", left - plot.stripGap, top - plot.labelSize)
             }
             function drawSeries(values, color) {
                 ctx.strokeStyle = color
-                ctx.fillStyle = color
                 ctx.beginPath()
-                let connected = false
-                for (let index = 0; index < values.length; index++) {
-                    const value = values[index]
-                    if (value === null || !Number.isFinite(value)) { connected = false; continue }
-                    if (connected) ctx.lineTo(x(index), y(value))
-                    else ctx.moveTo(x(index), y(value))
-                    ctx.fillRect(x(index), y(value) - 1, plot.markerSize, plot.markerSize)
-                    connected = true
-                }
+                plot.traceCarriers(ctx, values, x, edge, y)
                 ctx.stroke()
             }
-            if (plot.showReference) drawSeries(v.reference, plot.theme.txScatteredPilot)
-            drawSeries(v.points, plot.theme.accent)
+            if (plot.comparing) {
+                for (const run of plot.comparisonRuns) {
+                    const ink = plot.comparisonColor(run)
+                    drawSeries(run.mer_db, ink)
+                    ctx.fillStyle = ink
+                    const zeroFrequencies = new Set(run.zero_error_hz || [])
+                    if (zeroFrequencies.size) {
+                        for (let index = 0; index < v.count; index++) {
+                            if (zeroFrequencies.has(v.frequencies[index])) {
+                                ctx.fillRect(edge(index), top - plot.labelSize - plot.zeroErrorLineHeight,
+                                             edge(index + 1) - edge(index), plot.zeroErrorLineHeight)
+                            }
+                        }
+                    }
+                }
+                if (plot.showReference) {
+                    ctx.setLineDash([plot.referenceDashPixels, plot.referenceDashPixels])
+                    drawSeries(v.reference, plot.theme.muted)
+                    ctx.setLineDash([])
+                }
+            } else {
+                if (plot.showReference) drawSeries(v.reference, plot.theme.txScatteredPilot)
+                drawSeries(v.points, plot.theme.accent)
+            }
             for (const span of v.spans) {
                 const begin = edge(span.first - v.start), end = edge(span.last - v.start + 1)
                 ctx.fillStyle = plot.carrierColor(span)
@@ -159,8 +203,10 @@ Item {
                     ctx.fillRect(begin, top - plot.labelSize - plot.zeroErrorLineHeight, end - begin, plot.zeroErrorLineHeight)
                 }
             }
-            ctx.fillStyle = plot.theme.muted
-            ctx.fillRect(x(plot.selected), top, 1, bottom + plot.stripGap + plot.stripHeight - top)
+            if (!plot.comparing) {
+                ctx.fillStyle = plot.theme.muted
+                ctx.fillRect(x(plot.selected), top, 1, bottom + plot.stripGap + plot.stripHeight - top)
+            }
             if (plot.missingReason) {
                 ctx.textAlign = "center"
                 const cx = (left + right) / 2, cy = (top + bottom) / 2
@@ -181,7 +227,8 @@ Item {
         rightMargin: plot.rightInset
         topMargin: plot.topInset
         bottomMargin: plot.bottomInset - plot.stripGap - plot.stripHeight
-        activeFocusOnTab: true
+        visible: !plot.comparing
+        activeFocusOnTab: visible
         Accessible.name: "Receiver MER and IUC modulation loading"
         Accessible.description: "Point or use Left and Right to inspect carriers. Drag to zoom, Home for full FFT."
         onRangeRequested: (first, count) => plot.rangeRequested(first, count)

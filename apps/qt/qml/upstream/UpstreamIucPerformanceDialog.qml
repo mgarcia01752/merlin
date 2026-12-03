@@ -45,6 +45,8 @@ WorkbenchDialog {
     readonly property int minimumPlotHeight: 140
     property bool decoderDetails: false
     property bool showReference: false
+    property bool comparing: false
+    readonly property alias historyView: history
     readonly property alias carrierPlot: chart
     property PresentationOwner coverage: PresentationOwner { theme: dialog.theme }
 
@@ -81,7 +83,7 @@ WorkbenchDialog {
     }
     onIncomingChanged: adopt()
     onOpened: adopt()
-    onClosed: { coverage.clear(); decoderDetails = false; showReference = false }
+    onClosed: { comparing = false; coverage.clear(); decoderDetails = false; showReference = false }
     onDirectionCurrentChanged: if (!directionCurrent && visible) close()
     Component.onDestruction: coverage.clear()
     title: "Upstream IUC Performance"
@@ -100,17 +102,34 @@ WorkbenchDialog {
             Layout.fillWidth: true
             Label {
                 objectName: "iucPerformanceHeading"
-                text: dialog.matched ? "IUC " + dialog.snapshot.iuc + "  ·  " + dialog.snapshot.spacing_hz / dialog.hzPerKhz + " kHz" : "CMTS receiver"
+                text: dialog.comparing ? "Compare IUCs" : dialog.matched ? "IUC " + dialog.snapshot.iuc + "  ·  " + dialog.snapshot.spacing_hz / dialog.hzPerKhz + " kHz" : "CMTS receiver"
                 color: dialog.theme.text
                 font.pixelSize: dialog.titleSize
                 font.bold: true
             }
             Item { Layout.fillWidth: true }
-            Label { text: dialog.outcome; color: dialog.partial ? dialog.theme.statusAttention : dialog.theme.accent; font.bold: true }
+            Label { visible: !dialog.comparing; text: dialog.outcome; color: dialog.partial ? dialog.theme.statusAttention : dialog.theme.accent; font.bold: true }
+            WorkbenchActionButton {
+                objectName: "iucPerformanceCompare"
+                text: dialog.comparing ? "Current run" : "Compare IUCs"
+                compact: true
+                theme: dialog.theme
+                enabled: dialog.comparing ? !!dialog.runResult : Number(dialog.host?.upstreamState?.history_count || 0) > 0
+                onClicked: dialog.comparing = !dialog.comparing
+            }
+        }
+        IucHistoryComparison {
+            id: history
+            visible: dialog.comparing
+            active: dialog.visible && dialog.comparing && dialog.directionCurrent
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            host: dialog.host
+            theme: dialog.theme
         }
         Note {
             Layout.fillWidth: true
-            visible: dialog.matched
+            visible: !dialog.comparing && dialog.matched
             text: (dialog.snapshot.upstream_channel_id == null ? "Baseband · Channel ID unavailable" : "Channel " + dialog.snapshot.upstream_channel_id)
                 + "  ·  Run " + dialog.snapshot.run_id + "  ·  Session " + dialog.envelope.session_token
                 + "  ·  Configuration " + dialog.envelope.configuration_generation + "  ·  Profile " + dialog.snapshot.profile_id
@@ -120,11 +139,11 @@ WorkbenchDialog {
         }
         Note {
             Layout.fillWidth: true
-            visible: !dialog.matched
+            visible: !dialog.comparing && !dialog.matched
             text: dialog.coverage.rejected ? dialog.coverage.message : dialog.incoming.reason || "Current receiver observations are unavailable."
         }
         ColumnLayout {
-            visible: dialog.matched
+            visible: !dialog.comparing && dialog.matched
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: dialog.gutter
@@ -260,6 +279,6 @@ WorkbenchDialog {
                     + "  ·  " + (dialog.verification.reference_recovered ? "Source recovery verified" : "Full source recovery unverified")
             }
         }
-        Item { Layout.fillHeight: true; visible: !dialog.matched }
+        Item { Layout.fillHeight: true; visible: !dialog.comparing && !dialog.matched }
     }
 }

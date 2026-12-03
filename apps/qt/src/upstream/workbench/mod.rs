@@ -12,6 +12,7 @@ mod execution_control;
 mod execution_view;
 mod grid;
 mod grid_view;
+mod history;
 mod instrument_view;
 mod instruments;
 mod measured_view;
@@ -71,6 +72,7 @@ pub(crate) struct Model {
     report: Option<(RunToken, RetainedReport)>,
     // A failed new worker must never make a previous run current again.
     last_dispatched_run: Option<RunToken>,
+    history: Option<history::Archive>,
     error: WorkerFailure,
     draft: Option<drafts::SharedDraft>,
     draft_outcome: drafts::Outcome,
@@ -118,6 +120,7 @@ impl Model {
             transmit_iuc: Default::default(),
             report: None,
             last_dispatched_run: None,
+            history: None,
             error: WorkerFailure::default(),
             draft: None,
             draft_outcome: drafts::Outcome::default(),
@@ -275,9 +278,24 @@ impl Model {
         }
         let event = self.controller.as_mut().map(UpstreamController::poll);
         match event {
-            Some(Ok(ControllerEvent::Report { token, report })) => {
-                if self.application.validate_callback(token).is_ok() {
+            Some(Ok(ControllerEvent::Report {
+                token,
+                report,
+                history,
+            })) => {
+                if Some(token) == self.last_dispatched_run
+                    && self.application.validate_callback(token).is_ok()
+                {
                     self.report = Some((token, report));
+                    match history.result {
+                        Ok(Some(candidate)) => {
+                            if let Err(error) = self.retain_history(candidate) {
+                                self.error = self.admit_error(error);
+                            }
+                        }
+                        Ok(None) => {}
+                        Err(error) => self.error = error,
+                    }
                 }
             }
             Some(Ok(ControllerEvent::Terminal(terminal))) => {

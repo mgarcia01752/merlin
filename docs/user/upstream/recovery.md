@@ -95,3 +95,17 @@ if report.has_iuc_performance():
 ```
 
 The Rust equivalents are `BatchReport::has_iuc_performance()` and `BatchReport::iuc_performance(first_carrier, carrier_count)`. Passing zero for the count returns the remaining physical FFT. Changing the window leaves whole-run totals intact. An owned report continues to describe its originating run after reconfiguration. The Qt workbench releases its previous result when starting a new run or replacing an accepted project. The project file contains the configuration needed to run the experiment again.
+
+### Compare independently transmitted IUCs
+
+Open the 25 or 50 kHz full-width master in the upstream Workbench. In Simulation Setup, select IUC 9, apply and run it. Repeat for IUCs 10, 11, 12 and 13 in the same project. Under **CMTS Receiver → IUC Performance → Compare IUCs**, select the retained runs. Repeated runs of an IUC have separate run tokens. Use the spacing selector to inspect a different RF grid. [Full-width example projects](../../../examples/workbench/upstream/full-width-iuc-performance/README.md)
+
+In both Current run and Compare IUCs, the receiver MER and optional configured RxMER appear as lines without dots. The receiver trace connects adjacent measured carrier centers and breaks at missing measurements. A lone observation spans its own bin. The separate +∞ band identifies exact zero error energy. The configured RxMER line is the input reference. Each row reports its own source-bit denominator, errors, FEC decisions, LDPC iterations and physical duration. [Single-run graph with a gap across zero-loaded carriers](../../images/workbench/upstream-iuc-mer-lines-light.png)
+
+A qualified comparison lists differences such as unequal grant counts or partial coverage. An incompatible selection still shows the run summaries and explains why a common RF overlay is unavailable.
+
+![Five independent upstream IUC results at 50 kHz, with receiver MER lines and whole-run FEC and BER](../../images/workbench/upstream-iuc-comparison-dark.png)
+
+Changing IUC or switching Workbench tabs preserves upstream history. File → Save writes the accepted configuration. Opening or creating an upstream project starts a fresh collection. Remove individual rows or clear the collection explicitly. Each collection admits at most 16 runs and 16 MiB of retained payload. A full collection rejects a new entry and keeps the active result available. [Scientific contract and validation](../../development/features/profile-performance/iuc-validation.md#compare)
+
+With the native Python API, keep a history beside the simulation and call `history.add(session_id, run_token, report)` after each independent run. Use `history.entries()` to list the keys and `history.compare(keys)` to obtain the disposition, reasons and admitted overlay series. To inspect decoder totals or a baseband-only run with no absolute RF coordinates, use `history.entry(session_id, run_token)`. Rust consumers can borrow the same individual records through `IucPerformanceHistory::entries()`.

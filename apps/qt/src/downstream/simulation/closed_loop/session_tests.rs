@@ -259,6 +259,7 @@ fn actual_engines_share_paused_and_cancelling_admission_without_overwriting_resu
         ControllerEvent::Report {
             token: report_token,
             report,
+            ..
         } => {
             assert_eq!(report_token, token);
             application.validate_callback(report_token).unwrap();

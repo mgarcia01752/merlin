@@ -93,4 +93,62 @@ The optimized mixed example also rendered as `mixed-optimized.png` with the same
 
 ## Compare
 
-[IUC-PERF-COMPARE](../../checklist.md#task-iuc-perf-compare). Deferred. A passive selection of past runs would require immutable independently identified reports, an aggregate retention limit, consistent physical plane, carrier and grant scope, and explicit sample populations. The current session presents one selected IUC per simulation. No additional simulation is launched from the receiver instrument.
+[IUC-PERF-COMPARE](../../checklist.md#task-iuc-perf-compare). Historical decision during single-run acceptance: deferred. A passive selection of past runs would require immutable independently identified reports, an aggregate retention limit, consistent physical plane, carrier and grant scope, and explicit sample populations. The current session presents one selected IUC per simulation. No additional simulation is launched from the receiver instrument.
+
+
+### Historical comparison implementation
+
+Revision 2026-12-03, from `0636f4d2`. [IUC-PERF-COMPARE](../../checklist.md#task-iuc-perf-compare) activates the previously deferred [history requirement](../../../requirements.md#req-iuc-perf-04).
+
+| Owner | Reuse and acceptance scope |
+| --- | --- |
+| [Scientific collection](../../../../crates/ofdma/src/instruments/iuc_performance/history.rs) | Reuses the whole-FFT IUC projection, original terminal identity and execution ledger. The charge covers the collection, its reserved slots, original-bin vector capacity, iteration histogram and configured-reference source/contributor capacities. Allocator bookkeeping and transient projection scratch are outside the retained-byte budget. |
+| [Compatibility](../../../../crates/ofdma/src/instruments/iuc_performance/history/compatibility.rs) | Every selected pair must agree on original RF/grid, waveform, exclusions, allocation, pilots, grant geometry, reference method, configured RxMER playback, channel, CM Pre-Eq and receiver. Different modulation loading is the experimental variable. Differing observation populations, partial coverage or provenance envelopes qualify results. Baseband-only runs have no absolute RF overlay. Digests identify frozen scientific settings, original configuration bytes and measured source envelopes. |
+| [Qt lifecycle](../../../../apps/qt/src/upstream/workbench/history.rs) | Worker projects a terminal report before publication. The host checks the session/run identity, moves an admitted projection into the project collection and budgets queued and collection ownership separately. Switching tabs preserves it. Successful upstream project replacement clears it. The existing single-run view remains independent. |
+| [Native Python](../../../../bindings/python/src/upstream/iuc_history.rs) | Runs the Rust collection and compatibility query. Caller-owned Python dictionaries are independent copies. |
+| [Rust tests](../../../../crates/ofdma/tests/iuc_history.rs), [native experiment](../../../../apps/qt/tests/iuc_selection_review.py) | Check boundaries, real independent results, two full-width five-IUC selections, per-carrier measurements, partial coverage, incompatible RxMER and GUI rendering. |
+
+Executed: `scripts/cargo-local.sh test --release --locked -p docsis-ofdma -- --test-threads=2` — exit 0 — 216 tests passed, one opt-in case ignored. The history tests check byte-exact scientific projection equivalence, zero BER, high UFEC, actual partial cancellation, absence of receiver measurements, mixed grids, changed settings and transactional count/byte rejection.
+
+Executed: `python -m unittest discover -s bindings/python/tests -p 'test_upstream_iuc*.py'` — exit 0 — six installed CPython 3.10 wheel tests passed, including inspection of retained baseband-only science without an RF overlay, with a fresh reference from the Rust `upstream_iuc_performance` example. Existing and historical projections matched the original carrier values, including unavailable states.
+
+Executed: `qmltestrunner -input apps/qt/tests` — exit 0 — all 589 Qt 6.8.3 QML checks passed on the Ubuntu software renderer. The full native experiment below is separate from these QML tests.
+
+[REQ-IUC-PERF-05](../../../requirements.md#req-iuc-perf-05) uses the [same line renderer](../../../../apps/qt/qml/upstream/IucPerformancePlot.qml) in Current run and Compare IUCs. The [QML path regression](../../../../apps/qt/tests/upstream/tst_iuc_performance.qml) checks adjacent carrier centers, missing samples, an isolated final bin, zero dB and nonfinite values. Its drawing context accepts only line path operations. Exact zero error remains in the separate +∞ band.
+
+Executed: `merlin-qt --workbench examples/workbench/upstream/synthetic-rxmer-25khz/workbench.merlin.json --iuc-performance-review reference-light NEW.png` — exit 0. The [native single-run capture](../../../images/workbench/upstream-iuc-mer-lines-light.png) shows the measured line stopping across the zero-loaded interval while the configured 40.00 dB reference continues. Carrier 256 measured 38.98 dB.
+
+For each master the native Workbench executed IUCs 9–13 independently. Each row requested and compared exactly 8,388,608 meaningful bits. The regression checked the stored receiver MER and separately identified configured reference at every in-allocation RF center against the original single-run viewport. The MER column is the arithmetic mean of finite native per-carrier dB values, not a channel-wide power ratio.
+
+| Spacing (kHz) | IUC | QAM | Grants | Frames | Symbols | Observed ms | TotalCW | CleanCW | CCW | UFEC | Mean LDPC iterations | Bit errors | BER | Mean RX MER (dB) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 25 | 9 | 2048 | 39 | 39 | 234 | 9.823125 | 585 | 0 | 0 | 585 | 50.000 | 186637 | 0.022248864 | 32.375 |
+| 25 | 10 | 1024 | 43 | 43 | 258 | 10.830625 | 645 | 0 | 0 | 645 | 50.000 | 58777 | 0.0070067644 | 32.375 |
+| 25 | 11 | 512 | 48 | 48 | 288 | 12.090000 | 624 | 3 | 0 | 621 | 49.760 | 6702 | 0.00079894066 | 32.374 |
+| 25 | 12 | 256 | 54 | 54 | 324 | 13.601250 | 594 | 385 | 0 | 209 | 17.593 | 295 | 3.516674e-05 | 32.374 |
+| 25 | 13 | 16 | 109 | 109 | 654 | 27.454375 | 763 | 763 | 0 | 0 | 0.000 | 0 | 0 | 32.374 |
+| 50 | 9 | 2048 | 81 | 81 | 486 | 10.681875 | 648 | 0 | 0 | 648 | 50.000 | 185777 | 0.022146344 | 32.347 |
+| 50 | 10 | 1024 | 89 | 89 | 534 | 11.736875 | 712 | 0 | 0 | 712 | 50.000 | 56962 | 0.0067903996 | 32.354 |
+| 50 | 11 | 512 | 99 | 99 | 594 | 13.055625 | 594 | 99 | 0 | 495 | 41.667 | 5614 | 0.00066924095 | 32.355 |
+| 50 | 12 | 256 | 112 | 112 | 672 | 14.770000 | 672 | 458 | 0 | 214 | 15.923 | 210 | 2.5033951e-05 | 32.355 |
+| 50 | 13 | 16 | 229 | 229 | 1374 | 30.199375 | 916 | 916 | 0 | 0 | 0.000 | 0 | 0 | 32.356 |
+
+Executed: `scripts/cargo-local.sh test --release --locked --manifest-path apps/qt/Cargo.toml -- --test-threads=2` — exit 0 — 705 Qt Rust tests passed and two opt-in cases were ignored. This included direction isolation, project restoration, unchanged saved bytes, dropping stale callback history, removing/clearing an archive and preserving the active receiver on history rejection. An earlier full run timed out waiting for the live pause/resume test and an isolated retry also timed out. After the VM restarted the same test passed individually, on ten consecutive repeat executions and in the full suite. The wait helper now reports the caller on timeout. The failure did not recur, so its precise transition remains unconfirmed.
+
+Executed: `scripts/cargo-local.sh clippy --release --locked --manifest-path apps/qt/Cargo.toml --all-targets -- -D warnings` — exit 0 — Qt production and test targets passed. The matching warnings-denied checks for the upstream science crate and native Python manifest also passed. Workspace/Qt formatting, changed Python-binding Rust formatting and the final Qt API boundary passed.
+
+Executed: `scripts/cargo-local.sh test --release --locked -p merlin --test namespaces` — exit 0 — 13 facade tests passed. Both PHY namespaces and existing downstream imports remained usable. The final Qt boundary audit reported zero direct scientific dependencies. The integration traceability suite passed all 55 tests.
+
+Executed: installed-wheel `test_namespaces.py` (4 passed), `test_api.py` (12 passed) and `test_project.py` (6 passed). The initial project invocation lacked its required independent Rust reference. After `scripts/cargo-local.sh run --release --locked -p pnm-input --example run_project` generated that reference, all six passed with `MERLIN_UPSTREAM_RUST_PROJECT_JSON` set. The saved downstream and upstream experiments matched their Rust reports.
+
+The first five-run native sessions produced both qualified comparisons. The renderer probe attempted to set a read-only checkbox alias and stopped before saving overlay PNGs. Offline comparison of their emitted historical rows against the ten original native single-run viewports passed for every allocated carrier. The checkbox was corrected. A VM restart interrupted the subsequent capture attempt during its first IUC. Neither interrupted attempt counts as graphical acceptance.
+
+Executed: `xvfb-run -a -s '-noreset -screen 0 1600x900x24' python3 apps/qt/tests/iuc_selection_review.py 25 docs/development/local/ui-review/iuc-history/lines-25khz --history` — exit 0. The corresponding 50 kHz command used spacing `50` and directory `lines-50khz` and also exited 0. The two independent native sessions ran for 501 and 478 seconds respectively using executable SHA-256 `0cd4f5e5969aa45febd6fba65bbcd3b1a9642cdc2b0db9c8fe21120942cb7b8b`. Each output directory contains the original scientific projections, five verified history rows, 11 native PNGs and the machine-checked `results.json` receipt.
+
+Both five-IUC selections were **qualified**. The original measurement envelopes and observed sample or grant counts differ. Each comparison used the original bins at its own spacing. Save As and Open restored IUC 13 in a fresh session and cleared the prior five results. The reopened run reproduced the original outcome. A second IUC 13 run after an explicit RxMER Designer edit gave **incompatible** at both spacings. Both summaries remained visible and the overlay was withheld. The review probe waits for Start to re-enable after the edit and viewer closure.
+
+Visual review covered the [50 kHz dark overlay](../../../images/workbench/upstream-iuc-comparison-dark.png), both light 960×640 comparisons, both incompatible selections, the stressed 2048-QAM run and clean 16-QAM run. The compact view fits all five rows with readable independent column headings. The overlapping receiver traces can be isolated using their row selectors. The corresponding native files are `selector-comparison-dark.png`, `selector-comparison-light-compact.png`, `selector-comparison-incompatible.png`, `selector-iuc-9-performance.png` and `selector-iuc-13-performance.png` in each numerology’s output directory.
+
+Scope: this instrument reads existing terminal measurements and extends the upstream receiver API. Full upstream and Qt crate suites, QML, native receivers on Ubuntu, facade compatibility, installed Python and ARC are the acceptance gates for this task. CLI execution, scientific algorithms, project schemas, packaging and installed desktop lifecycle did not change. A hosted or release gate was outside this local delivery.
+
+**USER IMPLEMENTATION REVIEW REQUIRED**

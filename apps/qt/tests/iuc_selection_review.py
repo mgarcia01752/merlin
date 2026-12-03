@@ -74,7 +74,30 @@ def verify_run(report, identity, original, reference):
     return {**row, "native_identity": identity, "reference_db": original["configured_reference_db"]}
 
 
-def run(spacing, output, binary):
+def verify_history(output, spacing, rows):
+    """Cross-check chart RF points, source counts and decoder rows against each original run."""
+    require(len(rows) == len(IUC_SERIES) - 1, "Missing retained history entries")
+    for index, row in enumerate(rows):
+        original = read(output / f"receiver-{index + 1}-iuc-{IUC_SERIES[index]}.json")
+        require(row["iuc"] == original["iuc"] and row["spacing_hz"] == spacing * 1000, "History IUC or numerology mismatch")
+        require(str(row["session_id"]) == str(original["session"]) and str(row["run_id"]) == str(original["run"]),
+                "History session or scientific run identity mismatch")
+        require(row["run_status"] == original["status"] and row["fec"] == original["fec"], "History status or FEC mismatch")
+        verify = original["verification"]
+        for key, expected in (("bit_errors",verify["bit_errors"]), ("compared_bits",verify["compared_source_bits"]),
+                              ("unverified_bits",verify["unverified_source_bits"]), ("grants",original["completed_grants"]),
+                              ("frames",original["execution"]["frames"]), ("symbols",original["execution"]["symbols"]),
+                              ("requested_bits",original["execution"]["requested_bits"]), ("duration_ns",original["observation_duration_ns"])):
+            require(int(row[key]) == int(expected), f"IUC {row['iuc']} history {key} differs")
+        require(row["ber"] == verify["ber"], "History BER mismatch")
+        viewport = original["viewport"]
+        plotted = dict(zip(row["frequency_hz"], zip(row["mer_db"], row["reference_db"]), strict=True))
+        for frequency, actual, reference in zip(viewport["frequencies"], viewport["points"], viewport["reference"], strict=True):
+            require(plotted.get(frequency) == (actual, reference), f"IUC {row['iuc']} historical observation differs at {frequency} Hz")
+        write_json(output / f"history-iuc-{row['iuc']}.json", row)
+
+
+def run(spacing, output, binary, history=False):
     """Exercise the actual Qt desktop and preserve per-run receiver reports and screenshot receipts."""
     profiles = {row["iuc"]: row for row in read(FIXTURE_RESULTS) if row["spacing_khz"] == spacing}
     reference = read(MEASUREMENTS / f"{spacing}khz/provenance.json")["readings_db"]
@@ -84,7 +107,7 @@ def run(spacing, output, binary):
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     saved = output / "iuc-13-saved.merlin.json"
-    command = [str(binary), "--iuc-performance-review", f"iuc-selection-{spacing}", str(output / "selector.png")]
+    command = [str(binary), "--iuc-performance-review", f"iuc-selection-{'history-' if history else ''}{spacing}", str(output / "selector.png")]
     targets = {"original": project, "save-as": saved, "reopen": saved}
     receipt = {"project": str(project.relative_to(ROOT)), "source_sha256": source_digest,
                "executable_sha256": digest(binary), "pickers": [], "starts": [], "runs": [], "images": []}
@@ -94,6 +117,7 @@ def run(spacing, output, binary):
     try:
         with session(command, output, RUN_SEQUENCE_TIMEOUT_SECONDS) as (process, picker, records):
             identity = None
+            retained = []
             complete = False
             for marker, data in records:
                 if marker == "FULL_WIDTH_PICKER":
@@ -116,6 +140,12 @@ def run(spacing, output, binary):
                     receipt["runs"].append(row)
                     identity = None
                     print(f"{spacing} kHz IUC {report['iuc']} verified, native result {filename}", flush=True)
+                elif marker == "IUC_HISTORY_ROW":
+                    retained.append(json.loads(data))
+                elif marker == "IUC_HISTORY_SCOPE":
+                    receipt["comparison"] = json.loads(data)
+                elif marker == "IUC_HISTORY_INCOMPATIBLE":
+                    receipt["incompatible"] = json.loads(data)
                 elif marker == "IUC_SELECTION_IMAGE":
                     image = json.loads(data)
                     path = Path(image["path"])
@@ -132,7 +162,16 @@ def run(spacing, output, binary):
             require(len({r["session"] for r in runs[:-1]}) == 1
                     and runs[-1]["session"] != runs[0]["session"], "unexpected project reload")
             require(len({r["generation"] for r in runs[:-1]}) == len(runs) - 1, "stale configuration generation")
-            require(len(receipt["images"]) == len(runs) + 2, "missing selector/receiver screenshot")
+            if history:
+                verify_history(output, spacing, retained)
+                require(receipt["comparison"]["classification"] in ("compatible", "qualified"), "missing comparison")
+                require(receipt["incompatible"]["classification"] == "incompatible", "missing negative control")
+                expected_images = {"selector-comparison-dark.png": (True,1600,900),
+                                   "selector-comparison-light-compact.png": (False,960,640)}
+                for name, settings in expected_images.items():
+                    image, = (item for item in receipt["images"] if Path(item["path"]).name == name)
+                    require((image["dark"],image["width"],image["height"]) == settings, f"Unexpected theme or size for {name}")
+            require(len(receipt["images"]) == len(runs) + (5 if history else 2), "missing native screenshot")
             require(len(receipt["pickers"]) == len(targets), "missing native file action")
             require(digest(project) == source_digest, "original project changed")
             # The original IUC 13 fixture independently specifies the entire selected, measured project.
@@ -154,5 +193,6 @@ if __name__ == "__main__":
     parser.add_argument("spacing", type=int, choices=(25, 50))
     parser.add_argument("output", type=Path, help="New directory for native images and evidence")
     parser.add_argument("--binary", type=Path, default=ROOT / "apps/qt/target/release/merlin-qt")
+    parser.add_argument("--history", action="store_true", help="Verify immutable comparison rows and capture the native history overlay")
     args = parser.parse_args()
-    run(args.spacing, args.output, args.binary)
+    run(args.spacing, args.output, args.binary, args.history)

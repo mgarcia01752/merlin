@@ -406,6 +406,7 @@ impl Model {
     }
 
     fn clear_project_views(&mut self) {
+        self.history = None;
         self.report = None;
         self.grid = None;
         self.grid_status = ObservationStatus::Unavailable;

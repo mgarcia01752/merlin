@@ -50,6 +50,13 @@ pub struct RunToken {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct IdentityExhausted;
 
+impl From<SessionId> for u64 {
+    /// Returns the original checked application identity for a native report key.
+    fn from(value: SessionId) -> Self {
+        value.0
+    }
+}
+
 impl std::fmt::Display for SessionId {
     /// Writes the opaque identity as lossless decimal text for UI transports.
     /// # Returns
@@ -65,6 +72,13 @@ impl std::fmt::Display for ConfigurationGeneration {
     /// Formatter status without changing the accepted owner.
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         self.0.fmt(formatter)
+    }
+}
+
+impl From<RunId> for u64 {
+    /// Returns the original checked application identity for a native report key.
+    fn from(value: RunId) -> Self {
+        value.0
     }
 }
 

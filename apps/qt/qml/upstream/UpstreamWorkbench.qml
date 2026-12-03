@@ -177,7 +177,11 @@ Item {
         if (!popup || !popup.openChecked()) {
             return false;
         }
-        instrumentOpenRequested(initialDestination);
+        if (kind === "iuc_performance" && (host.upstreamState.busy || !host.upstreamState.result?.iuc_performance_available)) {
+            performanceDialog.comparing = true;
+        } else {
+            instrumentOpenRequested(initialDestination);
+        }
         return true;
     }
 

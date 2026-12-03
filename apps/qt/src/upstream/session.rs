@@ -4,6 +4,7 @@
  */
 //! Actual upstream sessions and reports, without another scientific interface.
 mod failure;
+mod history;
 mod project;
 mod project_restore;
 mod source;
@@ -43,7 +44,7 @@ type SharedSession = Arc<Retained<Mutex<SessionStorage>>>;
 // One real batch report at most; known terminal has its own delivery permit.
 const RUN_REPORT_EVENTS: usize = 1;
 
-type Events = WorkerReceiver<RetainedReport, RunFailure>;
+type Events = WorkerReceiver<(RetainedReport, history::HistoryCandidate), RunFailure>;
 
 struct SessionStorage {
     simulation: Option<Simulation>,
@@ -136,6 +137,7 @@ pub enum ControllerEvent {
     Report {
         token: RunToken,
         report: RetainedReport,
+        history: history::HistoryCandidate,
     },
     /// Host reads the original category/bounded text, then consumes or drops the lease.
     Terminal(WorkerTerminal<RunFailure>),
@@ -653,7 +655,8 @@ impl UpstreamController {
                 let report = Arc::new(reservation.retain(report));
 
                 // Receiver destruction discards the actual report with its charge.
-                let _ = publisher.send(report);
+                let history = history::prepare(token, report.value(), &budget);
+                let _ = publisher.send((report, history));
                 Ok(())
             },
         )
@@ -766,10 +769,12 @@ impl UpstreamController {
                 let (value, guard) = value.into_parts();
                 _delivery_guard = guard;
                 self.active_for(token)?;
-                self.report = Some((token, Arc::clone(&value)));
+                let (report, history) = value;
+                self.report = Some((token, Arc::clone(&report)));
                 Ok(ControllerEvent::Report {
                     token,
-                    report: value,
+                    report,
+                    history,
                 })
             }
             WorkerEvent::Terminal(terminal) => {

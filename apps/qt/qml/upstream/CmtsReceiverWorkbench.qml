@@ -19,7 +19,8 @@ UpstreamDetailDialog {
     readonly property var instrument: host.instrumentState || ({})
     readonly property bool idle: !run.busy && !run.application_busy
     readonly property bool canInspect: idle && run.has_result === true
-    readonly property bool performanceReady: canInspect && !!run.result && run.result.iuc_performance_available === true
+    readonly property bool performanceReady: (canInspect && !!run.result && run.result.iuc_performance_available === true)
+        || Number(run.history_count || 0) > 0
     readonly property bool currentPath: visible && canInspect && instrument.status === "ready"
         && !!instrument.snapshot && instrument.snapshot.kind === "rx_path" && !!run.result
         && instrument.run === run.result.run && instrument.session_token === host.presentation.upstreamIdentity

@@ -400,7 +400,9 @@ fn stale_transport_message_cannot_adopt_actual_prior_report() {
 
     // Inject only a stale application envelope containing a real prior report.
     // The genuine current worker/receiver are retained and restored below.
-    let receiver = WorkerReceiver::fixture_message(&budget, old_token, actual_report);
+    let stale_history = history::prepare(old_token, actual_report.value(), &budget);
+    let receiver =
+        WorkerReceiver::fixture_message(&budget, old_token, (actual_report, stale_history));
     let real_receiver =
         std::mem::replace(&mut controller.active.as_mut().unwrap().events, receiver);
     assert!(matches!(

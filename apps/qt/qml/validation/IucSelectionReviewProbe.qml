@@ -15,6 +15,10 @@ Timer {
     required property string scenario
     required property string png
 
+    readonly property bool compareHistory: scenario.includes("-history-")
+    readonly property var history: instrument?.historyView
+    readonly property var viewer: view?.sectionDialogs.rxmer
+    readonly property var designer: view?.sectionDialogs.rxmerDesigner
     readonly property var expectedIucs: [9, 10, 11, 12, 13]
     readonly property int spacingKhz: Number(scenario.split("-").pop())
     readonly property int targetIuc: expectedIucs[position]
@@ -98,7 +102,7 @@ Timer {
     onTriggered: {
         try {
             if (capturePending) return
-            review.require(Date.now() - since < (stage === "running" ? runDeadlineMs : navigationDeadlineMs),
+            review.require(Date.now() - since < (stage === "running" || stage === "negativeRun" ? runDeadlineMs : navigationDeadlineMs),
                            "timeout in " + stage + " for IUC " + targetIuc)
             host.poll()
             const state = host.upstreamState
@@ -116,6 +120,7 @@ Timer {
                 if (!state.project || state.project.status !== "opened" || !state.can_start) return
                 review.require(mainWindow.selectedDirection === "upstream", "master did not open upstream")
                 if (reopened) {
+                    if (compareHistory) review.require(state.history_count === 0, "Project replacement retained history")
                     review.require(state.project.path === savedPath && state.session !== masterSession, "reopen identity")
                 } else {
                     masterPath = state.project.path
@@ -211,11 +216,41 @@ Timer {
                 instrument.showReference = true
                 advance("performanceImage")
             } else if (stage === "performanceImage" && Date.now() - since >= settleMs) {
-                capture("iuc-" + targetIuc + (reopened ? "-reopened" : "") + "-performance", "next")
+                capture("iuc-" + targetIuc + (reopened ? "-reopened" : "") + "-performance",
+                    compareHistory && !reopened && position === expectedIucs.length - 1 ? "historyOpen" : "next")
+            } else if (stage === "historyOpen") {
+                Actions.click(Actions.popupItem(instrument, "iucPerformanceCompare"), "Compare IUCs")
+                advance("historyRender")
+            } else if (stage === "historyRender" && history.active && history.runs.length === expectedIucs.length) {
+                review.require(history.hasMeasured && history.hasReference
+                    && ["compatible", "qualified"].includes(history.result.classification), "No admitted historical overlay")
+                review.require(history.entries.every((row, index) => row.iuc === expectedIucs[index]), "Historical run identity was lost")
+                for (const row of history.runs) console.info("MERLIN_IUC_HISTORY_ROW", JSON.stringify(row))
+                console.info("MERLIN_IUC_HISTORY_SCOPE",JSON.stringify({classification:history.result.classification,reasons:history.result.reasons}))
+                history.showReference = true
+                theme.dark = true
+                mainWindow.width = desktopWidth
+                mainWindow.height = desktopHeight
+                advance("darkComparison")
+            } else if (stage === "darkComparison" && Date.now() - since >= settleMs) {
+                capture("comparison-dark", "compactComparison")
+            } else if (stage === "compactComparison") {
+                theme.dark = false
+                mainWindow.width = mainWindow.minimumWidth
+                mainWindow.height = mainWindow.minimumHeight
+                advance("compactImage")
+            } else if (stage === "compactImage" && Date.now() - since >= settleMs) {
+                capture("comparison-light-compact", "next")
             } else if (stage === "next") {
                 instrument.close()
                 receiver.close()
-                if (reopened) {
+                if (reopened && compareHistory) {
+                    review.require(state.history_count === 1, "Reopened project history contains an old result")
+                    // Modify only the separate negative-control run, after all five accepted comparisons and reopen.
+                    oldGeneration = String(state.generation)
+                    view.openSection("rxmer")
+                    advance("editReference")
+                } else if (reopened) {
                     console.info("MERLIN_IUC_SELECTION_COMPLETE", savedPath)
                     stop()
                     Qt.exit(0)
@@ -226,6 +261,50 @@ Timer {
                     review.picker("save", "save-as")
                     advance("saving")
                 }
+            } else if (stage === "editReference" && viewer.opened && viewer.canRequest) {
+                const button = Actions.popupItem(viewer,"upstreamRxmerDesignerOpen")
+                if (!button?.enabled) return
+                Actions.click(button,"RxMER Designer")
+                advance("designReference")
+            } else if (stage === "designReference" && designer.opened && designer.previewCurrent) {
+                const tilt = Actions.popupItem(designer,"usDesignerTilt")
+                review.require(!tilt.checked && tilt.enabled, "Missing editable loaded RxMER")
+                tilt.checked = true
+                tilt.toggled()
+                advance("applyReference")
+            } else if (stage === "applyReference" && designer.previewCurrent && Date.now() - since > settleMs) {
+                const apply = Actions.popupItem(designer,"usDesignerApply")
+                if (!apply?.enabled) return
+                Actions.click(apply,"Apply Designer")
+                advance("closeReference")
+            } else if (stage === "closeReference" && !designer.visible && String(state.generation) !== oldGeneration) {
+                if (viewer.visible) viewer.close()
+                advance("negativeStart")
+            } else if (stage === "negativeStart" && !viewer.visible && state.can_start) {
+                const start = Actions.item(controls, "directionStart")
+                if (!start?.visible || !start.enabled) return
+                review.require(state.history_count === 1 && !state.has_result, "Reference edit destroyed history or reused active report")
+                Actions.click(start, "Start negative control")
+                advance("negativeRun")
+            } else if (stage === "negativeRun" && state.result && !state.busy && state.history_count === 2) {
+                view.openSection("receiver")
+                advance("negativeReceiver")
+            } else if (stage === "negativeReceiver" && receiver.opened) {
+                Actions.click(Actions.popupItem(receiver, "upstreamIucPerformanceOpen"), "IUC Performance")
+                advance("negativePerformance")
+            } else if (stage === "negativePerformance" && instrument.opened && instrument.matched) {
+                Actions.click(Actions.popupItem(instrument, "iucPerformanceCompare"), "Compare IUCs")
+                advance("negativeCompare")
+            } else if (stage === "negativeCompare" && history.active && history.runs.length === 2 && Date.now() - since >= settleMs) {
+                review.require(history.result.classification === "incompatible" && history.result.reasons.length > 0
+                    && history.plotRuns.length === 0, "Changed RxMER incorrectly overlaid")
+                console.info("MERLIN_IUC_HISTORY_INCOMPATIBLE",JSON.stringify({classification:history.result.classification,
+                    reasons:history.result.reasons, session:state.session, runs:history.entries}))
+                capture("comparison-incompatible", "finished")
+            } else if (stage === "finished") {
+                console.info("MERLIN_IUC_SELECTION_COMPLETE", savedPath)
+                stop()
+                Qt.exit(0)
             } else if (stage === "saving" && state.project.status === "saved") {
                 savedPath = state.project.path
                 review.require(savedPath !== masterPath, "Save As changed original project")

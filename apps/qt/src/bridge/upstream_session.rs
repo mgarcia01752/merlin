@@ -31,6 +31,14 @@ pub mod bridge {
             apply: bool,
         ) -> QString;
 
+        /// Reads or changes the upstream project's bounded historical comparisons.
+        #[qinvokable]
+        fn iuc_history(
+            self: Pin<&mut UpstreamSession>,
+            action: &QString,
+            request: &QString,
+        ) -> QString;
+
         /// Reads exact planning and observed progress scalars for the current session.
         #[qinvokable]
         fn execution_status(self: &UpstreamSession) -> QString;
@@ -378,6 +386,31 @@ impl bridge::UpstreamSession {
                 .err()
                 .unwrap_or_default(),
         )
+    }
+
+    /// Reads or changes the current upstream project's independent receiver reports.
+    /// # Arguments
+    /// * `action` - List, compare, remove or clear in the historical instrument.
+    /// * `request` - Bounded JSON with the project identity and exact selected run IDs.
+    /// # Returns
+    /// Bounded JSON with history summaries, requested curves or a presentation diagnostic.
+    pub fn iuc_history(
+        mut self: core::pin::Pin<&mut Self>,
+        action: &QString,
+        request: &QString,
+    ) -> QString {
+        let mut owner = self.as_mut().rust_mut();
+        let result = if action.len() > "compare".len() as isize
+            || request.len() > MAX_VIEW_REQUEST_JSON_BYTES as isize
+        {
+            Err("IUC history request exceeds its transport limit.".into())
+        } else if let Some(model) = owner.ensure_model() {
+            model.history_request(&action.to_string(), &request.to_string())
+        } else {
+            Err(crate::shared::presentation::constants::RUNTIME_MODEL_ADMISSION_MESSAGE.into())
+        };
+        let reply = result.unwrap_or_else(|error| serde_json::json!({"error":error}));
+        QString::from(reply.to_string())
     }
 
     /// Reads transient editor status, separately from actual run progress.

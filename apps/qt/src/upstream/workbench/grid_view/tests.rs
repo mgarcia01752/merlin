@@ -105,6 +105,11 @@ fn reported(application: ApplicationSessions) -> Box<Model> {
         RunStatus::Completed
     );
     let completed = idle
+        .checked_add(crate::shell::RetainedResources {
+            payload_bytes: merlin::upstream::MAX_IUC_HISTORY_BYTES,
+            ..Default::default()
+        })
+        .unwrap()
         .checked_add(
             model
                 .report

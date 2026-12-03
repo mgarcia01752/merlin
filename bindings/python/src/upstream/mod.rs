@@ -8,6 +8,7 @@ mod capture;
 mod configuration;
 mod configured_rxmer_export;
 mod document;
+mod iuc_history;
 mod measured_experiment;
 mod measurements;
 mod receiver_observations;
@@ -83,6 +84,7 @@ pub(crate) fn register(parent: &Bound<'_, PyModule>) -> PyResult<()> {
     configured_rxmer_export::register(&module)?;
     simulation::register(&module)?;
     reports::register(&module)?;
+    module.add_class::<iuc_history::PyHistory>()?;
     module.add_class::<receiver_observations::PyReceiverObservationPolicy>()?;
     module.add_class::<receiver_observations::PySoftObservationPolicy>()?;
     measurements::register(&module)?;

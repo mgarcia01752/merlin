@@ -20,6 +20,22 @@ Pane {
         property var presentation: ({selectedDirection:"upstream",upstreamIdentity:"upstream/4/1"})
         property var upstreamState: ({})
         property var instrumentState: ({})
+        property var historyRows: []
+        property bool incompatible: false
+        property string lastError: ""
+        function errorReported(message) { lastError = message }
+        property var upstreamBackend: ({
+            iuc_history: function(action, json) {
+                const request = JSON.parse(json)
+                if (request.session_id !== "4") return JSON.stringify({error:"Stale session"})
+                const selected = request.selection.map(key => nativeHost.historyRows.find(row => row.run_token === key.run_token))
+                if (action === "remove") nativeHost.historyRows = nativeHost.historyRows.filter(row => row !== selected[0])
+                if (action === "clear") nativeHost.historyRows = []
+                return JSON.stringify({entries:nativeHost.historyRows, runs:action === "compare" ? selected : [],
+                    classification:action === "compare" ? (nativeHost.incompatible ? "incompatible" : "compatible") : null,
+                    reasons:nativeHost.incompatible ? ["Receiver configuration differs"] : [], error:""})
+            }
+        })
     }
     Component { id: factory; UpstreamIucPerformanceDialog { theme: fixtureTheme; host: nativeHost } }
     SignalSpy { id: changes; target: cases.popup; signalName: "instrumentRequested" }
@@ -28,7 +44,17 @@ Pane {
         name: "UpstreamIucPerformance"
         when: windowShown
         property var popup
+        function comparisonFixture(token, spacing) {
+            return {session_id:"4",run_token:token,run_id:token,iuc:13,loading:[4],spacing_hz:spacing,
+                    run_status:"Completed",frequency_hz:[50000000,50050000,50100000],mer_db:[31,null,32],
+                    reference_db:[32.5,null,32.1],zero_error_hz:[],requested_bits:"8",bit_errors:"0",
+                    compared_bits:"8",unverified_bits:"0",ber:0,grants:"1",symbols:"2",frames:"1",duration_ns:"1000",
+                    fec:{total_cw:1,clean_cw:1,ccw:0,ufec:0,mean_iterations:0,maximum_iterations:0}}
+        }
         function init() {
+            nativeHost.historyRows = []
+            nativeHost.incompatible = false
+            nativeHost.lastError = ""
             nativeHost.presentation = {selectedDirection:"upstream",upstreamIdentity:"upstream/4/1"}
             nativeHost.upstreamState = {result:{run:"9007199254740993", iuc_performance_available:true}}
             // These are presentation selector fixtures. Scientific limits and results are tested in Rust.
@@ -51,6 +77,69 @@ Pane {
             changes.clear()
         }
         function cleanup() { popup.close(); tryCompare(popup,"visible",false); popup = null }
+        function test_retained_selection_uses_exact_ids_groups_and_resource_ownership() {
+            const high = "9007199254740993"
+            const later = "9007199254740994"
+            nativeHost.historyRows = [comparisonFixture(high,50000),comparisonFixture(later,50000),comparisonFixture("4",25000)]
+            nativeHost.upstreamState = {session:"4",result:null,history_count:3}
+            popup.comparing = true
+            const history = popup.historyView
+            tryCompare(history,"active",true)
+            compare(history.runs.length,2)
+            compare(history.selected[0].run_token,high)
+            compare(history.selected[1].run_token,later)
+            compare(history.groups.join(","),"25000,50000")
+            verify(history.hasMeasured && history.hasReference)
+            compare(history.firstCurve.mer_db[1],null)
+            compare(history.decimal(history.firstCurve.ber), "0")
+            history.toggle(history.entries[0])
+            compare(history.selected.length,1)
+            compare(history.selected[0].run_token,later)
+            history.load(25000,true)
+            compare(history.selected.length,1)
+            compare(history.selected[0].run_token,"4")
+            nativeHost.incompatible = true
+            history.load(50000,true)
+            compare(history.runs.length,2)
+            compare(history.plotRuns.length,0)
+            verify(findChild(popup,"iucHistoryCompatibility").text.includes("Receiver configuration differs"))
+            history.removeEntry(history.entries[0])
+            compare(history.selected.length,1)
+            compare(history.selected[0].run_token,later)
+            history.clearHistory()
+            compare(history.entries.length,0)
+            compare(history.runs.length,0)
+            compare(nativeHost.lastError,"")
+        }
+        function test_history_releases_on_tab_or_project_change() {
+            nativeHost.historyRows = [comparisonFixture("1",50000)]
+            nativeHost.upstreamState = {session:"4",history_count:1}
+            popup.comparing = true
+            compare(popup.historyView.entries.length,1)
+            nativeHost.upstreamState = {session:"5",history_count:0}
+            compare(popup.historyView.runs.length,0)
+            nativeHost.presentation = {selectedDirection:"downstream"}
+            tryCompare(popup,"visible",false)
+            compare(popup.historyView.entries.length,0)
+        }
+        function test_mer_lines_use_only_adjacent_centers_and_isolated_bins() {
+            const path = []
+            const strokes = {
+                moveTo: (x, y) => path.push(["move", x, y]),
+                lineTo: (x, y) => path.push(["line", x, y])
+            }
+            const center = bin => bin + 0.5
+            const edge = bin => bin
+            const ordinate = mer => mer
+            popup.carrierPlot.traceCarriers(strokes, [0, 30, null, 29, null, null, 32],
+                                            center, edge, ordinate)
+            compare(path, [["move", 0.5, 0], ["line", 1.5, 30],
+                           ["move", 3, 29], ["line", 4, 29],
+                           ["move", 6, 32], ["line", 7, 32]])
+            path.length = 0
+            popup.carrierPlot.traceCarriers(strokes, [null, Infinity, NaN], center, edge, ordinate)
+            compare(path, [])
+        }
         function test_context_and_original_carrier_inspection() {
             compare(popup.outcome, "Partial · Cancelled")
             compare(popup.ratio(popup.verification.ber), "N/A")

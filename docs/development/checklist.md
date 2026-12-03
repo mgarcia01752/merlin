@@ -1005,14 +1005,15 @@ implementation. None earned graphical acceptance.
   Evidence: [validation](features/profile-performance/iuc-validation.md#accept).
 
 <a id="task-iuc-perf-compare"></a>
-- [ ] **IUC-PERF-COMPARE** Defer comparison between multiple historical IUC runs.
-  Requirements: [REQ-IUC-PERF-04](../requirements.md#req-iuc-perf-04).
+- [x] **IUC-PERF-COMPARE** Compare independent historical IUC receiver reports.
+  Revision: 2026-12-03 — Activated after the original single-run milestone deferred history.
+  Requirements: [REQ-IUC-PERF-04](../requirements.md#req-iuc-perf-04), [REQ-IUC-PERF-05](../requirements.md#req-iuc-perf-05).
   Architecture: [CMTS Receiver instrument](../architecture.md#upstream-iuc-performance).
   Dependencies: IUC-PERF-ACCEPT.
-  Implementation: [upstream session](../../crates/ofdma/src/api/session.rs).
-  Tests: [comparison prerequisites](features/profile-performance/iuc-validation.md#compare).
-  Acceptance: Future comparison requires admitted independent historical run identities, matching observation scopes and separate memory bounds.
-  Evidence: [validation](features/profile-performance/iuc-validation.md#compare).
+  Implementation: [scientific projection](../../crates/ofdma/src/instruments/iuc_performance), [native Python](../../bindings/python/src/upstream), [Qt host](../../apps/qt/src/upstream/workbench), [receiver dialog](../../apps/qt/qml/upstream/UpstreamIucPerformanceDialog.qml).
+  Tests: [Rust admission and compatibility](../../crates/ofdma/tests/iuc_history.rs), [Qt project lifecycle](../../apps/qt/src/upstream/workbench/history.rs), [installed Python](../../bindings/python/tests/test_upstream_iuc_history.py), [two native five-IUC experiments](../../apps/qt/tests/iuc_selection_review.py).
+  Acceptance: Verify immutable complete/partial history, count/byte rejection, separate numerologies, incompatible settings, lifecycle isolation, API parity and both five-IUC full-width native comparisons against original reports. Inspect marker-free traces in both views and test missing, isolated and zero-error carriers.
+  Evidence: [original deferral](features/profile-performance/iuc-validation.md#compare) and [executed scientific, API and native Qt checks](features/profile-performance/iuc-validation.md#historical-comparison-implementation).
 
 ### Full-width upstream workbench experiment
 

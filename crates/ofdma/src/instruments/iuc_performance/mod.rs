@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 //! Immutable, run-associated CMTS receiver performance at original physical carriers.
+pub(crate) mod history;
 mod projection;
 mod store;
 

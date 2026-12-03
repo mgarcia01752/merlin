@@ -41,6 +41,7 @@ impl Model {
             "progress":progress.map(|(token,snapshot)|json!({"run":token.run.to_string(),"status":snapshot.status,
                 "completed_grants":snapshot.completed_grants,"emitted_samples":snapshot.emitted_samples,
                 "compared_bits":snapshot.compared_bits,"elapsed_ms":snapshot.elapsed_ms})),
+            "history_count":self.history_count(),
             "has_result":self.report.is_some(),"result":result,"error":self.error.message(),
             "transmit_iuc": self.transmit_iuc_state(),
             "draft":self.draft_state(),"configuration_view":configuration,"execution_view":execution,

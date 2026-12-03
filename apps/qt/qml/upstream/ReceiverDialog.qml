@@ -9,8 +9,8 @@ UpstreamConfigurationDraftDialog {
     id: receiver
     signal iucPerformanceRequested()
     readonly property bool performanceReady: !!host && !!host.upstreamState
-        && !!host.upstreamState.result && host.upstreamState.result.iuc_performance_available === true
-        && canLoadConfiguration
+        && ((!!host.upstreamState.result && host.upstreamState.result.iuc_performance_available === true
+        && canLoadConfiguration) || Number(host.upstreamState.history_count || 0) > 0)
     // Fit the three receiver navigation actions and the standard Apply/Cancel footer.
     preferredDialogWidth: 780
     sectionId: "receiver"

@@ -40,6 +40,7 @@ impl Drop for Directory {
     }
 }
 
+#[track_caller]
 pub(super) fn wait_for(mut predicate: impl FnMut() -> bool) {
     let deadline = Instant::now() + COMPLETION_DEADLINE;
     while !predicate() {
@@ -296,6 +297,11 @@ fn stale_configuration_error_keeps_its_charge_until_discard_without_replacing_ol
     model.start().unwrap();
     wait_for(|| model.poll()["busy"] == false);
     let completed = idle
+        .checked_add(RetainedResources {
+            payload_bytes: merlin::upstream::MAX_IUC_HISTORY_BYTES,
+            ..Default::default()
+        })
+        .unwrap()
         .checked_add(
             model
                 .report
@@ -364,6 +370,11 @@ fn target_preparation_fallback_restores_controller_and_same_completed_report() {
     model.start().unwrap();
     wait_for(|| model.poll()["busy"] == false);
     let completed = idle
+        .checked_add(RetainedResources {
+            payload_bytes: merlin::upstream::MAX_IUC_HISTORY_BYTES,
+            ..Default::default()
+        })
+        .unwrap()
         .checked_add(
             model
                 .report

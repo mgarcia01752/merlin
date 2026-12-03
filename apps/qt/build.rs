@@ -77,6 +77,7 @@ fn main() {
                     "qml/upstream/UpstreamFecDialog.qml",
                     "qml/upstream/OfdmaLoadingPalette.qml",
                     "qml/upstream/IucPerformancePlot.qml",
+                    "qml/upstream/IucHistoryComparison.qml",
                     "qml/upstream/UpstreamIucPerformanceDialog.qml",
                     "qml/shared/instruments/QamPlot.qml",
                     "qml/shared/instruments/ObservationTable.qml",
