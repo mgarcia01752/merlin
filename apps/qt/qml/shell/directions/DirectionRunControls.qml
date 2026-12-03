@@ -35,14 +35,16 @@ GridLayout {
     // Reserve enough horizontal space for the live grant and sample counters.
     // If the actions would squeeze that text, place status and Plan on their own row.
     readonly property int readableStatusWidth: 310
-    readonly property bool upstream: direction === "upstream"
-    readonly property bool compactFooter: upstream && width > 0
-        && width < readableStatusWidth + plan.implicitWidth + configure.implicitWidth
+    // The compact grid's intrinsic maximum width can be less than its parent's.
+    // Choose the row count using the shell's actual available space.
+    property real availableFooterWidth: width
+    readonly property bool compactFooter: availableFooterWidth > 0
+        && availableFooterWidth < readableStatusWidth + plan.implicitWidth + configure.implicitWidth
             + setup.implicitWidth + 3 * actionWidth + 6 * controlGap
     readonly property int actionRow: compactFooter ? 1 : 0
-    readonly property int configureColumn: compactFooter ? 0 : upstream ? 2 : 1
-    readonly property int startColumn: configureColumn + (upstream ? 2 : 1)
-    columns: upstream && !compactFooter ? 7 : 5
+    readonly property int configureColumn: compactFooter ? 0 : 2
+    readonly property int startColumn: configureColumn + 2
+    columns: compactFooter ? 5 : 7
     columnSpacing: controlGap
     rowSpacing: statusGap
 
@@ -128,9 +130,8 @@ GridLayout {
         Layout.row: 0
         Layout.column: controls.compactFooter ? controls.columns - 1 : 1
         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-        objectName: "upstreamPlanProgress"
+        objectName: "directionPlanProgress"
         theme: controls.theme
-        visible: controls.direction === "upstream"
         text: qsTr("Plan / Progress")
         compact: true
         enabled: controls.progressAvailable && controls.contextCurrent
@@ -150,9 +151,8 @@ GridLayout {
         id: setup
         Layout.row: controls.actionRow
         Layout.column: controls.configureColumn + 1
-        objectName: "upstreamSimulationSetup"
+        objectName: "directionSimulationSetup"
         theme: controls.theme
-        visible: controls.direction === "upstream"
         text: qsTr("Simulation Setup")
         enabled: controls.setupAvailable && controls.contextCurrent && !coverage.rejected
         Accessible.description: controls.setupSummary

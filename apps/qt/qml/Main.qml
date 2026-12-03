@@ -870,22 +870,25 @@ ApplicationWindow {
             }
             onOpenRequested: window.routeFile("open", false)
         }
-        SimulationControl {
-            id: downstreamExecution
+        SimulationSetupDialog {
+            id: downstreamSetup
             direction: "downstream"
-            visible: window.selectedDirection === direction
-            Layout.fillWidth: true
-            Layout.leftMargin: unifiedFrame.shellEdgeMargin
-            Layout.rightMargin: unifiedFrame.shellEdgeMargin
             theme: applicationTheme
             backend: closedLoop
             identity: directionTabs.identityFor(direction) || ""
-            available: !!window.workbench && window.workbench.hasProject && !window.workbench.loadingProject
-            busy: sharedControls.busy
+            state: ({configured: !!window.workbench && window.workbench.hasProject
+                           && !window.workbench.loadingProject && window.workbench.runState.receiver_status === "complete",
+                     project: {has_workbench: !!window.workbench && window.workbench.hasProject && !window.workbench.loadingProject}})
+            readonly property bool selected: window.selectedDirection === direction
+            onSelectedChanged: if (!selected) {
+                if (visible) reject()
+                editor.detailsPopup.close()
+            }
+            applicationBusy: !!directionHost.presentation.applicationBusy
             activity: window.workbench && window.workbench.runState.busy && !window.workbench.runState.diagnostic
                 ? window.workbench.progressText : ""
             elapsed: window.workbench ? window.workbench.elapsedText : ""
-            onErrorReported: diagnostic => workbenchError.report(qsTr("Downstream simulation control"), diagnostic, amountInput)
+            onErrorReported: diagnostic => workbenchError.report(qsTr("Downstream Simulation Setup"), diagnostic, editor.amountInput)
             onPolicyAccepted: directionHost.poll()
         }
         UpstreamSimulationSetup {
@@ -909,6 +912,7 @@ ApplicationWindow {
         }
         DirectionRunControls {
             id: sharedControls
+            availableFooterWidth: unifiedFrame.width - Layout.leftMargin - Layout.rightMargin
             Layout.fillWidth: true
             Layout.leftMargin: unifiedFrame.shellEdgeMargin
             Layout.rightMargin: unifiedFrame.shellEdgeMargin
@@ -919,19 +923,19 @@ ApplicationWindow {
             readonly property bool downstream: direction === "downstream"
             readonly property var currentState: downstream
                 ? (window.workbench ? window.workbench.runState : ({})) : directionHost.upstreamState
-            readonly property var setupPopup: upstreamSetup
-            setupAvailable: !downstream && directionHost.accepts(direction, identity)
-                && !directionHost.presentationRejected
-                && (!!currentState.configured || !!currentState.project?.has_workbench)
-            setupSummary: downstream ? "" : upstreamSetup.acceptedSummary()
-            progressAvailable: !downstream && !!currentState.configured
-            onSetupRequested: upstreamSetup.openSetup()
-            onPlanRequested: upstreamSetup.editor.openAcceptedDetails()
+            readonly property var setupPopup: downstream ? downstreamSetup : upstreamSetup
+            setupAvailable: directionHost.accepts(direction, identity) && !directionHost.presentationRejected
+                && (setupPopup.configured || !!setupPopup.state.project?.has_workbench)
+            setupSummary: setupPopup.acceptedSummary()
+            progressAvailable: setupPopup.configured
+            onSetupRequested: setupPopup.openSetup()
+            onPlanRequested: setupPopup.editor.openAcceptedDetails()
             canConfigure: !!directionTabs.downstreamItem && !!directionTabs.upstreamItem
                 && !currentState.busy && !directionHost.presentationRejected
                 && (!downstream || !window.workbench.loadingProject)
-            readonly property var executionEditor: downstream ? downstreamExecution : upstreamSetup.editor
-            canStart: directionHost.accepts(direction, identity) && (downstream ? !downstreamExecution.blocksStart : !upstreamSetup.pending) && !!currentState.can_start && !directionHost.presentationRejected
+            readonly property var executionEditor: setupPopup.editor
+            canStart: directionHost.accepts(direction, identity) && !setupPopup.pending
+                && !setupPopup.editor.presentationCoverage.rejected && !(setupPopup.visible && setupPopup.didEdit) && !!currentState.can_start && !directionHost.presentationRejected
                 && (!downstream || (window.workbench && window.workbench.hasProject
                     && window.workbench.allBlocksComplete && !window.workbench.loadingProject))
             busy: !!currentState.busy
@@ -968,7 +972,8 @@ ApplicationWindow {
                 window.workbench.pollRun()
             }
             // Applying an execution policy advances the session revision read by the shell.
-            if (downstreamExecution.visible || downstreamExecution.awaitingReply) downstreamExecution.refresh()
+            if (window.selectedDirection === "downstream" || downstreamSetup.pending) downstreamSetup.editor.refresh()
+            downstreamSetup.pollSetup()
             if (window.selectedDirection === "upstream" || upstreamSetup.editor.detailsPopup.visible)
                 upstreamSetup.editor.refresh()
             directionHost.poll()

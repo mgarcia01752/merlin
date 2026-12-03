@@ -40,7 +40,7 @@ function enterPayload(panel, value, unit) {
 }
 
 function openSetup(controls) {
-    click(item(controls, "upstreamSimulationSetup"), "Simulation Setup")
+    click(item(controls, "directionSimulationSetup"), "Simulation Setup")
 }
 
 function setupAction(controls, name) {
@@ -48,6 +48,5 @@ function setupAction(controls, name) {
 }
 
 function openProgress(controls, upstream) {
-    if (upstream) click(item(controls, "upstreamPlanProgress"), "Plan / Progress")
-    else controls.executionEditor.detailsPopup.openChecked()
+    click(item(controls, "directionPlanProgress"), "Plan / Progress")
 }

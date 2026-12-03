@@ -471,6 +471,29 @@ fn await_execution_preview(model: &mut Model) -> serde_json::Value {
 }
 
 #[test]
+fn setup_preview_keeps_accepted_plan_and_cancel_rejects_queued_apply() {
+    let application = crate::shell::ApplicationSessions::desktop().unwrap();
+    let mut model =
+        prepared_model_with_duration(Context::for_application(application.clone()).unwrap(), 1);
+    let original = application.snapshot(Direction::Downstream);
+    let upstream = application.snapshot(Direction::Upstream);
+    let draft = r#"{"mode":"payload","requested_bits":13}"#;
+    assert_eq!(model.execution_control("", false)["pending"], true);
+    let accepted = await_execution_preview(&mut model)["plans"].clone();
+    assert_eq!(model.execution_setup(draft, false)["pending"], true);
+    let preview = await_execution_preview(&mut model);
+    assert_eq!(preview["draft_plans"][0]["policy"]["requested_bits"], "13");
+    assert_eq!(preview["plans"], accepted);
+    assert_eq!(model.execution_setup(draft, true)["pending"], true);
+    model.cancel_execution_setup();
+    let cancelled = await_execution_preview(&mut model);
+    assert_eq!(cancelled["plans"], accepted);
+    assert_eq!(cancelled["draft_plans"], json!([]));
+    assert_eq!(application.snapshot(Direction::Downstream), original);
+    assert_eq!(application.snapshot(Direction::Upstream), upstream);
+}
+
+#[test]
 fn execution_preview_and_apply_preserve_policy_until_all_selected_profiles_are_admitted() {
     let application = crate::shell::ApplicationSessions::desktop().unwrap();
     let mut model =

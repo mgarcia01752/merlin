@@ -23,13 +23,18 @@ Pane {
         property var request: null
         property var reply: ({pending:false})
         property string immediateError: ""
-        function execution_status() { return JSON.stringify({policy:policy, plans:[]}) }
+        function execution_status() { return JSON.stringify(Object.assign({policy:policy,plans:[]},reply)) }
         function execution_control(entry, apply) { return JSON.stringify({pending:true}) }
         function simulation_setup(iuc, entry, apply, identity) {
             request = {iuc:iuc,entry:JSON.parse(entry),apply:apply,origin:identity}
             return immediateError
         }
         function simulation_setup_status() { return JSON.stringify(reply) }
+        function execution_setup(entry,apply) {
+            request = {entry:JSON.parse(entry),apply:apply}
+            return JSON.stringify(immediateError ? {error:immediateError} : {pending:true})
+        }
+        function cancel_execution_setup() { reply = {pending:false} }
         function cancel_simulation_setup() { reply = {pending:false} }
     }
     UpstreamSimulationSetup {
@@ -49,6 +54,7 @@ Pane {
                 transmit_iuc:{selected:9,editable:true,choices:scene.choices}}
         }
         function init() {
+            popup.direction = "upstream"
             popup.state = configured()
             popup.applicationBusy = false
             popup.identity = "upstream/3/0"
@@ -114,6 +120,41 @@ Pane {
             mouseClick(findChild(popup.footer,"simulationApply"))
             tryCompare(popup,"visible",false)
             compare(api.request,{iuc:9,entry:{mode:"allocation"},apply:true,origin:popup.identity})
+        }
+        function test_downstream_grid_preview_cancel_apply_and_locked_inspection() {
+            popup.direction = "downstream"
+            popup.identity = "downstream/5/0"
+            popup.state = {configured:true,project:{has_workbench:true}}
+            openSetup()
+            verify(!findChild(popup.contentItem,"upstreamTransmitIuc").visible)
+            const fields = popup.editor
+            compare(fields.unitField.currentText,"MiB")
+            fields.amountInput.text = "1500"
+            fields.unitField.currentIndex = 1
+            fields.edit()
+            api.reply = {pending:true}
+            mouseClick(findChild(popup.footer,"simulationPreview"))
+            compare(api.request,{entry:{mode:"payload",value:"1500",unit:"bytes"},apply:false})
+            api.reply = {pending:false,draft_plans:[{profile_id:"4",symbols:"2",codewords:"1",capacity_bits:"14232",duration_ns:"48000"}]}
+            popup.pollSetup()
+            compare(popup.draftPlan.profile_id,"4")
+            mouseClick(findChild(popup.footer,"simulationSetupCancel"))
+            tryCompare(popup,"visible",false)
+            openSetup()
+            compare(fields.amountInput.text,"1")
+            compare(popup.draftPlan,null)
+            fields.modeField.currentIndex=0
+            fields.edit()
+            api.reply={pending:true}
+            mouseClick(findChild(popup.footer,"simulationApply"))
+            compare(api.request,{entry:{mode:"allocation"},apply:true})
+            api.reply={pending:false,setup_applied:true,policy:{mode:"allocation"}}
+            popup.pollSetup()
+            tryCompare(popup,"visible",false)
+            popup.applicationBusy=true
+            openSetup()
+            verify(popup.readOnly)
+            verify(!fields.modeField.enabled)
         }
         function test_busy_and_paused_inspection_and_inflight_rejection() {
             openSetup()

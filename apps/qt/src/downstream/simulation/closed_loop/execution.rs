@@ -47,6 +47,7 @@ type Reply = Result<Candidate, WorkerFailure>;
 struct Pending {
     key: SessionKey,
     apply: bool,
+    setup: bool,
     policy: ExecutionPolicy,
     cancel: Arc<Retained<AtomicBool>>,
     receiver: DeliveryReceiver<Reply>,
@@ -56,6 +57,8 @@ struct Pending {
 pub(super) struct Editor {
     pending: Option<Pending>,
     rows: Option<Rows>,
+    draft_rows: Option<Rows>,
+    setup_applied: bool,
     error: WorkerFailure,
 }
 impl Editor {
@@ -72,7 +75,12 @@ impl Editor {
     /// # Returns
     /// True for an empty editor or matching admitted rows and error.
     pub(super) fn owns(&self, budget: &RetentionBudget) -> bool {
-        self.rows.as_ref().is_none_or(|rows| budget.owns(rows)) && self.error.owns(budget)
+        self.rows.as_ref().is_none_or(|rows| budget.owns(rows))
+            && self
+                .draft_rows
+                .as_ref()
+                .is_none_or(|rows| budget.owns(rows))
+            && self.error.owns(budget)
     }
 
     /// Invalidates cached receipts and cancels the current preview.
@@ -82,6 +90,8 @@ impl Editor {
         if let Some(worker) = &self.pending {
             worker.cancel.value().store(true, Ordering::Release);
         }
+        self.setup_applied = false;
+        self.draft_rows = None;
         self.rows = None;
         self.error = WorkerFailure::default();
     }
@@ -148,6 +158,38 @@ impl Model {
     /// # Returns
     /// Pending or a synchronous bounded input/admission error; never starts a run.
     pub(crate) fn execution_control(&mut self, entry: &str, apply: bool) -> Value {
+        self.plan_execution(entry, apply, false)
+    }
+
+    /// Plan the Setup draft for each selected profile, or apply the accepted request.
+    /// Preview receipts are separate from the accepted Plan / Progress rows.
+    ///
+    /// # Arguments
+    /// * `entry` - Serialized allocation or payload policy from the editor.
+    /// * `apply` - Commit the policy when planning succeeds for the same session generation.
+    ///
+    /// # Returns
+    /// The pending state of the planning worker or a bounded validation error.
+    pub(crate) fn execution_setup(&mut self, entry: &str, apply: bool) -> Value {
+        self.plan_execution(entry, apply, true)
+    }
+
+    /// Discard the Setup draft and prevent a queued completion from changing the accepted project.
+    /// A subsequent poll releases any outstanding worker after it observes cancellation.
+    pub(crate) fn cancel_execution_setup(&mut self) {
+        if let Some(worker) = self
+            .execution
+            .pending
+            .as_ref()
+            .filter(|worker| worker.setup)
+        {
+            worker.cancel.value().store(true, Ordering::Release);
+        }
+        self.execution.setup_applied = false;
+        self.execution.draft_rows = None;
+    }
+
+    fn plan_execution(&mut self, entry: &str, apply: bool, setup: bool) -> Value {
         self.poll_execution();
         let submit = || -> Result<Pending, String> {
             if self.execution.pending.is_some() {
@@ -211,6 +253,7 @@ impl Model {
             Ok(Pending {
                 key,
                 apply,
+                setup,
                 policy,
                 cancel,
                 receiver,
@@ -218,6 +261,9 @@ impl Model {
         };
         match submit() {
             Ok(pending) => {
+                if setup {
+                    self.execution.setup_applied = false;
+                }
                 self.execution.error = WorkerFailure::default();
                 self.execution.pending = Some(pending);
                 self.execution_state()
@@ -259,7 +305,10 @@ impl Model {
             .take()
             .expect("polled current worker");
         let current = self.context.application.snapshot(Direction::Downstream).key;
-        if current != pending.key || self.generation != Some(current) {
+        if pending.cancel.value().load(Ordering::Acquire)
+            || current != pending.key
+            || self.generation != Some(current)
+        {
             return;
         }
         match received {
@@ -281,7 +330,12 @@ impl Model {
                         return;
                     }
                 }
-                self.execution.rows = Some(rows);
+                self.execution.setup_applied = pending.setup && pending.apply;
+                if pending.setup && !pending.apply {
+                    self.execution.draft_rows = Some(rows);
+                } else {
+                    self.execution.rows = Some(rows);
+                }
                 self.execution.error = WorkerFailure::default();
             }
             Err(error) => self.execution.error = error,
@@ -333,23 +387,22 @@ impl Model {
             }),
         };
         let current = self.context.application.snapshot(Direction::Downstream).key;
-        let plans = self
-            .execution
-            .rows
-            .as_ref()
-            .filter(|_| self.generation == Some(current))
-            .map(|rows| {
-                rows.value()
-                    .iter()
-                    .map(|(id, plan)| {
-                        let mut row = plan_display(plan);
-                        row["profile_id"] = id.to_string().into();
-                        row
-                    })
-                    .collect::<Vec<_>>()
-            })
-            .unwrap_or_default();
-        json!({"policy":display(policy),"plans":plans,"pending":self.execution.pending.is_some(),
+        let display_rows = |rows: &Option<Rows>| -> Vec<Value> {
+            rows.as_ref()
+                .filter(|_| self.generation == Some(current))
+                .map(|rows| {
+                    rows.value()
+                        .iter()
+                        .map(|(id, plan)| {
+                            let mut row = plan_display(plan);
+                            row["profile_id"] = id.to_string().into();
+                            row
+                        })
+                        .collect::<Vec<_>>()
+                })
+                .unwrap_or_default()
+        };
+        json!({"policy":display(policy),"plans":display_rows(&self.execution.rows),"draft_plans":display_rows(&self.execution.draft_rows),"setup_applied":self.execution.setup_applied,"pending":self.execution.pending.is_some(),
             "progress":progress.map(|(id,counts)|{let mut value=display(counts);value["profile_id"]=id.to_string().into();value}),
             "error":self.execution.error.message()})
     }

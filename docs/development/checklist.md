@@ -1162,6 +1162,16 @@ implementation. None earned graphical acceptance.
   Revision: 2026-12-02. Verify a single right-to-left row, physical arrow-key navigation, compact pre-run state and aligned observation cards at 960 px and the reviewed intermediate width.
   Evidence: [stage mapping](features/ofdma/receiver.md#graphical-cmts-receiver) and [native results](features/ofdma/receiver.md#native-receiver-review). The [single-row revision](features/ofdma/receiver.md#single-row-receiver-layout-revision) tracks the updated visual checkpoint. User approved the receiver implementation in the WB-US-IUC-SELECT-01 brief.
 
+<a id="task-wb-run-controls-01"></a>
+- [x] **WB-RUN-CONTROLS-01** Align both startup simulation footers with the upstream layout.
+  Requirements: [REQ-WB-RUN-CONTROLS-01](../requirements.md#req-wb-run-controls-01).
+  Architecture: [Shared startup simulation controls](../architecture.md#shared-workbench-run-controls).
+  Dependencies: [EXEC-CLIENTS](#task-exec-clients). Reuse the existing upstream Setup presentation.
+  Implementation: [shared footer](../../apps/qt/qml/shell/directions/DirectionRunControls.qml), [direction wiring](../../apps/qt/qml/Main.qml), [shared Setup dialog](../../apps/qt/qml/shell/directions/SimulationSetupDialog.qml), [policy fields](../../apps/qt/qml/shell/directions/SimulationControl.qml), [downstream plan owner](../../apps/qt/src/downstream/simulation/closed_loop/execution.rs).
+  Tests: [shell geometry and keyboard](../../apps/qt/tests/shell/tst_shell_host.qml), [Setup draft and native dispatch](../../apps/qt/tests/shell/tst_upstream_simulation_setup.qml), [cancelled admission](../../apps/qt/src/downstream/simulation/closed_loop/session_tests.rs), [desktop review](../../apps/qt/qml/validation/ExecutionReviewProbe.qml).
+  Acceptance: compare empty and configured footers, narrow and wide layouts, and Preview/Apply/Cancel, Plan / Progress and direction isolation with real projects.
+  Evidence: [shared startup controls](features/simulation-control/validation.md#shared-startup-controls).
+
 <a id="task-wb-us-controls-01"></a>
 - [ ] **WB-US-CONTROLS-01** Consolidate upstream execution and IUC selection in Simulation Setup.
   Requirements: [REQ-WB-US-CONTROLS-01](../requirements.md#req-wb-us-controls-01).

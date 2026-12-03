@@ -150,7 +150,7 @@ Item {
                 direction: "upstream", identity: metadata.upstreamIdentity, busy: false,
                 width: 960, setupSummary: "IUC 9 · 2048-QAM · 1 MiB"
             })
-            const setup = findChild(controls, "upstreamSimulationSetup")
+            const setup = findChild(controls, "directionSimulationSetup")
             const configure = findChild(controls, "directionConfigure")
             const start = findChild(controls, "directionStart")
             tryCompare(controls, "contextCurrent", true)
@@ -170,7 +170,33 @@ Item {
             controls.busy = true
             compare(setup.enabled, true)
             controls.direction = "downstream"
-            compare(setup.visible, false)
+            compare(setup.visible, true)
+        }
+        function test_startup_layout_matches_across_tabs_data() {
+            return [{tag:"minimum", width:960}, {tag:"desktop",width:1600}]
+        }
+        function test_startup_layout_matches_across_tabs(data) {
+            const controls = createTemporaryObject(controlsFactory,window,{
+                direction:"upstream",identity:metadata.upstreamIdentity,width:data.width,
+                busy:false,canStart:false,setupAvailable:false,progressAvailable:false
+            })
+            const names = ["directionPlanProgress","directionConfigure","directionSimulationSetup","directionStart","directionStop","directionPause"]
+            function positions() {
+                return names.map(function(name) {
+                    const button = findChild(controls,name)
+                    verify(button.visible)
+                    return [button.text,button.x,button.y,button.width,button.height,button.enabled]
+                })
+            }
+            tryCompare(controls,"contextCurrent",true)
+            waitForRendering(controls)
+            compare(controls.compactFooter, data.tag === "minimum")
+            const upstream = positions()
+            controls.direction = "downstream"
+            controls.identity = metadata.downstreamIdentity
+            tryCompare(controls,"contextCurrent",true)
+            waitForRendering(controls)
+            compare(positions(),upstream)
         }
         function init() {
             compare(budget.bytes,0)

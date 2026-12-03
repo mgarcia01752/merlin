@@ -18,7 +18,7 @@ Timer {
     readonly property var setup: controls.setupPopup
     readonly property var editor: controls.executionEditor
     readonly property var selector: Actions.popupItem(setup, "upstreamTransmitIuc")
-    readonly property var button: Actions.item(controls, "upstreamSimulationSetup")
+    readonly property var button: Actions.item(controls, "directionSimulationSetup")
     readonly property var view: host.upstreamView
     readonly property var receiver: view ? view.sectionDialogs.receiver : null
     readonly property var instrument: view ? view.performanceInstrument : null

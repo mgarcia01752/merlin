@@ -16,7 +16,7 @@ ColumnLayout {
     required property string identity
     required property bool available
     required property bool busy
-    // Setup embeds these same controls in its draft grid; downstream uses the inline row.
+    // Both Workbench setup dialogs embed the controls in their draft grid.
     property bool setupFields: false
     property bool setupLocked: false
     signal draftChanged()

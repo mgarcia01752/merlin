@@ -1,10 +1,8 @@
 # Send an exact payload
 
-For **upstream**, open a project and choose **Simulation Setup** beside **Start**. Select the transmitting IUC and **Payload**, enter **1500** and choose **bytes**. **Preview** calculates the draft allocation for 12,000 meaningful bits. **Apply** accepts both values together. **Cancel** keeps the previous pair. Hover or focus the Setup button to inspect the accepted settings. The footer’s **Plan / Progress** opens the accepted plan and live counters during execution.
+On either tab, open a Workbench and choose **Simulation Setup** beside **Start**. Choose **Payload**, enter **1500**, select **bytes** and choose **Preview**. Downstream shows the allocation for 12,000 meaningful bits per selected profile. Upstream also lets you select the transmitting IUC. Choose **Apply** to accept the draft or **Cancel** to keep the previous settings. **Plan / Progress** in the footer shows the accepted plan and live counters.
 
-For **downstream**, use **Simulation control** beside **Start**. Choose **Payload**, enter **1500**, choose **bytes** and select **Preview**. Close the plan popup, then select **Apply**.
-
-In either direction, select **Start** and open **PRBS-RX** for the independent recovery result. Each tab has its own execution policy. Save writes the active project and reopening restores the exact meaningful bit count.
+In either direction, select **Start** and open **PRBS-RX** for the independent recovery result. Each tab has its own execution policy. Save writes the attached combined project or the active standalone project. Reopening restores the exact meaningful bit count.
 
 | Setting | Meaning |
 | --- | --- |

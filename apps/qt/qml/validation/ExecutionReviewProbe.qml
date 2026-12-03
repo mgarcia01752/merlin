@@ -30,6 +30,9 @@ Timer {
     readonly property bool popupOnly: scenario.includes("popup")
     readonly property bool millionBitRun: reviewRejection && !downstream
     readonly property string reportedAmountBits: "1000000"
+    // The paired 50 kHz project's seeded RxMER at IUC 9 yields 130 errors in
+    // 1,500 bytes through the native API. All ideal reference runs expect zero.
+    readonly property string expectedErrorBits: scenario === "upstream-paired-iuc9-details-dark" ? "130" : "0"
     // The largest unsigned bit count overflows the physical schedule in this configuration.
     readonly property string invalidAmount: downstream ? "0" : "18446744073709551615"
     readonly property string inputBytes: "1500"
@@ -75,8 +78,7 @@ Timer {
     /** Exercise the same selectors and submission path as the main workbench. */
     function submitAmount(panel, value, unit) {
         Actions.enterPayload(panel, value, unit)
-        if (downstream) panel.submit(true)
-        else Actions.setupAction(mainWindow.runControls, "simulationApply")
+        Actions.setupAction(mainWindow.runControls, "simulationApply")
     }
 
     onTriggered: {
@@ -86,13 +88,30 @@ Timer {
                                 + ", compared " + JSON.stringify((mainWindow.runControls.executionEditor.snapshot.progress || {}).compared_bits) + ")")
             const controls = mainWindow.runControls
             const panel = controls.executionEditor
+            if (stage === "load" && scenario.includes("startup-footer")) {
+                if (!host.selectDirection(direction) || controls.direction !== direction || !controls.contextCurrent) return
+                const configured = !scenario.includes("empty")
+                if (configured && !controls.canStart) return
+                const setupButton = Actions.item(controls,"directionSimulationSetup")
+                const planButton = Actions.item(controls,"directionPlanProgress")
+                if (!setupButton?.visible || !planButton?.visible || setupButton.enabled !== configured
+                        || planButton.enabled !== configured || controls.canStart !== configured)
+                    throw new Error("Unexpected footer readiness for " + direction)
+                theme.dark = !scenario.includes("light")
+                mainWindow.width = scenario.includes("narrow") ? mainWindow.minimumWidth : desktopWidth
+                mainWindow.height = scenario.includes("narrow") ? mainWindow.minimumHeight : desktopHeight
+                if (scenario.includes("editor")) Actions.openSetup(controls)
+                stage = "capture"
+                readyAt = Date.now()
+                return
+            }
             if (stage === "load") {
                 if (!host.selectDirection(direction) || !panel || panel.direction !== direction
                         || !panel.available || panel.busy || !controls.canStart) return
                 theme.dark = !scenario.includes("light")
                 mainWindow.width = scenario.includes("narrow") ? mainWindow.minimumWidth : desktopWidth
                 mainWindow.height = scenario.includes("narrow") ? mainWindow.minimumHeight : desktopHeight
-                if (!downstream && !controls.setupPopup.opened) {
+                if (!controls.setupPopup.opened) {
                     if (!controls.setupPopup.visible) Actions.openSetup(controls)
                     return
                 }
@@ -161,8 +180,9 @@ Timer {
                         throw new Error("Run finished before full comparison: " + JSON.stringify(result))
                     return
                 }
-                if (result.error_bits !== "0" || result.transmitted_bits !== receiptBits)
-                    throw new Error("Actual run disagrees with the requested " + receiptBits + " bits")
+                if (result.error_bits !== expectedErrorBits || result.transmitted_bits !== receiptBits)
+                    throw new Error("Expected " + receiptBits + " transmitted bits and " + expectedErrorBits
+                                    + " errors, received " + JSON.stringify(result))
                 if (liveDetails) {
                     if (!liveImageSaved) throw new Error("No actual in-progress result was captured")
                     console.info("Execution review", JSON.stringify(panel.snapshot))
@@ -209,6 +229,14 @@ Timer {
                     stage = "run"
                 })) throw new Error("Could not render the live Plan/progress dialog")
             } else if (stage === "capture" && Date.now() - readyAt >= screenshotSettleMs) {
+                if (scenario.includes("startup-footer")) {
+                    const narrow = scenario.includes("narrow")
+                    const plan = Actions.item(controls, "directionPlanProgress")
+                    const configure = Actions.item(controls, "directionConfigure")
+                    const planAboveActions = plan.y + plan.height <= configure.y
+                    if (controls.compactFooter !== narrow || planAboveActions !== narrow)
+                        throw new Error("Unexpected footer row placement at width " + mainWindow.width)
+                }
                 stop()
                 console.info("Execution review", JSON.stringify(panel.snapshot))
                 const surface = captureDetails ? panel.detailsPopup.contentItem.parent : renderRoot

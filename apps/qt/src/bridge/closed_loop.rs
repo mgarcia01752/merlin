@@ -28,6 +28,12 @@ pub mod bridge {
         /// Previews or applies a bounded execution entry to the selected downstream profiles.
         #[qinvokable]
         fn execution_control(self: Pin<&mut ClosedLoop>, entry: &QString, apply: bool) -> QString;
+        /// Submit an isolated Setup draft. Rust validates every selected profile.
+        #[qinvokable]
+        fn execution_setup(self: Pin<&mut ClosedLoop>, entry: &QString, apply: bool) -> QString;
+        /// Discard a closed Setup editor's draft and pending admission.
+        #[qinvokable]
+        fn cancel_execution_setup(self: Pin<&mut ClosedLoop>);
         /// Polls the admitted profile plan and actual downstream progress.
         #[qinvokable]
         fn execution_status(self: Pin<&mut ClosedLoop>) -> QString;
@@ -176,6 +182,40 @@ impl bridge::ClosedLoop {
         entry: &QString,
         apply: bool,
     ) -> QString {
+        self.as_mut().submit_execution(entry, apply, false)
+    }
+
+    /// Submit decimal input from the shared Setup dialog using the downstream native owner.
+    /// The worker plans all selected profiles under their original session generation.
+    ///
+    /// # Arguments
+    /// * `entry` - Bounded JSON with the execution mode and optional decimal payload quantity and unit.
+    /// * `apply` - Install the resulting policy on success, or keep it as a private preview.
+    ///
+    /// # Returns
+    /// JSON with the pending state or an immediate validation error for the dialog.
+    pub fn execution_setup(
+        mut self: core::pin::Pin<&mut Self>,
+        entry: &QString,
+        apply: bool,
+    ) -> QString {
+        self.as_mut().submit_execution(entry, apply, true)
+    }
+
+    /// Cancel only preparation and preview data belonging to Setup.
+    /// Closing the editor releases its draft and keeps the current project available for Start.
+    pub fn cancel_execution_setup(mut self: core::pin::Pin<&mut Self>) {
+        if let Some(model) = self.as_mut().rust_mut().ensure_model() {
+            model.cancel_execution_setup();
+        }
+    }
+
+    fn submit_execution(
+        mut self: core::pin::Pin<&mut Self>,
+        entry: &QString,
+        apply: bool,
+        setup: bool,
+    ) -> QString {
         use crate::shared::presentation::execution::MAX_ENTRY_BYTES;
         if entry.len() > MAX_ENTRY_BYTES as isize {
             return QString::from(
@@ -185,7 +225,13 @@ impl bridge::ClosedLoop {
         let mut rust = self.as_mut().rust_mut();
         let response = rust.ensure_model().map_or_else(
             || serde_json::json!({"error":"Downstream simulation is unavailable."}),
-            |model| model.execution_control(&entry.to_string(), apply),
+            |model| {
+                if setup {
+                    model.execution_setup(&entry.to_string(), apply)
+                } else {
+                    model.execution_control(&entry.to_string(), apply)
+                }
+            },
         );
         QString::from(response.to_string())
     }

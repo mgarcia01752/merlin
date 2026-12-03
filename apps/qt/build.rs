@@ -99,6 +99,7 @@ fn main() {
                     "qml/shell/directions/DirectionShellHost.qml",
                     "qml/shell/directions/DirectionRunControls.qml",
                     "qml/shell/directions/SimulationControl.qml",
+                    "qml/shell/directions/SimulationSetupDialog.qml",
                     "qml/shell/directions/UpstreamSimulationSetup.qml",
                     "qml/shell/directions/ExecutionDetailsDialog.qml",
                     "qml/validation/SessionPresentationProbe.qml",

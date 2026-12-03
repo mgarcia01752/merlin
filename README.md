@@ -80,7 +80,7 @@ Select a `.merlin.json` project. MERLIN opens it in the matching direction.
 
 | Try a project | Set the run and inspect the result |
 | --- | --- |
-| [Downstream, single capture](examples/workbench/downstream/single/workbench.merlin.json) | Use **Simulation control** beside **Start** to run the configured allocation or request a payload in bits, bytes, KiB or MiB. |
+| [Downstream, single capture](examples/workbench/downstream/single/workbench.merlin.json) | Open **Simulation Setup** beside **Start** to run the configured allocation or request a payload in bits, bytes, KiB or MiB. |
 | Upstream full-width master · [25 kHz](examples/workbench/upstream/full-width-iuc-performance/25khz/master.merlin.json) · [50 kHz](examples/workbench/upstream/full-width-iuc-performance/50khz/master.merlin.json) | Open **Simulation Setup** beside **Start**. The master opens on IUC 9. Select the transmitting IUC and payload together, then **Preview** or **Apply**. |
 
 Select **Start**. Open **Plan / Progress** for execution counters and **PRBS-RX**
