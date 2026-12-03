@@ -3,6 +3,9 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 //! OS-native selection only; filesystem access remains in Rust adapters.
+const SYNTHETIC_CMTS_RXMER_FILENAME: &str = "synthetic-cmts-rxmer.bin";
+const CMTS_RXMER_FILENAME: &str = "cmts-rxmer.bin";
+
 #[cxx::bridge]
 mod bridge {
     unsafe extern "C++" {
@@ -13,7 +16,12 @@ mod bridge {
         fn chooseNativeWorkbench(title: &QString) -> QString;
         fn chooseNativeFiles(title: &QString) -> QString;
         fn chooseNativeSave(title: &QString) -> QString;
-        fn chooseNativePnm(title: &QString, collection: bool, json: bool) -> QString;
+        fn chooseNativePnm(
+            title: &QString,
+            collection: bool,
+            json: bool,
+            name: &QString,
+        ) -> QString;
     }
 }
 
@@ -94,6 +102,26 @@ pub(crate) fn export_rxmer(collection: bool, json: bool) -> Result<Option<String
     }
 }
 
+/// Chooses a new destination for one accepted source with a provenance-appropriate basename.
+/// # Arguments
+/// * `synthetic` - Explicit origin from the admitted export sidecar.
+/// # Returns
+/// A file URI or None when the engineer cancels.
+/// # Errors
+/// An unavailable native chooser or malformed result.
+pub(crate) fn configured_rxmer(synthetic: bool) -> Result<Option<String>, String> {
+    let name = if synthetic {
+        SYNTHETIC_CMTS_RXMER_FILENAME
+    } else {
+        CMTS_RXMER_FILENAME
+    };
+    select_mode_named(
+        "Export CMTS RxMER PNM",
+        "--native-rxmer-save-picker",
+        Some(name),
+    )
+}
+
 fn select(title: &str, multiple: bool) -> Result<Option<String>, String> {
     select_mode(
         title,
@@ -105,11 +133,22 @@ fn select(title: &str, multiple: bool) -> Result<Option<String>, String> {
     )
 }
 fn select_mode(title: &str, mode: &str) -> Result<Option<String>, String> {
+    select_mode_named(title, mode, None)
+}
+
+fn select_mode_named(
+    title: &str,
+    mode: &str,
+    name: Option<&str>,
+) -> Result<Option<String>, String> {
     let executable = std::env::current_exe().map_err(|error| error.to_string())?;
     let mut command = std::process::Command::new(&executable);
     command
         .args([mode, title])
         .env_remove("MERLIN_NATIVE_OPEN_DIRECTORY");
+    if let Some(name) = name {
+        command.arg(name);
+    }
     if !matches!(
         mode,
         "--native-save-picker"
@@ -167,7 +206,19 @@ pub(crate) fn run_helper(
     use std::io::Write;
     let selected = if title.len() <= 512 {
         if pnm {
-            bridge::chooseNativePnm(&cxx_qt_lib::QString::from(title), folder, json).to_string()
+            let requested = std::env::args().nth(3);
+            let name = match requested.as_deref() {
+                Some(name @ (SYNTHETIC_CMTS_RXMER_FILENAME | CMTS_RXMER_FILENAME)) if !json => name,
+                _ if json => "merlin_rxmer_designed.json",
+                _ => "merlin_rxmer_designed.bin",
+            };
+            bridge::chooseNativePnm(
+                &cxx_qt_lib::QString::from(title),
+                folder,
+                json,
+                &name.into(),
+            )
+            .to_string()
         } else if save {
             bridge::chooseNativeSave(&cxx_qt_lib::QString::from(title)).to_string()
         } else if workbench {

@@ -1,0 +1,85 @@
+{
+  "runs": [
+    {
+      "command": [
+        "scripts/cargo-local.sh",
+        "test",
+        "--release",
+        "-p",
+        "pnm-input",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "passed": 5,
+      "cases": [
+        {
+          "test_file": "crates/pnm-input/tests/configured_rxmer_export.rs",
+          "qualified_test_case": "both_masters_preserve_wire_identity_and_every_physical_coordinate_after_iuc_and_reopen"
+        },
+        {
+          "test_file": "crates/pnm-input/tests/configured_rxmer_export.rs",
+          "qualified_test_case": "applied_edit_retains_missing_bins_header_and_other_source_after_reopen"
+        },
+        {
+          "test_file": "crates/pnm-input/tests/configured_rxmer_export.rs",
+          "qualified_test_case": "native_source_rounds_once_preserves_full_grid_and_rejects_out_of_range_readings"
+        },
+        {
+          "test_file": "crates/pnm-input/tests/configured_rxmer_export.rs",
+          "qualified_test_case": "single_file_pair_is_complete_or_preserves_existing_destinations"
+        },
+        {
+          "test_file": "crates/pnm-input/tests/configured_rxmer_export.rs",
+          "qualified_test_case": "admitted_vendor_header_survives_without_synthetic_identity_normalization"
+        }
+      ]
+    },
+    {
+      "command": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "bindings/python/tests",
+        "-p",
+        "test_configured_rxmer_export.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "passed": 2,
+      "cases": [
+        {
+          "test_file": "bindings/python/tests/test_configured_rxmer_export.py",
+          "qualified_test_case": "ConfiguredRxmerExportTests.test_native_export_preserves_both_master_inputs_and_fails_on_collision"
+        },
+        {
+          "test_file": "bindings/python/tests/test_configured_rxmer_export.py",
+          "qualified_test_case": "ConfiguredRxmerExportTests.test_materialized_model_selects_one_individual_source"
+        }
+      ]
+    },
+    {
+      "scope": "Existing public execution-policy regression referenced by the operation matrix under its current name.",
+      "command": [
+        "scripts/cargo-local.sh",
+        "test",
+        "--release",
+        "--locked",
+        "-p",
+        "docsis-ofdma",
+        "--test",
+        "execution_policy",
+        "mixed_profile_word_crossing_and_unrepresentable_or_zero_requests_preserve_settings"
+      ],
+      "exit_code": 0,
+      "passed": 1,
+      "cases": [
+        {
+          "test_file": "crates/ofdma/tests/execution_policy.rs",
+          "qualified_test_case": "mixed_profile_word_crossing_and_unrepresentable_or_zero_requests_preserve_settings"
+        }
+      ]
+    }
+  ]
+}

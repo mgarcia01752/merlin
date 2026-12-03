@@ -45,6 +45,6 @@ impl Model {
             "transmit_iuc": self.transmit_iuc_state(),
             "draft":self.draft_state(),"configuration_view":configuration,"execution_view":execution,
             "capture_view":self.capture_state(),"rxmer_designer_view":self.designer_state(),"resource_grid_view":self.grid_state(),
-            "instrument_view":self.instrument_state(),"project":self.project_state()})
+            "instrument_view":self.instrument_state(),"rxmer_export":self.rxmer_export_status(),"project":self.project_state()})
     }
 }

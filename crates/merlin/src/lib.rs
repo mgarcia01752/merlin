@@ -31,9 +31,9 @@ pub mod upstream {
     pub mod inputs {
         pub use pnm_input::upstream::{
             reassemble_ucd, CaptureAssociation, CaptureEvent, CaptureProbe, CaptureSource,
-            MeasuredExperiment, PreEqCapture, PreEqCaptureKind, PreEqHeader, RxmerCapture,
-            RxmerHeader, SyntheticRxmerCapture, UcdBurst, UcdCapture, UcdHeader, UcdTlv,
-            MAX_SYNTHETIC_RXMER_REQUEST_BYTES,
+            ConfiguredRxmerExport, MeasuredExperiment, PreEqCapture, PreEqCaptureKind, PreEqHeader,
+            RxmerCapture, RxmerHeader, SyntheticRxmerCapture, UcdBurst, UcdCapture, UcdHeader,
+            UcdTlv, MAX_SYNTHETIC_RXMER_REQUEST_BYTES,
         };
         pub use pnm_input::{
             CaptureScope, Notch, RandomVariation, Ripple, RippleSpacing, RxmerRecipe, Tilt,

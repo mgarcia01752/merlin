@@ -105,3 +105,34 @@ were not executed for this local implementation.
 Delivered usage and fixtures: [generator guide](../../../user/upstream/synthetic-rxmer.md),
 [paired examples](../../../../examples/api/README.md#synthetic-cmts-rxmer-in-both-languages)
 and [binary/provenance pairs](../../../../examples/measurements/upstream/synthetic-rxmer/README.md).
+
+## Configured source export
+
+[WB-US-RXMER-EXPORT-01](../../checklist.md#task-wb-us-rxmer-export-01) implements the [viewer export contract](../../../architecture.md#upstream-configured-rxmer-export). Reuse the association, active derivative, native synthetic model and CCAP-OSSI I18 Table 410 codec. Bind the Qt action to an admitted source and original workbench identity, and request a native save destination. Publish both artifacts with the existing guarded filesystem mechanism. Reject ambiguous source selections. Validate original bytes, materialized edits including nulls, full grids, native Save/Open, cancellation and failure.
+
+[Scientific Rust and installed native Python test evidence](configured-export-operation-results.json) records the source, binary, metadata and publication cases.
+
+### Configured export validation
+
+The Linux Qt desktop opened both unmodified full-width masters directly from `examples/workbench/upstream/full-width-iuc-performance/{25khz,50khz}/master.merlin.json`. In each case source ID 1 was available before Start. The binary matched the embedded input **and** the standalone measurement file. Changing to IUC 13 and 512 KiB, then saving and reopening the workbench, reproduced the original bytes. Applying a tilt to the loaded source in the Designer changed the file. After a second Save As/Open, its bytes matched the accepted derivative, its original header and every reading in the persisted edit. No simulation ran. The native driver checked project revision, source, dirty state and execution policy across each export.
+
+| Source and revision | Physical indices | Center frequencies (MHz) | Represented readings | Changed readings | Exported binary SHA-256 |
+| --- | --- | --- | ---: | ---: | --- |
+| 25khz original | 152–3943 | 85.600–180.375 | 3,792 | 0 | `bed2e5408479b8a26b5d10376e5797c7f0b128fcc96b32a635f3fdb18e171d5b` |
+| 25khz derived | 152–3943 | 85.600–180.375 | 3,792 | 3,673 | `9ef725421bc90110b3d40cbfe4a586368596882035bf9cfb2ba266eb88af2f11` |
+| 50khz original | 76–1971 | 85.600–180.350 | 1,896 | 0 | `a30b66a4d6fa812c07e3b661f68dfc64e50290016adedb8b9a9ee5b76fff68a4` |
+| 50khz derived | 76–1971 | 85.600–180.350 | 1,896 | 1,836 | `e4446c0e6f8d35fe1c65b97ee8f019e5cca6dde291e8f75e663a79e046dbcca8` |
+| 50khz-missing original | 75–1971 | 85.550–180.350 | 1,897 | 0 | `b322b584ac14b7e3133a8e72114adc504e6ad778bbc9f73cdcfbb41c26762e31` |
+| 50khz-missing derived | 75–1971 | 85.550–180.350 | 1,897 | 1,837 | `4e49d4fb25b5f0b2afb2b2d3ebee9b330e58221328863008849be07df522fb14` |
+
+All three grids use physical carrier zero at 81.8 MHz. The original masters contain no unavailable samples. A companion produced with the established Rust encoder adds one unavailable sample at physical carrier 75 (85.55 MHz) before the 50 kHz master’s first reading. Its original, edited and reopened exports all preserve `0xFF` at that position. The test checks each decoded quarter-dB value, original header, source and hash against the admitted workbench. It also verifies that cancel produces no success notice and an existing sidecar produces an error and survives byte-for-byte without a new binary.
+
+Executed: `apps/qt/tests/configured_rxmer_export_review.py` using the installed wheel and native X11 desktop, at 25 kHz, 50 kHz and 50 kHz with `--missing` — exit 0 for all three. The binary SHA-256 was `8ca666c52cd97db133bdf009359e6809b5d3e38d29399e788e18753398332fb2`. Each receipt and actual artifact is under `docs/development/local/configured-rxmer/{25khz,50khz,50khz-missing}/`. Each contains `{original,changed,restored,edited,derived}/synthetic-cmts-rxmer.bin` and its `.merlin.json` sidecar, both saved workbenches and `results.json`. The inspected native PNGs are `viewer.png`, `destination.png`, `viewer-original.png` and `viewer-collision.png`. The dark desktop was 1600×900; the light workbench was 960×640. [Native graph and export control](../../../user/upstream/synthetic-rxmer.md#export-the-configured-measurement-from-a-workbench).
+
+Executed: `scripts/cargo-local.sh test --release -p pnm-input --locked` — exit 0 — 147 tests passed, one test was ignored. The five focused tests cover original and derived material, multiple input identities, a valid vendor header with opaque metadata, range rejection, missing markers, cancellation, missing parent and binary/sidecar collisions. [Scientific test cases](../../../../crates/pnm-input/tests/configured_rxmer_export.rs).
+
+Executed: `scripts/cargo-local.sh test --release --locked --manifest-path apps/qt/Cargo.toml -- --test-threads=2` — exit 0 — 701 tests passed, two opt-in exports were ignored. The new adapter regression verifies zoom, stale and ambiguous selections, chooser cancellation and unchanged session state. The configured viewer and Designer QML suites passed 14 and 29 cases. [Native viewer probe](../../../../apps/qt/qml/validation/ConfiguredRxmerExportProbe.qml) · [Export and decoding review driver](../../../../apps/qt/tests/configured_rxmer_export_review.py).
+
+Executed: the locally built CPython 3.10 wheel passed two configured-export tests, three full-width project tests and nine regression tests covering generation, Designer, downstream export and the upstream viewer API. Both independent Rust generator/Designer examples ran at each spacing. All five new Rust operations and their five installed Python projections matched their compiled and installed signatures and executed tests. Rust formatting, affected Clippy targets, the final Qt API dependency check and the strict Python reference build passed. No receiver, scheduler or workbench schema changed. Installed Windows and external RAVEN GUI import were outside the executed checks.
+
+The binary carries no origin flag. The original full-width association preserves the seed and target statistics in its source-bound provenance. Materialized measured edits preserve the accepted quarter-dB sequence and source hashes. A lost editing recipe or pre-quantization request cannot be recovered from a saved sequence. An unclassified embedded input stays unclassified. Model-only sources use the documented synthetic metadata. The full-width measurements are generated data. User implementation review remains open.

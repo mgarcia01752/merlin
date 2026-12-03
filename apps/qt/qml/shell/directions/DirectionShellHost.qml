@@ -135,6 +135,17 @@ QtObject {
         return !error
     }
 
+    /** Submit only the original configured RxMER viewer identity. Completion belongs to its popup. */
+    function exportConfiguredRxmer(context) {
+        if (!accepts("upstream", context.session_token))
+            return qsTr("Reopen the configured upstream RxMER viewer.")
+        return upstreamBackend.export_configured_rxmer(JSON.stringify(context)) || ""
+    }
+
+    function cancelRxmerExport() {
+        upstreamBackend.cancel_rxmer_export()
+    }
+
     /** Cancel only Designer publication; this never targets either simulation. */
     function cancelRxmerDesign() {
         upstreamBackend.cancel_rxmer_design()

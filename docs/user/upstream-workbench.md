@@ -150,6 +150,8 @@ The [full-width workbenches](../../examples/workbench/upstream/full-width-iuc-pe
 
 Open **RxMER Designer** to edit the selected input. The chart compares the loaded and designed values as you edit. **Apply** adopts the edited source. If the project has no RxMER, the initial flat curve spans the effective CMTS UCD channel. The [Designer guide](upstream/synthetic-rxmer.md#upstream-rxmer-designer) shows the initial and edited curves.
 
+Choose **Export PNM Binary** in this viewer to save the complete accepted source and its provenance sidecar. Select a source first when several are associated. See [exporting the configured RxMER](upstream/synthetic-rxmer.md#export-the-configured-measurement-from-a-workbench).
+
 ## Inspect original captures
 
 Choose **RxMER → Inspect File…**, or open **UCD / OFDMA Configuration** or **CM Pre-Eq** and choose **View Capture**.

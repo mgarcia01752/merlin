@@ -20,7 +20,7 @@ pub use docsis_ofdma::api::{ApiError, ApiResult, CaptureFailure};
 pub use pre_eq::{PreEqCapture, PreEqCaptureKind, PreEqHeader};
 pub use rxmer::{RxmerCapture, RxmerHeader};
 pub use synthetic_rxmer::{
-    SyntheticRxmerCapture, SyntheticRxmerRequest, SyntheticRxmerValues,
+    ConfiguredRxmerExport, SyntheticRxmerCapture, SyntheticRxmerRequest, SyntheticRxmerValues,
     MAX_SYNTHETIC_RXMER_REQUEST_BYTES,
 };
 pub use ucd::{UcdBurst, UcdCapture, UcdHeader, UcdTlv};

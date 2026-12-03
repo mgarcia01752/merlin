@@ -14,6 +14,18 @@ cover both 25 kHz and 50 kHz carrier spacing. Each output directory contains:
 Keep the sidecar with the binary. The standard binary header has no field that
 distinguishes generated data from a field measurement.
 
+## Export the configured measurement from a workbench
+
+Open a saved upstream project, click **RxMER** on the canvas, then choose **Export PNM Binary**. If the project contains multiple captures, select an individual source on the left first. For a single source the effective view can export it directly. The file contains all represented carriers, including any unavailable positions outside the visible graph. You can export before pressing Start.
+
+![Export PNM Binary in the configured upstream RxMER viewer](../../images/workbench/upstream-configured-rxmer-export.png)
+
+Choose a new filename in the native save dialog. MERLIN writes the binary and a sibling named `<filename>.merlin.json`. Keep both files together. A name collision with either file prevents publication. Cancel returns to the graph.
+
+The 25 and 50 kHz full-width masters reproduce their embedded synthetic PNM files byte-for-byte. An applied Designer edit exports the accepted readings with the original capture header, including after saving and reopening the project. IUC and payload changes do not alter those readings. The sidecar identifies the original and active inputs, quarter-dB readings, physical grid and checksum. If a model-only source needs wire conversion, the sidecar also identifies its synthetic metadata defaults and records rounding. For captures without a source-bound origin declaration, origin is recorded as unspecified.
+
+The receiver’s **IUC Performance** instrument reports MER from a simulation run. The export button in **RxMER** always uses the configured impairment input. [Native export and validation](../../development/features/upstream-synthetic-rxmer/design.md#configured-source-export)
+
 ## Generate a file
 
 From the MERLIN repository root, choose a new output directory whose parent
@@ -92,7 +104,7 @@ The [design and validation record](../../development/features/upstream-synthetic
 pins the source and distinguishes this adapter profile from unspecified
 wire-convention assumptions.
 
-A future RAVEN parser can consume these standard files as synthetic fixtures.
+The exported pair is available for a separate RAVEN application import and comparison. MERLIN verifies the binary with its bundled CMTS decoder.
 The [upstream Designer extension](../../development/features/upstream-synthetic-rxmer/designer.md)
 adds native editing separately from the original generator acceptance. The generated examples
 are not field interoperability evidence and do not replace independent parser

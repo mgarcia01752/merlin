@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 //! Offline CCAP-OSSI I18 synthetic output, never a field-measurement claim.
+mod configured;
+pub use configured::ConfiguredRxmerExport;
 mod design;
 mod source;
 use super::{bounded_json, rxmer_format::*, ApiError, ApiResult, RxmerCapture};

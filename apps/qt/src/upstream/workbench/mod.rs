@@ -6,6 +6,7 @@
 mod acquisition;
 mod captures;
 mod configuration_view;
+mod configured_rxmer_export;
 mod drafts;
 mod execution_control;
 mod execution_view;
@@ -84,6 +85,7 @@ pub(crate) struct Model {
     project: project::Files,
     execution_plan: Option<(SessionKey, merlin::common::ExecutionPlan)>,
     setup: simulation_setup::Editor,
+    rxmer_export: Option<configured_rxmer_export::Completion>,
 
     // Drop controllers, pending slots and data aliases before this containing charge.
     _fixed_guard: Retained<()>,
@@ -130,6 +132,7 @@ impl Model {
             project: project::Files::default(),
             execution_plan: None,
             setup: Default::default(),
+            rxmer_export: None,
             _fixed_guard: fixed_guard,
         }))
     }
@@ -229,6 +232,10 @@ impl Model {
         if matches!(self.pending.as_ref(), Some(Pending::ProjectSaved { .. })) {
             return Err("Project Save is finishing. Wait for its completion.".into());
         }
+        if matches!(self.pending, Some(Pending::RxmerExport { .. })) {
+            self.cancel_rxmer_export();
+            return Ok(());
+        }
         if self.pending.is_some() {
             self.preparation_cancelled = true;
             return Ok(());
@@ -296,6 +303,14 @@ impl Model {
 
     fn adopt_prepared(&mut self, prepared: Prepared) -> Result<(), WorkerFailure> {
         match prepared {
+            Prepared::RxmerExport {
+                controller,
+                candidate,
+                delivery: _delivery_guard,
+            } => {
+                self.controller = Some(controller);
+                self.rxmer_export = Some(candidate);
+            }
             Prepared::Execution {
                 purpose,
                 expected,
@@ -550,6 +565,7 @@ impl Model {
     /// * `session` - Prepared scientific owner, or None for a blank project.
     fn install_session(&mut self, key: SessionKey, session: Option<PreparedSession>) {
         self.setup = Default::default();
+        self.rxmer_export = None;
         self.transmit_iuc = session
             .as_ref()
             .map(|prepared| prepared.transmit_iuc)

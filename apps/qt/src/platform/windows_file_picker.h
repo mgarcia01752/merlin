@@ -21,9 +21,10 @@
  * @param pnm Restrict capture output to its selected binary/JSON format.
  * @param folder Select a collection parent directory.
  * @param json Use decoded JSON instead of PNM binary.
+ * @param pnmName Suggested binary or JSON export filename.
  * @return Newline-separated local URIs, empty cancellation, or ERROR marker.
  */
-inline QString chooseWindowsSelection(const QString &title, bool multiple, bool save, bool workbench, bool pnm = false, bool folder = false, bool json = false) {
+inline QString chooseWindowsSelection(const QString &title, bool multiple, bool save, bool workbench, bool pnm = false, bool folder = false, bool json = false, const QString &pnmName = {}) {
     using Microsoft::WRL::ComPtr;
     const HRESULT initialized = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
     if (FAILED(initialized)) {
@@ -58,7 +59,8 @@ inline QString chooseWindowsSelection(const QString &title, bool multiple, bool 
         status = chooser->SetFileTypes(1, filter);
     }
     if (SUCCEEDED(status) && save) {
-        status = chooser->SetFileName(pnm ? (json ? L"merlin_rxmer_designed.json" : L"merlin_rxmer_designed.bin") : L"workbench.merlin.json");
+        const auto name = pnmName.toStdWString();
+        status = chooser->SetFileName(pnm ? name.c_str() : L"workbench.merlin.json");
         if (SUCCEEDED(status)) {
             status = chooser->SetDefaultExtension(pnm ? (json ? L"json" : L"bin") : L"merlin.json");
         }

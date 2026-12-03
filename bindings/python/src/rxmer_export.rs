@@ -19,7 +19,7 @@ fn policy(clamp: bool) -> RangePolicy {
         RangePolicy::Reject
     }
 }
-fn export_error(value: ExportError) -> PyErr {
+pub(crate) fn export_error(value: ExportError) -> PyErr {
     let code = match value.code {
         "io" => api::ErrorCode::Io,
         "limit" => api::ErrorCode::ResourceLimit,

@@ -7,7 +7,7 @@ use super::{api, error};
 use pyo3::prelude::*;
 
 #[pyclass(frozen, module = "merlin.upstream", name = "MeasuredExperiment")]
-struct PyMeasuredExperiment(api::MeasuredExperiment);
+pub(super) struct PyMeasuredExperiment(pub(super) api::MeasuredExperiment);
 
 #[pymethods]
 impl PyMeasuredExperiment {

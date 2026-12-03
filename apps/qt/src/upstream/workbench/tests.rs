@@ -6,7 +6,10 @@
 use super::*;
 use crate::shell::DispatchPhase;
 use std::{
-    sync::Arc,
+    sync::{
+        atomic::{AtomicU64, Ordering},
+        Arc,
+    },
     time::{Duration, Instant},
 };
 
@@ -16,6 +19,26 @@ const COMPLETION_DEADLINE: Duration = Duration::from_secs(30);
 const POLL_INTERVAL: Duration = Duration::from_millis(2);
 // Enough actual grants to observe cooperative pause before normal completion.
 pub(super) const PAUSE_FIXTURE_GRANTS: usize = 16;
+
+static DIRECTORY_SEQUENCE: AtomicU64 = AtomicU64::new(0);
+
+pub(super) struct Directory(pub(super) std::path::PathBuf);
+impl Directory {
+    pub(super) fn new() -> Self {
+        let sequence = DIRECTORY_SEQUENCE.fetch_add(1, Ordering::Relaxed);
+        let path = std::env::temp_dir().join(format!(
+            "merlin-upstream-project-{}-{sequence}",
+            std::process::id()
+        ));
+        std::fs::create_dir(&path).unwrap();
+        Self(path)
+    }
+}
+impl Drop for Directory {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
 
 pub(super) fn wait_for(mut predicate: impl FnMut() -> bool) {
     let deadline = Instant::now() + COMPLETION_DEADLINE;

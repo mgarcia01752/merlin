@@ -47,6 +47,10 @@ WorkbenchDialog {
     readonly property bool chooseDesignSource: matched && available && effective && sources.length > 1
     readonly property string designSourceId: selectedIndex >= 0 ? sources[selectedIndex]?.id || ""
         : sources.length === 1 ? sources[0].id : ""
+    readonly property bool canExport: canRequest && designSourceId.length > 0 && !exportPending
+    readonly property var exportState: state.rxmer_export || ({})
+    readonly property alias exportFeedback: feedback
+    property bool exportPending: false
     readonly property bool canOpenDesigner: directionCurrent && !busy
         && (!configured || (matched && (!available || designSourceId.length > 0)))
     readonly property bool symbolEditable: effective && (snapshot.policy === "hold" || snapshot.policy === "interpolate")
@@ -78,11 +82,32 @@ WorkbenchDialog {
             coverage.replace(incoming)
         }
     }
+    function observationContext() {
+        return {query_sequence: envelope.query_sequence, session_token: envelope.session_token,
+                configuration_generation: envelope.configuration_generation, run: envelope.run}
+    }
     function request(index, symbol, first, count) {
         if (!canRequest) return
         instrumentRequested("rxmer_input", {source_index: index < 0 ? null : index, symbol: symbol, first: first, count: count},
-            {query_sequence: envelope.query_sequence, session_token: envelope.session_token,
-             configuration_generation: envelope.configuration_generation, run: envelope.run})
+            observationContext())
+    }
+    function exportSource() {
+        if (!canExport) return
+        playback.playing = false
+        const error = host.exportConfiguredRxmer(observationContext())
+        if (error) feedback.report(qsTr("Export CMTS RxMER PNM"), error, exportButton)
+        else exportPending = true
+    }
+    onExportStateChanged: {
+        if (!exportPending || !visible) return
+        const status = exportState.status
+        if (status !== "saved" && status !== "error" && status !== "cancelled") return
+        exportPending = false
+        if (status === "saved")
+            feedback.report(qsTr("RxMER export complete"),
+                qsTr("Binary: %1\nProvenance: %1.merlin.json").arg(exportState.path), exportButton)
+        else if (status === "error")
+            feedback.report(qsTr("Export CMTS RxMER PNM"), exportState.message, exportButton)
     }
     function previewSymbol(value) {
         if (!symbolEditable || !canRequest || !Number.isSafeInteger(value) || value < 0 || value >= snapshot.symbol_count) return
@@ -100,7 +125,20 @@ WorkbenchDialog {
     onBusyChanged: if (!busy && needsInitial) Qt.callLater(requestInitial)
     onConfiguredChanged: if (configured && needsInitial) Qt.callLater(requestInitial)
     onDirectionCurrentChanged: if (!directionCurrent && visible) close()
+    onAboutToHide: {
+        if (exportPending) {
+            exportPending = false
+            host.cancelRxmerExport()
+        }
+        feedback.close()
+    }
     onClosed: { needsInitial = false; playback.playing = false; coverage.clear() }
+    WorkbenchErrorDialog {
+        id: feedback
+        objectName: "upstreamRxmerExportFeedback"
+        theme: dialog.theme
+        parent: dialog.parent
+    }
     Component.onDestruction: if (coverage) coverage.clear()
 
     title: "RxMER · Upstream Capture Configuration"
@@ -135,12 +173,20 @@ WorkbenchDialog {
                     dialog.designerRequested(section)
                 }
             }
+            WorkbenchActionButton {
+                id: exportButton
+                objectName: "upstreamRxmerExportPnm"
+                theme: dialog.theme
+                text: qsTr("Export PNM Binary")
+                enabled: dialog.canExport
+                onClicked: dialog.exportSource()
+            }
             Label {
                 objectName: "usRxmerChooseDesignSource"
                 visible: dialog.chooseDesignSource
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
-                text: "Select a source below to edit its RxMER."
+                text: "Select a source below to edit or export its RxMER."
                 color: dialog.theme.text
             }
         }

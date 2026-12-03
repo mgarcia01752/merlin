@@ -4,40 +4,18 @@
  */
 //! Real asynchronous file transactions and exact target-revision preservation.
 use super::*;
-use crate::shell::ApplicationSessions;
+use crate::{shell::ApplicationSessions, upstream::workbench::tests::Directory};
 use merlin::{
     common::Project,
     upstream::{ConfigurationDocument, RunStatus},
 };
-use std::{
-    sync::atomic::{AtomicU64, Ordering},
-    time::{Duration, Instant},
-};
+use std::time::{Duration, Instant};
 
 const SOURCE: &[u8] = include_bytes!("../../../../../examples/cli/upstream/us-50khz.json");
 const WATCHDOG: Duration = Duration::from_secs(30);
 const POLL_INTERVAL: Duration = Duration::from_millis(2);
 // These bytes belong only to the filesystem rollback fixture.
 const SENTINEL: &[u8] = b"Preserve this existing destination.";
-static DIRECTORY_SEQUENCE: AtomicU64 = AtomicU64::new(0);
-
-struct Directory(PathBuf);
-impl Directory {
-    fn new() -> Self {
-        let sequence = DIRECTORY_SEQUENCE.fetch_add(1, Ordering::Relaxed);
-        let path = std::env::temp_dir().join(format!(
-            "merlin-upstream-project-{}-{sequence}",
-            std::process::id()
-        ));
-        std::fs::create_dir(&path).unwrap();
-        Self(path)
-    }
-}
-impl Drop for Directory {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.0);
-    }
-}
 fn drain(model: &mut Model) {
     let deadline = Instant::now() + WATCHDOG;
     while model.poll()["preparing"] == true {

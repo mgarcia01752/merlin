@@ -229,6 +229,7 @@ ApplicationWindow {
         onCancelled: window.resolveFileDecision(false, true)
     }
     TransmitterAnalyzer { id: transmitterAnalyzer }
+    property Component configuredRxmerExportReview: Component { ConfiguredRxmerExportProbe {} }
     property Component simulationSetupReviewComponent: Component { SimulationSetupReviewProbe {} }
     property Component iucSelectionReviewComponent: Component { IucSelectionReviewProbe {} }
     property Component cmtsReceiverReviewComponent: Component { CmtsReceiverReviewProbe {} }
@@ -246,7 +247,8 @@ ApplicationWindow {
             Qt.exit(1)
             return
         }
-        const probe = args[index+1].startsWith("simulation-setup-") ? simulationSetupReviewComponent : args[index+1].startsWith("iuc-selection-") ? iucSelectionReviewComponent : args[index+1].startsWith("cmts-receiver-") ? cmtsReceiverReviewComponent : args[index+1].startsWith("cm-transmitter-") ? cmTransmitterReviewComponent : flag === "--iuc-performance-review" ? iucPerformanceReviewComponent : flag === "--execution-review" ? executionReviewComponent : flag === "--prbs-review" ? prbsReviewComponent : args[index+1].startsWith("grid-") ? gridReviewComponent : ofdmaReviewComponent
+        const probe = args[index+1].startsWith("configured-rxmer-") ? configuredRxmerExportReview
+            : args[index+1].startsWith("simulation-setup-") ? simulationSetupReviewComponent : args[index+1].startsWith("iuc-selection-") ? iucSelectionReviewComponent : args[index+1].startsWith("cmts-receiver-") ? cmtsReceiverReviewComponent : args[index+1].startsWith("cm-transmitter-") ? cmTransmitterReviewComponent : flag === "--iuc-performance-review" ? iucPerformanceReviewComponent : flag === "--execution-review" ? executionReviewComponent : flag === "--prbs-review" ? prbsReviewComponent : args[index+1].startsWith("grid-") ? gridReviewComponent : ofdmaReviewComponent
         probe.createObject(window, {mainWindow:window, host:directionHost,
             theme:applicationTheme, renderRoot:window.contentItem.parent, scenario:args[index+1], png:args[index+2]})
     }

@@ -264,7 +264,7 @@ pub(super) fn native_values(
         .map_err(|_| invalid("rxmer.source_designer.recipe"))
 }
 
-fn synthetic_source(
+pub(super) fn synthetic_source(
     document: &ConfigurationDocument,
     source_id: u64,
 ) -> ApiResult<(SyntheticRxmerRequest, String)> {

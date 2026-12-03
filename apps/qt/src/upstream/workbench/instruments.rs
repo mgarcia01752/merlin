@@ -14,7 +14,7 @@ mod receiver;
 mod receiver_tests;
 mod request;
 mod response;
-mod rxmer_input;
+pub(super) mod rxmer_input;
 mod soft;
 mod spectrum;
 #[cfg(test)]

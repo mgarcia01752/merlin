@@ -20,6 +20,10 @@ Pane {
         property var presentation: ({})
         property var upstreamState: ({})
         property var instrumentState: ({})
+        property var exportContext: null
+        property bool exportCancelled: false
+        function exportConfiguredRxmer(context) { exportContext = context; return "" }
+        function cancelRxmerExport() { exportCancelled = true }
     }
     Component { id: factory; RxmerDialog { theme: fixtureTheme; host: nativeHost } }
     SignalSpy { id: initial; target: tests.popup; signalName: "initialRequested" }
@@ -48,6 +52,8 @@ Pane {
             nativeHost.presentation = {selectedDirection:"upstream", upstreamIdentity:session}
             nativeHost.upstreamState = {configured:true, generation:"4", result:null}
             nativeHost.instrumentState = {}
+            nativeHost.exportContext = null
+            nativeHost.exportCancelled = false
             popup = createTemporaryObject(factory, window)
             verify(popup)
             initial.clear(); changes.clear(); file.clear(); designer.clear()
@@ -155,6 +161,50 @@ Pane {
             tryCompare(button,"enabled",true)
             mouseClick(button)
             compare(designer.signalArguments[0][0],"rxmerDesigner")
+        }
+        function test_export_selection_and_feedback_data() {
+            return [{tag:"sole-effective", sourceCount:1, selected:null, outcome:"saved"},
+                    {tag:"selected-of-two", sourceCount:2, selected:1, outcome:"error"},
+                    {tag:"native-cancel", sourceCount:1, selected:null, outcome:"cancelled"}]
+        }
+        function test_export_selection_and_feedback(data) {
+            const button = control("upstreamRxmerExportPnm")
+            verify(!button.enabled)
+            const view = ready()
+            view.snapshot.sources = view.snapshot.sources.slice(0, data.sourceCount)
+            view.snapshot.selection.source_index = data.selected
+            nativeHost.instrumentState = view
+            tryCompare(button, "enabled", true)
+            mouseClick(button)
+            verify(popup.exportPending)
+            compare(nativeHost.exportContext,
+                    {query_sequence:"12",session_token:session,configuration_generation:nativeGeneration,run:null})
+            verify(!button.enabled)
+            nativeHost.upstreamState = {configured:true, busy:false, rxmer_export:
+                {status:data.outcome, path:"/exports/test.bin", message:"Destination already exists."}}
+            tryCompare(popup, "exportPending", false)
+            const feedback = popup.exportFeedback
+            if (data.outcome !== "cancelled") {
+                tryCompare(feedback, "opened", true)
+                if (data.outcome === "saved") verify(feedback.message.includes("/exports/test.bin.merlin.json"))
+                else compare(feedback.message, "Destination already exists.")
+                feedback.close()
+                tryCompare(feedback, "visible", false)
+            } else {
+                verify(!feedback.visible)
+            }
+            verify(popup.visible && button.enabled)
+        }
+        function test_export_closing_view_cancels_only_pending_publication() {
+            const view = ready()
+            view.snapshot.selection.source_index = 0
+            nativeHost.instrumentState = view
+            const button = control("upstreamRxmerExportPnm")
+            tryCompare(button, "enabled", true)
+            mouseClick(button)
+            popup.close()
+            tryCompare(popup, "visible", false)
+            verify(nativeHost.exportCancelled)
         }
         function test_file_inspector_does_not_edit_a_source() {
             mouseClick(control("upstreamCaptureInspect"))

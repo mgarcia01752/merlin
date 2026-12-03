@@ -45,6 +45,11 @@ struct InputFormat {
 type ControllerSlot = Arc<Retained<Mutex<Option<UpstreamController>>>>;
 
 pub(super) enum Pending {
+    RxmerExport {
+        owner: ControllerSlot,
+        cancel: Arc<Retained<std::sync::atomic::AtomicBool>>,
+        receiver: DeliveryReceiver<super::configured_rxmer_export::Completion>,
+    },
     ProjectSaved {
         expected: crate::shell::ProjectSnapshot,
         receiver: DeliveryReceiver<Result<Retained<super::project::Written>, WorkerFailure>>,
@@ -94,6 +99,11 @@ pub(super) enum Pending {
 }
 
 pub(super) enum Prepared {
+    RxmerExport {
+        controller: UpstreamController,
+        candidate: super::configured_rxmer_export::Completion,
+        delivery: Option<RetentionReservation>,
+    },
     ProjectSaved {
         expected: crate::shell::ProjectSnapshot,
         controller: UpstreamController,
@@ -284,6 +294,13 @@ impl Pending {
     /// None while pending; original owner and an explicit error after disconnection.
     pub(super) fn poll(&self) -> Option<Prepared> {
         match self {
+            Self::RxmerExport {
+                owner, receiver, ..
+            } => receive(receiver).map(|(delivery, candidate)| Prepared::RxmerExport {
+                controller: take_controller(owner),
+                candidate,
+                delivery,
+            }),
             Self::ProjectSaved {
                 expected,
                 receiver,

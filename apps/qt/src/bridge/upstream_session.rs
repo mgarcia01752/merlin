@@ -73,6 +73,14 @@ pub mod bridge {
         #[qinvokable]
         fn save_rxmer_design(self: Pin<&mut UpstreamSession>, name: &QString) -> QString;
 
+        /// Exports the accepted source bound to a configured viewer's original query context.
+        #[qinvokable]
+        fn export_configured_rxmer(self: Pin<&mut UpstreamSession>, context: &QString) -> QString;
+
+        /// Discards this viewer's pending file operation without changing its scientific state.
+        #[qinvokable]
+        fn cancel_rxmer_export(self: Pin<&mut UpstreamSession>);
+
         /// Requests a bounded generated-data plot without regenerating its source.
         /// # Arguments
         /// * `first`, `count` - Original reading offsets; zero span is Full Span.
@@ -517,6 +525,42 @@ impl bridge::UpstreamSession {
                 .save_rxmer_design(parent.join(name))
         })();
         QString::from(result.err().unwrap_or_default())
+    }
+
+    /// Starts the native destination chooser and verified source publication off the Qt thread.
+    /// # Arguments
+    /// * `context` - Bounded viewer session, generation, run and query identity.
+    /// # Returns
+    /// Empty after dispatch, or the immediate validation error. Poll delivers the final result.
+    pub fn export_configured_rxmer(
+        mut self: core::pin::Pin<&mut Self>,
+        context: &QString,
+    ) -> QString {
+        if context.len() > MAX_VIEW_REQUEST_JSON_BYTES as isize {
+            return QString::from("RxMER export context exceeds its transport limit.");
+        }
+        let mut owner = self.as_mut().rust_mut();
+        let result = owner
+            .ensure_model()
+            .ok_or_else(|| {
+                crate::shared::presentation::constants::RUNTIME_MODEL_ADMISSION_MESSAGE.to_owned()
+            })
+            .and_then(|model| {
+                model.export_configured_rxmer(
+                    &context.to_string(),
+                    crate::platform::native_file_picker::configured_rxmer,
+                )
+            });
+        QString::from(result.err().unwrap_or_default())
+    }
+
+    /// Releases this viewer's receipt and cancels an unpublished export when present.
+    /// # Returns
+    /// Unit, without stopping a simulation or modifying either direction's inputs.
+    pub fn cancel_rxmer_export(mut self: core::pin::Pin<&mut Self>) {
+        if let Some(model) = self.as_mut().rust_mut().model.as_mut() {
+            model.cancel_rxmer_export();
+        }
     }
 
     /// Targets only a pending Designer request; no run control is redirected.

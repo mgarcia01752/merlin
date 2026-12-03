@@ -26,9 +26,10 @@
  * @param pnm Restrict capture output to its selected binary/JSON format.
  * @param folder Select a parent folder for a new collection.
  * @param json Use the decoded JSON filter and default filename.
+ * @param pnmName Suggested binary or JSON export filename.
  * @return Selected URI(s), empty cancellation, or an explicit error marker.
  */
-inline QString chooseNativeSelection(const QString &title, bool multiple, bool save = false, bool workbench = false, bool pnm = false, bool folder = false, bool json = false) {
+inline QString chooseNativeSelection(const QString &title, bool multiple, bool save = false, bool workbench = false, bool pnm = false, bool folder = false, bool json = false, const QString &pnmName = {}) {
 #ifdef __linux__
     // Match XCB/XWayland so the native chooser shares the application's display.
     if (qgetenv("QT_QPA_PLATFORM") == "xcb") {
@@ -63,7 +64,8 @@ inline QString chooseNativeSelection(const QString &title, bool multiple, bool s
         gtk_file_chooser_set_current_folder(GTK_FILE_CHOOSER(chooser), initialDirectory.constData());
     }
     if (save) {
-        gtk_file_chooser_set_current_name(GTK_FILE_CHOOSER(chooser), pnm ? (json ? "merlin_rxmer_designed.json" : "merlin_rxmer_designed.bin") : "workbench.merlin.json");
+        const auto name = pnmName.toUtf8();
+        gtk_file_chooser_set_current_name(GTK_FILE_CHOOSER(chooser), pnm ? name.constData() : "workbench.merlin.json");
         gtk_file_chooser_set_do_overwrite_confirmation(GTK_FILE_CHOOSER(chooser), true);
     }
     gtk_native_dialog_set_modal(GTK_NATIVE_DIALOG(chooser), true);
@@ -94,7 +96,7 @@ inline QString chooseNativeSelection(const QString &title, bool multiple, bool s
     g_main_loop_unref(selection.loop);
     return result;
 #elif defined(_WIN32)
-    return chooseWindowsSelection(title, multiple, save, workbench, pnm, folder, json);
+    return chooseWindowsSelection(title, multiple, save, workbench, pnm, folder, json, pnmName);
 #else
     return QStringLiteral("ERROR: OS-native file selection is implemented for Ubuntu only.");
 #endif
@@ -127,8 +129,9 @@ inline QString chooseNativeSave(const QString &title) {
  * @param title Native chooser caption.
  * @param collection Choose a parent folder for new numbered files.
  * @param json Choose decoded JSON instead of PNM binary.
+ * @param name Suggested filename for this capture.
  * @return A local URI, empty cancellation, or an explicit error marker.
  */
-inline QString chooseNativePnm(const QString &title, bool collection, bool json) {
-    return chooseNativeSelection(title, false, !collection, false, true, collection, json);
+inline QString chooseNativePnm(const QString &title, bool collection, bool json, const QString &name) {
+    return chooseNativeSelection(title, false, !collection, false, true, collection, json, name);
 }

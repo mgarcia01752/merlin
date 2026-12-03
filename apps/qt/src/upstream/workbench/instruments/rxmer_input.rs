@@ -108,13 +108,7 @@ pub(super) fn edit_source(
     measured: Option<&[u8]>,
 ) -> Option<(u64, Result<String, String>)> {
     use merlin::upstream::inputs::{MeasuredExperiment, SyntheticRxmerCapture};
-    let sources = snapshot["sources"].as_array()?;
-    let index = match snapshot["selection"]["source_index"].as_u64() {
-        Some(index) => usize::try_from(index).ok()?,
-        None if sources.len() == 1 => 0,
-        None => return None,
-    };
-    let id = sources.get(index)?["id"].as_str()?.parse().ok()?;
+    let id = selected_source_id(snapshot)?;
     let envelope = match measured {
         Some(bytes) => MeasuredExperiment::from_json(bytes)
             .and_then(|plan| plan.rxmer_source_design(id))
@@ -128,4 +122,18 @@ pub(super) fn edit_source(
             }),
     };
     Some((id, envelope))
+}
+
+/// Identifies an individual configured input independently of any editing capability.
+pub(in crate::upstream::workbench) fn selected_source_id(snapshot: &Value) -> Option<u64> {
+    if snapshot["kind"] != "rxmer_input" || snapshot["available"] != true {
+        return None;
+    }
+    let sources = snapshot["sources"].as_array()?;
+    let index = match snapshot["selection"]["source_index"].as_u64() {
+        Some(index) => usize::try_from(index).ok()?,
+        None if sources.len() == 1 => 0,
+        None => return None,
+    };
+    sources.get(index)?["id"].as_str()?.parse().ok()
 }

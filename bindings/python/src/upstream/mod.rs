@@ -6,6 +6,7 @@
 mod basic;
 mod capture;
 mod configuration;
+mod configured_rxmer_export;
 mod document;
 mod measured_experiment;
 mod measurements;
@@ -79,6 +80,7 @@ pub(crate) fn register(parent: &Bound<'_, PyModule>) -> PyResult<()> {
     capture::register(&module)?;
     measured_experiment::register(&module)?;
     synthetic_rxmer::register(&module)?;
+    configured_rxmer_export::register(&module)?;
     simulation::register(&module)?;
     reports::register(&module)?;
     module.add_class::<receiver_observations::PyReceiverObservationPolicy>()?;

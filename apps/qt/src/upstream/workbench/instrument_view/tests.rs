@@ -572,3 +572,100 @@ fn transmitter_shortcuts_keep_exact_taps_even_when_only_receiver_qam_is_retained
         "RxEqualized"
     );
 }
+
+#[test]
+fn configured_rxmer_export_requires_the_displayed_source_and_preserves_the_complete_grid() {
+    use merlin::upstream::inputs::RxmerCapture;
+
+    const PLAYBACK: &[u8] =
+        include_bytes!("../../../../../../examples/cli/upstream/us-synthetic-playback.json");
+    let application = ApplicationSessions::desktop().unwrap();
+    let mut model = Model::new(application.clone()).unwrap();
+    model.apply(PLAYBACK).unwrap();
+    wait_for(|| model.poll()["preparing"] == false);
+    let original = application.snapshot(Direction::Upstream);
+    model.begin_instrument("rxmer_input").unwrap();
+    let combined = settle(&mut model);
+    assert!(model
+        .export_configured_rxmer(&context(&combined), |_| {
+            panic!("An interpolated multi-source view cannot open an export picker")
+        })
+        .is_err());
+    let first = combined["snapshot"]["viewport"]["start"].as_u64().unwrap();
+    let selected = json!({"source_index":1,"symbol":3,"first":first,"count":1}).to_string();
+    model
+        .request_instrument("rxmer_input", &selected, &context(&combined))
+        .unwrap();
+    let source = settle(&mut model);
+    assert!(model
+        .export_configured_rxmer(&context(&combined), |_| {
+            panic!("A stale viewer must never select a destination")
+        })
+        .is_err());
+
+    let destination = crate::upstream::workbench::tests::Directory::new();
+    let file = destination.0.join("second-source.bin");
+    let uri = url::Url::from_file_path(&file).unwrap().to_string();
+    // Closing the viewer while the external chooser is open must prevent the later write.
+    let (opened, observed) = std::sync::mpsc::sync_channel(1);
+    let (choose, chosen) = std::sync::mpsc::sync_channel(1);
+    let cancelled_uri = uri.clone();
+    model
+        .export_configured_rxmer(&context(&source), move |_| {
+            opened.send(()).unwrap();
+            chosen.recv().unwrap();
+            Ok(Some(cancelled_uri))
+        })
+        .unwrap();
+    wait_for(|| observed.try_recv().is_ok());
+    assert_eq!(model.instrument_state()["snapshot"], source["snapshot"]);
+    model.cancel_rxmer_export();
+    choose.send(()).unwrap();
+    wait_for(|| model.poll()["preparing"] == false);
+    assert_eq!(model.rxmer_export_status()["status"], "cancelled");
+    assert!(!file.exists());
+    assert_eq!(std::fs::read_dir(&destination.0).unwrap().count(), 0);
+
+    let save_uri = uri.clone();
+    model
+        .export_configured_rxmer(&context(&source), move |synthetic| {
+            assert!(synthetic);
+            Ok(Some(save_uri))
+        })
+        .unwrap();
+    wait_for(|| model.poll()["preparing"] == false);
+    let receipt = model.rxmer_export_status();
+    assert_eq!(receipt["status"], "saved", "{receipt}");
+    let bytes = std::fs::read(&file).unwrap();
+    let capture = RxmerCapture::from_pnm(&bytes).unwrap();
+    let readings = model
+        .controller
+        .as_ref()
+        .unwrap()
+        .inspect(|simulation| {
+            simulation
+                .configured_rxmer(Some(1), 3)
+                .unwrap()
+                .unwrap()
+                .readings_db
+        })
+        .unwrap();
+    let first = usize::from(capture.header().first_active_subcarrier);
+    let count = capture.raw_readings().len();
+    assert!(count > 1); // The chart displayed exactly one carrier.
+    assert_eq!(capture.readings_db(), &readings[first..first + count]);
+
+    model
+        .export_configured_rxmer(&context(&source), |_| Ok(None))
+        .unwrap();
+    wait_for(|| model.poll()["preparing"] == false);
+    assert_eq!(model.rxmer_export_status()["status"], "cancelled");
+    model
+        .export_configured_rxmer(&context(&source), |_| Ok(Some(uri)))
+        .unwrap();
+    wait_for(|| model.poll()["preparing"] == false);
+    assert_eq!(model.rxmer_export_status()["status"], "error");
+    assert_eq!(std::fs::read(file).unwrap(), bytes);
+    assert_eq!(application.snapshot(Direction::Upstream), original);
+    assert!(model.report.is_none() && application.active().is_none());
+}

@@ -13,6 +13,7 @@ UcdCapture = _upstream.UcdCapture
 Waveform = _upstream.Waveform
 PreEqCapture = _upstream.PreEqCapture
 RxmerCapture = _upstream.RxmerCapture
+ConfiguredRxmerExport = _upstream.ConfiguredRxmerExport
 SyntheticRxmerCapture = _upstream.SyntheticRxmerCapture
 MeasuredExperiment = _upstream.MeasuredExperiment
 Minislot = _upstream.Minislot
@@ -43,4 +44,4 @@ ConfigurationDocument = _upstream.ConfigurationDocument
 ErrorCode = _upstream.ErrorCode
 __version__ = _upstream.__version__
 
-__all__ = ['ApiError', 'BasicOfdmaError', 'BasicOfdmaConfiguration', 'BasicProfileInspection', 'UcdCapture', 'Waveform', 'PreEqCapture', 'RxmerCapture', 'SyntheticRxmerCapture', 'Minislot', 'Profile', 'SyntheticGrant', 'UsConfiguration', 'ReceiverConfig', 'ReceiverObservationPolicy', 'SoftObservationPolicy', 'PreEqBank', 'ChannelConfig', 'ExperimentConfig', 'ExperimentOptions', 'ExperimentPreview', 'RunControl', 'QamSnapshot', 'SpectrumSnapshot', 'ResourceGridSnapshot', 'PilotPatternSnapshot', 'BatchReport', 'Simulation', 'SyntheticRxmer', 'RxmerPlayback', 'ProbeReference', 'PreEqEvent', 'PreEqPlayback', 'ConfigurationDocument', 'ErrorCode', '__version__']
+__all__ = ['ApiError', 'BasicOfdmaError', 'BasicOfdmaConfiguration', 'BasicProfileInspection', 'UcdCapture', 'Waveform', 'PreEqCapture', 'RxmerCapture', 'SyntheticRxmerCapture', 'ConfiguredRxmerExport', 'Minislot', 'Profile', 'SyntheticGrant', 'UsConfiguration', 'ReceiverConfig', 'ReceiverObservationPolicy', 'SoftObservationPolicy', 'PreEqBank', 'ChannelConfig', 'ExperimentConfig', 'ExperimentOptions', 'ExperimentPreview', 'RunControl', 'QamSnapshot', 'SpectrumSnapshot', 'ResourceGridSnapshot', 'PilotPatternSnapshot', 'BatchReport', 'Simulation', 'SyntheticRxmer', 'RxmerPlayback', 'ProbeReference', 'PreEqEvent', 'PreEqPlayback', 'ConfigurationDocument', 'ErrorCode', '__version__']

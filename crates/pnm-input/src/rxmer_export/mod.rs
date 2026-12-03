@@ -8,6 +8,7 @@
 mod files;
 use crate::common::rxmer::{quantize, MISSING_VALUE};
 use docsis_ofdm_fec::scenario::RxMerFrame;
+pub(crate) use files::save_binary_pair;
 pub use files::{save, save_with_format, ExportDestination};
 use serde::{Deserialize, Serialize};
 use std::fmt;

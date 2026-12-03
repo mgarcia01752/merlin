@@ -182,7 +182,10 @@ impl MeasuredExperiment {
         Self::from_json(updated_document.as_bytes())
     }
 
-    fn source_captures(&self, id: u64) -> ApiResult<(RxmerCapture, Option<RxmerCapture>)> {
+    pub(in crate::upstream) fn source_captures(
+        &self,
+        id: u64,
+    ) -> ApiResult<(RxmerCapture, Option<RxmerCapture>)> {
         let source = self
             .rxmer
             .iter()

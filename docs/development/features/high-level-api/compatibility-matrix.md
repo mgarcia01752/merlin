@@ -4,8 +4,8 @@ Subordinate to [API architecture](../../../architecture.md#unified-rust-python-a
 [requirements](../../../requirements.md#req-com-api-09) and the
 [official checklist](../../checklist.md#int-rust-01). This is the single operation
 matrix required by master §7. The [full row data](operation-matrix.json) records
-675 Rust operations, including two source-checked serialization helpers, and
-634 installed Python operations across 119 directional and common class exports
+680 recorded Rust operations, including two source-checked serialization helpers, and
+639 recorded Python operations across 120 directional and common class exports
 and two module functions. Each row identifies the scientific or conversion
 owner, exact declaration, requirements and named acceptance cases. The session
 table below summarizes part of this matrix.
@@ -531,3 +531,17 @@ Qt Apply/export consumption and complete FILE01 acceptance remain separate.
 | Preview source-bound values | `SyntheticRxmerCapture::source_design_readings(design)` | `SyntheticRxmerCapture.source_design_readings(design)` |
 
 The full design envelope binds the decimal source ID and baseline hash and contains the source readings and editable recipe. Pass the complete envelope back when applying. The measured input envelope retains the original source plan. [Requirement and acceptance](../../../requirements.md#req-us-rxmer-edit-01).
+
+### Exporting a configured upstream RxMER source
+
+The same immutable artifact is available at `merlin::upstream::inputs::ConfiguredRxmerExport` in Rust and `merlin.upstream.ConfiguredRxmerExport` in Python. Source IDs refer to individual upstream inputs. Both APIs use the admitted measurement independently of the current chart or receiver run.
+
+| Operation | Rust | Native Python |
+| --- | --- | --- |
+| Select an embedded PNM or its accepted derivative | `from_measured(&plan, source_id)` | `from_measured(plan, source_id)` |
+| Quantize a native model’s materialized source | `from_configuration(&document, source_id)` | `from_configuration(document, source_id)` |
+| Read the standard PNM | `binary() -> &[u8]` | `binary() -> bytes` |
+| Read provenance | `sidecar() -> &str` | `sidecar() -> str` |
+| Publish to new paths | `save(path, &cancel)` | `save(destination)` raises a native API error on failure |
+
+[Requirement](../../../requirements.md#req-wb-us-rxmer-export-01) · [Rust and installed-wheel test record](../upstream-synthetic-rxmer/configured-export-operation-results.json).

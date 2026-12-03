@@ -193,7 +193,8 @@
     "units.execution": "Payload quantities count meaningful source bits. Input units use exact integer bits, bytes, KiB or MiB. Physical duration is in ns. Coding and transport padding, symbols, frames, grants and codewords retain separately named counts. Missing counts remain optional.",
     "status.execution": "Both PHYs expose native planning, execution intent and factual outcome counts within their admitted schedules. Local compiler metadata, installed Python operations and named executed cases establish the scope of each row.",
     "evidence.execution": "../simulation-control/operation-test-results.json and ../simulation-control/validation.md record the executed Rust/installed-Python cases, wheel identity and explicit scope.",
-    "errors.execution.quantity": "Checked Rust quantity conversion returns None for zero or overflow. The Python-native function rejects the corresponding input before planning."
+    "errors.execution.quantity": "Checked Rust quantity conversion returns None for zero or overflow. The Python-native function rejects the corresponding input before planning.",
+    "evidence.configured_rxmer_export": "../upstream-synthetic-rxmer/configured-export-operation-results.json and ../upstream-synthetic-rxmer/design.md#configured-source-export: executed Rust and installed Python source, binary, metadata and destination checks."
   },
   "type_exports": {
     "downstream": [
@@ -1789,6 +1790,10 @@
       },
       {
         "export": "pnm_input::upstream::CaptureSource",
+        "kind": "struct"
+      },
+      {
+        "export": "pnm_input::upstream::ConfiguredRxmerExport",
         "kind": "struct"
       },
       {
@@ -38016,7 +38021,7 @@
       "tests": {
         "rust": [
           "crates/ofdma/tests/execution_policy.rs::small_nonbyte_mtu_and_multiple_grants_exercise_both_numerologies",
-          "crates/ofdma/tests/execution_policy.rs::mixed_profile_word_crossing_and_oversize_or_zero_reject_without_session_changes",
+          "crates/ofdma/tests/execution_policy.rs::mixed_profile_word_crossing_and_unrepresentable_or_zero_requests_preserve_settings",
           "crates/ofdma/tests/execution_policy.rs::represented_external_map_cannot_be_repeated_by_a_payload_request"
         ],
         "python": {
@@ -38063,7 +38068,7 @@
       "tests": {
         "rust": [
           "crates/ofdma/tests/execution_policy.rs::small_nonbyte_mtu_and_multiple_grants_exercise_both_numerologies",
-          "crates/ofdma/tests/execution_policy.rs::mixed_profile_word_crossing_and_oversize_or_zero_reject_without_session_changes",
+          "crates/ofdma/tests/execution_policy.rs::mixed_profile_word_crossing_and_unrepresentable_or_zero_requests_preserve_settings",
           "crates/pnm-input/tests/project.rs::upstream_policy_roundtrip_honors_measured_and_canonical_lineage"
         ],
         "python": {
@@ -38205,6 +38210,251 @@
           "reason": "Rust-only convenience or predicate. Python supports execution policy and planning through the documented directional methods and shared mappings."
         }
       }
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "pnm_input::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.synthetic_rxmer",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-WB-US-RXMER-EXPORT-01"
+      ],
+      "checklist": [
+        "WB-US-RXMER-EXPORT-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/configured_rxmer_export.rs::both_masters_preserve_wire_identity_and_every_physical_coordinate_after_iuc_and_reopen",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::applied_edit_retains_missing_bins_header_and_other_source_after_reopen",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::native_source_rounds_once_preserves_full_grid_and_rejects_out_of_range_readings",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::single_file_pair_is_complete_or_preserves_existing_destinations",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::admitted_vendor_header_survives_without_synthetic_identity_normalization"
+        ],
+        "python": {
+          "status": "installed native source, publication and error checks",
+          "cases": [
+            "bindings/python/tests/test_configured_rxmer_export.py::ConfiguredRxmerExportTests.test_native_export_preserves_both_master_inputs_and_fails_on_collision",
+            "bindings/python/tests/test_configured_rxmer_export.py::ConfiguredRxmerExportTests.test_materialized_model_selects_one_individual_source"
+          ]
+        }
+      },
+      "evidence": "evidence.configured_rxmer_export",
+      "status": "status.us",
+      "operation": "pnm_input::upstream::ConfiguredRxmerExport::from_measured",
+      "rust_type_method": {
+        "signature": "pub fn from_measured( plan: &MeasuredExperiment, source_id: u64, ) -> ApiResult<Self>",
+        "source_file": "crates/pnm-input/src/upstream/synthetic_rxmer/configured.rs",
+        "rustdoc": "pnm_input/upstream/struct.ConfiguredRxmerExport.html"
+      },
+      "python_type_method": {
+        "availability": "installed native method/projection",
+        "declaration": "ConfiguredRxmerExport.from_measured(plan, source_id)",
+        "native_operation": "merlin.upstream.ConfiguredRxmerExport.from_measured"
+      },
+      "report_contract": {
+        "rust_return": "ApiResult<Self>",
+        "scope": "One accepted individual source; native Rust owns full-grid quantization or original capture preservation, physical metadata and exclusive publication."
+      }
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "pnm_input::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.synthetic_rxmer",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-WB-US-RXMER-EXPORT-01"
+      ],
+      "checklist": [
+        "WB-US-RXMER-EXPORT-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/configured_rxmer_export.rs::both_masters_preserve_wire_identity_and_every_physical_coordinate_after_iuc_and_reopen",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::applied_edit_retains_missing_bins_header_and_other_source_after_reopen",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::native_source_rounds_once_preserves_full_grid_and_rejects_out_of_range_readings",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::single_file_pair_is_complete_or_preserves_existing_destinations",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::admitted_vendor_header_survives_without_synthetic_identity_normalization"
+        ],
+        "python": {
+          "status": "installed native source, publication and error checks",
+          "cases": [
+            "bindings/python/tests/test_configured_rxmer_export.py::ConfiguredRxmerExportTests.test_native_export_preserves_both_master_inputs_and_fails_on_collision",
+            "bindings/python/tests/test_configured_rxmer_export.py::ConfiguredRxmerExportTests.test_materialized_model_selects_one_individual_source"
+          ]
+        }
+      },
+      "evidence": "evidence.configured_rxmer_export",
+      "status": "status.us",
+      "operation": "pnm_input::upstream::ConfiguredRxmerExport::from_configuration",
+      "rust_type_method": {
+        "signature": "pub fn from_configuration( document: &ConfigurationDocument, source_id: u64, ) -> ApiResult<Self>",
+        "source_file": "crates/pnm-input/src/upstream/synthetic_rxmer/configured.rs",
+        "rustdoc": "pnm_input/upstream/struct.ConfiguredRxmerExport.html"
+      },
+      "python_type_method": {
+        "availability": "installed native method/projection",
+        "declaration": "ConfiguredRxmerExport.from_configuration(document, source_id)",
+        "native_operation": "merlin.upstream.ConfiguredRxmerExport.from_configuration"
+      },
+      "report_contract": {
+        "rust_return": "ApiResult<Self>",
+        "scope": "One accepted individual source; native Rust owns full-grid quantization or original capture preservation, physical metadata and exclusive publication."
+      }
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "pnm_input::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.synthetic_rxmer",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-WB-US-RXMER-EXPORT-01"
+      ],
+      "checklist": [
+        "WB-US-RXMER-EXPORT-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/configured_rxmer_export.rs::both_masters_preserve_wire_identity_and_every_physical_coordinate_after_iuc_and_reopen",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::applied_edit_retains_missing_bins_header_and_other_source_after_reopen",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::native_source_rounds_once_preserves_full_grid_and_rejects_out_of_range_readings",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::single_file_pair_is_complete_or_preserves_existing_destinations",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::admitted_vendor_header_survives_without_synthetic_identity_normalization"
+        ],
+        "python": {
+          "status": "installed native source, publication and error checks",
+          "cases": [
+            "bindings/python/tests/test_configured_rxmer_export.py::ConfiguredRxmerExportTests.test_native_export_preserves_both_master_inputs_and_fails_on_collision",
+            "bindings/python/tests/test_configured_rxmer_export.py::ConfiguredRxmerExportTests.test_materialized_model_selects_one_individual_source"
+          ]
+        }
+      },
+      "evidence": "evidence.configured_rxmer_export",
+      "status": "status.us",
+      "operation": "pnm_input::upstream::ConfiguredRxmerExport::binary",
+      "rust_type_method": {
+        "signature": "pub fn binary(&self) -> &[u8] \u24d8",
+        "source_file": "crates/pnm-input/src/upstream/synthetic_rxmer/configured.rs",
+        "rustdoc": "pnm_input/upstream/struct.ConfiguredRxmerExport.html"
+      },
+      "python_type_method": {
+        "availability": "installed native method/projection",
+        "declaration": "ConfiguredRxmerExport.binary(self, /)",
+        "native_operation": "merlin.upstream.ConfiguredRxmerExport.binary"
+      },
+      "report_contract": {
+        "rust_return": "&[u8] \u24d8",
+        "scope": "One accepted individual source; native Rust owns full-grid quantization or original capture preservation, physical metadata and exclusive publication."
+      }
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "pnm_input::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.synthetic_rxmer",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-WB-US-RXMER-EXPORT-01"
+      ],
+      "checklist": [
+        "WB-US-RXMER-EXPORT-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/configured_rxmer_export.rs::both_masters_preserve_wire_identity_and_every_physical_coordinate_after_iuc_and_reopen",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::applied_edit_retains_missing_bins_header_and_other_source_after_reopen",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::native_source_rounds_once_preserves_full_grid_and_rejects_out_of_range_readings",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::single_file_pair_is_complete_or_preserves_existing_destinations",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::admitted_vendor_header_survives_without_synthetic_identity_normalization"
+        ],
+        "python": {
+          "status": "installed native source, publication and error checks",
+          "cases": [
+            "bindings/python/tests/test_configured_rxmer_export.py::ConfiguredRxmerExportTests.test_native_export_preserves_both_master_inputs_and_fails_on_collision",
+            "bindings/python/tests/test_configured_rxmer_export.py::ConfiguredRxmerExportTests.test_materialized_model_selects_one_individual_source"
+          ]
+        }
+      },
+      "evidence": "evidence.configured_rxmer_export",
+      "status": "status.us",
+      "operation": "pnm_input::upstream::ConfiguredRxmerExport::sidecar",
+      "rust_type_method": {
+        "signature": "pub fn sidecar(&self) -> &str",
+        "source_file": "crates/pnm-input/src/upstream/synthetic_rxmer/configured.rs",
+        "rustdoc": "pnm_input/upstream/struct.ConfiguredRxmerExport.html"
+      },
+      "python_type_method": {
+        "availability": "installed native method/projection",
+        "declaration": "ConfiguredRxmerExport.sidecar(self, /)",
+        "native_operation": "merlin.upstream.ConfiguredRxmerExport.sidecar"
+      },
+      "report_contract": {
+        "rust_return": "&str",
+        "scope": "One accepted individual source; native Rust owns full-grid quantization or original capture preservation, physical metadata and exclusive publication."
+      }
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "pnm_input::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.synthetic_rxmer",
+      "error_behavior": "errors.us",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-WB-US-RXMER-EXPORT-01"
+      ],
+      "checklist": [
+        "WB-US-RXMER-EXPORT-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/configured_rxmer_export.rs::both_masters_preserve_wire_identity_and_every_physical_coordinate_after_iuc_and_reopen",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::applied_edit_retains_missing_bins_header_and_other_source_after_reopen",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::native_source_rounds_once_preserves_full_grid_and_rejects_out_of_range_readings",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::single_file_pair_is_complete_or_preserves_existing_destinations",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::admitted_vendor_header_survives_without_synthetic_identity_normalization"
+        ],
+        "python": {
+          "status": "installed native source, publication and error checks",
+          "cases": [
+            "bindings/python/tests/test_configured_rxmer_export.py::ConfiguredRxmerExportTests.test_native_export_preserves_both_master_inputs_and_fails_on_collision",
+            "bindings/python/tests/test_configured_rxmer_export.py::ConfiguredRxmerExportTests.test_materialized_model_selects_one_individual_source"
+          ]
+        }
+      },
+      "evidence": "evidence.configured_rxmer_export",
+      "status": "status.us",
+      "operation": "pnm_input::upstream::ConfiguredRxmerExport::save",
+      "rust_type_method": {
+        "signature": "pub fn save( &self, destination: &Path, cancel: &AtomicBool, ) -> Result<(), ExportError>",
+        "source_file": "crates/pnm-input/src/upstream/synthetic_rxmer/configured.rs",
+        "rustdoc": "pnm_input/upstream/struct.ConfiguredRxmerExport.html"
+      },
+      "python_type_method": {
+        "availability": "installed native method/projection",
+        "declaration": "ConfiguredRxmerExport.save(self, /, destination)",
+        "native_operation": "merlin.upstream.ConfiguredRxmerExport.save"
+      },
+      "report_contract": {
+        "rust_return": "Result<(), ExportError>",
+        "scope": "One accepted individual source; native Rust owns full-grid quantization or original capture preservation, physical metadata and exclusive publication."
+      }
     }
   ],
   "executed_records": [
@@ -38263,7 +38513,8 @@
     "docs/development/features/upstream-synthetic-rxmer/test-results.json",
     "docs/development/features/upstream-synthetic-rxmer/designer-api-results.json",
     "docs/development/features/simplified-ofdma/operation-test-results.json",
-    "docs/development/features/simulation-control/operation-test-results.json"
+    "docs/development/features/simulation-control/operation-test-results.json",
+    "docs/development/features/upstream-synthetic-rxmer/configured-export-operation-results.json"
   ],
   "python_operations": [
     {
@@ -78801,7 +79052,7 @@
       "tests": {
         "rust": [
           "crates/ofdma/tests/execution_policy.rs::small_nonbyte_mtu_and_multiple_grants_exercise_both_numerologies",
-          "crates/ofdma/tests/execution_policy.rs::mixed_profile_word_crossing_and_oversize_or_zero_reject_without_session_changes",
+          "crates/ofdma/tests/execution_policy.rs::mixed_profile_word_crossing_and_unrepresentable_or_zero_requests_preserve_settings",
           "crates/ofdma/tests/execution_policy.rs::represented_external_map_cannot_be_repeated_by_a_payload_request"
         ],
         "python": {
@@ -78853,7 +79104,7 @@
       "tests": {
         "rust": [
           "crates/ofdma/tests/execution_policy.rs::small_nonbyte_mtu_and_multiple_grants_exercise_both_numerologies",
-          "crates/ofdma/tests/execution_policy.rs::mixed_profile_word_crossing_and_oversize_or_zero_reject_without_session_changes",
+          "crates/ofdma/tests/execution_policy.rs::mixed_profile_word_crossing_and_unrepresentable_or_zero_requests_preserve_settings",
           "crates/pnm-input/tests/project.rs::upstream_policy_roundtrip_honors_measured_and_canonical_lineage"
         ],
         "python": {
@@ -78905,7 +79156,7 @@
         "rust": [
           "crates/pnm-input/tests/project.rs::upstream_policy_roundtrip_honors_measured_and_canonical_lineage",
           "crates/ofdma/tests/execution_policy.rs::small_nonbyte_mtu_and_multiple_grants_exercise_both_numerologies",
-          "crates/ofdma/tests/execution_policy.rs::mixed_profile_word_crossing_and_oversize_or_zero_reject_without_session_changes"
+          "crates/ofdma/tests/execution_policy.rs::mixed_profile_word_crossing_and_unrepresentable_or_zero_requests_preserve_settings"
         ],
         "python": {
           "status": "installed native property",
@@ -79017,6 +79268,276 @@
             "bindings/python/tests/test_execution_policy.py::ExecutionPolicyTests.test_invalid_counts_and_policy_shape"
           ]
         }
+      }
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "pnm_input::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.synthetic_rxmer",
+      "error_behavior": "errors.native",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-WB-US-RXMER-EXPORT-01"
+      ],
+      "checklist": [
+        "WB-US-RXMER-EXPORT-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/configured_rxmer_export.rs::both_masters_preserve_wire_identity_and_every_physical_coordinate_after_iuc_and_reopen",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::applied_edit_retains_missing_bins_header_and_other_source_after_reopen",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::native_source_rounds_once_preserves_full_grid_and_rejects_out_of_range_readings",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::single_file_pair_is_complete_or_preserves_existing_destinations",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::admitted_vendor_header_survives_without_synthetic_identity_normalization"
+        ],
+        "python": {
+          "status": "installed native source, publication and error checks",
+          "cases": [
+            "bindings/python/tests/test_configured_rxmer_export.py::ConfiguredRxmerExportTests.test_native_export_preserves_both_master_inputs_and_fails_on_collision",
+            "bindings/python/tests/test_configured_rxmer_export.py::ConfiguredRxmerExportTests.test_materialized_model_selects_one_individual_source"
+          ]
+        }
+      },
+      "evidence": "evidence.configured_rxmer_export",
+      "status": "status.native",
+      "operation": "merlin.upstream.ConfiguredRxmerExport.from_measured",
+      "rust_type_method": {
+        "export": "pnm_input::upstream::ConfiguredRxmerExport",
+        "source_file": "bindings/python/src/upstream/configured_rxmer_export.rs",
+        "symbol": "PyConfiguredRxmerExport",
+        "signature": "pub fn from_measured( plan: &MeasuredExperiment, source_id: u64, ) -> ApiResult<Self>",
+        "mapping": "One accepted individual source; native Rust owns full-grid quantization or original capture preservation, physical metadata and exclusive publication.",
+        "delegated_operation": "pnm_input::upstream::ConfiguredRxmerExport::from_measured"
+      },
+      "python_type_method": {
+        "availability": "installed native method",
+        "name": "from_measured",
+        "kind": "method",
+        "signature": "(plan, source_id)",
+        "declaration": "ConfiguredRxmerExport.from_measured(plan, source_id)"
+      },
+      "report_contract": {
+        "python_return": "ConfiguredRxmerExport",
+        "scope": "One accepted individual source; native Rust owns full-grid quantization or original capture preservation, physical metadata and exclusive publication."
+      }
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "pnm_input::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.synthetic_rxmer",
+      "error_behavior": "errors.native",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-WB-US-RXMER-EXPORT-01"
+      ],
+      "checklist": [
+        "WB-US-RXMER-EXPORT-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/configured_rxmer_export.rs::both_masters_preserve_wire_identity_and_every_physical_coordinate_after_iuc_and_reopen",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::applied_edit_retains_missing_bins_header_and_other_source_after_reopen",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::native_source_rounds_once_preserves_full_grid_and_rejects_out_of_range_readings",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::single_file_pair_is_complete_or_preserves_existing_destinations",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::admitted_vendor_header_survives_without_synthetic_identity_normalization"
+        ],
+        "python": {
+          "status": "installed native source, publication and error checks",
+          "cases": [
+            "bindings/python/tests/test_configured_rxmer_export.py::ConfiguredRxmerExportTests.test_native_export_preserves_both_master_inputs_and_fails_on_collision",
+            "bindings/python/tests/test_configured_rxmer_export.py::ConfiguredRxmerExportTests.test_materialized_model_selects_one_individual_source"
+          ]
+        }
+      },
+      "evidence": "evidence.configured_rxmer_export",
+      "status": "status.native",
+      "operation": "merlin.upstream.ConfiguredRxmerExport.from_configuration",
+      "rust_type_method": {
+        "export": "pnm_input::upstream::ConfiguredRxmerExport",
+        "source_file": "bindings/python/src/upstream/configured_rxmer_export.rs",
+        "symbol": "PyConfiguredRxmerExport",
+        "signature": "pub fn from_configuration( document: &ConfigurationDocument, source_id: u64, ) -> ApiResult<Self>",
+        "mapping": "One accepted individual source; native Rust owns full-grid quantization or original capture preservation, physical metadata and exclusive publication.",
+        "delegated_operation": "pnm_input::upstream::ConfiguredRxmerExport::from_configuration"
+      },
+      "python_type_method": {
+        "availability": "installed native method",
+        "name": "from_configuration",
+        "kind": "method",
+        "signature": "(document, source_id)",
+        "declaration": "ConfiguredRxmerExport.from_configuration(document, source_id)"
+      },
+      "report_contract": {
+        "python_return": "ConfiguredRxmerExport",
+        "scope": "One accepted individual source; native Rust owns full-grid quantization or original capture preservation, physical metadata and exclusive publication."
+      }
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "pnm_input::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.synthetic_rxmer",
+      "error_behavior": "errors.native",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-WB-US-RXMER-EXPORT-01"
+      ],
+      "checklist": [
+        "WB-US-RXMER-EXPORT-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/configured_rxmer_export.rs::both_masters_preserve_wire_identity_and_every_physical_coordinate_after_iuc_and_reopen",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::applied_edit_retains_missing_bins_header_and_other_source_after_reopen",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::native_source_rounds_once_preserves_full_grid_and_rejects_out_of_range_readings",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::single_file_pair_is_complete_or_preserves_existing_destinations",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::admitted_vendor_header_survives_without_synthetic_identity_normalization"
+        ],
+        "python": {
+          "status": "installed native source, publication and error checks",
+          "cases": [
+            "bindings/python/tests/test_configured_rxmer_export.py::ConfiguredRxmerExportTests.test_native_export_preserves_both_master_inputs_and_fails_on_collision",
+            "bindings/python/tests/test_configured_rxmer_export.py::ConfiguredRxmerExportTests.test_materialized_model_selects_one_individual_source"
+          ]
+        }
+      },
+      "evidence": "evidence.configured_rxmer_export",
+      "status": "status.native",
+      "operation": "merlin.upstream.ConfiguredRxmerExport.binary",
+      "rust_type_method": {
+        "export": "pnm_input::upstream::ConfiguredRxmerExport",
+        "source_file": "bindings/python/src/upstream/configured_rxmer_export.rs",
+        "symbol": "PyConfiguredRxmerExport",
+        "signature": "pub fn binary(&self) -> &[u8] \u24d8",
+        "mapping": "One accepted individual source; native Rust owns full-grid quantization or original capture preservation, physical metadata and exclusive publication.",
+        "delegated_operation": "pnm_input::upstream::ConfiguredRxmerExport::binary"
+      },
+      "python_type_method": {
+        "availability": "installed native method",
+        "name": "binary",
+        "kind": "method",
+        "signature": "(self, /)",
+        "declaration": "ConfiguredRxmerExport.binary(self, /)"
+      },
+      "report_contract": {
+        "python_return": "bytes",
+        "scope": "One accepted individual source; native Rust owns full-grid quantization or original capture preservation, physical metadata and exclusive publication."
+      }
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "pnm_input::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.synthetic_rxmer",
+      "error_behavior": "errors.native",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-WB-US-RXMER-EXPORT-01"
+      ],
+      "checklist": [
+        "WB-US-RXMER-EXPORT-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/configured_rxmer_export.rs::both_masters_preserve_wire_identity_and_every_physical_coordinate_after_iuc_and_reopen",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::applied_edit_retains_missing_bins_header_and_other_source_after_reopen",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::native_source_rounds_once_preserves_full_grid_and_rejects_out_of_range_readings",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::single_file_pair_is_complete_or_preserves_existing_destinations",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::admitted_vendor_header_survives_without_synthetic_identity_normalization"
+        ],
+        "python": {
+          "status": "installed native source, publication and error checks",
+          "cases": [
+            "bindings/python/tests/test_configured_rxmer_export.py::ConfiguredRxmerExportTests.test_native_export_preserves_both_master_inputs_and_fails_on_collision",
+            "bindings/python/tests/test_configured_rxmer_export.py::ConfiguredRxmerExportTests.test_materialized_model_selects_one_individual_source"
+          ]
+        }
+      },
+      "evidence": "evidence.configured_rxmer_export",
+      "status": "status.native",
+      "operation": "merlin.upstream.ConfiguredRxmerExport.sidecar",
+      "rust_type_method": {
+        "export": "pnm_input::upstream::ConfiguredRxmerExport",
+        "source_file": "bindings/python/src/upstream/configured_rxmer_export.rs",
+        "symbol": "PyConfiguredRxmerExport",
+        "signature": "pub fn sidecar(&self) -> &str",
+        "mapping": "One accepted individual source; native Rust owns full-grid quantization or original capture preservation, physical metadata and exclusive publication.",
+        "delegated_operation": "pnm_input::upstream::ConfiguredRxmerExport::sidecar"
+      },
+      "python_type_method": {
+        "availability": "installed native method",
+        "name": "sidecar",
+        "kind": "method",
+        "signature": "(self, /)",
+        "declaration": "ConfiguredRxmerExport.sidecar(self, /)"
+      },
+      "report_contract": {
+        "python_return": "str",
+        "scope": "One accepted individual source; native Rust owns full-grid quantization or original capture preservation, physical metadata and exclusive publication."
+      }
+    },
+    {
+      "direction": "upstream",
+      "rust_namespace": "pnm_input::upstream",
+      "python_namespace": "merlin.upstream",
+      "input_ownership": "ownership.borrowed",
+      "units": "units.synthetic_rxmer",
+      "error_behavior": "errors.native",
+      "lifecycle_behavior": "lifecycle.inspect",
+      "compatibility": "compatibility.us",
+      "requirement": [
+        "REQ-WB-US-RXMER-EXPORT-01"
+      ],
+      "checklist": [
+        "WB-US-RXMER-EXPORT-01"
+      ],
+      "tests": {
+        "rust": [
+          "crates/pnm-input/tests/configured_rxmer_export.rs::both_masters_preserve_wire_identity_and_every_physical_coordinate_after_iuc_and_reopen",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::applied_edit_retains_missing_bins_header_and_other_source_after_reopen",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::native_source_rounds_once_preserves_full_grid_and_rejects_out_of_range_readings",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::single_file_pair_is_complete_or_preserves_existing_destinations",
+          "crates/pnm-input/tests/configured_rxmer_export.rs::admitted_vendor_header_survives_without_synthetic_identity_normalization"
+        ],
+        "python": {
+          "status": "installed native source, publication and error checks",
+          "cases": [
+            "bindings/python/tests/test_configured_rxmer_export.py::ConfiguredRxmerExportTests.test_native_export_preserves_both_master_inputs_and_fails_on_collision",
+            "bindings/python/tests/test_configured_rxmer_export.py::ConfiguredRxmerExportTests.test_materialized_model_selects_one_individual_source"
+          ]
+        }
+      },
+      "evidence": "evidence.configured_rxmer_export",
+      "status": "status.native",
+      "operation": "merlin.upstream.ConfiguredRxmerExport.save",
+      "rust_type_method": {
+        "export": "pnm_input::upstream::ConfiguredRxmerExport",
+        "source_file": "bindings/python/src/upstream/configured_rxmer_export.rs",
+        "symbol": "PyConfiguredRxmerExport",
+        "signature": "pub fn save( &self, destination: &Path, cancel: &AtomicBool, ) -> Result<(), ExportError>",
+        "mapping": "One accepted individual source; native Rust owns full-grid quantization or original capture preservation, physical metadata and exclusive publication.",
+        "delegated_operation": "pnm_input::upstream::ConfiguredRxmerExport::save"
+      },
+      "python_type_method": {
+        "availability": "installed native method",
+        "name": "save",
+        "kind": "method",
+        "signature": "(self, /, destination)",
+        "declaration": "ConfiguredRxmerExport.save(self, /, destination)"
+      },
+      "report_contract": {
+        "python_return": "None",
+        "scope": "One accepted individual source; native Rust owns full-grid quantization or original capture preservation, physical metadata and exclusive publication."
       }
     }
   ],
@@ -79636,6 +80157,13 @@
       {
         "name": "ConfigurationDocument",
         "canonical_name": "ConfigurationDocument",
+        "module": "merlin.upstream",
+        "signature": "()",
+        "constructible": false
+      },
+      {
+        "name": "ConfiguredRxmerExport",
+        "canonical_name": "ConfiguredRxmerExport",
         "module": "merlin.upstream",
         "signature": "()",
         "constructible": false

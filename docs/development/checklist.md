@@ -1097,6 +1097,16 @@ implementation. None earned graphical acceptance.
   Acceptance: Open real loaded and blank projects, edit and preview one source, apply, save and reopen. Verify values, missing bins, original capture integrity, other sources, stale/cancel behavior and the README screenshots.
   Evidence: [validation record](features/upstream-synthetic-rxmer/viewer.md#editing-an-associated-source).
 
+<a id="task-wb-us-rxmer-export-01"></a>
+- [ ] **WB-US-RXMER-EXPORT-01** Export one accepted upstream CMTS RxMER source from the viewer.
+  Requirements: [REQ-WB-US-RXMER-EXPORT-01](../requirements.md#req-wb-us-rxmer-export-01).
+  Architecture: [Configured RxMER export](../architecture.md#upstream-configured-rxmer-export).
+  Dependencies: [US-RXMER-EDIT-01](#task-us-rxmer-edit-01), [US-RXMER-SYN-01](#task-us-rxmer-syn-01).
+  Implementation: [configured source export](../../crates/pnm-input/src/upstream/synthetic_rxmer/configured.rs), [guarded publication](../../crates/pnm-input/src/rxmer_export/files.rs), [Python adapter](../../bindings/python/src/upstream/configured_rxmer_export.rs), [viewer](../../apps/qt/qml/upstream/RxmerDialog.qml), [Qt export worker](../../apps/qt/src/upstream/workbench/configured_rxmer_export.rs).
+  Tests: [Rust binary and provenance checks](../../crates/pnm-input/tests/configured_rxmer_export.rs), [installed Python](../../bindings/python/tests/test_configured_rxmer_export.py), [native desktop round trips](../../apps/qt/tests/configured_rxmer_export_review.py).
+  Acceptance: Decode both masters and an applied edit, compare each reading, missing marker, coordinate and digest, exercise cancellation, invalid destinations, Save/Open, IUC and payload changes, and inspect dark, light and compact native renders.
+  Evidence: [Decoded binaries, hashes, native receipts and screenshots](features/upstream-synthetic-rxmer/design.md#configured-export-validation). Implementation and automated acceptance passed. User implementation review remains open.
+
 <a id="task-us-rxmer-live-01"></a>
 - [x] **US-RXMER-LIVE-01** Update the upstream Designer chart as the engineer edits.
   Requirements: [REQ-US-RXMER-LIVE-01](../requirements.md#req-us-rxmer-live-01).

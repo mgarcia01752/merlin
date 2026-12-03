@@ -142,20 +142,7 @@ pub fn save_with_format(
             "Single-file export requires exactly one capture.",
         ));
     }
-    let parent = destination
-        .parent()
-        .filter(|path| !path.as_os_str().is_empty())
-        .unwrap_or(Path::new("."));
-    if destination.file_name().is_none() {
-        return Err(failure(
-            "destination",
-            "Choose a new file or collection name.",
-        ));
-    }
-    let staging = tempfile::Builder::new()
-        .prefix(".merlin-pnm-")
-        .tempdir_in(parent)
-        .map_err(io)?;
+    let staging = stage_at(destination)?;
     let extension = format.extension();
     let staging_name = format!("capture.{extension}");
     let mut entries = Vec::new();
@@ -187,21 +174,66 @@ pub fn save_with_format(
     let manifest = json!({"merlin_pnm_export":1,"created_by":"MERLIN","modem_measurement":false,"output_format":format,"pnm_format":"1.0","range_policy":if matches!(format, ExportFormat::Pnm) {json!(policy)} else {Value::Null},"summary":summary,"context":context,"captures":entries});
     let manifest = serde_json::to_vec_pretty(&manifest)
         .map_err(|error| failure("manifest", error.to_string()))?;
-    write_new(&staging.path().join("merlin-export.json"), &manifest)?;
+    write_new(&staging.path().join(STAGED_MANIFEST), &manifest)?;
     cancelled(cancel)?;
     if single {
-        let mut sidecar_name = destination.as_os_str().to_os_string();
-        sidecar_name.push(".merlin.json");
-        let sidecar = PathBuf::from(sidecar_name);
-        std::fs::hard_link(staging.path().join("merlin-export.json"), &sidecar).map_err(io)?;
-        if let Err(error) = cancelled(cancel).and_then(|()| {
-            std::fs::hard_link(staging.path().join(&staging_name), destination).map_err(io)
-        }) {
-            let _ = std::fs::remove_file(sidecar);
-            return Err(error);
-        }
+        publish_pair(staging.path(), &staging_name, destination, cancel)?;
     } else {
         publish_directory(staging.path(), destination)?;
     }
     Ok(summary)
+}
+
+const STAGED_MANIFEST: &str = "merlin-export.json";
+
+fn stage_at(destination: &Path) -> Result<tempfile::TempDir, ExportError> {
+    let parent = destination
+        .parent()
+        .filter(|path| !path.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    if destination.file_name().is_none() {
+        return Err(failure(
+            "destination",
+            "Choose a new file or collection name.",
+        ));
+    }
+    tempfile::Builder::new()
+        .prefix(".merlin-pnm-")
+        .tempdir_in(parent)
+        .map_err(io)
+}
+
+fn publish_pair(
+    staging: &Path,
+    staging_name: &str,
+    destination: &Path,
+    cancel: &AtomicBool,
+) -> Result<(), ExportError> {
+    cancelled(cancel)?;
+    let mut sidecar_name = destination.as_os_str().to_os_string();
+    sidecar_name.push(".merlin.json");
+    let sidecar = PathBuf::from(sidecar_name);
+    std::fs::hard_link(staging.join(STAGED_MANIFEST), &sidecar).map_err(io)?;
+    if let Err(error) = cancelled(cancel)
+        .and_then(|()| std::fs::hard_link(staging.join(staging_name), destination).map_err(io))
+    {
+        let _ = std::fs::remove_file(sidecar);
+        return Err(error);
+    }
+    Ok(())
+}
+
+/// Publishes a fully prepared upstream binary and sidecar through the single-file transaction.
+pub(crate) fn save_binary_pair(
+    destination: &Path,
+    binary: &[u8],
+    manifest: &[u8],
+    cancel: &AtomicBool,
+) -> Result<(), ExportError> {
+    const STAGED_BINARY: &str = "capture.bin";
+    cancelled(cancel)?;
+    let staging = stage_at(destination)?;
+    write_new(&staging.path().join(STAGED_BINARY), binary)?;
+    write_new(&staging.path().join(STAGED_MANIFEST), manifest)?;
+    publish_pair(staging.path(), STAGED_BINARY, destination, cancel)
 }

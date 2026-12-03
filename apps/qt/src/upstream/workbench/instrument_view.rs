@@ -75,21 +75,29 @@ impl Model {
             }
             self.check_performance_run(kind)?;
             let request = instruments::Request::parse(kind, selection)?;
-            let context: Context =
-                serde_json::from_str(context).map_err(|error| error.to_string())?;
-            let current = self
-                .current_observation()
-                .ok_or("Open a current upstream instrument first.")?;
-            if context.session_token != identity(current.key)
-                || context.query_sequence != self.instrument_sequence.to_string()
-                || context.run != current.run.map(|token| token.run.to_string())
-                || context.configuration_generation != self.instrument_generation(current)
-            {
-                return Err("Upstream instrument context changed; reopen the current view.".into());
-            }
+            self.observation_for_context(context)?;
             self.queue_instrument(request)
         })();
         self.instrument_request_result(result)
+    }
+
+    /// Resolves a previously displayed query against both native generations and run identity.
+    pub(super) fn observation_for_context(&self, context: &str) -> Result<&Observation, String> {
+        if context.len() > MAX_VIEW_REQUEST_JSON_BYTES {
+            return Err("Instrument context exceeds its transport byte limit.".into());
+        }
+        let context: Context = serde_json::from_str(context).map_err(|error| error.to_string())?;
+        let current = self
+            .current_observation()
+            .ok_or("Open a current upstream instrument first.")?;
+        if context.session_token != identity(current.key)
+            || context.query_sequence != self.instrument_sequence.to_string()
+            || context.run != current.run.map(|token| token.run.to_string())
+            || context.configuration_generation != self.instrument_generation(current)
+        {
+            return Err("Upstream instrument context changed; reopen the current view.".into());
+        }
+        Ok(current)
     }
 
     /// Records bounded transport feedback to settle a pending presentation action.
@@ -116,7 +124,8 @@ impl Model {
                 "Instrument query cancelled; previous observation retained.",
             ),
             ObservationStatus::Loading => ("loading", "Preparing actual upstream observations."),
-            _ if self.pending.is_some()
+            _ if (self.pending.is_some()
+                && !matches!(self.pending, Some(Pending::RxmerExport { .. })))
                 || self.is_running()
                 || self.application.active().is_some() =>
             {
