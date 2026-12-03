@@ -23,10 +23,19 @@ Timer {
     readonly property bool response: ["physical", "correction", "composite"].includes(target)
     readonly property int desktopWidth: 1600
     readonly property int desktopHeight: 900
+    // Original native measurement at this desktop size on e110ca26.
+    readonly property real originalPlotEdge: 240
+    readonly property real requiredAreaRatio: 2
+    readonly property int paintSettleMs: 350
+    property double captureSince: 0
     readonly property int deadlineMs: 90000
     property double started: Date.now()
     property string step: "load"
     property string originalGeneration: ""
+    readonly property bool downstream: target.startsWith("downstream")
+    readonly property bool gesture: ["input-qam-zoom", "input-qam-pan", "input-qam-reset"].includes(target)
+    property var originalContext
+    property point zoomPan
     property var instrument
     interval: 100
     running: true
@@ -41,7 +50,19 @@ Timer {
     function capture() {
         if (step !== "paint") {
             step = "paint"
+            captureSince = Date.now()
             return
+        }
+        if (Date.now() - captureSince < paintSettleMs) return
+        if (!downstream && target.includes("-qam") && instrument?.displayable) {
+            const plot = Actions.popupItem(instrument, "upstreamQamActualPlot")
+            const topLeft = plot.mapToItem(renderRoot, plot.plotLeft, plot.plotTop)
+            check(topLeft.x >= 0 && topLeft.y >= 0 && topLeft.x + plot.plotEdge <= renderRoot.width
+                && topLeft.y + plot.plotEdge <= renderRoot.height, "Clipped constellation")
+            if (mainWindow.width === desktopWidth) {
+                check(plot.plotEdge ** 2 >= requiredAreaRatio * originalPlotEdge ** 2, "Insufficient plotting area")
+            }
+            console.info("MERLIN_QAM_VIEW", mainWindow.width, mainWindow.height, plot.plotEdge, plot.magnification, plot.panX, plot.panY, plot.points.length)
         }
         stop()
         if (!renderRoot.grabToImage(image => {
@@ -49,6 +70,42 @@ Timer {
             console.info("MERLIN_CHANNEL_CAPTURE", target, png, host.upstreamState.generation)
             Qt.exit(0)
         })) Qt.exit(1)
+    }
+    function requestPointer(action, item, x, y) {
+        const screen = item.mapToGlobal(x, y)
+        console.info("MERLIN_QAM_POINTER", action, Math.round(screen.x), Math.round(screen.y))
+    }
+    function downstreamReview() {
+        const ds = host.downstreamView
+        if (step === "load" && ds?.hasProject && !ds.loadingProject) {
+            check(host.selectDirection("downstream"), "Cannot select downstream")
+            theme.dark = true
+            mainWindow.width = desktopWidth
+            mainWindow.height = desktopHeight
+            if (target === "downstream") {
+                check(ds.channelPopup.openChecked(), "DS channel unavailable")
+                step = "dsGraph"
+            } else if (JSON.parse(host.downstreamBackend.poll()).can_start) {
+                check(host.runAction("start", "downstream", host.presentation.downstreamIdentity), "DS Start refused")
+                step = "dsRun"
+            }
+        } else if (step === "dsGraph" && ds.channelPopup.opened) {
+            capture()
+        } else if (step === "dsRun") {
+            const state = JSON.parse(host.downstreamBackend.poll())
+            if (state.busy || !state.result) return
+            ds.pollRun()
+            check(ds.receiverPopup.openChecked(), "DS receiver unavailable")
+            ds.receiverPopup.openQam(0, 2)
+            instrument = ds.receiverPopup.qamPopup
+            step = "dsQam"
+        } else if (step === "dsQam" && instrument.opened) {
+            const plot = Actions.popupItem(instrument, "receiverRawScatter")
+            if (!plot?.paintedPointCount) return
+            check(plot.observation.available && plot.observation.extent > 0, "Missing DS receiver extent")
+            console.info("MERLIN_DS_QAM", plot.plotEdge, plot.paintedPointCount)
+            capture()
+        }
     }
     onTriggered: {
         try {
@@ -59,6 +116,7 @@ Timer {
             if (mainWindow.workbenchErrorPopup.visible && target !== "rejected")
                 throw new Error(mainWindow.workbenchErrorPopup.message)
             if (step === "paint") { capture(); return }
+            if (downstream) { downstreamReview(); return }
             if (step === "load" && graph && state.can_start && state.project?.status === "opened") {
                 host.selectDirection("upstream")
                 originalGeneration = state.generation
@@ -77,8 +135,12 @@ Timer {
                 check(view.openSection("channel"), "Channel workbench refused")
                 step = "graph"
             } else if (step === "graph" && graph.opened) {
-                if (observed || target === "no-run") {
-                    click(graph, output ? "usChannelOutput" : "usChannelInput")
+                if (target === "output-qam-equalized") {
+                    check(view.openInstrument("qam", "rx_equalized"), "Equalized observation unavailable")
+                    instrument = Array.from(view.data).find(item => item.objectName === "upstreamQamDialog")
+                    step = "observation"
+                } else if (observed || target === "no-run") {
+                    click(graph, output ? "usOutputTap" : "usInputTap")
                     step = "chooser"
                 } else if (response) {
                     click(graph, target === "physical" ? "usChannelResponse" : target === "composite" ? "usChannelComposite" : "usChannelCorrection")
@@ -95,7 +157,7 @@ Timer {
                 const chooser = graph.instrumentChooser
                 check(chooser.output === output && chooser.available === observed, "Wrong instrument availability")
                 if (target.endsWith("-chooser") || !observed) { capture(); return }
-                const qam = target.endsWith("-qam")
+                const qam = target.includes("-qam")
                 click(chooser, qam ? "channelQam" : "channelSpectrum")
                 instrument = Array.from(view.data).find(item => item.objectName === (qam ? "upstreamQamDialog" : "upstreamSpectrumDialog"))
                 step = "observation"
@@ -104,12 +166,35 @@ Timer {
                     const expected = {physical:"physical_channel", correction:"cm_pre_eq", composite:"composite"}
                     check(instrument.selection.source === expected[target], "Wrong configured response")
                 } else {
-                    const allowed = target.endsWith("-qam") ? [output ? "RxFft" : "TxPreEq"]
+                    const allowed = target === "output-qam-equalized" ? ["RxEqualized"] : target.includes("-qam") ? [output ? "RxFft" : "TxPreEq"]
                         : output ? ["RxInput", "ChannelOutput"] : ["TxOutput", "ChannelInput"]
                     check(allowed.includes(instrument.selection.tap), "Wrong retained tap")
+                    if (target === "output-qam-equalized") {
+                        check(instrument.receivedConstellation && instrument.snapshot.scatter.references.length > 0, "Missing canonical reference")
+                        console.info("MERLIN_RX_QAM", instrument.snapshot.metadata.iuc, instrument.selection.loading)
+                    }
                 }
                 check(state.generation === originalGeneration, "Inspection changed the generation")
-                capture()
+                if (gesture) {
+                    const plot = Actions.popupItem(instrument, "upstreamQamActualPlot")
+                    originalContext = JSON.stringify([instrument.context(), state.project, instrument.snapshot.scatter])
+                    requestPointer("wheel", plot, plot.plotLeft + plot.plotEdge * 0.35, plot.plotTop + plot.plotEdge * 0.6)
+                    step = "zoom"
+                } else capture()
+            } else if (["zoom", "pan", "reset"].includes(step)) {
+                const plot = Actions.popupItem(instrument, "upstreamQamActualPlot")
+                check(originalContext === JSON.stringify([instrument.context(), state.project, instrument.snapshot.scatter]), "Gesture changed original data or project")
+                if (step === "zoom" && plot.magnification > 1) {
+                    if (target.endsWith("zoom")) { capture(); return }
+                    zoomPan = Qt.point(plot.panX, plot.panY)
+                    requestPointer("drag", plot, plot.width / 2, plot.height / 2)
+                    step = "pan"
+                } else if (step === "pan" && plot.panX !== zoomPan.x && plot.panY !== zoomPan.y) {
+                    if (target.endsWith("pan")) { capture(); return }
+                    const reset = Actions.popupItem(instrument, "upstreamQamReset")
+                    requestPointer("click", reset, reset.width / 2, reset.height / 2)
+                    step = "reset"
+                } else if (step === "reset" && plot.magnification === 1 && plot.panX === 0 && plot.panY === 0) capture()
             } else if (step === "editor" && editor.opened && editor.valuesLoaded && editor.textAdmitted) {
                 if (target.endsWith("model")) {
                     check(editor.fields.some(field => field.field === "fir_taps"), "Missing FIR")

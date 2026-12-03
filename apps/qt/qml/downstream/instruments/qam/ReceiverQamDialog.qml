@@ -88,8 +88,8 @@ WorkbenchDialog {
     onOpened: refresh()
     title: display.title || "QAM Analyzer"
     parent: Overlay.overlay; anchors.centerIn: parent
-    width: Math.min(1080, parent ? parent.width - 40 : 1080)
-    height: Math.min(690, parent ? parent.height - 40 : 690)
+    width: (parent ? parent.width - 40 : 1080)
+    height: (parent ? parent.height - 40 : 690)
     modal: true
     standardButtons: Dialog.Close
     contentItem: ColumnLayout {
@@ -146,6 +146,7 @@ WorkbenchDialog {
                             ToolTip.text:"Nearest ideal point estimate. Dense constellations and incorrect decisions can make it too high, even when received symbols are badly impaired."
                         }
                         QamPlot {
+                            analyzer: true
                             objectName: modelData.indexOf("Raw") === 0 ? "receiverRawScatter" : "receiverEqualizedScatter"
                             Layout.fillWidth: true; Layout.fillHeight: true
                             theme: dialog.theme

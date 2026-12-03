@@ -386,4 +386,6 @@ Open **Upstream → Channel Simulator**. Select **Channel Model** to inspect the
 
 Select **CM Pre-Eq**, **Physical response H** or **Effective response C×H** to inspect configured responses before a run. The response viewer offers magnitude, phase, impulse and group delay where defined. A nonzero frequency offset makes a static physical or composite transfer unavailable. **CMTS RxMER** opens the configured residual input. Receiver MER belongs to the receiver instruments.
 
+Follow the waveform from right to left. The CM transmitter is on the right, H is in the center and the CMTS receiver is on the left. Use Tab or Left Arrow to follow the path. Each circular **TP** opens the same instruments as its adjacent endpoint.
+
 After Start completes, **Channel Input** and **Channel Output** open the Spectrum and QAM instrument chooser. Input Spectrum uses actual CM samples after correction. Input QAM uses the corresponding post-correction TX bins. Output Spectrum uses the delivered waveform, including the FIR/delay tail. Output QAM uses raw CMTS FFT bins before equalization. Each viewer identifies its actual tap and reports missing retained data. Spectrum Details controls RBW, window and scale. [Architecture and acceptance](../architecture.md#upstream-channel-workbench).

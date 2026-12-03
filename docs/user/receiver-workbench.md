@@ -130,6 +130,8 @@ whole selected constellation reading.
 Missing-run messages provide hover/focus help and open the offline FAQ with
 click, Enter, Space or F1.
 
+Scroll over a point to zoom around its I/Q coordinates. Drag to pan and choose **Reset Zoom** to fit each plot. Raw and equalized panes use the same backend axis extent and retain their own display position.
+
 ![Calculated raw and equalized constellation MER](../images/workbench/receiver-qam-mer-dark.png)
 
 ![Earlier captured profile selected independently](../images/workbench/receiver-qam-earlier-profile-dark.png)

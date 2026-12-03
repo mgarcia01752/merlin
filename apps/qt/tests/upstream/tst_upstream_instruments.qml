@@ -263,7 +263,7 @@ Pane {
             tryCompare(spectrum, "actionsEnabled", true);
         }
         function child(dialog, name) {
-            return findChild(dialog.contentItem, name);
+            return findChild(dialog.contentItem.parent, name);
         }
         function refreshState(kind, sequence) {
             host.instrumentState = projection(kind, sequence);
@@ -437,6 +437,22 @@ Pane {
             verify(actual.points === host.instrumentState.snapshot.scatter.points);
             verify(reference.points === host.instrumentState.snapshot.scatter.references);
             compare(JSON.stringify(host.instrumentState), original);
+            compare(qamSpy.count, 0);
+        }
+
+        function test_qam_view_resets_for_replacement_run_and_clears_unavailable() {
+            openQam();
+            const plot = child(qam, "upstreamQamActualPlot");
+            verify(plot.zoom(plot.zoomFactor, 0.25, 0.75));
+            const previous = host.instrumentState;
+            host.instrumentState = Object.assign({}, previous);
+            compare(plot.magnification, plot.zoomFactor);
+            host.instrumentState = Object.assign({}, previous, {run: "replacement", status: "loading"});
+            compare(plot.magnification, plot.minimumMagnification);
+            compare(plot.panX, 0);
+            compare(plot.panY, 0);
+            tryCompare(plot, "paintedPointCount", 0);
+            verify(!qam.displayable);
             compare(qamSpy.count, 0);
         }
 

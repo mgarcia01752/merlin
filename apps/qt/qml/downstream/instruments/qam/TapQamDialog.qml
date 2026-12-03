@@ -100,7 +100,7 @@ WorkbenchDialog {
     Component.onCompleted: prepareFilters()
     onOpened:{prepareFilters();refresh()}
     title:dialog.display.title || "QAM Analyzer"
-    parent:Overlay.overlay;anchors.centerIn:parent;width:Math.min(1060,parent ? parent.width-40 : 1060);height:Math.min(700,parent ? parent.height-40 : 700)
+    parent:Overlay.overlay;anchors.centerIn:parent;width:(parent ? parent.width - 40 : 1060);height:(parent ? parent.height - 40 : 700)
     modal:true;standardButtons:Dialog.Close
     contentItem:ColumnLayout {
         ReceiverCellControls {id:selection;visible:dialog.displayedTap===2;showView:false;viewIndex:0;theme:dialog.theme;metadata:dialog.observation;Layout.fillWidth:true;onSelectionChanged:if(dialog.opened && !dialog.restoringSelection){dialog.refresh()}}
@@ -123,7 +123,7 @@ WorkbenchDialog {
             ToolTip.text:(dialog.observation.reference_mer || {}).help || "Select retained cells to calculate MER."
         }
         Label {visible:dialog.displayedTap===2;text:(dialog.observation.mer || {}).text || "";color:dialog.theme.muted;font.pixelSize:11;Layout.fillWidth:true;wrapMode:Text.WordWrap}
-        TransmitterScatter {objectName:"tapQamScatter";theme:dialog.theme;observation:dialog.observation;receivedSamples:true;Layout.fillWidth:true;Layout.fillHeight:true}
+        TransmitterScatter { analyzer: true;objectName:"tapQamScatter";theme:dialog.theme;observation:dialog.observation;receivedSamples:true;Layout.fillWidth:true;Layout.fillHeight:true}
         Label {objectName:"tapQamDisplayLimit";visible:dialog.displayedTap===2 && dialog.observation.available && dialog.observation.retained>dialog.observation.points.length;text:dialog.display.shown || "";color:dialog.theme.muted;Layout.fillWidth:true;wrapMode:Text.WordWrap;font.pixelSize:12}
         Label {visible:!!dialog.observation.extent;text:dialog.display.axis || "";color:dialog.theme.muted}
         ContextualStatus {theme:dialog.theme;diagnostic:dialog.observation.diagnostic || null;onHelpRequested:function(code){dialog.contextHelpRequested(code)};visible:!dialog.observation.available;text:dialog.observation.reason || "Run the simulation to retain this TapPoint.";color:dialog.theme.statusAttention;Layout.fillWidth:true;wrapMode:Text.WordWrap}

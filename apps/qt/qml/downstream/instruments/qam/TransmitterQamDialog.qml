@@ -59,8 +59,8 @@ WorkbenchDialog {
     onOpened:refresh()
     title:"QAM Analyzer · Transmitter"
     parent:Overlay.overlay;anchors.centerIn:parent
-    width:Math.min(960,parent ? parent.width-40 : 960)
-    height:Math.min(650,parent ? parent.height-40 : 650)
+    width:(parent ? parent.width - 40 : 960)
+    height:(parent ? parent.height - 40 : 650)
     modal:true;standardButtons:Dialog.Close
     contentItem:ColumnLayout {
         RowLayout {
@@ -79,7 +79,7 @@ WorkbenchDialog {
             Label { text: "■ Unclassified"; color: dialog.theme.qamUnknown; visible: (dialog.observation.role_counts || {}).unknown > 0 }
             Item { Layout.fillWidth: true }
         }
-        TransmitterScatter { objectName: "txQamScatter"; theme:dialog.theme;observation:dialog.observation;Layout.fillWidth:true;Layout.fillHeight:true }
+        TransmitterScatter { analyzer: true; objectName: "txQamScatter"; theme:dialog.theme;observation:dialog.observation;Layout.fillWidth:true;Layout.fillHeight:true }
         Label { visible:dialog.observation.available;text:presentation.value ? presentation.value.summary : "";color:dialog.theme.muted;Layout.fillWidth:true;wrapMode:Text.WordWrap }
     }
 }

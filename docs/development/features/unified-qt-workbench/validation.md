@@ -5651,3 +5651,35 @@ Executed: `scripts/cargo-local.sh test --locked -p pnm-input --test combined_pro
 The Qt and OFDMA Clippy checks, Rust format checks, Qt facade boundary check and optimized desktop build passed. The rebuilt executable repeated the model, Apply and rejection screenshots.
 
 Local PNGs and command logs are under `docs/development/local/ui-review/us-channel-workbench/`. The tracked desktop overview is in the user guide. This scoped Linux change reused public scientific operations and did not require CLI packaging, operating-system installation or release jobs.
+
+### Channel direction and QAM viewport
+
+[US-CHANNEL-WB-01](../../checklist.md#task-us-channel-wb-01) · [UIU-SHARED-01](../../checklist.md#task-uiu-shared-01) · [Channel requirement](../../../requirements.md#req-us-channel-wb-01) · [QAM requirement](../../../requirements.md#req-uiu-16). The original channel acceptance evidence above remains historical. User visual review remains open.
+
+The original [QAM renderer](../../../../apps/qt/qml/shared/instruments/QamPlot.qml) owned the square transform. Downstream had passive analyzers and upstream implemented pointer input in its own dialog. The original native post-correction input image on `e110ca26` measured 240 × 240 at both sizes. Both directions now consume the renderer's viewport and pointer handling. Embedded stage previews remain passive. The upstream report moves secondary metadata to Details. Each test point in the upstream signal path opens the same instrument choices as its endpoint.
+
+Executed: `qmltestrunner -input apps/qt/tests/tst_qam_plot.qml` — exit 0 — 15 checks passed, covering repeated off-center wheel events, the opposite-edge zoom-out, live drag, square scaling across resizes, palette, new-observation reset and raw/equalized selectors.
+Executed: `qmltestrunner -input apps/qt/tests/upstream/tst_upstream_instruments.qml` — exit 0 — 25 checks passed, including point selection, original DTO identity, independent references, query isolation, same-run polling and replacement-run clearing.
+Executed: `qmltestrunner -input apps/qt/tests/upstream/tst_upstream_workbench.qml` — exit 0 — 18 checks passed, including waveform arrow direction and keyboard traversal through both test points.
+Executed: `qmltestrunner -input apps/qt/tests/tst_workbench.qml` — exit 0 — 61 checks passed for the downstream workbench and instruments.
+Executed: `scripts/cargo-local.sh test --locked -p docsis-ofdma --test experiment --test api_recovery_views` — exit 0 — 18 scientific cases passed.
+Executed: `scripts/cargo-local.sh test --locked -p docsis-ofdm-fec --test protected_constellation --test paired_constellation --test ncp_constellation --test receiver_diagnostics` — exit 0 — 11 scientific cases passed.
+
+Native baseline and candidate images are under `docs/development/local/ui-review/channel-qam-refinement/`. The baseline used the real adapter with the pre-change QML at `e110ca26` and measured the drawing rectangle on the shipped 25 kHz post-correction transmit observation (192 retained points). The instrument logs `plotEdge` after layout settles and checks its bounds in the actual window. These dimensions exclude labels, metadata and dialog chrome.
+
+| Desktop | Original I/Q square | Revised I/Q square | Usable area ratio |
+| --- | ---: | ---: | ---: |
+| 1600 × 900 dark | 240 × 240 px | 590 × 590 px | 6.04× |
+| 960 × 640 light | 240 × 240 px | 330 × 330 px | 1.89× |
+
+The wheel anchors the cursor even when zooming back out from the opposite edge exposes a margin. Drag stays bounded. Reset Zoom restores the original center. The unchanged marker radius still permits individual points to be distinguished. The review driver uses the X11 test display to inject physical wheel, drag and button events, and compares the native report, project state and observation identity before and after.
+
+Executed: `scripts/qt-desktop.sh build` — exit 0 — optimized Linux Qt executable built.
+Executed: `xvfb-run -a -s '-screen 0 1600x900x24' python3 apps/qt/tests/channel_workbench_review.py docs/development/local/ui-review/channel-qam-refinement/native` — exit 0 — all 25 native cases passed. Actual 25 kHz corrected TX and 50 kHz raw/equalized RX, including 696 equalized points from IUC 5, remained on their own observation planes. Downstream rendered 2,048 paired raw/equalized cells. The baseline, original area, gesture receipts and local PNGs are retained in the directory above. The [upstream layout](../../../images/workbench/upstream-channel-workbench-dark.png), [downstream reference](../../../images/workbench/channel-inputs-ready-dark.png), [upstream equalized QAM](../../../images/workbench/upstream-qam-dark.png) and [downstream raw/equalized QAM](../../../images/workbench/receiver-qam-mer-dark.png) are current tracked captures. An early equalized-view probe used an older debug adapter and rejected the newer tap name. The rebuilt release adapter passed that route.
+Executed: `python3 -m unittest discover -s tools/packaging -p 'test_desktop.py'` — exit 0 — six desktop payload checks passed.
+Executed: `scripts/cargo-local.sh fmt --manifest-path apps/qt/Cargo.toml --all -- --check` — exit 0 — Qt Rust formatting verified.
+Executed: `python3 tools/validation/qt_api_boundary.py` — exit 0 — scientific dependency boundary verified with zero direct engine dependencies.
+Executed: `scripts/cargo-local.sh test --locked --manifest-path apps/qt/Cargo.toml downstream::instruments::receiver::selection::tests` — exit 0 — both receiver selector and MER-plane checks passed. A separate `qam` filter reported all 17 QAM adapter tests passing.
+Executed: `scripts/cargo-local.sh clippy --locked --manifest-path apps/qt/Cargo.toml --all-targets -- -D warnings` — exit 0 — all Qt adapter targets passed.
+
+The Qt changes affect rendering and a private receiver display field derived from the existing extent. The Linux native runs exercised the real high-level consumers. The public Rust/Python APIs, scientific algorithms and Workbench formats have no changes in this revision. Full workspace, wheel, installer and hosted cross-platform runs were outside this focused validation.

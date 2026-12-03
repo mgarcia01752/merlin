@@ -19,14 +19,14 @@ pilots and complementary cells; they are not a modem capability catalog.
   frame, symbol and physical carrier. Each side keeps its own amplitude plane;
   pairing does not apply a channel correction.
 
-Zoom, drag and Reset change only screen geometry. Select a point to inspect its
+Scroll over an I/Q coordinate to zoom there. Drag to pan, or choose **Reset Zoom** to fit the constellation. Select a point and open **Details** to inspect its
 original value, role, loading and lossless identities. References and actual
 points share the same screen transform. Copy limits and retained coverage remain
 separate from the number of transmitted or recovered bits.
 
-The same analyzer opens from **CMTS Receiver → RX QAM**. This 50 kHz IUC 13 run shows equalized receive observations and their 16-QAM reference.
+The same analyzer opens from **CMTS Receiver → RX QAM**. This ideal 50 kHz IUC 5 run shows equalized receive observations and their 16-QAM reference.
 
-![Equalized IUC 13 receive constellation and reference points](../../images/workbench/upstream-qam-dark.png)
+![Equalized IUC 5 receive constellation and reference points](../../images/workbench/upstream-qam-dark.png)
 
 ## IUC Performance
 

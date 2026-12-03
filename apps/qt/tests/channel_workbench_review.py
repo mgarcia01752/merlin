@@ -3,39 +3,72 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Render native channel-workbench checkpoints from shipped directional projects."""
 import argparse
-import os
+import ctypes
 from pathlib import Path
-import subprocess
+
+from native_review_session import session
 
 ROOT = Path(__file__).resolve().parents[3]
 CASES = ("ideal", "ideal-light", "model", "measured", "measured-model", "no-run",
          "physical", "correction", "composite", "input-chooser", "output-chooser",
-         "input-spectrum", "output-spectrum", "input-qam", "output-qam", "preview", "applied", "rejected")
+         "input-spectrum", "output-spectrum", "input-qam", "output-qam", "preview", "applied", "rejected",
+         "input-qam-light", "input-qam-zoom", "input-qam-pan", "input-qam-reset", "downstream", "downstream-qam", "output-qam-equalized")
 REVIEW_TIMEOUT_SECONDS = 120
 
 
-def render(output, cases):
+WHEEL_UP = 4
+LEFT_BUTTON = 1
+DRAG_PIXELS = 45
+XTEST_DELAY_MS = 20
+
+
+def pointer_input(picker, action, x, y):
+    """Send actual X11 wheel, drag and click events to the reported Qt widget."""
+    motion = picker.xtest.XTestFakeMotionEvent
+    button = picker.xtest.XTestFakeButtonEvent
+    motion.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_ulong]
+    button.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_int, ctypes.c_ulong]
+    motion(picker.display, -1, x, y, 0)
+    code = WHEEL_UP if action == "wheel" else LEFT_BUTTON
+    button(picker.display, code, True, XTEST_DELAY_MS)
+    if action == "drag":
+        motion(picker.display, -1, x + DRAG_PIXELS, y - DRAG_PIXELS, XTEST_DELAY_MS)
+    button(picker.display, code, False, XTEST_DELAY_MS)
+    picker.x.XFlush(picker.display)
+
+
+def render(output, cases, source_qml=False):
     """Use an isolated desktop profile and a new output path for every checkpoint."""
     output.mkdir(parents=True, exist_ok=True)
-    sdk = ROOT / "local/qt/6.8.3/gcc_64"
-    env = {**os.environ, "QT_QPA_PLATFORM": "xcb", "QT_QUICK_BACKEND": "software",
-           "QT_QUICK_CONTROLS_STYLE": "Fusion", "QT_PLUGIN_PATH": str(sdk / "plugins"),
-           "QML_IMPORT_PATH": str(sdk / "qml"), "LD_LIBRARY_PATH": str(sdk / "lib"),
-           "XDG_CONFIG_HOME": str(output / "config"), "XDG_CACHE_HOME": str(output / "cache")}
     for case in cases:
         source = "synthetic-rxmer-50khz" if case.startswith("measured") else "ideal-50khz" if case.startswith("output") else "ideal-25khz"
         stem = "channel-wb-" + case
-        command = [str(ROOT / "apps/qt/target/release/merlin-qt"), "--workbench",
-                   str(ROOT / "examples/workbench/upstream" / source / "workbench.merlin.json"),
+        direction = "downstream" if case.startswith("downstream") else "upstream"
+        if direction == "downstream":
+            source = "single"
+        binary = "debug" if source_qml else "release"
+        command = [str(ROOT / "apps/qt/target" / binary / "merlin-qt"), "--workbench",
+                   str(ROOT / "examples/workbench" / direction / source / "workbench.merlin.json"),
                    "--execution-review", stem, str(output / (stem + ".png"))]
-        with (output / (stem + ".log")).open("x") as log:
-            subprocess.run(command, env=env, stdout=log, stderr=subprocess.STDOUT,
-                           check=True, timeout=REVIEW_TIMEOUT_SECONDS)
+        if source_qml:
+            command.append("--review-source-qml")
+        case_output = output / stem
+        case_output.mkdir()
+        with session(command, case_output, REVIEW_TIMEOUT_SECONDS) as (process, picker, records):
+            for marker, data in records:
+                if marker == "QAM_POINTER":
+                    action, x, y = data.split()
+                    pointer_input(picker, action, int(x), int(y))
+            if process.wait(timeout=REVIEW_TIMEOUT_SECONDS):
+                raise RuntimeError(f"{stem} failed, see {case_output / 'native.log'}")
+        if not (output / (stem + ".png")).is_file():
+            raise RuntimeError(f"Missing {stem} capture")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--case", choices=CASES, action="append")
+    parser.add_argument("--source-qml", action="store_true")
     arguments = parser.parse_args()
-    render(arguments.output.resolve(), arguments.case or CASES)
+    render(arguments.output.resolve(), arguments.case or CASES, arguments.source_qml)

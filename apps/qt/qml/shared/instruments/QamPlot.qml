@@ -3,8 +3,9 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 import QtQuick
+import "../components"
 
-// Drawing only: the parent owns and admits the original DTO; Rust supplies normalized
+// The parent owns and admits the original DTO. Rust supplies normalized
 // coordinates and all physical/reference metadata. No point array is copied.
 Canvas {
     id: plot
@@ -16,6 +17,7 @@ Canvas {
     property bool roleMarkers: true
     // Optional native series labels affect color only; default DS palette is unchanged.
     property var seriesColors: ({})
+    property bool drawAxes: true
     property bool showAxesWithoutData: true
     property real plotInset: 20
     property int axisFontPixels: 12
@@ -37,11 +39,75 @@ Canvas {
     readonly property real axisLineWidth: 1
     readonly property real axisLabelOffset: 6
     readonly property real centerFraction: 0.5
-    readonly property real plotEdge: Math.max(0, Math.min(width, height) - plotInset * 2)
+    readonly property real plotEdge: Math.max(0, Math.min(width, height) - usableInset * 2)
     readonly property real plotLeft: (width - plotEdge) * centerFraction
     readonly property real plotTop: (height - plotEdge) * centerFraction
     readonly property var points: observation.points || []
     property int paintedPointCount: 0
+
+    // Stage thumbnails and the reference overlay remain passive.
+    property bool analyzer: false
+    property bool gesturesEnabled: analyzer && points.length > 0
+    property bool resetOnNewObservation: analyzer
+    property bool showFitButton: analyzer
+    property alias pointerName: pointer.objectName
+    signal pointInspected(real x, real y)
+    readonly property int tickIntervals: 4
+    readonly property real tickGutter: 34
+    readonly property real usableInset: analyzer ? Math.max(plotInset, tickGutter) : plotInset
+
+    MouseArea {
+        id: pointer
+        anchors.fill: parent
+        enabled: plot.gesturesEnabled
+        preventStealing: true
+        property point pressPixel
+        property point previousPixel
+        property bool dragging: false
+        onPressed: function(mouse) {
+            if (!plot.containsPlotPosition(mouse.x, mouse.y)) {
+                mouse.accepted = false
+                return
+            }
+            pressPixel = Qt.point(mouse.x, mouse.y)
+            previousPixel = pressPixel
+            dragging = false
+        }
+        onPositionChanged: function(mouse) {
+            if (!pressed) return
+            if (!dragging && Math.hypot(mouse.x - pressPixel.x, mouse.y - pressPixel.y) < Qt.styleHints.startDragDistance) return
+            dragging = true
+            plot.pan(mouse.x - previousPixel.x, mouse.y - previousPixel.y)
+            previousPixel = Qt.point(mouse.x, mouse.y)
+        }
+        onReleased: function(mouse) {
+            if (dragging) {
+                plot.pan(mouse.x - previousPixel.x, mouse.y - previousPixel.y)
+            } else {
+                plot.pointInspected(mouse.x, mouse.y)
+            }
+        }
+        onWheel: function(wheel) {
+            const delta = wheel.angleDelta.y || wheel.pixelDelta.y
+            wheel.accepted = delta !== 0 && plot.zoomAt(wheel.x, wheel.y, delta > 0 ? plot.zoomFactor : 1 / plot.zoomFactor)
+        }
+    }
+
+    WorkbenchActionButton {
+        visible: plot.showFitButton
+        enabled: plot.gesturesEnabled
+        anchors.right: parent.right
+        anchors.top: parent.top
+        theme: plot.theme
+        text: qsTr("Reset Zoom")
+        onClicked: plot.resetView()
+    }
+
+    /** Anchor a wheel step in the square viewport, excluding gutters. */
+    function zoomAt(x, y, factor) {
+        if (plotEdge <= 0 || !containsPlotPosition(x, y)) return false
+        return zoom(factor, (x - plotLeft) / plotEdge, (y - plotTop) / plotEdge)
+    }
 
     /** Return the unchanged downstream role palette; no role is inferred. */
     function roleColor(role) {
@@ -71,9 +137,9 @@ Canvas {
     }
 
     /** Constrain display translation to the enlarged normalized screen rectangle. */
-    function boundedPan(value, zoom) {
+    function boundedPan(value, zoom, previous) {
         const extent = (zoom - minimumMagnification) * centerFraction;
-        return Math.max(-extent, Math.min(extent, value));
+        return Math.max(Math.min(-extent, previous), Math.min(Math.max(extent, previous), value));
     }
 
     /** Zoom already-normalized screen positions around a supplied plot fraction. */
@@ -90,9 +156,11 @@ Canvas {
         const ratio = next / magnification;
         const x = (Math.max(0, Math.min(1, horizontal)) - centerFraction) * (1 - ratio) + panX * ratio;
         const y = (Math.max(0, Math.min(1, vertical)) - centerFraction) * (1 - ratio) + panY * ratio;
+        const overlapLimit = (next + 1) * centerFraction;
+        if (Math.abs(x) >= overlapLimit || Math.abs(y) >= overlapLimit) return false;
         magnification = next;
-        panX = boundedPan(x, next);
-        panY = boundedPan(y, next);
+        panX = x;
+        panY = y;
         return true;
     }
 
@@ -101,8 +169,8 @@ Canvas {
         if (!Number.isFinite(horizontalPixels) || !Number.isFinite(verticalPixels) || plotEdge <= 0) {
             return false;
         }
-        panX = boundedPan(panX + horizontalPixels / plotEdge, magnification);
-        panY = boundedPan(panY + verticalPixels / plotEdge, magnification);
+        panX = boundedPan(panX + horizontalPixels / plotEdge, magnification, panX);
+        panY = boundedPan(panY + verticalPixels / plotEdge, magnification, panY);
         return true;
     }
 
@@ -113,18 +181,45 @@ Canvas {
         panY = 0;
     }
 
+    /** Label the backend extent through the inverse of the shared pixel transform. */
+    function drawTicks(context) {
+        const extent = observation.extent
+        context.strokeStyle = theme.line
+        context.strokeRect(plotLeft, plotTop, plotEdge, plotEdge)
+        context.fillStyle = theme.muted
+        context.font = axisFontPixels + "px sans-serif"
+        if (Number.isFinite(extent) && extent > 0) {
+            for (let tick = 0; tick <= tickIntervals; ++tick) {
+                const fraction = tick / tickIntervals
+                const i = (fraction - centerFraction - panX) * extent / (magnification * centerFraction)
+                const q = (centerFraction + panY - fraction) * extent / (magnification * centerFraction)
+                context.textAlign = "center"
+                context.fillText(Number(i.toPrecision(3)).toString(), plotLeft + fraction * plotEdge, plotTop + plotEdge + axisFontPixels + 2)
+                context.textAlign = "right"
+                context.fillText(Number(q.toPrecision(3)).toString(), plotLeft - axisLabelOffset, plotTop + fraction * plotEdge + axisFontPixels / 3)
+            }
+        }
+        context.textAlign = "center"
+        context.fillText("I", width / 2, plotTop + plotEdge + axisFontPixels * 2 + 4)
+        context.fillText("Q", plotLeft, plotTop - axisLabelOffset)
+    }
+
     onAvailableChanged: if (available)
         requestPaint()
     onVisibleChanged: if (visible)
         requestPaint()
-    onObservationChanged: requestPaint()
+    onObservationChanged: {
+        if (resetOnNewObservation) resetView()
+        requestPaint()
+    }
     onXCoordinateChanged: requestPaint()
     onYCoordinateChanged: requestPaint()
     onReceivedSamplesChanged: requestPaint()
     onRoleMarkersChanged: requestPaint()
     onSeriesColorsChanged: requestPaint()
     onShowAxesWithoutDataChanged: requestPaint()
-    onPlotInsetChanged: requestPaint()
+    onUsableInsetChanged: requestPaint()
+    onDrawAxesChanged: requestPaint()
     onAxisFontPixelsChanged: requestPaint()
     onHorizontalLabelInsetChanged: requestPaint()
     onVerticalLabelOffsetChanged: requestPaint()
@@ -157,16 +252,20 @@ Canvas {
         context.lineWidth = axisLineWidth;
         const centerX = plotLeft + plotEdge * (centerFraction + panX);
         const centerY = plotTop + plotEdge * (centerFraction + panY);
-        context.beginPath();
-        context.moveTo(plotLeft, centerY);
-        context.lineTo(plotLeft + plotEdge, centerY);
-        context.moveTo(centerX, plotTop);
-        context.lineTo(centerX, plotTop + plotEdge);
-        context.stroke();
-        context.fillStyle = theme.muted;
-        context.font = axisFontPixels + "px sans-serif";
-        context.fillText("I", plotLeft + plotEdge - horizontalLabelInset, centerY - axisLabelOffset);
-        context.fillText("Q", centerX + axisLabelOffset, plotTop + verticalLabelOffset);
+        if (drawAxes) {
+            context.beginPath();
+            context.moveTo(plotLeft, centerY);
+            context.lineTo(plotLeft + plotEdge, centerY);
+            context.moveTo(centerX, plotTop);
+            context.lineTo(centerX, plotTop + plotEdge);
+            context.stroke();
+            if (!analyzer) {
+                context.fillStyle = theme.muted;
+                context.font = axisFontPixels + "px sans-serif";
+                context.fillText("I", plotLeft + plotEdge - horizontalLabelInset, centerY - axisLabelOffset);
+                context.fillText("Q", centerX + axisLabelOffset, plotTop + verticalLabelOffset);
+            }
+        }
         // Preserve downstream NCP visibility by painting its markers last.
         for (const controlPass of roleMarkers ? [false, true] : [false]) {
             for (const point of points) {
@@ -200,5 +299,6 @@ Canvas {
         if (drawingClipped) {
             context.restore();
         }
+        if (analyzer && plotEdge > 0) drawTicks(context);
     }
 }

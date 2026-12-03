@@ -346,7 +346,7 @@ QtObject {
         const reference = findItem(popup.contentItem, "upstreamQamReferencePlot");
         const original = JSON.stringify(host.instrumentState);
         const requests = state.requestCount;
-        click(popup.contentItem, "upstreamQamZoomIn");
+        click(popup.footer, "upstreamQamZoomIn");
         actual.pan(actual.plotEdge * panFraction, actual.plotEdge * panFraction);
         require(reference.magnification === actual.magnification && reference.panX === actual.panX && reference.panY === actual.panY, "QAM reference/actual screen transforms diverged.");
         let selected = null, position = null;
@@ -370,7 +370,7 @@ QtObject {
             panX: actual.panX,
             panY: actual.panY
         };
-        click(popup.contentItem, "upstreamQamReset");
+        click(popup.footer, "upstreamQamReset");
         require(actual.magnification === actual.minimumMagnification && actual.panX === 0 && actual.panY === 0 && reference.magnification === actual.magnification && state.requestCount === requests && JSON.stringify(host.instrumentState) === original, "Display-only QAM navigation changed observations or requested science.");
         state.screen = state.screen.concat([
             {

@@ -38,17 +38,13 @@ WorkbenchDialog {
             reference: theme.muted
         })
     readonly property real preferredWidth: 1100
-    readonly property real preferredHeight: 820
     readonly property real windowMargin: 24
-    readonly property real sectionSpacing: 12
+    readonly property real sectionSpacing: 8
     readonly property real controlSpacing: 8
     readonly property real modeWidth: 170
     readonly property real tapWidth: 220
     readonly property real loadingWidth: 160
-    readonly property real plotMinimumHeight: 280
-    readonly property real inspectionMinimumHeight: 100
     readonly property int detailIndentSpaces: 2
-    readonly property real pointerDragThresholdPixels: 6
     property PresentationOwner presentationCoverage: PresentationOwner {
         id: coverage
         theme: dialog.theme
@@ -88,6 +84,7 @@ WorkbenchDialog {
         const sameQuery = coverage.value && value.query_sequence === envelope.query_sequence && value.session_token === envelope.session_token && value.configuration_generation === envelope.configuration_generation && value.run === envelope.run;
         // Loading can retain another instrument's previous snapshot. A ready
         // reply adopts its own authoritative selector even with the same context.
+        if (!sameQuery) actualPlot.resetView();
         const acceptedReply = value.status === "ready" && envelope.status === "loading";
         const keepDraft = sameQuery && !acceptedReply;
         const waiting = keepDraft && pending && value.status !== "error" && value.status !== "unavailable";
@@ -203,253 +200,257 @@ WorkbenchDialog {
     parent: Overlay.overlay
     anchors.centerIn: parent
     width: Math.min(preferredWidth, parent ? parent.width - windowMargin * 2 : preferredWidth)
-    height: Math.min(preferredHeight, parent ? parent.height - windowMargin * 2 : preferredHeight)
+    height: parent.height - windowMargin * 2
     modal: true
     focus: true
     standardButtons: Dialog.Close
     closePolicy: Popup.CloseOnEscape
-    contentItem: ScrollView {
-        id: scroll
-        clip: true
-        contentWidth: availableWidth
-        ColumnLayout {
-            width: scroll.availableWidth
-            spacing: dialog.sectionSpacing
+    contentItem: ColumnLayout {
+        spacing: dialog.sectionSpacing
+        Label {
+            objectName: "upstreamQamSummary"
+            text: dialog.snapshot.summary || ""
+            textFormat: Text.PlainText
+            color: dialog.theme.text
+            wrapMode: Text.WordWrap
+            Layout.fillWidth: true
+        }
+        Label {
+            objectName: "upstreamQamStatus"
+            text: dialog.statusText
+            textFormat: Text.PlainText
+            visible: text.length > 0
+            color: dialog.theme.statusAttention
+            wrapMode: Text.WordWrap
+            Layout.fillWidth: true
+        }
+        Flow {
+            Layout.fillWidth: true
+            spacing: dialog.controlSpacing
             Label {
-                objectName: "upstreamQamSummary"
-                text: dialog.snapshot.summary || ""
-                textFormat: Text.PlainText
+                text: "Mode"
                 color: dialog.theme.text
-                wrapMode: Text.WordWrap
-                Layout.fillWidth: true
+            }
+            ComboBox {
+                objectName: "upstreamQamMode"
+                width: dialog.modeWidth
+                model: dialog.choices.modes || []
+                textRole: "label"
+                enabled: dialog.actionsEnabled
+                currentIndex: dialog.choiceIndex(model, dialog.selection.mode)
+                onActivated: function (index) {
+                    dialog.edit("mode", model[index].value);
+                }
             }
             Label {
-                objectName: "upstreamQamStatus"
-                text: dialog.statusText
-                textFormat: Text.PlainText
-                visible: text.length > 0
-                color: dialog.theme.statusAttention
-                wrapMode: Text.WordWrap
-                Layout.fillWidth: true
+                text: dialog.selection.mode === "pairing" ? "Left tap" : "Tap"
+                color: dialog.theme.text
             }
-            Flow {
-                Layout.fillWidth: true
-                spacing: dialog.controlSpacing
-                Label {
-                    text: "Mode"
-                    color: dialog.theme.text
+            ComboBox {
+                objectName: "upstreamQamTap"
+                width: dialog.tapWidth
+                model: dialog.choices.taps || []
+                textRole: "label"
+                enabled: dialog.actionsEnabled
+                currentIndex: dialog.choiceIndex(model, dialog.selection.mode === "pairing" ? dialog.selection.left : dialog.selection.tap)
+                delegate: ItemDelegate {
+                    required property var modelData
+                    text: modelData.label
+                    enabled: modelData.available === true
                 }
-                ComboBox {
-                    objectName: "upstreamQamMode"
-                    width: dialog.modeWidth
-                    model: dialog.choices.modes || []
-                    textRole: "label"
-                    enabled: dialog.actionsEnabled
-                    currentIndex: dialog.choiceIndex(model, dialog.selection.mode)
-                    onActivated: function (index) {
-                        dialog.edit("mode", model[index].value);
-                    }
-                }
-                Label {
-                    text: dialog.selection.mode === "pairing" ? "Left tap" : "Tap"
-                    color: dialog.theme.text
-                }
-                ComboBox {
-                    objectName: "upstreamQamTap"
-                    width: dialog.tapWidth
-                    model: dialog.choices.taps || []
-                    textRole: "label"
-                    enabled: dialog.actionsEnabled
-                    currentIndex: dialog.choiceIndex(model, dialog.selection.mode === "pairing" ? dialog.selection.left : dialog.selection.tap)
-                    delegate: ItemDelegate {
-                        required property var modelData
-                        text: modelData.label
-                        enabled: modelData.available === true
-                    }
-                    onActivated: function (index) {
-                        if (model[index].available === true)
-                            dialog.edit(dialog.selection.mode === "pairing" ? "left" : "tap", model[index].value);
-                    }
-                }
-                Label {
-                    text: "Right tap"
-                    visible: dialog.selection.mode === "pairing"
-                    color: dialog.theme.text
-                }
-                ComboBox {
-                    objectName: "upstreamQamRightTap"
-                    width: dialog.tapWidth
-                    visible: dialog.selection.mode === "pairing"
-                    model: dialog.choices.taps || []
-                    textRole: "label"
-                    enabled: dialog.actionsEnabled
-                    currentIndex: dialog.choiceIndex(model, dialog.selection.right)
-                    delegate: ItemDelegate {
-                        required property var modelData
-                        text: modelData.label
-                        enabled: modelData.available === true
-                    }
-                    onActivated: function (index) {
-                        if (model[index].available === true)
-                            dialog.edit("right", model[index].value);
-                    }
-                }
-                Label {
-                    text: "Loading"
-                    color: dialog.theme.text
-                }
-                ComboBox {
-                    objectName: "upstreamQamLoading"
-                    width: dialog.loadingWidth
-                    model: dialog.choices.loadings || []
-                    textRole: "label"
-                    enabled: dialog.actionsEnabled
-                    currentIndex: dialog.choiceIndex(model, dialog.selection.loading)
-                    onActivated: function (index) {
-                        dialog.edit("loading", model[index].value);
-                    }
-                }
-                WorkbenchActionButton {
-                    objectName: "upstreamQamRefresh"
-                    theme: dialog.theme
-                    text: "Refresh"
-                    enabled: dialog.requestSelection() !== null
-                    onClicked: dialog.request()
+                onActivated: function (index) {
+                    if (model[index].available === true)
+                        dialog.edit(dialog.selection.mode === "pairing" ? "left" : "tap", model[index].value);
                 }
             }
-            Flow {
-                Layout.fillWidth: true
-                spacing: dialog.controlSpacing
-                WorkbenchActionButton {
-                    objectName: "upstreamQamZoomIn"
-                    theme: dialog.theme
-                    text: "Zoom In"
-                    enabled: dialog.actionsEnabled && actualPlot.magnification < actualPlot.maximumMagnification
-                    onClicked: actualPlot.zoom(actualPlot.zoomFactor)
+            Label {
+                text: "Right tap"
+                visible: dialog.selection.mode === "pairing"
+                color: dialog.theme.text
+            }
+            ComboBox {
+                objectName: "upstreamQamRightTap"
+                width: dialog.tapWidth
+                visible: dialog.selection.mode === "pairing"
+                model: dialog.choices.taps || []
+                textRole: "label"
+                enabled: dialog.actionsEnabled
+                currentIndex: dialog.choiceIndex(model, dialog.selection.right)
+                delegate: ItemDelegate {
+                    required property var modelData
+                    text: modelData.label
+                    enabled: modelData.available === true
                 }
-                WorkbenchActionButton {
-                    objectName: "upstreamQamZoomOut"
-                    theme: dialog.theme
-                    text: "Zoom Out"
-                    enabled: dialog.actionsEnabled && actualPlot.magnification > actualPlot.minimumMagnification
-                    onClicked: actualPlot.zoom(1 / actualPlot.zoomFactor)
-                }
-                WorkbenchActionButton {
-                    objectName: "upstreamQamReset"
-                    theme: dialog.theme
-                    text: "Reset"
-                    enabled: dialog.actionsEnabled
-                    onClicked: actualPlot.resetView()
+                onActivated: function (index) {
+                    if (model[index].available === true)
+                        dialog.edit("right", model[index].value);
                 }
             }
-
-            RowLayout {
-                visible: dialog.displayable && dialog.receivedConstellation
-                Label { text: "● Received I/Q"; color: dialog.theme.accent }
-                Label { text: "● Canonical reference"; color: dialog.theme.muted }
-                Label { text: "IUC " + (dialog.snapshot.metadata?.iuc ?? "—"); color: dialog.theme.text }
+            Label {
+                text: "Loading"
+                color: dialog.theme.text
             }
-            Item {
-                Layout.fillWidth: true
-                Layout.preferredHeight: dialog.plotMinimumHeight
-                QamPlot {
-                    id: actualPlot
-                    objectName: "upstreamQamActualPlot"
-                    anchors.fill: parent
-                    theme: dialog.theme
-                    observation: dialog.displayable ? dialog.snapshot.scatter || dialog.emptyScatter : dialog.emptyScatter
-                    receivedSamples: true
-                    roleMarkers: false
-                    showAxesWithoutData: true
-                    seriesColors: dialog.seriesColors
-                    clipToPlot: true
-                    horizontalLabelInset: axisFontPixels
-                    verticalLabelOffset: axisFontPixels
-                }
-                QamPlot {
-                    objectName: "upstreamQamReferencePlot"
-                    z: dialog.receivedConstellation ? -1 : 0
-                    anchors.fill: parent
-                    theme: dialog.theme
-                    observation: dialog.displayable && coverage.value ? coverage.value.referenceScatter : dialog.emptyScatter
-                    receivedSamples: true
-                    roleMarkers: false
-                    seriesColors: dialog.seriesColors
-                    clipToPlot: true
-                    horizontalLabelInset: actualPlot.horizontalLabelInset
-                    verticalLabelOffset: actualPlot.verticalLabelOffset
-                    magnification: actualPlot.magnification
-                    panX: actualPlot.panX
-                    panY: actualPlot.panY
-                }
-                MouseArea {
-                    objectName: "upstreamQamInspectionArea"
-                    anchors.fill: parent
-                    preventStealing: true
-                    enabled: dialog.actionsEnabled
-                    property real pressX: 0
-                    property real pressY: 0
-                    onPressed: function (mouse) {
-                        if (!actualPlot.containsPlotPosition(mouse.x, mouse.y)) {
-                            mouse.accepted = false;
-                            return;
-                        }
-                        pressX = mouse.x;
-                        pressY = mouse.y;
-                    }
-                    onReleased: function (mouse) {
-                        const dx = mouse.x - pressX;
-                        const dy = mouse.y - pressY;
-                        if (Math.abs(dx) < dialog.pointerDragThresholdPixels && Math.abs(dy) < dialog.pointerDragThresholdPixels) {
-                            dialog.inspectAt(mouse.x, mouse.y);
-                        } else {
-                            actualPlot.pan(dx, dy);
-                        }
-                    }
-                    onWheel: function (wheel) {
-                        const delta = wheel.angleDelta.y || wheel.pixelDelta.y;
-                        if (!delta || actualPlot.plotEdge <= 0 || !actualPlot.containsPlotPosition(wheel.x, wheel.y)) {
-                            wheel.accepted = false;
-                            return;
-                        }
-                        actualPlot.zoom(delta > 0 ? actualPlot.zoomFactor : 1 / actualPlot.zoomFactor, (wheel.x - actualPlot.plotLeft) / actualPlot.plotEdge, (wheel.y - actualPlot.plotTop) / actualPlot.plotEdge);
-                        wheel.accepted = true;
-                    }
+            ComboBox {
+                objectName: "upstreamQamLoading"
+                width: dialog.loadingWidth
+                model: dialog.choices.loadings || []
+                textRole: "label"
+                enabled: dialog.actionsEnabled
+                currentIndex: dialog.choiceIndex(model, dialog.selection.loading)
+                onActivated: function (index) {
+                    dialog.edit("loading", model[index].value);
                 }
             }
-            TextArea {
-                objectName: "upstreamQamInspection"
-                Layout.fillWidth: true
-                Layout.minimumHeight: dialog.inspectionMinimumHeight
-                readOnly: true
-                selectByMouse: true
-                textFormat: TextEdit.PlainText
-                text: coverage.value ? coverage.value.inspectionText : ""
-                wrapMode: TextEdit.WrapAnywhere
+            WorkbenchActionButton {
+                objectName: "upstreamQamRefresh"
+                theme: dialog.theme
+                text: "Refresh"
+                enabled: dialog.requestSelection() !== null
+                onClicked: dialog.request()
             }
-            Repeater {
-                model: coverage.value ? coverage.value.rowStrings : []
-                Label {
-                    required property string modelData
-                    text: modelData
-                    textFormat: Text.PlainText
-                    color: dialog.theme.muted
-                    wrapMode: Text.WrapAnywhere
-                    Layout.fillWidth: true
-                }
+        }
+        RowLayout {
+            visible: dialog.displayable && dialog.receivedConstellation
+            Label { text: "● Received I/Q"; color: dialog.theme.accent }
+            Label { text: "● Canonical reference"; color: dialog.theme.muted }
+            Label { text: "IUC " + (dialog.snapshot.metadata?.iuc ?? "—"); color: dialog.theme.text }
+        }
+        Item {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.minimumHeight: 0
+            QamPlot {
+                id: actualPlot
+                analyzer: true
+                resetOnNewObservation: false
+                gesturesEnabled: dialog.displayable && dialog.actionsEnabled
+                showFitButton: false
+                pointerName: "upstreamQamInspectionArea"
+                onPointInspected: function(x, y) { dialog.inspectAt(x, y) }
+                objectName: "upstreamQamActualPlot"
+                anchors.fill: parent
+                theme: dialog.theme
+                observation: dialog.displayable ? dialog.snapshot.scatter || dialog.emptyScatter : dialog.emptyScatter
+                receivedSamples: true
+                roleMarkers: false
+                showAxesWithoutData: true
+                seriesColors: dialog.seriesColors
+                clipToPlot: true
+                horizontalLabelInset: axisFontPixels
+                verticalLabelOffset: axisFontPixels
             }
-            CheckBox {
-                id: findDetails
+            QamPlot {
+                objectName: "upstreamQamReferencePlot"
+                plotInset: actualPlot.usableInset
+                drawAxes: false
+                z: dialog.receivedConstellation ? -1 : 0
+                anchors.fill: parent
+                theme: dialog.theme
+                observation: dialog.displayable && coverage.value ? coverage.value.referenceScatter : dialog.emptyScatter
+                receivedSamples: true
+                roleMarkers: false
+                seriesColors: dialog.seriesColors
+                clipToPlot: true
+                horizontalLabelInset: actualPlot.horizontalLabelInset
+                verticalLabelOffset: actualPlot.verticalLabelOffset
+                magnification: actualPlot.magnification
+                panX: actualPlot.panX
+                panY: actualPlot.panY
+            }
+        }
+        Label {
+            id: pointReadout
+            objectName: "upstreamQamInspection"
+            Layout.fillWidth: true
+            Layout.preferredHeight: fontMetrics.height
+            FontMetrics { id: fontMetrics; font: pointReadout.font }
+            text: coverage.value?.inspectionText || (dialog.displayable ? qsTr("Click a point to inspect it.") : "")
+            color: dialog.theme.text
+            textFormat: Text.PlainText
+            maximumLineCount: 1
+            elide: Text.ElideRight
+        }
+    }
+    footer: Pane {
+        contentItem: RowLayout {
+            WorkbenchActionButton {
+                objectName: "upstreamQamZoomIn"
+                theme: dialog.theme
+                text: "Zoom In"
+                enabled: dialog.actionsEnabled && actualPlot.magnification < actualPlot.maximumMagnification
+                onClicked: actualPlot.zoom(actualPlot.zoomFactor)
+            }
+            WorkbenchActionButton {
+                objectName: "upstreamQamZoomOut"
+                theme: dialog.theme
+                text: "Zoom Out"
+                enabled: dialog.actionsEnabled && actualPlot.magnification > actualPlot.minimumMagnification
+                onClicked: actualPlot.zoom(1 / actualPlot.zoomFactor)
+            }
+            WorkbenchActionButton {
+                objectName: "upstreamQamReset"
+                theme: dialog.theme
+                text: "Reset Zoom"
+                enabled: dialog.actionsEnabled
+                onClicked: actualPlot.resetView()
+            }
+            Item { Layout.fillWidth: true }
+            WorkbenchActionButton {
                 objectName: "upstreamQamDetails"
-                text: "Details"
+                theme: dialog.theme
+                text: qsTr("Details")
+                onClicked: details.openChecked()
             }
-            TextArea {
-                Layout.fillWidth: true
-                visible: findDetails.checked
-                readOnly: true
-                textFormat: TextEdit.PlainText
-                text: coverage.value ? coverage.value.metadataText : ""
-                wrapMode: TextEdit.WrapAnywhere
+            WorkbenchActionButton {
+                theme: dialog.theme
+                text: qsTr("Close")
+                onClicked: dialog.close()
+            }
+        }
+    }
+    WorkbenchDialog {
+        id: details
+        title: qsTr("QAM observation details")
+        theme: dialog.theme
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: Math.min(dialog.width, 680)
+        height: Math.min(dialog.height, 540)
+        modal: true
+        standardButtons: Dialog.Close
+        contentItem: ScrollView {
+            id: detailsScroll
+            clip: true
+            contentWidth: availableWidth
+            ColumnLayout {
+                width: detailsScroll.availableWidth
+                Label {
+                    visible: text.length > 0
+                    Layout.fillWidth: true
+                    text: coverage.value ? coverage.value.inspectionText : ""
+                    textFormat: Text.PlainText
+                    wrapMode: Text.WrapAnywhere
+                    color: dialog.theme.text
+                }
+                Repeater {
+                    model: coverage.value ? coverage.value.rowStrings : []
+                    Label {
+                        required property string modelData
+                        Layout.fillWidth: true
+                        text: modelData
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WrapAnywhere
+                        color: dialog.theme.text
+                    }
+                }
+                TextArea {
+                    Layout.fillWidth: true
+                    text: coverage.value ? coverage.value.metadataText : ""
+                    textFormat: TextEdit.PlainText
+                    wrapMode: TextEdit.WrapAnywhere
+                    readOnly: true
+                    selectByMouse: true
+                }
             }
         }
     }

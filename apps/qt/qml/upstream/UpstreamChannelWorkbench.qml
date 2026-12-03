@@ -26,8 +26,8 @@ WorkbenchDialog {
     parent: Overlay.overlay
     anchors.centerIn: parent
     readonly property int windowMargin: 24
-    width: Math.min(1120, parent.width - windowMargin * 2)
-    height: Math.min(590, parent.height - windowMargin * 2)
+    width: parent.width - windowMargin * 2
+    height: parent.height - windowMargin * 2
     modal: true
     focus: true
     standardButtons: Dialog.Close
@@ -54,16 +54,13 @@ WorkbenchDialog {
                 color: dialog.theme.muted
             }
         }
-        Rectangle {
+        Item {
             id: graph
             Layout.fillWidth: true
             Layout.fillHeight: true
-            color: dialog.theme.panel
-            border.color: dialog.theme.line
-            radius: 12
-            readonly property real edge: width * 0.04
-            readonly property real cardWidth: Math.min(210, width * 0.23)
-            readonly property real cardHeight: Math.min(76, height * 0.20)
+            readonly property real edge: 32
+            readonly property real cardWidth: Math.min(190, width * 0.21)
+            readonly property real cardHeight: Math.min(96, height * 0.22)
             component Card: StageChip {
                 theme: dialog.theme
                 width: graph.cardWidth
@@ -73,17 +70,40 @@ WorkbenchDialog {
                 anchors.fill: parent
                 theme: dialog.theme
             }
-            Wire { fromX: inputStage.x + inputStage.width; fromY: graph.height / 2; toX: modelStage.x; toY: fromY }
-            Wire { fromX: modelStage.x + modelStage.width; fromY: graph.height / 2; toX: outputStage.x; toY: fromY }
+            component Waveform: Wire {
+                required property Item sourceStage
+                required property Item destinationStage
+                fromX: sourceStage.x
+                fromY: graph.height / 2
+                toX: destinationStage.x + destinationStage.width
+                toY: fromY
+            }
+            Waveform { objectName: "usWaveInput"; sourceStage: inputStage; destinationStage: inputTap }
+            Waveform { objectName: "usWaveToModel"; sourceStage: inputTap; destinationStage: modelStage }
+            Waveform { objectName: "usWaveFromModel"; sourceStage: modelStage; destinationStage: outputTap }
+            Waveform { objectName: "usWaveOutput"; sourceStage: outputTap; destinationStage: outputStage }
             Wire { fromX: correction.x + correction.width / 2; fromY: correction.y + correction.height; toX: fromX; toY: inputStage.y }
-            Wire { fromX: residual.x + residual.width / 2; fromY: residual.y + residual.height; toX: fromX; toY: graph.height / 2 }
-            Wire { fromX: modelStage.x + modelStage.width / 2; fromY: modelStage.y + modelStage.height; toX: fromX; toY: physical.y }
+            Wire { fromX: residual.x + residual.width / 2; fromY: residual.y + residual.height; toX: fromX; toY: modelStage.y }
+            Wire { arrowHead: false; fromX: modelStage.x + modelStage.width / 2; fromY: modelStage.y + modelStage.height; toX: fromX; toY: physical.y }
             Card {
                 id: inputStage
                 objectName: "usChannelInput"
-                x: graph.edge
+                x: graph.width - graph.edge - width
                 anchors.verticalCenter: parent.verticalCenter
                 text: "Channel Input\nCM Transmitter Output"
+                KeyNavigation.left: inputTap
+                KeyNavigation.tab: inputTap
+                onClicked: dialog.openTap(false)
+            }
+            ChannelTestPoint {
+                id: inputTap
+                theme: dialog.theme
+                objectName: "usInputTap"
+                x: (modelStage.x + modelStage.width + inputStage.x - width) / 2
+                anchors.verticalCenter: parent.verticalCenter
+                Accessible.name: "Channel input instruments after CM transmit correction"
+                KeyNavigation.left: modelStage
+                KeyNavigation.tab: modelStage
                 onClicked: dialog.openTap(false)
             }
             Card {
@@ -92,12 +112,25 @@ WorkbenchDialog {
                 anchors.centerIn: parent
                 text: "Channel Model\nPhysical channel H"
                 enabled: dialog.idle
+                KeyNavigation.left: outputTap
+                KeyNavigation.tab: outputTap
                 onClicked: dialog.modelRequested()
+            }
+            ChannelTestPoint {
+                id: outputTap
+                theme: dialog.theme
+                objectName: "usOutputTap"
+                x: (outputStage.x + outputStage.width + modelStage.x - width) / 2
+                anchors.verticalCenter: parent.verticalCenter
+                Accessible.name: "Channel output instruments before receiver equalization"
+                KeyNavigation.left: outputStage
+                KeyNavigation.tab: outputStage
+                onClicked: dialog.openTap(true)
             }
             Card {
                 id: outputStage
                 objectName: "usChannelOutput"
-                x: graph.width - graph.edge - width
+                x: graph.edge
                 anchors.verticalCenter: parent.verticalCenter
                 text: "Channel Output\nCMTS Receiver Input"
                 onClicked: dialog.openTap(true)
@@ -114,7 +147,7 @@ WorkbenchDialog {
             Card {
                 id: residual
                 objectName: "usChannelResidual"
-                x: (modelStage.x + modelStage.width + outputStage.x - width) / 2
+                x: modelStage.x
                 y: correction.y
                 text: "CMTS RxMER\nResidual impairment"
                 enabled: dialog.canInspect
@@ -137,7 +170,7 @@ WorkbenchDialog {
                 enabled: dialog.canInspect
                 onClicked: dialog.navigateRequested("response", "channel_ch")
             }
-            Wire { arrowHead: false; fromX: physical.x + physical.width; fromY: physical.y + physical.height / 2; toX: outputStage.x; toY: fromY }
+            Wire { arrowHead: false; fromX: physical.x; fromY: physical.y + physical.height / 2; toX: outputStage.x + outputStage.width; toY: fromY }
         }
         RowLayout {
             Layout.fillWidth: true

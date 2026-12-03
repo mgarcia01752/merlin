@@ -2230,6 +2230,8 @@ The shared Rust DSP spectrum plan owns a typed window selection, periodic coeffi
 <a id="upstream-channel-workbench"></a>
 **Upstream Channel Simulator Workbench.** The graphical input, physical channel H and output stages connect the CM transmitter to the CMTS receiver. CM transmit correction C precedes physical propagation. The admitted CMTS RxMER residual and the configured effective response C×H have separate inspection routes. The upstream adapter selects retained time samples for Spectrum and corrected TX bins or raw receiver FFT bins for QAM. The configured-response viewer can inspect H, C and C×H before a run. Availability, reference planes and static-response restrictions come from the public upstream session. Opening a stage never executes a simulation.
 
+The waveform and keyboard path runs right to left from the CM through its corrected transmit test point, H, the raw receive test point and the CMTS. Both directions use the same stage chips, circular test points, connections and instrument chooser. The shared [QAM renderer](../apps/qt/qml/shared/instruments/QamPlot.qml) maps the native symmetric extent onto a centered square. Wheel navigation anchors the indicated coordinate, drag pans and Fit restores the original extent. Navigation belongs to each plot and resets on observation replacement. [Shared requirement](requirements.md#req-uiu-16) · [Shared task](development/checklist.md#task-uiu-shared-01).
+
 The channel model editor stages the accepted document's FIR, delay, deterministic noise and offsets. Preview prepares and releases a candidate through the same native admission path as Apply. Only Apply replaces the accepted generation and invalidates stale observations. A measured experiment remains immutable through this editor. Its original source bundle can be replaced as a whole. Directional and combined saves retain their existing project owners and schema. [Requirement](requirements.md#req-us-channel-wb-01) · [Checklist](development/checklist.md#task-us-channel-wb-01).
 
 <a id="upstream-cmts-receiver-workbench"></a>
@@ -2423,6 +2425,8 @@ instrument only after two real direction consumers and their tests demonstrate
 compatible semantics. Keep DS PLC/NCP/profile labels, DS H and US H/C/C×H,
 upstream LDPC versus downstream BCH/control chains, missing data and partial
 outcomes explicit. Detailed candidate decisions are in the migration plan.
+
+The [channel workbench](#upstream-channel-workbench) and receiver/transmitter analyzers use one square constellation viewport. Rust supplies a symmetric extent for raw and equalized points. Tick labels invert that same screen transform. Click inspects the original upstream observation, drag pans continuously and the wheel anchors the indicated I/Q coordinate. The 1×–16× scale and pan belong to the instrument. A newly admitted observation resets the downstream view. Upstream preserves the view across polls and point inspection within the same session, generation, run and query. [REQ-UIU-16](requirements.md#req-uiu-16) · [UIU-SHARED-01](development/checklist.md#task-uiu-shared-01).
 
 The compatible drawing owners are `apps/qt/qml/shared/instruments/QamPlot.qml`,
 `SpectrumPlot.qml` and `MeasurementPlot.qml`. Downstream adapters retain their

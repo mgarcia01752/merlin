@@ -136,6 +136,26 @@ Pane {
             compare(navigationSpy.count, sectionIds.length);
         }
 
+        function test_channel_waveform_arrows_and_focus_follow_cm_to_cmts() {
+            mouseClick(blockFor("channel"))
+            const popup = workbench.sectionDialogs.channel
+            tryCompare(popup, "opened", true)
+            for (const name of ["usWaveInput", "usWaveToModel", "usWaveFromModel", "usWaveOutput"]) {
+                const wire = findChild(popup.contentItem, name)
+                verify(wire.arrowHead && wire.fromX > wire.toX, name)
+                compare(wire.fromY, wire.toY)
+            }
+            const path = ["usChannelInput", "usInputTap", "usChannelModel", "usOutputTap", "usChannelOutput"]
+            for (const key of [Qt.Key_Left, Qt.Key_Tab]) {
+                findChild(popup.contentItem, path[0]).forceActiveFocus()
+                for (const name of path.slice(1)) {
+                    keyClick(key)
+                    tryCompare(findChild(popup.contentItem, name), "activeFocus", true)
+                }
+            }
+            closeWithX(popup)
+        }
+
         function test_keyboard_navigation_escape_and_focus_return() {
             const source = blockFor("source");
             source.forceActiveFocus(Qt.TabFocusReason);

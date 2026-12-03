@@ -202,6 +202,7 @@ fn main() {
                     "qml/shared/components/TlvTreeGrid.qml",
                     "qml/shared/components/ReceiverChip.qml",
                     "qml/shared/components/StageChip.qml",
+                    "qml/shared/components/ChannelTestPoint.qml",
                     "qml/downstream/receiver/ReceiverConfigurationDialog.qml",
                     "qml/downstream/configuration/WorkbenchConfigurationDialog.qml",
                     "qml/downstream/receiver/VerificationDialog.qml",

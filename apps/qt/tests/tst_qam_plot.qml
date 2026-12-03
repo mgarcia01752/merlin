@@ -45,6 +45,7 @@ Pane {
         theme: theme
     }
     TransmitterScatter {
+        pointerName: "testPointer"
         id: transmitter
         width: 320
         height: 280
@@ -112,6 +113,7 @@ Pane {
             budget.maximumBytes = window.fixturePresentationBytes;
             budget.maximumEntries = window.fixturePresentationEntries;
             theme.dark = true;
+            transmitter.analyzer = false;
             transmitter.width = 320;
             transmitter.height = 280;
             transmitter.receivedSamples = false;
@@ -147,6 +149,61 @@ Pane {
                 return findChild(receiver.contentItem, "receiverRawScatter") !== null;
             });
             tryCompare(findChild(receiver.contentItem, "receiverRawScatter"), "paintedPointCount", 1);
+        }
+
+        function test_cursor_anchor_drag_fit_and_equal_axes() {
+            const sample = {x: 0.3, y: 0.7, role: "data"}
+            transmitter.observation = {points: [sample], extent: 1}
+            transmitter.analyzer = true
+            transmitter.showFitButton = false
+            const pointer = findChild(transmitter, "testPointer")
+            const anchor = transmitter.pointPosition(sample)
+            const wheelStep = 120
+            for (let step = 0; step < 4; ++step) {
+                mouseWheel(pointer, anchor.x, anchor.y, 0, wheelStep)
+            }
+            compare(transmitter.magnification, transmitter.maximumMagnification)
+            // Qt rounds injected pointer events to integer pixels.
+            const actualAnchor = Qt.point(Math.round(anchor.x), Math.round(anchor.y))
+            transmitter.resetView()
+            const anchored = {x: (actualAnchor.x - transmitter.plotLeft) / transmitter.plotEdge,
+                              y: (actualAnchor.y - transmitter.plotTop) / transmitter.plotEdge}
+            for (const delta of [wheelStep, wheelStep, -wheelStep]) {
+                mouseWheel(pointer, actualAnchor.x, actualAnchor.y, 0, delta)
+                const mapped = transmitter.pointPosition(anchored)
+                fuzzyCompare(mapped.x, actualAnchor.x, pixelTolerance)
+                fuzzyCompare(mapped.y, actualAnchor.y, pixelTolerance)
+            }
+            const start = transmitter.pointPosition(sample)
+            mouseDrag(pointer, actualAnchor.x, actualAnchor.y, 20, -20)
+            const end = transmitter.pointPosition(sample)
+            fuzzyCompare(end.x - start.x, 20, pixelTolerance)
+            fuzzyCompare(end.y - start.y, -20, pixelTolerance)
+            for (const size of [[390, 250], [250, 390]]) {
+                transmitter.width = size[0]
+                transmitter.height = size[1]
+                const origin = transmitter.pointPosition({x: 0, y: 0})
+                const diagonal = transmitter.pointPosition({x: 1, y: 1})
+                fuzzyCompare(diagonal.x - origin.x, diagonal.y - origin.y, pixelTolerance)
+            }
+            transmitter.observation = {points: []}
+            compare(transmitter.magnification, transmitter.minimumMagnification)
+            compare(transmitter.panX, 0)
+            compare(transmitter.panY, 0)
+            tryCompare(transmitter, "paintedPointCount", 0)
+        }
+
+        function test_zoom_out_at_opposite_edge_preserves_pointer() {
+            transmitter.zoom(transmitter.zoomFactor, 0, 0)
+            const sample = {x: 0.45, y: 0.48}
+            const before = transmitter.pointPosition(sample)
+            verify(transmitter.zoomAt(before.x, before.y, 1 / transmitter.zoomFactor))
+            const after = transmitter.pointPosition(sample)
+            fuzzyCompare(before.x, after.x, pixelTolerance)
+            fuzzyCompare(before.y, after.y, pixelTolerance)
+            transmitter.resetView()
+            compare(transmitter.panX, 0)
+            compare(transmitter.panY, 0)
         }
 
         function test_transmitter_original_geometry_palette_and_alias() {

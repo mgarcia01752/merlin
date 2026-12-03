@@ -369,6 +369,7 @@ pub(crate) fn qam(context: &Context, query: &Query) -> Value {
     state["equalized_reference_mer"] = equalized_reference_mer;
     state["raw_mer"] = raw_mer;
     state["equalized_mer"] = equalized_mer;
+    state["extent"] = json!(extent);
     state["selected"] = json!(selection.selected_count);
     state["available"] = json!(!points.is_empty());
     state["points"] = json!(points);
