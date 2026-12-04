@@ -239,7 +239,14 @@ print("partial retained")
         stub = Path(upstream.__file__).with_name("upstream.pyi")
         tree = ast.parse(stub.read_text())
         classes = [node for node in tree.body if isinstance(node, ast.ClassDef)]
-        self.assertEqual({node.name for node in classes}, set(upstream.__all__) - {"__version__", "ApiError", "ErrorCode"})
+        functions = [node for node in tree.body if isinstance(node, ast.FunctionDef)]
+        exported = set(upstream.__all__) - {"__version__", "ApiError", "ErrorCode"}
+        self.assertEqual({node.name for node in classes + functions}, exported)
+        for node in functions:
+            public = getattr(upstream, node.name)
+            self.assertTrue(inspect.isbuiltin(public), node.name)
+            self.assertEqual(list(inspect.signature(public).parameters),
+                             [arg.arg for arg in node.args.args], node.name)
         for node in classes:
             native = getattr(upstream, node.name)
             for item in node.body:

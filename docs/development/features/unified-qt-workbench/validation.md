@@ -5707,3 +5707,9 @@ Executed: `python3 tools/validation/integration_traceability.py` — exit 0 — 
 
 Evidence covers Linux desktop rendering and installed native Python. Windows rendering, release packaging and full unrelated suites were outside this focused change. Payload generation, modem decisions, FEC, persistence and the execution-length policy use their existing owners.
 Executed: `python3 tools/validation/feature_documentation.py --arc-base 51d56e6d` — exit 0 — the completed functional range and documentation links passed with zero errors. The earlier audit of the still-open item reported a missing current disposition; the accepted checklist entry now links to the executed evidence.
+
+### Installed QAM boundary exports
+
+[QAM-DECISION-GRID-01](../../checklist.md#task-qam-decision-grid-01) · [REQ-QAM-DECISION-GRID-01](../../../requirements.md#req-qam-decision-grid-01). During v0.6.0 preflight the CPython 3.10 wheel exposed the directional functions but omitted the downstream compatibility aliases and native function declarations. The original Rust mappers own both results.
+
+Executed: `python -I -m unittest discover -s bindings/python/tests -p test_namespaces.py -v` — exit 0 — four installed namespace cases passed in a fresh Linux CPython 3.10 wheel environment. Separate discovery of the native class/function declaration check and the directional QAM geometry case also passed, six tests in total.

@@ -8,6 +8,8 @@ from .common import RetainedFootprint
 
 __version__: str
 
+def qam_decision_boundaries(order: int) -> list[dict[str, list[float] | float | None]] | None: ...
+
 class ApiError(Exception):
     code: ErrorCode
     message: str

@@ -2,6 +2,7 @@
 # Copyright 2026 DOCSIS OFDM Channel Sim contributors
 # SPDX-License-Identifier: Apache-2.0
 #
+from . import qam_decision_boundaries as qam_decision_boundaries
 from . import ApiError as ApiError
 from . import AssociationTolerance as AssociationTolerance
 from . import BandwidthHz as BandwidthHz

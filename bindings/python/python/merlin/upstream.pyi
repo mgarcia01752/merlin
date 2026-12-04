@@ -9,6 +9,8 @@ from .common import RetainedFootprint
 
 __version__: str
 
+def qam_decision_boundaries(order: int) -> list[dict[str, list[float] | float | None]] | None: ...
+
 
 class BasicOfdmaError(ApiError):
     category: str
