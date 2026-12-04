@@ -21,7 +21,7 @@
     "maximum_samples": 16777216,
     "chunk_samples": 997,
     "timeout_ms": 300000,
-    "retained_points": 24576,
+    "retained_points": 36864,
     "retained_taps": [
       "TxOutput",
       "RxInput",

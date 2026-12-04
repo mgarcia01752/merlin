@@ -1180,7 +1180,8 @@ implementation. None earned graphical acceptance.
   Implementation: [project loader](../../crates/pnm-input/src/project/mod.rs), [Rust consumer](../../examples/api/third-party-upstream-rust/src/main.rs), [native Python consumer](../../examples/api/python/run_third_party_upstream.py), [Python exports](../../bindings/python/python/merlin/upstream.py).
   Tests: [independent clients](../../tools/validation/third_party_upstream_runs.py), [receiver comparisons](../../tools/validation/third_party_upstream_evidence.py), [installed-wheel tests](../../bindings/python/tests/test_third_party_upstream.py).
   Acceptance: Exercise public construction and saved-project execution from a standalone Rust application and a fresh installed wheel, both numerologies, all fixture admissions, exact 1 MiB runs, lifecycle, inputs and immutable receiver reports against native Qt.
-  Evidence: [original deferral](features/profile-performance/full-width-validation.md#third-party), [standalone validation](features/profile-performance/third-party-api.md) and [forty independent executions](features/profile-performance/third-party-results.json). Implementation and local automated acceptance passed; user implementation review remains open.
+  The standalone fixture retention limits are checked against all ten individual projects and both master projects.
+  Evidence: [effective retention options](features/profile-performance/third-party-api.md#effective-retention-options), [original deferral](features/profile-performance/full-width-validation.md#third-party), [standalone validation](features/profile-performance/third-party-api.md) and [forty independent executions](features/profile-performance/third-party-results.json). Implementation and local automated acceptance passed; user implementation review remains open.
 
 ## Unified Qt presentation refinements
 
