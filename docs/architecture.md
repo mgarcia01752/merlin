@@ -2856,7 +2856,8 @@ and present the resolved absolute directory in Shell filesystem syntax. When
 the directory is unavailable the operating system supplies its default.
 [UI-OPEN-01](development/checklist.md#task-ui-open-01) owns the chooser contract
 and [INSTALL-EXAMPLES-01](development/checklist.md#task-install-examples-01)
-owns installed validation.
+owns installed validation. Its [Windows acceptance requirement](requirements.md#ds-install-examples-01)
+uses the native dialog’s visible address toolbar or location editor to verify the directory.
 Linux shared-resource, portable and macOS resource layouts are recognized.
 The Ubuntu DEB and Windows MSI ship the example inventory. Native Windows
 chooser acceptance for this correction remains open.

@@ -319,6 +319,12 @@ unchanged upstream originals remain under ignored
 
 ## Windows native Open regression
 
+The Windows acceptance probe reads the Shell address toolbar in the picker
+opened by each route. When the breadcrumb does not expose the filesystem path,
+the probe also checks the location editor. Both observations must refer to
+the tested dialog, and a successful route requires an exact match with the
+expected examples path. Record the observed address or focus on a timeout.
+
 [UI-OPEN-01](../../../requirements.md#ds-ui-open-01) owns the initial folder.
 [REQ-WB-OPEN-01](../../../requirements.md#req-wb-open-01) owns both entry
 routes and Cancel. The [architecture](../../../architecture.md#curated-workbench-examples-and-open-location)
@@ -389,6 +395,18 @@ working directory. Before tagging, the
 `windows_msi_review=true` on the pushed correction. Read the resolved paths
 for each route in `picker.txt` in the QML and installer evidence artifacts.
 The release workflow retains its separate tag and publication gates.
+
+On December 4, 2026, both the [v0.6.1 Release job](https://github.com/mgarcia01752/merlin/actions/runs/47410426304/job/145313218103)
+and [Master job](https://github.com/mgarcia01752/merlin/actions/runs/47410426311/job/145313283459) passed 706 Rust and 610 QML tests on Windows.
+Both native checks found the two visible direction folders, then timed out reading the
+Configure / Open Existing address. The release artifact recorded only the launch paths.
+The MSI validation step did not run. The revised probe checks the visible toolbar
+before requesting keyboard input and logs the toolbar names, focused control and edit
+value if it cannot confirm the directory. The Workbench picker uses the existing implementation.
+
+Executed: `pwsh -NoProfile -File local/open-picker-061/picker-ci-followup/check.ps1` — exit 0 — seven local PowerShell cases using UI Automation test doubles passed. They covered toolbar and editor reads, Unicode and case, a wrong folder, focus in another process, a hidden toolbar and a missing direction. These cases exercise test logic. Native Windows execution of the revised probe is pending.
+
+Executed: `python3 -m unittest discover -s tools/packaging -p 'test_windows_desktop.py'` — exit 0 — all five Windows packaging-tool tests passed on Ubuntu.
 
 **USER WINDOWS IMPLEMENTATION REVIEW REQUIRED.** Native Microsoft Windows
 execution for this correction and interactive Windows 11 review remain open.

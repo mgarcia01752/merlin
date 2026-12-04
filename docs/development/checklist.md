@@ -2499,7 +2499,8 @@ and the
   Tests: [installed lifecycle](../../scripts/windows/test-installed.ps1) and [native Open and Save As](../../scripts/windows/test-open-picker.ps1).
   Acceptance: Exercise the installed Windows Start menu shortcut. Launch both the
   installed and portable executables directly from an unrelated working directory.
-  [Native picker evidence and outstanding review](features/workbench-examples/design.md#windows-native-open-regression).
+  Confirm the exact visible folder on both Open routes and retain the observed address on failure.
+  Evidence: [Native picker evidence and outstanding review](features/workbench-examples/design.md#windows-native-open-regression).
 
 <a id="task-ch-est-playback-01"></a>
 - [ ] **CH-EST-PLAYBACK-01** Define and validate varying channel-estimate

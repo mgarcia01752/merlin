@@ -67,6 +67,17 @@ function Open-Dialog([string]$Title) {
     }
 }
 
+# The English Windows CI image exposes "Address: <path>" on the breadcrumb
+# toolbar. The native location editor exposes the filesystem path directly.
+function Test-PickerAddress([string]$Observed, [string]$Expected) {
+    $AddressPrefix = 'Address: '
+    if ($Observed.StartsWith($AddressPrefix, [StringComparison]::OrdinalIgnoreCase)) {
+        $Observed = $Observed.Substring($AddressPrefix.Length)
+    }
+    return [string]::Equals($Observed.TrimEnd('\'), $Expected.TrimEnd('\'),
+        [StringComparison]::OrdinalIgnoreCase)
+}
+
 function Check-Examples($Dialog, [string]$Route) {
     foreach ($Direction in 'downstream','upstream') {
         $null = Wait-For "$Route visible $Direction folder" {
@@ -74,20 +85,47 @@ function Check-Examples($Dialog, [string]$Route) {
             if ($Item -and !$Item.Current.IsOffscreen) { return $Item }
         }
     }
-    # Read the actual filesystem address through the native location editor.
-    if (!$Shell.AppActivate($Dialog.Current.ProcessId)) { throw "Cannot focus $Route dialog" }
-    $Shell.SendKeys('%d')
-    $Address = Wait-For "$Route address $Examples" {
-        $Focused = [Windows.Automation.AutomationElement]::FocusedElement
-        $Pattern = $null
-        if ($Focused -and $Focused.Current.ProcessId -eq $Dialog.Current.ProcessId -and
-            $Focused.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern, [ref]$Pattern)) {
-            $Value = $Pattern.Current.Value
-            if ($Value -eq $Examples) { return $Value }
+    $IsToolbar = [Windows.Automation.PropertyCondition]::new(
+        [Windows.Automation.AutomationElement]::ControlTypeProperty, [Windows.Automation.ControlType]::ToolBar)
+    $Observation = @{ Toolbars = ''; Focus = ''; Value = ''; RequestedEditor = $false }
+    $Log = Join-Path $Scratch.FullName 'picker.txt'
+    try {
+        $Address = Wait-For "$Route address $Examples" {
+            $Toolbars = $Dialog.FindAll($Descendants, $IsToolbar)
+            $Names = foreach ($Toolbar in $Toolbars) {
+                if (!$Toolbar.Current.IsOffscreen) { $Toolbar.Current.Name }
+            }
+            $Observation.Toolbars = $Names -join ' | '
+            foreach ($Name in $Names) {
+                if (Test-PickerAddress $Name $Examples) { return "breadcrumb [$Name]" }
+            }
+
+            # Fall back to the address editor. Activate only our picker and
+            # send the shortcut once, without changing its current directory.
+            if (!$Observation.RequestedEditor -and $Shell.AppActivate($Dialog.Current.ProcessId)) {
+                $Observation.RequestedEditor = $true
+                $Shell.SendKeys('%d')
+            }
+            $Focused = [Windows.Automation.AutomationElement]::FocusedElement
+            if (!$Focused) { return }
+            $State = $Focused.Current
+            $Observation.Focus = "pid=$($State.ProcessId), type=$($State.ControlType.ProgrammaticName), id=$($State.AutomationId)"
+            if (!$Observation.RequestedEditor -or $State.ProcessId -ne $Dialog.Current.ProcessId -or
+                $State.ControlType -ne [Windows.Automation.ControlType]::Edit) { return }
+            $Pattern = $null
+            if ($Focused.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern, [ref]$Pattern)) {
+                $Observation.Value = $Pattern.Current.Value
+                if (Test-PickerAddress $Observation.Value $Examples) { return "editor [$($Observation.Value)]" }
+            }
         }
+    } catch {
+        $Detail = "$Route expected [$Examples]; visible toolbars [$($Observation.Toolbars)]; focus [$($Observation.Focus)]; edit value [$($Observation.Value)]"
+        $Detail | Out-File -Append -Encoding utf8 $Log
+        Write-Warning $Detail
+        throw
     }
     Write-Output "$Route - $Address (downstream and upstream visible)" |
-        Out-File -Append -Encoding utf8 (Join-Path $Scratch.FullName 'picker.txt')
+        Out-File -Append -Encoding utf8 $Log
 }
 
 function Select-File($Dialog, [string]$Path) {
