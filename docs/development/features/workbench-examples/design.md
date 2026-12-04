@@ -319,11 +319,13 @@ unchanged upstream originals remain under ignored
 
 ## Windows native Open regression
 
-The Windows acceptance probe reads the Shell address toolbar in the picker
-opened by each route. When the breadcrumb does not expose the filesystem path,
-the probe also checks the location editor. Both observations must refer to
-the tested dialog, and a successful route requires an exact match with the
-expected examples path. Record the observed address or focus on a timeout.
+The Windows acceptance probe reads the initial filesystem path in the displayed
+Common Item Dialog on each route. The test opts in to the first
+[Shell folder-change event](https://learn.microsoft.com/en-us/windows/win32/api/shobjidl_core/nf-shobjidl_core-ifiledialogevents-onfolderchange).
+The picker reads its current folder there and writes one UTF-8 observation to
+the test's evidence directory under its process ID. The driver independently
+checks the exact expected path and both visible direction folders before it
+navigates or cancels. Save As and ordinary launches do not record paths.
 
 [UI-OPEN-01](../../../requirements.md#ds-ui-open-01) owns the initial folder.
 [REQ-WB-OPEN-01](../../../requirements.md#req-wb-open-01) owns both entry
@@ -407,6 +409,21 @@ value if it cannot confirm the directory. The Workbench picker uses the existing
 Executed: `pwsh -NoProfile -File local/open-picker-061/picker-ci-followup/check.ps1` — exit 0 — seven local PowerShell cases using UI Automation test doubles passed. They covered toolbar and editor reads, Unicode and case, a wrong folder, focus in another process, a hidden toolbar and a missing direction. These cases exercise test logic. Native Windows execution of the revised probe is pending.
 
 Executed: `python3 -m unittest discover -s tools/packaging -p 'test_windows_desktop.py'` — exit 0 — all five Windows packaging-tool tests passed on Ubuntu.
+
+Both [Master](https://github.com/mgarcia01752/merlin/actions/runs/47423518110/job/145359415265)
+and [Release v0.6.2](https://github.com/mgarcia01752/merlin/actions/runs/47423517560/job/145359121088)
+reported only the Command Module toolbar and pane 41477 after confirming both
+direction folders. Neither runner exposed an address value. The revised probe
+reads the Shell folder from the live dialog and independently matches the picker
+process ID, Unicode path and visible folders. The driver invokes the native
+file acceptance button after setting the filename.
+
+Executed on Ubuntu: the PowerShell parser and seven focused driver cases passed
+(exact Unicode, case-insensitive match, similar wrong folder, Shell error, other
+process, missing upstream folder and incomplete observation). The five Windows
+packaging-tool tests, Qt Rust formatting, source and integration traceability
+checks passed. Native dialog and installed MSI execution require the Windows
+runner. The local simulation suite does not exercise this platform adapter.
 
 **USER WINDOWS IMPLEMENTATION REVIEW REQUIRED.** Native Microsoft Windows
 execution for this correction and interactive Windows 11 review remain open.

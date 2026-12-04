@@ -2499,7 +2499,8 @@ and the
   Tests: [installed lifecycle](../../scripts/windows/test-installed.ps1) and [native Open and Save As](../../scripts/windows/test-open-picker.ps1).
   Acceptance: Exercise the installed Windows Start menu shortcut. Launch both the
   installed and portable executables directly from an unrelated working directory.
-  Confirm the exact visible folder on both Open routes and retain the observed address on failure.
+  Confirm the exact initial folder on both Open routes from the Shell folder-change event,
+  verify both direction folders are visible and retain the per-picker observation.
   Evidence: [Native picker evidence and outstanding review](features/workbench-examples/design.md#windows-native-open-regression).
 
 <a id="task-ch-est-playback-01"></a>

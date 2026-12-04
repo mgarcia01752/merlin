@@ -14,6 +14,7 @@
 #include <QUrl>
 #include <QtEnvironmentVariables>
 #include <cstdio>
+#include "windows_picker_observation.h"
 
 /**
  * Show Windows Common Item Dialogs in the isolated picker process.
@@ -92,7 +93,19 @@ inline QString chooseWindowsSelection(const QString &title, bool multiple, bool 
             }
         }
     }
+    DWORD cookie = 0;
+    bool observing = false;
+    if (workbench && !save) {
+        const QString evidence = QDir::fromNativeSeparators(qEnvironmentVariable("MERLIN_TEST_PICKER_EVIDENCE"));
+        if (!evidence.isEmpty() && QDir::isAbsolutePath(evidence)) {
+            const auto observer = Microsoft::WRL::Make<WindowsPickerObservation>(evidence);
+            observing = observer && SUCCEEDED(chooser->Advise(observer.Get(), &cookie));
+        }
+    }
     status = chooser->Show(nullptr);
+    if (observing) {
+        chooser->Unadvise(cookie);
+    }
     if (status == HRESULT_FROM_WIN32(ERROR_CANCELLED)) {
         return {};
     }

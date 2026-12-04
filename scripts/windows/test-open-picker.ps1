@@ -67,65 +67,30 @@ function Open-Dialog([string]$Title) {
     }
 }
 
-# The English Windows CI image exposes "Address: <path>" on the breadcrumb
-# toolbar. The native location editor exposes the filesystem path directly.
-function Test-PickerAddress([string]$Observed, [string]$Expected) {
-    $AddressPrefix = 'Address: '
-    if ($Observed.StartsWith($AddressPrefix, [StringComparison]::OrdinalIgnoreCase)) {
-        $Observed = $Observed.Substring($AddressPrefix.Length)
-    }
-    return [string]::Equals($Observed.TrimEnd('\'), $Expected.TrimEnd('\'),
-        [StringComparison]::OrdinalIgnoreCase)
-}
-
+# The native helper records GetFolder on the first OnFolderChange. Check
+# that exact dialog before interacting with the folder or opening a file.
 function Check-Examples($Dialog, [string]$Route) {
+    $PickerId = $Dialog.Current.ProcessId
+    $FolderFile = Join-Path $Scratch.FullName "picker-folder-$PickerId.txt"
+    $Log = Join-Path $Scratch.FullName 'picker.txt'
+    $Address = Wait-For "$Route initial Shell folder from picker $PickerId" {
+        if (Test-Path -LiteralPath $FolderFile -PathType Leaf) {
+            $Value = Get-Content -LiteralPath $FolderFile -Raw -Encoding UTF8
+            if ($Value -and $Value.EndsWith("`n")) { return $Value.TrimEnd([char]10, [char]13) }
+        }
+    }
+    "$Route picker $PickerId reported [$Address]; expected [$Examples]" |
+        Out-File -Append -Encoding utf8 $Log
+    if (![string]::Equals($Address.TrimEnd('\'), $Examples.TrimEnd('\'), [StringComparison]::OrdinalIgnoreCase)) {
+        throw "$Route opened [$Address]; expected [$Examples]"
+    }
     foreach ($Direction in 'downstream','upstream') {
         $null = Wait-For "$Route visible $Direction folder" {
             $Item = Find-By $Dialog ([Windows.Automation.AutomationElement]::NameProperty) $Direction
             if ($Item -and !$Item.Current.IsOffscreen) { return $Item }
         }
     }
-    $IsToolbar = [Windows.Automation.PropertyCondition]::new(
-        [Windows.Automation.AutomationElement]::ControlTypeProperty, [Windows.Automation.ControlType]::ToolBar)
-    $Observation = @{ Toolbars = ''; Focus = ''; Value = ''; RequestedEditor = $false }
-    $Log = Join-Path $Scratch.FullName 'picker.txt'
-    try {
-        $Address = Wait-For "$Route address $Examples" {
-            $Toolbars = $Dialog.FindAll($Descendants, $IsToolbar)
-            $Names = foreach ($Toolbar in $Toolbars) {
-                if (!$Toolbar.Current.IsOffscreen) { $Toolbar.Current.Name }
-            }
-            $Observation.Toolbars = $Names -join ' | '
-            foreach ($Name in $Names) {
-                if (Test-PickerAddress $Name $Examples) { return "breadcrumb [$Name]" }
-            }
-
-            # Fall back to the address editor. Activate only our picker and
-            # send the shortcut once, without changing its current directory.
-            if (!$Observation.RequestedEditor -and $Shell.AppActivate($Dialog.Current.ProcessId)) {
-                $Observation.RequestedEditor = $true
-                $Shell.SendKeys('%d')
-            }
-            $Focused = [Windows.Automation.AutomationElement]::FocusedElement
-            if (!$Focused) { return }
-            $State = $Focused.Current
-            $Observation.Focus = "pid=$($State.ProcessId), type=$($State.ControlType.ProgrammaticName), id=$($State.AutomationId)"
-            if (!$Observation.RequestedEditor -or $State.ProcessId -ne $Dialog.Current.ProcessId -or
-                $State.ControlType -ne [Windows.Automation.ControlType]::Edit) { return }
-            $Pattern = $null
-            if ($Focused.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern, [ref]$Pattern)) {
-                $Observation.Value = $Pattern.Current.Value
-                if (Test-PickerAddress $Observation.Value $Examples) { return "editor [$($Observation.Value)]" }
-            }
-        }
-    } catch {
-        $Detail = "$Route expected [$Examples]; visible toolbars [$($Observation.Toolbars)]; focus [$($Observation.Focus)]; edit value [$($Observation.Value)]"
-        $Detail | Out-File -Append -Encoding utf8 $Log
-        Write-Warning $Detail
-        throw
-    }
-    Write-Output "$Route - $Address (downstream and upstream visible)" |
-        Out-File -Append -Encoding utf8 $Log
+    "$Route downstream and upstream folders visible" | Out-File -Append -Encoding utf8 $Log
 }
 
 function Select-File($Dialog, [string]$Path) {
@@ -135,9 +100,11 @@ function Select-File($Dialog, [string]$Path) {
             return Find-By $NameControl ([Windows.Automation.AutomationElement]::ControlTypeProperty) ([Windows.Automation.ControlType]::Edit)
         }
     }
-    $Edit.SetFocus()
     $Edit.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue($Path)
-    $Shell.SendKeys('{ENTER}')
+    $Accept = Wait-For 'native file dialog accept button' {
+        Find-By $Dialog ([Windows.Automation.AutomationElement]::AutomationIdProperty) '1'
+    }
+    $Accept.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
 }
 
 function Send-Shortcut([string]$Keys) {
@@ -152,7 +119,13 @@ function Cancel-Open($Dialog) {
 }
 
 # Use an actual installed shortcut when supplied. Its target is the PID we own.
-$App = Start-Process -FilePath $Launcher -WorkingDirectory $Scratch.FullName -PassThru
+$PriorEvidence = $env:MERLIN_TEST_PICKER_EVIDENCE
+try {
+    $env:MERLIN_TEST_PICKER_EVIDENCE = $Scratch.FullName
+    $App = Start-Process -FilePath $Launcher -WorkingDirectory $Scratch.FullName -PassThru
+} finally {
+    $env:MERLIN_TEST_PICKER_EVIDENCE = $PriorEvidence
+}
 try {
     $Window = Wait-For 'MERLIN main window' {
         $App.Refresh()
