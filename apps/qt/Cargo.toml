@@ -7,6 +7,12 @@ license = "GPL-3.0-only"
 
 [workspace]
 
+# Run real PHY loops within the desktop worker watchdogs on native test hosts.
+[profile.test]
+opt-level = 2
+debug-assertions = true
+overflow-checks = true
+
 [dependencies]
 merlin = { path = "../../crates/merlin", default-features = false, features = ["native-input"] }
 base64 = "=0.22.1"

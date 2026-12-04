@@ -2532,6 +2532,7 @@ cross-direction lifecycle changes expand to every affected consumer at each
 level. Record executed, not-required and deferred checks with their reasons;
 cache reuse preserves stable build inputs and never implies an unexecuted pass.
 This changes validation scheduling, not architecture, task IDs or acceptance gates.
+The Qt test target runs full-loop DSP at an optimized test setting with debug assertions, overflow checks and the ordinary lifecycle watchdogs enabled.
 
 The existing native `--check-workbench` file owner dispatches current direction
 projects through `merlin::common::Project` admission without starting a simulation.

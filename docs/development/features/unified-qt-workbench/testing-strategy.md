@@ -71,6 +71,7 @@ their risk-specific checks.
   build/check environment for affected work. Keep the latest Qt executable built
   before UI handoff. A source-only change need not repeat unchanged desktop
   startup probes unless its risk affects them; Level 2/3 gates still apply.
+- Use the Qt workspace Cargo test profile for end-to-end worker checks on Linux and Windows. It enables optimization for the real scientific workload and retains debug assertions, integer overflow checks and the original test deadlines.
 - Run complete Qt crate acceptance without overlapping compiler or native GUI
   validation jobs. Existing lifecycle watchdogs are independent of scientific
   execution limits; CPU contention can obscure their failures. Preserve a failed
@@ -110,3 +111,13 @@ passed. Review the complete Git change set, make the authorized focused local
 commit with `tools/git/git-save.sh --commit-msg`, verify its SHA and continue in
 the existing dependency order. No architecture restart or new approval loop is
 introduced. The official checklist alone owns overall task completion.
+
+## Full-loop worker watchdog validation
+
+[UIU-QA-01](../../checklist.md#task-uiu-qa-01) · [REQ-UIU-26](../../../requirements.md#req-uiu-26). On the v0.6.0 candidate, six downstream worker checks timed out in the [Ubuntu desktop job](https://github.com/mgarcia01752/merlin/actions/runs/47258060582/job/144790305416). The VM reproduced the timeouts, including a live worker that had recovered 21 payloads at the deadline. The request-retention case passed in 37.55 seconds when run alone using the original unoptimized binary. The Qt Cargo test profile uses optimization level 2 with debug assertions and overflow checks on. The Linux and Windows runners consume the same manifest.
+
+Executed: `cargo test --manifest-path apps/qt/Cargo.toml --locked every_real_candidate_dimension_preserves_accepted_science_generation_and_report` — exit 0 — 4.21 seconds in the optimized test binary. Running all six hosted failure cases together on that binary with `--exact --test-threads=6` passed in 11.44 seconds. Each test retained its original deadline and scientific and ownership assertions.
+
+The optimized suite also exposed an upstream fixture racing normal completion after its first grant. Its two-control scenario now schedules 128 synthetic grants to leave time for the verified pause, progress after resume, and early Stop. The original 30-second watchdog and independent partial-recovery comparisons still apply.
+
+Executed: `scripts/cargo-local.sh test --manifest-path apps/qt/Cargo.toml --locked` through the desktop check — exit 0 — 716 passed and two artifact-dependent tests were ignored by their existing declarations. Qt formatting, Clippy with warnings denied, and the API boundary check passed. The standalone offscreen QML runner passed all 609 records with the same QML sources.

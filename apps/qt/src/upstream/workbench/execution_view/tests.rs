@@ -12,6 +12,10 @@ use std::sync::Arc;
 
 const DOCUMENT: &[u8] = include_bytes!("../../../../../../examples/cli/upstream/us-50khz.json");
 
+// This fixture waits for a completed grant, pauses, resumes until samples advance,
+// then stops a still-active worker. Leave a longer synthetic schedule than the
+// start-and-pause fixture so a fast PHY can advance between host polling cycles.
+const PROGRESS_CONTROL_GRANTS: usize = 128;
 // Independent active-time expiration vector, not the application's default budget.
 const TIMEOUT_FIXTURE_MS: u64 = 1;
 
@@ -146,7 +150,7 @@ fn real_pause_progress_and_cancelled_prefix_use_original_public_outcomes() {
     let application = ApplicationSessions::desktop().unwrap();
     let mut model = Model::new(application.clone()).unwrap();
     let mut document: Value = serde_json::from_slice(DOCUMENT).unwrap();
-    document["simulation"]["grants"] = CONTROL_FIXTURE_GRANTS.into();
+    document["simulation"]["grants"] = PROGRESS_CONTROL_GRANTS.into();
     model
         .apply(&serde_json::to_vec(&document).unwrap())
         .unwrap();
