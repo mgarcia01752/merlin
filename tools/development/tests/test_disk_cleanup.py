@@ -16,6 +16,8 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from cleanup_proc_fixture import owner_processes
+
 # Existing development test discovery owns this suite; the tool remains standalone.
 SCRIPT = Path(__file__).resolve().parents[2] / 'maintenance/disk_cleanup.py'
 SPEC = importlib.util.spec_from_file_location('disk_cleanup_test_owner', SCRIPT)
@@ -204,7 +206,8 @@ class CleanupTests(unittest.TestCase):
         try:
             self.assertEqual(process.stdout.readline().strip(), 'ready')
             executable.unlink()  # Unlinked running executables must not hide their open files.
-            live = CLEANUP._processes()
+            with owner_processes(process.pid):
+                live = CLEANUP._processes()
             with self.assertRaisesRegex(CLEANUP.CleanupError, 'active process'):
                 CLEANUP._inspect(CLEANUP.Candidate(candidate, 'cargo', self.repository,
                                  candidate.parent / '.cargo-lock'), [], live)
@@ -381,9 +384,24 @@ class CleanupTests(unittest.TestCase):
 
     def test_process_inspection_failure_refuses_apply(self):
         candidate = self.cache()
-        with patch.object(CLEANUP, '_processes', side_effect=CLEANUP.CleanupError('visibility unavailable')), \
-                redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
-            self.assertEqual(CLEANUP.main(['--repo', str(self.repository), '--apply']), 1)
+        errors = io.StringIO()
+        readlink = os.readlink
+        with subprocess.Popen([sys.executable, '-c', 'import sys; sys.stdin.read()'],
+                              stdin=subprocess.PIPE) as child:
+            executable = Path('/proc') / str(child.pid) / 'exe'
+
+            def deny_executable(path, *args, **kwargs):
+                if path == executable:
+                    raise PermissionError(str(path))
+                return readlink(path, *args, **kwargs)
+
+            try:
+                with owner_processes(child.pid), patch.object(os, 'readlink', deny_executable), \
+                        redirect_stdout(io.StringIO()), redirect_stderr(errors):
+                    self.assertEqual(CLEANUP.main(['--repo', str(self.repository), '--apply']), 1)
+            finally:
+                child.communicate(timeout=5)
+            self.assertIn(f'Cannot inspect owner process {child.pid}', errors.getvalue())
         self.assertTrue(candidate.exists())
 
     def test_pam_exception_requires_root_owned_metadata_and_trusted_parent(self):
@@ -413,10 +431,13 @@ class CleanupTests(unittest.TestCase):
         candidate = self.cache()
         copied = self.base / 'cleanup.py'
         shutil.copy2(SCRIPT, copied)
-        result = subprocess.run([sys.executable, '-B', str(copied), '--repo', str(self.repository)],
+        fixture = Path(__file__).with_name('cleanup_proc_fixture.py')
+        result = subprocess.run([sys.executable, '-I', '-B', str(fixture), str(copied),
+                                 '--repo', str(self.repository)], cwd=self.base,
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('Preview: completed', result.stdout)
+        self.assertIn(str(candidate), result.stdout)
         self.assertTrue(candidate.exists())
 
     def test_ssh_exception_requires_a_root_owned_monitor(self):

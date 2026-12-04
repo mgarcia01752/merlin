@@ -2596,6 +2596,8 @@ Owner/tests/evidence: [stage names](development/features/unified-qt-workbench/de
 
 ### REQ-MAINT-CLEAN-01
 
+Revision: 2026-12-03. Verify live open-file detection and refusal on incomplete process visibility independently of unrelated processes on the test host.
+
 The generic cleanup tool MUST preview without mutation by default and require
 explicit apply for deletion. It MUST restrict discovery to named Git repositories
 and opt-in known cache/environment scopes, refuse tracked/source/Git metadata,

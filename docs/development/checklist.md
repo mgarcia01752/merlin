@@ -4372,7 +4372,9 @@ The reviewed source/API plan does not establish implementation acceptance.
   Owner/files: [design](features/disk-cleanup/design.md#architecture-and-reuse).
   Acceptance: isolated preview/apply and refusal cases, active-file/lock checks,
   protected data/Git preservation, standalone operation, syntax/style and links.
-  Evidence: [33 passing isolated cases and real preview](features/disk-cleanup/validation.json),
+  Implementation: [portable cleanup script](../../tools/maintenance/disk_cleanup.py).
+  Tests: [live file and isolated preview cases](../../tools/development/tests/test_disk_cleanup.py).
+  Evidence: [shared-runner process visibility](features/disk-cleanup/design.md#shared-runner-process-visibility), [33 passing isolated cases and real preview](features/disk-cleanup/validation.json),
   syntax/standalone checks, whitespace, feature links and traceability pass. Real
   preview removed nothing; no scientific rebuild was required.
 

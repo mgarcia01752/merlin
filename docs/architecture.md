@@ -4967,6 +4967,8 @@ engine, no LLRs are synthesized, and no saved-workbench/API schema changes.
 
 ### Guarded development disk cleanup
 
+The Linux test fixture isolates process enumeration on shared runners while exercising actual kernel file descriptors on its own child. The distributed cleanup tool scans the full host inventory.
+
 The standalone Linux development tool `tools/maintenance/disk_cleanup.py` owns
 explicit-scope cache discovery, read-only previews, opt-in deletion and audit
 reports. It is independent of simulation, Qt, Python bindings and sibling

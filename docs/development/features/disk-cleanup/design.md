@@ -119,3 +119,17 @@ source preservation, project-local preview (zero candidates/removals), feature
 navigation and requirement traceability. The generated Python guide is current.
 The [validation record](validation.json) distinguishes these checks from the
 original expanded preview. No live apply or unrelated rebuild was performed.
+
+## Shared-runner process visibility
+
+The [Master preflight](https://github.com/mgarcia01752/merlin/actions/runs/47262250590)
+encountered a same-user process whose executable the runner could not inspect.
+The live-file test now enumerates its own child and reads the real kernel
+descriptors after unlinking its executable. The standalone preview uses an
+isolated interpreter and a test-owned process inventory. The apply-refusal
+case injects a denied executable read and verifies the candidate survives.
+The production tool continues to check the host process inventory before deletion.
+
+Executed: `python3 -m unittest discover -s tools/development/tests -p 'test_*.py'` — exit 0 — 57 tests passed.
+See [REQ-MAINT-CLEAN-01](../../../requirements.md#req-maint-clean-01) and
+[MAINT-CLEAN-01](../../checklist.md#task-maint-clean-01).
