@@ -425,5 +425,15 @@ packaging-tool tests, Qt Rust formatting, source and integration traceability
 checks passed. Native dialog and installed MSI execution require the Windows
 runner. The local simulation suite does not exercise this platform adapter.
 
+The [next Windows run](https://github.com/mgarcia01752/merlin/actions/runs/47437650484/job/145407938352)
+confirmed the exact relocated Unicode folder and both visible directions for
+Configure / Open Existing. Its accessibility provider did not expose a button
+named Cancel. The driver now closes the owned dialog through Windows' normal
+Cancel path, uses the native filename control and OK command for selection,
+and retains the app and picker control inventories on failure. The portable
+picker runs as soon as the desktop executable is built; the full Rust and QML
+checks still run on the passing path. Local checks covered PowerShell parsing,
+the C# test driver compilation and the seven focused folder checks.
+
 **USER WINDOWS IMPLEMENTATION REVIEW REQUIRED.** Native Microsoft Windows
 execution for this correction and interactive Windows 11 review remain open.

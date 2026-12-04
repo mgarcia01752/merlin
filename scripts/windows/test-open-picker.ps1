@@ -12,6 +12,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+Add-Type -Path "$PSScriptRoot/PickerControls.cs"
 $Descendants = [Windows.Automation.TreeScope]::Descendants
 $Shell = New-Object -ComObject WScript.Shell
 $DeadlineSeconds = 30
@@ -27,7 +28,7 @@ $OriginalHash = (Get-FileHash -LiteralPath $Original).Hash
     Out-File -Encoding utf8 (Join-Path $Scratch.FullName 'picker.txt')
 
 # Reacquire UI Automation elements while the native window is being constructed.
-function Wait-For([string]$Description, [scriptblock]$Find) {
+function Wait-For([string]$Description, [scriptblock]$Find, [int]$Seconds = $DeadlineSeconds) {
     $Timer = [Diagnostics.Stopwatch]::StartNew()
     do {
         try {
@@ -35,7 +36,7 @@ function Wait-For([string]$Description, [scriptblock]$Find) {
             if ($Result) { return $Result }
         } catch [Windows.Automation.ElementNotAvailableException] {}
         Start-Sleep -Milliseconds $PollMilliseconds
-    } while ($Timer.Elapsed.TotalSeconds -lt $DeadlineSeconds)
+    } while ($Timer.Elapsed.TotalSeconds -lt $Seconds)
     throw "Timed out waiting for $Description"
 }
 
@@ -55,7 +56,7 @@ function Invoke-Button($Window, [string]$Label) {
     $Button.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
 }
 
-function Open-Dialog([string]$Title) {
+function Open-Dialog([string]$Title, [int]$Seconds = $DeadlineSeconds) {
     # A helper process owns the dialog. Match the parent PID as well as its title.
     return Wait-For $Title {
         foreach ($Child in Get-CimInstance Win32_Process -Filter "ParentProcessId = $($App.Id)") {
@@ -64,7 +65,7 @@ function Open-Dialog([string]$Title) {
                 return [Windows.Automation.AutomationElement]::FromHandle($Process.MainWindowHandle)
             }
         }
-    }
+    } $Seconds
 }
 
 # The native helper records GetFolder on the first OnFolderChange. Check
@@ -94,27 +95,68 @@ function Check-Examples($Dialog, [string]$Route) {
 }
 
 function Select-File($Dialog, [string]$Path) {
-    $Edit = Wait-For 'native filename edit' {
-        $NameControl = Find-By $Dialog ([Windows.Automation.AutomationElement]::AutomationIdProperty) 'FileNameControlHost'
-        if ($NameControl) {
-            return Find-By $NameControl ([Windows.Automation.AutomationElement]::ControlTypeProperty) ([Windows.Automation.ControlType]::Edit)
+    $Handle = (Get-Process -Id $Dialog.Current.ProcessId).MainWindowHandle
+    $Editor = Wait-For 'native filename edit' {
+        $Native = [PickerControls]::FindFileName($Handle)
+        if ($Native -ne [IntPtr]::Zero) { return $Native }
+        $HostControl = Find-By $Dialog ([Windows.Automation.AutomationElement]::AutomationIdProperty) 'FileNameControlHost'
+        if ($HostControl) {
+            return Find-By $HostControl ([Windows.Automation.AutomationElement]::ControlTypeProperty) ([Windows.Automation.ControlType]::Edit)
         }
     }
-    $Edit.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue($Path)
-    $Accept = Wait-For 'native file dialog accept button' {
-        Find-By $Dialog ([Windows.Automation.AutomationElement]::AutomationIdProperty) '1'
+    if ($Editor -is [IntPtr]) {
+        [PickerControls]::SetFileName($Editor, $Path)
+    } else {
+        $Editor.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue($Path)
     }
-    $Accept.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+    [PickerControls]::Accept($Handle)
 }
 
-function Send-Shortcut([string]$Keys) {
-    if (!$Shell.AppActivate($App.Id)) { throw 'Cannot focus the test workbench' }
-    $Shell.SendKeys($Keys)
+function Invoke-MenuControl($Item) {
+    $Pattern = $null
+    if ($Item.TryGetCurrentPattern([Windows.Automation.InvokePattern]::Pattern, [ref]$Pattern)) {
+        $Pattern.Invoke()
+    } elseif ($Item.TryGetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern, [ref]$Pattern)) {
+        $Pattern.Expand()
+    } else {
+        $Item.GetCurrentPattern([Windows.Automation.LegacyIAccessiblePattern]::Pattern).DoDefaultAction()
+    }
+}
+
+function Open-FileMenuDialog([string]$Action, [string]$Shortcut, [string]$Title) {
+    # The runner can deny keyboard focus after the isolated dialog exits.
+    # Use the same visible File menu action if its shortcut was not delivered.
+    if ($Shell.AppActivate($App.Id)) {
+        $Shell.SendKeys($Shortcut)
+        try { return Open-Dialog $Title 5 } catch { Write-Verbose $_ }
+    }
+    $NameKey = [Windows.Automation.AutomationElement]::NameProperty
+    $FileMenu = Wait-For 'Qt File menu' {
+        foreach ($Label in 'File','&File') {
+            $Menu = Find-By $Window $NameKey $Label
+            if ($Menu -and !$Menu.Current.IsOffscreen) { return $Menu }
+        }
+    }
+    Invoke-MenuControl $FileMenu
+    $MenuItem = Wait-For "Qt File / $Action" {
+        $Owned = [Windows.Automation.PropertyCondition]::new(
+            [Windows.Automation.AutomationElement]::ProcessIdProperty, $App.Id)
+        $Windows = [Windows.Automation.AutomationElement]::RootElement.FindAll(
+            [Windows.Automation.TreeScope]::Children, $Owned)
+        foreach ($Top in $Windows) {
+            $Item = Find-By $Top $NameKey $Action
+            if ($Item -and $Item.Current.IsEnabled -and !$Item.Current.IsOffscreen) { return $Item }
+        }
+    }
+    Invoke-MenuControl $MenuItem
+    return Open-Dialog $Title
 }
 
 function Cancel-Open($Dialog) {
     $PickerId = $Dialog.Current.ProcessId
-    Invoke-Button $Dialog 'Cancel'
+    # WM_CLOSE on the owned Open dialog invokes the Shell's Cancel action.
+    $Picker = Get-Process -Id $PickerId
+    if (!$Picker.CloseMainWindow()) { throw "Could not cancel picker $PickerId" }
     $null = Wait-For 'isolated picker exit' { !(Get-Process -Id $PickerId -ErrorAction SilentlyContinue) }
 }
 
@@ -139,18 +181,18 @@ try {
     Check-Examples $Dialog 'Configure / Open Existing'
     Cancel-Open $Dialog
 
-    Send-Shortcut '^o'
-    $Dialog = Open-Dialog 'Open MERLIN Workbench'
+    $Dialog = Open-FileMenuDialog 'Open' '^o' 'Open MERLIN Workbench'
     Check-Examples $Dialog 'File / Open'
     Select-File $Dialog $Relative
     $null = Wait-For 'accepted project with enabled Start' {
-        $Start = Find-By $Window ([Windows.Automation.AutomationElement]::NameProperty) 'Start simulation'
-        if ($Start -and $Start.Current.IsEnabled) { return $Start }
+        $Named = [Windows.Automation.PropertyCondition]::new(
+            [Windows.Automation.AutomationElement]::NameProperty, 'Start simulation')
+        foreach ($Start in $Window.FindAll($Descendants, $Named)) {
+            if ($Start.Current.IsEnabled -and !$Start.Current.IsOffscreen) { return $Start }
+        }
     }
-    Send-Shortcut '^o'
-    Cancel-Open (Open-Dialog 'Open MERLIN Workbench')
-    Send-Shortcut '^+s'
-    Select-File (Open-Dialog 'Save MERLIN Workbench') $Saved
+    Cancel-Open (Open-FileMenuDialog 'Open' '^o' 'Open MERLIN Workbench')
+    Select-File (Open-FileMenuDialog 'Save As' '^+s' 'Save MERLIN Workbench') $Saved
     $null = Wait-For 'saved project' { Test-Path -LiteralPath $Saved -PathType Leaf }
     # Workbench JSON member order is insignificant. Compare the accepted source,
     # profile and measurement sections after the saved envelope is reopened.
@@ -166,6 +208,22 @@ assert restored["transmission"] == original["transmission"]
 '@ | python - $Original $Saved
     if ($LASTEXITCODE -ne 0) { throw 'Open, Cancel and Save As changed the loaded project' }
     if ((Get-FileHash -LiteralPath $Original).Hash -ne $OriginalHash) { throw 'Original example changed' }
+} catch {
+    # Preserve the exposed controls of our app and its picker on a hosted failure.
+    $Failure = $_
+    foreach ($Process in @($App) + @(Get-CimInstance Win32_Process -Filter "ParentProcessId = $($App.Id)" |
+            ForEach-Object { Get-Process -Id $_.ProcessId -ErrorAction SilentlyContinue })) {
+        try {
+            if ($Process.MainWindowHandle -eq [IntPtr]::Zero) { continue }
+            $Root = [Windows.Automation.AutomationElement]::FromHandle($Process.MainWindowHandle)
+            $Root.FindAll($Descendants, [Windows.Automation.Condition]::TrueCondition) | Select-Object -First 200 |
+                ForEach-Object {
+                    $Node = $_.Current
+                    "$($Node.ControlType.ProgrammaticName) id=[$($Node.AutomationId)] name=[$($Node.Name)] class=[$($Node.ClassName)]"
+                } | Out-File -Encoding utf8 (Join-Path $Scratch.FullName "controls-$($Process.Id).txt")
+        } catch { Write-Warning "Could not inspect controls for $($Process.Id)" }
+    }
+    throw $Failure
 } finally {
     if (!$App.HasExited) {
         # An assertion can fail with our isolated picker still open.

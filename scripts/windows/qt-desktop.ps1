@@ -48,7 +48,31 @@ if ($LASTEXITCODE -ne 0) {
 }
 $Manifest = "$Root/apps/qt/Cargo.toml"
 $BuildLauncher = "$Root/tools/development/build_cpu.py"
+$BuildArgs = @('+1.85.1', 'build', '--manifest-path', $Manifest, '--locked')
+if ($Action -eq 'package') {
+    $BuildArgs += '--release'
+}
+& python $BuildLauncher cargo @BuildArgs
+if ($LASTEXITCODE -ne 0) {
+    throw 'Windows desktop build failed'
+}
 if ($Action -eq 'check') {
+    $QmlLogs = "$Root/dist/windows-qml-logs"
+    New-Item -ItemType Directory -Force -Path $QmlLogs | Out-Null
+    $env:QT_QUICK_BACKEND = 'software'
+    # Put the actual executable and examples beside one another in a relocated
+    # portable tree. Its DLLs and plugins come from the build SDK on this runner.
+    $Portable = Join-Path "$Root/local" ("Workbench " + [char]0x00e9 + [char]0x65e5 + ' ' + [guid]::NewGuid())
+    New-Item -ItemType Directory -Path "$Portable/files/examples" -Force | Out-Null
+    try {
+        Copy-Item -LiteralPath "$Root/apps/qt/target/debug/merlin-qt.exe" -Destination $Portable
+        Copy-Item -LiteralPath "$Root/examples/workbench" -Destination "$Portable/files/examples" -Recurse
+        & powershell.exe -NoProfile -STA -File "$PSScriptRoot/test-open-picker.ps1" `
+            -Launcher "$Portable/merlin-qt.exe" -Examples "$Portable/files/examples/workbench" -Evidence $QmlLogs
+        if ($LASTEXITCODE -ne 0) { throw 'Relocated Workbench picker failed' }
+    } finally {
+        Remove-Item -LiteralPath $Portable -Recurse -Force
+    }
     & "$PSScriptRoot/test-update.ps1"
     & cargo +1.85.1 fmt --manifest-path $Manifest -- --check
     if ($LASTEXITCODE -ne 0) {
@@ -63,11 +87,8 @@ if ($Action -eq 'check') {
         throw 'Qt adapter tests failed'
     }
     $env:QT_QPA_PLATFORM = 'offscreen'
-    $env:QT_QUICK_BACKEND = 'software'
-    $QmlLogs = "$Root/dist/windows-qml-logs"
     $Screenshots = "$Root/docs/development/local/visual-workspace"
     New-Item -ItemType Directory -Force -Path $Screenshots | Out-Null
-    New-Item -ItemType Directory -Force -Path $QmlLogs | Out-Null
     # A GUI executable may not attach its test output to the Actions console.
     # Wait explicitly and retain both test loggers and startup stderr on failure.
     $QmlArguments = @('-input', "`"$Root/apps/qt/tests`"",
@@ -101,29 +122,6 @@ if ($Action -eq 'check') {
             }
         }
         Remove-Item Env:QT_QPA_PLATFORM
-    }
-}
-$BuildArgs = @('+1.85.1', 'build', '--manifest-path', $Manifest, '--locked')
-if ($Action -eq 'package') {
-    $BuildArgs += '--release'
-}
-& python $BuildLauncher cargo @BuildArgs
-if ($LASTEXITCODE -ne 0) {
-    throw 'Windows desktop build failed'
-}
-if ($Action -eq 'check') {
-    # Put the actual executable and examples beside one another in a relocated
-    # portable tree. Its DLLs and plugins come from the build SDK on this runner.
-    $Portable = Join-Path "$Root/local" ("Workbench " + [char]0x00e9 + [char]0x65e5 + ' ' + [guid]::NewGuid())
-    New-Item -ItemType Directory -Path "$Portable/files/examples" -Force | Out-Null
-    try {
-        Copy-Item -LiteralPath "$Root/apps/qt/target/debug/merlin-qt.exe" -Destination $Portable
-        Copy-Item -LiteralPath "$Root/examples/workbench" -Destination "$Portable/files/examples" -Recurse
-        & powershell.exe -NoProfile -STA -File "$PSScriptRoot/test-open-picker.ps1" `
-            -Launcher "$Portable/merlin-qt.exe" -Examples "$Portable/files/examples/workbench" -Evidence $QmlLogs
-        if ($LASTEXITCODE -ne 0) { throw 'Relocated Workbench picker failed' }
-    } finally {
-        Remove-Item -LiteralPath $Portable -Recurse -Force
     }
 }
 if ($Action -eq 'package') {
