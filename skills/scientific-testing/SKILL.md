@@ -1,6 +1,6 @@
 ---
 name: scientific-testing
-description: Add or review codec, DSP, profile evaluation and interoperability tests in DOCSIS OFDM Channel Sim. Use for signal-processing changes and input-format contracts.
+description: Add or review codec, DSP, profile evaluation and interoperability tests in DOCSIS OFDM Channel Sim. Use for signal-processing changes, input-format contracts and OEM/ODM-neutral capture fixtures.
 ---
 
 # Simulation testing
@@ -211,6 +211,22 @@ splitting tests; confirm actual test discovery rather than accepting case counts
 as equivalent coverage. Cover truncation, declared lengths, trailing bytes,
 unsupported versions, overflow and allocation/work bounds where the contract applies.
 Keep convergence/status and independent recovered truth as separate assertions.
+
+### OEM and ODM naming
+
+Name capture-derived fixtures by signal, layout or operation, such as
+`pre-eq-packed-snapshots` or `pre-eq-multipart-ranging`. When different
+sources must remain distinguishable, use stable aliases such as `source-a`
+and `source-b`. Keep OEM and ODM names, model numbers and identifying
+shorthand out of repository-authored paths, symbols, examples, tests, prose
+and review artifacts. Apply this convention to original material in MERLIN
+and the owner’s other first-party repositories, including imports between
+them. Preserve OEM and ODM mentions in quoted or pinned CableLabs
+source documents with their original attribution. Inspect embedded Workbench
+documents, decoded capture headers and metadata as well as visible labels. Preserve scientific bytes,
+relative timing, bin maps and identity relationships. Keep source-to-alias
+mappings with the ignored original evidence. After a rename, update links,
+inventories and hashes, then open the delivered example using its new path.
 
 Sanitization is an explicit, format-aware preparation step producing a new approved
 fixture, never an incidental packaging mutation. Preserve original evidence in its

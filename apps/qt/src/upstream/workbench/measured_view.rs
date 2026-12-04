@@ -23,12 +23,12 @@ pub(super) fn presentation(simulation: &Simulation, input: MeasuredInputInfo) ->
     let grant = us.grant();
     let profile = us.selected_profile();
     let mut details = json!({
-        "ucd":detail("Measured UCD projection admitted with explicit association; synthetic fields are read-only.", &[
+        "ucd":detail("Effective upstream geometry admitted for this measured experiment.", &[
             ("Original UCD fragments", input.ucd_fragments.to_string()),
             ("Spacing (Hz)", waveform.numerology().spacing_hz().to_string()),
             ("CP / rolloff (samples)", format!("{} / {}", waveform.prefix(), waveform.rolloff())),
             ("Encompassed bandwidth (Hz)", waveform.bandwidth_hz().to_string())]),
-        "profiles":detail("Actual captured profile inventory; no Qt allocation reconstruction.", &[
+        "profiles":detail("Admitted burst profiles for the measured experiment.", &[
             ("Selected data IUC", profile.iuc().to_string()),
             ("Profile inventory", us.profiles().len().to_string())]),
         "grants":detail("Explicit plan grant applied to captured geometry; this is not device scheduling.", &[
@@ -58,6 +58,25 @@ pub(super) fn presentation(simulation: &Simulation, input: MeasuredInputInfo) ->
             ("Residual playback admitted",config.rxmer.is_some().to_string())]),
         "verification":detail("Recovered-source verification requires an actual upstream report.",&[])
     });
+    if let (Some((channel, origin)), Some(rows)) =
+        (us.ucd_tuning(), details["ucd"]["rows"].as_array_mut())
+    {
+        rows.push(json!({"label":"Upstream channel ID", "value":channel.to_string()}));
+        rows.push(json!({"label":"Carrier zero (Hz)", "value":origin.to_string()}));
+        rows.push(json!({"label":"FFT bins", "value":waveform.numerology().fft_len().to_string()}));
+    }
+    if let Some(schedule) = &config.pre_eq_updates {
+        details["preEqualization"]["activations"] = schedule.activations()
+            .map(|(symbol, bank)| json!({"value":symbol, "label":format!("Bank {bank} · symbol {symbol}")}))
+            .collect::<Vec<_>>().into();
+        if let Some(rows) = details["preEqualization"]["rows"].as_array_mut() {
+            for (symbol, bank) in schedule.activations() {
+                rows.push(
+                    json!({"label":format!("Symbol {symbol}"), "value":format!("Bank {bank}")}),
+                );
+            }
+        }
+    }
     if !input.pre_eq_initial && input.pre_eq_events == 0 {
         details["preEqualization"]["summary"] =
             "Native unity transmit correction C; this measured plan supplies no Pre-Eq capture."

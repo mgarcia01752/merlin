@@ -165,6 +165,11 @@ impl PyGrant {
 pub(crate) struct PyUs(pub(crate) api::UsConfiguration);
 #[pymethods]
 impl PyUs {
+    /// Returns the effective UCD channel and carrier-zero Hz when RF tuning is available.
+    fn ucd_tuning(&self) -> Option<(u8, u32)> {
+        self.0.ucd_tuning()
+    }
+
     /// Admits complete typed waveform/inventory/grant and excluded physical bins.
     ///
     /// Returns immutable Rust settings; failed admission has no session side effect.
@@ -252,6 +257,14 @@ impl PyPreEq {
     /// Excluded zeros and unused physical indices remain in their original places.
     fn coefficients(&self) -> Vec<(f64, f64)> {
         self.0.coefficients().iter().map(|z| (z.re, z.im)).collect()
+    }
+    /// Returns original I/Q pairs before the model normalizes corrective power.
+    fn raw_coefficients(&self) -> Vec<(f64, f64)> {
+        self.0
+            .raw_coefficients()
+            .iter()
+            .map(|z| (z.re, z.im))
+            .collect()
     }
     /// Returns the actual immutable Rust bank generation without changing state.
     ///

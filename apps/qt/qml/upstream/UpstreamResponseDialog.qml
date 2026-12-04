@@ -13,6 +13,9 @@ WorkbenchDialog {
     id: dialog
     required property var host
     signal instrumentRequested(string kind, var selection, var context)
+    property var bankChoices: []
+    readonly property bool showBankChoices: bankChoices.length > 1
+            && (selection.source === "cm_pre_eq" || selection.source === "composite")
     readonly property var incomingState: host && host.instrumentState ? host.instrumentState : ({})
     readonly property var envelope: coverage.value ? coverage.value.envelope : ({})
     readonly property var snapshot: envelope.snapshot || ({})
@@ -232,6 +235,26 @@ WorkbenchDialog {
                     currentIndex: dialog.choiceIndex(model, dialog.selection.retained_index)
                     onActivated: function (index) {
                         dialog.editChoice("retained_index", model, index);
+                    }
+                }
+                Label {
+                    text: qsTr("Correction bank")
+                    color: dialog.theme.text
+                    visible: dialog.showBankChoices
+                }
+                ComboBox {
+                    objectName: "upstreamCorrectionBank"
+                    visible: dialog.showBankChoices
+                    enabled: dialog.actionsEnabled
+                    model: dialog.bankChoices
+                    textRole: "label"
+                    readonly property int selectedBankIndex: dialog.choiceIndex(dialog.bankChoices, dialog.selection.grant_symbol)
+                    implicitContentWidthPolicy: ComboBox.WidestText
+                    currentIndex: selectedBankIndex
+                    displayText: selectedBankIndex >= 0 ? dialog.bankChoices[selectedBankIndex].label : ""
+                    onActivated: function (index) {
+                        if (dialog.editChoice("grant_symbol", model, index))
+                            dialog.requestViewport(dialog.selection.first, dialog.selection.count)
                     }
                 }
                 WorkbenchActionButton {

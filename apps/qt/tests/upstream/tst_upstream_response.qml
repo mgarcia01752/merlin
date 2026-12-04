@@ -262,6 +262,7 @@ Pane {
             theme.dark = true;
             window.width = 1200;
             window.height = 920;
+            dialog.bankChoices = [];
             host.instrumentState = {};
             requested.clear();
         }
@@ -308,6 +309,19 @@ Pane {
             compare(child("upstreamResponseSummary").text, "<b>Configured physical H</b>");
             compare(child("upstreamResponseSummary").textFormat, Text.PlainText);
             compare(child("upstreamResponsePlot").viewport.frequency_label, "Native frequency units");
+        }
+
+        function test_selecting_a_measured_bank_requests_its_original_activation() {
+            dialog.bankChoices = [{value: 0, label: "Initial"}, {value: 7, label: "Replacement"}]
+            open()
+            const banks = child("upstreamCorrectionBank")
+            compare(banks.visible, false)
+            choose("upstreamResponseSource", 1)
+            tryCompare(banks, "visible", true)
+            choose("upstreamCorrectionBank", 1)
+            compare(requested.count, 1)
+            compare(requested.signalArguments[0][1].grant_symbol, 7)
+            compare(requested.signalArguments[0][1].source, "cm_pre_eq")
         }
 
         function test_configured_source_metric_requests_data() {

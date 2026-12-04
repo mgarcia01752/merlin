@@ -7,6 +7,7 @@
  */
 //! Explicit source-preserving measured association and model projection.
 mod derived;
+mod ranging;
 use super::{
     bounded_json, constants::MAX_CAPTURE_SOURCE_BYTES, reassemble_ucd, PreEqCapture,
     PreEqCaptureKind, RxmerCapture,
@@ -61,7 +62,7 @@ pub struct CaptureEvent {
     pub source: CaptureSource,
     /// Strictly increasing physical-symbol activation after initial symbol zero.
     pub symbol: usize,
-    /// snapshot, initialize or adjust; source kind must agree.
+    /// snapshot, initialize, adjust, ranging_set or ranging_adjust. Source kind must agree.
     pub operation: String,
     /// Required for updates, absent for snapshots; corresponding probe bank.
     pub base_bank: Option<u64>,
@@ -112,6 +113,14 @@ pub struct MeasuredExperiment {
         deserialize_with = "docsis_ofdma::configuration::serde_limits::optional_vec::<_, _, 256>"
     )]
     pub rxmer_offsets: Option<Vec<usize>>,
+    /// Evidence-backed ordered original physical bins for every packed full-bank source.
+    /// LastUpdate is independently contiguous and never inherits this map.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "docsis_ofdma::configuration::serde_limits::optional_vec::<_, _, 4096>"
+    )]
+    packed_applied_bins: Option<Vec<u16>>,
     /// Applied major1 bank, or explicit normative unity reset when absent.
     pub pre_eq_initial: Option<CaptureSource>,
     /// Immutable reset-bank identity, required even for default unity.
@@ -325,11 +334,13 @@ impl MeasuredExperiment {
         };
         if let Some(source) = &self.pre_eq_initial {
             if source.id != self.pre_eq_initial_id {
-                return Err(invalid("measured.initial_identity"));
+                return Err(ranging::failure(source.id, "measured.initial_identity"));
             }
             config.pre_eq = self.bank(source, preset, us)?;
         }
         let mut event_sources = Vec::new();
+        let mut transactions = BTreeSet::new();
+        let mut last_ranging_packet = None;
         let mut effective_ids = BTreeSet::from([self.pre_eq_initial_id]);
         let mut active = vec![(0, self.pre_eq_initial_id)];
         let mut bank_epochs = std::collections::BTreeMap::from([(
@@ -345,80 +356,115 @@ impl MeasuredExperiment {
         )]);
         let mut previous_event_epoch = bank_epochs[&self.pre_eq_initial_id];
         for event in &self.pre_eq_events {
-            if event.application_status != 2 || !effective_ids.insert(event.source.id) {
-                return Err(invalid("measured.event_status_or_identity"));
+            if event.application_status != 2
+                || event.source.id == 0
+                || !effective_ids.insert(event.source.id)
+            {
+                return Err(ranging::failure(
+                    event.source.id,
+                    "measured.event_status_or_identity",
+                ));
             }
-            let captured = PreEqCapture::from_pnm(&event.source.bytes)?;
-            self.check_pre_eq(&captured, preset)?;
-            let event_epoch = captured.header().capture_time_epoch_seconds;
-            if event_epoch < previous_event_epoch {
-                return Err(invalid("measured.event_time_order"));
+            let fail = |field| ranging::failure(event.source.id, field);
+            if active
+                .last()
+                .is_some_and(|(symbol, _)| *symbol >= event.symbol)
+                || event.symbol >= us.grant().frames * us.waveform().frame_symbols()
+            {
+                return Err(fail("pre_eq.activation_symbol"));
             }
-            previous_event_epoch = event_epoch;
-            let operation = match (
-                event.operation.as_str(),
-                captured.kind(),
-                event.base_bank,
-                event.probe,
-            ) {
-                ("snapshot", PreEqCaptureKind::Applied, None, None) => {
-                    PreEqOperation::Snapshot(self.bank(&event.source, preset, us)?)
-                }
-                (
-                    "initialize" | "adjust",
-                    PreEqCaptureKind::LastUpdate,
-                    Some(base_bank),
-                    Some(probe),
-                ) => {
-                    let reference = self
-                        .probes
-                        .iter()
-                        .find(|p| p.id == probe)
-                        .ok_or_else(|| invalid("measured.missing_probe"))?;
-                    let effective = active
-                        .iter()
-                        .rev()
-                        .find(|(symbol, _)| *symbol <= reference.symbol)
-                        .map(|(_, id)| *id);
-                    if reference.bank_id != base_bank
-                        || effective != Some(base_bank)
-                        || reference.symbol >= event.symbol
-                        || reference.epoch_seconds > captured.header().capture_time_epoch_seconds
-                        || bank_epochs
-                            .get(&base_bank)
-                            .is_none_or(|epoch| *epoch > reference.epoch_seconds)
+            let (event_epoch, operation) = match event.operation.as_str() {
+                "ranging_set" | "ranging_adjust" => {
+                    let set = event.operation == "ranging_set";
+                    let command = ranging::assemble(&event.source, preset, a.cmts_mac, us, set)?;
+                    if !transactions.insert(command.transaction) {
+                        return Err(fail("ranging.repeated_transaction"));
+                    }
+                    if last_ranging_packet.is_some_and(|previous| previous >= command.first_packet)
                     {
-                        return Err(invalid("measured.stale_probe"));
+                        return Err(fail("ranging.transaction_sequence"));
                     }
-                    self.check_time(reference.epoch_seconds)?;
-                    let first = usize::from(captured.header().first_active_subcarrier);
-                    let mut values = Vec::new();
-                    for (offset, value) in captured.coefficients().iter().enumerate() {
-                        let bin = first + offset;
-                        if us.excluded().contains(&bin) {
-                            if *value != Iq::default() {
-                                return Err(invalid("measured.excluded_update"));
-                            }
-                        } else {
-                            values.push((bin, *value));
-                        }
-                    }
-                    if event.operation == "initialize" {
+                    last_ranging_packet = Some(command.last_packet);
+                    let (base_bank, probe) =
+                        self.probe_base(event, command.epoch, &active, &bank_epochs)?;
+                    let operation = if set {
                         PreEqOperation::Initialize {
                             base_bank,
                             probe,
-                            values,
+                            values: command.values,
                         }
                     } else {
-                        PreEqOperation::Adjust {
+                        PreEqOperation::RangingAdjust {
                             base_bank,
                             probe,
-                            values,
+                            values: command.values,
                         }
-                    }
+                    };
+                    (command.epoch, operation)
                 }
-                _ => return Err(invalid("measured.operation_context")),
+                operation => {
+                    let captured = PreEqCapture::from_pnm(&event.source.bytes)?;
+                    self.check_pre_eq(&captured, preset, event.source.id)?;
+                    let epoch = captured.header().capture_time_epoch_seconds;
+                    let next = match (operation, captured.kind(), event.base_bank, event.probe) {
+                        ("snapshot", PreEqCaptureKind::Applied, None, None) => {
+                            PreEqOperation::Snapshot(self.project_bank(
+                                &captured,
+                                event.source.id,
+                                us,
+                            )?)
+                        }
+                        (
+                            "initialize" | "adjust",
+                            PreEqCaptureKind::LastUpdate,
+                            Some(_),
+                            Some(_),
+                        ) => {
+                            let (base_bank, probe) =
+                                self.probe_base(event, epoch, &active, &bank_epochs)?;
+                            let first = usize::from(captured.header().first_active_subcarrier);
+                            let mut values = Vec::new();
+                            for (offset, &value) in captured.coefficients().iter().enumerate() {
+                                let bin = first + offset;
+                                if us.excluded().contains(&bin) {
+                                    if value != Iq::default() {
+                                        return Err(fail("measured.excluded_update"));
+                                    }
+                                } else {
+                                    values.push((bin, value));
+                                }
+                            }
+                            if self.packed_applied_bins.is_some()
+                                && values.len()
+                                    != us.waveform().numerology().fft_len() - us.excluded().len()
+                            {
+                                return Err(fail("pre_eq.last_update_incomplete_coverage"));
+                            }
+                            if operation == "initialize" {
+                                PreEqOperation::Initialize {
+                                    base_bank,
+                                    probe,
+                                    values,
+                                }
+                            } else {
+                                PreEqOperation::Adjust {
+                                    base_bank,
+                                    probe,
+                                    values,
+                                }
+                            }
+                        }
+                        _ => return Err(fail("measured.operation_context")),
+                    };
+                    (epoch, next)
+                }
             };
+            if event_epoch < previous_event_epoch {
+                return Err(fail("measured.event_time_order"));
+            }
+            self.check_time(event_epoch)
+                .map_err(|_| fail("measured.capture_time"))?;
+            previous_event_epoch = event_epoch;
             active.push((event.symbol, event.source.id));
             bank_epochs.insert(event.source.id, event_epoch);
             event_sources.push(PreEqEvent {
@@ -461,6 +507,42 @@ impl MeasuredExperiment {
         docsis_ofdma::simulation::preview(&config, &options)?;
         Ok((config, options))
     }
+    fn probe_base(
+        &self,
+        event: &CaptureEvent,
+        epoch: u32,
+        active: &[(usize, u64)],
+        epochs: &std::collections::BTreeMap<u64, u32>,
+    ) -> ApiResult<(u64, u64)> {
+        let fail = |field| ranging::failure(event.source.id, field);
+        let (base, probe) = event
+            .base_bank
+            .zip(event.probe)
+            .ok_or_else(|| fail("measured.operation_context"))?;
+        let reference = self
+            .probes
+            .iter()
+            .find(|p| p.id == probe)
+            .ok_or_else(|| fail("measured.missing_probe"))?;
+        let effective = active
+            .iter()
+            .rev()
+            .find(|(symbol, _)| *symbol <= reference.symbol)
+            .map(|(_, id)| *id);
+        if reference.bank_id != base
+            || effective != Some(base)
+            || reference.symbol >= event.symbol
+            || reference.epoch_seconds > epoch
+            || epochs
+                .get(&base)
+                .is_none_or(|base_epoch| *base_epoch > reference.epoch_seconds)
+        {
+            return Err(fail("measured.stale_probe"));
+        }
+        self.check_time(reference.epoch_seconds)
+            .map_err(|_| fail("measured.probe_time"))?;
+        Ok((base, probe))
+    }
     fn check_time(&self, epoch: u32) -> ApiResult<()> {
         if !(self.association.earliest_epoch_seconds..=self.association.latest_epoch_seconds)
             .contains(&epoch)
@@ -469,16 +551,35 @@ impl MeasuredExperiment {
         }
         Ok(())
     }
-    fn check_pre_eq(&self, capture: &PreEqCapture, preset: &ConfigurationPreset) -> ApiResult<()> {
+    fn check_pre_eq(
+        &self,
+        capture: &PreEqCapture,
+        preset: &ConfigurationPreset,
+        id: u64,
+    ) -> ApiResult<()> {
         let h = capture.header();
-        self.check_time(h.capture_time_epoch_seconds)?;
-        if h.cm_mac != preset.assignment.cm_mac
-            || h.cmts_mac != self.association.cmts_mac
-            || h.upstream_channel_id != preset.channel.upstream_channel_id
-            || h.subcarrier_zero_hz != preset.channel.subcarrier_zero_hz
-            || h.subcarrier_spacing_khz != preset.channel.subcarrier_spacing_khz
-        {
-            return Err(invalid("measured.pre_eq_identity_or_grid"));
+        let fail = |field| ranging::failure(id, field);
+        self.check_time(h.capture_time_epoch_seconds)
+            .map_err(|_| fail("measured.capture_time"))?;
+        for (valid, field) in [
+            (h.cm_mac == preset.assignment.cm_mac, "pre_eq.cm_mac"),
+            (h.cmts_mac == self.association.cmts_mac, "pre_eq.cmts_mac"),
+            (
+                h.upstream_channel_id == preset.channel.upstream_channel_id,
+                "pre_eq.upstream_channel_id",
+            ),
+            (
+                h.subcarrier_zero_hz == preset.channel.subcarrier_zero_hz,
+                "pre_eq.subcarrier_zero_hz",
+            ),
+            (
+                h.subcarrier_spacing_khz == preset.channel.subcarrier_spacing_khz,
+                "pre_eq.subcarrier_spacing_khz",
+            ),
+        ] {
+            if !valid {
+                return Err(fail(field));
+            }
         }
         Ok(())
     }
@@ -489,18 +590,39 @@ impl MeasuredExperiment {
         us: &UsConfiguration,
     ) -> ApiResult<PreEqBank> {
         let capture = PreEqCapture::from_pnm(&source.bytes)?;
-        self.check_pre_eq(&capture, preset)?;
+        self.check_pre_eq(&capture, preset, source.id)?;
+        self.project_bank(&capture, source.id, us)
+    }
+    fn project_bank(
+        &self,
+        capture: &PreEqCapture,
+        id: u64,
+        us: &UsConfiguration,
+    ) -> ApiResult<PreEqBank> {
         if capture.kind() != PreEqCaptureKind::Applied {
             return Err(invalid("measured.expected_applied_bank"));
         }
         let mut raw = vec![Iq::default(); us.waveform().numerology().fft_len()];
         let first = usize::from(capture.header().first_active_subcarrier);
+        if let Some(bins) = &self.packed_applied_bins {
+            let expected = (0..raw.len()).filter(|bin| !us.excluded().contains(bin));
+            if bins.first().copied().map(usize::from) != Some(first)
+                || bins.len() != capture.coefficients().len()
+                || !bins.iter().map(|&bin| usize::from(bin)).eq(expected)
+            {
+                return Err(ranging::failure(id, "pre_eq.packed_bin_map"));
+            }
+            for (&bin, &value) in bins.iter().zip(capture.coefficients()) {
+                raw[usize::from(bin)] = value;
+            }
+            return Ok(PreEqBank::normalized(us, raw, id)?);
+        }
         let end = first + capture.coefficients().len();
         if (0..raw.len()).any(|bin| !us.excluded().contains(&bin) && !(first..end).contains(&bin)) {
-            return Err(invalid("measured.incomplete_bank"));
+            return Err(ranging::failure(id, "measured.incomplete_bank"));
         }
         raw[first..end].copy_from_slice(capture.coefficients());
-        Ok(PreEqBank::normalized(us, raw, source.id)?)
+        Ok(PreEqBank::normalized(us, raw, id)?)
     }
     /// Admits this complete capture plan as a typed core configuration.
     ///

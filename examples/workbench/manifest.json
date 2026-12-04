@@ -235,7 +235,9 @@
         "upstream/full-width-iuc-performance/50khz/iuc-10.merlin.json",
         "upstream/full-width-iuc-performance/50khz/iuc-11.merlin.json",
         "upstream/full-width-iuc-performance/50khz/iuc-12.merlin.json",
-        "upstream/full-width-iuc-performance/50khz/iuc-13.merlin.json"
+        "upstream/full-width-iuc-performance/50khz/iuc-13.merlin.json",
+        "upstream/pre-eq-packed-snapshots/workbench.merlin.json",
+        "upstream/pre-eq-multipart-ranging/workbench.merlin.json"
       ]
     },
     {

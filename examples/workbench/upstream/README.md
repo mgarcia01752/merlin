@@ -18,6 +18,8 @@ remains explicit.
 | Bundle | Channel spacing | Input |
 | --- | --- | --- |
 | [Full-width IUC Performance](full-width-iuc-performance/README.md) | 25 and 50 kHz | Two master projects with five selectable IUCs and ten individual regression fixtures. Each run requests 1 MiB over a nominal 85–181 MHz channel with a tilted 32 dB RxMER target. |
+| [Measured six-snapshot playback](pre-eq-packed-snapshots/README.md) | 50 kHz | Six measured channel 6 banks, packed onto their true physical bins. |
+| [Captured multipart ranging](pre-eq-multipart-ranging/README.md) | 50 kHz | Captured Type 51 UCD, twelve ranging parts and independent PNM witnesses. |
 | [basic-mixed-50khz](basic-mixed-50khz/README.md) | 50 kHz | Basic recipe with two frequency overrides, independent IUC inspection and an ideal waveform run. |
 | [ideal-50khz](ideal-50khz/README.md) | 50 kHz | Ideal synthetic channel. |
 | [ideal-25khz](ideal-25khz/README.md) | 25 kHz | Ideal synthetic channel. |
@@ -26,8 +28,8 @@ remains explicit.
 
 Each saved file embeds its exact source document and finite run/instrument
 budgets. Companion source documents and binary captures retain their original
-bytes and hashes. These are authored synthetic examples, not field CMTS captures
-or external interoperability evidence. No new RxMER/Pre-Eq/channel combination
+bytes and hashes. The synthetic RxMER and ideal examples use authored inputs.
+No new RxMER/Pre-Eq/channel combination
 is implied. The backend preserves correction C, physical H and effective C×H.
 
 [All workbenches](../README.md) · [Upstream guide](../../../docs/user/upstream-workbench.md).

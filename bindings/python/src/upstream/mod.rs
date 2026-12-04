@@ -47,7 +47,8 @@ pub(crate) fn error(value: impl Into<api::ApiError>) -> PyErr {
                 | api::PhyError::Unsupported { field }
                 | api::PhyError::Association { field },
             )
-            | api::ApiError::Capture { field, .. } => Some(*field),
+            | api::ApiError::Capture { field, .. }
+            | api::ApiError::SourceAssociation { field, .. } => Some(*field),
             _ => None,
         };
         let offset = match &value {
@@ -56,6 +57,9 @@ pub(crate) fn error(value: impl Into<api::ApiError>) -> PyErr {
         };
         let _ = instance.setattr("field", field);
         let _ = instance.setattr("offset", offset);
+        if let api::ApiError::SourceAssociation { source_id, .. } = value {
+            let _ = instance.setattr("source_id", source_id);
+        }
         exception
     })
 }

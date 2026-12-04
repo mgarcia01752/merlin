@@ -849,6 +849,7 @@ Item {
     }
     UpstreamResponseDialog {
         id: responseDialog
+        bankChoices: workbench.detailPresentation("preEqualization").activations || []
         objectName: "upstreamResponseDialog"
         theme: workbench.theme
         host: workbench.host

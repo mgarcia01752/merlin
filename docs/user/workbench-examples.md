@@ -74,6 +74,8 @@ estimate variant and notch-strength comparisons. They retain their saved inputs
 and limits; impairment demos can produce decoder errors. A completed simulation
 and successful source recovery are separate outcomes.
 
+For measured channel 6 correction playback, open the [six-snapshot Workbench](../../examples/workbench/upstream/pre-eq-packed-snapshots/README.md) or the [multipart SET/ADJUST Workbench](../../examples/workbench/upstream/pre-eq-multipart-ranging/README.md). In CM Pre-Eq, inspect the symbol-to-bank schedule. In Channel Simulator, select the configured transmit correction. Both use an explicitly simulated grant. July's capture can produce receiver bit errors even when the correct bank is applied.
+
 ## Exercise the upstream blocks
 
 For the full input walkthrough, open

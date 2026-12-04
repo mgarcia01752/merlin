@@ -178,3 +178,87 @@ The 83 upstream engine regressions, Clippy with warnings denied and formatting p
 
 This accepts Rust capture admission and playback, not native Python/CLI exposure,
 field interoperability, arbitrary Pre-Eq inverse-H inference or Qt development.
+
+### Measured channel 6 playback
+
+[Architecture and implementation order](../../../architecture.md#measured-pre-eq-playback) ·
+[REQ-US-PNM-03](../../../requirements.md#req-us-pnm-03) ·
+[US-PREEQ-PLAY-01](../../checklist.md#task-us-preeq-play-01).
+
+The [July fixture](../../../../examples/workbench/upstream/pre-eq-multipart-ranging/README.md)
+documents the captured UCD, ranged bins, packet grouping, assigned grant and the independent
+full-bank and LastUpdate residuals. The [November fixture](../../../../examples/workbench/upstream/pre-eq-packed-snapshots/README.md)
+documents the comparison mask, coverage, controlled one-grant schedule, six polls and
+independent common-bin result. Both use the existing measured Workbench v3 owner.
+The optional measured-plan array `packed_applied_bins` lists every original non-excluded
+physical index exactly once in ascending order. It applies only to whole applied PNM
+banks. Omitting it preserves the contiguous projection. The offline
+`ranging_set` and `ranging_adjust` event sources use the acquisition envelope specified
+in the July inventory. These are additions within measured-experiment v1. Older readers
+that reject unfamiliar fields or operations cannot open these two new examples.
+
+The [PNM adapter](../../../../crates/pnm-input/src/upstream/association/ranging.rs) reads the
+MAC-management DA/SA, LLC header, channel, SID, multipart ordinal, TLV type, inclusive
+range and signed coefficient words. MULPIv3.1 I25 §6.4.6 Table 37 and PHYv3.1 I20
+§7.4.17 (upstream pre-equalization) are the respective message and coefficient references.
+CM-OSSI I27 Tables 77–78 specify the independent PNM fixed-point formats. The acquisition
+transaction label, inferred vendor packing and symbol activation policy are fixture
+associations. The existing [bank and playback owner](../../../../crates/ofdma/src/measurements/pre_eq.rs)
+multiplies the verified raw corresponding-probe bank for a complete ADJUST, then normalizes C
+for the transmitter. Existing partial PNM updates keep their original behavior.
+
+All original files and the reversible identity map stay in the ignored local evidence
+directory. July was checked against all 1,900 integer pairs in each separate SET and
+ADJUST table. November used the zero positions in all 66 channel-matched full-grid
+comparison banks and the stored counts in all 150 packed applied banks. Two separate
+CM aliases and two separate CMTS aliases retain the identity distinctions in the source
+headers. Relative collection clocks survive the transformations. Each example inventory
+covers the exact distributed bytes, including sources nested in the saved project.
+
+The [Rust integration tests](../../../../crates/pnm-input/tests/measured_pre_eq_playback.rs),
+[installed Python test](../../../../bindings/python/tests/test_measured_pre_eq_playback.py) and
+[native Qt review driver](../../../../apps/qt/tests/pre_eq_playback_review.py) cover these fixtures.
+For a clean native run, select a new output directory under the ignored local tree:
+
+```bash
+scripts/cargo-local.sh test --locked -p pnm-input --test measured_pre_eq_playback --test upstream_association --test upstream_pre_eq
+scripts/cargo-local.sh test --locked -p docsis-ofdma --test pre_eq --test api_configured_response
+scripts/qt-desktop.sh build
+xvfb-run -a -s '-screen 0 1600x900x24' python3 apps/qt/tests/pre_eq_playback_review.py docs/development/local/measured-pre-eq/review
+```
+
+Run `python -m unittest bindings/python/tests/test_measured_pre_eq_playback.py` with the locally
+built native wheel installed. In the saved projects, November completed with zero errors
+over 3,072 compared bits. July completed with 2,062 errors over 9,936 compared bits.
+Neither capture supplies the physical channel H that originally prompted correction.
+The coefficient checks and the independent recovered-bit comparisons measure different outcomes.
+
+Local validation on 2026-12-03 covered 18 input-adapter cases, 12 PHY response
+and playback cases, four directional Workbench inventory cases, 11 measured Qt
+model cases, one curated Qt project regression, 20 QML response checks and six
+installed native Python tests. Rust formatting, the affected PHY/adapter Clippy
+checks, the Qt dependency boundary and canonical ARC traceability checks passed.
+The directional inventory registers both projects as independent measured
+50 kHz companions. The exhaustive downstream-only scenario is separately gated.
+The first broad adapter run found a missing inventory entry. After updating the
+manifest, the complete directional inventory suite passed with its existing
+exhaustive case ignored. Validation here covers the affected Linux components.
+
+Native Qt 6.8.3 opened both projects idle at UCID 6, 104.800 MHz carrier zero,
+50 kHz spacing and 2,048 bins. Selecting **Configured transmit correction C**
+and **Correction bank** queried the backend for each activation. The November
+project displayed six banks in order, then saved and reopened with the source
+document byte-for-byte intact and the same execution outcome. Opening a copy
+with an incorrect modem alias identified source 2 and field `pre_eq.cm_mac`;
+the previously loaded session ran successfully afterward. July displayed the
+unity, SET and ADJUST generations in sequence. These response plots show
+configured transmit correction over centered baseband frequency.
+
+The identifier audit covered tracked and new first-party text, paths, embedded
+documents, message addresses, and output digests. The six pre-existing text
+matches in pinned CableLabs references retain their published attribution.
+The [fixture naming skill](../../../../skills/scientific-testing/SKILL.md#oem-and-odm-naming)
+applies to project-authored material. The private originals, re-identification
+map, validation logs and 1600×900 screenshots are under the ignored
+`docs/development/local/measured-pre-eq/` directory. **User implementation
+review remains open.**

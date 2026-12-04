@@ -43,7 +43,7 @@ pub struct PreEqHeader {
     pub cmts_mac: [u8; 6],
     /// Physical bin-zero frequency in hertz.
     pub subcarrier_zero_hz: u32,
-    /// First physical index in the retained contiguous extent.
+    /// First physical bin. Mapping later applied words can require an explicit packed-bin map.
     pub first_active_subcarrier: u16,
     /// Exactly 25 or 50 kHz in this profile.
     pub subcarrier_spacing_khz: u8,

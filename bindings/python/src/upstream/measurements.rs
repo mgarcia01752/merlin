@@ -194,6 +194,11 @@ impl PyPreEqEvent {
 pub(crate) struct PyPreEqPlayback(pub(crate) api::PreEqPlayback);
 #[pymethods]
 impl PyPreEqPlayback {
+    /// Enumerates physical activation symbols and immutable bank IDs in playback order.
+    fn activations(&self) -> Vec<(usize, u64)> {
+        self.0.activations().collect()
+    }
+
     /// Preflights complete synthetic banks, events and explicit probe associations.
     ///
     /// Returns immutable Rust replay; no source advances and failures are atomic.

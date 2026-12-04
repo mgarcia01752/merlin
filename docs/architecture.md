@@ -651,6 +651,15 @@ Existing downstream [input ownership](#pnm-measurement-input-direction),
 [binary/API tests](../crates/pnm-input/tests/high_level_api.rs) and
 [workbench tests](../crates/pnm-input/tests/workbench.rs) remain compatible.
 
+#### Measured Pre-Eq playback
+
+Implementation order under [REQ-US-PNM-03](requirements.md#req-us-pnm-03), [REQ-US-PNM-04](requirements.md#req-us-pnm-04), [REQ-UIU-13](requirements.md#req-uiu-13) and [US-PREEQ-PLAY-01](development/checklist.md#task-us-preeq-play-01):
+
+1. Prepare sanitized source aliases, hashes and independent I/Q evidence. Verify the July UCD and message sequence, and the November sparse mask against the full-grid peers. Record fixture scheduling assumptions separately from decoded fields.
+2. Extend the existing measured association owner in `crates/pnm-input/src/upstream` to project explicitly indexed applied banks. Validate identities, time, order and exact configured coverage before admitting any bank. Verify the six-snapshot plan and reject truncated LastUpdate coverage.
+3. Decode bounded offline multipart RNG-RSP management messages in the same input adapter. Validate identity, SID, transaction provenance, part numbers, bin ranges and application context. Reuse `crates/ofdma/src/measurements/pre_eq.rs` and its original raw-bank complex arithmetic. Verify against independent source tables and malformed groups.
+4. Restore and run each example through the upstream public measured project and the existing Qt Open, Start and Save paths. The Upstream Response dialog selects the configured correction by its actual activation symbol and immutable bank ID. Record executed tests and native review separately. The November UCD, actual MAP, precise activation symbols and the missing LastUpdate tail are evidence gaps.
+
 ### Unified Rust Python and CLI APIs
 
 Active feature detail: [paired Rust/Python convergence](development/features/high-level-api/upstream.md).

@@ -332,6 +332,15 @@ architecture owner identifies concrete implementation/test paths and disposition
   Feature records: [ofdma/channel.md](features/ofdma/channel.md), [ofdma/pre-equalization.md](features/ofdma/pre-equalization.md), [pnm-measurement-inputs/upstream.md](features/pnm-measurement-inputs/upstream.md).
   Acceptance evidence: [23 input cases and 83 core regressions](features/pnm-measurement-inputs/upstream.md#measured-association-acceptance).
 
+<a id="task-us-preeq-play-01"></a>
+- [ ] **US-PREEQ-PLAY-01** Validate packed full-bank snapshots and multipart ranging playback. USER IMPLEMENTATION REVIEW REQUIRED.
+  Requirements: [REQ-US-PNM-03](../requirements.md#req-us-pnm-03), [REQ-US-PNM-04](../requirements.md#req-us-pnm-04), [REQ-UIU-13](../requirements.md#req-uiu-13).
+  Architecture: [Measured Pre-Eq playback](../architecture.md#measured-pre-eq-playback). Dependencies: [INT-PNM-02](#int-pnm-02).
+  Implementation: [capture association](../../crates/pnm-input/src/upstream/association.rs), [effective banks](../../crates/ofdma/src/measurements/pre_eq.rs), [measured project](../../crates/pnm-input/src/project/upstream.rs).
+  Tests: [scientific and rejection cases](../../crates/pnm-input/tests/measured_pre_eq_playback.rs), [Python API](../../bindings/python/tests/test_measured_pre_eq_playback.py), [Qt project review](../../apps/qt/tests/pre_eq_playback_review.py).
+  Acceptance: Validate sanitized alias and byte inventories, 1,900 contiguous July coefficients, six 1,867-coefficient packed banks, independent residuals, transactional failure cases, the visible correction-bank selector and native idle/open/run/save/reopen. User acceptance remains open pending review.
+  Evidence: [capture, numerical and native Qt results](features/pnm-measurement-inputs/upstream.md#measured-channel-6-playback).
+
 <a id="int-rust-01"></a>
 - [x] **INT-RUST-01** Converge typed Rust APIs without downstream breakage.
   Requirements: [REQ-US-API-01](../requirements.md#req-us-api-01), [REQ-COM-API-03](../requirements.md#req-com-api-03), [REQ-COM-API-06](../requirements.md#req-com-api-06), [REQ-DS-API-01](../requirements.md#req-ds-api-01), [REQ-COM-API-07](../requirements.md#req-com-api-07), [REQ-COM-API-09](../requirements.md#req-com-api-09).

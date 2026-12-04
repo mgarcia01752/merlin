@@ -53,6 +53,15 @@ pub enum PreEqOperation {
         /// Unique physical indices and multiplicative factors.
         values: Vec<(usize, Iq)>,
     },
+    /// Multiply a complete, validated ranging command into the original measured base.
+    RangingAdjust {
+        /// Bank used by the corresponding probe.
+        base_bank: u64,
+        /// Verified corresponding probe identity.
+        probe: u64,
+        /// One factor for each non-excluded physical bin.
+        values: Vec<(usize, Iq)>,
+    },
 }
 /// A synthetic event activates a complete derived bank before one useful symbol.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -124,6 +133,11 @@ impl PreEqPlayback {
                     probe,
                     values,
                 }
+                | PreEqOperation::RangingAdjust {
+                    base_bank,
+                    probe,
+                    values,
+                }
                 | PreEqOperation::Adjust {
                     base_bank,
                     probe,
@@ -138,11 +152,22 @@ impl PreEqPlayback {
                     {
                         return Err(invalid("pre_eq.update_base"));
                     }
-                    let mut raw = banks
+                    let base = banks
                         .get(base_bank)
-                        .ok_or_else(|| invalid("pre_eq.future_base"))?
-                        .coefficients()
-                        .to_vec();
+                        .ok_or_else(|| invalid("pre_eq.future_base"))?;
+                    let raw_command =
+                        matches!(event.operation, PreEqOperation::RangingAdjust { .. });
+                    let mut raw = if raw_command {
+                        if values.len()
+                            != config.waveform().numerology().fft_len() - config.excluded().len()
+                        {
+                            return Err(invalid("pre_eq.incomplete_ranging_adjust"));
+                        }
+                        base.raw_coefficients()
+                    } else {
+                        base.coefficients()
+                    }
+                    .to_vec();
                     let mut indices = BTreeSet::new();
                     for &(bin, value) in values {
                         if bin >= raw.len()
@@ -152,7 +177,9 @@ impl PreEqPlayback {
                         {
                             return Err(invalid("pre_eq.update_values"));
                         }
-                        raw[bin] = if matches!(event.operation, PreEqOperation::Adjust { .. }) {
+                        raw[bin] = if raw_command
+                            || matches!(event.operation, PreEqOperation::Adjust { .. })
+                        {
                             raw[bin] * value
                         } else {
                             value
@@ -207,6 +234,15 @@ impl PreEqPlayback {
             &self.effective[count - 1]
         })
     }
+    /// Lists admitted capture IDs at their activation symbols, starting with the reset bank.
+    ///
+    /// # Returns
+    /// A borrowed schedule iterator in playback order. Inspection never advances execution.
+    pub fn activations(&self) -> impl Iterator<Item = (usize, u64)> + '_ {
+        std::iter::once((0, self.initial_id))
+            .chain(self.events.iter().map(|event| (event.symbol, event.id)))
+    }
+
     /// Tests every effective bank for exact unity/excluded-zero compatibility.
     ///
     /// Returns false for any later nonunity event, before execution consumes input.
@@ -285,6 +321,11 @@ impl RetainedPayload for PreEqOperation {
                 probe,
                 values,
             }
+            | Self::RangingAdjust {
+                base_bank,
+                probe,
+                values,
+            }
             | Self::Adjust {
                 base_bank,
                 probe,
@@ -324,6 +365,11 @@ impl PreEqPlayback {
             match operation {
                 PreEqOperation::Snapshot(bank) => bank.compact_report_payload(),
                 PreEqOperation::Initialize {
+                    base_bank: _,
+                    probe: _,
+                    values,
+                }
+                | PreEqOperation::RangingAdjust {
                     base_bank: _,
                     probe: _,
                     values,

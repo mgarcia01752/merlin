@@ -35,6 +35,13 @@ pub enum ApiError {
         /// Byte offset, including the first unavailable position for truncation.
         offset: usize,
     },
+    /// A measured-playback source failed association before the session changed.
+    SourceAssociation {
+        /// Nonzero plan-local capture or event identity.
+        source_id: u64,
+        /// Failing decoded identity, coverage or scheduling field.
+        field: &'static str,
+    },
     /// An optional adapter failed outside scientific domain validation.
     AdapterFailure(&'static str),
     /// Configuration is absent; construction and preview never invent defaults.
@@ -59,6 +66,7 @@ impl ApiError {
                 CaptureFailure::Unsupported => ErrorCode::UnsupportedCapability,
                 CaptureFailure::ResourceLimit => ErrorCode::ResourceLimit,
             },
+            Self::SourceAssociation { .. } => ErrorCode::AssociationFailed,
             Self::AdapterFailure(_) => ErrorCode::Engine,
             Self::MissingSetting => ErrorCode::MissingSetting,
             Self::Serialization(error) => {
@@ -92,6 +100,7 @@ impl ApiError {
                 CaptureFailure::Unsupported => "UnsupportedCapability",
                 CaptureFailure::ResourceLimit => "ResourceLimit",
             },
+            Self::SourceAssociation { .. } => "AssociationFailed",
             Self::AdapterFailure(_) => "Engine",
             Self::MissingSetting => "MissingSetting",
             Self::Serialization(_) => "Serialization",
@@ -126,7 +135,10 @@ impl std::error::Error for ApiError {
         match self {
             Self::Domain(error) => Some(error),
             Self::Serialization(error) => Some(error),
-            Self::MissingSetting | Self::AdapterFailure(_) | Self::Capture { .. } => None,
+            Self::MissingSetting
+            | Self::AdapterFailure(_)
+            | Self::SourceAssociation { .. }
+            | Self::Capture { .. } => None,
         }
     }
 }

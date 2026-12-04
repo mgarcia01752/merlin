@@ -118,6 +118,12 @@ impl PreEqBank {
     pub fn coefficients(&self) -> &[Iq] {
         &self.coefficients
     }
+    /// Borrows the complete coefficient bank before model power normalization.
+    /// # Returns
+    /// Original physical-bin I/Q values used to validate measured update composition.
+    pub fn raw_coefficients(&self) -> &[Iq] {
+        &self.raw
+    }
     /// Returns the immutable coefficient generation actually applied.
     ///
     /// It does not identify a receiver estimate or an RF channel generation.

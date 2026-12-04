@@ -14,7 +14,7 @@ and `.claude/skills/`. No separate PDE checkout is required.
 | Source ownership, conventions, notices and material reuse | [coding-style](coding-style/SKILL.md) |
 | Maintain recurring user commands and their quick reference | [common-commands](common-commands/SKILL.md) |
 | Preview or reclaim development cache space within explicit scope | [disk-cleanup](disk-cleanup/SKILL.md) |
-| Numerical/parser tests, fixtures and acceptance evidence | [scientific-testing](scientific-testing/SKILL.md) |
+| Numerical/parser tests, OEM/ODM-neutral fixtures and acceptance evidence | [scientific-testing](scientific-testing/SKILL.md) |
 | Rust/Python public APIs and saved-workbench compatibility | [public-api](public-api/SKILL.md) |
 | Signal processing and supported implementation states | [docsis-signal-processing](docsis-signal-processing/SKILL.md) |
 | DOCSIS 3.1 PHY I20 evidence | [docsis-phy-3-1-i20](docsis-phy-3-1-i20/SKILL.md) |

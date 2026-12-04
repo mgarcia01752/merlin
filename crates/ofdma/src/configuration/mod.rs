@@ -190,6 +190,14 @@ impl UsConfiguration {
         self.ucd_channel_id
     }
 
+    /// Reads the admitted upstream channel ID and carrier-zero frequency.
+    ///
+    /// # Returns
+    /// The effective UCD tuning in Hz, or None for a baseband-only configuration.
+    pub fn ucd_tuning(&self) -> Option<(u8, u32)> {
+        self.ucd_channel_id.zip(self.ucd_origin_hz)
+    }
+
     /// Borrows the complete retained inventory in original order.
     ///
     /// Querying does not select a profile or begin a run.

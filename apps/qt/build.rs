@@ -121,6 +121,7 @@ fn main() {
                     "qml/validation/CmtsReceiverReviewProbe.qml",
                     "qml/validation/IucSelectionReviewProbe.qml",
                     "qml/validation/CombinedProjectReviewProbe.qml",
+                    "qml/validation/PreEqPlaybackReviewProbe.qml",
                     "qml/validation/SimulationSetupReviewProbe.qml",
                     "qml/validation/ConfiguredRxmerExportProbe.qml",
                     "qml/validation/NativeReviewControls.js",
