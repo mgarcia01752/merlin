@@ -2494,6 +2494,12 @@ and the
   [Design](features/workbench-examples/design.md).
 
   Requirements: [INSTALL-EXAMPLES-01](../requirements.md#ds-install-examples-01).
+  Dependencies: [UI-OPEN-01](#task-ui-open-01) and [UI-MSI-02](#task-ui-msi-02).
+  Implementation: [desktop resource staging](../../tools/packaging/desktop_payload.py) and [Windows installer](../../tools/packaging/windows_desktop.py).
+  Tests: [installed lifecycle](../../scripts/windows/test-installed.ps1) and [native Open and Save As](../../scripts/windows/test-open-picker.ps1).
+  Acceptance: Exercise the installed Windows Start menu shortcut. Launch both the
+  installed and portable executables directly from an unrelated working directory.
+  [Native picker evidence and outstanding review](features/workbench-examples/design.md#windows-native-open-regression).
 
 <a id="task-ch-est-playback-01"></a>
 - [ ] **CH-EST-PLAYBACK-01** Define and validate varying channel-estimate
@@ -2711,6 +2717,15 @@ and the
   independently of the launch directory. [Design](features/workbench-examples/design.md).
 
   Requirements: [UI-OPEN-01](../requirements.md#ds-ui-open-01).
+  Windows regression: verify the isolated native dialog opens the resolved
+  folder from both [WB-OPEN-01](#task-wb-open-01) entries, with cancellation and
+  writable Save As. Track installed acceptance in [INSTALL-EXAMPLES-01](#task-install-examples-01).
+  Architecture: [curated example discovery](../architecture.md#curated-workbench-examples-and-open-location).
+  Dependencies: [WB-OPEN-01](#task-wb-open-01).
+  Implementation: [Windows Shell picker](../../apps/qt/src/platform/windows_file_picker.h) and [process handoff](../../apps/qt/src/platform/native_file_picker.rs).
+  Tests: [directory resolution](../../apps/qt/src/platform/example_directory.rs), [Windows dialog](../../scripts/windows/test-open-picker.ps1) and [GTK dialog](../../tools/testing/gtk_workbench_open.py).
+  Acceptance: Both routes display the curated root and open a relative example. Cancel preserves the loaded configuration and Save As writes to the chosen destination.
+  Evidence: [regression and executed validation](features/workbench-examples/design.md#windows-native-open-regression).
 
 
 Detailed tasks: [UI checklist](ui-checklist.md) and

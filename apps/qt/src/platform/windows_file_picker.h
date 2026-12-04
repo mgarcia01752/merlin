@@ -9,8 +9,11 @@
 #include <windows.h>
 #include <shobjidl.h>
 #include <wrl/client.h>
+#include <QDir>
 #include <QString>
 #include <QUrl>
+#include <QtEnvironmentVariables>
+#include <cstdio>
 
 /**
  * Show Windows Common Item Dialogs in the isolated picker process.
@@ -65,15 +68,29 @@ inline QString chooseWindowsSelection(const QString &title, bool multiple, bool 
             status = chooser->SetDefaultExtension(pnm ? (json ? L"json" : L"bin") : L"merlin.json");
         }
     }
-    const auto initial = QString::fromUtf8(qgetenv("MERLIN_NATIVE_OPEN_DIRECTORY")).toStdWString();
-    if (!save && !initial.empty()) {
-        ComPtr<IShellItem> folder;
-        if (SUCCEEDED(SHCreateItemFromParsingName(initial.c_str(), nullptr, IID_PPV_ARGS(folder.GetAddressOf())))) {
-            chooser->SetFolder(folder.Get());
-        }
-    }
     if (FAILED(status)) {
         return QStringLiteral("ERROR: Cannot configure Windows native file dialog.");
+    }
+    if (!save) {
+        // Rust canonicalizes filesystem paths. Qt converts extended drive and UNC
+        // prefixes to Shell syntax and reads the Windows environment as Unicode.
+        const auto directory = QDir::fromNativeSeparators(qEnvironmentVariable("MERLIN_NATIVE_OPEN_DIRECTORY"));
+        if (!directory.isEmpty()) {
+            ComPtr<IShellItem> initialFolder;
+            HRESULT folderStatus = E_INVALIDARG;
+            if (QDir::isAbsolutePath(directory)) {
+                const auto path = QDir::toNativeSeparators(directory).toStdWString();
+                folderStatus = SHCreateItemFromParsingName(path.c_str(), nullptr, IID_PPV_ARGS(initialFolder.GetAddressOf()));
+                if (SUCCEEDED(folderStatus)) {
+                    folderStatus = chooser->SetFolder(initialFolder.Get());
+                }
+            }
+            if (FAILED(folderStatus)) {
+                // The optional resources may have disappeared since discovery.
+                std::fprintf(stderr, "MERLIN native Open: using the OS default folder (HRESULT 0x%08lx).\n",
+                             static_cast<unsigned long>(folderStatus));
+            }
+        }
     }
     status = chooser->Show(nullptr);
     if (status == HRESULT_FROM_WIN32(ERROR_CANCELLED)) {

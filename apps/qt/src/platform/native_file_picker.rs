@@ -163,6 +163,9 @@ fn select_mode_named(
     #[cfg(target_os = "windows")]
     {
         use std::os::windows::process::CommandExt;
+        // The child's stdout is the selection protocol. Keep Shell fallback
+        // diagnostics on the desktop process's stderr.
+        command.stderr(std::process::Stdio::inherit());
         command.creation_flags(0x0800_0000); // CREATE_NO_WINDOW for the helper.
     }
     let output = command

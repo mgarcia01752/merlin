@@ -164,6 +164,12 @@ marked source checkout, independently of the shell's working directory.
 The former top-level `examples/workbench.merlin.json` is now
 `downstream/single/workbench.merlin.json`. The common examples root is unchanged.
 
+File → Open and Configure WorkBench → Open Existing both start at the common
+examples folder. The default Windows MSI location is
+`C:\Program Files\MERLIN\files\examples\workbench`. A custom installation uses
+the same folder beneath the selected install directory. Use Save As to choose
+a writable folder for your own copy.
+
 The Ubuntu desktop DEB places these examples under
 `/usr/lib/merlin/files/examples/workbench`. The native Open dialog searches the
 following layouts:

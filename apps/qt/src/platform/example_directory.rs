@@ -14,6 +14,9 @@ use std::path::{Path, PathBuf};
 /// An existing examples root marked by `manifest.json`, preferring installed
 /// resources. Returns None when resources are absent; native Open remains usable.
 pub(crate) fn locate(executable: &Path) -> Option<PathBuf> {
+    if !executable.is_absolute() {
+        return None;
+    }
     let directory = executable.parent()?;
     let installed = [
         directory.join("files/examples/workbench"),
@@ -47,7 +50,11 @@ mod tests {
         fs::create_dir_all(&root).unwrap();
         let root = root.canonicalize().unwrap();
         for (layout, executable, resources) in [
-            ("portable", "merlin.exe", "files/examples/workbench"),
+            (
+                "Portable été 日本",
+                "merlin.exe",
+                "files/examples/workbench",
+            ),
             ("linux", "bin/merlin-qt", "share/merlin/examples/workbench"),
             (
                 "macos",
@@ -66,12 +73,14 @@ mod tests {
             assert!(locate(&executable).is_none());
             let resources = prefix.join(resources);
             fs::create_dir_all(&resources).unwrap();
-            fs::write(resources.join("manifest.json"), "{}").unwrap();
             if layout == "source" {
                 fs::write(prefix.join("Cargo.toml"), "").unwrap();
             }
+            assert!(locate(&executable).is_none());
+            fs::write(resources.join("manifest.json"), "{}").unwrap();
             assert_eq!(locate(&executable), Some(resources.canonicalize().unwrap()));
         }
+        assert!(locate(std::path::Path::new("merlin.exe")).is_none());
         fs::remove_dir_all(root).unwrap();
     }
 }

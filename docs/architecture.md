@@ -2847,13 +2847,21 @@ acquisition intervals and a long gap; fixed-symbol hold/interpolation playback
 is an explicit simulation clock. Selection/restore/playback permit 256 files,
 while retaining 64 MiB original bytes and 4,000,000 decoded carrier values.
 
-All native Open dialogs start in this examples root. Rust locates it relative
+The [UI-OPEN-01 requirement](requirements.md#ds-ui-open-01) starts all native Open dialogs in this examples root. Rust locates it relative
 to installed resources or the marked source checkout; the isolated native picker
 receives that directory only for Open. Save destinations keep OS behavior.
-Linux shared-resource, portable and macOS resource layouts are recognized;
-installed desktop delivery and per-OS runtime validation remain pending.
+File → Open and Configure WorkBench → Open Existing use this same route on
+both tabs. At the Windows Shell boundary the picker must preserve Unicode
+and present the resolved absolute directory in Shell filesystem syntax. When
+the directory is unavailable the operating system supplies its default.
+[UI-OPEN-01](development/checklist.md#task-ui-open-01) owns the chooser contract
+and [INSTALL-EXAMPLES-01](development/checklist.md#task-install-examples-01)
+owns installed validation.
+Linux shared-resource, portable and macOS resource layouts are recognized.
+The Ubuntu DEB and Windows MSI ship the example inventory. Native Windows
+chooser acceptance for this correction remains open.
 
-INSTALL-EXAMPLES-01 requires future desktop installers to include the runnable
+[INSTALL-EXAMPLES-01](requirements.md#ds-install-examples-01) requires desktop installers to include the runnable
 manifest/bundles and verify hashes, offline restore and default Open from an
 unrelated working directory. Existing CLI staging copies the examples already;
 that is not desktop installer acceptance. `multi-rxmer-dschan` is a reserved,

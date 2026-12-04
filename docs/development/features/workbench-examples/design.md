@@ -315,3 +315,80 @@ Open/restore on this VM; no screenshot from that attempt is used as evidence.
 No whole-workspace test run, installer or publication was performed. Logs and
 unchanged upstream originals remain under ignored
 `docs/development/local/multi-rxmer-2/`.
+
+
+## Windows native Open regression
+
+[UI-OPEN-01](../../../requirements.md#ds-ui-open-01) owns the initial folder.
+[REQ-WB-OPEN-01](../../../requirements.md#req-wb-open-01) owns both entry
+routes and Cancel. The [architecture](../../../architecture.md#curated-workbench-examples-and-open-location)
+and [installed acceptance task](../../checklist.md#task-install-examples-01)
+cover the shared resolver and platform-specific native dialog.
+
+Reuse the manifest-based `example_directory::locate` resolver, the picker
+process launched by `native_file_picker.rs`, the Open routes in `Main.qml`
+and the installed MSI resource layout. Verify the Windows shell item passed
+to the native dialog, exercise the real initial folder, and retain native OS
+fallback when the optional directory disappears. Acceptance covers a clean
+launch, both direction folders, opening a relative example, cancellation,
+writable Save As and an unrelated launch directory.
+
+The v0.6.0 MSI contains the manifest and both direction folders. File → Open
+and Configure WorkBench → Open Existing both enter the same project loader.
+That loader explicitly sets the discovered directory in the child environment.
+Rust's Windows canonical path carries the extended-length prefix. In an A/B
+test of the published Windows picker under Wine 10, the same existing directory
+produced `E_INVALIDARG` (0x80070057) in `SHCreateItemFromParsingName` with
+the prefix and `S_OK` without it. The first dialog showed Desktop. The second
+showed the bundled examples. The original adapter discarded the folder setup
+result and decoded a narrow environment value as UTF-8.
+
+The [Windows adapter](../../../../apps/qt/src/platform/windows_file_picker.h)
+reads the wide environment and uses pinned Qt's native path conversion for
+drive and UNC paths before creating the Shell item. It checks both the parse
+and `SetFolder` results. When the optional folder cannot be set, the dialog
+still opens and its diagnostic includes the HRESULT. The existing
+[resolver](../../../../apps/qt/src/platform/example_directory.rs) requires an
+absolute executable path and the manifest. The project actions, Save protocol,
+GTK implementation and package layout continue to use their existing owners.
+[Rust canonicalization](https://doc.rust-lang.org/std/fs/fn.canonicalize.html) ·
+[Qt 6.8.3 path conversion](https://github.com/qt/qtbase/blob/v6.8.3/src/corelib/io/qdir.cpp#L895-L901) ·
+[Windows SetFolder](https://learn.microsoft.com/en-us/windows/win32/api/shobjidl_core/nf-shobjidl_core-ifiledialog-setfolder).
+
+Local regression evidence for [UI-OPEN-01](../../checklist.md#task-ui-open-01)
+from the v0.6.0 baseline on December 4, 2026 follows.
+
+Executed: `python3 -m unittest discover -s tools/packaging -p 'test_*.py'` — exit 0 — all 26 packaging tests passed.
+
+Executed: `scripts/qt-desktop.sh check` — exit 0 — Qt formatting, Clippy, the API boundary, 716 Rust tests and 610 QML checks passed. Two opt-in Rust cases for scientific example export and native Python parity artifacts remained ignored. The change affects the desktop picker and its acceptance workflow.
+
+Executed: `bash /evidence/after_utf8.sh` — exit 0 — under Wine the rebuilt Qt 6.8.3 Windows adapter selected a relative downstream example from the relocated Unicode folder. Its returned file URI matched the absolute path, including the accented and Japanese characters. The ordinary Program Files layout also passed. A removed folder emitted 0x80070002 and Cancel returned an empty selection.
+
+Executed: `python3 tools/testing/gtk_workbench_open.py /usr/bin/merlin /usr/lib/merlin/files/examples/workbench local/open-picker-061` — exit 0 — both Open routes in the installed Ubuntu v0.6.0 app displayed downstream and upstream. A relative selection loaded the project. Cancel preserved it and Save As wrote a writable copy with the same sections and transmission settings. Original example bytes were identical.
+
+Executed: `python3 tools/testing/gtk_workbench_open.py apps/qt/target/debug/merlin-qt examples/workbench local/open-picker-061` — exit 0 — the rebuilt checkout passed the same native dialog and project checks. The isolated GTK process received the checkout examples path in both routes.
+
+Executed: `scripts/qt-desktop.sh build` and `python3 tools/testing/gtk_workbench_open.py apps/qt/target/release/merlin-qt examples/workbench local/open-picker-061` — exit 0 — the optimized desktop also passed both native Open routes, Cancel and Save As from a fresh directory.
+
+Executed: `python3 tools/validation/integration_traceability.py` and `python3 -m unittest discover -s tools/validation -p 'test_*traceability.py'` — exit 0 — the integration audit and all 55 traceability tests passed.
+
+Executed: `python3 tools/validation/feature_documentation.py --arc-base d0123544` — exit 0 — the original requirement owners, return links, functional change range and protected history passed the ARC audit.
+
+The Windows adapter's Save dialog returned the chosen user Documents URI under Wine even with an inherited Open hint. All three Windows scripts parsed in PowerShell. Actionlint 1.7.12 reported the same three Ubuntu 26.04 runner-label diagnostics on the original and revised workflow.
+
+The [GTK regression](../../../../tools/testing/gtk_workbench_open.py) takes the executable, expected examples directory and writable evidence directory. It uses a separate working directory and profile on a private display. Run it with `xvfb-run -a dbus-run-session -- python3`, with X11, xdotool and Python AT-SPI available. For a development build, pass `apps/qt/target/release/merlin-qt` and `examples/workbench`.
+
+The [Windows regression](../../../../scripts/windows/test-open-picker.ps1)
+uses UI Automation on the actual helper, verifies its address and both
+direction folders, opens a relative project, then cancels and saves a copy.
+The [Windows build check](../../../../scripts/windows/qt-desktop.ps1) runs this
+against a relocated Unicode path. The [MSI lifecycle](../../../../scripts/windows/test-installed.ps1)
+runs it via the installed Start menu shortcut and directly from an unrelated
+working directory. Before tagging, the
+[Master workflow](../../../../.github/workflows/ci.yml) can be dispatched with
+`windows_msi_review=true` on the pushed correction. Read the resolved paths
+for each route in `picker.txt` in the QML and installer evidence artifacts.
+The release workflow retains its separate tag and publication gates.
+
+**USER WINDOWS IMPLEMENTATION REVIEW REQUIRED.** Native Microsoft Windows
+execution for this correction and interactive Windows 11 review remain open.

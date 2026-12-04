@@ -17,6 +17,7 @@ fn main() {
         String::new()
     };
     if target_os == "windows" {
+        println!("cargo:rerun-if-changed=src/platform/windows_file_picker.h");
         windows_resources();
         for library in ["ole32", "shell32", "uuid"] {
             println!("cargo:rustc-link-lib={library}");

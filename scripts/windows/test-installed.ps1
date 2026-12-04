@@ -88,6 +88,13 @@ function Assert-Installed {
 try {
     Invoke-Msi @('/i', "`"$Msi`"") 'install-default'
     Assert-Installed
+    # The shortcut specifies INSTALLDIR. Also launch the installed binary directly
+    # so the picker must work from the test's unrelated working directory.
+    foreach ($Launcher in "$Menu/MERLIN.lnk", "$Install/merlin-qt.exe") {
+        & powershell.exe -NoProfile -STA -File "$PSScriptRoot/test-open-picker.ps1" `
+            -Launcher $Launcher -Examples "$Install/files/examples/workbench" -Evidence $Logs
+        if ($LASTEXITCODE -ne 0) { throw "Installed Workbench picker failed: $Launcher" }
+    }
     if (Test-Path $Desktop) {
         throw 'Desktop shortcut must default to unchecked'
     }

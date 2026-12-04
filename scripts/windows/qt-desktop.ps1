@@ -110,6 +110,21 @@ if ($Action -eq 'package') {
 if ($LASTEXITCODE -ne 0) {
     throw 'Windows desktop build failed'
 }
+if ($Action -eq 'check') {
+    # Put the actual executable and examples beside one another in a relocated
+    # portable tree. Its DLLs and plugins come from the build SDK on this runner.
+    $Portable = Join-Path "$Root/local" ("Workbench " + [char]0x00e9 + [char]0x65e5 + ' ' + [guid]::NewGuid())
+    New-Item -ItemType Directory -Path "$Portable/files/examples" -Force | Out-Null
+    try {
+        Copy-Item -LiteralPath "$Root/apps/qt/target/debug/merlin-qt.exe" -Destination $Portable
+        Copy-Item -LiteralPath "$Root/examples/workbench" -Destination "$Portable/files/examples" -Recurse
+        & powershell.exe -NoProfile -STA -File "$PSScriptRoot/test-open-picker.ps1" `
+            -Launcher "$Portable/merlin-qt.exe" -Examples "$Portable/files/examples/workbench" -Evidence $QmlLogs
+        if ($LASTEXITCODE -ne 0) { throw 'Relocated Workbench picker failed' }
+    } finally {
+        Remove-Item -LiteralPath $Portable -Recurse -Force
+    }
+}
 if ($Action -eq 'package') {
     $Version = (Get-Content VERSION -Raw).Trim()
     if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$Version") {

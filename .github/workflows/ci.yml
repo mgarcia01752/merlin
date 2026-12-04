@@ -7,7 +7,12 @@ name: Master
       - main
       - master
   pull_request: null
-  workflow_dispatch: null
+  workflow_dispatch:
+    inputs:
+      windows_msi_review:
+        description: Build and test the installed Windows desktop before tagging
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       release:
@@ -244,6 +249,7 @@ jobs:
     env:
       QT_SDK_DIR: ${{ github.workspace }}/local/qt/6.8.3/msvc2022_64
       CARGO_HOME: ${{ github.workspace }}/local/merlin-cargo
+      TEST_WINDOWS_MSI: ${{ (inputs.release && github.ref_type == 'tag') || (github.event_name == 'workflow_dispatch' && inputs.windows_msi_review) }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -277,7 +283,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
       - name: Configure WiX 3.14.1
-        if: inputs.release && github.ref_type == 'tag'
+        if: env.TEST_WINDOWS_MSI == 'true'
         run: |
           $WixBin = Join-Path ${env:ProgramFiles(x86)} 'WiX Toolset v3.14/bin'
           if (!(Test-Path "$WixBin/candle.exe") -or !(Test-Path "$WixBin/light.exe")) {
@@ -291,13 +297,13 @@ jobs:
           }
           "WIX_BIN=$WixBin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Build and package Windows desktop MSI
-        if: inputs.release && github.ref_type == 'tag'
+        if: env.TEST_WINDOWS_MSI == 'true'
         run: ./scripts/windows/qt-desktop.ps1 package
       - name: Verify installed UI, repair and uninstall
-        if: inputs.release && github.ref_type == 'tag'
+        if: env.TEST_WINDOWS_MSI == 'true'
         run: ./scripts/windows/test-installed.ps1
       - name: Retain native packaging and installer evidence
-        if: always() && inputs.release && github.ref_type == 'tag'
+        if: always() && env.TEST_WINDOWS_MSI == 'true'
         uses: actions/upload-artifact@v6
         with:
           name: merlin-windows-installer-evidence
