@@ -9,7 +9,7 @@ Both clients accept the same arguments. Run the following from a MERLIN source d
 ```bash
 cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
 recipe=examples/api/upstream-full-width/50khz/basic.json &&
-measurement=examples/measurements/upstream/full-width-iuc-performance/50khz &&
+measurement=examples/measurements/upstream/rxmer/full-width-iuc-performance/50khz &&
 project=examples/workbench/upstream/full-width-iuc-performance/50khz/master.merlin.json &&
 manifest=examples/api/third-party-upstream-rust/Cargo.toml
 ```

@@ -31,7 +31,13 @@ class ExampleInventoryTests(unittest.TestCase):
 
         ancillary = inventory["ancillary_files"]
         indexes = {ROOT / name for name in ancillary["directory_indexes"]}
-        for workbench in (ROOT / "examples/workbench/upstream").rglob("workbench.merlin.json"):
+        # The manifest distinguishes licensed distribution bundles from their companion projects.
+        workbenches = ROOT / "examples/workbench"
+        manifest = json.loads((workbenches / "manifest.json").read_bytes())
+        for bundle in manifest["bundles"]:
+            if bundle["direction"] != "upstream":
+                continue
+            workbench = workbenches / bundle["workbench"]
             for name in ancillary["every_saved_project_directory"]:
                 indexes.add(workbench.parent / name)
         self.assertTrue(all(path.is_file() for path in indexes))

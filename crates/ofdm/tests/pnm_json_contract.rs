@@ -52,8 +52,8 @@ fn unknown_contract_rejects_before_parsing_and_unknown_envelope_fields_reject() 
 }
 #[test]
 fn actual_fixture_contract_allows_additive_fields_but_rejects_required_field_drift() {
-    let root =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/measurements/single-channel");
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../examples/measurements/downstream/single-channel");
     let mut rxmer: serde_json::Value =
         serde_json::from_slice(&std::fs::read(root.join("rxmer.json")).unwrap()).unwrap();
     let channel = std::fs::read(root.join("channel_estimation.json")).unwrap();

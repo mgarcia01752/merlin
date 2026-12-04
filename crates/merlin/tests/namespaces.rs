@@ -340,9 +340,11 @@ fn shared_precancellation_reaches_both_directions_and_retains_source_context() {
     assert!(common.is_cancelled());
     assert!(upstream.is_cancelled());
     assert!(common::Cancellation::is_cancelled(&upstream));
-    let profile_bytes =
-        include_bytes!("../../../examples/measurements/single-channel/modulation_profile.json");
-    let rxmer_bytes = include_bytes!("../../../examples/measurements/single-channel/rxmer.json");
+    let profile_bytes = include_bytes!(
+        "../../../examples/measurements/downstream/single-channel/modulation_profile.json"
+    );
+    let rxmer_bytes =
+        include_bytes!("../../../examples/measurements/downstream/single-channel/rxmer.json");
     let profile = downstream::Dpd::from_bytes(
         &downstream::NamedCapture::new("profile", profile_bytes.to_vec()).unwrap(),
         downstream::ProfileId::PROFILE_A,

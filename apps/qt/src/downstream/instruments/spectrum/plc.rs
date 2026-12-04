@@ -53,7 +53,7 @@ mod tests {
             .take(48)
             .collect();
         let mut source: Value = serde_json::from_slice(include_bytes!(
-            "../../../../../../examples/measurements/single-channel/modulation_profile.json"
+            "../../../../../../examples/measurements/downstream/single-channel/modulation_profile.json"
         ))
         .unwrap();
         let templates = source["profiles"][0]["schemes"].as_array().unwrap().clone();

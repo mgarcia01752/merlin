@@ -18,7 +18,7 @@ fn draft_and_accepted_binary_original_catalog_json_and_spare_name_are_counted_pa
     let capture = Capture::decode(
         "original.bin".into(),
         include_bytes!(
-            "../../../../../../../examples/measurements/single-channel/modulation_profile.bin"
+            "../../../../../../../examples/measurements/downstream/single-channel/modulation_profile.bin"
         )
         .to_vec(),
     )

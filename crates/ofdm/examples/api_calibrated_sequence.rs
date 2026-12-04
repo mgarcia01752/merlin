@@ -30,14 +30,16 @@ fn observed(electrical: bool) -> Result<FullLoopResult, Box<dyn std::error::Erro
     let profile = Dpd::from_bytes(
         &NamedCapture::new(
             "profile",
-            include_bytes!("../../../examples/measurements/single-channel/modulation_profile.json")
-                .to_vec(),
+            include_bytes!(
+                "../../../examples/measurements/downstream/single-channel/modulation_profile.json"
+            )
+            .to_vec(),
         )?,
         ProfileId::new(0)?,
     )?;
     let transmission = TransmissionConfiguration::new(TransmissionSettings::default())?;
     let mut capture: Value = serde_json::from_slice(include_bytes!(
-        "../../../examples/measurements/single-channel/rxmer.json"
+        "../../../examples/measurements/downstream/single-channel/rxmer.json"
     ))?;
     capture["values"] = json!(vec![CLEAN_REFERENCE_MER_DB; CAPTURED_CARRIER_COUNT]);
     capture["pnm_header"]["capture_time"] = json!(REFERENCE_CAPTURE_TIME_SECONDS);

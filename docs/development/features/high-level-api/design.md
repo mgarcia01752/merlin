@@ -425,7 +425,7 @@ status, FEC counts and BER. No new public API or Qt changes are required.
 ### API-EXAMPLES-11: custom designed RxMER capture
 
 Add matching run_designed_rxmer Rust/Python examples using the user-supplied
-examples/measurements/designed-rxmer/merlin_rxmer_designed.bin. Preserve its
+examples/measurements/downstream/rxmer/designer/merlin_rxmer_designed.bin. Preserve its
 original bytes and adjacent
 .merlin.json recipe/provenance. This is synthetic designer output, not a modem
 measurement; the binary alone does not carry that provenance declaration.
@@ -440,8 +440,8 @@ per-profile status/FEC/BER parity, original hashes, formatting and example Clipp
 
 ### API-EXAMPLES-12: place designed input with shared capture examples
 
-Move the custom binary and unchanged adjacent provenance sidecar into
-examples/measurements/designed-rxmer/. Keep API source under examples/api and
+The original design moved the binary and adjacent provenance sidecar into
+`examples/measurements/designed-rxmer/`. See the [current location](../../../../examples/measurements/downstream/rxmer/designer/README.md). Keep API source under examples/api and
 reuse the existing compatible single-workbench profile. Update path constants,
 current documentation links and measurement indexes. Add a focused collection
 README describing synthetic origin, export quantization and paired-example use.

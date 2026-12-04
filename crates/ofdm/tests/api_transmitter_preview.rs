@@ -13,8 +13,9 @@ use std::{
     sync::atomic::AtomicBool,
     time::{Duration, Instant},
 };
-const PROFILE: &[u8] =
-    include_bytes!("../../../examples/measurements/single-channel/modulation_profile.json");
+const PROFILE: &[u8] = include_bytes!(
+    "../../../examples/measurements/downstream/single-channel/modulation_profile.json"
+);
 fn inputs() -> (TransmissionConfiguration, Dpd, SourceInput) {
     (
         TransmissionConfiguration::new(TransmissionSettings::default()).unwrap(),

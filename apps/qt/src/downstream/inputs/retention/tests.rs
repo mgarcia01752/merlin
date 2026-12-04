@@ -149,8 +149,10 @@ fn actual_json_capacity_map_population_and_all_dimension_arithmetic_are_passive(
 fn inferred_public_frame_and_profile_storage_keep_actual_spare_capacity() {
     let original = NamedCapture::new(
         "rx.json",
-        include_bytes!("../../../../../../examples/measurements/single-channel/rxmer.json")
-            .to_vec(),
+        include_bytes!(
+            "../../../../../../examples/measurements/downstream/single-channel/rxmer.json"
+        )
+        .to_vec(),
     )
     .unwrap();
     let admitted = CaptureLoader::rxmer(&original).unwrap();
@@ -175,7 +177,7 @@ fn inferred_public_frame_and_profile_storage_keep_actual_spare_capacity() {
     let original = NamedCapture::new(
         "profile.json",
         include_bytes!(
-            "../../../../../../examples/measurements/single-channel/modulation_profile.json"
+            "../../../../../../examples/measurements/downstream/single-channel/modulation_profile.json"
         )
         .to_vec(),
     )

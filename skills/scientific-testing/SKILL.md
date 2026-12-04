@@ -242,3 +242,5 @@ need an approved relative-path/size/hash inventory and bounded archive-member ch
 Builds read that inventory without rewriting fixtures; repeatability and installed
 resource discovery require their own evidence. Follow the existing example-folder
 and packaging owners rather than adding a second bundler.
+
+Place shared public measurement fixtures under `examples/measurements/downstream/` or `examples/measurements/upstream/` by family. Document direction, measured or synthetic origin, source hashes, license and the reader or importer. Keep applied corrections distinct from update records. Keep standalone CLI requests in `examples/cli/` and self-contained saved projects in `examples/workbench/`.

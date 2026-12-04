@@ -8,8 +8,9 @@ use crate::downstream::workbench::session;
 use crate::shell::{ApplicationSessions, RetainedResources};
 use merlin::downstream::TransmissionSettings;
 
-const ORIGINAL: &[u8] =
-    include_bytes!("../../../../../examples/measurements/single-channel/modulation_profile.bin");
+const ORIGINAL: &[u8] = include_bytes!(
+    "../../../../../examples/measurements/downstream/single-channel/modulation_profile.bin"
+);
 const TEST_MAXIMUM: RetainedResources = RetainedResources {
     payload_bytes: usize::MAX,
     ordered_entries: usize::MAX,

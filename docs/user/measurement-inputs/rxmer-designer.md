@@ -192,7 +192,7 @@ Workbench **Save** remains the editable recipe/baseline record described above.
 
 ## Use a designed capture from Rust or Python
 
-The [designed-RxMER example collection](../../../examples/measurements/designed-rxmer/README.md)
+The [designed-RxMER example collection](../../../examples/measurements/downstream/rxmer/designer/README.md)
 contains an exported PNM binary and its unchanged recipe/provenance sidecar.
 Matching [Rust and Python API examples](../../../examples/api/README.md#custom-designed-rxmer)
 load that binary, discover all profiles from its compatible modulation-profile

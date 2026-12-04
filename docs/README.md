@@ -66,4 +66,4 @@
 - [Generated Rust/Python API reference](reference/api-reference.md)
 - [Basic Rust API and Basic Python API](user/api/README.md)
 - [Matching Rust/Python examples](../examples/api/README.md), including the
-  [custom designed RxMER collection](../examples/measurements/designed-rxmer/README.md)
+  [custom designed RxMER collection](../examples/measurements/downstream/rxmer/designer/README.md)

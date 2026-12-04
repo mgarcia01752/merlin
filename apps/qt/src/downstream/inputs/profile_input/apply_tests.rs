@@ -7,8 +7,9 @@
 use super::*;
 use crate::downstream::workbench::session::{self, Context};
 use crate::shell::{ApplicationSessions, RetainedResources};
-const ORIGINAL: &[u8] =
-    include_bytes!("../../../../../../examples/measurements/single-channel/modulation_profile.bin");
+const ORIGINAL: &[u8] = include_bytes!(
+    "../../../../../../examples/measurements/downstream/single-channel/modulation_profile.bin"
+);
 fn model() -> ProfileModel {
     let context = Context::for_application(
         ApplicationSessions::new(RetainedResources {

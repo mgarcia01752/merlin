@@ -21,11 +21,11 @@ scripts/cargo-local.sh run -p ofdm-fec-cli --locked -- channel \
   --input examples/cli/channel-awgn.json --output docs/development/local/awgn-channel.json
 
 scripts/cargo-local.sh run -p ofdm-fec-cli --locked -- import-pnm \
-  --input examples/measurements/single-channel/import.json \
+  --input examples/measurements/downstream/single-channel/import.json \
   --output docs/development/local/demo-scenario.json
 
 scripts/cargo-local.sh run -p ofdm-fec-cli --locked -- channel \
-  --input examples/measurements/single-channel/channel-measured.json \
+  --input examples/cli/downstream/single-channel/channel-measured.json \
   --scenario docs/development/local/demo-scenario.json --output docs/development/local/measured-channel.json
 ```
 
@@ -41,7 +41,7 @@ Do not combine measurement selection with another impairment source.
 
 ```bash
 scripts/cargo-local.sh run -p docsis-ofdm-fec --example prepare_impairment_runs --locked -- \
-  examples/measurements/single-channel docs/development/local/lte-sweep
+  examples/measurements/downstream/single-channel docs/development/local/lte-sweep
 
 scripts/cargo-local.sh run -p ofdm-fec-cli --locked -- channel \
   --input docs/development/local/lte-sweep/lte-1rb-request.json \
@@ -108,7 +108,7 @@ Use a separate synthetic stress case to distinguish impairment depth from width:
 ```bash
 scripts/cargo-local.sh run -p docsis-ofdm-fec --release --locked \
   --example prepare_impairment_runs -- \
-  examples/measurements/single-channel docs/development/local/rxmer-stress-12 \
+  examples/measurements/downstream/single-channel docs/development/local/rxmer-stress-12 \
   --stress-mer-db 12
 
 scripts/cargo-local.sh run -p ofdm-fec-cli --release --locked -- channel \
@@ -159,7 +159,7 @@ the wider stress case deliberately changes the affected fraction.
 
 ## View the tested RxMER inputs as binary PNM files
 
-The [binary demo folder](../../../examples/measurements/rxmer-fec-stress/README.md)
+The [binary demo folder](../../../examples/measurements/downstream/rxmer/fec-stress/README.md)
 contains the original baseline and the12,11,10,9dB stress variants. Open each
 `.bin` file in the viewer's single-capture workspace. Every exported sample was
 verified through `pnm-decode` against the corresponding simulation scenario.

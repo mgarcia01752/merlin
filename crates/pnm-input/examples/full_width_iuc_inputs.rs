@@ -289,7 +289,7 @@ mod tests {
     fn shared_binaries_preserve_active_centers_and_the_requested_rxmer_statistics() -> Result<()> {
         for (spacing, first, last, _, _) in RASTERS {
             let folder = Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("../../examples/measurements/upstream/full-width-iuc-performance")
+                .join("../../examples/measurements/upstream/rxmer/full-width-iuc-performance")
                 .join(format!("{spacing}khz"));
             let raw = fs::read(folder.join("synthetic-cmts-rxmer.bin"))?;
             let sidecar: Value =
@@ -347,7 +347,7 @@ mod tests {
             let generated = tempfile::tempdir()?;
             let reproduced = capture(mode, generated.path())?;
             let directory = Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("../../examples/measurements/upstream/full-width-iuc-performance")
+                .join("../../examples/measurements/upstream/rxmer/full-width-iuc-performance")
                 .join(format!("{}khz", mode.spacing_khz));
             assert_eq!(
                 reproduced.original_bytes(),
@@ -364,7 +364,7 @@ mod tests {
             let mode = format!("{spacing}khz");
             let binary = fs::read(
                 examples
-                    .join("measurements/upstream/full-width-iuc-performance")
+                    .join("measurements/upstream/rxmer/full-width-iuc-performance")
                     .join(&mode)
                     .join("synthetic-cmts-rxmer.bin"),
             )?;

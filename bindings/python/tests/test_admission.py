@@ -227,7 +227,7 @@ class NativeAdmissionTests(unittest.TestCase):
             with self.assertRaises(m.ApiError) as context:
                 m.TransmissionConfiguration.from_json(data)
             self.assertEqual(context.exception.code, code)
-        profile = m.DPD.from_file(ROOT / 'examples/measurements/single-channel/modulation_profile.bin', m.ProfileId(0))
+        profile = m.DPD.from_file(ROOT / 'examples/measurements/downstream/single-channel/modulation_profile.bin', m.ProfileId(0))
         self.assertIsNone(accepted.check_profile(profile))
         mismatch = accepted.settings
         mismatch['subcarrier_spacing'] = '50000'

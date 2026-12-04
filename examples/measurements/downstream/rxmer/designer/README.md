@@ -1,6 +1,6 @@
 # Designed RxMER example
 
-[Measurement examples](../README.md) · [API walkthroughs](../../api/README.md#custom-designed-rxmer)
+[Measurement examples](../../../README.md) · [API walkthroughs](../../../../api/README.md#custom-designed-rxmer)
 
 This collection is synthetic MERLIN RxMER Designer output, not a modem
 measurement. The binary and export sidecar are preserved unchanged from the
@@ -16,7 +16,7 @@ The recipe records a 48 dB baseline, -10 dB tilt, 2 dB peak-to-peak ripple at
 contains the result; do not reapply the recipe. Export rounded 7,479 samples,
 clipped none and changed samples by at most approximately 0.125 dB.
 
-Reuse [the compatible modulation profile](../../workbench/downstream/single/modulation-profile.bin)
+Reuse [the compatible modulation profile](../../../../workbench/downstream/single/modulation-profile.bin)
 without copying it. Its exact grid matches all 7,480 samples on channel 34, and
 its decoded hash matches the sidecar's profile hash. The Rust/Python
 `run_designed_rxmer` examples discover all captured profiles and explicitly
@@ -26,3 +26,5 @@ but does not automatically ingest the sidecar; keep both files together.
 
 Binary SHA256: `fb30aa5e96d9e44791718950b732b6748a62c5a5e59a398f1b8783371ec1101c`.
 The sidecar's embedded `file` remains the unchanged sibling basename.
+
+[Downstream RxMER Designer guide](../../../../../docs/user/measurement-inputs/rxmer-designer.md) · [Repository license](../../../../../LICENSE)

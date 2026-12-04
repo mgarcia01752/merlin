@@ -21,8 +21,10 @@ fn independent_rx_response_designer_aliases_and_option_slots_keep_originals_and_
     assert_send::<Model>();
     let rx = Capture::decode(
         "rx.json".into(),
-        include_bytes!("../../../../../../../../examples/measurements/single-channel/rxmer.json")
-            .to_vec(),
+        include_bytes!(
+            "../../../../../../../../examples/measurements/downstream/single-channel/rxmer.json"
+        )
+        .to_vec(),
         true,
     )
     .unwrap();

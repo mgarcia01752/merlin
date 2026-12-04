@@ -24,8 +24,9 @@ const SAMPLE_PREFIX: usize = 3;
 const PREVIEW_SEED: u16 = 7;
 /// Literal source bytes, shared with the native test without conversion.
 const FILE_BYTES: &[u8] = b"\xef\xbb\xbfbounded\0source\r\n";
-const PROFILE: &[u8] =
-    include_bytes!("../../../examples/measurements/single-channel/modulation_profile.json");
+const PROFILE: &[u8] = include_bytes!(
+    "../../../examples/measurements/downstream/single-channel/modulation_profile.json"
+);
 
 /// Emits all three real bounded output paths without an application allocator estimate.
 ///

@@ -36,7 +36,7 @@ def configured():
 class NativeApiTests(unittest.TestCase):
     def test_profile_id_discovery_binary_json_and_errors(self):
         binary_path = FIXTURE / "modulation-profile.bin"
-        decoded_path = ROOT / "examples/measurements/single-channel/modulation_profile.json"
+        decoded_path = ROOT / "examples/measurements/downstream/single-channel/modulation_profile.json"
         for path in (binary_path, decoded_path):
             ids = m.DPD.profile_ids_from_file(path)
             self.assertEqual([profile_id.value for profile_id in ids], [0, 1, 2, 3])
@@ -97,7 +97,7 @@ class NativeApiTests(unittest.TestCase):
 
     def test_content_detection_typed_values_and_provenance(self):
         binary = m.RxMer.from_file(FIXTURE / "rxmer.bin")
-        decoded = m.RxMer.from_file(ROOT / "examples/measurements/single-channel/rxmer.json")
+        decoded = m.RxMer.from_file(ROOT / "examples/measurements/downstream/single-channel/rxmer.json")
         self.assertEqual([v.value if v else None for v in binary.values],
                          [v.value if v else None for v in decoded.values])
         self.assertNotEqual(binary.provenance["original_sha256"],

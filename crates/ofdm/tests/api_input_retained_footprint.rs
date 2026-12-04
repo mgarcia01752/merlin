@@ -7,10 +7,12 @@
 use docsis_ofdm_fec::api::*;
 use std::mem::size_of;
 
-const PROFILE: &[u8] =
-    include_bytes!("../../../examples/measurements/single-channel/modulation_profile.json");
-const CHANNEL: &[u8] =
-    include_bytes!("../../../examples/measurements/single-channel/channel_estimation.json");
+const PROFILE: &[u8] = include_bytes!(
+    "../../../examples/measurements/downstream/single-channel/modulation_profile.json"
+);
+const CHANNEL: &[u8] = include_bytes!(
+    "../../../examples/measurements/downstream/single-channel/channel_estimation.json"
+);
 /// Original captured source ID in the established supported preview fixture.
 const FIXTURE_PROFILE_ID: u8 = 0;
 /// Independent small contiguous sample query; zero selects the whole PSD separately.

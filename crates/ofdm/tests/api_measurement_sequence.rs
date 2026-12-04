@@ -7,11 +7,14 @@
 use docsis_ofdm_fec::{api::*, signal_processing::noise::residual_power_mer};
 use serde_json::{json, Value};
 
-const PROFILE: &[u8] =
-    include_bytes!("../../../examples/measurements/single-channel/modulation_profile.json");
-const RXMER: &[u8] = include_bytes!("../../../examples/measurements/single-channel/rxmer.json");
-const CHANNEL: &[u8] =
-    include_bytes!("../../../examples/measurements/single-channel/channel_estimation.json");
+const PROFILE: &[u8] = include_bytes!(
+    "../../../examples/measurements/downstream/single-channel/modulation_profile.json"
+);
+const RXMER: &[u8] =
+    include_bytes!("../../../examples/measurements/downstream/single-channel/rxmer.json");
+const CHANNEL: &[u8] = include_bytes!(
+    "../../../examples/measurements/downstream/single-channel/channel_estimation.json"
+);
 
 fn profile() -> Dpd {
     Dpd::from_bytes(

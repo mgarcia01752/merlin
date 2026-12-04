@@ -127,16 +127,16 @@ scripts/cargo-local.sh build -p ofdm-fec-cli --release --locked
 mkdir -p docs/development/local/paired-constellation-demo
 
 target/release/ofdm-fec import-pnm \
-  --input examples/measurements/single-channel/import.json \
+  --input examples/measurements/downstream/single-channel/import.json \
   --output docs/development/local/paired-constellation-demo/scenario.json
 
 target/release/ofdm-fec channel \
-  --input examples/measurements/single-channel/channel-constellation.json \
+  --input examples/cli/downstream/single-channel/channel-constellation.json \
   --scenario docs/development/local/paired-constellation-demo/scenario.json \
   --output docs/development/local/paired-constellation-demo/result.json
 ```
 
-The [measured request](../../../examples/measurements/single-channel/channel-constellation.json)
+The [measured request](../../../examples/cli/downstream/single-channel/channel-constellation.json)
 uses3ms, the captured profile0, supplied H and the existing explicit90000-second
 capture tolerance. It exports8192 matched pairs. These capture timestamps differ;
 the tolerance is a demo choice, not an assumption of simultaneous measurements.

@@ -8,9 +8,11 @@ use docsis_ofdm_fec::api::*;
 use serde_json::{json, Value};
 use std::mem::size_of;
 
-const PROFILE: &[u8] =
-    include_bytes!("../../../examples/measurements/single-channel/modulation_profile.json");
-const RXMER: &[u8] = include_bytes!("../../../examples/measurements/single-channel/rxmer.json");
+const PROFILE: &[u8] = include_bytes!(
+    "../../../examples/measurements/downstream/single-channel/modulation_profile.json"
+);
+const RXMER: &[u8] =
+    include_bytes!("../../../examples/measurements/downstream/single-channel/rxmer.json");
 /// Synthetic clean residual fixture in dB, not a normative receiver threshold.
 const CLEAN_FIXTURE_MER_DB: f64 = 80.0;
 /// Existing one-millisecond supported full-loop test window.

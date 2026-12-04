@@ -1,26 +1,12 @@
-# Upstream synthetic measurement inputs
+# Upstream OFDMA measurements
 
-[Measurement index](../README.md) · [Upstream inputs](../../../docs/user/upstream/measurements.md)
-
-These authored synthetic fixtures exercise bounded upstream admission. They are
-not field captures or external interoperability evidence.
-
-| Folder | Use |
+| Collection | Use |
 | --- | --- |
-| `ucd/` | Original management envelopes, starting at DA and excluding CRC. |
-| `rxmer/` | CCAP major2 RxMER headers, exact subgrids and missing readings. |
-| `pre-eq/` | Applied s2.13 and last-update s1.14 complex coefficients. |
-| `measured/` | Complete synthetic capture cohorts and explicit association plans. |
+| [UCD](ucd/README.md) | Decode the channel descriptor and scheduled profiles. |
+| [CMTS RxMER](rxmer/README.md) | Inspect CCAP 25/50 kHz inputs, generate synthetic PNM or reproduce the full-width references. |
+| [CM Pre-Eq](pre-eq/README.md) | Compare the applied correction with the last update. |
+| [Capture association](measured/README.md) | Load the complete synthetic capture cohort and run an admitted plan. |
 
-The separate [synthetic-rxmer](synthetic-rxmer/README.md) folder contains new
-MERLIN generator requests, binaries and provenance for both carrier spacings.
-Those outputs are not part of the historical source inventory below.
+The literal hex and association fixtures originate at source revision `69b38071cd3ebebc4eb96849f82b7871ab8da5ec`, copyright 2026 MORGANA contributors, Apache-2.0. The [source inventory](../../../docs/development/features/ofdma/source-files.json) records the original paths and SHA-256 values. The hex represents the original authored bytes. MERLIN adapted the JSON format identifiers. The generated RxMER collections carry their own MERLIN provenance and hashes.
 
-Origin: the approved source revision
-`69b38071cd3ebebc4eb96849f82b7871ab8da5ec`, Apache-2.0, copyright
-2026 MORGANA contributors. The [per-file inventory](../../../docs/development/features/ofdma/source-files.json)
-records original hashes. Hex fixtures are byte-identical; JSON plans change only
-the configuration/plan format identifiers to the explicit MERLIN schema names.
-Decode tests read hex as octets rather than generating golden data from production
-encoders. Complete measured playback now passes local Rust INT-PNM-02 acceptance. Native
-Python/CLI exposure and final unified regression remain separate gates.
+[Measurement index](../README.md) · [Upstream input guide](../../../docs/user/upstream/measurements.md)

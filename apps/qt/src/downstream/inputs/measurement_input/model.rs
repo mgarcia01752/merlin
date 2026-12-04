@@ -748,7 +748,7 @@ mod tests {
     use super::*;
     fn catalog() -> ProfileCapture {
         merlin::downstream::inputs::CaptureLoader::profile_capture(&merlin::downstream::NamedCapture::new(
-            "dpd", include_bytes!("../../../../../../examples/measurements/single-channel/modulation_profile.json").to_vec()
+            "dpd", include_bytes!("../../../../../../examples/measurements/downstream/single-channel/modulation_profile.json").to_vec()
         ).unwrap()).unwrap()
     }
     fn profile() -> CapturedProfile {
@@ -758,7 +758,7 @@ mod tests {
         Capture::decode(
             "rxmer.bin".into(),
             include_bytes!(
-                "../../../../../../examples/measurements/rxmer-fec-stress/rxmer-baseline.bin"
+                "../../../../../../examples/measurements/downstream/rxmer/fec-stress/rxmer-baseline.bin"
             )
             .to_vec(),
             true,
@@ -772,7 +772,7 @@ mod tests {
         let second = Capture::decode(
             "notch.json".into(),
             include_bytes!(
-                "../../../../../../examples/measurements/single-channel/rxmer-center-notch-12db.json"
+                "../../../../../../examples/measurements/downstream/single-channel/rxmer-center-notch-12db.json"
             )
             .to_vec(),
             true,
@@ -923,7 +923,7 @@ mod tests {
         let response = Capture::decode(
             "channel.json".into(),
             include_bytes!(
-                "../../../../../../examples/measurements/single-channel/channel_estimation.json"
+                "../../../../../../examples/measurements/downstream/single-channel/channel_estimation.json"
             )
             .to_vec(),
             false,
@@ -953,7 +953,7 @@ mod tests {
         let settings = TransmissionSettings::default();
         let mut model = Model::default();
         model.stage(vec![baseline()], true).unwrap();
-        model.stage(vec![Capture::decode("notch.json".into(),include_bytes!("../../../../../../examples/measurements/single-channel/rxmer-center-notch-12db.json").to_vec(),true).unwrap()],true).unwrap();
+        model.stage(vec![Capture::decode("notch.json".into(),include_bytes!("../../../../../../examples/measurements/downstream/single-channel/rxmer-center-notch-12db.json").to_vec(),true).unwrap()],true).unwrap();
         assert!(Model::playback(
             &model.draft_rx,
             &model.options,
@@ -1043,7 +1043,7 @@ mod tests {
     #[test]
     fn public_catalog_unity_preserves_raw_identity_all_legacy_labels_and_source() {
         let mut original: Value = serde_json::from_slice(include_bytes!(
-            "../../../../../../examples/measurements/single-channel/modulation_profile.json"
+            "../../../../../../examples/measurements/downstream/single-channel/modulation_profile.json"
         ))
         .unwrap();
         for profile in original["profiles"].as_array_mut().unwrap() {

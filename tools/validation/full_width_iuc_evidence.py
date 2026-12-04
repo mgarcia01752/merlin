@@ -13,7 +13,7 @@ from statistics import fmean
 ROOT = Path(__file__).resolve().parents[2]
 COLLECTION = "full-width-iuc-performance"
 WORKBENCH = ROOT / "examples/workbench/upstream" / COLLECTION
-MEASUREMENTS = ROOT / "examples/measurements/upstream" / COLLECTION
+MEASUREMENTS = ROOT / "examples/measurements/upstream/rxmer" / COLLECTION
 REQUESTED_BITS = 8 * 1024 * 1024
 BITS_PER_CELL = {9: 11, 10: 10, 11: 9, 12: 8, 13: 4}
 SPACINGS_KHZ = (25, 50)

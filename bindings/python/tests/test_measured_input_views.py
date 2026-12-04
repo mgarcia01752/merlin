@@ -72,7 +72,7 @@ class MeasuredInputViewTests(unittest.TestCase):
     @unittest.skipUnless(os.environ.get('MERLIN_MEASURED_INPUT_VIEW_REFERENCE'), 'Direct Rust process reference required')
     def test_all_unity_fields_and_limits_match_separate_public_rust_process(self):
         root = Path(__file__).resolve().parents[3]
-        capture = m.ProfileCapture.from_bytes('source', (root / 'examples/measurements/single-channel/modulation_profile.json').read_bytes())
+        capture = m.ProfileCapture.from_bytes('source', (root / 'examples/measurements/downstream/single-channel/modulation_profile.json').read_bytes())
         actual = dict(unity={metric: capture.unity_response_preview(0, metric)
                              for metric in ['gain_db', 'phase_degrees', 'real', 'imaginary']},
                       limits=m.RxMerDesign.limits())

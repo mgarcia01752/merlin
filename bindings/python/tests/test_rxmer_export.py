@@ -11,7 +11,7 @@ import unittest
 import merlin as m
 
 ROOT = Path(__file__).resolve().parents[3]
-FIXTURE = ROOT / "examples/measurements/single-channel/rxmer.json"
+FIXTURE = ROOT / "examples/measurements/downstream/single-channel/rxmer.json"
 
 
 class RxmerExportTests(unittest.TestCase):

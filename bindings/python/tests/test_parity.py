@@ -17,7 +17,7 @@ class RustPythonParity(unittest.TestCase):
     def test_every_static_selection_policy_matches_rust(self):
         directory = Path(os.environ["MERLIN_API_PARITY"])
         expected = json.loads((directory / "rust-results.json").read_text())
-        fixture = ROOT / "examples/measurements/single-channel"
+        fixture = ROOT / "examples/measurements/downstream/single-channel"
         dpd = m.DPD.from_file(fixture / "modulation_profile.json", m.ProfileId.PROFILE_A)
         ocd = m.OCD.from_profile(m.ProtocolScope.DOCSIS31, dpd,
                                m.OcdOverrides(bandwidth=m.BandwidthHz(192_000_000)))

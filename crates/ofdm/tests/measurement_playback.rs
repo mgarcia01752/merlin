@@ -17,14 +17,16 @@ fn fixtures() -> (
     let profile = import_profiles(JsonCapture {
         name: "dpd",
         bytes: include_bytes!(
-            "../../../examples/measurements/single-channel/modulation_profile.json"
+            "../../../examples/measurements/downstream/single-channel/modulation_profile.json"
         ),
     })
     .unwrap()
     .remove(0);
     let frame = import_rxmer(JsonCapture {
         name: "rxmer",
-        bytes: include_bytes!("../../../examples/measurements/single-channel/rxmer.json"),
+        bytes: include_bytes!(
+            "../../../examples/measurements/downstream/single-channel/rxmer.json"
+        ),
     })
     .unwrap();
     (profile, frame)
@@ -85,7 +87,7 @@ fn invalid_identity_missing_data_schedule_and_response_are_rejected() {
     let mut response = import_channel(JsonCapture {
         name: "channel",
         bytes: include_bytes!(
-            "../../../examples/measurements/single-channel/channel_estimation.json"
+            "../../../examples/measurements/downstream/single-channel/channel_estimation.json"
         ),
     })
     .unwrap();

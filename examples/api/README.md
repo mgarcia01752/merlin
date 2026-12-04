@@ -50,7 +50,7 @@ scripts/cargo-local.sh run -p pnm-input --example run_single_capture --locked
 
 Cargo registers these source files as examples of `pnm-input`. They use shared
 captures under `examples/workbench/downstream/single` and
-`examples/measurements/single-channel`; no captures are duplicated here.
+`examples/measurements/downstream/single-channel`; no captures are duplicated here.
 The collection examples use `examples/workbench/downstream/multi-rxmer-2`:
 
 ```bash
@@ -158,8 +158,8 @@ receiver mode regardless of the script filename.
 
 ## Custom designed RxMER
 
-Use the supplied [designed binary](../measurements/designed-rxmer/merlin_rxmer_designed.bin) with its
-[recipe and export provenance](../measurements/designed-rxmer/merlin_rxmer_designed.bin.merlin.json):
+Use the supplied [designed binary](../measurements/downstream/rxmer/designer/merlin_rxmer_designed.bin) with its
+[recipe and export provenance](../measurements/downstream/rxmer/designer/merlin_rxmer_designed.bin.merlin.json):
 
 ```bash
 scripts/cargo-local.sh run -p pnm-input --example run_designed_rxmer --release --locked
@@ -239,7 +239,7 @@ executes a simulation or overwrites an existing destination. The
 [generator guide](../../docs/user/upstream/synthetic-rxmer.md) describes commands,
 request schema and limits. Matching requests and generated files for both
 spacings are under
-[synthetic-rxmer](../measurements/upstream/synthetic-rxmer/README.md).
+[synthetic-rxmer](../measurements/upstream/rxmer/generated/README.md).
 
 ## Simulation sessions and timed checks
 

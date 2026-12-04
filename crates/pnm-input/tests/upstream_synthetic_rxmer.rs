@@ -11,9 +11,9 @@ use pnm_input::{
 use serde_json::{json, Value};
 
 const REQUEST: &str =
-    include_str!("../../../examples/measurements/upstream/synthetic-rxmer/us-50khz.json");
+    include_str!("../../../examples/measurements/upstream/rxmer/generated/us-50khz.json");
 const REQUEST_25: &str =
-    include_str!("../../../examples/measurements/upstream/synthetic-rxmer/us-25khz.json");
+    include_str!("../../../examples/measurements/upstream/rxmer/generated/us-25khz.json");
 // Independent Table 410 byte count and physical FFT extents; no production constants.
 const HEADER_BYTES: usize = 297;
 const FFT_25_CARRIERS: usize = 4096;
@@ -106,7 +106,7 @@ fn shipped_synthetic_examples_match_requests_and_provenance() {
     // These generated examples are additional regression fixtures. Independent
     // normative octet expectations remain in literal_header_and_quarter_db_octets_match_ossi.
     let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../examples/measurements/upstream/synthetic-rxmer");
+        .join("../../examples/measurements/upstream/rxmer/generated");
     for name in ["us-25khz", "us-50khz"] {
         let generated = SyntheticRxmerCapture::from_json(
             &std::fs::read_to_string(directory.join(format!("{name}.json"))).unwrap(),

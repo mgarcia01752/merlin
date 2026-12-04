@@ -267,7 +267,7 @@ fn cablelabs_adapted_channel_prepares_without_changing_notch_settings() {
     );
     let mut adapted: Value = serde_json::from_slice(bytes).unwrap();
     let original: Value = serde_json::from_slice(include_bytes!(
-        "../../../examples/measurements/single-channel/channel_estimation.json"
+        "../../../examples/measurements/downstream/single-channel/channel_estimation.json"
     ))
     .unwrap();
     let response: Value = serde_json::from_slice(

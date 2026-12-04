@@ -8,7 +8,7 @@ use std::mem::size_of;
 
 const PROFILE: &[u8] = include_bytes!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../examples/measurements/single-channel/modulation_profile.json"
+    "/../../examples/measurements/downstream/single-channel/modulation_profile.json"
 ));
 
 // Scalar progress anchors only; no new TX window or execution policy.

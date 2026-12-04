@@ -98,7 +98,7 @@ survival after releasing one root. The public cases cover flat/imported inputs,
 original recipe/provenance preservation, exact trailing original whitespace on
 both byte-Arc occurrences, immutable repeated reads, and retained aliases after
 original release. They use existing tracked `designer-flat.json` and
-`examples/measurements/single-channel/{modulation_profile,rxmer}.json`; no fixtures
+`examples/measurements/downstream/single-channel/{modulation_profile,rxmer}.json`; no fixtures
 were copied, changed or fabricated. Test capacity increments are explicit test
 storage quantities, not scientific limits. Overflow propagation is source-audited
 through the existing checked common walkers; no unsafe or impossible allocation

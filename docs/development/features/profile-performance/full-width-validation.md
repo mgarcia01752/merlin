@@ -32,10 +32,10 @@ The population SD is fitted after removing the mean and linear trend against phy
 
 | Capture / verification | PNM SHA-256 |
 | --- | --- |
-| [25 kHz binary](../../../../examples/measurements/upstream/full-width-iuc-performance/25khz/synthetic-cmts-rxmer.bin) · [verification](../../../../examples/measurements/upstream/full-width-iuc-performance/25khz/verification.json) | `bed2e5408479b8a26b5d10376e5797c7f0b128fcc96b32a635f3fdb18e171d5b` |
-| [50 kHz binary](../../../../examples/measurements/upstream/full-width-iuc-performance/50khz/synthetic-cmts-rxmer.bin) · [verification](../../../../examples/measurements/upstream/full-width-iuc-performance/50khz/verification.json) | `a30b66a4d6fa812c07e3b661f68dfc64e50290016adedb8b9a9ee5b76fff68a4` |
+| [25 kHz binary](../../../../examples/measurements/upstream/rxmer/full-width-iuc-performance/25khz/synthetic-cmts-rxmer.bin) · [verification](../../../../examples/measurements/upstream/rxmer/full-width-iuc-performance/25khz/verification.json) | `bed2e5408479b8a26b5d10376e5797c7f0b128fcc96b32a635f3fdb18e171d5b` |
+| [50 kHz binary](../../../../examples/measurements/upstream/rxmer/full-width-iuc-performance/50khz/synthetic-cmts-rxmer.bin) · [verification](../../../../examples/measurements/upstream/rxmer/full-width-iuc-performance/50khz/verification.json) | `a30b66a4d6fa812c07e3b661f68dfc64e50290016adedb8b9a9ee5b76fff68a4` |
 
-Regeneration, decoded quarter-dB values, original-byte hashes and independently restored saved inputs are checked by the [scientific fixture tests](../../../../crates/pnm-input/examples/full_width_iuc_inputs.rs). Maximum / RMS quantization errors are 0.124867 / 0.072247 dB for 25 kHz and 0.124960 / 0.072311 dB for 50 kHz. Only active carrier centers have samples. [Measurement inputs and reproduction commands](../../../../examples/measurements/upstream/full-width-iuc-performance/README.md).
+Regeneration, decoded quarter-dB values, original-byte hashes and independently restored saved inputs are checked by the [scientific fixture tests](../../../../crates/pnm-input/examples/full_width_iuc_inputs.rs). Maximum / RMS quantization errors are 0.124867 / 0.072247 dB for 25 kHz and 0.124960 / 0.072311 dB for 50 kHz. Only active carrier centers have samples. [Measurement inputs and reproduction commands](../../../../examples/measurements/upstream/rxmer/full-width-iuc-performance/README.md).
 
 Executed: `scripts/cargo-local.sh test --release --locked -p pnm-input --example full_width_iuc_inputs` — exit 0 — 3 tests passed for the two deterministic references and ten restored sessions.
 

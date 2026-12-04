@@ -168,8 +168,9 @@ mod tests {
     }
     #[test]
     fn imported_recipe_preserves_baseline_and_applies_once() {
-        let original =
-            include_bytes!("../../../../examples/measurements/single-channel/rxmer.json");
+        let original = include_bytes!(
+            "../../../../examples/measurements/downstream/single-channel/rxmer.json"
+        );
         let baseline =
             CaptureLoader::rxmer(&NamedCapture::new("baseline", original.to_vec()).unwrap())
                 .unwrap();

@@ -11,7 +11,7 @@ import unittest
 from merlin.upstream import ApiError, ConfigurationDocument, ErrorCode, SyntheticRxmerCapture
 
 ROOT = Path(__file__).resolve().parents[3]
-REQUESTS = ROOT / "examples/measurements/upstream/synthetic-rxmer"
+REQUESTS = ROOT / "examples/measurements/upstream/rxmer/generated"
 
 
 class UpstreamRxmerDesignTests(unittest.TestCase):

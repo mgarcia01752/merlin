@@ -69,10 +69,10 @@ To reproduce, import the existing single-channel fixtures, then run:
 ```bash
 mkdir -p docs/development/local/pilot-receiver-demo
 target/release/ofdm-fec import-pnm \
-  --input examples/measurements/single-channel/import.json \
+  --input examples/measurements/downstream/single-channel/import.json \
   --output docs/development/local/pilot-receiver-demo/scenario.json
 target/release/ofdm-fec channel \
-  --input examples/measurements/single-channel/channel-pilot-estimated.json \
+  --input examples/cli/downstream/single-channel/channel-pilot-estimated.json \
   --scenario docs/development/local/pilot-receiver-demo/scenario.json \
   --output docs/development/local/pilot-receiver-demo/result.json
 ```

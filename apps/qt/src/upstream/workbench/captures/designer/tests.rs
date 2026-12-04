@@ -414,7 +414,7 @@ fn measured_designer_uses_the_captured_ucd_tuning_over_the_original_generic_pres
 
 fn bound_fixture(kind: &str, first_db: f64) -> Value {
     const DESIGN: &str = include_str!(
-        "../../../../../../../examples/measurements/upstream/synthetic-rxmer/design-us-50khz.json"
+        "../../../../../../../examples/measurements/upstream/rxmer/generated/design-us-50khz.json"
     );
     let mut input: Value = serde_json::from_str(DESIGN).unwrap();
     input["source"] =

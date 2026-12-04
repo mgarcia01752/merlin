@@ -19,23 +19,28 @@ class PackageTests(unittest.TestCase):
     def test_capture_checkout_preserves_bytes_with_windows_autocrlf(self):
         """Keep provenance and embedded originals exact under Windows Git settings."""
         source = Path(__file__).resolve().parents[2]
-        relative = Path("examples/workbench/downstream/cl-192mhz-8mhz-notch/modulation_profile.json")
-        original = (source / relative).read_bytes()
+        paths = (
+            Path("examples/workbench/downstream/cl-192mhz-8mhz-notch/modulation_profile.json"),
+            Path("examples/measurements/downstream/single-channel/rxmer.json"),
+            Path("examples/cli/downstream/channel-widths/24mhz/channel-profile-0.json"),
+        )
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            checkout = root / "checkout"
-            checkout.mkdir()
+            checkout = Path(directory)
             (checkout / ".gitattributes").write_bytes((source / ".gitattributes").read_bytes())
-            (checkout / relative).parent.mkdir(parents=True)
-            (checkout / relative).write_bytes(original)
             subprocess.run(["git", "init", "--quiet"], cwd=checkout, check=True)
             git = ["git", "-c", "core.autocrlf=true"]
-            subprocess.run([*git, "add", ".gitattributes", relative.as_posix()],
-                           cwd=checkout, check=True, capture_output=True)
-            (checkout / relative).unlink()
-            subprocess.run([*git, "checkout-index", "--force", relative.as_posix()],
-                           cwd=checkout, check=True, capture_output=True)
-            self.assertEqual((checkout / relative).read_bytes(), original)
+            for relative in paths:
+                with self.subTest(relative=relative):
+                    original = (source / relative).read_bytes()
+                    staged = checkout / relative
+                    staged.parent.mkdir(parents=True, exist_ok=True)
+                    staged.write_bytes(original)
+                    subprocess.run([*git, "add", ".gitattributes", relative.as_posix()],
+                                   cwd=checkout, check=True, capture_output=True)
+                    staged.unlink()
+                    subprocess.run([*git, "checkout-index", "--force", relative.as_posix()],
+                                   cwd=checkout, check=True, capture_output=True)
+                    self.assertEqual(staged.read_bytes(), original)
 
     def test_existing_output_preserved(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -78,6 +83,13 @@ class PackageTests(unittest.TestCase):
                          "docs/user/upstream/cli.md", "docs/user/python/upstream.md"):
                 self.assertTrue((resources / name).is_file(), name)
             source_examples = Path(__file__).resolve().parents[2] / "examples"
+            for name in ("measurements", "cli/downstream"):
+                source = source_examples / name
+                delivered = resources / "examples" / name
+                files = {f.relative_to(source) for f in source.rglob("*") if f.is_file()}
+                self.assertEqual(files, {f.relative_to(delivered) for f in delivered.rglob("*") if f.is_file()})
+                for relative in files:
+                    self.assertEqual((source / relative).read_bytes(), (delivered / relative).read_bytes(), relative)
             for spacing in (25, 50):
                 for loading in ("uniform", "mixed"):
                     recipe = Path("cli/upstream") / f"basic-{loading}-{spacing}khz.json"
@@ -93,6 +105,7 @@ class PackageTests(unittest.TestCase):
             ])
             advertised = [path for bundle in manifest['bundles']
                           for path in [bundle['workbench'], *bundle.get('companions', [])]]
+            advertised.extend(manifest["combined_projects"])
             self.assertCountEqual(advertised, [str(path.relative_to(examples))
                                               for path in examples.rglob('*.merlin.json')])
             original_examples = source_examples / 'workbench'

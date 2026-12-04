@@ -29,8 +29,10 @@ fn request_with_transmission(
     let profile = Dpd::from_bytes(
         &NamedCapture::new(
             "profile",
-            include_bytes!("../../../examples/measurements/single-channel/modulation_profile.json")
-                .to_vec(),
+            include_bytes!(
+                "../../../examples/measurements/downstream/single-channel/modulation_profile.json"
+            )
+            .to_vec(),
         )
         .unwrap(),
         ProfileId::new(0).unwrap(),
@@ -38,7 +40,7 @@ fn request_with_transmission(
     .unwrap();
     let transmission = TransmissionConfiguration::new(settings).unwrap();
     let mut capture: Value = serde_json::from_slice(include_bytes!(
-        "../../../examples/measurements/single-channel/rxmer.json"
+        "../../../examples/measurements/downstream/single-channel/rxmer.json"
     ))
     .unwrap();
     capture["values"] = json!(vec![80.0; 7480]);
@@ -1291,8 +1293,9 @@ fn calibrated_ordered_frames_preserve_legacy_sequence_units_power_and_error_cont
 #[test]
 fn configured_physical_layout_preserves_source_catalog_identity_and_original_fft_grid() {
     let transmission = TransmissionConfiguration::new(TransmissionSettings::default()).unwrap();
-    let bytes =
-        include_bytes!("../../../examples/measurements/single-channel/modulation_profile.json");
+    let bytes = include_bytes!(
+        "../../../examples/measurements/downstream/single-channel/modulation_profile.json"
+    );
     let profile = Dpd::from_bytes(
         &NamedCapture::new("source", bytes.to_vec()).unwrap(),
         ProfileId::new(0).unwrap(),

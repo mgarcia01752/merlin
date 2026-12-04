@@ -31,12 +31,12 @@ From the repository root, using new output paths:
 ```bash
 scripts/cargo-local.sh run -p docsis-ofdm-fec --release --locked \
   --example prepare_impairment_runs -- \
-  examples/measurements/single-channel docs/development/local/export-rxmer-11 \
+  examples/measurements/downstream/single-channel docs/development/local/export-rxmer-11 \
   --stress-mer-db 11
 
 scripts/cargo-local.sh run -p docsis-ofdm-fec --release --locked \
   --example export_rxmer_pnm -- \
-  examples/measurements/rxmer-fec-stress/rxmer-baseline.bin \
+  examples/measurements/downstream/rxmer/fec-stress/rxmer-baseline.bin \
   docs/development/local/export-rxmer-11/rxmer-stress-scenario.json \
   docs/development/local/rxmer-stress-11db.bin
 
@@ -50,3 +50,5 @@ destinations. It is a fixture tool, not a production binary-input adapter.
 
 Acknowledgment: PyPNM - Proactive Network Maintenance Toolkit.
 Original source attribution and license are retained in `NOTICE` and `LICENSE`.
+
+[Downstream impairment experiments](../../../../../docs/user/impairments/experiments.md) · [Binary hashes](provenance.json)

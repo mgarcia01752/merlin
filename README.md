@@ -122,12 +122,13 @@ The upstream Designer opens on the loaded 50 kHz capture, from 85.600 to 180.350
 ## Measurements and demos
 
 - [File payloads](docs/user/simulation/file-source/README.md): send exact text/binary bytes, optionally append finite PRBS15 fill, and export recovered bytes.
+- [Measurement examples](examples/measurements/README.md) by direction: [downstream OFDM](examples/measurements/downstream/README.md) and [upstream OFDMA](examples/measurements/upstream/README.md).
 - [PNM input guide](docs/user/measurement-inputs/README.md): supported capture types, decoded JSON and file limits.
 - [Impairment experiments](docs/user/impairments/experiments.md): reproduce the RxMER sweeps and inspect FEC outcomes.
 - [Paired constellations](docs/user/impairments/paired-constellation.md): export matched payload I/Q before and after equalization; includes an actual measured-response plot.
 - [Receiver Channel Estimation](docs/user/receiver-estimation/README.md): independent pilot estimation, protected analyzers and bounded timing search.
 - [Temporal measurements](docs/user/impairments/measurement-timeline.md) and [mixed profiles](docs/user/payload-transport/applied-profiles.md): explicit playback and variable-width coding.
-- [Binary RxMER demos](examples/measurements/rxmer-fec-stress/README.md): baseline plus 12, 11, 10 and 9 dB stress cases for external viewing.
+- [Binary RxMER demos](examples/measurements/downstream/rxmer/fec-stress/README.md): baseline plus 12, 11, 10 and 9 dB stress cases for external viewing.
 
 ## Documentation
 

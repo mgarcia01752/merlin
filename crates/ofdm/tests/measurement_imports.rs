@@ -11,7 +11,9 @@ use docsis_ofdm_fec::scenario::{
 fn standalone_imports_and_bounded_view_preserve_nulls_grid_and_projection_units() {
     let frame = import_rxmer(JsonCapture {
         name: "rxmer",
-        bytes: include_bytes!("../../../examples/measurements/single-channel/rxmer.json"),
+        bytes: include_bytes!(
+            "../../../examples/measurements/downstream/single-channel/rxmer.json"
+        ),
     })
     .unwrap();
     let before = frame.mer_db.clone();
@@ -43,7 +45,9 @@ fn standalone_imports_and_bounded_view_preserve_nulls_grid_and_projection_units(
     assert_eq!(response_value(None, ResponseMetric::Real), None);
     assert!(import_channel(JsonCapture {
         name: "wrong",
-        bytes: include_bytes!("../../../examples/measurements/single-channel/rxmer.json")
+        bytes: include_bytes!(
+            "../../../examples/measurements/downstream/single-channel/rxmer.json"
+        )
     })
     .is_err());
 }

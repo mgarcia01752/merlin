@@ -31,7 +31,7 @@ fn text(value: &str) -> String {
 
 fn fixture() -> Prepared {
     let mut original: Value = serde_json::from_slice(include_bytes!(
-        "../../../../../../examples/measurements/single-channel/rxmer.json"
+        "../../../../../../examples/measurements/downstream/single-channel/rxmer.json"
     ))
     .unwrap();
     original["values"][MISSING_READING_INDEX] = Value::Null;

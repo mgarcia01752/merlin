@@ -5,5 +5,6 @@
 # Captures and saved workbenches retain exact bytes and provenance hashes.
 /examples/workbench/** -text
 /examples/measurements/** -text
+/examples/cli/downstream/**/*.json -text
 # Preserve the original decoder, fixture and legal bytes on every checkout.
 /third-party/pnm/** -text

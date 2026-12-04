@@ -12,7 +12,7 @@ import merlin as root
 import merlin.downstream as m
 import merlin.merlin as legacy
 
-FIXTURES = Path(__file__).resolve().parents[3] / 'examples/measurements/single-channel'
+FIXTURES = Path(__file__).resolve().parents[3] / 'examples/measurements/downstream/single-channel'
 
 
 def profile():

@@ -208,7 +208,7 @@ mod tests {
         assert_eq!(capture.decoded_hash, public.frame().source.sha256);
         assert_ne!(frame.source.sha256, public.frame().source.sha256);
         let mut source: Value = serde_json::from_slice(include_bytes!(
-            "../../../../../../examples/measurements/single-channel/rxmer.json"
+            "../../../../../../examples/measurements/downstream/single-channel/rxmer.json"
         ))
         .unwrap();
 

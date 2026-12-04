@@ -6,10 +6,12 @@
 #![cfg(feature = "native-input")]
 use merlin::{downstream, upstream};
 
-const PROFILE: &[u8] =
-    include_bytes!("../../../examples/measurements/single-channel/modulation_profile.bin");
-const DECODED_PROFILE: &[u8] =
-    include_bytes!("../../../examples/measurements/single-channel/modulation_profile.json");
+const PROFILE: &[u8] = include_bytes!(
+    "../../../examples/measurements/downstream/single-channel/modulation_profile.bin"
+);
+const DECODED_PROFILE: &[u8] = include_bytes!(
+    "../../../examples/measurements/downstream/single-channel/modulation_profile.json"
+);
 const WORKBENCH: &[u8] =
     include_bytes!("../../../examples/workbench/downstream/single/workbench.merlin.json");
 
@@ -333,7 +335,8 @@ fn facade_full_loop_preparation_and_precancel_preserve_native_inputs() {
     let measurement = inputs::CaptureLoader::rxmer(
         &NamedCapture::new(
             "rxmer",
-            include_bytes!("../../../examples/measurements/single-channel/rxmer.json").to_vec(),
+            include_bytes!("../../../examples/measurements/downstream/single-channel/rxmer.json")
+                .to_vec(),
         )
         .unwrap(),
     )

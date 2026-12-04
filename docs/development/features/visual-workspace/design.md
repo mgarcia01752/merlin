@@ -390,7 +390,7 @@ PNM Viewer Toolkit, pinned by Git revision 5fbd5561f3e06b73486546b5ffa520279080a
 in the Qt manifest/lockfile. Cargo fetches its source into an ignored local cache;
 no decoder source is vendored in MERLIN. Original notices are preserved under
 apps/qt/third-party/. There is no runtime viewer checkout dependency. The sanitized binary demo matches the hash already recorded
-in examples/measurements/single-channel/provenance.json. Never overwrite inputs.
+in examples/measurements/downstream/single-channel/provenance.json. Never overwrite inputs.
 
 A dedicated Rust Qt adapter bounds file reads (16 MiB) and retains original bytes
 for accepted/draft input. Loading stages a capture and profile ID; Apply validates

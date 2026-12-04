@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Desktop package identity, no-clobber and workflow delivery contracts."""
+import json
 import tempfile
 from pathlib import Path
 import unittest
@@ -68,7 +69,19 @@ class DesktopTests(unittest.TestCase):
                 self.assertTrue((destination / 'workbench/downstream' / name / 'workbench.merlin.json').is_file())
             for name in ('ideal-25khz', 'ideal-50khz', 'synthetic-rxmer-25khz', 'synthetic-rxmer-50khz', 'basic-mixed-50khz'):
                 self.assertTrue((destination / 'workbench/upstream' / name / 'workbench.merlin.json').is_file())
-            self.assertTrue((destination / 'measurements/single-channel/rxmer.json').is_file())
+            source = ROOT / 'examples/measurements'
+            delivered = destination / 'measurements'
+            self.assertEqual({item.name for item in delivered.iterdir()}, {'README.md', 'downstream', 'upstream'})
+            files = {item.relative_to(source) for item in source.rglob('*') if item.is_file()}
+            self.assertEqual(files, {item.relative_to(delivered) for item in delivered.rglob('*') if item.is_file()})
+            for relative in files:
+                self.assertEqual((source / relative).read_bytes(), (delivered / relative).read_bytes(), relative)
+            for direction in ('downstream', 'upstream'):
+                self.assertIn(f'measurements/{direction}/README.md', (destination / 'README.md').read_text())
+            for provenance in (destination / 'workbench/downstream').glob('*/provenance.json'):
+                for item in json.loads(provenance.read_bytes())['files']:
+                    if 'source_provenance' in item:
+                        self.assertTrue((provenance.parent / item['source_provenance']).is_file(), item)
             with self.assertRaises(FileExistsError):
                 copy_examples(destination)
 

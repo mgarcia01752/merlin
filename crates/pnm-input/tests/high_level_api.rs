@@ -15,11 +15,14 @@ use std::sync::atomic::AtomicBool;
 fn input(name: &str, bytes: &[u8]) -> NamedCapture {
     NamedCapture::new(name, bytes.to_vec()).unwrap()
 }
-const PROFILE: &[u8] =
-    include_bytes!("../../../examples/measurements/single-channel/modulation_profile.json");
-const RX: &[u8] = include_bytes!("../../../examples/measurements/single-channel/rxmer.json");
-const CH: &[u8] =
-    include_bytes!("../../../examples/measurements/single-channel/channel_estimation.json");
+const PROFILE: &[u8] = include_bytes!(
+    "../../../examples/measurements/downstream/single-channel/modulation_profile.json"
+);
+const RX: &[u8] =
+    include_bytes!("../../../examples/measurements/downstream/single-channel/rxmer.json");
+const CH: &[u8] = include_bytes!(
+    "../../../examples/measurements/downstream/single-channel/channel_estimation.json"
+);
 fn profile() -> Dpd {
     Dpd::from_bytes(&input("profile", PROFILE), ProfileId::PROFILE_A).unwrap()
 }

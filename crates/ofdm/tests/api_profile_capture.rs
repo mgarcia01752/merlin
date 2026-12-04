@@ -10,8 +10,9 @@ use docsis_ofdm_fec::{
 };
 use serde_json::{json, Value};
 
-const PROFILE: &[u8] =
-    include_bytes!("../../../examples/measurements/single-channel/modulation_profile.json");
+const PROFILE: &[u8] = include_bytes!(
+    "../../../examples/measurements/downstream/single-channel/modulation_profile.json"
+);
 
 fn scheme(code: u8, name: &str, bits: Option<u8>, role: &str) -> Value {
     json!({"schema_type":"range","num_subcarriers":1,"modulation_order_code":code,"modulation_order":name,"bit_loading":bits,"carrier_type":role})

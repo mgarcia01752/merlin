@@ -162,7 +162,7 @@ def main():
         for prefix, arguments in (('us', []), ('design-us', ['--design'])):
             for spacing in (25, 50):
                 name = f'{prefix}-{spacing}khz'
-                request = ROOT / 'examples/measurements/upstream/synthetic-rxmer' / (name + '.json')
+                request = ROOT / 'examples/measurements/upstream/rxmer/generated' / (name + '.json')
                 reference = run([*cargo, 'run', '-p', 'pnm-input', '--example',
                     'generate_upstream_rxmer', '--locked', '--', *arguments, str(request),
                     str(generated / name)], output, environment, 'synthetic-rxmer-' + name,

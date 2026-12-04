@@ -121,7 +121,7 @@ mod tests {
     #[test]
     fn originals_and_dormant_file_seed_fill_remain_distinct() {
         let profile = json!({"profile_id":0,"file":encode("original.bin",include_bytes!(
-            "../../../../../examples/measurements/single-channel/modulation_profile.bin"))});
+            "../../../../../examples/measurements/downstream/single-channel/modulation_profile.bin"))});
         // Zero seeds/target are intentionally dormant in file mode without append.
         let mut source = json!({"file":encode("payload.bin",b"\0exact\r\n"),"options":{
             "mode":"file","seed":0,"append":false,"target_bits":0,"fill_seed":0}});
@@ -136,7 +136,7 @@ mod tests {
         assert_eq!(
             admitted.capture.provenance().original_bytes(),
             include_bytes!(
-                "../../../../../examples/measurements/single-channel/modulation_profile.bin"
+                "../../../../../examples/measurements/downstream/single-channel/modulation_profile.bin"
             )
         );
         source["options"]["append"] = json!(true);

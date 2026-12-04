@@ -11,7 +11,7 @@ import unittest
 import merlin.downstream as m
 
 ROOT = Path(__file__).resolve().parents[3]
-FIXTURES = ROOT / 'examples/measurements/single-channel'
+FIXTURES = ROOT / 'examples/measurements/downstream/single-channel'
 
 
 class MeasurementPreviewTests(unittest.TestCase):

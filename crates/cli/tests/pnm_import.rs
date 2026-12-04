@@ -11,7 +11,7 @@ fn fixtures() -> PathBuf {
         .ancestors()
         .nth(2)
         .unwrap()
-        .join("examples/measurements/single-channel")
+        .join("examples/measurements/downstream/single-channel")
 }
 #[test]
 fn actual_import_command_hashes_exact_json_and_refuses_clobber_and_bad_epochs() {
@@ -111,7 +111,11 @@ fn synthetic_width_profile(width: u32, profile: u8) {
         .join(format!("result-{width}-{profile}.json"));
     let executed = Command::new(env!("CARGO_BIN_EXE_ofdm-fec"))
         .args(["channel", "--input"])
-        .arg(input.join(format!("channel-profile-{profile}.json")))
+        .arg(
+            Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../examples/cli/downstream/channel-widths")
+                .join(format!("{width}mhz/channel-profile-{profile}.json")),
+        )
         .arg("--output")
         .arg(&result)
         .output()

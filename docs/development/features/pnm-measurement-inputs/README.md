@@ -7,7 +7,7 @@
 
 Original sanitized binary captures and their upstream license, NOTICE and provenance
 are retained under originals/. Shared decoded JSON and generation instructions
-are under examples/measurements/single-channel/. Source timestamps differ; these
+are under examples/measurements/downstream/single-channel/. Source timestamps differ; these
 files do not establish contemporaneous channel conditions.
 
 ## Upstream adapter ownership

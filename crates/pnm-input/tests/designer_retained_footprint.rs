@@ -8,9 +8,11 @@ use pnm_input::{RxMerDesign, RxMerDesignPosition, RxmerRecipe};
 use std::mem::size_of;
 
 const SAVED: &[u8] = include_bytes!("fixtures/designer-flat.json");
-const PROFILE: &[u8] =
-    include_bytes!("../../../examples/measurements/single-channel/modulation_profile.json");
-const RXMER: &[u8] = include_bytes!("../../../examples/measurements/single-channel/rxmer.json");
+const PROFILE: &[u8] = include_bytes!(
+    "../../../examples/measurements/downstream/single-channel/modulation_profile.json"
+);
+const RXMER: &[u8] =
+    include_bytes!("../../../examples/measurements/downstream/single-channel/rxmer.json");
 /// Original fixture profile identity, independent of generated/transmitted profile admission.
 const PROFILE_ID: u8 = 0;
 /// Explicit synthetic baseline dB for this metadata-only input fixture.

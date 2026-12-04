@@ -544,13 +544,13 @@ mod tests {
         let profile = encode(
             "modulation_profile.bin",
             include_bytes!(
-                "../../../../../examples/measurements/single-channel/modulation_profile.bin"
+                "../../../../../examples/measurements/downstream/single-channel/modulation_profile.bin"
             ),
         );
         let rxmer = encode(
             "rxmer.bin",
             include_bytes!(
-                "../../../../../examples/measurements/rxmer-fec-stress/rxmer-baseline.bin"
+                "../../../../../examples/measurements/downstream/rxmer/fec-stress/rxmer-baseline.bin"
             ),
         );
         let sections = BTreeMap::from([

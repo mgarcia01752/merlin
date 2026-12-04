@@ -1027,7 +1027,7 @@ fn use_cmts_channel(request: &mut Value, simulation: &Simulation) -> Result<(), 
 /// Invalid compiled fixture or missing effective RF extent/identity in a configured session.
 pub(super) fn designer_template(simulation: Option<&Simulation>) -> Result<Fields, String> {
     const EXAMPLE: &str = include_str!(
-        "../../../../../../examples/measurements/upstream/synthetic-rxmer/design-us-25khz.json"
+        "../../../../../../examples/measurements/upstream/rxmer/generated/design-us-25khz.json"
     );
     let mut design: Value = serde_json::from_str(EXAMPLE).map_err(|error| error.to_string())?;
     design["recipe"] = json!({});

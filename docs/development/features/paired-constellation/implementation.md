@@ -57,7 +57,7 @@ channel JSON request accepts `constellation`; the existing CLI serializes the sa
 Rust result without calculating or renaming simulation fields.
 
 Complete requests are `examples/cli/channel-constellation.json` (noiseless) and
-`examples/measurements/single-channel/channel-constellation.json` (measured H,
+`examples/cli/downstream/single-channel/channel-constellation.json` (measured H,
 RxMER and profile0,700–727MHz). The measured3ms/seed41 run exported8192 pairs,
 compared3614928 payload bits with zero errors and produced the linked
 [user-guide image](../../../user/impairments/paired-constellation.md).

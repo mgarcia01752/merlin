@@ -135,8 +135,9 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
 
     // Adapt an existing response into a separate, explicitly synthetic experiment.
-    let original =
-        include_bytes!("../../../examples/measurements/single-channel/channel_estimation.json");
+    let original = include_bytes!(
+        "../../../examples/measurements/downstream/single-channel/channel_estimation.json"
+    );
     let mut response: Value = serde_json::from_slice(original)?;
     let source_values: Vec<Option<[f64; 2]>> = serde_json::from_value(response["iq"].clone())?;
     let original_header = response["pnm_header"].clone();
@@ -156,7 +157,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     pnm_input::Workbench::from_bytes(&bytes)?.controllers()[0].prepare()?;
     fs::write(root.join("cmce.merlin.json"), bytes)?;
     let provenance = json!({
-        "source": "examples/measurements/single-channel/channel_estimation.json",
+        "source": "examples/measurements/downstream/single-channel/channel_estimation.json",
         "source_sha256": format!("{:x}", Sha256::digest(original)),
         "source_header": original_header,
         "source_first_hz": 640_000_000, "source_last_hz": 826_975_000,

@@ -9,9 +9,11 @@ use docsis_ofdm_fec::api::{
 };
 use serde_json::json;
 
-const RXMER: &[u8] = include_bytes!("../../../examples/measurements/single-channel/rxmer.json");
-const CHANNEL: &[u8] =
-    include_bytes!("../../../examples/measurements/single-channel/channel_estimation.json");
+const RXMER: &[u8] =
+    include_bytes!("../../../examples/measurements/downstream/single-channel/rxmer.json");
+const CHANNEL: &[u8] = include_bytes!(
+    "../../../examples/measurements/downstream/single-channel/channel_estimation.json"
+);
 
 #[test]
 fn original_rxmer_preview_retains_frequency_units_time_hash_and_input_ownership() {

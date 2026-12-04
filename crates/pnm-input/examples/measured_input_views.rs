@@ -11,8 +11,10 @@ use pnm_input::RxMerDesign;
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let original = NamedCapture::new(
         "source",
-        include_bytes!("../../../examples/measurements/single-channel/modulation_profile.json")
-            .to_vec(),
+        include_bytes!(
+            "../../../examples/measurements/downstream/single-channel/modulation_profile.json"
+        )
+        .to_vec(),
     )?;
     let capture = ProfileCapture::from_bytes(&original)?;
     let mut views = serde_json::Map::new();

@@ -8,11 +8,14 @@ use pnm_input::{CaptureScope, RxMerDesign, RxMerDesignPosition, RxmerRecipe, Til
 use serde_json::{json, Value};
 
 const FIXTURE: &[u8] = include_bytes!("fixtures/designer-flat.json");
-const PROFILE: &[u8] =
-    include_bytes!("../../../examples/measurements/single-channel/modulation_profile.json");
-const RXMER: &[u8] = include_bytes!("../../../examples/measurements/single-channel/rxmer.json");
-const CHANNEL: &[u8] =
-    include_bytes!("../../../examples/measurements/single-channel/channel_estimation.json");
+const PROFILE: &[u8] = include_bytes!(
+    "../../../examples/measurements/downstream/single-channel/modulation_profile.json"
+);
+const RXMER: &[u8] =
+    include_bytes!("../../../examples/measurements/downstream/single-channel/rxmer.json");
+const CHANNEL: &[u8] = include_bytes!(
+    "../../../examples/measurements/downstream/single-channel/channel_estimation.json"
+);
 
 fn profile() -> Dpd {
     Dpd::from_bytes(

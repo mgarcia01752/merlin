@@ -53,7 +53,7 @@ fn fixture() -> Vec<Capture> {
     let input = NamedCapture::new(
         "profile.json",
         include_bytes!(
-            "../../../../../../../examples/measurements/single-channel/modulation_profile.json"
+            "../../../../../../../examples/measurements/downstream/single-channel/modulation_profile.json"
         )
         .to_vec(),
     )
@@ -62,8 +62,10 @@ fn fixture() -> Vec<Capture> {
     let profile = Arc::new(catalog.frame(catalog.profile_ids()[0]).unwrap().clone());
     let source = Capture::decode(
         "original-rxmer.json".into(),
-        include_bytes!("../../../../../../../examples/measurements/single-channel/rxmer.json")
-            .to_vec(),
+        include_bytes!(
+            "../../../../../../../examples/measurements/downstream/single-channel/rxmer.json"
+        )
+        .to_vec(),
         true,
     )
     .unwrap();

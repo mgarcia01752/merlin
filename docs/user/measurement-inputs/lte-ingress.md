@@ -81,8 +81,8 @@ added powers for inspection. It has no RNG, files or global state. Null readings
 remain null; unaffected readings remain exact. Invalid input returns typed errors.
 The example owns decoded-JSON adaptation and file I/O.
 
-See the [demo and regeneration instructions](../../../examples/measurements/single-channel/README.md).
-The [model sidecar](../../../examples/measurements/single-channel/lte-ingress-model.json)
+See the [demo and regeneration instructions](../../../examples/measurements/downstream/single-channel/README.md).
+The [model sidecar](../../../examples/measurements/downstream/single-channel/lte-ingress-model.json)
 records settings, alignment and the single-application policy without changing
 the decoder JSON shape. The [PNM importer](../impairments/pnm-import.md) and
 [waveform experiments](../impairments/experiments.md) now consume prepared scenarios.

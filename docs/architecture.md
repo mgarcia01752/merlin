@@ -4740,6 +4740,8 @@ Desktop staging uses the explicit workbench/measurement allowlist and excludes
 CLI requests. CLI archives retain all public examples. No input schema or
 scientific bytes change. [Design](development/features/example-layout/design.md).
 
+Shared measurement inputs are indexed by direction and measurement family. Keep a capture cohort with its import manifest, attribution and binary or decoded evidence. Keep standalone channel execution requests under the CLI owner. Desktop packages ship the measurement and workbench trees. Saved workbenches carry their original inputs independently of example-directory names. [Requirement](requirements.md#ds-examples-01) · [Checklist](development/checklist.md#task-examples-01).
+
 ### API-RUST-01: Basic Rust API and optional native adapters
 
 `crates/ofdm/src/api` provides a high-level API around existing scenario/profile validation,
@@ -4793,7 +4795,7 @@ saved value and accepts `merlin_channel_estimated` as an input alias, preserving
 Qt and existing workbench/CLI compatibility without duplicate receiver modes.
 
 The matching `run_designed_rxmer` Rust/Python examples use the custom synthetic
-RxMER binary under `examples/measurements/designed-rxmer/` directly against
+RxMER binary under `examples/measurements/downstream/rxmer/designer/` directly against
 every discovered compatible single-bundle profile.
 They retain original bytes and keep the adjacent designer recipe as provenance;
 binary loading does not apply the recipe or automatically ingest the sidecar.

@@ -13,7 +13,7 @@ import unittest
 import merlin
 import merlin.downstream as m
 
-PROFILE = Path(__file__).resolve().parents[3] / 'examples/measurements/single-channel/modulation_profile.json'
+PROFILE = Path(__file__).resolve().parents[3] / 'examples/measurements/downstream/single-channel/modulation_profile.json'
 
 
 def inputs():

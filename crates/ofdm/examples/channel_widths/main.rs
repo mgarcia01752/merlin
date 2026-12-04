@@ -8,7 +8,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     let destination = std::env::args_os()
         .nth(1)
         .ok_or("Supply a new output directory")?;
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/measurements");
+    let root =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/measurements/downstream");
     let source = serde_json::from_slice(&std::fs::read(
         root.join("single-channel/modulation_profile.json"),
     )?)?;

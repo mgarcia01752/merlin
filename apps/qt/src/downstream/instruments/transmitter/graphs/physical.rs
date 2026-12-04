@@ -110,7 +110,7 @@ mod tests {
             &NamedCapture::new(
                 "dpd.json",
                 include_bytes!(
-            "../../../../../../../examples/measurements/single-channel/modulation_profile.json"
+            "../../../../../../../examples/measurements/downstream/single-channel/modulation_profile.json"
         )
                 .to_vec(),
             )

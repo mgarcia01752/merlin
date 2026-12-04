@@ -245,10 +245,10 @@ impl ProfileModel {
 mod tests {
     use super::*;
     const BINARY: &[u8] = include_bytes!(
-        "../../../../../../examples/measurements/single-channel/modulation_profile.bin"
+        "../../../../../../examples/measurements/downstream/single-channel/modulation_profile.bin"
     );
     const JSON: &[u8] = include_bytes!(
-        "../../../../../../examples/measurements/single-channel/modulation_profile.json"
+        "../../../../../../examples/measurements/downstream/single-channel/modulation_profile.json"
     );
 
     #[test]

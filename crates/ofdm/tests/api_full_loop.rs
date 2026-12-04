@@ -16,9 +16,11 @@ use std::{
     sync::atomic::AtomicBool,
     time::{Duration, Instant},
 };
-const PROFILE: &[u8] =
-    include_bytes!("../../../examples/measurements/single-channel/modulation_profile.json");
-const RXMER: &[u8] = include_bytes!("../../../examples/measurements/single-channel/rxmer.json");
+const PROFILE: &[u8] = include_bytes!(
+    "../../../examples/measurements/downstream/single-channel/modulation_profile.json"
+);
+const RXMER: &[u8] =
+    include_bytes!("../../../examples/measurements/downstream/single-channel/rxmer.json");
 /// Independent wall-clock observation delay, unrelated to scientific/runtime budgets.
 const PROGRESS_AGE_OBSERVATION_MS: u64 = 5;
 /// Existing pause-stability fixture delay, now also checking notification age.
@@ -342,7 +344,7 @@ fn options_timing_and_identity_failures_leave_accepted_inputs_unchanged() {
             &NamedCapture::new(
                 "H",
                 include_bytes!(
-                    "../../../examples/measurements/single-channel/channel_estimation.json"
+                    "../../../examples/measurements/downstream/single-channel/channel_estimation.json"
                 )
                 .to_vec(),
             )
@@ -434,7 +436,7 @@ fn independent_response_tolerance_preserves_measurement_policy_and_sweep_admissi
     const RESPONSE_EPOCH_DISTANCE_SECONDS: u32 = 17;
     let mut original = inputs();
     let mut response: Value = serde_json::from_slice(include_bytes!(
-        "../../../examples/measurements/single-channel/channel_estimation.json"
+        "../../../examples/measurements/downstream/single-channel/channel_estimation.json"
     ))
     .unwrap();
     response["pnm_header"]["capture_time"] = json!(

@@ -121,7 +121,7 @@ a static CE-only experiment. Noiseless imported temporal transitions are not
 supported by the current RxMER timeline contract.
 
 Complete examples are [synthetic pilot reception](../../../examples/cli/channel-pilot-estimated.json)
-and [measured CE-only pilot reception](../../../examples/measurements/single-channel/channel-pilot-estimated.json).
+and [measured CE-only pilot reception](../../../examples/cli/downstream/single-channel/channel-pilot-estimated.json).
 The latter requires an imported scenario through `--scenario` as for other
 measurement-driven requests. All existing destination/input/output limits apply.
 

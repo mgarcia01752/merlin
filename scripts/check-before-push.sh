@@ -78,9 +78,9 @@ with open(sys.argv[2], encoding="utf-8") as source:
 assert records and all(record["schema_version"] == 1 for record in records)
 PY_CHANNEL
 "${SCRIPT_DIR}/cargo-local.sh" run -p ofdm-fec-cli --release --locked --quiet -- import-pnm \
-  --input examples/measurements/single-channel/import.json --output "${SMOKE_DIRECTORY}/scenario.json"
+  --input examples/measurements/downstream/single-channel/import.json --output "${SMOKE_DIRECTORY}/scenario.json"
 "${SCRIPT_DIR}/cargo-local.sh" run -p ofdm-fec-cli --release --locked --quiet -- channel \
-  --input examples/measurements/single-channel/channel-constellation.json \
+  --input examples/cli/downstream/single-channel/channel-constellation.json \
   --scenario "${SMOKE_DIRECTORY}/scenario.json" --output "${SMOKE_DIRECTORY}/measured.json"
 "${SCRIPT_DIR}/cargo-local.sh" run -p ofdm-fec-cli --release --locked --quiet -- channel \
   --input examples/cli/channel-awgn.json --output "${SMOKE_DIRECTORY}/waveform-awgn.json"

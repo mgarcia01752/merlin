@@ -29,7 +29,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     std::fs::create_dir(&output)?;
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../examples/measurements/single-channel");
+        .join("../../examples/measurements/downstream/single-channel");
     let mut rx: serde_json::Value =
         serde_json::from_slice(&std::fs::read(root.join("rxmer.json"))?)?;
     let epoch = rx["pnm_header"]["capture_time"]

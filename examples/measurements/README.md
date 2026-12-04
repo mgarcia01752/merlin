@@ -1,24 +1,23 @@
-# Shared measurement examples
+# Measurement inputs
 
-[Examples index](../README.md) · [Desktop workbenches](../workbench/README.md)
+Choose the direction of the transmission. The downstream CM measures the received OFDM channel. Upstream collections include CMTS RxMER, cable-modem transmit pre-equalization, and the UCD used to associate those inputs.
 
-These collections contain measurement inputs used by capture import, simulations,
-UI viewers and development tests. They include decoded JSON, original PNM binary
-files where available, provenance, licenses/notices and related CLI import/analysis
-recipes. They are not saved desktop settings. Open `workbench.merlin.json` from
-the separate workbench folder for a ready-configured desktop example.
+## Downstream OFDM
 
-| Collection | Use case |
+| Measurement or experiment | What to open |
 | --- | --- |
-| [upstream](upstream/README.md) | Inspect synthetic UCD, CCAP RxMER and applied/update Pre-Eq inputs with preserved provenance. |
-| [designed-rxmer](designed-rxmer/README.md) | Use custom synthetic RxMER Designer output with matching Rust and Python API walkthroughs. |
-| [single-channel](single-channel/README.md) | Inspect/import RxMER, channel estimates and modulation-profile data, with documented impairment variants. |
-| [channel-widths](channel-widths/README.md) | Exercise compatible 24 MHz and 90 MHz channel grids and their profiles. |
-| [rxmer-fec-stress](rxmer-fec-stress/README.md) | Inspect the baseline and synthetic 12/11/10/9 dB RxMER stress variants. |
+| [Single-channel captures](downstream/single-channel/README.md) | Decoded RxMER, channel estimate and modulation profiles on the same grid, plus the original DPD and derived impairments. The three capture times differ. |
+| [24 and 90 MHz channel widths](downstream/channel-widths/README.md) | Generated flat RxMER, unity response and four profiles per grid. |
+| [RxMER Designer export](downstream/rxmer/designer/README.md) | Synthetic PNM binary and its recipe sidecar. |
+| [RxMER and FEC stress](downstream/rxmer/fec-stress/README.md) | Baseline PNM and four synthetic alternatives for the same capture. |
 
-Keep provenance and licenses with the data. See each collection's README for its
-origin, interpretation and regeneration commands; a decoded JSON file and a CLI
-request can both use `.json` but serve different purposes.
+## Upstream OFDMA
 
-Standalone CLI requests live in `examples/cli/` in source/CLI distributions;
-that folder is excluded from desktop installers.
+| Measurement or experiment | What to open |
+| --- | --- |
+| [CMTS RxMER](upstream/rxmer/README.md) | Literal CCAP decoder vectors, generated 25/50 kHz binary captures and full-width IUC references. |
+| [CM Pre-Eq](upstream/pre-eq/README.md) | Applied coefficients and last-update coefficients in separate PNM records. |
+| [UCD](upstream/ucd/README.md) | Minimal and scheduled channel descriptors as literal MAC management bytes. |
+| [Capture association and playback](upstream/measured/README.md) | Self-contained synthetic plans and the inputs that identify their channel, grid and correction. |
+
+Open a [saved workbench](../workbench/README.md) for a ready-to-run desktop session. The [examples index](../README.md) also locates standalone CLI requests and Rust/Python clients in source and CLI distributions. Licenses, source hashes and interpretation accompany each collection.

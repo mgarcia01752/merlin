@@ -10,7 +10,7 @@ from merlin import common, upstream
 
 ROOT = Path(__file__).resolve().parents[3] / "examples"
 WORKBENCHES = ROOT / "workbench/upstream"
-REFERENCES = ROOT / "measurements/upstream/full-width-iuc-performance"
+REFERENCES = ROOT / "measurements/upstream/rxmer/full-width-iuc-performance"
 
 
 class ConfiguredRxmerTests(unittest.TestCase):

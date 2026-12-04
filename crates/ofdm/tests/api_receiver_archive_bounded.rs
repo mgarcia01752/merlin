@@ -13,9 +13,11 @@ use serde::Serialize;
 use serde_json::{json, Value};
 use std::mem::size_of;
 
-const PROFILE: &[u8] =
-    include_bytes!("../../../examples/measurements/single-channel/modulation_profile.json");
-const RXMER: &[u8] = include_bytes!("../../../examples/measurements/single-channel/rxmer.json");
+const PROFILE: &[u8] = include_bytes!(
+    "../../../examples/measurements/downstream/single-channel/modulation_profile.json"
+);
+const RXMER: &[u8] =
+    include_bytes!("../../../examples/measurements/downstream/single-channel/rxmer.json");
 /// Clean synthetic residual in dB; not a normative receiver threshold.
 const FIXTURE_MER_DB: f64 = 80.0;
 /// Existing one-millisecond closed-loop fixture and independent decoder/runtime budgets.

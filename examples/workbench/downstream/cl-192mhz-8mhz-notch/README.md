@@ -77,7 +77,7 @@ an adapted DS channel estimate. The channel applies this response and the receiv
 uses **Supplied CM channel estimation** to correct it. RxMER, PLC, noise seed,
 observation duration and decoder settings match the unity notch workbench.
 
-The existing `examples/measurements/single-channel/channel_estimation.json`
+The existing `examples/measurements/downstream/single-channel/channel_estimation.json`
 covers 640–826.975 MHz with 7,480 samples. This companion maps its endpoints to
 300–489.975 MHz and linearly interpolates complex I and Q onto 7,600 positions:
 `u = j * 7479 / 7599`, then interpolate the two samples surrounding `u`.

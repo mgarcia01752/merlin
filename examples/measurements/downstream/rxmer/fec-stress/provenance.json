@@ -1,6 +1,6 @@
 {
   "purpose": "Synthetic binary RxMER PNM views of the actual FEC stress-test inputs, not real capture events",
-  "base_source": "../single-channel/provenance.json",
+  "base_source": "../../single-channel/provenance.json",
   "base_binary_sha256": "864ba70b0361bd8b4912b55f55e8db72dd7b319b478ce1988103979e0b19c98e",
   "encoding": "PNN4 RxMER v1.0; exact unsigned quarter-dB values; 0xff unavailable",
   "header": "Original 28 bytes retained; same MAC/channel/grid/capture time for all variants",

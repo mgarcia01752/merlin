@@ -166,6 +166,18 @@
       "execution": "single_IUC_MiB_verify_decoder_and_independent_comparison",
       "round_trip": "native_Save_As_reopen_and_compare_effective_inputs"
     },
+    "pre_eq_project": {
+      "class": "saved_workbench_project", "format": "self-contained upstream measured project",
+      "loader": "Qt File / Open or common.Project.from_file", "admission": "restore measured plan",
+      "inspection": "CM Pre-Eq applied snapshots or multipart ranging updates", "execution": "run admitted grant",
+      "round_trip": "preserve embedded source bytes and event order"
+    },
+    "external_client": {
+      "class": "standalone_api_client", "format": "Rust crate or Python program",
+      "loader": "third-party-upstream-rust Cargo binary or installed Python with the documented arguments",
+      "admission": "public upstream API", "inspection": "verify original capture and report",
+      "execution": "bounded source recovery", "round_trip": "load project or configure programmatically"
+    },
     "api_generator": {
       "class": "api_specific_example",
       "format": "Rust or Python generator source",
@@ -178,11 +190,15 @@
     }
   },
   "groups": [
+    {"workflow":"pre_eq_project","directory":"examples/workbench/upstream","files":["pre-eq-multipart-ranging/workbench.merlin.json","pre-eq-packed-snapshots/workbench.merlin.json"]},
+    {"workflow":"pre_eq","directory":"examples/workbench/upstream","files":["pre-eq-multipart-ranging/reported-applied.bin","pre-eq-multipart-ranging/reported-last-update.bin","pre-eq-packed-snapshots/inspection-last-update.bin"]},
+    {"workflow":"sidecar","directory":"examples/workbench/upstream","files":["pre-eq-multipart-ranging/sha256.json","pre-eq-packed-snapshots/sha256.json"]},
+    {"workflow":"external_client","directory":"examples/api","files":["python/run_third_party_upstream.py","third-party-upstream-rust/src/main.rs","third-party-upstream-rust/src/programmatic.rs"]},
     {"workflow":"payload_project","directory":"examples/workbench/upstream/ideal-50khz","files":["payload-1500-bytes.merlin.json"]},
-    {"workflow":"full_width_project","directory":"examples/workbench/upstream/full-width-iuc-performance/25khz","files":["iuc-09.merlin.json","iuc-10.merlin.json","iuc-11.merlin.json","iuc-12.merlin.json","iuc-13.merlin.json"]},
-    {"workflow":"full_width_project","directory":"examples/workbench/upstream/full-width-iuc-performance/50khz","files":["iuc-09.merlin.json","iuc-10.merlin.json","iuc-11.merlin.json","iuc-12.merlin.json","iuc-13.merlin.json"]},
-    {"workflow":"rxmer","directory":"examples/measurements/upstream/full-width-iuc-performance","files":["25khz/synthetic-cmts-rxmer.bin","50khz/synthetic-cmts-rxmer.bin"]},
-    {"workflow":"sidecar","directory":"examples/measurements/upstream/full-width-iuc-performance","files":["25khz/provenance.json","25khz/verification.json","50khz/provenance.json","50khz/verification.json"]},
+    {"workflow":"full_width_project","directory":"examples/workbench/upstream/full-width-iuc-performance/25khz","files":["master.merlin.json","iuc-09.merlin.json","iuc-10.merlin.json","iuc-11.merlin.json","iuc-12.merlin.json","iuc-13.merlin.json"]},
+    {"workflow":"full_width_project","directory":"examples/workbench/upstream/full-width-iuc-performance/50khz","files":["master.merlin.json","iuc-09.merlin.json","iuc-10.merlin.json","iuc-11.merlin.json","iuc-12.merlin.json","iuc-13.merlin.json"]},
+    {"workflow":"rxmer","directory":"examples/measurements/upstream/rxmer/full-width-iuc-performance","files":["25khz/synthetic-cmts-rxmer.bin","50khz/synthetic-cmts-rxmer.bin"]},
+    {"workflow":"sidecar","directory":"examples/measurements/upstream/rxmer/full-width-iuc-performance","files":["25khz/provenance.json","25khz/verification.json","50khz/provenance.json","50khz/verification.json"]},
     {"workflow":"api_generator","package":"pnm-input","directory":"crates/pnm-input/examples","files":["full_width_iuc_inputs.rs"]},
     {"workflow":"api_run","package":"docsis-ofdma","directory":"crates/ofdma/examples","files":["upstream_iuc_performance.rs"]},
     {"workflow":"basic","directory":"examples/cli/upstream","files":["basic-mixed-25khz.json","basic-mixed-50khz.json","basic-uniform-25khz.json","basic-uniform-50khz.json"]},
@@ -195,10 +211,10 @@
     {"workflow":"ucd","directory":"examples/measurements/upstream","files":["ucd/minimal.hex","ucd/scheduled-50khz.hex","measured/ucd-25khz.hex"]},
     {"workflow":"rxmer","directory":"examples/measurements/upstream","files":["rxmer/ccap-25khz.hex","rxmer/ccap-50khz.hex","measured/rxmer-40db.hex"]},
     {"workflow":"pre_eq","directory":"examples/measurements/upstream","files":["pre-eq/applied.hex","pre-eq/last-update.hex","measured/applied-unity.hex","measured/update-unity.hex"]},
-    {"workflow":"generate","directory":"examples/measurements/upstream/synthetic-rxmer","files":["us-25khz.json","us-50khz.json"]},
-    {"workflow":"design","directory":"examples/measurements/upstream/synthetic-rxmer","files":["design-us-25khz.json","design-us-50khz.json"]},
-    {"workflow":"rxmer","directory":"examples/measurements/upstream/synthetic-rxmer","files":["us-25khz/synthetic-cmts-rxmer.bin","us-50khz/synthetic-cmts-rxmer.bin"]},
-    {"workflow":"sidecar","directory":"examples/measurements/upstream/synthetic-rxmer","files":["us-25khz/synthetic-cmts-rxmer.bin.merlin.json","us-50khz/synthetic-cmts-rxmer.bin.merlin.json"]},
+    {"workflow":"generate","directory":"examples/measurements/upstream/rxmer/generated","files":["us-25khz.json","us-50khz.json"]},
+    {"workflow":"design","directory":"examples/measurements/upstream/rxmer/generated","files":["design-us-25khz.json","design-us-50khz.json"]},
+    {"workflow":"rxmer","directory":"examples/measurements/upstream/rxmer/generated","files":["us-25khz/synthetic-cmts-rxmer.bin","us-50khz/synthetic-cmts-rxmer.bin"]},
+    {"workflow":"sidecar","directory":"examples/measurements/upstream/rxmer/generated","files":["us-25khz/synthetic-cmts-rxmer.bin.merlin.json","us-50khz/synthetic-cmts-rxmer.bin.merlin.json"]},
     {"workflow":"canonical","directory":"examples/workbench/upstream","files":["ideal-25khz/configuration.json","ideal-50khz/configuration.json"]},
     {"workflow":"measured","directory":"examples/workbench/upstream","files":["synthetic-rxmer-25khz/measured-experiment.json","synthetic-rxmer-50khz/measured-experiment.json"]},
     {"workflow":"project","directory":"examples/workbench/upstream","files":["ideal-25khz/workbench.merlin.json","ideal-50khz/workbench.merlin.json","synthetic-rxmer-25khz/workbench.merlin.json","synthetic-rxmer-50khz/workbench.merlin.json"]},
@@ -223,9 +239,15 @@
       "examples/api/README.md",
       "examples/cli/upstream/README.md",
       "examples/measurements/upstream/README.md",
-      "examples/measurements/upstream/full-width-iuc-performance/README.md",
-      "examples/measurements/upstream/synthetic-rxmer/README.md",
+      "examples/measurements/upstream/measured/README.md",
+      "examples/measurements/upstream/pre-eq/README.md",
+      "examples/measurements/upstream/rxmer/README.md",
+      "examples/measurements/upstream/ucd/README.md",
+      "examples/measurements/upstream/rxmer/full-width-iuc-performance/README.md",
+      "examples/measurements/upstream/rxmer/generated/README.md",
       "examples/workbench/upstream/README.md",
+      "examples/workbench/upstream/pre-eq-multipart-ranging/README.md",
+      "examples/workbench/upstream/pre-eq-packed-snapshots/README.md",
       "examples/workbench/upstream/full-width-iuc-performance/README.md"
     ],
     "every_saved_project_directory": ["README.md","LICENSE","NOTICE"]

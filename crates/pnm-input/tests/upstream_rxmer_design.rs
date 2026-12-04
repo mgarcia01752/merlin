@@ -11,7 +11,7 @@ use pnm_input::{
 use serde_json::{json, Value};
 
 const BASELINE: &str =
-    include_str!("../../../examples/measurements/upstream/synthetic-rxmer/us-50khz.json");
+    include_str!("../../../examples/measurements/upstream/rxmer/generated/us-50khz.json");
 const CONFIGURATION: &[u8] = include_bytes!("../../../examples/cli/upstream/us-50khz.json");
 
 fn request(count: usize) -> SyntheticRxmerRequest {

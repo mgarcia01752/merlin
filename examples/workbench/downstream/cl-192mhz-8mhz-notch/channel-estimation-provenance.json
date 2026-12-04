@@ -3,7 +3,7 @@
   "destination_first_hz": 300000000,
   "destination_last_hz": 489975000,
   "license": "Apache-2.0; retain source NOTICE",
-  "source": "examples/measurements/single-channel/channel_estimation.json",
+  "source": "examples/measurements/downstream/single-channel/channel_estimation.json",
   "source_count": 7480,
   "source_first_hz": 640000000,
   "source_header": {

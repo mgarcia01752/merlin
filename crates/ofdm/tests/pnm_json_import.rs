@@ -15,7 +15,7 @@ fn fixture(name: &str) -> PathBuf {
         .ancestors()
         .nth(2)
         .unwrap()
-        .join("examples/measurements/single-channel")
+        .join("examples/measurements/downstream/single-channel")
         .join(name)
 }
 fn load(name: &str) -> Vec<u8> {

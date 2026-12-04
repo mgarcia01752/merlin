@@ -104,7 +104,7 @@ were not executed for this local implementation.
 
 Delivered usage and fixtures: [generator guide](../../../user/upstream/synthetic-rxmer.md),
 [paired examples](../../../../examples/api/README.md#synthetic-cmts-rxmer-in-both-languages)
-and [binary/provenance pairs](../../../../examples/measurements/upstream/synthetic-rxmer/README.md).
+and [binary/provenance pairs](../../../../examples/measurements/upstream/rxmer/generated/README.md).
 
 ## Configured source export
 

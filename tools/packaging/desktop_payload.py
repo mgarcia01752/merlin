@@ -56,6 +56,7 @@ def copy_examples(destination):
     (destination / 'README.md').write_text(
         '# MERLIN desktop examples\n\n'
         'Open [workbench](workbench/README.md) for ready-to-load UI configurations.\n'
-        '[Measurements](measurements/README.md) contains shared capture data and provenance.\n'
+        'Shared measurement inputs and provenance: [Downstream OFDM](measurements/downstream/README.md) '
+        'and [Upstream OFDMA](measurements/upstream/README.md).\n'
         'Standalone CLI requests under examples/cli are excluded from this installer.\n',
         encoding='utf-8')

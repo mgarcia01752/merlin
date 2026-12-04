@@ -22,7 +22,7 @@ standard output. Each full-width example executes a real 1 MiB transfer.
 consumer=examples/api/third-party-upstream-rust/target/release/merlin-upstream-consumer
 "$consumer" programmatic \
   examples/api/upstream-full-width/25khz/basic.json \
-  examples/measurements/upstream/full-width-iuc-performance/25khz 13
+  examples/measurements/upstream/rxmer/full-width-iuc-performance/25khz 13
 "$consumer" saved \
   examples/workbench/upstream/full-width-iuc-performance/50khz/master.merlin.json
 ```

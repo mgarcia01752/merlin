@@ -11,7 +11,7 @@ import merlin
 from merlin.upstream import ApiError, ErrorCode, RxmerCapture, SyntheticRxmerCapture
 
 ROOT = Path(__file__).resolve().parents[3]
-REQUESTS = ROOT / "examples/measurements/upstream/synthetic-rxmer"
+REQUESTS = ROOT / "examples/measurements/upstream/rxmer/generated"
 BINARY_NAME = "synthetic-cmts-rxmer.bin"
 SIDECAR_NAME = "synthetic-cmts-rxmer.bin.merlin.json"
 

@@ -84,10 +84,10 @@ mod tests {
     // Original public Designer fixture; spare-capacity tests preserve these values/bytes.
     const SAVED: &[u8] = include_bytes!("../../../tests/fixtures/designer-flat.json");
     const PROFILE: &[u8] = include_bytes!(
-        "../../../../../examples/measurements/single-channel/modulation_profile.json"
+        "../../../../../examples/measurements/downstream/single-channel/modulation_profile.json"
     );
     const RXMER: &[u8] =
-        include_bytes!("../../../../../examples/measurements/single-channel/rxmer.json");
+        include_bytes!("../../../../../examples/measurements/downstream/single-channel/rxmer.json");
     // Independent extra element slots; these are test capacities, not scientific limits.
     const SMALL_SPARE_SLOTS: usize = 7;
     const LARGE_SPARE_SLOTS: usize = 29;

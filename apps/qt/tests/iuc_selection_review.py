@@ -14,7 +14,7 @@ from native_review_session import session
 
 COLLECTION = "full-width-iuc-performance"
 PROJECTS = ROOT / "examples/workbench/upstream" / COLLECTION
-MEASUREMENTS = ROOT / "examples/measurements/upstream" / COLLECTION
+MEASUREMENTS = ROOT / "examples/measurements/upstream/rxmer" / COLLECTION
 FIXTURE_RESULTS = ROOT / "docs/development/features/profile-performance/full-width-results.json"
 IUC_SERIES = (9, 10, 11, 12, 13, 13)
 RUN_SEQUENCE_TIMEOUT_SECONDS = 90 * 60

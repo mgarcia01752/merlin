@@ -14,7 +14,7 @@ import merlin.common as common
 import merlin.downstream as downstream
 
 ROOT = Path(__file__).resolve().parents[3]
-FIXTURES = ROOT / 'examples/measurements/single-channel'
+FIXTURES = ROOT / 'examples/measurements/downstream/single-channel'
 # Exact original finite bytes and independent recurrence seed match Rust fixture.
 FILE_BYTES = bytes([0x81, 0x00, 0x5a])
 PREVIEW_SEED = 7

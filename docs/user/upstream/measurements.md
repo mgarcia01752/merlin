@@ -1,5 +1,7 @@
 # Upstream measurement admission
 
+The [upstream OFDMA measurement index](../../../examples/measurements/upstream/README.md) links the UCD, CMTS RxMER, CM Pre-Eq and association examples. For CM RxMER or a downstream channel estimate, use the [downstream OFDM measurement index](../../../examples/measurements/downstream/README.md).
+
 [Upstream guide](README.md) · [Synthetic fixtures](../../../examples/measurements/upstream/README.md)
 
 The native `pnm-input::upstream` adapter owns raw upstream observations. It retains

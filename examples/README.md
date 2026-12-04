@@ -7,7 +7,7 @@ Choose the folder for the task you want to perform:
 | [api](api/README.md) | Runnable Rust and native Python API examples | Load captures, configure a simulation and inspect actual FEC/profile results. |
 | [cli](cli/README.md) | CLI simulation requests, candidate settings and sample payload | Pass a JSON file to the `ofdm-fec` command shown in its README. These are not saved UI settings. |
 | [workbench](workbench/README.md) | Ready-to-open desktop workbenches and original example captures | In MERLIN, use File → Open and select `workbench.merlin.json`. |
-| [measurements](measurements/README.md) | Shared measurement data, provenance and related import/analysis fixtures | Load compatible captures through the UI, or use the documented CLI import workflows. |
+| [measurements](measurements/README.md) | [Downstream OFDM](measurements/downstream/README.md) and [upstream OFDMA](measurements/upstream/README.md) capture inputs, import manifests and provenance | Load compatible captures through the UI, or use the documented CLI import workflows. |
 
 JSON is a file format, not a single kind of MERLIN setting. A `workbench.merlin.json`
 file stores desktop state. CLI request JSON describes a command's simulation or
@@ -19,8 +19,8 @@ Desktop installers include the workbench/measurement collections and their
 licenses/notices, but omit the `cli/` and `api/` source folders. CLI distributions include all public
 examples. The examples are not automatically executed when the application starts.
 
-The custom [merlin_rxmer_designed.bin](measurements/designed-rxmer/merlin_rxmer_designed.bin) and its
-[export sidecar](measurements/designed-rxmer/merlin_rxmer_designed.bin.merlin.json) are synthetic RxMER
+The custom [merlin_rxmer_designed.bin](measurements/downstream/rxmer/designer/merlin_rxmer_designed.bin) and its
+[export sidecar](measurements/downstream/rxmer/designer/merlin_rxmer_designed.bin.merlin.json) are synthetic RxMER
 Designer output, not a CM measurement. Matching Rust/Python walkthroughs and
 compatible profile selection are documented in the
 [API examples](api/README.md#custom-designed-rxmer).

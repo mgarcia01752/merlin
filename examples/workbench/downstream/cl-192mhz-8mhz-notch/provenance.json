@@ -48,8 +48,8 @@
     },
     {
       "file": "channel-estimation-provenance.json",
-      "bytes": 782,
-      "sha256": "31418d45a770271c1c0df618b74d9ed4da9d561b4d6fd56679461be993ece8cd",
+      "bytes": 793,
+      "sha256": "96c8bf9d1d30312784a05c04920b98fb5744d4efb2fca3f47cd904d764bb2eb5",
       "synthetic": true
     }
   ]

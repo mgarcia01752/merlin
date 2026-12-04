@@ -11,11 +11,11 @@ use std::{
 
 const PROFILE: &[u8] = include_bytes!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../examples/measurements/single-channel/modulation_profile.json"
+    "/../../examples/measurements/downstream/single-channel/modulation_profile.json"
 ));
 const RXMER: &[u8] = include_bytes!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../examples/measurements/single-channel/rxmer.json"
+    "/../../examples/measurements/downstream/single-channel/rxmer.json"
 ));
 
 // Existing clean small-fixture residual MER, in dB; not a receiver requirement.

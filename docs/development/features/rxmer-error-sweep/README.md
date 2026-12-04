@@ -14,7 +14,7 @@ Preparation:
 
 ```bash
 target/release/examples/prepare_impairment_runs \
- examples/measurements/single-channel NEW_DIRECTORY --stress-mer-db 11
+ examples/measurements/downstream/single-channel NEW_DIRECTORY --stress-mer-db 11
 target/release/ofdm-fec channel \
  --input NEW_DIRECTORY/rxmer-stress-request.json \
  --scenario NEW_DIRECTORY/rxmer-stress-scenario.json \

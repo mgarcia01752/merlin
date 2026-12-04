@@ -7,10 +7,12 @@
 use docsis_ofdm_fec::api::*;
 use serde_json::{json, Value};
 
-const PROFILE: &[u8] =
-    include_bytes!("../../../examples/measurements/single-channel/modulation_profile.json");
-const CHANNEL: &[u8] =
-    include_bytes!("../../../examples/measurements/single-channel/channel_estimation.json");
+const PROFILE: &[u8] = include_bytes!(
+    "../../../examples/measurements/downstream/single-channel/modulation_profile.json"
+);
+const CHANNEL: &[u8] = include_bytes!(
+    "../../../examples/measurements/downstream/single-channel/channel_estimation.json"
+);
 fn profile() -> Dpd {
     Dpd::from_bytes(
         &NamedCapture::new("profile", PROFILE.to_vec()).unwrap(),

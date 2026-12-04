@@ -49,7 +49,7 @@ The [exact source](checklist.md#task-prbs-length-01), [allocation planning](chec
 | Observability | Typed stage boundaries, bounded probes/JSONL, standard Rust logging and real decoder statistics | [Probe export](../user/simulation/probe-export.md), [logging](logging.md) |
 | Measurement experiments | Current decoded-JSON import, per-carrier Gaussian residuals, sample AWGN, supplied response H and known-reference equalization | [Measurements](../user/measurement-inputs/README.md), [impairments](../user/impairments/README.md) |
 | Paired constellation | Same-cell raw/equalized I/Q, payload-only receiver attribution, bounded retention, partial results and shared Rust/CLI export | [Guide and actual plot](../user/impairments/paired-constellation.md) |
-| Error-boundary demos | Protected-PLC RxMER stress sweep, observed payload bit errors and exact binary PNM representations of the tested inputs | [Experiments](../user/impairments/experiments.md), [binary demos](../../examples/measurements/rxmer-fec-stress/README.md) |
+| Error-boundary demos | Protected-PLC RxMER stress sweep, observed payload bit errors and exact binary PNM representations of the tested inputs | [Experiments](../user/impairments/experiments.md), [binary demos](../../examples/measurements/downstream/rxmer/fec-stress/README.md) |
 
 The isolated coding experiment and complete waveform runner have different
 support boundaries. Mapping a QAM order does not establish its full FEC,
@@ -162,7 +162,7 @@ and [native delivery guide](native-delivery.md).
 
 ## Synthetic channel-width validation
 
-The [width fixtures](../../examples/measurements/channel-widths/README.md) add
+The [width fixtures](../../examples/measurements/downstream/channel-widths/README.md) add
 24 MHz minimum and 90 MHz mid-width cases at 25 kHz spacing. Both preserve the
 existing four profile IDs/data orders (256/1024/2048/4096-QAM), with new valid
 pilot geometry, aligned synthetic epochs, flat RxMER and unity channel correction.

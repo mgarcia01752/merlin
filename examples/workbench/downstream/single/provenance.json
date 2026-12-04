@@ -22,7 +22,7 @@
       "bytes": 1881,
       "sha256": "bfefd266de98685fe158630c5f98c4a7a57cb22feb55bcdd92012c06135c824a",
       "synthetic": false,
-      "source_provenance": "../../measurements/single-channel/provenance.json",
+      "source_provenance": "../../../measurements/downstream/single-channel/provenance.json",
       "source_binary_name": "modulation_profile.bin"
     },
     {
@@ -30,7 +30,7 @@
       "bytes": 29948,
       "sha256": "e06997c3fcc35456ebbec5d03933814f3aebb1e412afe68989850e8c506103e5",
       "synthetic": false,
-      "source_provenance": "../../measurements/single-channel/provenance.json",
+      "source_provenance": "../../../measurements/downstream/single-channel/provenance.json",
       "source_binary_name": "channel_estimation.bin"
     },
     {
@@ -38,7 +38,7 @@
       "bytes": 7508,
       "sha256": "864ba70b0361bd8b4912b55f55e8db72dd7b319b478ce1988103979e0b19c98e",
       "synthetic": false,
-      "source_provenance": "../../measurements/single-channel/provenance.json",
+      "source_provenance": "../../../measurements/downstream/single-channel/provenance.json",
       "source_binary_name": "rxmer.bin"
     },
     {

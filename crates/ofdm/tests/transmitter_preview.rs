@@ -18,7 +18,7 @@ fn actual_demo_transmission_uses_selected_source_and_cooperative_cancellation() 
     let mut profiles = import_profiles(JsonCapture {
         name: "demo.json",
         bytes: include_bytes!(
-            "../../../examples/measurements/single-channel/modulation_profile.json"
+            "../../../examples/measurements/downstream/single-channel/modulation_profile.json"
         ),
     })
     .unwrap();

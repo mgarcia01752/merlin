@@ -3619,6 +3619,13 @@ validation are complete; the user guide includes the current dark capture.
   data and workbenches separate; preserve all moved bytes.
   [Design](features/example-layout/design.md).
 
+  Revision: 2026-12-03. Extend the existing layout to shared measurement families and their standalone channel requests. Preserve the historical acceptance above.
+  Architecture: [example ownership](../architecture.md#examples-01-separate-cli-example-requests). Dependencies: none.
+  Implementation: [measurement index](../../examples/measurements/README.md), [CLI index](../../examples/cli/README.md), [desktop staging](../../tools/packaging/desktop_payload.py).
+  Tests: [CLI import and channel](../../crates/cli/tests/pnm_import.rs), [desktop staging](../../tools/packaging/test_desktop.py), [CLI packaging](../../tools/packaging/test_packaging.py).
+  Acceptance: Verify original bytes and hashes, current consumer paths, saved projects, both package inventories and documentation links.
+  Evidence: [original layout validation](features/example-layout/validation.md), [measurement collection migration](features/example-layout/validation.md#measurement-collections).
+
   Requirements: [EXAMPLES-01](../requirements.md#ds-examples-01).
 
 

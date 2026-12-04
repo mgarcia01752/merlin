@@ -10,11 +10,14 @@ use docsis_ofdm_fec::api::{
 use pnm_input::{CaptureLoader, RxMerDesign, RxMerDesignPosition};
 use serde_json::json;
 
-const PROFILE: &[u8] =
-    include_bytes!("../../../examples/measurements/single-channel/modulation_profile.json");
-const RESPONSE: &[u8] =
-    include_bytes!("../../../examples/measurements/single-channel/channel_estimation.json");
-const RXMER: &[u8] = include_bytes!("../../../examples/measurements/single-channel/rxmer.json");
+const PROFILE: &[u8] = include_bytes!(
+    "../../../examples/measurements/downstream/single-channel/modulation_profile.json"
+);
+const RESPONSE: &[u8] = include_bytes!(
+    "../../../examples/measurements/downstream/single-channel/channel_estimation.json"
+);
+const RXMER: &[u8] =
+    include_bytes!("../../../examples/measurements/downstream/single-channel/rxmer.json");
 const DESIGN: &[u8] = include_bytes!("../tests/fixtures/designer-flat.json");
 /// Original finite source includes high bits and a zero octet; no fill requested.
 const FILE: &[u8] = &[0x81, 0x00, 0x5a];

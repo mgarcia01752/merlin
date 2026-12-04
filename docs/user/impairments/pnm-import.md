@@ -34,7 +34,7 @@ From the repository root:
 ```bash
 mkdir -p docs/development/local
 scripts/cargo-local.sh run -p ofdm-fec-cli --locked -- import-pnm \
-  --input examples/measurements/single-channel/import.json \
+  --input examples/measurements/downstream/single-channel/import.json \
   --output docs/development/local/demo-scenario.json
 ```
 
@@ -78,7 +78,7 @@ request with one, rejects. The checked-in demo now uses schema2.
 
 ## Synthetic channel-width tests
 
-The [24 MHz and 90 MHz examples](../../../examples/measurements/channel-widths/README.md)
+The [24 MHz and 90 MHz examples](../../../examples/measurements/downstream/channel-widths/README.md)
 provide aligned RxMER/channel JSON plus four profiles (256/1024/2048/4096-QAM).
 They include CLI import and noiseless channel requests for each profile. These
 are generated ideal inputs, not additional captured measurements. The fixed

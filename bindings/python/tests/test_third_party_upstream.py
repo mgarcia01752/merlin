@@ -11,7 +11,7 @@ from merlin import common, upstream
 
 ROOT = Path(__file__).resolve().parents[3]
 BASIC = ROOT / "examples/api/upstream-full-width"
-MEASUREMENTS = ROOT / "examples/measurements/upstream/full-width-iuc-performance"
+MEASUREMENTS = ROOT / "examples/measurements/upstream/rxmer/full-width-iuc-performance"
 WORKBENCH = ROOT / "examples/workbench/upstream/full-width-iuc-performance"
 EXAMPLE = runpy.run_path(str(ROOT / "examples/api/python/run_third_party_upstream.py"))
 SPACINGS_KHZ = (25, 50)

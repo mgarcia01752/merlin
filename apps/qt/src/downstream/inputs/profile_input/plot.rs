@@ -279,7 +279,7 @@ mod tests {
     #[test]
     fn raw_source_ids_request_bounds_and_capture_immutability_survive_public_inspection() {
         let mut document: Value = serde_json::from_slice(include_bytes!(
-            "../../../../../../examples/measurements/single-channel/modulation_profile.json"
+            "../../../../../../examples/measurements/downstream/single-channel/modulation_profile.json"
         ))
         .unwrap();
 

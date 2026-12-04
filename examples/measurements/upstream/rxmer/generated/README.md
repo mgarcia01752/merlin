@@ -16,12 +16,12 @@ MERLIN's existing most-significant-octet-first adapter profile. Keep each
 `.merlin.json` sidecar with its binary: standard bytes alone do not identify
 synthetic origin.
 
-See the [generator guide](../../../../docs/user/upstream/synthetic-rxmer.md) for
+See the [generator guide](../../../../../docs/user/upstream/synthetic-rxmer.md) for
 Rust/Python commands, explicit-value requests, conversion policy and limits.
 Generate into a new directory; the examples never overwrite existing paths.
 
 The outputs support offline parser development, including a future RAVEN parser.
-They supplement the separately authored [literal decoder vectors](../rxmer/)
+They supplement the separately authored [literal decoder vectors](../)
 and do not establish field interoperability or execute a measured experiment.
 
 The [25 kHz design](design-us-25khz.json) and

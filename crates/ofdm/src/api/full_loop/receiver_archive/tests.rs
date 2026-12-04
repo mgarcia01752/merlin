@@ -373,7 +373,7 @@ fn actual_archive_releases_job_stage_store_and_original_profile_bytes() {
         &NamedCapture::new(
             "profile",
             include_bytes!(
-                "../../../../../../examples/measurements/single-channel/modulation_profile.json"
+                "../../../../../../examples/measurements/downstream/single-channel/modulation_profile.json"
             )
             .to_vec(),
         )
@@ -384,7 +384,7 @@ fn actual_archive_releases_job_stage_store_and_original_profile_bytes() {
     let source_bytes = Arc::downgrade(&profile.sources[0].original);
     let transmission = TransmissionConfiguration::new(TransmissionSettings::default()).unwrap();
     let mut original: Value = serde_json::from_slice(include_bytes!(
-        "../../../../../../examples/measurements/single-channel/rxmer.json"
+        "../../../../../../examples/measurements/downstream/single-channel/rxmer.json"
     ))
     .unwrap();
     // Clean deterministic one-millisecond physical/FEC fixture; not application defaults.

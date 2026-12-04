@@ -62,7 +62,7 @@ fn flat_private_mask_and_imported_session_recipe_storage_are_passive_actual_owne
     let input = NamedCapture::new(
         "profile.json",
         include_bytes!(
-            "../../../../../../../../examples/measurements/single-channel/modulation_profile.json"
+            "../../../../../../../../examples/measurements/downstream/single-channel/modulation_profile.json"
         )
         .to_vec(),
     )
@@ -71,8 +71,10 @@ fn flat_private_mask_and_imported_session_recipe_storage_are_passive_actual_owne
     let profile = Arc::new(catalog.frame(catalog.profile_ids()[0]).unwrap().clone());
     let rx = Capture::decode(
         "rx.json".into(),
-        include_bytes!("../../../../../../../../examples/measurements/single-channel/rxmer.json")
-            .to_vec(),
+        include_bytes!(
+            "../../../../../../../../examples/measurements/downstream/single-channel/rxmer.json"
+        )
+        .to_vec(),
         true,
     )
     .unwrap();

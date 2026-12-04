@@ -16,7 +16,7 @@ import unittest
 import merlin
 import merlin.downstream as m
 
-FIXTURES = Path(__file__).resolve().parents[3] / 'examples/measurements/single-channel'
+FIXTURES = Path(__file__).resolve().parents[3] / 'examples/measurements/downstream/single-channel'
 # Independent host-clock observation fixtures; neither value is a simulation budget.
 PROGRESS_AGE_OBSERVATION_MILLISECONDS = 5
 PAUSE_OBSERVATION_MILLISECONDS = 30

@@ -45,7 +45,7 @@ pub(super) fn fixture() -> Session {
     let input = NamedCapture::new(
         "profile.json",
         include_bytes!(
-            "../../../../../../../examples/measurements/single-channel/modulation_profile.json"
+            "../../../../../../../examples/measurements/downstream/single-channel/modulation_profile.json"
         )
         .to_vec(),
     )
@@ -54,8 +54,10 @@ pub(super) fn fixture() -> Session {
     let profile = Arc::new(catalog.frame(catalog.profile_ids()[0]).unwrap().clone());
     let capture = Capture::decode(
         "rxmer.json".into(),
-        include_bytes!("../../../../../../../examples/measurements/single-channel/rxmer.json")
-            .to_vec(),
+        include_bytes!(
+            "../../../../../../../examples/measurements/downstream/single-channel/rxmer.json"
+        )
+        .to_vec(),
         true,
     )
     .unwrap();

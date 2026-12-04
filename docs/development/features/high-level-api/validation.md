@@ -477,7 +477,9 @@ under docs/development/local/api-designed-example/.
 
 ## API-EXAMPLES-12: shared designed-capture location
 
-Moved both user-supplied files into examples/measurements/designed-rxmer/
+Current files: [downstream Designer export](../../../../examples/measurements/downstream/rxmer/designer/README.md).
+
+Moved both user-supplied files into `examples/measurements/designed-rxmer/`
 without changing bytes. Added a collection README, linked the measurements
 index and updated Rust/Python paths and current guide links. The sidecar's
 unchanged sibling basename resolves correctly and its binary SHA256 matches.

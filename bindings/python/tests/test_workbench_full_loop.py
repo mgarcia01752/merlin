@@ -120,7 +120,7 @@ class WorkbenchFullLoopTests(unittest.TestCase):
 
     def test_response_tolerance_is_independent_and_original_constructor_is_compatible(self):
         accepted = inputs()
-        response = json.loads((ROOT / 'examples/measurements/single-channel/channel_estimation.json').read_bytes())
+        response = json.loads((ROOT / 'examples/measurements/downstream/single-channel/channel_estimation.json').read_bytes())
         # The source fixture epoch is a literal independent anchor used by test_full_loop.
         response['pnm_header']['capture_time'] = 1466967 + RESPONSE_EPOCH_DISTANCE_SECONDS
         response = m.ChannelEstimate.from_bytes('independent H', json.dumps(response).encode())

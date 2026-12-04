@@ -4,7 +4,7 @@ Generate offline upstream RxMER files in the CCAP-OSSI format using native Rust
 or the installed native Python package. Generation creates data for testing;
 it does not contact a CMTS, perform averaging or run a PHY simulation.
 
-The [bundled requests and outputs](../../../examples/measurements/upstream/synthetic-rxmer/README.md)
+The [bundled requests and outputs](../../../examples/measurements/upstream/rxmer/generated/README.md)
 cover both 25 kHz and 50 kHz carrier spacing. Each output directory contains:
 
 - `synthetic-cmts-rxmer.bin`: the standard binary input.
@@ -34,7 +34,7 @@ including an empty one.
 
 ```bash
 scripts/cargo-local.sh run -p pnm-input --example generate_upstream_rxmer --locked -- \
-  examples/measurements/upstream/synthetic-rxmer/us-50khz.json \
+  examples/measurements/upstream/rxmer/generated/us-50khz.json \
   local/synthetic-rxmer-rust
 ```
 
@@ -42,7 +42,7 @@ With MERLIN's native wheel installed in your Python environment:
 
 ```bash
 python examples/api/python/generate_upstream_rxmer.py \
-  examples/measurements/upstream/synthetic-rxmer/us-50khz.json \
+  examples/measurements/upstream/rxmer/generated/us-50khz.json \
   local/synthetic-rxmer-python
 ```
 
@@ -120,8 +120,8 @@ Upstream uses its physical OFDMA grid; there is no PLC region or PLC control.
 
 The version-1 `merlin.upstream.rxmer-design` envelope contains `request` (the
 existing explicit metadata/baseline) and `recipe`. See
-[25 kHz](../../../examples/measurements/upstream/synthetic-rxmer/design-us-25khz.json)
-and [50 kHz](../../../examples/measurements/upstream/synthetic-rxmer/design-us-50khz.json)
+[25 kHz](../../../examples/measurements/upstream/rxmer/generated/design-us-25khz.json)
+and [50 kHz](../../../examples/measurements/upstream/rxmer/generated/design-us-50khz.json)
 examples. Effects apply to the original requested values before quarter-dB
 conversion. Each operation starts from the baseline, preserves gaps and records
 the baseline/recipe alongside the generated binary's conversion summary.
@@ -130,11 +130,11 @@ Use the same examples with `--design`, choosing a new output directory:
 
 ```bash
 scripts/cargo-local.sh run --release -p pnm-input --example generate_upstream_rxmer --locked -- \
-  --design examples/measurements/upstream/synthetic-rxmer/design-us-25khz.json \
+  --design examples/measurements/upstream/rxmer/generated/design-us-25khz.json \
   local/designed-rxmer-rust
 
 python examples/api/python/generate_upstream_rxmer.py --design \
-  examples/measurements/upstream/synthetic-rxmer/design-us-25khz.json \
+  examples/measurements/upstream/rxmer/generated/design-us-25khz.json \
   local/designed-rxmer-python
 ```
 

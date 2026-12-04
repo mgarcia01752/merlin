@@ -50,13 +50,13 @@ fn fixture(profile: Value, rxmer: Value) -> (Inputs, TransmissionSettings, Secti
 }
 fn original_profile() -> Value {
     serde_json::from_slice(include_bytes!(
-        "../../../../../../examples/measurements/single-channel/modulation_profile.json"
+        "../../../../../../examples/measurements/downstream/single-channel/modulation_profile.json"
     ))
     .unwrap()
 }
 fn original_rxmer() -> Value {
     serde_json::from_slice(include_bytes!(
-        "../../../../../../examples/measurements/single-channel/rxmer.json"
+        "../../../../../../examples/measurements/downstream/single-channel/rxmer.json"
     ))
     .unwrap()
 }
@@ -1143,7 +1143,7 @@ fn invalidated_paused_worker_never_publishes_a_late_result() {
 fn response_admission_honors_its_independent_accepted_epoch_tolerance() {
     let (_, transmission, mut sections) = accepted_inputs();
     let mut response: Value = serde_json::from_slice(include_bytes!(
-        "../../../../../../examples/measurements/single-channel/channel_estimation.json"
+        "../../../../../../examples/measurements/downstream/single-channel/channel_estimation.json"
     ))
     .unwrap();
     // Independent fixture: H is 100000 seconds from DPD, beyond the unchanged

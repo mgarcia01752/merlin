@@ -1,5 +1,7 @@
 # PNM measurement inputs
 
+Browse the [downstream OFDM fixtures](../../../examples/measurements/downstream/README.md) for CM RxMER, channel estimates and profiles. For CMTS RxMER and CM Pre-Eq, see the [upstream OFDMA collection](../../../examples/measurements/upstream/README.md).
+
 Ideal/reference simulation needs transmission settings, not PNM captures.
 Measurement-driven operation accepts current `pnm-decode` JSON through an importer for three
 capture types: downstream RxMER, downstream channel estimation and the applied
@@ -26,7 +28,7 @@ the applied profile, temporal frames and actual FEC outcomes; see the
 The [input boundary](../../development/checklist.md#task-input-02) records supported
 parser versions and provenance; it does not imply support for arbitrary formats.
 
-The [single-channel demo](../../../examples/measurements/single-channel/README.md)
+The [single-channel demo](../../../examples/measurements/downstream/single-channel/README.md)
 provides all three decoder outputs and reproducible synthetic RxMER variants,
 including the [LTE downlink ingress approximation](lte-ingress.md).
 The sanitized modulation_profile.bin is also tracked for the Qt DPD importer;

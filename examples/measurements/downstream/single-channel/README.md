@@ -1,4 +1,4 @@
-# Single-channel measurement demo
+# Downstream OFDM single-channel measurements
 
 Sanitized decoded captures copied from PNM Viewer Toolkit using `pnm-decode
 0.3.6`. See [provenance](provenance.json) for source paths, revision, binary
@@ -7,8 +7,8 @@ hashes, decoded JSON hashes and individual capture times. Upstream
 
 These decoder files are inputs to `ofdm-fec import-pnm`, not channel requests or
 scenario documents. Use [import.json](import.json) to produce a scenario, then
-[channel-measured.json](channel-measured.json) to select profile0, RxMER and response.
-See the [experiment commands](../../../docs/user/impairments/experiments.md).
+[channel-measured.json](../../../cli/downstream/single-channel/channel-measured.json) to select profile0, RxMER and response.
+See the [experiment commands](../../../../docs/user/impairments/experiments.md).
 
 | File | Purpose |
 | --- | --- |
@@ -52,13 +52,13 @@ checked before any output is written. Mismatches are rejected, never relabeled.
 ```bash
 mkdir -p docs/development/local/pnm-measurement-inputs/regenerated
 scripts/cargo-local.sh run -p docsis-ofdm-fec --example prepare_rxmer_variants --locked -- \
-  examples/measurements/single-channel/rxmer.json \
+  examples/measurements/downstream/single-channel/rxmer.json \
   docs/development/local/pnm-measurement-inputs/regenerated
 ```
 
 Compare regenerated files with the linked snapshots. The original reduction
 fixtures use \(M'_k=M_k-\Delta_k\) in dB. The new
-[LTE approximation](../../../docs/user/measurement-inputs/lte-ingress.md) combines
+[LTE approximation](../../../../docs/user/measurement-inputs/lte-ingress.md) combines
 existing residual power and added interference before converting back to MER.
 It uses a10MHz envelope,9MHz flat core and−30dB core interference/signal power.
 No separate thermal floor is added; the resulting MER is applied only once in

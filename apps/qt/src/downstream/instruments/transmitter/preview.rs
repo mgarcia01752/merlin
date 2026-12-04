@@ -662,7 +662,7 @@ mod tests {
         let source = json!({"options":{"mode":"prbs15","seed":32767,"append":false,
             "target_bits":0,"fill_seed":32767},"file":null});
         let profile = json!({"profile_id":0,"file":encode("demo",include_bytes!(
-            "../../../../../../examples/measurements/single-channel/modulation_profile.json"))});
+            "../../../../../../examples/measurements/downstream/single-channel/modulation_profile.json"))});
         (source, profile)
     }
 
@@ -714,7 +714,7 @@ mod tests {
         let mut unsupported = inputs();
         // Original encoded source ID16 is the first identity unsupported by the idle TX engine.
         let mut original: Value = serde_json::from_slice(include_bytes!(
-            "../../../../../../examples/measurements/single-channel/modulation_profile.json"
+            "../../../../../../examples/measurements/downstream/single-channel/modulation_profile.json"
         ))
         .unwrap();
         for profile in original["profiles"].as_array_mut().unwrap() {

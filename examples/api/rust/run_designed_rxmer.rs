@@ -11,7 +11,7 @@ use pnm_input::{read_capture, CaptureLoader};
 use std::{path::Path, time::Instant};
 
 const RXMER_PATH_FROM_MANIFEST: &str =
-    "../../examples/measurements/designed-rxmer/merlin_rxmer_designed.bin";
+    "../../examples/measurements/downstream/rxmer/designer/merlin_rxmer_designed.bin";
 const PROFILE_PATH_FROM_MANIFEST: &str =
     "../../examples/workbench/downstream/single/modulation-profile.bin";
 const OBSERVATION_DURATION_MS: u64 = 1;

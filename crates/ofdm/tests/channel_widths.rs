@@ -20,20 +20,36 @@ use docsis_ofdm_fec::{
 };
 use std::{path::PathBuf, time::Duration};
 fn root() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/measurements")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples")
 }
 #[test]
 fn synthetic_widths_import_four_profiles_and_recover_noiseless_payloads() {
     let original = serde_json::from_slice(
-        &std::fs::read(root().join("single-channel/modulation_profile.json")).unwrap(),
+        &std::fs::read(
+            root().join("measurements/downstream/single-channel/modulation_profile.json"),
+        )
+        .unwrap(),
     )
     .unwrap();
     for (width, count) in [(24_000_000, 880), (90_000_000, 3520)] {
         let documents = fixtures::documents(width, &original).unwrap();
-        let directory = root().join(format!("channel-widths/{}mhz", width / 1_000_000));
+        let width_folder = format!("{}mhz", width / 1_000_000);
+        let directory = root()
+            .join("measurements/downstream/channel-widths")
+            .join(&width_folder);
+        let requests = root()
+            .join("cli/downstream/channel-widths")
+            .join(&width_folder);
         for (name, expected) in &documents {
-            let actual: serde_json::Value =
-                serde_json::from_slice(&std::fs::read(directory.join(name)).unwrap()).unwrap();
+            let actual: serde_json::Value = serde_json::from_slice(
+                &std::fs::read(if name.starts_with("channel-profile-") {
+                    requests.join(name)
+                } else {
+                    directory.join(name)
+                })
+                .unwrap(),
+            )
+            .unwrap();
             assert_eq!(&actual, expected, "Fixture regeneration drift: {name}");
         }
         let read = |name: &str| std::fs::read(directory.join(name)).unwrap();
@@ -83,8 +99,10 @@ fn synthetic_widths_import_four_profiles_and_recover_noiseless_payloads() {
                 .filter(|assignment| assignment.carrier_type == CarrierType::Data)
                 .all(|assignment| assignment.bit_loading == Some(bits)));
             let layout = captured_layout(captured, &transmission).unwrap();
-            let document: ChannelDocument =
-                serde_json::from_slice(&read(&format!("channel-profile-{id}.json"))).unwrap();
+            let document: ChannelDocument = serde_json::from_slice(
+                &std::fs::read(requests.join(format!("channel-profile-{id}.json"))).unwrap(),
+            )
+            .unwrap();
             let mut settings = document.settings().unwrap();
             assert_eq!(settings.layout, layout);
             let physical =

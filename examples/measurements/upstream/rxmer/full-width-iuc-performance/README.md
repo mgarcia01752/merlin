@@ -1,6 +1,6 @@
 # Full-width CMTS upstream RxMER references
 
-Each directory contains one synthetic CCAP-OSSI I18 Table 410 binary, its native MERLIN provenance sidecar (including the complete generator request), and statistics read back from that binary. All five IUC workbenches at the same spacing embed the same original bytes. The paired [workbenches](../../../workbench/upstream/full-width-iuc-performance/README.md) open independently.
+Each directory contains one synthetic CCAP-OSSI I18 Table 410 binary, its native MERLIN provenance sidecar (including the complete generator request), and statistics read back from that binary. All five IUC workbenches at the same spacing embed the same original bytes. The paired [workbenches](../../../../workbench/upstream/full-width-iuc-performance/README.md) open independently.
 
 | Spacing | Physical carrier indices | Center frequencies (MHz) | Seed | SHA-256 of PNM bytes |
 | --- | --- | --- | ---: | --- |
@@ -16,7 +16,7 @@ The MERLIN RxMER Designer draws seeded Gaussian variation using ChaCha8 on conse
 
 The capture header uses integrated CCAP identity, one observation, and pre-equalization disabled. Native measured-experiment association applies each decoded target under the single-source policy. The channel has unity propagation and reset-unity pre-equalization. The saved workbench uses the same frame-flat pilot estimator and maximum of 50 LDPC iterations for every IUC.
 
-The [selectable masters](../../../workbench/upstream/full-width-iuc-performance/README.md) use the exact initial IUC 9 document and embedded capture for their spacing. The exporter writes each master alongside the five individual fixtures.
+The [selectable masters](../../../../workbench/upstream/full-width-iuc-performance/README.md) use the exact initial IUC 9 document and embedded capture for their spacing. The exporter writes each master alongside the five individual fixtures.
 
 ## Reproduce the artifacts
 
@@ -41,3 +41,5 @@ The inputs directory contains each spacing's readable measured-experiment inputs
 cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
 scripts/cargo-local.sh test --release --locked -p pnm-input --example full_width_iuc_inputs
 ```
+
+MERLIN generated these fixtures under [Apache-2.0](../../../../../LICENSE). [Upstream measurement guide](../../../../../docs/user/upstream/measurements.md)

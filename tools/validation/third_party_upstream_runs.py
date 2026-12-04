@@ -22,7 +22,7 @@ def arguments(spacing, iuc, mode):
         name = "master" if iuc == 9 else f"iuc-{iuc:02}"
         return [mode, EXAMPLES / "workbench/upstream" / COLLECTION / raster / f"{name}.merlin.json"]
     return [mode, EXAMPLES / "api/upstream-full-width" / raster / "basic.json",
-            EXAMPLES / "measurements/upstream" / COLLECTION / raster, str(iuc)]
+            EXAMPLES / "measurements/upstream/rxmer" / COLLECTION / raster, str(iuc)]
 
 
 def run_case(case, commands, directory):

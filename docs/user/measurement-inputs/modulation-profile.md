@@ -96,4 +96,4 @@ fetched at a fixed Git revision during development and linked in process; the
 installed application needs no viewer checkout, network, Python or subprocess.
 
 See [workbench controls](../workbench.md), [CLI JSON import](../impairments/pnm-import.md)
-and [demo provenance](../../../examples/measurements/single-channel/provenance.json).
+and [demo provenance](../../../examples/measurements/downstream/single-channel/provenance.json).

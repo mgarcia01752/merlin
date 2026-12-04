@@ -23,7 +23,7 @@ Cargo retains source in its ignored development cache; runtime needs no checkout
 Preserved decoder LICENSE/NOTICE are under third-party/. Resource licenses/notices
 remain in the pinned upstream source and must accompany future redistributions.
 The sanitized modulation-profile demo is derived from PyPNM fixtures; see
-examples/measurements/single-channel/provenance.json and the applicable LICENSE/NOTICE files beside it.
+examples/measurements/downstream/single-channel/provenance.json and the applicable LICENSE/NOTICE files beside it.
 PyPNM - Proactive Network Maintenance Toolkit
 
 The shared measurement tree and Canvas patterns are adapted from

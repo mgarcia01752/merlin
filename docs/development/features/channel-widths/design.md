@@ -44,7 +44,7 @@ through the existing public per-bin loading path and announced internally as A.
 No production selector restriction is silently removed. No new acquisition or
 external-interoperability checklist item is marked complete by these synthetic tests.
 
-See [example commands and inputs](../../../../examples/measurements/channel-widths/README.md).
+See [example commands and inputs](../../../../examples/measurements/downstream/channel-widths/README.md).
 
 ## Local evidence
 

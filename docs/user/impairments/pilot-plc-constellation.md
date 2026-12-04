@@ -69,12 +69,12 @@ scripts/cargo-local.sh build -p ofdm-fec-cli --release --locked
 mkdir -p docs/development/local/protected-scatter
 
 target/release/ofdm-fec import-pnm \
-  --input examples/measurements/single-channel/import.json \
+  --input examples/measurements/downstream/single-channel/import.json \
   --output docs/development/local/protected-scatter/scenario.json
 
 scripts/cargo-local.sh run -p docsis-ofdm-fec \
   --example protected_scatter --release --locked -- \
-  examples/measurements/single-channel/channel-constellation.json \
+  examples/cli/downstream/single-channel/channel-constellation.json \
   docs/development/local/protected-scatter/result.json \
   docs/development/local/protected-scatter/scenario.json
 ```

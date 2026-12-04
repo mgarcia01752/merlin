@@ -8,8 +8,9 @@ mod support;
 use docsis_ofdm_fec::{api::*, transmission::layout::PhysicalCarrierRole};
 use serde_json::{json, Value};
 
-const ORIGINAL_PROFILE: &[u8] =
-    include_bytes!("../../../examples/measurements/single-channel/modulation_profile.json");
+const ORIGINAL_PROFILE: &[u8] = include_bytes!(
+    "../../../examples/measurements/downstream/single-channel/modulation_profile.json"
+);
 /// Same finite physical envelope as the established support geometry.
 const FIXTURE_BANDWIDTH_HZ: u32 = 24_000_000;
 /// Shift the existing small geometry beyond mandatory excluded FFT edges;

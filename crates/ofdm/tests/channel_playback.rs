@@ -28,7 +28,7 @@ fn actual_channel_playback_preserves_rng_fec_epochs_and_rejects_out_of_run_sched
     let profile = import_profiles(JsonCapture {
         name: "dpd",
         bytes: include_bytes!(
-            "../../../examples/measurements/single-channel/modulation_profile.json"
+            "../../../examples/measurements/downstream/single-channel/modulation_profile.json"
         ),
     })
     .unwrap()
@@ -37,7 +37,9 @@ fn actual_channel_playback_preserves_rng_fec_epochs_and_rejects_out_of_run_sched
     .unwrap();
     let frame = import_rxmer(JsonCapture {
         name: "rxmer",
-        bytes: include_bytes!("../../../examples/measurements/single-channel/rxmer.json"),
+        bytes: include_bytes!(
+            "../../../examples/measurements/downstream/single-channel/rxmer.json"
+        ),
     })
     .unwrap();
     let transmission = TransmissionSettings::default();

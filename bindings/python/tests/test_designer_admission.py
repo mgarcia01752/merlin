@@ -11,7 +11,7 @@ import merlin as root
 import merlin.downstream as m
 
 ROOT = Path(__file__).resolve().parents[3]
-MEASUREMENTS = ROOT / 'examples/measurements/single-channel'
+MEASUREMENTS = ROOT / 'examples/measurements/downstream/single-channel'
 SAVED = ROOT / 'crates/pnm-input/tests/fixtures/designer-flat.json'
 
 

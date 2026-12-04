@@ -258,8 +258,10 @@ fn transmission_json_admission_rejects_corruption_unknown_fields_and_limits() {
 fn profile_editor_compatibility_is_separate_from_full_execution_readiness() {
     let input = NamedCapture::new(
         "original.json",
-        include_bytes!("../../../examples/measurements/single-channel/modulation_profile.json")
-            .to_vec(),
+        include_bytes!(
+            "../../../examples/measurements/downstream/single-channel/modulation_profile.json"
+        )
+        .to_vec(),
     )
     .unwrap();
     let profile =

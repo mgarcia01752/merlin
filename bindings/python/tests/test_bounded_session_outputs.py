@@ -18,7 +18,7 @@ from test_downstream_retained_footprint import prepare, quantities
 from test_retained_footprint import configured
 
 ROOT = Path(__file__).resolve().parents[3]
-PROFILE = ROOT / 'examples/measurements/single-channel/modulation_profile.json'
+PROFILE = ROOT / 'examples/measurements/downstream/single-channel/modulation_profile.json'
 # Literal original source, identical to the separate Rust process fixture.
 FILE_BYTES = b'\xef\xbb\xbfbounded\0source\r\n'
 # Independent valid PRBS15 recurrence seed for this preview fixture.

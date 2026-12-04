@@ -10,8 +10,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let transmission = TransmissionConfiguration::new(TransmissionSettings::default())?;
     let input = NamedCapture::new(
         "profile",
-        include_bytes!("../../../examples/measurements/single-channel/modulation_profile.json")
-            .to_vec(),
+        include_bytes!(
+            "../../../examples/measurements/downstream/single-channel/modulation_profile.json"
+        )
+        .to_vec(),
     )?;
     let profile = Dpd::from_bytes(&input, ProfileId::new(0)?)?;
     let source = SourceInput::prbs15(PrbsSeed::new(32767)?);

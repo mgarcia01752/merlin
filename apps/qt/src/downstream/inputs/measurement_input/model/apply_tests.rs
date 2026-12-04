@@ -9,7 +9,7 @@ use crate::downstream::inputs::profile_input::ProfileModel;
 use crate::downstream::workbench::session::{self, Context};
 use crate::shell::{ApplicationSessions, RetainedResources};
 const PROFILE: &[u8] = include_bytes!(
-    "../../../../../../../examples/measurements/single-channel/modulation_profile.bin"
+    "../../../../../../../examples/measurements/downstream/single-channel/modulation_profile.bin"
 );
 fn prepared() -> (Context, ProfileModel, Model) {
     let context = Context::for_application(
@@ -41,7 +41,7 @@ fn prepared() -> (Context, ProfileModel, Model) {
     let rx = Capture::decode(
         "rxmer.bin".into(),
         include_bytes!(
-            "../../../../../../../examples/measurements/rxmer-fec-stress/rxmer-baseline.bin"
+            "../../../../../../../examples/measurements/downstream/rxmer/fec-stress/rxmer-baseline.bin"
         )
         .to_vec(),
         true,
