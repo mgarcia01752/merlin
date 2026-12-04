@@ -42,8 +42,15 @@ blocks with cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&.
 Use tools/git/git-push.sh for pushes. Plain push requires clean main/master,
 origin and nondiverged ancestry. The helper automatically skips the local
 build/test gate only when every outgoing commit changes root README.md, Markdown
-under docs/, or approved documentation images under docs/images/. It inspects
-per-commit merge/rename paths, so code reverted later still requires full checks.
+under docs/, or approved documentation images under docs/images/. A code change
+reverted later in the outgoing range still disqualifies the automatic skip.
+When preparing an ordinary branch push, apply the
+[local test scope](../development-workflow/SKILL.md#choose-local-tests-by-change-scope)
+to **all outgoing commits**. For a presentation-only range, run the affected UI
+checks and include `--skip-test` in the proposed push command. For prose-only
+skill edits outside the automatic documentation allowlist, validate the skills
+and likewise include `--skip-test`. A final docs commit does not narrow the
+scope of earlier outgoing backend changes.
 Initial pushes, mixed changes and all tag/releases default to the full gate.
 User-authorized `--skip-test` omits only local Rust tests and simulation smokes;
 retain tooling tests, version/style/Clippy, release build and Git guards. Report

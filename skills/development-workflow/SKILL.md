@@ -125,11 +125,25 @@ records; a diagram or compilation alone cannot satisfy that acceptance.
 
 ## Validate and reconcile
 
+### Choose local tests by change scope
+
+For a focused change, inspect the whole diff and its consumers. Combine the
+applicable checks when a change spans more than one row.
+
+| Changed behavior | Local validation |
+| --- | --- |
+| Documentation, skill prose or documentation images only | Skip application builds and runtime suites. Check the links, commands, skill metadata, images or traceability that changed. |
+| Qt presentation only, including QML and UI-only Rust adapter code | Run the affected Qt/QML tests. Build the desktop and exercise the changed interaction or layout. Skip unrelated backend suites and Python wheel builds. |
+| Rust backend behavior | Start with the affected crate and feature tests. Run the full Rust workspace suite for shared DSP/FEC, API or execution changes that span crates. Exercise affected Qt, CLI and native Python consumers. |
+| Build tools, CI, installers, schemas or fixtures | Exercise the changed tool or contract and the consumers that use it. A Windows picker check needs native Windows evidence. A changed numerical vector needs its scientific regression even if the diff contains no Rust source. |
+
+Record the checks run and the reason for each omitted suite. Checklist acceptance,
+integration milestones, releases and hosted CI keep their existing gates.
+
 Apply [scientific-testing](../scientific-testing/SKILL.md) for signal processing
 and input contracts, [public-api](../public-api/SKILL.md) for APIs/persistence and
 [ui-design](../ui-design/SKILL.md) for Qt work. Preserve AGENTS' scoped build/test
-commands, stable build profiles and caches. Documentation-only work needs relevant
-metadata, links/fragments and resource checks, not a simulation rebuild.
+commands, stable build profiles and caches.
 For unified Qt integration, select Level 1 focused checks, Level 2 official-task
 acceptance or Level 3 milestone/final checks using the
 [risk-based strategy](../../docs/development/features/unified-qt-workbench/testing-strategy.md).
