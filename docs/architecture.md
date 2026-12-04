@@ -2382,6 +2382,8 @@ The read-only Pilot pattern tab uses the accepted upstream configuration and the
 
 Configured mode shows the profile with all eligible configured minislots considered together, with edge transitions at gaps and zero loading. It has no grant identity. Scheduled mode uses actual base-grant membership, timing and IUC. Neither mode is a waveform measurement. The [feature design](development/features/simplified-ofdma/design.md#pilot-pattern-viewer) records ownership and the scientific review.
 
+The installed [pilot pattern guide](user/upstream/pilot-patterns.md) includes the figures and their orientation qualification for offline use. It links separately to the pinned development evidence on GitHub.
+
 Contracts [REQ-US-PILOT-VIEW-01](requirements.md#req-us-pilot-view-01) and [REQ-US-PILOT-VIEW-02](requirements.md#req-us-pilot-view-02). Delivery [US-PILOT-SPEC](development/checklist.md#task-us-pilot-spec), [US-PILOT-API](development/checklist.md#task-us-pilot-api), [US-PILOT-SCI](development/checklist.md#task-us-pilot-sci), [US-PILOT-QT](development/checklist.md#task-us-pilot-qt), [US-PILOT-NAV](development/checklist.md#task-us-pilot-nav), [US-PILOT-VIS](development/checklist.md#task-us-pilot-vis), [US-PILOT-ACCEPT](development/checklist.md#task-us-pilot-accept).
 
 ### Upstream IUC Performance

@@ -75,3 +75,9 @@ Eight downstream watchdogs timed out in the initial unoptimized broad run during
 Executed: `python3 tools/validation/feature_documentation.py --arc-base 8d96e63c395a4656e8decf9f604aea5f04c9cf57` — exit 0 — documentation links, checklist receipts for all seven tasks and the pre-change history passed. The separate `integration_traceability.py` check passed.
 
 User implementation review is required for the native visual design.
+
+## Installed pilot guide navigation
+
+[US-PILOT-ACCEPT](../../checklist.md#task-us-pilot-accept) · [REQ-US-PILOT-VIEW-02](../../../requirements.md#req-us-pilot-view-02). During v0.6.0 preflight the Ubuntu 22.04 candidate DEB exposed a source-only link in the installed workbench guide. The user guide now reaches the bundled diagrams offline and the diagrams link to a pinned copy of the development evidence on GitHub.
+
+Executed: `python3 tools/packaging/desktop_smoke.py --deb <candidate.deb> --output <fresh-directory>` — exit 0 — the rebuilt 0.5.1 pre-tag DEB passed 105 local guide and anchor checks, packaged workbench admission, private ELF dependency resolution and offscreen Qt startup on Ubuntu 22.04.

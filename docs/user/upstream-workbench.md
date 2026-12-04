@@ -22,7 +22,7 @@ The whole channel and all symbols appear on the left. The right panel shows ever
 
 Try the [mixed 50 kHz workbench](../../examples/workbench/upstream/basic-mixed-50khz/workbench.merlin.json). Select IUC 5, then IUC 13. Only the inspection changes. **Fit allocation** spans the profile or grant including intervening holes. **Fit channel** and **Reset** restore the full physical FFT. Hover or click an exact square for its role, original coordinates, group, pattern and grant identity.
 
-Known pilots carry a reference. Complementary pilots carry data at reduced loading. The legend also distinguishes ordinary data, zero loading, excluded, unused and unallocated positions. These are planner assignments. For the scope of the figure checks see the [scientific evidence](../development/features/simplified-ofdma/pilot-pattern-evidence.md).
+Known pilots carry a reference. Complementary pilots carry data at reduced loading. The legend also distinguishes ordinary data, zero loading, excluded, unused and unallocated positions. These are planner assignments.
 
 To compare edge and body minislots across all 14 ordinary data patterns, see the [pilot pattern diagrams and worked MULPI IUC 5 example](upstream/pilot-patterns.md).
 

@@ -977,11 +977,12 @@ implementation. None earned graphical acceptance.
 - [x] **US-PILOT-ACCEPT** Verify public consumers, regressions and traceability.
   Requirements: [REQ-US-PILOT-VIEW-02](../requirements.md#req-us-pilot-view-02).
   Architecture: [pilot viewer](../architecture.md#upstream-ofdma-pilot-pattern-viewer).
-  Dependencies: US-PILOT-SCI, US-PILOT-VIS.
+  Dependencies: [US-PILOT-SCI](#task-us-pilot-sci), [US-PILOT-VIS](#task-us-pilot-vis).
   Implementation: [upstream session](../../crates/ofdma/src/api/session.rs), [Qt worker](../../apps/qt/src/upstream/workbench/instruments/workspace.rs).
   Tests: [installed Python pilot parity](../../bindings/python/tests/test_upstream_pilot_pattern.py), [Python resource consumer](../../bindings/python/tests/test_upstream_resource_grid.py), [Qt integration](../../apps/qt/tests/upstream/tst_ofdma_workspace.qml).
   Acceptance: Verify Rust, installed Python, native Qt and downstream compatibility, run ARC gates and present the milestone for manual visual review.
-  Evidence: [local validation](features/simplified-ofdma/pilot-viewer-validation.md#accept).
+  Evidence: [local validation](features/simplified-ofdma/pilot-viewer-validation.md#accept) and [installed pilot guide navigation](features/simplified-ofdma/pilot-viewer-validation.md#installed-pilot-guide-navigation).
+  The [desktop packaging smoke](../../tools/packaging/desktop_smoke.py) checks the installed guide, its diagrams and its local navigation.
 
 ### Upstream IUC Performance
 

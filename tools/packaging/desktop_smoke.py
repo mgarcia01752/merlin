@@ -34,6 +34,7 @@ def check_upstream_guides(files):
         'docs/user/workbench-examples.md',
         'docs/user/upstream/README.md',
         'docs/user/upstream/configuration.md',
+        'docs/user/upstream/pilot-patterns.md',
         'examples/workbench/README.md',
         'examples/workbench/upstream/README.md',
         'examples/workbench/upstream/basic-mixed-50khz/README.md',
