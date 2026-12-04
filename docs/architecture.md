@@ -4704,6 +4704,7 @@ Windows x64 adds a Qt desktop MSI alongside the Ubuntu desktop and Linux CLI.
 No Windows CLI package is part of the release inventory; macOS remains deferred.
 `tools/packaging/desktop_payload.py` shares the existing public examples/docs
 and full Cargo/Qt notices between native desktop builders. Windows staging
+smoke checks open the manifest’s directional and combined projects with the staged executable. [UI-MSI-02](requirements.md#ds-ui-msi-02) · [Delivery](development/checklist.md#task-ui-msi-02). Windows staging
 uses windeployqt, app-local MSVC CRT and WiX3 with stable desktop-only upgrade
 identity, executable/installer icons and optional unchecked desktop shortcut.
 The native Qt boundary conditionally links GTK on Linux and Windows Common Item

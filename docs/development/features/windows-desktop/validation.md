@@ -185,3 +185,9 @@ Retain native Windows 11 review evidence for branded wizard/icons, native
 Open/Save/multiple pickers and normal security prompts. Exercise upgrade from
 an older installed release and reject downgrade without losing user files.
 These checks remain pending; successful CI repair is not upgrade evidence.
+
+## Combined project packaging preflight
+
+[UI-MSI-02](../../checklist.md#task-ui-msi-02) · [Requirement](../../../requirements.md#ds-ui-msi-02). At `e2cf806c`, the [Master preflight](https://github.com/mgarcia01752/merlin/actions/runs/47258060582/job/144790305682) reproduced a stale test manifest. The actual package includes `combined_projects`. The mock now supplies both kinds of project and checks the exact Open commands while retaining the existing environment and QML-error assertions.
+
+Executed: `python3 -m unittest discover -s tools/packaging -p 'test_*.py'` — exit 0 — 26 tests passed on the Ubuntu development host. Native installation and interactive Windows acceptance have separate gates.

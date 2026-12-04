@@ -121,8 +121,12 @@ class WindowsDesktopTests(unittest.TestCase):
             payload = Path(directory)
             examples = payload / 'files/examples/workbench'
             examples.mkdir(parents=True)
-            (examples / 'manifest.json').write_text(
-                json.dumps({'bundles': [{'workbench': 'one.merlin.json'}]}), encoding='utf-8')
+            directional = 'downstream/one.merlin.json'
+            combined = 'combined/both.merlin.json'
+            (examples / 'manifest.json').write_text(json.dumps({
+                'bundles': [{'workbench': directional}],
+                'combined_projects': [combined],
+            }), encoding='utf-8')
             with patch.dict(os.environ, {'SYSTEMROOT': 'C:/Windows', 'PATH': 'developer-sdk',
                                          'QT_PLUGIN_PATH': 'developer-plugins', 'QT_QUICK_CONTROLS_STYLE': 'Windows'}, clear=True), \
                     patch('windows_desktop.subprocess.check_output', return_value=f'MERLIN {version()}\n'), \
@@ -130,6 +134,9 @@ class WindowsDesktopTests(unittest.TestCase):
                 run.return_value.stderr = ''
                 run.return_value.stdout = 'MERLIN_QT_STYLE=Fusion\n'
                 smoke(payload)
+                opened = [call.args[0][-1] for call in run.call_args_list
+                          if '--check-workbench' in call.args[0]]
+                self.assertCountEqual(opened, [str(examples / directional), str(examples / combined)])
                 for call in run.call_args_list:
                     environment = call.kwargs['env']
                     self.assertNotIn('developer-sdk', environment['PATH'])

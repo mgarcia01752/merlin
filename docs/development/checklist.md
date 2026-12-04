@@ -3543,6 +3543,12 @@ validation are complete; the user guide includes the current dark capture.
   [Hosted evidence](features/windows-desktop/validation.md#ui-msi-02-successful-native-release-validation).
 
   Requirements: [UI-MSI-02](../requirements.md#ds-ui-msi-02).
+  Revision: 2026-12-03. Exercise the shipped directional and combined manifest entries in the Windows smoke-test fixture.
+  Dependencies: [UI-MSI-01](#task-ui-msi-01).
+  Implementation: [Windows staging and native smoke](../../tools/packaging/windows_desktop.py).
+  Tests: [Windows packaging tests](../../tools/packaging/test_windows_desktop.py).
+  Acceptance: The packaged checker opens every directional and combined manifest entry using the bundled runtime. The native job validates installation, launch, repair and removal.
+  Evidence: [Combined project packaging preflight](features/windows-desktop/validation.md#combined-project-packaging-preflight).
 
 <a id="task-ui-msi-09"></a>
 - [ ] **UI-MSI-09** Interactively verify icons, wizard, native pickers and
