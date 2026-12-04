@@ -205,7 +205,10 @@ fn real_local_binary_and_source_json_families_leave_science_and_dirty_state_unch
             assert!(display.view["data_rows"].as_array().unwrap().len() <= 64);
             assert_eq!(model.state()["capture_view"]["family"], family.tag());
             assert_eq!(model.capture_state()["view"], display.view);
-            assert!(application.protects_input_path(&file.path));
+            assert!(crate::platform::input_file::is_original(
+                &application,
+                &file.path
+            ));
             assert_eq!(std::fs::read(&file.path).unwrap(), bytes);
             science.assert_unchanged(&model, &application);
         }

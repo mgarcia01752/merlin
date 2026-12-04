@@ -96,7 +96,7 @@ fn stale_identity_foreign_identity_and_foreign_budget_preserve_target_inputs_and
         crate::platform::input_file::read_local(
             &target.application,
             Direction::Downstream,
-            &format!("file://{}", original.display()),
+            url::Url::from_file_path(&original).unwrap().as_str(),
             original_bytes.len(),
         )
         .unwrap();
@@ -181,7 +181,7 @@ fn real_background_loader_rejection_preserves_current_inputs_original_paths_and_
     crate::platform::input_file::read_local(
         &context.application,
         Direction::Downstream,
-        &format!("file://{}", original.display()),
+        url::Url::from_file_path(&original).unwrap().as_str(),
         std::fs::metadata(&original)
             .unwrap()
             .len()

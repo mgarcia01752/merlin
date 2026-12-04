@@ -12,9 +12,16 @@ impl crate::shell::RunCancellation for Control {
     /// Accepts cancellation without simulating terminal acknowledgement.
     fn request_cancel(&self) {}
 }
-fn originals(host: &ApplicationSessions, path: &str) -> crate::shell::InputPaths {
+/// Builds a host-absolute registry key without touching the filesystem.
+fn fixture_path(name: &str) -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("fixture")
+        .join(name)
+}
+
+fn originals(host: &ApplicationSessions, name: &str) -> crate::shell::InputPaths {
     host.prepare_input_paths(vec![OriginalPath {
-        path: PathBuf::from(path),
+        path: fixture_path(name),
         downstream: true,
         upstream: true,
     }])
@@ -39,7 +46,7 @@ fn pair_restore_preserves_independent_dirty_flags_destinations_and_selected_dire
                     (true, true),
                     dirty,
                     selected,
-                    originals(&host, "/fixture/original"),
+                    originals(&host, "original"),
                     host.snapshot_input_paths().unwrap().value(),
                 )
                 .unwrap();
@@ -48,11 +55,11 @@ fn pair_restore_preserves_independent_dirty_flags_destinations_and_selected_dire
             assert_eq!(guards(&host).0.dirty, dirty.0);
             assert_eq!(guards(&host).1.dirty, dirty.1);
             assert_eq!(host.selected_direction(), selected);
-            assert!(host.protects_input_path(std::path::Path::new("/fixture/original")));
+            assert!(host.protects_input_path(&fixture_path("original")));
             host.clear_input_paths(Direction::Downstream);
-            assert!(host.protects_input_path(std::path::Path::new("/fixture/original")));
+            assert!(host.protects_input_path(&fixture_path("original")));
             host.clear_input_paths(Direction::Upstream);
-            assert!(!host.protects_input_path(std::path::Path::new("/fixture/original")));
+            assert!(!host.protects_input_path(&fixture_path("original")));
         }
     }
 }
@@ -61,10 +68,10 @@ fn pair_restore_preserves_independent_dirty_flags_destinations_and_selected_dire
 fn stale_second_owner_rejects_pair_without_changing_first_or_path_registry() {
     for changed in [Direction::Downstream, Direction::Upstream] {
         let host = ApplicationSessions::desktop().unwrap();
-        host.register_input_path(Direction::Downstream, PathBuf::from("/fixture/old"))
+        host.register_input_path(Direction::Downstream, fixture_path("old"))
             .unwrap();
         let expected = guards(&host);
-        let candidate = originals(&host, "/fixture/new");
+        let candidate = originals(&host, "new");
         host.mark_project_dirty(changed).unwrap();
         let current = guards(&host);
         let usage = host.budget().usage();
@@ -81,8 +88,8 @@ fn stale_second_owner_rejects_pair_without_changing_first_or_path_registry() {
         assert_eq!(error, ApplicationError::Session(SessionError::StaleGuard));
         assert_eq!(guards(&host), current);
         assert_eq!(host.selected_direction(), Direction::Downstream);
-        assert!(host.protects_input_path(std::path::Path::new("/fixture/old")));
-        assert!(!host.protects_input_path(std::path::Path::new("/fixture/new")));
+        assert!(host.protects_input_path(&fixture_path("old")));
+        assert!(!host.protects_input_path(&fixture_path("new")));
         assert!(host.budget().usage().payload_bytes < usage.payload_bytes);
     }
 }
@@ -98,7 +105,7 @@ fn foreign_or_invalid_path_candidate_never_changes_live_projects() {
             (true, true),
             (false, false),
             Direction::Upstream,
-            originals(&foreign, "/fixture/foreign"),
+            originals(&foreign, "foreign"),
             host.snapshot_input_paths().unwrap().value()
         )
         .unwrap_err(),
@@ -111,7 +118,7 @@ fn foreign_or_invalid_path_candidate_never_changes_live_projects() {
             upstream: false,
         }],
         vec![OriginalPath {
-            path: "/fixture/no-owner".into(),
+            path: fixture_path("no-owner"),
             downstream: false,
             upstream: false,
         }],
@@ -121,7 +128,7 @@ fn foreign_or_invalid_path_candidate_never_changes_live_projects() {
     }
     let snapshot = host.snapshot_input_paths().unwrap();
     assert!(host.input_paths_match(snapshot.value()));
-    host.register_input_path(Direction::Upstream, "/fixture/added".into())
+    host.register_input_path(Direction::Upstream, fixture_path("added"))
         .unwrap();
     assert!(!host.input_paths_match(snapshot.value()));
     assert_eq!(guards(&host), expected);
@@ -160,7 +167,7 @@ fn active_execution_or_shutdown_rejects_recovery_before_either_owner_is_replaced
                 (true, true),
                 (false, false),
                 Direction::Upstream,
-                originals(&host, "/fixture/new"),
+                originals(&host, "new"),
                 host.snapshot_input_paths().unwrap().value()
             )
             .is_err());
@@ -173,7 +180,7 @@ fn active_execution_or_shutdown_rejects_recovery_before_either_owner_is_replaced
                 (true, true),
                 (false, false),
                 Direction::Upstream,
-                originals(&host, "/fixture/new"),
+                originals(&host, "new"),
                 host.snapshot_input_paths().unwrap().value()
             )
             .unwrap_err(),

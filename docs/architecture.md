@@ -1590,6 +1590,8 @@ Delivery: [UIU-ORG-01](development/checklist.md#task-uiu-org-01), [UIU-DS-01](de
 
 ### Unified Qt session and file lifecycle
 
+Desktop file and recovery checks use native local-file URLs and host-absolute paths. Original capture protection is checked through the same canonical-path lookup used by Save.
+
 **Current status:** [SESSION integrated acceptance](development/features/unified-qt-workbench/validation.md#uiu-session-01-integrated-acceptance)
 closes the frozen C1–C6 conditions with actual native direction/lifecycle,
 retention and compatibility evidence. Earlier focused-unit frontier descriptions

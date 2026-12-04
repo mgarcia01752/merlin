@@ -5713,3 +5713,18 @@ Executed: `python3 tools/validation/feature_documentation.py --arc-base 51d56e6d
 [QAM-DECISION-GRID-01](../../checklist.md#task-qam-decision-grid-01) · [REQ-QAM-DECISION-GRID-01](../../../requirements.md#req-qam-decision-grid-01). During v0.6.0 preflight the CPython 3.10 wheel exposed the directional functions but omitted the downstream compatibility aliases and native function declarations. The original Rust mappers own both results.
 
 Executed: `python -I -m unittest discover -s bindings/python/tests -p test_namespaces.py -v` — exit 0 — four installed namespace cases passed in a fresh Linux CPython 3.10 wheel environment. Separate discovery of the native class/function declaration check and the directional QAM geometry case also passed, six tests in total.
+
+### Native original path fixtures
+
+The [Windows Qt job](https://github.com/mgarcia01752/merlin/actions/runs/47266979823/job/144820770943)
+reported seven failures. Downstream fixtures built file URLs from display text,
+recovery fixtures used drive-less rooted paths, and the upstream capture test
+queried a canonical-path registry with an ordinary temporary filename.
+The tests now use the existing file-URL constructor, native absolute fixture
+paths and the Save adapter's canonical lookup. Invalid relative-path and
+cross-direction ownership cases remain covered.
+
+Executed: `scripts/cargo-local.sh test --locked --manifest-path apps/qt/Cargo.toml --bin merlin-qt -- recovery_tests project_load::admission_tests real_local_binary_and_source_json_families` — exit 0 — 10 Linux cases passed, including all seven cases reported on Windows.
+The Windows runner owns native Windows confirmation. See
+[UIU-RECOVERY-01](../../checklist.md#task-uiu-recovery-01) and
+[REQ-UIU-23](../../../requirements.md#req-uiu-23).
