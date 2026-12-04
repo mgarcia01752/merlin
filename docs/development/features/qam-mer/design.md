@@ -73,3 +73,11 @@ Raw distortion is included, rather than relabeled as post-EQ RxMER. Native logs
 are free of QML warnings. Both dark captures are in the user guides; scripts
 and intermediate captures stay under ignored `docs/development/local/qam-mer/`.
 No full permutation sweep, other platform or installed package was tested.
+
+## Cross-direction QAM readout
+
+[REQ-QAM-MER-01](../../../requirements.md#req-qam-mer-01) extends the historical downstream result to every QAM analyzer. [QAM-MER-01](../../checklist.md#task-qam-mer-01) owns implementation and acceptance. The upstream unit-reference view currently overlays the full mapper constellation. That overlay identifies possible symbols but does not identify which symbol was transmitted in each cell.
+
+Reuse the DS matched-cell query and the US [energy accumulator](../../../../crates/ofdma/src/instruments/metrics.rs) with [physical cell pairing](../../../../crates/ofdma/src/instruments/pairing.rs). Only reuse an IUC performance aggregate when its tap, normalization, filters and population match the analyzer selection. A reference-only or TX-only view without an independent comparison reports MER unavailable. Preserve the separate nearest-point estimate where the selected geometry and scale support it. A wrong decision can make that estimate optimistic.
+
+The pooled-power acceptance vector uses two groups with equal total reference energy at 20 and 40 dB. Their combined MER is approximately 22.97 dB. Also vary the pair counts and reference energies independently. For the upstream receiver case, select IUC 12, eight payload bits per cell (256-QAM), and `RxEqualized` in a run retaining those observations. Compare the displayed MER and count against an independent sum over the same matched cells, including matches beyond the plot cap. Checking only the displayed marker subset or an imported CMTS RxMER reading cannot establish this result. Repeat with 25 and 50 kHz workbenches and verify the existing DS reading. These cross-direction cases are pending. [Energy-ratio definition, ETSI TR 101 290 V1.4.1, Annex C.1](https://www.etsi.org/deliver/etsi_tr/101200_101299/101290/01.04.01_60/tr_101290v010401p.pdf#page=122).
