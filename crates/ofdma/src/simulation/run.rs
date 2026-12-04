@@ -247,6 +247,7 @@ pub(crate) fn run_observed(
                     identity,
                     frame.frame,
                     &frame.grid,
+                    None,
                     &resources,
                 );
                 report.observations.record_grid(
@@ -254,6 +255,7 @@ pub(crate) fn run_observed(
                     identity,
                     frame.frame,
                     &frame.corrected_grid,
+                    Some(&frame.grid),
                     &resources,
                 );
                 report.observations.record_samples(

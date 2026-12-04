@@ -128,7 +128,7 @@ These dispositions describe the audit snapshot. Subsequent [directional science 
 | Tasks | Disposition and next acceptance criterion |
 | --- | --- |
 | [US-CHANNEL-WB-01](checklist.md#task-us-channel-wb-01) | Pending user implementation review of the [channel workbench](features/unified-qt-workbench/validation.md#upstream-channel-workbench-validation). |
-| [QAM-MER-01](checklist.md#task-qam-mer-01) | [Cross-direction QAM readout](features/qam-mer/design.md#cross-direction-qam-readout) is planned. Existing DS evidence covers its original receiver and channel selections. US analyzer delivery and numerical and visual acceptance remain open. |
+| [QAM-MER-01](checklist.md#task-qam-mer-01) | The [cross-direction QAM readout](features/qam-mer/design.md#cross-direction-qam-readout) passed scientific, API and native Qt checks. The [verification record](features/qam-mer/design.md#cross-direction-implementation-and-verification) includes the DS receiver and both upstream spacings. |
 | [WB-SPECTRUM-WINDOW-01](checklist.md#task-wb-spectrum-window-01) | Accepted eight periodic windows, independent calibration, directional persistence and native presentation. [Window validation](features/transmitter-spectrum/validation.md#window-selection). |
 | [WB-SPECTRUM-RBW-01](checklist.md#task-wb-spectrum-rbw-01) | Shared Hann-default acquisition, bandwidth and footer popup. [Numerical and desktop evidence](features/transmitter-spectrum/validation.md#workbench-spectrum-acquisition). |
 | [US-PREEQ-PLAY-01](checklist.md#task-us-preeq-play-01) | Local scientific and native checks are recorded in the [measured-playback evidence](features/pnm-measurement-inputs/upstream.md#measured-channel-6-playback). User implementation review remains open. |

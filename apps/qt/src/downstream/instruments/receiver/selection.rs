@@ -280,11 +280,14 @@ fn format_metric(result: &Value, reference: bool) -> Value {
     let text = if reference {
         if let Some(db) = result["mer_db"].as_f64() {
             format!(
-                "MER (TX reference): {db:.2} dB · {} cells",
+                "Avg MER (TX reference): {db:.2} dB · {} matched retained cells",
                 result["sample_count"]
             )
         } else if perfect {
-            "MER (TX reference): perfect reference".into()
+            format!(
+                "Avg MER (TX reference): perfect agreement · {} matched retained cells",
+                result["sample_count"]
+            )
         } else {
             "TX-reference MER unavailable".into()
         }

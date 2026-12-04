@@ -30,18 +30,30 @@ configured truth. Their actual raw `qam(...)` data remains available. Normalized
 queries report the whole retained matching available count and display capping;
 this does not establish full receive coverage.
 
+### Average MER in the QAM window
+
+After running the upstream workbench, open **CMTS Receiver → RX QAM**. **Avg MER (TX reference)** shows the combined MER for the selected loading and tap. For example, select IUC 12 for the run and eight payload bits per cell in the equalized view to inspect its 256-QAM data. The adjacent count shows how many of the selected retained cells had a matched transmitted reference. Zoom and the limit on drawn markers leave that population unchanged.
+
+The backend sums transmitted symbol energy and squared I/Q error before converting their ratio to dB. Raw FFT includes channel distortion. Equalized I/Q uses the reference after role-gain removal. Pre-Eq output compares the corrected grid with its transmitted input, so intentional correction contributes to the difference. TX grid alone has no independent comparison. A paired view reports both stages over only their common physical coordinates. The readout is independent of LLR confidence and configured RxMER.
+
+In the [50 kHz IUC 12 example](../../../examples/workbench/upstream/full-width-iuc-performance/50khz/iuc-12.merlin.json), a 1,501-bit test run gave 32.70 dB over 5,868 matched retained 256-QAM cells. The chart drew 2,048 markers.
+
+![Upstream equalized 256-QAM with average MER and matched cell count](../../images/workbench/upstream-qam-mer-iuc12-dark.png)
+
 With an existing report and the relevant taps retained:
 
 ```rust,ignore
-use merlin::upstream::{QamConstellationRequest, QamPairRequest};
+use merlin::upstream::{QamConstellationRequest, QamPairRequest, Tap};
 
 let view = report.qam_constellation(QamConstellationRequest::default())?;
 let pairs = report.qam_pairing(QamPairRequest::default())?;
+let mer = report.qam_mer(Tap::RxEqualized, Some(8))?;
 ```
 
 ```python
 view = report.qam_constellation()
 pairs = report.qam_pairing()
+mer = report.qam_mer("RxEqualized", loading=8)
 pilots = report.qam_constellation("TxGrid", loading=0)
 ```
 
@@ -68,4 +80,3 @@ Configured transfers and periodic impulses remain separate [diagnostics](respons
 
 See the [Rust-process example](../../../crates/ofdma/examples/upstream_qam_views.rs)
 and [implementation record](../../development/features/unified-qt-workbench/design.md#uiu-api-04-constellation-pairing-and-received-response-display-unit).
-Qt adoption remains separate.

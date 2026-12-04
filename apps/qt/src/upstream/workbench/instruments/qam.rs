@@ -6,8 +6,8 @@
 use super::{common, QamRequest};
 use crate::shared::presentation::constants::{SCATTER_AXIS_CENTER, SCATTER_HEADROOM_RATIO};
 use merlin::upstream::{
-    BatchReport, CellRole, Iq, PhyError, QamPoint, Tap, MAX_QAM_CONSTELLATION_REFERENCES,
-    MAX_QAM_PAIR_POINTS, MAX_QAM_QUERY_POINTS,
+    BatchReport, CellRole, Iq, MerValue, PhyError, QamMerReading, QamPoint, Tap,
+    MAX_QAM_CONSTELLATION_REFERENCES, MAX_QAM_PAIR_POINTS, MAX_QAM_QUERY_POINTS,
 };
 use serde_json::{json, Value};
 
@@ -57,6 +57,10 @@ pub(super) fn project(report: &BatchReport, request: QamRequest) -> Result<Value
                 Ok(source) => source,
                 Err(error) => return common::unavailable(display, error),
             };
+            let reading = report
+                .qam_mer(tap, loading)
+                .map_err(|error| error.to_string())?;
+            display["mer_text"] = mer_label(&reading).into();
             metadata["tap"] = json!(source.tap);
             metadata["reference_plane"] =
                 "Original actual stage I/Q; no unit-reference normalization.".into();
@@ -96,6 +100,10 @@ pub(super) fn project(report: &BatchReport, request: QamRequest) -> Result<Value
                 Ok(source) => source,
                 Err(error) => return common::unavailable(display, error),
             };
+            let reading = report
+                .qam_mer(source.tap, Some(source.payload_loading))
+                .map_err(|error| error.to_string())?;
+            display["mer_text"] = mer_label(&reading).into();
             metadata["tap"] = json!(source.tap);
             metadata["reference_plane"] = match source.tap {
                 Tap::RxEqualized => "Actual received I/Q after equalization and role-gain removal. Markers overlay the canonical reference for the selected loading.",
@@ -132,6 +140,14 @@ pub(super) fn project(report: &BatchReport, request: QamRequest) -> Result<Value
                 Ok(source) => source,
                 Err(error) => return common::unavailable(display, error),
             };
+            display["mer_text"] = format!(
+                "{:?}: {}   ·   {:?}: {}",
+                source.left,
+                mer_label(&source.left_mer),
+                source.right,
+                mer_label(&source.right_mer)
+            )
+            .into();
             metadata["left"] = json!(source.left);
             metadata["right"] = json!(source.right);
             metadata["reference_plane"] =
@@ -198,6 +214,18 @@ pub(super) fn thumbnail(
         merlin::upstream::qam_decision_boundaries,
     );
     Ok(json!({"extent":extent, "points":points, "decision_grids":grids}))
+}
+
+fn mer_label(reading: &QamMerReading) -> String {
+    let result = match reading.mer {
+        MerValue::FiniteDb(db) => format!("{db:.2} dB"),
+        MerValue::ZeroError => "perfect agreement".to_owned(),
+        MerValue::Unavailable => "unavailable".to_owned(),
+    };
+    format!(
+        "Avg MER (TX reference): {result} · {}/{} retained cells matched",
+        reading.matched.pairs, reading.selected_cells
+    )
 }
 
 fn choices(report: &BatchReport, selected: Tap) -> Result<Value, String> {

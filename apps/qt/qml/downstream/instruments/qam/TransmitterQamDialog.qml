@@ -79,6 +79,7 @@ WorkbenchDialog {
             Label { text: "■ Unclassified"; color: dialog.theme.qamUnknown; visible: (dialog.observation.role_counts || {}).unknown > 0 }
             Item { Layout.fillWidth: true }
         }
+        Label { text:qsTr("Avg MER unavailable · transmitter reference only"); color:dialog.theme.muted; Layout.fillWidth:true }
         TransmitterScatter { analyzer: true; objectName: "txQamScatter"; theme:dialog.theme;observation:dialog.observation;Layout.fillWidth:true;Layout.fillHeight:true }
         Label { visible:dialog.observation.available;text:presentation.value ? presentation.value.summary : "";color:dialog.theme.muted;Layout.fillWidth:true;wrapMode:Text.WordWrap }
     }

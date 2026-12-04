@@ -508,6 +508,15 @@ Qt Apply/export consumption and complete FILE01 acceptance remain separate.
 | --- | --- | --- |
 | `Simulation::pilot_pattern(iuc: u8, mode: PilotPatternMode, request: ResourceGridRequest) -> ApiResult<PilotPatternSnapshot>` and `PilotPatternSnapshot::to_json()` | `merlin.upstream.Simulation.pilot_pattern(iuc, mode="configured", frame_index=0, first_symbol=0, symbol_count=1, first_carrier=0, carrier_count=0, max_cells=16384)` and snapshot `.to_json()` | [Source contract and bounds](../../../user/upstream/resource-grid.md#inspect-the-pilot-geometry-of-an-advertised-iuc), [public session](../../../../crates/ofdma/src/api/session.rs), [independent vectors](../../../../crates/ofdma/tests/pilot_viewer_vectors.rs), [installed wheel parity](../../../../bindings/python/tests/test_upstream_pilot_pattern.py), [execution evidence](../simplified-ofdma/pilot-viewer-validation.md#accept). |
 
+## Upstream QAM MER
+
+| Rust report operation | Native Python | Population and units |
+| --- | --- | --- |
+| `BatchReport::qam_mer(tap, loading)` | `BatchReport.qam_mer(tap_name="RxEqualized", loading=None)` | All retained cells for one tap and optional bit loading. Returns the matched pair count, linear reference/error energies and finite dB, zero-error or unavailable state. |
+| `BatchReport::qam_pairing(request)` | `BatchReport.qam_pairing(...)` | `left_mer` and `right_mer` cover the intersection of physical coordinates before the point-copy cap. Each uses its own reference plane. |
+
+[QAM API and workbench guide](../../../user/upstream/qam-views.md#average-mer-in-the-qam-window).
+
 ## Upstream IUC Performance
 
 | Public Rust report | Installed native Python report | Contract and evidence |

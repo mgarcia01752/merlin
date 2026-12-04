@@ -23,7 +23,16 @@ pub(super) fn record(
 ) -> PhyResult<()> {
     let identity = transmitted.block.identity;
     if let Some(grid) = receiver.last_grid().filter(|_| complete_frame) {
-        observations.record_grid(Tap::RxFft, identity, receiver_frame, grid, resources);
+        let reference =
+            (receiver_frame == transmitted.frame).then_some(transmitted.grid.as_slice());
+        observations.record_grid(
+            Tap::RxFft,
+            identity,
+            receiver_frame,
+            grid,
+            reference,
+            resources,
+        );
     }
     let fft_bins = transmitted.grid.len();
     for (cell, value) in receiver.last_payload_cells() {
@@ -35,7 +44,15 @@ pub(super) fn record(
         if complete_frame {
             // The established grant metric and QAM history cover completed frames.
             grant_mer.observe(ideal, *received)?;
-            observations.record_cell(Tap::RxEqualized, identity, receiver_frame, cell, *received);
+            let reference = (receiver_frame == transmitted.frame).then_some(ideal);
+            observations.record_cell(
+                Tap::RxEqualized,
+                identity,
+                receiver_frame,
+                cell,
+                *received,
+                reference,
+            );
         }
         if receiver_frame == transmitted.frame {
             observations

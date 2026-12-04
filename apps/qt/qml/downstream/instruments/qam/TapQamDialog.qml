@@ -115,8 +115,8 @@ WorkbenchDialog {
         Label {objectName:"tapQamRetention";visible:presentation.rejected;text:presentation.message;color:dialog.theme.statusAttention;Layout.fillWidth:true;wrapMode:Text.WordWrap}
         Label {
             objectName:"tapQamMer"
-            visible:dialog.displayedTap===2
-            text:(dialog.observation.reference_mer || {}).text || "TX-reference MER unavailable"
+            text:dialog.displayedTap === 2 ? (dialog.observation.reference_mer?.text || qsTr("Avg MER unavailable"))
+                : qsTr("Avg MER unavailable · no matched TX reference for these bins")
             color:dialog.theme.accent
             HoverHandler {id:merHover}
             ToolTip.delay: theme.tooltipDelayMs; ToolTip.visible:merHover.hovered

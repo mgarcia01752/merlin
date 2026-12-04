@@ -93,6 +93,7 @@ Pane {
                     status: "ready",
                     message: "",
                     summary: "<b>Native exact summary</b>",
+                    mer_text: "Avg MER (TX reference): 22.97 dB · 2/2 retained cells matched",
                     metadata_rows: [
                         {
                             label: "Plane",
@@ -436,6 +437,7 @@ Pane {
             compare(actual.pointPosition(actual.points[0]), initial);
             verify(actual.points === host.instrumentState.snapshot.scatter.points);
             verify(reference.points === host.instrumentState.snapshot.scatter.references);
+            compare(child(qam, "upstreamQamMer").text, host.instrumentState.snapshot.mer_text);
             compare(JSON.stringify(host.instrumentState), original);
             compare(qamSpy.count, 0);
         }
@@ -452,6 +454,7 @@ Pane {
             compare(plot.panX, 0);
             compare(plot.panY, 0);
             tryCompare(plot, "paintedPointCount", 0);
+            compare(child(qam, "upstreamQamMer").text, "Avg MER unavailable");
             verify(!qam.displayable);
             compare(qamSpy.count, 0);
         }

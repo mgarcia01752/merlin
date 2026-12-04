@@ -138,6 +138,19 @@ fn received_graph_matches_frozen_full_width_planes_at_both_spacings_and_five_qam
         assert_eq!(observations.references.len(), 1 << bits);
         let equalized = super::qam::project(&report, request).unwrap();
         assert_eq!(equalized["metadata"]["iuc"], iuc);
+        let mer = report.qam_mer(Tap::RxEqualized, Some(bits)).unwrap();
+        assert_eq!(mer.selected_cells, observations.retained_matching_points);
+        assert_eq!(mer.matched.pairs, mer.selected_cells);
+        let merlin::upstream::MerValue::FiniteDb(db) = mer.mer else {
+            panic!("Missing IUC {iuc} MER")
+        };
+        assert_eq!(
+            equalized["mer_text"],
+            format!(
+                "Avg MER (TX reference): {db:.2} dB · {0}/{0} retained cells matched",
+                mer.selected_cells
+            )
+        );
         let grid = &equalized["scatter"]["decision_grids"][0];
         assert_eq!(grid["order"], 1_u16 << bits);
         assert_eq!(grid["amplitude"], 1.0);

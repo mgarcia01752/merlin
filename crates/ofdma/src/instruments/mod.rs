@@ -10,10 +10,12 @@
 mod constellation;
 pub(crate) mod iuc_performance;
 mod metrics;
+mod qam_mer;
 pub use iuc_performance::{
     IucAllocation, IucCarrierPerformance, IucFecStatistics, IucMerState, IucPerformanceSnapshot,
     IucRxmerReference,
 };
+pub use qam_mer::QamMerReading;
 mod pairing;
 pub use constellation::{
     QamConstellationRequest, QamConstellationSnapshot, QamNormalization, QamReferencePoint,

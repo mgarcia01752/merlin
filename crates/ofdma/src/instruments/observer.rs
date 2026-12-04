@@ -83,6 +83,9 @@ pub(crate) struct Trace {
     // Actual ResourcePlan role gains stay paired with points without changing report JSON.
     #[serde(skip)]
     pub(super) role_gains: Vec<f64>,
+    // Diagnostic references follow the same cell order. They never enter the receiver.
+    #[serde(skip)]
+    pub(super) tx_references: Vec<Option<Iq>>,
 }
 
 /// Immutable after-run retention owner; recording is passive and crate-private.
@@ -116,6 +119,7 @@ impl ObservationStore {
                         samples: Vec::new(),
                         points: Vec::new(),
                         role_gains: Vec::new(),
+                        tx_references: Vec::new(),
                     },
                 )
             })
@@ -202,11 +206,13 @@ impl ObservationStore {
         identity: Identity,
         frame: u64,
         grid: &[Iq],
+        reference_grid: Option<&[Iq]>,
         resources: &ResourcePlan,
     ) {
         for cell in &resources.visits {
             if cell.symbol == 0 {
-                self.record_cell(tap, identity, frame, cell, grid[cell.carrier]);
+                let reference = reference_grid.map(|values| values[cell.carrier]);
+                self.record_cell(tap, identity, frame, cell, grid[cell.carrier], reference);
             }
         }
     }
@@ -217,6 +223,7 @@ impl ObservationStore {
         frame: u64,
         cell: &Cell,
         value: Iq,
+        reference: Option<Iq>,
     ) {
         let Some(trace) = self.traces.get_mut(&tap) else {
             return;
@@ -234,6 +241,9 @@ impl ObservationStore {
             value,
         });
         trace.role_gains.push(cell.gain);
+        if tap != Tap::TxGrid {
+            trace.tx_references.push(reference);
+        }
     }
 }
 
@@ -276,6 +286,7 @@ impl RetainedPayload for Trace {
             samples,
             points,
             role_gains,
+            tx_references,
         } = self;
         sum([
             origin.retained_children(),
@@ -283,6 +294,7 @@ impl RetainedPayload for Trace {
             samples.retained_children(),
             points.retained_children(),
             role_gains.retained_children(),
+            tx_references.retained_children(),
         ])
     }
 }
@@ -334,16 +346,26 @@ impl ObservationStore {
     /// # Returns
     /// Checked extra storage beyond the prebuilt empty map; each tap conservatively
     /// allows samples, cells and private gains without assuming vector growth.
+    /// Only the three taps with independent reference pairs need the extra reference slots.
     pub(crate) fn report_retained_extra(limit: usize, taps: &[Tap]) -> Option<RetainedFootprint> {
         let slots = if taps.is_empty() {
             0
         } else {
             (limit / taps.len()).checked_mul(taps.len())?
         };
+        let reference_taps = taps
+            .iter()
+            .filter(|tap| matches!(tap, Tap::TxPreEq | Tap::RxFft | Tap::RxEqualized))
+            .count();
+        let reference_slots = limit
+            .checked_div(taps.len())
+            .unwrap_or(0)
+            .checked_mul(reference_taps)?;
         sum([
             merlin_api::retention_support::capacity_bytes::<Iq>(slots),
             merlin_api::retention_support::capacity_bytes::<QamPoint>(slots),
             merlin_api::retention_support::capacity_bytes::<f64>(slots),
+            merlin_api::retention_support::capacity_bytes::<Option<Iq>>(reference_slots),
         ])
     }
 
@@ -365,9 +387,11 @@ impl ObservationStore {
                 samples,
                 points,
                 role_gains,
+                tx_references,
             } = trace;
             *samples = std::mem::take(samples).into_boxed_slice().into_vec();
             *points = std::mem::take(points).into_boxed_slice().into_vec();
+            *tx_references = std::mem::take(tx_references).into_boxed_slice().into_vec();
             *role_gains = std::mem::take(role_gains).into_boxed_slice().into_vec();
         }
         if let Some(store) = receiver_estimates {
@@ -395,7 +419,10 @@ mod retained_footprint_tests {
         let json = serde_json::to_vec(&store).unwrap();
         let trace = store.traces.get_mut(&Tap::RxEqualized).unwrap();
         trace.role_gains.reserve_exact(SPARE_ROLE_GAINS);
-        let requested = trace.role_gains.capacity() * size_of::<f64>();
+        trace.tx_references.reserve_exact(SPARE_ROLE_GAINS);
+        let requested = trace.role_gains.capacity() * size_of::<f64>()
+            + trace.tx_references.capacity() * size_of::<Option<Iq>>();
+
         assert_eq!(
             retained_footprint(&store).unwrap().payload_bytes - before.payload_bytes,
             requested

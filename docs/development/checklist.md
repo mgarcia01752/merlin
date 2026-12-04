@@ -1182,13 +1182,13 @@ implementation. None earned graphical acceptance.
 ## Unified Qt presentation refinements
 
 <a id="task-qam-mer-01"></a>
-- [ ] **QAM-MER-01** Show calculated MER for the selected population in every DS and US QAM analyzer. Cross-direction delivery pending.
+- [x] **QAM-MER-01** Show calculated MER for the selected population in every DS and US QAM analyzer. Local acceptance passed for downstream and for both upstream spacings.
   Requirements: [REQ-QAM-MER-01](../requirements.md#req-qam-mer-01). Architecture: [Shared scientific instruments](../architecture.md#unified-qt-shared-instruments).
   Dependencies: [UI-QAM-RUNS-02](#task-ui-qam-runs-02), [UIU-SHARED-01](#task-uiu-shared-01).
-  Implementation: [DS retained-cell query](../../crates/ofdm/src/api/full_loop/cells/queries.rs), [US MER accumulator](../../crates/ofdma/src/instruments/metrics.rs), [US cell pairing](../../crates/ofdma/src/instruments/pairing.rs), [US QAM presentation](../../apps/qt/src/upstream/workbench/instruments/qam.rs).
-  Tests: Extend [DS MER vectors](../../crates/ofdm/tests/constellation_mer.rs), [US QAM queries](../../crates/ofdma/tests/api_qam_views.rs), [installed Python QAM views](../../bindings/python/tests/test_upstream_qam_views.py) and [native analyzer review](../../apps/qt/tests/channel_workbench_review.py).
+  Implementation: [DS retained-cell query](../../crates/ofdm/src/api/full_loop/cells/queries.rs), [US QAM readout](../../crates/ofdma/src/instruments/qam_mer.rs), [US MER accumulator](../../crates/ofdma/src/instruments/metrics.rs), [US cell pairing](../../crates/ofdma/src/instruments/pairing.rs), [US QAM presentation](../../apps/qt/src/upstream/workbench/instruments/qam.rs).
+  Tests: [DS MER vectors](../../crates/ofdm/tests/constellation_mer.rs), [US QAM queries](../../crates/ofdma/tests/api_qam_views.rs), [installed Python QAM views](../../bindings/python/tests/test_upstream_qam_views.py) and [native analyzer review](../../apps/qt/tests/channel_workbench_review.py).
   Acceptance: Verify a known pooled result, unequal group sizes, wrong decisions, empty and perfect selections, different tap gains, mixed loading, and retained versus rendered counts. Check DS and US native readouts, including IUC selection and both upstream spacings. Changing only the LLR scale or plot zoom must preserve MER for identical I/Q pairs.
-  Evidence: [Existing DS coverage and pending cross-direction cases](features/qam-mer/design.md#cross-direction-qam-readout).
+  Evidence: [Original cross-direction plan and DS coverage](features/qam-mer/design.md#cross-direction-qam-readout), [cross-direction implementation and verification](features/qam-mer/design.md#cross-direction-implementation-and-verification).
 
 <a id="task-qam-decision-grid-01"></a>
 - [x] **QAM-DECISION-GRID-01** Display the selected nominal decision grid across all constellation analyzers.

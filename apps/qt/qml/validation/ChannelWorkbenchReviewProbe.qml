@@ -19,7 +19,7 @@ Timer {
     readonly property var graph: view?.sectionDialogs.channel
     readonly property var editor: view?.configurationEditor("channel")
     readonly property bool observed: /^(input|output)-/.test(target)
-    readonly property bool equalizedQam: target === "output-qam-equalized" || target === "output-qam-iuc11"
+    readonly property bool equalizedQam: target === "output-qam-equalized" || target.startsWith("output-qam-iuc")
     readonly property bool output: target.startsWith("output-")
     readonly property bool response: ["physical", "correction", "composite"].includes(target)
     readonly property int desktopWidth: 1600
@@ -179,6 +179,12 @@ Timer {
                         check(instrument.receivedConstellation && instrument.snapshot.scatter.references.length > 0, "Missing canonical reference")
                         if (target === "output-qam-iuc11")
                             check(Number(instrument.snapshot.metadata.iuc) === 11, "Incorrect IUC for cross-QAM review")
+                        const reading = Actions.popupItem(instrument, "upstreamQamMer")
+                        check(reading.visible && reading.text === instrument.snapshot.mer_text
+                            && reading.text.includes(" dB") && reading.text.includes("retained cells matched"), "Missing matched MER in QAM analyzer")
+                        if (target.startsWith("output-qam-iuc12"))
+                            check(instrument.snapshot.metadata.iuc === 12 && instrument.selection.loading === 8, "Expected IUC 12 / 256-QAM")
+                        console.info("MERLIN_AVG_MER", reading.text)
                         console.info("MERLIN_RX_QAM", instrument.snapshot.metadata.iuc, instrument.selection.loading)
                     }
                 }

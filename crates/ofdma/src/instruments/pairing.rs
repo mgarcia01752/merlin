@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 //! Exact bounded actual-stage association without source truth or interpolation.
-use super::{QamPoint, Tap};
+use super::{MatchedMer, QamMerReading, QamPoint, Tap};
 use crate::{
     error::{invalid, limit},
     simulation::BatchReport,
@@ -61,6 +61,10 @@ pub struct QamPairSnapshot {
     pub unpaired_right: usize,
     /// True when the independent copy budget omits further retained matches.
     pub capped: bool,
+    /// TX-reference MER for the left and right planes over every coordinate match before capping.
+    pub left_mer: QamMerReading,
+    /// Right-plane MER has its own normalization and matched-reference population.
+    pub right_mer: QamMerReading,
     /// Actual original pairs in left retention order; stage planes stay distinct.
     pub pairs: Vec<QamPair>,
 }
@@ -115,33 +119,37 @@ impl BatchReport {
             .ok_or(PhyError::Unsupported {
                 field: "qam_pairing.right_unretained",
             })?;
-        let selected = |point: &&QamPoint| {
+        let selected = |(_, point): &(usize, &QamPoint)| {
             request
                 .loading
                 .is_none_or(|loading| point.loading == loading)
         };
         let mut right_index = BTreeMap::new();
-        for point in right.points.iter().filter(selected) {
+        for (index, point) in right.points.iter().enumerate().filter(selected) {
             validate(point)?;
-            if right_index.insert(coordinate(point), point).is_some() {
+            if right_index.insert(coordinate(point), index).is_some() {
                 return Err(invalid("qam_pairing.duplicate_coordinate"));
             }
         }
         let mut left_keys = BTreeSet::new();
         let mut matched_total = 0;
         let mut pairs = Vec::new();
-        for point in left.points.iter().filter(selected) {
+        let mut left_mer = MatchedMer::default();
+        let mut right_mer = MatchedMer::default();
+        for (index, point) in left.points.iter().enumerate().filter(selected) {
             validate(point)?;
             let key = coordinate(point);
             if !left_keys.insert(key) {
                 return Err(invalid("qam_pairing.duplicate_coordinate"));
             }
-            if let Some(partner) = right_index.get(&key) {
+            if let Some(&right_index) = right_index.get(&key) {
+                left.accumulate_reference(index, request.left, &mut left_mer)?;
+                right.accumulate_reference(right_index, request.right, &mut right_mer)?;
                 matched_total += 1;
                 if pairs.len() < request.maximum_pairs {
                     pairs.push(QamPair {
                         left: point.clone(),
-                        right: (*partner).clone(),
+                        right: right.points[right_index].clone(),
                     });
                 }
             }
@@ -155,6 +163,8 @@ impl BatchReport {
             matched_total,
             unpaired_left: left_keys.len() - matched_total,
             unpaired_right: right_index.len() - matched_total,
+            left_mer: QamMerReading::from_selection(request.left, matched_total, left_mer),
+            right_mer: QamMerReading::from_selection(request.right, matched_total, right_mer),
             capped: pairs.len() < matched_total,
             pairs,
         })

@@ -7,6 +7,22 @@ use super::*;
 
 #[pymethods]
 impl PyBatchReport {
+    /// Returns TX-reference MER over every retained cell in the selected QAM population.
+    /// # Arguments
+    /// * `tap_name`, `loading` - Actual cell tap and optional payload bits per cell.
+    /// # Returns
+    /// Owned Rust result with reference and error energies, paired count and finite/perfect/unavailable status.
+    /// # Errors
+    /// Rejects unknown or unavailable taps and inconsistent observations.
+    #[pyo3(signature=(tap_name="RxEqualized", loading=None))]
+    fn qam_mer(&self, py: Python<'_>, tap_name: &str, loading: Option<u8>) -> PyResult<Py<PyAny>> {
+        let selected = tap(tap_name)?;
+        snapshot(py, || {
+            let reading = self.0.qam_mer(selected, loading)?;
+            serde_json::to_string(&reading).map_err(api::ApiError::Serialization)
+        })
+    }
+
     /// Queries compatible actual unit-reference QAM with authoritative upstream labels.
     /// # Arguments
     /// * `tap_name` - TxGrid or RxEqualized; other raw planes have no unit-reference overlay.

@@ -338,3 +338,115 @@ fn actual_received_response_has_literal_db_phase_and_explicit_missing_zero_readi
         assert_eq!(response.points[FIRST_ACTIVE_CARRIER].phase_radians, None);
     }
 }
+
+#[test]
+fn pooled_reference_energy_is_independent_of_marker_cap_and_nominal_decision() {
+    // Equal-reference-energy groups at 20 and 40 dB. Repeating one group changes the weighting.
+    let ideal = Iq { re: 1.0, im: 0.0 };
+    let mut energies = MatchedMer::default();
+    for amplitude_error in [0.1, 0.01] {
+        energies
+            .observe(
+                ideal,
+                Iq {
+                    re: 1.0,
+                    im: amplitude_error,
+                },
+            )
+            .unwrap();
+    }
+    close(energies.reference_energy, 2.0);
+    assert_eq!(energies.pairs, 2);
+    let MerValue::FiniteDb(db) = energies.value() else {
+        panic!("missing finite MER");
+    };
+    close(db, 22.967086218813385);
+    // A wrong decision exactly at the opposite ideal point contributes four units of error.
+    energies.observe(ideal, Iq { re: -1.0, im: 0.0 }).unwrap();
+    close(energies.error_energy, 4.0101);
+    assert_eq!(
+        energies.value(),
+        MerValue::FiniteDb(10.0 * (3f64.log10() - 4.0101f64.log10()))
+    );
+}
+
+#[test]
+fn average_mer_uses_retained_rx_population_without_requesting_a_tx_trace() {
+    const ONLY_ONE_MARKER: usize = 1;
+    const OTHER_REFERENCE_VARIANCE: f64 = 0.12;
+    for mode in [Numerology::Khz25, Numerology::Khz50] {
+        let mut config = configuration(mode, DATA_LOADING, ACTIVE_MINISLOTS);
+        config.channel.noise_variance = NOISE_VARIANCE;
+        let mut rx_only = Simulation::new(ExperimentOptions {
+            retained_points: RETAINED_POINT_BUDGET,
+            retained_taps: vec![Tap::RxEqualized],
+            ..Default::default()
+        })
+        .unwrap();
+        rx_only.configure(config.clone()).unwrap();
+        let report = rx_only.run().unwrap();
+        let mer = report
+            .qam_mer(Tap::RxEqualized, Some(DATA_LOADING))
+            .unwrap();
+        let view = report
+            .qam_constellation(QamConstellationRequest {
+                loading: DATA_LOADING,
+                maximum_points: ONLY_ONE_MARKER,
+                ..Default::default()
+            })
+            .unwrap();
+        assert!(view.capped);
+        assert_eq!(mer.selected_cells, view.retained_matching_points);
+        assert_eq!(mer.matched.pairs, mer.selected_cells);
+        let all_loadings = report.qam_mer(Tap::RxEqualized, None).unwrap();
+        assert_eq!(all_loadings.matched, report.grants[0].matched_data_mer);
+        assert!(all_loadings.matched.pairs > mer.matched.pairs); // Complementary cells have a distinct loading.
+        assert!(matches!(mer.mer, MerValue::FiniteDb(_)));
+        assert_eq!(
+            report.qam_mer(Tap::RxEqualized, Some(0)).unwrap().mer,
+            MerValue::Unavailable
+        );
+        config.receiver = ReceiverConfig::new(
+            Estimator::FrameFlatLs,
+            OTHER_REFERENCE_VARIANCE,
+            POWER_FLOOR,
+            ITERATION_BUDGET,
+        )
+        .unwrap();
+        let report = session(config).run().unwrap();
+        assert_eq!(
+            report
+                .qam_mer(Tap::RxEqualized, Some(DATA_LOADING))
+                .unwrap(),
+            mer
+        );
+        let pairs = report
+            .qam_pairing(QamPairRequest {
+                right: Tap::RxFft,
+                ..Default::default()
+            })
+            .unwrap();
+        let reference: f64 = pairs.pairs.iter().map(|p| p.left.value.power()).sum();
+        let error: f64 = pairs
+            .pairs
+            .iter()
+            .map(|p| (p.left.value - p.right.value).power())
+            .sum();
+        close(pairs.right_mer.matched.reference_energy, reference);
+        close(pairs.right_mer.matched.error_energy, error);
+        assert_eq!(pairs.left_mer.mer, MerValue::Unavailable);
+        assert_eq!(
+            report.qam_mer(Tap::TxPreEq, None).unwrap().mer,
+            MerValue::ZeroError
+        );
+        let capped = report
+            .qam_pairing(QamPairRequest {
+                right: Tap::RxFft,
+                maximum_pairs: ONLY_ONE_MARKER,
+                ..Default::default()
+            })
+            .unwrap();
+        assert!(capped.capped);
+        assert_eq!(pairs.right_mer, capped.right_mer);
+    }
+}

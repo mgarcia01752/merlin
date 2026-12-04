@@ -99,6 +99,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "constellation_rx": report.qam_constellation(Default::default())?,
             "constellation_tx_pilots": report.qam_constellation(QamConstellationRequest { tap: Tap::TxGrid,
                 loading: 0, ..Default::default() })?,
+            "mer": report.qam_mer(Tap::RxEqualized, Some(DATA_LOADING))?,
             "pairing": report.qam_pairing(Default::default())?,
             "received_response": report.receiver_estimate(ReceiverEstimateRequest {
                 first_carrier: FIRST_ACTIVE_CARRIER, carrier_count: 1, ..Default::default() })?,

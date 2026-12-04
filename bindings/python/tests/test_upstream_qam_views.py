@@ -181,6 +181,7 @@ class UpstreamQamViews(unittest.TestCase):
             report = configured(spacing, u.ChannelConfig(taps=[(-1.0, 2.0)])).run()
             actual = {'constellation_rx': report.qam_constellation(),
                       'constellation_tx_pilots': report.qam_constellation('TxGrid', loading=0),
+                      'mer': report.qam_mer(loading=fixture.DATA_LOADING),
                       'pairing': report.qam_pairing(),
                       'received_response': report.receiver_estimate(first_carrier=fixture.FIRST_ACTIVE_CARRIER, carrier_count=1),
                       'missing_response': report.receiver_estimate(first_carrier=0, carrier_count=1)}

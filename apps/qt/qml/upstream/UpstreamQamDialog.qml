@@ -312,10 +312,19 @@ WorkbenchDialog {
             }
         }
         RowLayout {
-            visible: dialog.displayable && dialog.receivedConstellation
-            Label { text: "● Received I/Q"; color: dialog.theme.accent }
-            Label { text: "● Canonical reference"; color: dialog.theme.muted }
-            Label { text: "IUC " + (dialog.snapshot.metadata?.iuc ?? "—"); color: dialog.theme.text }
+            Layout.fillWidth: true
+            Label { visible: dialog.displayable && dialog.receivedConstellation; text: "● Received I/Q"; color: dialog.theme.accent }
+            Label { visible: dialog.displayable && dialog.receivedConstellation; text: "● Canonical reference"; color: dialog.theme.muted }
+            Label { visible: dialog.displayable && dialog.receivedConstellation; text: "IUC " + (dialog.snapshot.metadata?.iuc ?? "—"); color: dialog.theme.text }
+            Label {
+                objectName: "upstreamQamMer"
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignRight
+                wrapMode: Text.WordWrap
+                color: dialog.theme.accent
+                text: dialog.displayable && dialog.snapshot.mer_text
+                    ? dialog.snapshot.mer_text : qsTr("Avg MER unavailable")
+            }
         }
         Item {
             Layout.fillWidth: true

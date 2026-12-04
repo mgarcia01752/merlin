@@ -13,7 +13,8 @@ ROOT = Path(__file__).resolve().parents[3]
 CASES = ("ideal", "ideal-light", "model", "measured", "measured-model", "no-run",
          "physical", "correction", "composite", "input-chooser", "output-chooser",
          "input-spectrum", "output-spectrum", "input-qam", "output-qam", "preview", "applied", "rejected",
-         "input-qam-light", "input-qam-zoom", "input-qam-pan", "input-qam-reset", "downstream", "downstream-qam", "output-qam-equalized", "output-qam-iuc11")
+         "input-qam-light", "input-qam-zoom", "input-qam-pan", "input-qam-reset", "downstream", "downstream-qam", "output-qam-equalized", "output-qam-iuc11",
+         "output-qam-iuc12-25khz", "output-qam-iuc12-50khz")
 REVIEW_TIMEOUT_SECONDS = 120
 # Same short observation as the Rust full-width receiver parity test.
 IUC_REVIEW_PAYLOAD_BITS = 1501
@@ -52,11 +53,13 @@ def render(output, cases, source_qml=False):
         project = ROOT / "examples/workbench" / direction / source / "workbench.merlin.json"
         case_output = output / stem
         case_output.mkdir()
-        if case == "output-qam-iuc11":
-            project = ROOT / "examples/workbench/upstream/full-width-iuc-performance/50khz/iuc-11.merlin.json"
+        if case.startswith("output-qam-iuc"):
+            iuc = 11 if case == "output-qam-iuc11" else 12
+            spacing = "25khz" if case.endswith("25khz") else "50khz"
+            project = ROOT / "examples/workbench/upstream/full-width-iuc-performance" / spacing / f"iuc-{iuc}.merlin.json"
             document = json.loads(project.read_text())
             document["contents"]["options"]["execution_policy"]["requested_bits"] = IUC_REVIEW_PAYLOAD_BITS
-            project = case_output / "iuc-11-visual-review.merlin.json"
+            project = case_output / f"iuc-{iuc}-visual-review.merlin.json"
             project.write_text(json.dumps(document))
         binary = "debug" if source_qml else "release"
         command = [str(ROOT / "apps/qt/target" / binary / "merlin-qt"), "--workbench",

@@ -31,9 +31,10 @@ pub use crate::instruments::{
     MAX_SOFT_WORD_QUERY_LLRS,
 };
 pub use crate::instruments::{
-    QamConstellationRequest, QamConstellationSnapshot, QamNormalization, QamPair, QamPairRequest,
-    QamPairSnapshot, QamPoint, QamReferencePoint, QamReferenceSample,
-    MAX_QAM_CONSTELLATION_REFERENCES, MAX_QAM_PAIR_POINTS, MAX_QAM_QUERY_POINTS,
+    MatchedMer, MerValue, QamConstellationRequest, QamConstellationSnapshot, QamMerReading,
+    QamNormalization, QamPair, QamPairRequest, QamPairSnapshot, QamPoint, QamReferencePoint,
+    QamReferenceSample, MAX_QAM_CONSTELLATION_REFERENCES, MAX_QAM_PAIR_POINTS,
+    MAX_QAM_QUERY_POINTS,
 };
 pub use crate::measurements::{
     ConfiguredRxmerSnapshot, PowerSnapshot, PreEqEvent, PreEqOperation, PreEqPlayback,
