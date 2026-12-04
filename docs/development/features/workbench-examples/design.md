@@ -443,5 +443,12 @@ the unique visible Save edit by native class and ID, while retaining the
 standard Open and Save filename controls. Local verification covered the
 captured control arrangement, duplicate and hidden edits and Open isolation.
 
+The [7c0e844e Windows evidence](https://github.com/mgarcia01752/merlin/actions/runs/47447690343/job/145442335239)
+showed the new scratch path in the Save field, but the Shell still requested
+overwrite confirmation for the selected source example. The probe did not
+confirm it. Save now activates its native filename edit, verifies keyboard
+focus, pastes the new path and verifies the text before sending Enter. The
+existing saved-content comparison and original hash check remain required.
+
 **USER WINDOWS IMPLEMENTATION REVIEW REQUIRED.** Native Microsoft Windows
 execution for this correction and interactive Windows 11 review remain open.

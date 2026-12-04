@@ -15,10 +15,20 @@ public static class PickerControls
     private const int AcceptId = 1; // IDOK in winuser.h
     private const uint SetText = 0x000c; // WM_SETTEXT
     private const uint Command = 0x0111; // WM_COMMAND
+    private const uint NextDialogControl = 0x0028; // WM_NEXTDLGCTL
     private const uint AbortIfHung = 0x0002; // SMTO_ABORTIFHUNG
     private const uint ControlTimeoutMs = 5000;
     private delegate bool VisitWindow(IntPtr handle, IntPtr state);
+    [StructLayout(LayoutKind.Sequential)]
+    private struct GuiThreadInfo
+    {
+        public int Size, Flags;
+        public IntPtr Active, Focus, Capture, MenuOwner, MoveSize, Caret;
+        public int Left, Top, Right, Bottom;
+    }
 
+    [DllImport("user32.dll")]
+    private static extern bool GetGUIThreadInfo(uint thread, ref GuiThreadInfo state);
     [DllImport("user32.dll")]
     private static extern bool EnumChildWindows(IntPtr parent, VisitWindow visit, IntPtr state);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
@@ -78,5 +88,18 @@ public static class PickerControls
     {
         if (!PostMessage(dialog, Command, new IntPtr(AcceptId), IntPtr.Zero))
             throw new Win32Exception(Marshal.GetLastWin32Error(), "Sending the dialog's OK command failed");
+    }
+
+    public static void FocusFileName(IntPtr dialog, IntPtr edit)
+    {
+        if (!PostMessage(dialog, NextDialogControl, edit, new IntPtr(1)))
+            throw new Win32Exception(Marshal.GetLastWin32Error(), "Focusing the native filename failed");
+    }
+
+    public static bool HasKeyboardFocus(IntPtr edit)
+    {
+        var state = new GuiThreadInfo();
+        state.Size = Marshal.SizeOf(state);
+        return edit != IntPtr.Zero && GetGUIThreadInfo(0, ref state) && state.Focus == edit;
     }
 }
