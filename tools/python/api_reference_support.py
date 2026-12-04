@@ -28,9 +28,13 @@ def public_exports(module):
     """
     classes = []
     functions = []
-    for name, value in vars(module).items():
+    namespace = vars(module)
+    for name in namespace.get("__all__", namespace):
         if name.startswith("_"):
             continue
+        if name not in namespace:
+            raise ValueError(f"Declared public export is missing: {name}")
+        value = namespace[name]
         if inspect.isclass(value):
             classes.append((name, value))
         elif inspect.isbuiltin(value):

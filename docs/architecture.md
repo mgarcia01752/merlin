@@ -4806,6 +4806,7 @@ binary loading does not apply the recipe or automatically ingest the sidecar.
 
 The development-only generated API reference uses rustdoc for the high-level
 Rust modules and Sphinx autodoc against the actual native Python extension.
+For [API-DOC-01](requirements.md#ds-api-doc-01), direction namespace inventories follow their declared Python exports, including enum members. Bare native modules are inspected directly.
 Class/member coverage is validated without constructing controllers or running
 simulation. Artifacts remain under ignored `local/api-reference/`; the build
 adds no runtime or Qt dependencies. See the

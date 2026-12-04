@@ -3959,6 +3959,12 @@ validation are complete; the user guide includes the current dark capture.
   [build guide](../reference/api-reference.md).
 
   Requirements: [API-DOC-01](../requirements.md#ds-api-doc-01).
+  Architecture: [native API reference](../architecture.md#api-rust-01-basic-rust-api-and-optional-native-adapters).
+  Dependencies: [API-RUST-01](#task-api-rust-01) and [API-PY-01](#task-api-py-01).
+  Acceptance: Enumerate every declared native namespace export, report missing names, retain aliases and list enum values.
+  Implementation: [export discovery](../../tools/python/api_reference_support.py).
+  Tests: [reference inventory](../../tools/python/test_api_reference.py).
+  Evidence: [installed namespace exports](features/high-level-api/validation.md#installed-namespace-export-discovery).
 
 
 <a id="task-api-wheel-01"></a>

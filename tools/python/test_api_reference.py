@@ -5,6 +5,7 @@
 #
 """Verify documentation-only discovery, native identity and formatting contracts."""
 import importlib.machinery
+from enum import Enum
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
@@ -27,6 +28,21 @@ class ApiReferenceTests(unittest.TestCase):
         self.assertEqual([name for name, _ in public_exports(module)[0]], ["Alias", "Merlin"])
         module.unhandled_function = lambda: None
         with self.assertRaisesRegex(ValueError, "unhandled_function"):
+            public_exports(module)
+
+    def test_declared_namespace_exports_include_enum_members_and_aliases(self):
+        """Ignore implementation imports and require each declared name to exist."""
+        window = Enum("Window", {"HANN": "hann", "KAISER": "kaiser"}, type=str)
+        module = SimpleNamespace(Enum=Enum, Window=window, Alias=window,
+                                 __all__=["Window", "Alias"])
+        classes, functions = public_exports(module)
+        self.assertEqual(classes, [("Alias", window), ("Window", window)])
+        self.assertEqual(functions, [])
+        operations = {item["name"]: item["kind"] for item in public_operations(window)}
+        self.assertEqual(operations["HANN"], "constant")
+        self.assertEqual(operations["KAISER"], "constant")
+        module.__all__.append("Missing")
+        with self.assertRaisesRegex(ValueError, "missing: Missing"):
             public_exports(module)
 
     def test_native_functions_keep_the_actual_namespace_and_signature(self):

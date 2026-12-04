@@ -702,3 +702,16 @@ or system installation was performed. Shared Master/Release jobs now cover
 Ubuntu 22.04/3.10, 24.04/3.12, 26.04/3.14 and Windows/3.14; hosted execution and
 public release downloads remain unverified. The read-only source preflight
 locates the installed Rust toolchain without triggering rustup downloads.
+
+## Installed namespace export discovery
+
+The CPython 3.10 inventory previously inspected an imported standard-library
+class and raised `AttributeError: name` after all 273 installed-wheel tests
+passed. Discovery now follows declared public names in wrapper namespaces and
+continues to inspect every public export of bare native modules. The tests
+cover missing declared names, aliases and enum constants.
+
+Executed: `python3 -m unittest discover -s tools/python -p 'test_*.py'` — exit 0 — 25 tests passed.
+Executed: `local/release-v060/installed-051b/bin/python -I -B tools/validation/native_api_inventory.py --output local/release-v060/wheel-051b-exports.json` — exit 0 — 686 class operations and five module-function exports. All eight spectrum windows are present.
+See [API-DOC-01](../../checklist.md#task-api-doc-01) and the
+[public reference requirement](../../../requirements.md#ds-api-doc-01).
