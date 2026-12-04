@@ -1478,6 +1478,13 @@ Pane {
                 }
             }
         }
+        function test_layout_runner_has_installed_fonts() {
+            // Fontconfig may enumerate these aliases even with an empty database.
+            const aliases = ["monospace", "sans serif", "serif"]
+            const families = Qt.fontFamilies()
+            verify(families.some(name => !aliases.includes(name.toLowerCase())),
+                   "Layout tests require installed fonts. Qt discovered: " + families.join(", "))
+        }
         function test_about_actions_fit_minimum_window_in_both_themes() {
             const host=window.Window.window
             const previous=[host.width,host.height,window.width,window.height,theme.dark]

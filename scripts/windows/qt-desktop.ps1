@@ -72,7 +72,14 @@ if ($Action -eq 'check') {
     $QmlArguments = @('-input', "`"$Root/apps/qt/tests`"",
         '-o', "`"$QmlLogs/results.txt,txt`"",
         '-o', "`"$QmlLogs/results.xml,junitxml`"", '-v1')
+    $PreviousFontDir = $env:QT_QPA_FONTDIR
     try {
+        # Qt's offscreen plugin reads font files directly instead of using DirectWrite.
+        $SystemFonts = [Environment]::GetFolderPath([Environment+SpecialFolder]::Fonts)
+        if (!$SystemFonts -or !(Test-Path -LiteralPath $SystemFonts -PathType Container)) {
+            throw 'The Windows Fonts folder is unavailable for offscreen QML tests.'
+        }
+        $env:QT_QPA_FONTDIR = $SystemFonts
         $QmlProcess = Start-Process -FilePath "$env:QT_SDK_DIR/bin/qmltestrunner.exe" `
             -ArgumentList $QmlArguments -WorkingDirectory $Screenshots -Wait -PassThru -NoNewWindow `
             -RedirectStandardOutput "$QmlLogs/stdout.txt" `
@@ -85,6 +92,7 @@ if ($Action -eq 'check') {
             throw "QML tests failed: exit $QmlExit (0x$QmlExitHex); see dist/windows-qml-logs"
         }
     } finally {
+        $env:QT_QPA_FONTDIR = $PreviousFontDir
         foreach ($LogName in @('stdout.txt', 'stderr.txt', 'results.txt')) {
             if (Test-Path "$QmlLogs/$LogName") {
                 Write-Host "QML $LogName"

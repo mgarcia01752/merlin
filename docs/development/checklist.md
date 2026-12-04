@@ -3581,6 +3581,12 @@ validation are complete; the user guide includes the current dark capture.
   [Design](features/windows-desktop/design.md#ui-msi-04-retain-windows-qml-runner-diagnostics).
 
   Requirements: [UI-MSI-04](../requirements.md#ds-ui-msi-04).
+  Dependencies: [UI-MSI-01](#task-ui-msi-01).
+  Architecture: [Windows desktop delivery](../architecture.md#ui-msi-01-windows-desktop-delivery).
+  Implementation: [Windows Qt runner](../../scripts/windows/qt-desktop.ps1).
+  Tests: [font discovery](../../apps/qt/tests/tst_workbench.qml), [notch geometry](../../apps/qt/tests/tst_rxmer_designer.qml), [spectrum labels](../../apps/qt/tests/tst_spectrum_plot.qml) and [capture footer](../../apps/qt/tests/upstream/tst_upstream_captures.qml).
+  Acceptance: Discover an installed font in the test process, retain failure diagnostics and exercise the original layout assertions.
+  Evidence: [offscreen font discovery](features/windows-desktop/validation.md#offscreen-font-discovery).
 
 
 <a id="task-ui-msi-05"></a>

@@ -4705,6 +4705,8 @@ change only the view, and capture/recipe edits retain zoom. See the
 
 ### UI-MSI-01: Windows desktop delivery
 
+The [UI-MSI-04](requirements.md#ds-ui-msi-04) offscreen QML runner reads installed Windows fonts for layout and plotting checks. Font discovery is verified inside the rendering process.
+
 Windows x64 adds a Qt desktop MSI alongside the Ubuntu desktop and Linux CLI.
 No Windows CLI package is part of the release inventory; macOS remains deferred.
 `tools/packaging/desktop_payload.py` shares the existing public examples/docs

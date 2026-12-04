@@ -191,3 +191,22 @@ These checks remain pending; successful CI repair is not upgrade evidence.
 [UI-MSI-02](../../checklist.md#task-ui-msi-02) · [Requirement](../../../requirements.md#ds-ui-msi-02). At `e2cf806c`, the [Master preflight](https://github.com/mgarcia01752/merlin/actions/runs/47258060582/job/144790305682) reproduced a stale test manifest. The actual package includes `combined_projects`. The mock now supplies both kinds of project and checks the exact Open commands while retaining the existing environment and QML-error assertions.
 
 Executed: `python3 -m unittest discover -s tools/packaging -p 'test_*.py'` — exit 0 — 26 tests passed on the Ubuntu development host. Native installation and interactive Windows acceptance have separate gates.
+
+## Offscreen font discovery
+
+The [Windows Qt job](https://github.com/mgarcia01752/merlin/actions/runs/47272015050/job/144837310048)
+passed all 706 enabled Rust cases. Its offscreen QML process reported an absent
+SDK font directory, followed by clipped notch controls, a scientific tick
+label that exceeded its margin and an overflowing capture footer in both themes.
+An isolated empty Linux font database reproduced all four failing assertions.
+Restoring installed fonts made the unchanged assertions pass. The Windows
+test runner now supplies its operating system's Fonts directory to the offscreen
+plugin and restores the previous environment setting afterward.
+
+Executed: `qmltestrunner -input apps/qt/tests/tst_workbench.qml Workbench::test_layout_runner_has_installed_fonts` — exit 0 — installed-font discovery passed on Linux. The empty font database separately returned exit 1 with the three generic aliases in its diagnostic.
+Tests of the original layouts also passed at 96, 144 and 192 font DPI and at a
+1.5 display scale with fonts installed. Native Windows confirmation belongs
+to the candidate's hosted run. See [UI-MSI-04](../../checklist.md#task-ui-msi-04)
+and [its requirement](../../../requirements.md#ds-ui-msi-04).
+
+Executed: `qmltestrunner -input ../../../apps/qt/tests` — exit 0 — all 610 Linux offscreen QML checks passed with system fonts, including the four originally reported failures.
