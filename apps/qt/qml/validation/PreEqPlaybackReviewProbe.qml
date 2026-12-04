@@ -19,6 +19,7 @@ Timer {
     property string stage: "open"
     property int symbol: 0
     property string generation
+    property bool capturedMagnitude: false
     property string firstCurve
     interval: 125
     repeat: true
@@ -61,6 +62,71 @@ Timer {
                     check(channel.some(row => row.label === label && row.value === value), "Wrong " + label)
                 generation = String(state.generation)
                 console.info("MERLIN_PREEQ_IDLE", JSON.stringify({schedule,channel}))
+                theme.dark = !july
+                if (scenario === "preeq-reopen") mainWindow.width = mainWindow.minimumWidth
+                check(view.openSection("preEqualization"), "CM Pre-Eq block refused")
+                stage = "correctionGraph"
+            } else if (stage === "correctionGraph") {
+                const popup = view.sectionDialogs.preEqualization
+                if (!popup.canRequest) return
+                check(!state.has_result && popup.banks.length === banks, "Idle bank inventory")
+                if (scenario === "preeq-reopen") popup.width = Math.min(popup.width, 740)
+                const wanted = july ? 2 : 1
+                const selected = popup.banks[wanted]
+                if (popup.snapshot.selected !== wanted) {
+                    const list = Actions.popupItem(popup,"preEqBankList")
+                    if (list.visible) Actions.click(list.itemAtIndex(wanted), "Bank")
+                    else Actions.select(Actions.popupItem(popup,"preEqCompactBank"),wanted)
+                    return
+                }
+                if (!capturedMagnitude) {
+                    stage = "capturingMagnitude"
+                    check(renderRoot.grabToImage(image => {
+                        if (!image.saveToFile(png.replace("correction.png","cm-pre-eq-magnitude.png"))) { Qt.exit(1); return }
+                        capturedMagnitude = true
+                        stage = "correctionGraph"
+                    }), "Magnitude screenshot failed")
+                    return
+                }
+                if (popup.selection.metric !== "group_delay") {
+                    Actions.select(Actions.popupItem(popup, "preEqMetric"), 1)
+                    return
+                }
+                if (popup.compact) {
+                    const selector = Actions.popupItem(popup,"preEqCompactBank")
+                    check(selector.displayText === selected.label && selector.currentIndex === wanted,
+                        "Compact selector does not identify the plotted bank")
+                }
+                check(popup.snapshot.viewport.axis_label === "Group delay (ns)", "Wrong GD units")
+                check(popup.snapshot.viewport.points.some(p => p.value !== null && p.value !== 0), "Missing signed GD")
+                console.info("MERLIN_PREEQ_DELAY",selected.label,popup.snapshot.viewport.count,popup.snapshot.viewport.axis_label)
+                stage = "delayImage"
+            } else if (stage === "delayImage") {
+                stage = "capturingDelay"
+                check(renderRoot.grabToImage(image => {
+                    if (!image.saveToFile(png.replace("correction.png","cm-pre-eq-group-delay.png"))) { Qt.exit(1); return }
+                    stage = "verifyZoom"
+                }), "GD screenshot failed")
+            } else if (stage === "verifyZoom") {
+                const popup = view.sectionDialogs.preEqualization
+                if (!popup.canRequest) return
+                const plot = Actions.popupItem(popup, "preEqMeasurementPlot")
+                if (popup.snapshot.viewport.count !== 128) {
+                    plot.viewportRequested(74, 128)
+                    return
+                }
+                if (popup.selection.plane !== "input") {
+                    Actions.select(Actions.popupItem(popup,"preEqPlane"),1)
+                    return
+                }
+                check(popup.snapshot.viewport.start === 74 && popup.snapshot.viewport.points.length === 128, "Source zoom mismatch")
+                if (!popup.selection.details) {
+                    Actions.click(Actions.popupItem(popup,"preEqDetailsButton"), "Correction details")
+                    return
+                }
+                check(popup.snapshot.origin?.sha256?.length === 64, "Missing selected capture provenance")
+                if (july) check(popup.snapshot.origin.captured_messages === 6, "Wrong ADJUST message count")
+                popup.close()
                 if (saveFirst) {
                     picker("mismatch")
                     stage = "rejected"

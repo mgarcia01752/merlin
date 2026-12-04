@@ -144,6 +144,44 @@ fn invalid(field: &'static str) -> ApiError {
     PhyError::Association { field }.into()
 }
 impl MeasuredExperiment {
+    /// Reads the recorded origin of an admitted correction without copying capture bytes.
+    /// # Arguments
+    /// * `bank_id` - Original plan-local correction bank.
+    /// # Returns
+    /// Source SHA-256, octet count and optional captured multipart message count.
+    /// The initial reset without a source returns None.
+    /// # Errors
+    /// A foreign bank ID, invalid source extent or malformed ranging envelope.
+    pub fn pre_eq_origin(&self, bank_id: u64) -> ApiResult<Option<super::PreEqOrigin>> {
+        let (source, multipart) = if bank_id == self.pre_eq_initial_id {
+            let Some(source) = self.pre_eq_initial.as_ref() else {
+                return Ok(None);
+            };
+            (source, false)
+        } else {
+            let event = self
+                .pre_eq_events
+                .iter()
+                .find(|event| event.source.id == bank_id)
+                .ok_or_else(|| invalid("pre_eq.bank_id"))?;
+            (
+                &event.source,
+                matches!(event.operation.as_str(), "ranging_set" | "ranging_adjust"),
+            )
+        };
+        source_ids(std::slice::from_ref(source))?;
+        let captured_messages = if multipart {
+            Some(ranging::captured_parts(source)?)
+        } else {
+            None
+        };
+        Ok(Some(super::PreEqOrigin {
+            sha256: format!("{:x}", Sha256::digest(&source.bytes)),
+            octets: source.bytes.len(),
+            captured_messages,
+        }))
+    }
+
     /// Parses and fully preflights a finite measured plan, without starting work.
     ///
     /// Accepts a legacy plan or source-preserving derived plan up to 16 MiB. Returns owned

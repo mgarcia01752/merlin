@@ -671,3 +671,56 @@ fn configured_rxmer_export_requires_the_displayed_source_and_preserves_the_compl
     assert_eq!(application.snapshot(Direction::Upstream), original);
     assert!(model.report.is_none() && application.active().is_none());
 }
+
+#[test]
+fn correction_view_preserves_full_grid_and_signed_delay_when_zoomed_before_start() {
+    let application = ApplicationSessions::desktop().unwrap();
+    let downstream = application.snapshot(Direction::Downstream);
+    let mut model = configured(application.clone());
+    for (folder, fft, symbol) in [
+        ("ideal-25khz", 4096, 0),
+        ("pre-eq-multipart-ranging", 2048, 2),
+    ] {
+        let project = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../examples/workbench/upstream")
+            .join(folder)
+            .join("workbench.merlin.json");
+        model
+            .open_project(
+                project,
+                application.snapshot(Direction::Upstream),
+                ReplacePermission::DiscardConfirmed,
+            )
+            .unwrap();
+        wait_for(|| model.poll()["preparing"] == false);
+        model.begin_instrument("pre_eq_input").unwrap();
+        let initial = settle(&mut model);
+        assert_eq!(initial["snapshot"]["viewport"]["total"], fft);
+        let delay = json!({"metric":"group_delay","symbol":symbol});
+        model
+            .request_instrument("pre_eq_input", &delay.to_string(), &context(&initial))
+            .unwrap();
+        let full = settle(&mut model);
+        let chart = &full["snapshot"]["viewport"];
+        assert_eq!(chart["axis_label"], "Group delay (ns)");
+        let carrier = chart["points"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .position(|p| p["value"].is_number())
+            .unwrap();
+        let query = json!({"metric":"group_delay","symbol":symbol,"first":carrier,"count":1});
+        model
+            .request_instrument("pre_eq_input", &query.to_string(), &context(&full))
+            .unwrap();
+        let zoom = settle(&mut model);
+        let point = &zoom["snapshot"]["viewport"]["points"][0];
+        assert_eq!(point["value"], chart["points"][carrier]["value"]);
+        assert!(point["readout"].as_str().unwrap().ends_with("ns"));
+        assert!(model
+            .request_instrument("pre_eq_input", &query.to_string(), &context(&initial))
+            .is_err());
+        assert!(model.report.is_none());
+    }
+    assert_eq!(application.snapshot(Direction::Downstream), downstream);
+}

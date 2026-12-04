@@ -826,6 +826,10 @@ MERLIN decoder slice: [exact implementation/test record](development/features/pn
 
 Revision: 2026-12-03. Measured capture data requires explicit bank layout, source identity and command lineage. Published fixture names, identifiers and embedded provenance shall describe capture layout or operation and use stable source aliases. A measured group shall bind every source to one CM, CMTS and channel/grid. A packed full-bank source requires an explicit, independently evidenced ordered bin map. LastUpdate coverage is verified independently. Six ordered full-bank sources replace the effective bank at explicit increasing activation symbols. The configured-response instrument shall expose the admitted bank choices with their activation symbols. A complete multipart SET installs the reconstructed bank and ADJUST multiplies the verified probe base. Rejected sources identify their local ID and field and preserve the accepted plan. Retained fixtures require alias, byte, numerical and provenance validation. [Architecture](architecture.md#measured-pre-eq-playback) · [Delivery and user review](development/checklist.md#task-us-preeq-play-01).
 
+#### REQ-US-PREEQ-VIEW-01
+
+CM Pre-Eq SHALL open directly to the shared measurement graph of transmit correction C. Magnitude, signed group delay in ns, phase, real and imaginary components shall follow the selected bank, including full snapshots, SET and ADJUST, without starting a run. Distinguish source coefficients from effective normalized banks, preserve verified probe lineage, physical carrier coordinates, nulls and gaps through zoom, and retain existing inspection and editing actions. [Architecture](architecture.md#measured-pre-eq-playback) · [Implementation and acceptance](development/checklist.md#task-us-preeq-view-01) · [Scientific and native validation](development/features/pnm-measurement-inputs/upstream.md#cm-pre-eq-response-viewer).
+
 #### REQ-US-PNM-04
 
 Combined input preflight SHALL validate the entire selected playback/update plan against channel/receiver support before execution.

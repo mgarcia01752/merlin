@@ -7,6 +7,33 @@ use super::*;
 
 #[pymethods]
 impl PySimulation {
+    /// Inspect CM correction coefficients on the admitted physical grid before running.
+    /// # Arguments
+    /// * `symbol`, `plane`, `metric` - Base-grant symbol, applied/input coefficients and scalar.
+    /// # Returns
+    /// Native activation metadata, optional RF centers and nullable readings in metric units.
+    /// # Errors
+    /// Rejects unknown selectors, missing configuration or an out-of-range symbol.
+    #[pyo3(signature=(symbol=0, plane="applied", metric="magnitude"))]
+    fn pre_eq_response(
+        &self,
+        py: Python<'_>,
+        symbol: usize,
+        plane: &str,
+        metric: &str,
+    ) -> PyResult<Py<PyAny>> {
+        let parse_error = |cause| error(api::ApiError::Serialization(cause));
+        let plane = serde_json::from_value(plane.into()).map_err(parse_error)?;
+        let metric = serde_json::from_value(metric.into()).map_err(parse_error)?;
+        let snapshot = self.access_long(py, |session| {
+            api::inputs::analyze_pre_eq(session, symbol, plane, metric)
+        })?;
+        let text = py
+            .detach(|| serde_json::to_string(&snapshot))
+            .map_err(parse_error)?;
+        crate::object_from_json(py, &text)
+    }
+
     /// Inspect an accepted RxMER input before running the simulated transmitter.
     ///
     /// # Arguments

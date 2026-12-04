@@ -143,7 +143,7 @@ Item {
 
     /** Map native draft sections to their editors, including the receiver's separate setup form. */
     function configurationEditor(section) {
-        return section === "channel" ? channelConfiguration : section === "receiver" ? receiverConfiguration : sectionDialogs[section];
+        return section === "preEqualization" ? preEqualizationConfiguration : section === "channel" ? channelConfiguration : section === "receiver" ? receiverConfiguration : sectionDialogs[section];
     }
 
     function openConfigurationEditor(section) {
@@ -771,6 +771,26 @@ Item {
         objectName: "upstreamPreEqualizationDialog"
         theme: workbench.theme
         host: workbench.host
+        bankPresentation: workbench.detailPresentation("preEqualization")
+        onInitialRequested: workbench.instrumentOpenRequested("pre_eq_input")
+        onInstrumentRequested: (selection, context) => workbench.instrumentRequested("pre_eq_input", selection, context)
+        onConfigurationRequested: workbench.openConfigurationEditor("preEqualization")
+        onCaptureRequested: workbench.openCapture("pre_eq")
+        onClosed: preEqualizationBlock.forceActiveFocus()
+    }
+    UpstreamConfigurationDraftDialog {
+        sectionId: "preEqualization"
+        responseInspection: true
+        captureFamily: "pre_eq"
+        approvedFields: ["initial_id"]
+        title: "CM Pre-Eq Configuration"
+        purpose: "Configure the source of the CM transmit correction."
+        referencePlane: preEqualizationDialog.referencePlane
+        stages: []
+        id: preEqualizationConfiguration
+        objectName: "upstreamPreEqualizationConfiguration"
+        theme: workbench.theme
+        host: workbench.host
         presentation: workbench.detailPresentation("preEqualization")
         onClosed: preEqualizationBlock.forceActiveFocus()
         onDraftRequested: function(sectionId) { workbench.draftRequested(sectionId); }
@@ -778,7 +798,7 @@ Item {
         onDraftCancelled: function(token) { workbench.draftCancelled(token); }
         onConfigurationLoadRequested: workbench.configurationLoadRequested()
         onCaptureRequested: function(family) { workbench.openCapture(family); }
-        onResponseRequested: workbench.openInstrument("response")
+        onResponseRequested: workbench.openInstrument("response", "channel_c")
     }
     RxmerDialog {
         id: rxmerDialog

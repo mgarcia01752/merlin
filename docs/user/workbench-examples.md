@@ -74,7 +74,11 @@ estimate variant and notch-strength comparisons. They retain their saved inputs
 and limits; impairment demos can produce decoder errors. A completed simulation
 and successful source recovery are separate outcomes.
 
-For measured channel 6 correction playback, open the [six-snapshot Workbench](../../examples/workbench/upstream/pre-eq-packed-snapshots/README.md) or the [multipart SET/ADJUST Workbench](../../examples/workbench/upstream/pre-eq-multipart-ranging/README.md). In CM Pre-Eq, inspect the symbol-to-bank schedule. In Channel Simulator, select the configured transmit correction. Both use an explicitly simulated grant. July's capture can produce receiver bit errors even when the correct bank is applied.
+For measured channel 6 correction playback, open the [six-snapshot Workbench](../../examples/workbench/upstream/pre-eq-packed-snapshots/README.md) or the [multipart SET/ADJUST Workbench](../../examples/workbench/upstream/pre-eq-multipart-ranging/README.md). Both examples use a simulated grant. July’s capture can produce receiver bit errors even when the correct bank is applied.
+
+Click **CM Pre-Eq** before Start. Select an activation on the left (the **Correction bank** dropdown in a narrow window), then select **Metric → Group delay (ns)**. The same chart shows magnitude, phase, real and imaginary coefficients. Scroll to zoom or choose **Full Span**.
+
+**Applied correction** shows the complete normalized bank. **Source input** shows the snapshot or the selected SET/ADJUST command before composition. Missing or excluded bins interrupt the curve. **Details** identifies the bank, base, corresponding probe and measured-source SHA-256. For a multipart command it also shows how many messages were captured.
 
 ## Exercise the upstream blocks
 

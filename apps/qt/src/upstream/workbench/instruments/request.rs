@@ -20,6 +20,7 @@ use merlin::upstream::{
 /// Complete finite selector owned by an existing passive preparation worker.
 pub(in crate::upstream::workbench) enum Request {
     Workspace(super::workspace::Request),
+    PreEqInput(super::pre_eq_input::Request),
     RxmerInput(super::rxmer_input::Request),
     Transmitter,
     Receiver,
@@ -43,6 +44,7 @@ impl Request {
         selection: &str,
     ) -> Result<Self, String> {
         match kind {
+            "pre_eq_input" => serde_json::from_str(selection).map(Self::PreEqInput),
             "rxmer_input" => serde_json::from_str(selection).map(Self::RxmerInput),
             "workspace" => serde_json::from_str(selection).map(Self::Workspace),
             "qam" => serde_json::from_str(selection).map(Self::Qam),
@@ -66,6 +68,9 @@ impl Request {
         kind: &str,
         controller: &UpstreamController,
     ) -> Result<Self, String> {
+        if kind == "pre_eq_input" {
+            return Ok(Self::PreEqInput(Default::default()));
+        }
         if kind == "rxmer_input" {
             return Ok(Self::RxmerInput(Default::default()));
         }
@@ -226,6 +231,14 @@ impl Request {
         controller: &UpstreamController,
         budget: &RetentionBudget,
     ) -> Result<Retained<Display>, String> {
+        if let Self::PreEqInput(request) = self {
+            let view = controller
+                .inspect_with_source(|simulation, source| {
+                    super::pre_eq_input::project(simulation, source, request)
+                })
+                .map_err(|error| format!("{error:?}"))??;
+            return super::admit(view, budget);
+        }
         if let Self::RxmerInput(request) = self {
             let (snapshot, edit) = controller
                 .inspect_with_source(|simulation, measured| {
@@ -263,7 +276,7 @@ impl Request {
             Self::Fec(request) => {
                 super::admit(super::fec::project(report.value(), request)?, budget)
             }
-            Self::Response(_) | Self::Workspace(_) | Self::RxmerInput(_) => {
+            Self::PreEqInput(_) | Self::Response(_) | Self::Workspace(_) | Self::RxmerInput(_) => {
                 unreachable!("Configuration queries dispatch before requiring an actual report")
             }
         }

@@ -234,6 +234,13 @@ impl PreEqPlayback {
             &self.effective[count - 1]
         })
     }
+    /// Borrows admitted source operations in activation order, preserving probe lineage.
+    /// # Returns
+    /// The immutable events used to construct the playback banks.
+    pub fn events(&self) -> &[PreEqEvent] {
+        &self.events
+    }
+
     /// Lists admitted capture IDs at their activation symbols, starting with the reset bank.
     ///
     /// # Returns

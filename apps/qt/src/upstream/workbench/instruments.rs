@@ -8,6 +8,7 @@ mod fec;
 #[cfg(test)]
 mod fec_tests;
 mod performance;
+mod pre_eq_input;
 mod qam;
 mod receiver;
 #[cfg(test)]

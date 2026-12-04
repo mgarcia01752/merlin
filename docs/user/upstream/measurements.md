@@ -96,6 +96,14 @@ Additional timing offsets and sample-noise injection must be disabled. Pre-Eq-on
 requires no CCAP or RxMER metadata. Original files, raw plan JSON and hashes survive
 completed/cancelled reports; normalized effective banks remain derived values.
 
+### Inspect CM Pre-Eq before Start
+
+Open **CM Pre-Eq**, select the activation symbol, then choose **Group delay (ns)** under **Metric**. The default magnitude view uses the same chart navigation as downstream Channel Estimate. **Applied correction** shows the full bank used at the transmitter. For an ADJUST event, **Source input** shows the complex factor supplied for that update. Both views retain the physical gaps. The delay describes the selected correction at the modem.
+
+The [workbench examples](../workbench-examples.md) include packed snapshots and multipart ranging updates. In native Python, inspect the same selected curve with `session.pre_eq_response(symbol=2, plane="applied", metric="group_delay")` after loading the multipart example.
+
+![Group delay in nanoseconds for the selected upstream CM correction bank](../../images/workbench/upstream-pre-eq-group-delay-dark.png)
+
 ### Inspect configured RxMER before Start
 
 On an admitted upstream session, Rust `Simulation::configured_rxmer(None, 0)` and native Python `simulation.configured_rxmer(symbol=0)` return the effective RxMER at base-grant symbol zero. To inspect an individual associated source, pass its zero-based `source_index`. The source ID is retained separately. The full physical FFT-indexed array uses dB and preserves unavailable readings. Frequencies are in Hz when the source configuration supplies the RF origin. An admitted ideal configuration without RxMER returns `None`. The operation is read-only and can be repeated without advancing playback or starting a run.

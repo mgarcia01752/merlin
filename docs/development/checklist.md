@@ -341,6 +341,14 @@ architecture owner identifies concrete implementation/test paths and disposition
   Acceptance: Validate sanitized alias and byte inventories, 1,900 contiguous July coefficients, six 1,867-coefficient packed banks, independent residuals, transactional failure cases, the visible correction-bank selector and native idle/open/run/save/reopen. User acceptance remains open pending review.
   Evidence: [capture, numerical and native Qt results](features/pnm-measurement-inputs/upstream.md#measured-channel-6-playback).
 
+<a id="task-us-preeq-view-01"></a>
+- [ ] **US-PREEQ-VIEW-01** Present CM transmit correction and RAVEN group delay in the shared measurement layout. USER VISUAL REVIEW REQUIRED. Local scientific checks and native visual validation passed.
+  Requirements: [REQ-US-PREEQ-VIEW-01](../requirements.md#req-us-preeq-view-01). Architecture: [Measured Pre-Eq playback](../architecture.md#measured-pre-eq-playback). Dependencies: implemented bank selection under [US-PREEQ-PLAY-01](#task-us-preeq-play-01).
+  Implementation: [RAVEN adapter](../../crates/pnm-input/src/upstream/pre_eq_response.rs), [Python binding](../../bindings/python/src/upstream/simulation/rxmer.rs), [Qt CM Pre-Eq](../../apps/qt/qml/upstream/PreEqualizationDialog.qml).
+  Tests: [physical-grid and source cases](../../crates/pnm-input/tests/measured_pre_eq_playback.rs), [Python parity](../../bindings/python/tests/test_measured_pre_eq_playback.py), [native Qt review](../../apps/qt/qml/validation/PreEqPlaybackReviewProbe.qml), [Qt session and zoom](../../apps/qt/src/upstream/workbench/instrument_view/tests.rs), [wide and narrow selectors](../../apps/qt/tests/upstream/tst_pre_eq_view.qml).
+  Acceptance: scientific delay vectors and gap handling, both measured workbenches, immediate selector and zoom updates, dark/light and narrow native inspection, Rust/Python parity.
+  Evidence: [CM Pre-Eq response viewer](features/pnm-measurement-inputs/upstream.md#cm-pre-eq-response-viewer).
+
 <a id="int-rust-01"></a>
 - [x] **INT-RUST-01** Converge typed Rust APIs without downstream breakage.
   Requirements: [REQ-US-API-01](../requirements.md#req-us-api-01), [REQ-COM-API-03](../requirements.md#req-com-api-03), [REQ-COM-API-06](../requirements.md#req-com-api-06), [REQ-DS-API-01](../requirements.md#req-ds-api-01), [REQ-COM-API-07](../requirements.md#req-com-api-07), [REQ-COM-API-09](../requirements.md#req-com-api-09).

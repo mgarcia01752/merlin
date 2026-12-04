@@ -262,3 +262,49 @@ applies to project-authored material. The private originals, re-identification
 map, validation logs and 1600×900 screenshots are under the ignored
 `docs/development/local/measured-pre-eq/` directory. **User implementation
 review remains open.**
+
+### CM Pre-Eq response viewer
+
+[Architecture](../../../architecture.md#measured-pre-eq-playback) · [Requirement](../../../requirements.md#req-us-preeq-view-01) · [Checklist](../../checklist.md#task-us-preeq-view-01).
+
+| Existing owner | Use in the viewer |
+| --- | --- |
+| OFDMA `PreEqPlayback` | Reuse admitted activation order, original input and immutable applied bank. SET and ADJUST retain their corresponding-probe identity. |
+| Pinned RAVEN `channel_response` | Reuse magnitude and signed group delay on the full physical grid. An excluded, undefined or zero-magnitude bin splits a delay run. Isolated samples have no derivative. |
+| Native input adapter `analyze_pre_eq` | Select applied or input coefficients and project the requested scalar per FFT bin; keep the independent OFDMA engine free of capture dependencies. |
+| Qt `MeasurementPlot` | Reuse downstream chart, hover, zoom and theme; pass the Rust viewport through the upstream session worker. |
+
+Rust exposes `merlin::upstream::inputs::analyze_pre_eq`. Native Python exposes
+`Simulation.pre_eq_response(symbol=0, plane="applied", metric="magnitude")`.
+Planes are `applied` and `input`. Metrics are `magnitude` (dB), `group_delay` (ns),
+`phase` (degrees), `real` and `imaginary`. The observation includes selected
+activation, original IDs, complete nullable readings and optional RF centers.
+In an ADJUST input view, delay describes the update factor. In the applied view
+it describes the complete resulting CM correction. Wrapped phase steps can make
+absolute delay ambiguous. No plant propagation time is inferred.
+
+The **Details** action resolves the selected source separately from the plot.
+`MeasuredExperiment.pre_eq_origin(bank_id)` returns the original byte count,
+SHA-256 and the captured multipart message count (including retransmissions).
+A unity reset with no source returns `None`. Zoom and metric changes use only
+the admitted coefficient bank and never reparse the measured document.
+
+Executed: `scripts/cargo-local.sh test --locked -p docsis-ofdma --test api_configured_response --test pre_eq` — exit 0 — 9 existing OFDMA response and playback cases passed.
+
+Executed: `qmltestrunner -input apps/qt/tests/upstream` — exit 0 — 300 existing upstream QML cases passed on Qt 6.8.3. The new wide and compact selector suite ran separately (4 passed). Native picker, run and Save/Open evidence is recorded separately from these presentation tests.
+
+Executed: `scripts/cargo-local.sh test -p pnm-input --lib --test upstream_pre_eq --test upstream_association --test measured_pre_eq_playback --locked` — exit 0 — 33 cases passed, including known positive and negative delay, isolated and excluded carriers, zero delay at unity, both measured projects, and the distinction between the ADJUST factor and the applied bank.
+
+Executed: `python -m unittest test_measured_pre_eq_playback test_upstream_configured_response` — exit 0 — 7 tests passed with a locally built and installed native wheel, the tests directory on PYTHONPATH and a freshly generated `upstream_configured_response` Rust example as the parity reference. Three independently decoded ADJUST input words verified the signed nanosecond value. Both measured runs and measured-source digest and multipart counts passed.
+
+The focused Linux checks cover the changed input, PHY, binding and Qt owners.
+The full workspace, packaging and hosted platforms were outside this local UI
+checkpoint. The workbench format and waveform execution path have no changes.
+
+Executed: `scripts/cargo-local.sh test --manifest-path apps/qt/Cargo.toml --locked upstream::workbench::` — exit 0 — 175 upstream workbench tests passed. The correction viewer tested 25 and 50 kHz before Start, one-carrier zoom against the full native derivative, axis units, stale selector rejection and downstream session isolation.
+
+Executed: `python3 tools/validation/qt_api_boundary.py` — exit 0 — zero direct scientific-engine dependencies from Qt. Formatting and affected Clippy checks passed for the input adapter, public facade, OFDMA, Python binding and Qt.
+
+Executed: `xvfb-run -a -s '-noreset -screen 0 1600x900x24' python3 apps/qt/tests/pre_eq_playback_review.py docs/development/local/ui-review/cm-pre-eq-final` — three native scenarios passed. The packed snapshot and multipart workbenches displayed magnitude and signed group delay before Start. Selecting an ADJUST update exposed its source factors and six captured messages in Details. Zoom, bank selection, simulation and Save/Open passed. The compact selector retained the plotted bank after switching metrics.
+
+Inspected the release executable's magnitude and group-delay PNGs at 1600×900 in dark and light themes and at 960×900 in the compact layout. The [dark group-delay capture](../../../images/workbench/upstream-pre-eq-group-delay-dark.png) shows the selected snapshot. Local originals are under `docs/development/local/ui-review/cm-pre-eq-final/{preeq-november,preeq-july,preeq-reopen}/`. User visual approval remains open.

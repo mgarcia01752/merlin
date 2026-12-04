@@ -127,7 +127,9 @@ impl UsConfiguration {
     }
 
     /// Return authoritative carrier centers when the effective configuration supplies UCD tuning.
-    pub(crate) fn rf_centers(&self) -> Option<Vec<u64>> {
+    /// # Returns
+    /// Physical RF centers in Hz for each FFT bin, or None without an admitted origin.
+    pub fn rf_centers(&self) -> Option<Vec<u64>> {
         self.ucd_origin_hz
             .map(|origin| carrier_centers(origin, self.waveform().numerology()))
     }

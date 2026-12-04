@@ -30,10 +30,12 @@ pub mod upstream {
     #[cfg(feature = "native-input")]
     pub mod inputs {
         pub use pnm_input::upstream::{
-            reassemble_ucd, CaptureAssociation, CaptureEvent, CaptureProbe, CaptureSource,
-            ConfiguredRxmerExport, MeasuredExperiment, PreEqCapture, PreEqCaptureKind, PreEqHeader,
-            RxmerCapture, RxmerHeader, SyntheticRxmerCapture, UcdBurst, UcdCapture, UcdHeader,
-            UcdTlv, MAX_SYNTHETIC_RXMER_REQUEST_BYTES,
+            analyze_pre_eq, reassemble_ucd, CaptureAssociation, CaptureEvent, CaptureProbe,
+            CaptureSource, ConfiguredRxmerExport, CorrectionActivation, CorrectionOperation,
+            CorrectionPlane, MeasuredExperiment, PreEqCapture, PreEqCaptureKind, PreEqHeader,
+            PreEqMetric, PreEqOrigin, PreEqResponse, RxmerCapture, RxmerHeader,
+            SyntheticRxmerCapture, UcdBurst, UcdCapture, UcdHeader, UcdTlv,
+            MAX_SYNTHETIC_RXMER_REQUEST_BYTES,
         };
         pub use pnm_input::{
             CaptureScope, Notch, RandomVariation, Ripple, RippleSpacing, RxmerRecipe, Tilt,

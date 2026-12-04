@@ -276,3 +276,55 @@ fn replaying_a_transaction_or_relabelling_its_packets_rejects() {
     change_group(&mut plan, 1, |group| group["parts"][0]["packet"] = json!(2));
     reject(&plan, 3, "ranging.transaction_sequence");
 }
+
+#[test]
+fn correction_view_tracks_source_and_applied_banks_and_original_rf_gaps() {
+    use pnm_input::upstream::{
+        analyze_pre_eq,
+        CorrectionPlane::{Applied, Input},
+        PreEqMetric::*,
+    };
+    for (project, bank_count) in [(NOVEMBER, 6), (JULY, 3)] {
+        let session = Project::from_bytes(project)
+            .unwrap()
+            .upstream_simulation()
+            .unwrap();
+        for symbol in 0..bank_count {
+            let amplitude = analyze_pre_eq(&session, symbol, Applied, Magnitude).unwrap();
+            let gd = analyze_pre_eq(&session, symbol, Applied, GroupDelay).unwrap();
+            assert_eq!(gd.activations.len(), bank_count);
+            assert_eq!(gd.selected, symbol);
+            assert_eq!(gd.frequencies_hz.as_ref().unwrap()[FIRST], 108_500_000);
+            assert!(gd.readings[FIRST..END]
+                .iter()
+                .flatten()
+                .all(|v| v.is_finite()));
+            let defined = gd.readings.iter().flatten().count();
+            if bank_count == 6 {
+                assert_eq!(amplitude.readings.iter().flatten().count(), 1867);
+                assert!(defined <= 1867 && defined > 1800);
+                assert!(amplitude
+                    .readings
+                    .iter()
+                    .zip(&gd.readings)
+                    .all(|(m, d)| m.is_some() || d.is_none()));
+            } else if symbol == 0 {
+                assert_eq!(defined, END - FIRST);
+                assert!(gd.readings.iter().flatten().all(|v| *v == 0.0));
+            } else if symbol == 2 {
+                assert_eq!(gd.activations[symbol].base_bank, Some(2));
+                assert!(gd.activations[symbol].probe.is_some());
+                let input = analyze_pre_eq(&session, symbol, Input, Real).unwrap();
+                let factors = pairs(ADJUST, 16384.0);
+                assert_eq!(input.readings[FIRST], Some(factors[0].re));
+                assert_ne!(
+                    input.readings,
+                    analyze_pre_eq(&session, symbol, Applied, Real)
+                        .unwrap()
+                        .readings
+                );
+            }
+        }
+        assert!(analyze_pre_eq(&session, usize::MAX, Applied, GroupDelay).is_err());
+    }
+}

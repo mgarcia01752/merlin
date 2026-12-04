@@ -43,6 +43,13 @@ struct Group {
     parts: Vec<Record>,
 }
 
+/// Count original captured messages, including retained retransmissions.
+pub(super) fn captured_parts(source: &CaptureSource) -> ApiResult<usize> {
+    let group: Group = serde_json::from_slice(&source.bytes)
+        .map_err(|_| failure(source.id, "ranging.envelope"))?;
+    Ok(group.parts.len())
+}
+
 pub(super) struct Command {
     pub(super) transaction: u64,
     pub(super) epoch: u32,

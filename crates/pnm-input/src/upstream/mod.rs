@@ -6,6 +6,7 @@
 mod association;
 mod constants;
 mod pre_eq;
+mod pre_eq_response;
 mod rxmer;
 mod rxmer_format;
 mod source_json;
@@ -18,6 +19,10 @@ pub use association::{
 use docsis_ofdma::api::Iq;
 pub use docsis_ofdma::api::{ApiError, ApiResult, CaptureFailure};
 pub use pre_eq::{PreEqCapture, PreEqCaptureKind, PreEqHeader};
+pub use pre_eq_response::{
+    analyze_pre_eq, CorrectionActivation, CorrectionOperation, CorrectionPlane, PreEqMetric,
+    PreEqOrigin, PreEqResponse,
+};
 pub use rxmer::{RxmerCapture, RxmerHeader};
 pub use synthetic_rxmer::{
     ConfiguredRxmerExport, SyntheticRxmerCapture, SyntheticRxmerRequest, SyntheticRxmerValues,

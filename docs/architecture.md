@@ -660,6 +660,8 @@ Implementation order under [REQ-US-PNM-03](requirements.md#req-us-pnm-03), [REQ-
 3. Decode bounded offline multipart RNG-RSP management messages in the same input adapter. Validate identity, SID, transaction provenance, part numbers, bin ranges and application context. Reuse `crates/ofdma/src/measurements/pre_eq.rs` and its original raw-bank complex arithmetic. Verify against independent source tables and malformed groups.
 4. Restore and run each example through the upstream public measured project and the existing Qt Open, Start and Save paths. The Upstream Response dialog selects the configured correction by its actual activation symbol and immutable bank ID. Record executed tests and native review separately. The November UCD, actual MAP, precise activation symbols and the missing LastUpdate tail are evidence gaps.
 
+The [CM Pre-Eq viewer](requirements.md#req-us-preeq-view-01) opens from the canvas before execution. The OFDMA playback owner selects the bank and corresponding source or command by activation symbol. The native input adapter calls the pinned RAVEN response routines on the original physical grid, prior to viewport selection. Python and Qt consume the same Rust observation. Qt reuses the downstream measurement plot and keeps capture inspection and editing available separately. [Delivery](development/checklist.md#task-us-preeq-view-01).
+
 ### Unified Rust Python and CLI APIs
 
 Active feature detail: [paired Rust/Python convergence](development/features/high-level-api/upstream.md).

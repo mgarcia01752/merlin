@@ -131,6 +131,32 @@ pub(in crate::upstream::workbench) fn series_view(
     first: usize,
     count: usize,
 ) -> Result<Value, String> {
+    scalar_series_view(
+        series,
+        first,
+        count,
+        "Original upstream RxMER (dB)",
+        "dB",
+        "rxmer_db",
+    )
+}
+
+/// Projects a bounded physical grid with metric-specific axis and hover units.
+/// # Arguments
+/// * `series`, `first`, `count` - Original grid, viewport start and extent.
+/// * `axis_label`, `unit`, `value_key` - Scalar display contract.
+/// # Returns
+/// Screen coordinates and exact scalar readings, preserving gaps.
+/// # Errors
+/// Invalid extent, incompatible grids or nonfinite observations.
+pub(in crate::upstream::workbench) fn scalar_series_view(
+    series: Series<'_>,
+    first: usize,
+    count: usize,
+    axis_label: &str,
+    unit: &str,
+    value_key: &str,
+) -> Result<Value, String> {
     let Series {
         readings,
         comparison,
@@ -142,7 +168,7 @@ pub(in crate::upstream::workbench) fn series_view(
     if frequencies_hz.is_some_and(|frequencies| frequencies.len() != total)
         || comparison.is_some_and(|other| other.len() != total)
     {
-        return Err("RxMER plot grids do not match.".into());
+        return Err("Measurement plot grids do not match.".into());
     }
     let axis = if frequencies_hz.is_some() {
         "Frequency (MHz)"
@@ -151,16 +177,18 @@ pub(in crate::upstream::workbench) fn series_view(
     };
     if total == 0 {
         if first != 0 || count != 0 {
-            return Err("An empty RxMER source accepts only the zero-origin empty plot.".into());
+            return Err(
+                "An empty measurement source accepts only the zero-origin empty plot.".into(),
+            );
         }
         return Ok(json!({"points":[],"x_ticks":[],"y_ticks":[],"bands":[],
             "start":0,"count":0,"total":0,"maximum_count":MAX_CAPTURE_PLOT_POINTS,
-            "axis_label":"Original upstream RxMER (dB)",
+            "axis_label":axis_label,
             "frequency_label":"Original physical subcarrier index",
             "summary":"No original RxMER records; unassociated inspection only."}));
     }
     if first >= total {
-        return Err("RxMER plot origin is outside the original source.".into());
+        return Err("Measurement plot origin is outside the original source.".into());
     }
     let remaining = total - first;
     let count = if count == 0 {
@@ -169,7 +197,9 @@ pub(in crate::upstream::workbench) fn series_view(
         count
     };
     if count > MAX_CAPTURE_PLOT_POINTS || count > remaining {
-        return Err("RxMER plot extent exceeds its original source or display policy.".into());
+        return Err(
+            "Measurement plot extent exceeds its original source or display policy.".into(),
+        );
     }
     // Stable full-source fitting needs only two scalars, not another reading Vec.
     let mut fit: Option<(f64, f64)> = None;
@@ -180,7 +210,7 @@ pub(in crate::upstream::workbench) fn series_view(
         .copied()
     {
         if !value.is_finite() {
-            return Err("Nonfinite original RxMER reading.".into());
+            return Err("Nonfinite original measurement.".into());
         }
         fit = Some(match fit {
             Some((bottom, top)) => (bottom.min(value), top.max(value)),
@@ -213,12 +243,12 @@ pub(in crate::upstream::workbench) fn series_view(
                     None => format!("Physical carrier {carrier}"),
                 };
                 let label = match value {
-                    Some(db) => format!("{db:.2} dB"),
+                    Some(value) => format!("{value:.2} {unit}").trim_end().to_owned(),
                     None => "Unavailable original reading".into(),
                 };
                 json!({
                     "x":x(index), "y":y, "minimum_y":y, "gap":value.is_none(),
-                    "record":index, "physical_carrier":carrier, "rxmer_db":value,
+                    "record":index, "physical_carrier":carrier, (value_key):value,
                     "readout":format!("{coordinate} · {label}")
                 })
             })
@@ -251,7 +281,7 @@ pub(in crate::upstream::workbench) fn series_view(
         .collect();
     Ok(
         json!({"points":points,"comparison":comparison,"x_ticks":x_ticks,"y_ticks":y_ticks,"bands":[],
-        "start":first,"count":count,"total":total,"maximum_count":MAX_CAPTURE_PLOT_POINTS,"axis_label":"Original upstream RxMER (dB)",
+        "start":first,"count":count,"total":total,"maximum_count":MAX_CAPTURE_PLOT_POINTS,"axis_label":axis_label,
         "frequency_label":axis,
         "summary":format!("Records {}–{} of {total}; {plane}{}",first+1,first+count,
             if fit.is_none() {"; no finite readings"} else {""})}),

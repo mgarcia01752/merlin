@@ -20,6 +20,21 @@ impl PyMeasuredExperiment {
             .map_err(error)
     }
 
+    /// Inspect the original file digest, byte length and optional multipart count.
+    /// # Arguments
+    /// * `bank_id` - Admitted plan-local bank identity.
+    /// # Returns
+    /// The native source record or None for an unsourced initial unity bank.
+    /// # Errors
+    /// A foreign source identity or malformed multipart envelope raises ApiError.
+    fn pre_eq_origin(&self, py: Python<'_>, bank_id: u64) -> PyResult<Py<PyAny>> {
+        let origin = py.detach(|| self.0.pre_eq_origin(bank_id)).map_err(error)?;
+        crate::object_from_json(
+            py,
+            &serde_json::to_string(&origin).map_err(|e| error(api::ApiError::Serialization(e)))?,
+        )
+    }
+
     /// Return a fresh editable design for the current readings of one native source ID.
     fn rxmer_source_design(&self, py: Python<'_>, source_id: u64) -> PyResult<String> {
         py.detach(|| self.0.rxmer_source_design(source_id))

@@ -1,7 +1,10 @@
 # Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: Apache-2.0
 """Exercise measured admission and unchanged active state through the installed native API."""
+import cmath
 import hashlib
+import math
+import struct
 import json
 import unittest
 from pathlib import Path
@@ -61,6 +64,39 @@ class MeasuredPreEqPlayback(unittest.TestCase):
                     response = session.configured_response("cm_pre_eq", grant_symbol=symbol,
                                                            first_carrier=74, carrier_count=1)
                     self.assertEqual(response["pre_eq_generation"], symbol + 1)
+                delay = session.pre_eq_response(symbol=banks-1, metric="group_delay")
+                self.assertEqual(delay["selected"], banks-1)
+                self.assertEqual(delay["frequencies_hz"][74], 108_500_000)
+                self.assertIsNone(delay["readings"][0])
+                self.assertIsInstance(delay["readings"][74], float)
+                for symbol in range(banks):
+                    for metric in ("magnitude", "group_delay", "phase", "real", "imaginary"):
+                        snap = session.pre_eq_response(symbol, "input", metric)
+                        self.assertEqual(snap["activations"][symbol]["bank_id"], symbol+1)
+                        self.assertEqual(len(snap["readings"]), 2048)
+                if banks == 3:
+                    unity = session.pre_eq_response(metric="group_delay")["readings"]
+                    self.assertEqual(set(value for value in unity if value is not None), {0.0})
+                    self.assertEqual(delay["activations"][2]["operation"], "Adjust")
+                    # Independent central slope from three consecutive measured s1.14 I/Q pairs.
+                    header_bytes = 34
+                    first_carrier = 74
+                    spacing_hz = 50_000
+                    input_bytes = (file.parent / "reported-last-update.bin").read_bytes()
+                    samples = [complex(i, q) for i, q in struct.iter_unpack(">hh", input_bytes[header_bytes:])]
+                    left = cmath.phase(samples[1] / samples[0])
+                    right = cmath.phase(samples[2] / samples[1])
+                    expected_ns = -(left + right) * 1e9 / (2 * math.tau * spacing_hz)
+                    readings = session.pre_eq_response(2, "input", "group_delay")["readings"]
+                    self.assertAlmostEqual(readings[first_carrier + 1], expected_ns, places=8)
+                    plan = upstream.MeasuredExperiment.from_json(document.encode())
+                    self.assertIsNone(plan.pre_eq_origin(1))
+                    for bank, event in enumerate(json.loads(document)["pre_eq_events"], start=2):
+                        origin = plan.pre_eq_origin(bank)
+                        self.assertEqual(origin["captured_messages"], 6)
+                        self.assertEqual(origin["sha256"], hashlib.sha256(bytes(event["source"]["bytes"])).hexdigest())
+                with self.assertRaises(upstream.ApiError):
+                    session.pre_eq_response(metric="unknown")
                 result = json.loads(session.run().to_json())
                 self.assertEqual(result["status"], "Completed")
                 self.assertEqual(len(result["grants"]), 1)

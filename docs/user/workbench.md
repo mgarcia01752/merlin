@@ -9,6 +9,8 @@ the Spectrum Analyzer, QAM, channel response/echo and RxMER instrument guides.
 Use the [downstream Designer](measurement-inputs/rxmer-designer.md) or
 [upstream CMTS Designer](upstream/synthetic-rxmer.md#upstream-rxmer-designer)
 to create synthetic RxMER inputs for the selected direction.
+Open **CM Pre-Eq** on the upstream canvas to inspect the applied correction or a
+captured update before Start. See [magnitude, group delay and bank selection](upstream/measurements.md#inspect-cm-pre-eq-before-start).
 
 The [Transmitter workbench](transmitter-workbench.md) provides staged test points,
 an SA beside TX Output, and OCD/DPD message inspection.
