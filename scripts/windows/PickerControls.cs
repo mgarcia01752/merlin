@@ -10,6 +10,8 @@ public static class PickerControls
 {
     private const int FileNameCombo = 0x047c; // cmb13 in dlgs.h
     private const int FileNameEdit = 0x0480; // edt1 in dlgs.h
+    // Observed Save filename HWND on the Windows Server 2022 Shell provider.
+    private const int ShellSaveFileName = 1001;
     private const int AcceptId = 1; // IDOK in winuser.h
     private const uint SetText = 0x000c; // WM_SETTEXT
     private const uint Command = 0x0111; // WM_COMMAND
@@ -35,14 +37,21 @@ public static class PickerControls
 
     // The address bar and search edit can coexist with the filename edit.
     // Only accept an Edit within the standard filename control hierarchy.
-    public static IntPtr FindFileName(IntPtr dialog)
+    public static IntPtr FindFileName(IntPtr dialog, bool save)
     {
         IntPtr edit = IntPtr.Zero;
+        IntPtr saveEdit = IntPtr.Zero;
+        int saveEditCount = 0;
         EnumChildWindows(dialog, delegate(IntPtr child, IntPtr state) {
             var name = new StringBuilder(256); // maximum Win32 window class name
             GetClassName(child, name, name.Capacity);
             if (!IsWindowVisible(child) || !String.Equals(name.ToString(), "Edit", StringComparison.OrdinalIgnoreCase))
                 return true;
+            if (save && GetDlgCtrlID(child) == ShellSaveFileName)
+            {
+                saveEdit = child;
+                saveEditCount++;
+            }
             for (var item = child; item != dialog && item != IntPtr.Zero; item = GetParent(item))
             {
                 int id = GetDlgCtrlID(item);
@@ -54,7 +63,7 @@ public static class PickerControls
             }
             return true;
         }, IntPtr.Zero);
-        return edit;
+        return edit == IntPtr.Zero && saveEditCount == 1 ? saveEdit : edit;
     }
 
     public static void SetFileName(IntPtr edit, string path)

@@ -94,18 +94,23 @@ function Check-Examples($Dialog, [string]$Route) {
     "$Route downstream and upstream folders visible" | Out-File -Append -Encoding utf8 $Log
 }
 
-function Select-File($Dialog, [string]$Path) {
+function Select-File($Dialog, [string]$Path, [switch]$Save) {
     $Handle = (Get-Process -Id $Dialog.Current.ProcessId).MainWindowHandle
     $Editor = Wait-For 'native filename edit' {
-        $Native = [PickerControls]::FindFileName($Handle)
+        $Native = [PickerControls]::FindFileName($Handle, $Save.IsPresent)
         if ($Native -ne [IntPtr]::Zero) { return $Native }
-        $HostControl = Find-By $Dialog ([Windows.Automation.AutomationElement]::AutomationIdProperty) 'FileNameControlHost'
+        $IdKey = [Windows.Automation.AutomationElement]::AutomationIdProperty
+        $ClassKey = [Windows.Automation.AutomationElement]::ClassNameProperty
+        $HostControl = Find-By $Dialog $IdKey 'FileNameControlHost'
         if ($HostControl) {
-            return Find-By $HostControl ([Windows.Automation.AutomationElement]::ControlTypeProperty) ([Windows.Automation.ControlType]::Edit)
+            $Edit = Find-By $HostControl $ClassKey 'Edit'
+            if ($Edit) { return $Edit }
         }
     }
     if ($Editor -is [IntPtr]) {
         [PickerControls]::SetFileName($Editor, $Path)
+    } elseif ($Editor.Current.NativeWindowHandle) {
+        [PickerControls]::SetFileName([IntPtr]$Editor.Current.NativeWindowHandle, $Path)
     } else {
         $Editor.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue($Path)
     }
@@ -192,7 +197,7 @@ try {
         }
     }
     Cancel-Open (Open-FileMenuDialog 'Open' '^o' 'Open MERLIN Workbench')
-    Select-File (Open-FileMenuDialog 'Save As' '^+s' 'Save MERLIN Workbench') $Saved
+    Select-File (Open-FileMenuDialog 'Save As' '^+s' 'Save MERLIN Workbench') $Saved -Save
     $null = Wait-For 'saved project' { Test-Path -LiteralPath $Saved -PathType Leaf }
     # Workbench JSON member order is insignificant. Compare the accepted source,
     # profile and measurement sections after the saved envelope is reopened.

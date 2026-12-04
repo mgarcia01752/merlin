@@ -435,5 +435,13 @@ picker runs as soon as the desktop executable is built; the full Rust and QML
 checks still run on the passing path. Local checks covered PowerShell parsing,
 the C# test driver compilation and the seven focused folder checks.
 
+[Windows validation on 71b9a329](https://github.com/mgarcia01752/merlin/actions/runs/47444827975/job/145432433684)
+verified both Open routes, both visible folders, relative project loading and
+cancellation. Save As exposed its filename as a pane of native class `Edit`
+with ID 1001. Its address toolbar shared that ID. The driver now recognizes
+the unique visible Save edit by native class and ID, while retaining the
+standard Open and Save filename controls. Local verification covered the
+captured control arrangement, duplicate and hidden edits and Open isolation.
+
 **USER WINDOWS IMPLEMENTATION REVIEW REQUIRED.** Native Microsoft Windows
 execution for this correction and interactive Windows 11 review remain open.
