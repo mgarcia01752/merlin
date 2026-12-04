@@ -1,4 +1,4 @@
-> **Planning reference — saved 2026-11-20.**
+> **Planning reference — saved 2026-11-20.** The upstream decoder project referenced in this prompt is now [RAVEN](https://github.com/PyPNMApps/raven).
 > The full user-supplied prompt is preserved below. Its phases and final
 > acceptance criteria describe intended work, not current MERLIN capability.
 > Source-backend completeness and the pinned source revision still require

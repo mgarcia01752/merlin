@@ -4,7 +4,7 @@
 # Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Adapted from PNM Viewer Toolkit development setup; all destinations are MERLIN.
+# Adapted from RAVEN development setup; all destinations are MERLIN.
 # Install missing Ubuntu packages and project-local Rust/Qt, then fetch locked sources.
 # --check/--dry-run never download, elevate privileges or change files.
 set -euo pipefail

@@ -90,7 +90,8 @@ were rerun in this planning unit. Where a file has no direct tests, its acceptan
 requires registration/import/native smoke plus the relevant feature regression;
 scientific data paths also require independent backend/API assertions.
 
-License and NOTICE files stay with their consumers. Preserve PNM Viewer and other
-copied notices/attribution and GPL Qt versus Apache reusable owner boundaries.
+License and NOTICE files stay with their consumers. Retain the original notices
+and attributions from RAVEN and other upstream projects. Preserve the GPL Qt
+and Apache reusable-library licensing boundaries.
 No new reuse from other repositories is required by this plan. Never delete
 source material or old imports before replacement behavior passes its gate.

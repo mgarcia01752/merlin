@@ -1,6 +1,6 @@
 {
   "purpose": "Sanitized demo captures; not a synchronized measurement set",
-  "upstream_repository": "https://github.com/PyPNMApps/PNM-Viewer-Toolkit",
+  "upstream_repository": "https://github.com/PyPNMApps/raven",
   "upstream_commit": "5fbd5561f3e06b73486546b5ffa520279080a5eb",
   "decoder_version": "pnm-decode 0.3.6",
   "sources": [

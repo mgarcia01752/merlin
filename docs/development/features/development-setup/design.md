@@ -31,7 +31,7 @@ former Git-cache prerequisite described below. No sibling checkout is required.
 
 The Qt Cargo manifest and lockfile pin pnm 0.3.6 to upstream revision
 5fbd5561f3e06b73486546b5ffa520279080a5eb. Cargo fetches that source into ignored
-local/merlin-cargo/git; no PNM Viewer source is vendored in tracked MERLIN files.
+local/merlin-cargo/git; no RAVEN source is vendored in tracked MERLIN files.
 Retain dependency notices under apps/qt/third-party and include applicable notices
 in future distributions. The application links the Rust library and needs no
 upstream checkout, decoder subprocess, service or network at runtime.

@@ -47,17 +47,18 @@ if ($LASTEXITCODE -ne 0) {
     throw 'Version metadata differs'
 }
 $Manifest = "$Root/apps/qt/Cargo.toml"
+$BuildLauncher = "$Root/tools/development/build_cpu.py"
 if ($Action -eq 'check') {
     & "$PSScriptRoot/test-update.ps1"
     & cargo +1.85.1 fmt --manifest-path $Manifest -- --check
     if ($LASTEXITCODE -ne 0) {
         throw 'Rust formatting failed'
     }
-    & cargo +1.85.1 clippy --manifest-path $Manifest --all-targets --locked -- -D warnings
+    & python $BuildLauncher cargo +1.85.1 clippy --manifest-path $Manifest --all-targets --locked -- -D warnings
     if ($LASTEXITCODE -ne 0) {
         throw 'Qt adapter Clippy failed'
     }
-    & cargo +1.85.1 test --manifest-path $Manifest --locked
+    & python $BuildLauncher cargo +1.85.1 test --manifest-path $Manifest --locked
     if ($LASTEXITCODE -ne 0) {
         throw 'Qt adapter tests failed'
     }
@@ -106,7 +107,7 @@ $BuildArgs = @('+1.85.1', 'build', '--manifest-path', $Manifest, '--locked')
 if ($Action -eq 'package') {
     $BuildArgs += '--release'
 }
-& cargo @BuildArgs
+& python $BuildLauncher cargo @BuildArgs
 if ($LASTEXITCODE -ne 0) {
     throw 'Windows desktop build failed'
 }

@@ -1,7 +1,7 @@
 DOCSIS OFDM Channel Sim
 
 Scientific profile models, policies and initial codec adapter were extracted from
-uncommitted PNM Viewer Toolkit work based on commit
+uncommitted RAVEN work based on commit
 5fbd5561f3e06b73486546b5ffa520279080a5eb. Copied Apache-2.0 source retains its
 original PNM Viewer contributor copyright notices.
 
@@ -21,18 +21,18 @@ https://github.com/aff3ct/aff3ct
 Specification documents retain their respective owners' rights. Private PDFs
 and the migration prototype are development inputs, not distributable assets.
 
-QAM reference tables are copied from PNM Viewer Toolkit's preserved PyPNM
+QAM reference tables are copied from RAVEN's preserved PyPNM
 resources. Acknowledgment: PyPNM - Proactive Network Maintenance Toolkit.
 Retain crates/ofdm/resources/qam-table/LICENSE and NOTICE when distributing
 these resources or their embedded references. Source hashes and revisions are
 recorded in crates/ofdm/resources/qam-table/provenance.json.
 
 The separate MERLIN Qt workbench under apps/qt is GPL-3.0-only. It adapts
-PNM Viewer Qt presentation infrastructure; see apps/qt/LICENSE and apps/qt/NOTICE
+RAVEN Qt presentation infrastructure; see apps/qt/LICENSE and apps/qt/NOTICE
 for attribution. Independent scientific libraries retain Apache-2.0.
 
 The constellation MER power accumulator and nearest-reference row search in
-crates/ofdm/src/signal_processing/modulation/mer.rs adapt PNM Viewer Toolkit's
+crates/ofdm/src/signal_processing/modulation/mer.rs adapt RAVEN's
 Apache-2.0 pnm/analysis/constellation/mer.rs. Original contributor notices are
 preserved; MERLIN supplies its own references and typed calculator interface.
 
@@ -116,7 +116,7 @@ and added cross-minor coefficient checks. Per-file hashes are in the same
 source-files.json inventory. Original physical input bytes are not rewritten.
 
 The reusable PNM decoder and its original test/example closure are retained
-under third-party/pnm from PNM Viewer Toolkit revision
+under third-party/pnm from RAVEN revision
 5fbd5561f3e06b73486546b5ffa520279080a5eb, package pnm 0.3.6, Apache-2.0.
 Copyright 2026 PNM Viewer contributors.
 Original PNM Viewer contributor copyrights and PyPNM copyrights, full license

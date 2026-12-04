@@ -33,7 +33,7 @@ The user's requirement is that conversion belongs in a crate. Implement the
 reusable Apache-2.0 Rust encoder under `crates/pnm-input`, adjacent to the
 existing native binary/JSON adapter. Keep the current crate name; no repository
 or crate rename is part of this feature. Use a focused output module rather than
-expanding Qt orchestration or copying PNM Viewer source into the application.
+expanding Qt orchestration or copying RAVEN source into the application.
 The pinned PNM dependency supplies a decoder. MERLIN implements its own bounded
 encoder and existing-contract JSON serializer in `pnm-input::rxmer_export`.
 
@@ -137,7 +137,7 @@ The manifest stores provenance, not copied private source PDFs or extra captures
   quarter-dB scale, missing sentinel and CM measurement clipping behavior.
 - Same document, D.2.8.10 / Table 68, PDF page 176: RxMER file fields and
   format version. These references were inspected as clear versioned text
-  extracts under the read-only PNM Viewer specification skill, not as rendered
+  extracts under the read-only RAVEN specification skill, not as rendered
   PDF verification. The CM's specified clipping behavior does not require
   MERLIN to silently alter designed values; strict export admission is an
   application policy yielding representable output.
@@ -177,7 +177,7 @@ Acceptance checks:
 - Exact metadata, carrier count, frequency grid and null preservation; supported
   25/50 kHz grids, overflow, invalid counts, truncation and bounded output sizes.
 - Pinned Rust decoder roundtrip of every encoded capture; ordinary RxMER import
-  in MERLIN and read-only PNM Viewer validation of actual exported fixtures.
+  in MERLIN and read-only RAVEN validation of actual exported fixtures.
 - Single/all/range selection, effect scopes and full-grid export despite zoom.
   Original capture hashes, recipe and accepted WB state remain unchanged.
 - Create-new destinations, collisions, cancellation and filesystem failures

@@ -3,7 +3,7 @@
  * Copyright 2026 MERLIN contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
-// Adapted from PNM Viewer MeasurementChart.qml modulation overlays and lanes.
+// Adapted from RAVEN MeasurementChart.qml modulation overlays and lanes.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts

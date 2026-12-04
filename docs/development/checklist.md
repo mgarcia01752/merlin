@@ -2991,6 +2991,13 @@ See [setup](setup.md) and [design](features/development-setup/design.md).
   [Design](features/parallel-local-tests/design.md).
 
   Requirements: [DEV-05](../requirements.md#ds-dev-05).
+  Architecture: [development build scheduling](../architecture.md#lifecycle-validation-and-future-interfaces).
+  Dependencies: none.
+  Implementation: [build launcher](../../tools/development/build_cpu.py), [Cargo entry](../../scripts/cargo-local.sh), [Qt entry](../../scripts/qt-desktop.sh) and [wheel builder](../../tools/python/build_wheel.py).
+  Tests: [build CPU tests](../../tools/development/tests/test_build_cpu.py) and [Qt launcher tests](../../tools/development/tests/test_qt_display.py).
+  Acceptance: Verify one, odd and even CPU counts, smaller job settings, child affinity, Qt runtime separation and warning-free downstream feature builds.
+  Evidence: [build CPU and feature validation](features/parallel-local-tests/design.md#build-cpu-budget).
+
 
 
 ## Workbench file filtering

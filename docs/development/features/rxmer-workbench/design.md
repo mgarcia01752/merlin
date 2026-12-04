@@ -81,7 +81,9 @@ results. Missing prerequisites are yellow; invalid accepted settings are red wit
 reasons. Rejected editor drafts preserve the last accepted configuration. This
 is configuration readiness, not proof that full-loop dispatch is implemented.
 
-## Reuse review: pinned PNM Viewer decoder and Qt presentation
+<a id="reuse-review-pinned-pnm-viewer-decoder-and-qt-presentation"></a>
+
+## Reuse review: pinned RAVEN decoder and Qt presentation
 
 MERLIN already depends on pnm 0.3.6 at revision
 5fbd5561f3e06b73486546b5ffa520279080a5eb. Read-only inspection of the cached exact
@@ -219,7 +221,7 @@ summary/editor; green represents valid configuration, not a running loop.
 Native multi-select uses the existing isolated GTK helper. Limits: 256 input files (UI-EXAMPLES-02),
 64 MiB original bytes combined, 4 million decoded carrier values; each file ≤16 MiB.
 Reference Qt tree/Canvas patterns come from the pinned viewer revision already
-recorded above; adapted GPL components preserve PNM Viewer copyrights.
+recorded above; adapted GPL components retain the original contributor notices.
 
 ## UI-SHELL-05: About, title capitalization and rounded identity
 

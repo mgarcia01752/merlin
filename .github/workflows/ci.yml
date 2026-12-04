@@ -57,7 +57,7 @@ jobs:
         run: |
           python tools/release/versions.py
           python tools/development/check_sources.py
-          cargo test --manifest-path third-party/pnm/Cargo.toml --workspace --locked
+          scripts/cargo-local.sh test --manifest-path third-party/pnm/Cargo.toml --workspace --locked
           python -m unittest discover -s tools/release -p 'test_*.py'
           python -m unittest discover -s tools/python -p 'test_*.py'
           python -m unittest discover -s tools/git/tests -p 'test_*.py'
@@ -68,7 +68,7 @@ jobs:
           bash -n scripts/check-before-push.sh
           shellcheck scripts/*.sh tools/git/*.sh tools/bump-version.sh
           cargo fmt --all -- --check
-          cargo clippy --workspace --all-targets --locked -- -D warnings
+          scripts/cargo-local.sh clippy --workspace --all-targets --locked -- -D warnings
   native:
     needs: preflight
     strategy:
@@ -120,7 +120,7 @@ jobs:
           retention-days: 7
       - name: Build and exercise native CLI
         run: |
-          cargo build -p ofdm-fec-cli --locked ${{ inputs.release && '--release' || '' }}
+          scripts/cargo-local.sh build -p ofdm-fec-cli --locked ${{ inputs.release && '--release' || '' }}
           python tools/packaging/native_smoke.py --binary target/${{ inputs.release && 'release' || 'debug' }}/${{ matrix.executable }}
       - name: Build archive and native installer after successful tests
         if: inputs.release && github.ref_type == 'tag' && matrix.os == 'ubuntu-22.04'

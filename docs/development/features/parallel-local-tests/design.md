@@ -81,3 +81,23 @@ Ignored evidence: `docs/development/local/parallel-local-tests/` contains the
 inventory, full run log, `/usr/bin/time -v` report and Clippy log. Nextest's latest
 phase report is `target/nextest/local/junit.xml`. No commit, tag, push or release
 was executed. The content-based result cache remains a separate proposal.
+
+## Build CPU budget
+
+[DEV-05](../../checklist.md#task-dev-05) extends the existing Cargo, Qt and wheel launchers. The Linux wrapper selects the same lower half of the process's allowed logical CPUs for each build. Compiler subprocesses and their threads inherit this affinity. Other platforms use a Cargo job budget. The interactive Qt launch builds first and starts the executable from Cargo's artifact report outside the build process. The separate nextest worker setting and release gates retain their existing contracts.
+
+The downstream recovery projection is used by the high-level API and unit tests. The observation-time threshold is used by the high-level API. Compile their existing implementations only for the feature sets that call them. Validate the default simulation, analysis-only and API builds and both operations' existing tests.
+
+Executed: `python3 -m unittest discover -s tools/development/tests` — exit 0 — all 60 tests passed on the eight-CPU Ubuntu VM. The real launcher preserved a single CPU, rounded an odd count down, retained a smaller job setting, and kept the same mask on nested launches. The Qt entry tests checked both the build mask and the desktop's original affinity.
+
+Executed: `scripts/cargo-local.sh clippy -p docsis-ofdm-fec --lib --locked -- -D warnings` — exit 0 — default simulation, the same invocation with `--no-default-features`, and with `--features high-level-api` all passed. Neither compiler diagnostic required a lint suppression.
+
+Executed: `scripts/cargo-local.sh test -p docsis-ofdm-fec --lib --locked recovery` and `scripts/cargo-local.sh test -p docsis-ofdm-fec --features high-level-api --locked --test api_admission --test api_full_loop` — exit 0 — two recovery tests, 11 admission tests and 15 full-loop tests passed with the new build policy.
+
+Executed: `python3 -m unittest discover -s tools/python -p test_wheel_tools.py` — exit 0 — eight wheel-tool tests passed. Three native API tool tests, five local-runner tests and two push validation option tests also passed. The Windows Qt script passed PowerShell syntax validation. Native Windows job scheduling and hosted CI execution of this change are pending.
+
+Executed: `scripts/qt-desktop.sh build` — exit 0 — the optimized Qt build finished in 4 min 24 s. Concurrent Cargo processes, Rust compilers and the C++ compiler shared CPUs 0–3. A separate offscreen `scripts/qt-desktop.sh run` launch verified the actual Workbench process had access to all eight CPUs.
+
+Executed: `python3 -m unittest discover -s tools/packaging` — exit 0 — all 26 packaging-tool tests passed. The generated Python integration guide was current.
+
+Executed: `python3 tools/validation/feature_documentation.py --arc-base 80e556d6` and `python3 tools/validation/integration_traceability.py` — exit 0 — the functional range, documentation links and integration traceability passed.

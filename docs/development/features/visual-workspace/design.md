@@ -131,7 +131,7 @@ restart or reseed. Settings edits apply only to the next run.
 
 ### Qt framework reuse
 
-Inspect PNM Viewer Toolkit read-only for reusable shell, theme, dialogs,
+Inspect RAVEN read-only for reusable shell, theme, dialogs,
 navigation, adapter and build infrastructure. Adapt selected components only
 inside MERLIN, preserving the standalone simulator and Rust simulation ownership.
 The Qt application incorporating viewer code uses GPL-3.0-only; preserve copied
@@ -385,11 +385,11 @@ extensions. Reuse the existing profile JSON validation by exposing import_profil
 the three-capture CLI importer calls the same function. The optional pnm-input
 feature enables input contracts without FEC/simulation dependencies in Qt.
 
-Binary conversion calls the unchanged Apache-2.0 pnm 0.3.6 Rust library from
-PNM Viewer Toolkit, pinned by Git revision 5fbd5561f3e06b73486546b5ffa520279080a5eb
-in the Qt manifest/lockfile. Cargo fetches its source into an ignored local cache;
-no decoder source is vendored in MERLIN. Original notices are preserved under
-apps/qt/third-party/. There is no runtime viewer checkout dependency. The sanitized binary demo matches the hash already recorded
+Binary conversion uses RAVEN's Apache-2.0 pnm 0.3.6 Rust library, pinned at
+5fbd5561f3e06b73486546b5ffa520279080a5eb. The original Qt build fetched
+that revision with Cargo. MERLIN now ships the decoder, original notices and
+source inventory under [third-party/pnm](../../../../third-party/pnm/README.md).
+The sanitized binary demo matches the hash already recorded
 in examples/measurements/downstream/single-channel/provenance.json. Never overwrite inputs.
 
 A dedicated Rust Qt adapter bounds file reads (16 MiB) and retains original bytes
@@ -439,7 +439,7 @@ MenuBar in ApplicationWindow.menuBar, above branding and the workbench. A focuse
 WorkbenchMenuBar.qml owns File Open/Save (disabled pending persistence),
 Settings → Global and About → About MERLIN menu actions. Signals open the
 existing separate dialogs. Preserve shared palette and keyboard menu mnemonics.
-Read-only reference inspection: PNM Viewer apps/qt/qml/Main.qml uses a top shell
+Read-only reference inspection: RAVEN apps/qt/qml/Main.qml uses a top shell
 header for its actions; MERLIN uses the user's requested standard MenuBar.
 No viewer file/retrieval behavior is imported. Validate menu navigation and
 update actual dark VM screenshots and guides.

@@ -3,8 +3,8 @@ MERLIN Simulation Workbench
 GPL-3.0-only Qt application. See LICENSE in this directory.
 
 The Qt bootstrap/build patterns, Theme.qml palette subset, ThemePalette.qml,
-and branding.h icon wrapper are adapted from PNM Viewer Toolkit:
-https://github.com/mgarcia01752/PNM-Viewer-Toolkit
+and branding.h icon wrapper are adapted from RAVEN:
+https://github.com/PyPNMApps/raven
 Reference checkout HEAD: 5fbd5561f3e06b73486546b5ffa520279080a5eb.
 Source was the local working tree; file hashes and adaptations are recorded in
 docs/development/features/visual-workspace/design.md, not assumed to match HEAD.
@@ -16,12 +16,10 @@ script. It remains Apache-2.0, separate from the GPL application.
 Qt and CXX-Qt dependencies retain their own licenses. This development shell
 is not a redistributable Qt SDK bundle or an installed release package.
 
-The DPD input adapter uses PNM Viewer Toolkit's Apache-2.0 Rust decoder, pnm 0.3.6,
-fetched by Cargo from https://github.com/PyPNMApps/PNM-Viewer-Toolkit.git at
-5fbd5561f3e06b73486546b5ffa520279080a5eb. No decoder source is vendored here.
-Cargo retains source in its ignored development cache; runtime needs no checkout.
-Preserved decoder LICENSE/NOTICE are under third-party/. Resource licenses/notices
-remain in the pinned upstream source and must accompany future redistributions.
+The DPD input adapter uses RAVEN's Apache-2.0 Rust decoder, pnm 0.3.6.
+MERLIN includes the decoder under third-party/pnm at revision
+5fbd5561f3e06b73486546b5ffa520279080a5eb. Its original component license,
+NOTICE, and per-file provenance accompany the source in that directory.
 The sanitized modulation-profile demo is derived from PyPNM fixtures; see
 examples/measurements/downstream/single-channel/provenance.json and the applicable LICENSE/NOTICE files beside it.
 PyPNM - Proactive Network Maintenance Toolkit
@@ -38,14 +36,14 @@ pinned reference revision. GPL copyrights are preserved. MERLIN supplies its
 own bounded adapter and uses shared Rust Shannon math on validated profiles.
 
 The Ubuntu automatic updater adapts the staging, hash verification and privilege
-boundaries of PNM Viewer Toolkit apps/viewer/src/updates/ubuntu/{download,install}.rs
+boundaries of RAVEN apps/viewer/src/updates/ubuntu/{download,install}.rs
 (GPL-3.0-only), inspected from the local reference tree on 2026-11-11.
 Copyright 2026 PNM Viewer contributors; original notices are retained.
 The Update chip visually follows OSCAR-UI UpgradeChip.java (Apache-2.0);
 MERLIN implements the QML presentation independently.
 
 The capture-preview transport adapts RxMerPlaybackControls.qml from the local
-PNM Viewer Toolkit Qt working tree, inspected read-only on 2026-11-11. GPL-3.0-only
+RAVEN Qt working tree, inspected read-only on 2026-11-11. GPL-3.0-only
 notices remain in the shared RxmerFrameControls.qml and the downstream
 MeasurementPlaybackControls.qml wrapper. Source SHA-256 and adaptation
 are recorded in docs/development/features/rxmer-selection/design.md.

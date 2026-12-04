@@ -141,7 +141,7 @@ Validated on Ubuntu 22.04 x64 with Qt 6.8.3 and Rust 1.85.1:
 - The final executable was rebuilt/restarted and the DPD dialog left open with
   demo profile 0. Native dark screenshots show real production state; logs have
   no QML errors. The original binary fixture hash matches existing provenance.
-- No PNM Viewer source is vendored. Cargo fetched pnm 0.3.6 at revision
+- At this validation milestone, Cargo fetched RAVEN's pnm 0.3.6 at revision
   5fbd5561f3e06b73486546b5ffa520279080a5eb into ignored local storage. The 73 source,
   build and resource hashes match the reviewed upstream copy. Its notices are
   retained under apps/qt/third-party; runtime needs no upstream checkout.

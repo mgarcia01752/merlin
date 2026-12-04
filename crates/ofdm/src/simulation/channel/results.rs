@@ -117,6 +117,7 @@ pub struct PayloadRecovery {
     pub unrecovered: u64,
 }
 
+#[cfg(any(test, feature = "pnm-input"))]
 impl PayloadRecovery {
     /// Projects existing immutable whole-run counters without changing decoder outcomes.
     /// # Arguments

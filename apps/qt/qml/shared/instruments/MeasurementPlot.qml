@@ -3,7 +3,7 @@
  * Copyright 2026 MERLIN contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
-// Adapted from PNM Viewer's RxMerBitLoadingChart Canvas: Rust now supplies all
+// Adapted from RAVEN's RxMerBitLoadingChart Canvas: Rust now supplies all
 // signal coordinates/units and bounded min/max groups for both input kinds.
 import QtQuick
 import QtQuick.Controls

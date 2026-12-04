@@ -56,8 +56,8 @@ changeable-source claims scoped through the workflow's
 DOCSIS OFDM Channel Sim is a standalone DOCSIS simulation
 library and CLI. Work exclusively in this repository unless scope is changed.
 For Qt framework reuse, inspect pinned RAVEN upstream source and provenance;
-all modifications remain in MERLIN. Do not require a local RAVEN or former
-PNM Viewer Toolkit checkout. Follow coding-style for reuse and licensing.
+all modifications remain in MERLIN. Use RAVEN as the upstream project name.
+Builds and tests must work without a RAVEN checkout. Follow coding-style for reuse and licensing.
 
 Preserve the implemented downstream OFDM and upstream OFDMA backend scopes in
 `docs/architecture.md`. The approved unified Qt phase follows the UIU tasks in
@@ -198,6 +198,9 @@ Local full Rust validation uses `scripts/test-local.sh all`: checksum-pinned
 nextest runs independent cases in separate processes, four concurrently by
 default. Set `MERLIN_TEST_THREADS` to override the 1..32 process budget. Preserve
 doctests, examples and analysis-only coverage and the serialized pause case.
+Use `scripts/cargo-local.sh` for local Cargo builds. Its
+[build CPU budget](docs/development/build.md#build-cpu-budget) reserves half the
+development VM's logical CPUs even when multiple compiler processes are active.
 Qt/QML checks remain separate. Hosted native jobs use the same bounded runner.
 Keep only Master (ci.yml) and Release (release.yml) entry points. Release calls
 shared validation and adds optimized packaging/publication; preserve every

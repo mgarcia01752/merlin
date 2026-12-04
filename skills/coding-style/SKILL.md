@@ -363,7 +363,13 @@ Preserve the other dialog's accepted fields when applying either editor. Save/Op
 and recovery use the same validated profile-ID list; preserve legacy all/applied
 semantics explicitly rather than silently changing an opened WB's run selection.
 
-## Reusing the PNM Viewer Qt framework
+<a id="reusing-the-pnm-viewer-qt-framework"></a>
+
+## Reusing the RAVEN Qt framework
+
+Use **RAVEN** for the project name and `PyPNMApps/raven` for repository links.
+Preserve upstream copyright holders, license texts and literal source identifiers
+in historical evidence.
 
 For MERLIN UI work, inspect its existing shell, theme, dialogs, navigation,
 adapters and build patterns before rebuilding equivalent infrastructure.

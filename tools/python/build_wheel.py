@@ -156,8 +156,9 @@ def main():
     if sys.platform == "win32":
         environment = windows_build_environment(environment)
     args.out.mkdir(parents=True, exist_ok=True)
-    subprocess.run(build_command(sys.executable, BINDING / "Cargo.toml",
-                                 args.out.resolve(), sys.platform),
+    budget = ROOT / "tools/development/build_cpu.py"
+    command = build_command(sys.executable, BINDING / "Cargo.toml", args.out.resolve(), sys.platform)
+    subprocess.run([sys.executable, str(budget), *command],
                    cwd=ROOT, env=environment, check=True)
     for wheel in args.out.glob("merlin_ofdm-*.whl"):
         validate_notices(wheel, destination)

@@ -3,7 +3,7 @@
 Add View Profile to the DPD input editor, enabled only for a loaded draft.
 Open a separate read-only profile window showing bit loading versus the exact
 captured frequency grid, with profile selection, carrier-role legend, pointer
-readout, mouse zoom and Full Span. Reuse MERLIN's PNM Viewer-derived
+readout, mouse zoom and Full Span. Reuse MERLIN's RAVEN-derived
 MeasurementPlot and pinned in-process decoder rather than launching a viewer
 or introducing Python. Rust owns profile validation, coordinates and bounded
 role-aware min/max grouping; QML owns drawing and transient viewport selection.
@@ -23,7 +23,7 @@ Update the modulation-profile user guide, architecture and checklists.
 
 Implemented in `inputs/profile_input/plot.rs`, the existing ProfileInput bridge
 and a separate `ProfilePlotDialog.qml`. It composes the shared MeasurementPlot,
-already adapted from PNM Viewer's RxMerBitLoadingChart, and ChartNavigation.
+already adapted from RAVEN's RxMerBitLoadingChart, and ChartNavigation.
 No additional viewer checkout, dependency, subprocess or Python runtime is used.
 Each viewport has at most 512 frequency groups per carrier role (seven roles),
 retains min/max loading and breaks joins across grouped/role boundaries.
@@ -38,7 +38,9 @@ Actual native dark editor and profile windows were inspected and captured as
 startup emitted no diagnostics. The development executable is rebuilt; this does
 not replace the installed v0.1.1 application. No non-Qt workspace suite was run.
 
-## UI-DPD-VIEW-02: Full PNM Viewer profile inspection
+<a id="ui-dpd-view-02-full-pnm-viewer-profile-inspection"></a>
+
+## UI-DPD-VIEW-02: Full RAVEN profile inspection
 
 Adapt the viewer's ModulationControls, MeasurementToggle, ProfileBandwidth and MeasurementChart
 modulation overlays from revision 5fbd5561f3e06b73486546b5ffa520279080a5eb

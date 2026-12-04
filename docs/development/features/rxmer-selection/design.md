@@ -33,7 +33,7 @@ the measurement user guide.
 
 ## UI-RXMER-ANIM-01 — Animated capture preview
 
-Follow PNM Viewer's `RxMerPlaybackControls.qml` interaction: Previous, Play/Pause,
+Follow RAVEN's `RxMerPlaybackControls.qml` interaction: Previous, Play/Pause,
 Next, 1/2/4/8 frames per second and stop at the final frame. Add a position slider
 and selected-frame count. Reuse its GPL attribution; adapt to MERLIN's shared
 action buttons. Do not change the reference repository.
@@ -54,7 +54,7 @@ Test sparse frame order, viewport bounds, unknown/out-of-range selections,
 Play/Pause/end/restart, slider/step controls and close cleanup. Capture native
 dark/light preview layouts and document the distinction from simulation replay.
 
-Reference inspected read-only: PNM Viewer Toolkit
+Reference inspected read-only: RAVEN
 `apps/qt/qml/RxMerPlaybackControls.qml` on 2026-11-11. SHA-256:
 `ea52f62814cfa78f6671812c47dc41a4708a362ba43feccc1faca45779b87667`.
 Local working-tree evidence, not a claim of exact upstream HEAD equivalence.
@@ -71,7 +71,7 @@ reports CWB capacity using the strict observation boundary. The editor blocks
 Apply when its checked selection exceeds that capacity; future CWB changes are
 still revalidated by normal run admission.
 
-The PNM Viewer transport adaptation and position slider animate originals via
+The RAVEN transport adaptation and position slider animate originals via
 one bounded Rust viewport query per frame. Source hashes/times/counts come from
 Rust, zoom persists, and paused/closed editors do not advance. Pane widths stay
 stable as the frame counter and timestamp change. This does not add capture-time

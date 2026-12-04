@@ -17,4 +17,4 @@ if ! command -v cargo >/dev/null 2>&1; then
   exit 1
 fi
 cd "${PROJECT_DIR}"
-exec cargo "$@"
+exec python3 "${PROJECT_DIR}/tools/development/build_cpu.py" cargo "$@"

@@ -176,7 +176,7 @@ Own presentation in TlvTreeGrid.qml, composition in TransmitterMessageDialog.qml
 and decoded rows in instruments/transmitter/tlv_fields.rs. Reuse the tree-grid
 pattern for later structured inspectors when their Rust models expose children;
 this task does not rewrite unrelated input editors or graphs. The read-only
-PNM Viewer RxMerCollectionTree.qml was inspected; it uses a different collection
+RAVEN RxMerCollectionTree.qml was inspected; it uses a different collection
 navigation model, so no viewer source is copied for this component.
 
 Validate scoped Rust decoding/offset tests, adapter checks, QML folding/selection/

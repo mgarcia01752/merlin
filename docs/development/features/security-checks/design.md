@@ -58,8 +58,8 @@ patched graph. The corrected patch run supplies the
 ## CI-SOURCE-01: repository-owned PNM source closure
 
 The same release failed both wheel builds and all four Python installer jobs
-before compilation. They could not authenticate to the private
-`PyPNMApps/PNM-Viewer-Toolkit` repository. Its exact pinned commit exists;
+before compilation. They could not authenticate to RAVEN's repository,
+which was private at the time. Its exact pinned commit exists;
 successful jobs using warm source caches do not prove clean-runner access.
 
 The user requires MERLIN to build independently of other project repositories.

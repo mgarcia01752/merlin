@@ -99,7 +99,7 @@ only; the receiver never receives it. All retained cells matching the filters
 contribute, including cells beyond the 2,048 rendered dots.
 
 The formula is **MER = 10 log10(total TX reference power / total squared I/Q
-error)**. The smaller **Nearest-point estimate** uses the PNM Viewer method:
+error)**. The smaller **Nearest-point estimate** uses the RAVEN method:
 compare each sample with the nearest ideal point. Dense QAM and wrong decisions
 can make that estimate much too high even when the received points look badly
 spread. It does not replace TX-reference MER or imported RxMER. Raw includes

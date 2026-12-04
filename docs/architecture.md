@@ -3225,7 +3225,7 @@ scalar OCD/power/run documents retain 4096-byte limits. Selected identities
 persist in the measurement options in WB JSON, with original bytes unchanged.
 See the [selection design](development/features/rxmer-selection/design.md).
 
-UI-RXMER-ANIM-01 adapts PNM Viewer's capture-preview transport with preserved
+UI-RXMER-ANIM-01 adapts RAVEN's capture-preview transport with preserved
 GPL attribution. QML owns Play/Pause/step/slider and 1/2/4/8 display frames/s;
 Rust resolves the selected originals and returns at most 1024 chart buckets
 for one frame, with source index/time and selected position/count. Each tick
@@ -3391,7 +3391,7 @@ a verification path, not receiver feedback into the source.
 
 ## PNM measurement input direction
 
-Use the current `pnm-decode` JSON output from PNM Viewer Toolkit as the starting
+Use the current `pnm-decode` JSON output from RAVEN as the starting
 external measurement format for RxMER, downstream channel estimates and applied
 modulation profiles. A future Rust import adapter will translate those decoded
 documents into this repository's typed scenario inputs. Rust applications may
@@ -4163,6 +4163,13 @@ multi-OS validation/publication workflows are now prepared locally; only Linux c
 be verified on this host. Their remote execution is deferred, and the optional Qt
 application is not part of these CLI installers.
 
+The [DEV-05 build policy](requirements.md#ds-dev-05) assigns MERLIN build
+launchers half the available logical CPUs, rounded down with a minimum of one.
+On the Linux development VM, compiler and linker children inherit the same CPU
+set across independent builds. Cargo can use a smaller existing job limit.
+Test selection and the installed Workbench remain independent of the build budget.
+[Delivery and verification](development/checklist.md#task-dev-05).
+
 ## Stage references
 
 - [FEC codec](user/fec-codec.md), [coding evidence](reference/coding-mode.md)
@@ -4622,7 +4629,7 @@ are unchanged. See the [design](development/features/symbol-timing-popup/design.
 
 ### Nearest-point MER estimator (UI-QAM-MER-01)
 
-The Apache core `signal_processing::modulation::mer` adapts PNM Viewer's power
+The Apache core `signal_processing::modulation::mer` adapts RAVEN's power
 accumulator and nearest-reference row search. Its typed `MerCalculator` and
 paired `calculate_mer` operation are independent of Qt and future bindings.
 QAM retains this as a secondary estimate; UI-QAM-RUNS-02 supplies the primary

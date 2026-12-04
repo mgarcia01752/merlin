@@ -1,5 +1,5 @@
 {
-  "source": "PNM-Viewer-Toolkit/crates/core/resources/qam-table",
+  "source": "raven/crates/core/resources/qam-table",
   "source_commit": "5fbd5561f3e06b73486546b5ffa520279080a5eb",
   "upstream_source": "PyPNM/src/pypnm/support/qam-table",
   "upstream_commit": "82bbf79fe04a0b5e766dc3eb4d5ca2004008bca9",

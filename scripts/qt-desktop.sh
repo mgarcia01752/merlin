@@ -72,7 +72,21 @@ case "${ACTION}" in
       echo 'Run from the VM desktop terminal, or configure display forwarding.' >&2
       exit 1
     fi
-    exec "${CARGO[@]}" run --manifest-path "${MANIFEST}" "${BUILD_PROFILE[@]}" --locked
+    # Cargo owns the artifact path, including custom target directories.
+    # Launch the interactive desktop outside the compiler's CPU affinity.
+    executable="$("${CARGO[@]}" build --manifest-path "${MANIFEST}" "${BUILD_PROFILE[@]}" --locked \
+      --message-format=json-render-diagnostics | python3 -c '
+import json, sys
+for message in map(json.loads, sys.stdin):
+    if (message.get("reason") == "compiler-artifact" and message["target"]["name"] == "merlin-qt"
+            and "bin" in message["target"]["kind"] and message.get("executable")):
+        print(message["executable"])
+')"
+    if [[ ! -x "$executable" ]]; then
+      echo 'Cargo did not report the MERLIN desktop executable.' >&2
+      exit 1
+    fi
+    exec "$executable"
     ;;
   *) echo 'Expected run, build, run-debug, build-debug, check or lock.' >&2; exit 2 ;;
 esac

@@ -43,7 +43,7 @@ synthetic default; Cancel preserves the accepted configuration.
 
 Use the OS-native **Open file(s)…** chooser for one or multiple binary RxMER PNM
 or decoded JSON files. Detection uses contents rather than extensions. The pinned
-PNM Viewer Rust library handles binary decoding; MERLIN owns simulation policy.
+RAVEN Rust library handles binary decoding; MERLIN owns simulation policy.
 Expand a tree row for identity, frequency, capture time, format and original hash.
 Select a row to inspect its original values, or **Effective RxMER / playback**
 to inspect the proposed combination. Duplicate byte-identical files reject.

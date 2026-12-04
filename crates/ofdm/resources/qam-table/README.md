@@ -1,6 +1,6 @@
 # Embedded QAM resources
 
-Unmodified PyPNM tables copied through PNM Viewer Toolkit. See `provenance.json`
+Unmodified PyPNM tables copied through RAVEN. See `provenance.json`
 for source revisions and SHA-256 hashes. Retain LICENSE and NOTICE with these
 resources. Acknowledge: **PyPNM - Proactive Network Maintenance Toolkit**.
 

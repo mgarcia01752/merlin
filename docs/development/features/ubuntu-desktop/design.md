@@ -49,7 +49,7 @@ and retain both reports; never ignore the advisory to make packaging pass.
 
 Reference inspections (read-only): OSCAR-UI commit
 `778575183a385197d315e7bd4cce83254c1ce843`, ReleaseUpdateService, UpgradeChip,
-and UbuntuUpdateService; PNM Viewer Toolkit commit
+and UbuntuUpdateService; RAVEN commit
 `5fbd5561f3e06b73486546b5ffa520279080a5eb`, scripts/release/linux.py and licenses.py.
 The Qt deployment/notice tooling is adapted Apache-2.0 code, retaining its
 copyrights. Notification UI/backend code is MERLIN GPL-3.0-only. HTTP lookup uses

@@ -17,8 +17,8 @@ transient results and unapplied dialog drafts are not persisted.
 
 References inspected read-only: OSCAR-UI UpgradeChip.java (Apache-2.0),
 OSCAR-UI reference revision: 778575183a385197d315e7bd4cce83254c1ce843.
-PNM Viewer Toolkit reference revision: 5fbd5561f3e06b73486546b5ffa520279080a5eb.
-PNM Viewer Toolkit apps/viewer/src/updates/ubuntu download/install modules
+RAVEN reference revision: 5fbd5561f3e06b73486546b5ffa520279080a5eb.
+RAVEN apps/viewer/src/updates/ubuntu download/install modules
 (GPL-3.0-only). Adapt their responsibility boundaries to MERLIN's single DEB.
 Keep copied copyrights and Qt GPL license. No Python runtime or sidecar.
 

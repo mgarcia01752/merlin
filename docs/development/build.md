@@ -60,6 +60,22 @@ See [logging configuration](logging.md).
 
 ## Channel job and constrained-VM validation
 
+### Build CPU budget
+
+Use `scripts/cargo-local.sh` for Cargo commands. It defaults to half the
+available logical CPUs, rounded down, with at least one job. On this eight-CPU
+VM that is four. A smaller positive `CARGO_BUILD_JOBS` setting is honored.
+Linux builds and their compiler/linker threads share the same CPU subset
+when started from the same desktop session, including concurrent invocations.
+The Qt build, native wheel builder and release checks use this policy. On
+Windows the limit applies to concurrent Cargo jobs. A direct invocation of
+system Cargo uses its own settings.
+
+For example, `CARGO_BUILD_JOBS=2 scripts/cargo-local.sh build --locked` limits
+Cargo to two build jobs. `MERLIN_TEST_THREADS` controls nextest workers
+separately. The interactive Qt launcher releases the build CPU limit before
+starting the Workbench.
+
 ### Parallel local tests
 
 `scripts/test-local.sh all` runs workspace tests, doctests, the preparation

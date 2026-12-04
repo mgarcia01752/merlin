@@ -8,7 +8,7 @@
 ## Accepted scope
 
 Prepare all pinned downstream data constellations through16384 while initial
-channel integration targets256. Reuse PNM Viewer reference resources and Rust
+channel integration targets256. Reuse RAVEN reference resources and Rust
 build generation, preserve notices/provenance. No external checkout modifications.
 
 ## Implementation

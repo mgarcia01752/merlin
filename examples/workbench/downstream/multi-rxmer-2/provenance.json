@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "identity_evidence": {"repository":"https://github.com/PyPNMApps/PNM-Viewer-Toolkit","commit":"5fbd5561f3e06b73486546b5ffa520279080a5eb","path":"tools/security/pnm-mac-updater.py","git_blob_sha1":"5a3ed48da678f51c7ed0d704fd27fb5e110d62ce"},
+  "identity_evidence": {"repository":"https://github.com/PyPNMApps/raven","commit":"5fbd5561f3e06b73486546b5ffa520279080a5eb","path":"tools/security/pnm-mac-updater.py","git_blob_sha1":"5a3ed48da678f51c7ed0d704fd27fb5e110d62ce"},
   "purpose": "Pre-collected sanitized channel 193 RxMER series with a nearby modulation profile; no companion DS channel estimate.",
   "upstream_repository": "https://github.com/PyPNMApps/PyPNM",
   "upstream_commit": "82bbf79fe04a0b5e766dc3eb4d5ca2004008bca9",
@@ -10,7 +10,7 @@
       "offset": 11,
       "bytes": 6,
       "replacement": "00:ca:00:00:00:01",
-      "evidence": "PNM Viewer Toolkit tools/security/pnm-mac-updater.py MAC_FIELDS for PNN4/PNN10 format 1.0; validated with pinned Rust decoders. All other bytes unchanged."
+      "evidence": "RAVEN tools/security/pnm-mac-updater.py MAC_FIELDS for PNN4/PNN10 format 1.0; validated with pinned Rust decoders. All other bytes unchanged."
     }
   ],
   "channel_estimate": "None: flat/unity response.",

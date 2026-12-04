@@ -5,7 +5,7 @@
  */
 //! Integer sample-clock schedule; roll-off overlaps instead of extending cadence.
 use super::{settings::SAMPLE_RATE_HZ, TransmissionSettings};
-use crate::common::constants::{MILLISECONDS_PER_SECOND, NANOSECONDS_PER_SECOND};
+use crate::common::constants::NANOSECONDS_PER_SECOND;
 use crate::{error::invalid, SimulationError};
 use merlin_api::{retention_support::RetainedPayload, RetainedFootprint};
 use serde::Serialize;
@@ -52,6 +52,7 @@ pub struct TransmissionTiming {
 ///
 /// # Errors
 /// Preserves timing validation errors and rejects arithmetic/output overflow.
+#[cfg(all(feature = "simulation", feature = "pnm-input"))]
 pub(crate) fn minimum_observation_milliseconds_after(
     settings: &TransmissionSettings,
     last_symbol_index: u64,
@@ -61,7 +62,7 @@ pub(crate) fn minimum_observation_milliseconds_after(
     let required_periods = u128::from(last_symbol_index) + 1;
     let sample_milliseconds = required_periods
         .checked_mul(u128::from(timing.symbol_period_samples))
-        .and_then(|samples| samples.checked_mul(MILLISECONDS_PER_SECOND))
+        .and_then(|samples| samples.checked_mul(crate::common::constants::MILLISECONDS_PER_SECOND))
         .ok_or_else(|| invalid("Minimum observation sample-clock arithmetic overflow."))?;
     let whole_milliseconds = sample_milliseconds.div_ceil(u128::from(timing.sample_rate_hz));
     u64::try_from(whole_milliseconds)

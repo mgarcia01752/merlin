@@ -148,7 +148,7 @@ def main():
     environment['PYTHONNOUSERSITE'] = '1'
     cargo = ['bash', str(ROOT / 'scripts/cargo-local.sh')]
     if sys.platform == 'win32':
-        cargo = ['cargo', '+1.85.1']
+        cargo = [sys.executable, str(ROOT / 'tools/development/build_cpu.py'), 'cargo', '+1.85.1']
     try:
         for key, package, example, arguments in REFERENCES:
             command = [*cargo, 'run', '-p', package, '--example', example, '--locked']

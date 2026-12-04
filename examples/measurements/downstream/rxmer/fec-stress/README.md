@@ -1,6 +1,6 @@
 # RxMER FEC stress scenarios
 
-Open these binary PNM files directly in PNM Viewer Toolkit. They contain the
+Open these binary PNM files directly in RAVEN. They contain the
 exact per-carrier RxMER inputs used for the FEC error-boundary experiment.
 
 | File | Impaired-band RxMER | Post-FEC bit errors | Mean LDPC iterations |

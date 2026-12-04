@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "description": "Spatially matching sanitized captures; original epochs differ. Synthetic RxMER alternatives are not successive capture events.",
-  "upstream_repository": "https://github.com/PyPNMApps/PNM-Viewer-Toolkit",
+  "upstream_repository": "https://github.com/PyPNMApps/raven",
   "upstream_commit": "5fbd5561f3e06b73486546b5ffa520279080a5eb",
   "ofdm": {
     "cm_mac": "00:ca:00:00:00:01",

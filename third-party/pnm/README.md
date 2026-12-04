@@ -5,7 +5,7 @@ MERLIN builds its PNM adapter and Qt application against
 repository credential or Git source cache is required. Normal locked registry
 dependencies and development toolchain downloads remain supported.
 
-This is the reusable Apache-2.0 library from source revision
+This is RAVEN's reusable Apache-2.0 library from source revision
 `5fbd5561f3e06b73486546b5ffa520279080a5eb`, package `pnm` 0.3.6.
 `provenance.json` records the original repository, exact revision and SHA-256/Git
 blob identity of every imported file. Scientific/parser source, resource data,

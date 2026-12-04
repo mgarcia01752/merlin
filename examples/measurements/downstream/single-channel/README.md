@@ -1,6 +1,6 @@
 # Downstream OFDM single-channel measurements
 
-Sanitized decoded captures copied from PNM Viewer Toolkit using `pnm-decode
+Sanitized decoded captures copied from RAVEN using `pnm-decode
 0.3.6`. See [provenance](provenance.json) for source paths, revision, binary
 hashes, decoded JSON hashes and individual capture times. Upstream
 [LICENSE](LICENSE) and [NOTICE](NOTICE) are retained.
@@ -67,4 +67,4 @@ computes no decoder outcomes. The rectangular notch remains a separate test case
 
 Original sanitized binaries are retained locally under ignored
 `docs/development/local/pnm-measurement-inputs/originals/`. To decode a binary again with
-PNM Viewer Toolkit, use `pnm-decode INPUT.bin --output NEW_OUTPUT.json`.
+RAVEN, use `pnm-decode INPUT.bin --output NEW_OUTPUT.json`.

@@ -45,7 +45,7 @@ Raw owners are `crates/pnm-input/src/upstream/{ucd,ucd_projection,rxmer,pre_eq}.
 `association.rs` owns complete-plan association and the typed core handoff.
 Verify actual exact-version decoder support per format before reuse; missing support
 requires its own reviewed bounded Rust owner and independent format evidence.
-No vendored PNM Viewer, network capture/control or Python calculations are added.
+No vendored RAVEN, network capture/control or Python calculations are added.
 
 ## Acceptance and normative evidence
 

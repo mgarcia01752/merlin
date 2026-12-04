@@ -58,7 +58,7 @@ or changes schemas. UIU-FILE-01 retains actual chooser, prompt and write accepta
 | `src/downstream/workbench/session.rs` | Thread-local accepted inputs and saved editor sections | DEFER migration to lead; do not modify or reproduce science. |
 | `src/downstream/simulation/closed_loop/worker.rs` | Public controlled worker, pause/cancel and retained actual reports | REUSE later through application cancellation adapter; do not implement another worker. |
 | `skills/public-api/SKILL.md` saved-workbench contract | Shared Rust/Python project semantics | Preserve; no project schema or persisted setting changes here. |
-| PNM-Viewer-Toolkit reference checkout | Referenced path is absent locally | No material copied; new GPL application ownership code only. |
+| RAVEN reference checkout | Referenced path is absent locally | No material copied; new GPL application ownership code only. |
 
 ### Validation and handoff
 

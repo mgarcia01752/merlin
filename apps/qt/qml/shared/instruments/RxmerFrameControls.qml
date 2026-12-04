@@ -8,7 +8,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
 import "../presentation"
-// Adapted from PNM Viewer RxMerPlaybackControls; original-capture preview only.
+// Adapted from RAVEN RxMerPlaybackControls; original-capture preview only.
 RowLayout {
     id: controls
     required property var theme

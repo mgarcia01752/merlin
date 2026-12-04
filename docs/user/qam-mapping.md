@@ -5,7 +5,7 @@ The public Rust mapper supports every downstream data order in the pinned PHY:
 also used for protected control paths; they do not become downstream payload
 modes. Supported full downstream data orders have their own coding-chain tests.
 
-The tables are reused from PNM Viewer Toolkit's preserved PyPNM resources.
+The tables are reused from RAVEN's preserved PyPNM resources.
 **PyPNM - Proactive Network Maintenance Toolkit** attribution and its LICENSE,
 NOTICE and source hashes are retained under
 [resources/qam-table](../../crates/ofdm/resources/qam-table/README.md).
