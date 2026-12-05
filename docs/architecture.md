@@ -748,6 +748,13 @@ Directional stubs and Python consumers import shared definitions from their owne
 Standalone development tools keep tool-specific types with their own code so they
 can run without installing the native wheel.
 
+The implementation owns the Python docstring. First-party Python modules,
+classes and callables carry it in source. For a native export, the PyO3 owner
+supplies the text that callers see through `help()` and that the
+[API reference generator](../tools/python/api_reference_support.py) consumes.
+Re-exports share that object's documentation. The installed wheel is the
+verification point for public help. [Python docstring requirement](requirements.md#req-py-docstrings-01).
+
 The first adoption case is [upstream IUC history](../bindings/python/src/upstream/iuc_history.rs).
 A history key pairs the application's session ID with an execution token within
 that session. The two identities need distinct static types. Python currently

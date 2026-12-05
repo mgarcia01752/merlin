@@ -721,6 +721,7 @@ workbench compatibility remain unchanged.
 ## Python type adoption
 
 [Requirement](../../../requirements.md#req-py-types-01) · [Architecture](../../../architecture.md#python-domain-types) ·
+[Docstrings](../../../requirements.md#req-py-docstrings-01) ·
 [IUC history task](../../checklist.md#task-py-types-01) · [Repository adoption task](../../checklist.md#task-py-types-02).
 
 The [current stub](../../../../bindings/python/python/merlin/upstream.pyi) gives
@@ -742,3 +743,9 @@ with native results, including nullable fields, nested carriers and independent
 copies. For PY-TYPES-02, inventory the remaining first-party package, tool, test
 and example declarations, then record the static and runtime checks for each
 affected consumer. Both implementation gates are open.
+
+For docstring acceptance, verify the history entry lookup and retained-byte
+property on the installed native class against the [binding](../../../../bindings/python/src/upstream/iuc_history.rs).
+Include a private helper, an async function, a property and a test case in the
+source-audit fixtures. A fixture with only a leading comment or an empty string
+must fail. A documented implementation with a signature-only stub must pass.

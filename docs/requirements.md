@@ -2006,6 +2006,18 @@ wheel tests shall verify the declared shapes against actual returned values.
 [Architecture](architecture.md#python-domain-types) · [Coding standard](../skills/coding-style/SKILL.md#strict-python-domain-types) ·
 [IUC history](development/checklist.md#task-py-types-01) · [Repository-wide adoption](development/checklist.md#task-py-types-02).
 
+<a id="req-py-docstrings-01"></a>
+**REQ-PY-DOCSTRINGS-01** Every first-party Python implementation module, class,
+function and method shall have a meaningful, nonempty docstring, including
+private helpers, async functions, constructors, properties and test cases.
+Public documentation shall explain inputs, units, results, side effects and
+exceptions wherever applicable. Public native bindings shall expose equivalent
+Python-facing documentation in the installed wheel. Stubs shall agree with the
+runtime contract. Assignment-based type aliases shall carry a one-line source
+definition at their declaration.
+[Architecture](architecture.md#python-domain-types) · [Coding standard](../skills/coding-style/SKILL.md#mandatory-python-docstrings) ·
+[IUC history](development/checklist.md#task-py-types-01) · [Repository-wide adoption](development/checklist.md#task-py-types-02).
+
 <a id="req-qam-types-01"></a>
 **REQ-QAM-TYPES-01** extends [REQ-011](#req-011) and [REQ-012](#req-012) to private and public scientific declarations in the QAM review. Reuse a single definition per meaning. Every domain alias, newtype, struct and enum shall have a one-line Rustdoc summary explaining what it represents, with units, reference plane or per-observation contribution where applicable. The scientific calculation shall distinguish reference-symbol and error-vector sums at compile time. Retain existing Rust call sites, Python values, project schemas, count populations and exceptional statuses. [Architecture](architecture.md#qam-domain-types) · [Delivery and evidence](development/checklist.md#task-qam-types-01).
 

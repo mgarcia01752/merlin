@@ -153,7 +153,7 @@ For Rust, use `///` rustdoc containing:
 - `# Panics` only when caller-visible panics are possible; never invent guarantees.
 
 Omit sections that do not apply. Use equivalent multiline JSDoc/TSDoc for exported
-TypeScript functions, Python docstrings for public functions, and comment banners
+TypeScript functions, [Python docstrings](#mandatory-python-docstrings), and comment banners
 for script entry points/reusable shell functions. A one-line comment, repeated
 method name or bare inherited-doc reference is not a complete banner.
 
@@ -282,6 +282,36 @@ Use the inferred pair from `history.entries()` in the positive test. Swap its
 two components in the negative test. This checks a distinction that ordinary
 `int` annotations cannot express. The [IUC adoption task](../../docs/development/checklist.md#task-py-types-01)
 tracks its implementation.
+
+## Mandatory Python docstrings
+
+Give every first-party Python implementation module, class, function and method
+its own docstring. This includes scripts, examples, tests, private and nested
+helpers, async functions, explicit constructors and property accessors. Place a
+triple-quoted string as the first statement of the relevant body. Start with one
+sentence that explains its purpose. A private helper can use just that sentence.
+For a test, name the behavior or invariant the case verifies.
+
+For public callables, describe parameters, units and valid ranges, return values
+(including `None`), ownership, state changes and raised exceptions when applicable.
+Use `Args:`, `Returns:`, `Yields:` or `Raises:` for the sections the caller needs.
+For a property, explain what its value measures. For a class, explain what an
+instance represents. For example, the history entry lookup should explain which
+session and execution identify the report, that the caller owns the returned
+snapshot, and that an unknown key raises the upstream API error.
+
+For PyO3 exports, write the Python-facing docstring on the Rust binding that
+creates the object. Document native construction on the class when that is
+where Python exposes constructor help. Keep signature-only stubs aligned with
+that owner. A re-export uses the original object's docstring. An assignment
+such as `HistoryKey: TypeAlias = tuple[SessionId, RunToken]` has no declaration
+body. Give it the one-line source comment specified in [strict Python domain types](#strict-python-domain-types).
+
+During adoption, use `ast.get_docstring` on authored implementation declarations
+to check for missing or blank text. Inspect the installed public object's own
+`__doc__` and how `help()` presents it. Review substance against the implemented
+behavior, including units and exceptions. A repeated symbol name or inherited
+generic help does not explain a MERLIN operation.
 
 ## Descriptive identifiers and lifetime names
 
