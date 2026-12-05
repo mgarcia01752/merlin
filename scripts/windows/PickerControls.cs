@@ -17,7 +17,7 @@ public static class PickerControls
     private const uint GetText = 0x000d; // WM_GETTEXT
     private const uint Command = 0x0111; // WM_COMMAND
     private const uint SetSelection = 0x00b1; // EM_SETSEL
-    private const uint Character = 0x0102; // WM_CHAR
+    private const uint ReplaceSelection = 0x00c2; // EM_REPLACESEL
     private const uint ClickButton = 0x00f5; // BM_CLICK
     private const uint NextDialogControl = 0x0028; // WM_NEXTDLGCTL
     private const uint AbortIfHung = 0x0002; // SMTO_ABORTIFHUNG
@@ -94,20 +94,17 @@ public static class PickerControls
             throw new Win32Exception(Marshal.GetLastWin32Error(), "Setting the native filename failed");
     }
 
-    // Deliver UTF-16 input to the focused filename edit on its own thread.
-    // Unlike setting its caption, this drives the Shell's normal edit notifications.
-    public static void TypeFileName(IntPtr edit, string path)
+    // Replace the selection in one edit operation. Per-character input lets
+    // Shell autocomplete intermediate directories while the path is being typed.
+    public static void ReplaceFileName(IntPtr edit, string path)
     {
         if (!HasKeyboardFocus(edit))
             throw new InvalidOperationException("Save filename lost keyboard focus");
         IntPtr ignored;
         if (SendControlMessage(edit, SetSelection, IntPtr.Zero, new IntPtr(-1), AbortIfHung, ControlTimeoutMs, out ignored) == IntPtr.Zero)
             throw new Win32Exception(Marshal.GetLastWin32Error(), "Selecting the Save filename failed");
-        foreach (char unit in path)
-        {
-            if (SendControlMessage(edit, Character, new IntPtr((int)unit), new IntPtr(1), AbortIfHung, ControlTimeoutMs, out ignored) == IntPtr.Zero)
-                throw new Win32Exception(Marshal.GetLastWin32Error(), "Typing the Save filename failed");
-        }
+        if (SendMessageTimeout(edit, ReplaceSelection, new IntPtr(1), path, AbortIfHung, ControlTimeoutMs, out ignored) == IntPtr.Zero)
+            throw new Win32Exception(Marshal.GetLastWin32Error(), "Replacing the Save filename failed");
     }
 
     public static void SubmitFileName(IntPtr dialog, IntPtr edit)

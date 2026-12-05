@@ -110,14 +110,16 @@ function Select-File($Dialog, [string]$Path, [switch]$Save) {
     }
     if ($Save) {
         # Updating the caption alone can leave the Shell's selected source
-        # filename active. Dispatch character input to the focused edit itself.
+        # filename active. Replace the selection in one operation in the focused edit.
         $EditHandle = if ($Editor -is [IntPtr]) { $Editor } else { [IntPtr]$Editor.Current.NativeWindowHandle }
         if (!$Shell.AppActivate($Dialog.Current.ProcessId)) { throw 'Cannot activate the owned Save dialog' }
         [PickerControls]::FocusFileName($Handle, $EditHandle)
         $null = Wait-For 'focus on the native Save filename' {
             [PickerControls]::HasKeyboardFocus($EditHandle)
         }
-        [PickerControls]::TypeFileName($EditHandle, $Path)
+        [PickerControls]::ReplaceFileName($EditHandle, $Path)
+        $Picker = Get-Process -Id $Dialog.Current.ProcessId
+        if (!$Picker.WaitForInputIdle($CloseTimeoutMilliseconds)) { throw 'Save dialog did not become idle' }
         $Actual = [PickerControls]::ReadFileName($EditHandle, $Path.Length)
         if ($Actual -cne $Path) { throw "Save filename reads [$Actual]; expected [$Path]" }
         [PickerControls]::SubmitFileName($Handle, $EditHandle)

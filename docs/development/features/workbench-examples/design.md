@@ -465,5 +465,11 @@ independently of project I/O. It retains dialog results, application errors
 and owned windows to distinguish cancellation, path mismatch, process exit
 and failure to write or restore the project.
 
+The [db86eab3 Windows run](https://github.com/mgarcia01752/merlin/actions/runs/47455252681/job/145467760448)
+confirmed both Open routes. Save readback showed only the suffix of the
+destination during character-by-character entry. The driver now replaces the
+entire selected filename in one Unicode edit operation before checking the
+full value and pressing the native Save button.
+
 **USER WINDOWS IMPLEMENTATION REVIEW REQUIRED.** Native Microsoft Windows
 execution for this correction and interactive Windows 11 review remain open.
