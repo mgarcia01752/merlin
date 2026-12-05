@@ -2501,6 +2501,7 @@ and the
   installed and portable executables directly from an unrelated working directory.
   Confirm the exact initial folder on both Open routes from the Shell folder-change event,
   verify both direction folders are visible and retain the per-picker observation.
+  Verify the native Save selection, restored copy contents and unchanged original.
   Evidence: [Native picker evidence and outstanding review](features/workbench-examples/design.md#windows-native-open-regression).
 
 <a id="task-ch-est-playback-01"></a>

@@ -7,6 +7,24 @@
 #include <wrl.h>
 #include <QDir>
 #include <QFile>
+#include <QtEnvironmentVariables>
+
+inline QString windowsPickerEvidenceDirectory() {
+    const auto path = QDir::fromNativeSeparators(qEnvironmentVariable("MERLIN_TEST_PICKER_EVIDENCE"));
+    return !path.isEmpty() && QDir::isAbsolutePath(path) ? path : QString();
+}
+
+// The native result is the boundary between dialog input and project I/O.
+inline void recordWindowsSaveSelection(const QString &result) {
+    const auto directory = windowsPickerEvidenceDirectory();
+    if (directory.isEmpty()) {
+        return;
+    }
+    QFile output(QDir(directory).filePath(QStringLiteral("picker-save-%1.txt").arg(GetCurrentProcessId())));
+    if (output.open(QIODevice::WriteOnly | QIODevice::NewOnly)) {
+        output.write(result.isEmpty() ? QByteArray("Cancelled\n") : result.toUtf8() + '\n');
+    }
+}
 
 // Opt-in acceptance evidence from the first navigation of the displayed
 // Common Item Dialog. The expected path is known only to the test driver.

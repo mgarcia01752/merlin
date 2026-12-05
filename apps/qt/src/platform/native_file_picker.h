@@ -122,7 +122,11 @@ inline QString chooseNativeFiles(const QString &title) {
 
 /** Select a project destination with native overwrite confirmation. */
 inline QString chooseNativeSave(const QString &title) {
-    return chooseNativeSelection(title, false, true);
+    const auto selected = chooseNativeSelection(title, false, true);
+#ifdef _WIN32
+    recordWindowsSaveSelection(selected);
+#endif
+    return selected;
 }
 
 /** Select a capture destination; Rust owns all output and validation.

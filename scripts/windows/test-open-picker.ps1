@@ -24,6 +24,7 @@ $Saved = Join-Path $Scratch.FullName 'saved.merlin.json'
 $Relative = 'downstream\single\workbench.merlin.json'
 $Original = Join-Path $Examples $Relative
 $OriginalHash = (Get-FileHash -LiteralPath $Original).Hash
+$Started = Get-Date
 "Launcher: $Launcher; launch directory: $($Scratch.FullName)" |
     Out-File -Encoding utf8 (Join-Path $Scratch.FullName 'picker.txt')
 
@@ -119,7 +120,7 @@ function Select-File($Dialog, [string]$Path, [switch]$Save) {
         [PickerControls]::TypeFileName($EditHandle, $Path)
         $Actual = [PickerControls]::ReadFileName($EditHandle, $Path.Length)
         if ($Actual -cne $Path) { throw "Save filename reads [$Actual]; expected [$Path]" }
-        [PickerControls]::SubmitFileName($EditHandle)
+        [PickerControls]::SubmitFileName($Handle, $EditHandle)
         return
     }
     if ($Editor -is [IntPtr]) {
@@ -184,7 +185,11 @@ function Cancel-Open($Dialog) {
 $PriorEvidence = $env:MERLIN_TEST_PICKER_EVIDENCE
 try {
     $env:MERLIN_TEST_PICKER_EVIDENCE = $Scratch.FullName
-    $App = Start-Process -FilePath $Launcher -WorkingDirectory $Scratch.FullName -PassThru
+    $LaunchOptions = @{FilePath=$Launcher; WorkingDirectory=$Scratch.FullName; PassThru=$true}
+    if ([IO.Path]::GetExtension($Launcher) -eq '.exe') {
+        $LaunchOptions.RedirectStandardError = Join-Path $Scratch.FullName 'app-stderr.txt'
+    }
+    $App = Start-Process @LaunchOptions
 } finally {
     $env:MERLIN_TEST_PICKER_EVIDENCE = $PriorEvidence
 }
@@ -212,8 +217,24 @@ try {
         }
     }
     Cancel-Open (Open-FileMenuDialog 'Open' '^o' 'Open MERLIN Workbench')
-    Select-File (Open-FileMenuDialog 'Save As' '^+s' 'Save MERLIN Workbench') $Saved -Save
-    $null = Wait-For 'saved project' { Test-Path -LiteralPath $Saved -PathType Leaf }
+    $Dialog = Open-FileMenuDialog 'Save As' '^+s' 'Save MERLIN Workbench'
+    $SaveResult = Join-Path $Scratch.FullName "picker-save-$($Dialog.Current.ProcessId).txt"
+    Select-File $Dialog $Saved -Save
+    $Selection = Wait-For 'native Save result' {
+        if (Test-Path -LiteralPath $SaveResult -PathType Leaf) {
+            $Text = Get-Content -LiteralPath $SaveResult -Raw -Encoding UTF8
+            if ($Text -and $Text.EndsWith("`n")) { return $Text.TrimEnd([char]10, [char]13) }
+        }
+    }
+    $Uri = $null
+    if (![Uri]::TryCreate($Selection, [UriKind]::Absolute, [ref]$Uri) -or !$Uri.IsFile -or
+        ![string]::Equals($Uri.LocalPath, $Saved, [StringComparison]::OrdinalIgnoreCase)) {
+        throw "Native Save returned [$Selection]; expected [$Saved]"
+    }
+    $null = Wait-For 'saved project' {
+        if ($App.HasExited) { throw "Workbench exited after Save with code $($App.ExitCode)" }
+        Test-Path -LiteralPath $Saved -PathType Leaf
+    }
     # Workbench JSON member order is insignificant. Compare the accepted source,
     # profile and measurement sections after the saved envelope is reopened.
     @'
@@ -231,12 +252,24 @@ assert restored["transmission"] == original["transmission"]
 } catch {
     # Preserve the exposed controls of our app and its picker on a hosted failure.
     $Failure = $_
+    $FailureLog = Join-Path $Scratch.FullName 'failure.txt'
+    $Failure | Out-String | Out-File -Encoding utf8 $FailureLog
+    $App.Refresh()
+    if ($App.HasExited) { "Workbench exit code: $($App.ExitCode)" | Out-File -Append -Encoding utf8 $FailureLog }
+    Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=$Started; Id=1000,1001} -ErrorAction SilentlyContinue |
+        Where-Object { $_.Message -like '*merlin-qt*' } | Select-Object -First 3 -ExpandProperty Message |
+        Out-File -Append -Encoding utf8 $FailureLog
     foreach ($Process in @($App) + @(Get-CimInstance Win32_Process -Filter "ParentProcessId = $($App.Id)" |
             ForEach-Object { Get-Process -Id $_.ProcessId -ErrorAction SilentlyContinue })) {
         try {
-            if ($Process.MainWindowHandle -eq [IntPtr]::Zero) { continue }
-            $Root = [Windows.Automation.AutomationElement]::FromHandle($Process.MainWindowHandle)
-            $Root.FindAll($Descendants, [Windows.Automation.Condition]::TrueCondition) | Select-Object -First 200 |
+            $Owned = [Windows.Automation.PropertyCondition]::new(
+                [Windows.Automation.AutomationElement]::ProcessIdProperty, $Process.Id)
+            $Windows = [Windows.Automation.AutomationElement]::RootElement.FindAll(
+                [Windows.Automation.TreeScope]::Children, $Owned)
+            $Windows | ForEach-Object {
+                $_
+                $_.FindAll($Descendants, [Windows.Automation.Condition]::TrueCondition)
+            } | Select-Object -First 400 |
                 ForEach-Object {
                     $Node = $_.Current
                     "$($Node.ControlType.ProgrammaticName) id=[$($Node.AutomationId)] name=[$($Node.Name)] class=[$($Node.ClassName)]"

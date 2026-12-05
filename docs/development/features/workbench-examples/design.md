@@ -325,7 +325,7 @@ Common Item Dialog on each route. The test opts in to the first
 The picker reads its current folder there and writes one UTF-8 observation to
 the test's evidence directory under its process ID. The driver independently
 checks the exact expected path and both visible direction folders before it
-navigates or cancels. Save As and ordinary launches do not record paths.
+navigates or cancels. The same opt-in driver records the native Save result by picker PID.
 
 [UI-OPEN-01](../../../requirements.md#ds-ui-open-01) owns the initial folder.
 [REQ-WB-OPEN-01](../../../requirements.md#req-wb-open-01) owns both entry
@@ -457,6 +457,13 @@ characters directly to the focused edit and reads back its text, including any
 unexpected suffix, before submitting Enter to that window. Focus and the
 actual saved file and source contents are independently checked. Local driver
 checks cover Unicode, key delivery, exact readback and loss of focus.
+
+[Windows validation on 5d100e18](https://github.com/mgarcia01752/merlin/actions/runs/47452676696/job/145459066076)
+read back the exact typed filename, but did not observe the saved copy. The
+test now clicks the native Save button and checks the returned file URI
+independently of project I/O. It retains dialog results, application errors
+and owned windows to distinguish cancellation, path mismatch, process exit
+and failure to write or restore the project.
 
 **USER WINDOWS IMPLEMENTATION REVIEW REQUIRED.** Native Microsoft Windows
 execution for this correction and interactive Windows 11 review remain open.

@@ -18,9 +18,7 @@ public static class PickerControls
     private const uint Command = 0x0111; // WM_COMMAND
     private const uint SetSelection = 0x00b1; // EM_SETSEL
     private const uint Character = 0x0102; // WM_CHAR
-    private const uint KeyDown = 0x0100; // WM_KEYDOWN
-    private const uint KeyUp = 0x0101; // WM_KEYUP
-    private const int ReturnKey = 0x0d; // VK_RETURN
+    private const uint ClickButton = 0x00f5; // BM_CLICK
     private const uint NextDialogControl = 0x0028; // WM_NEXTDLGCTL
     private const uint AbortIfHung = 0x0002; // SMTO_ABORTIFHUNG
     private const uint ControlTimeoutMs = 5000;
@@ -112,14 +110,23 @@ public static class PickerControls
         }
     }
 
-    public static void SubmitFileName(IntPtr edit)
+    public static void SubmitFileName(IntPtr dialog, IntPtr edit)
     {
         if (!HasKeyboardFocus(edit))
             throw new InvalidOperationException("Save filename lost keyboard focus");
-        // The dialog's message loop translates Enter at the edit into acceptance.
-        if (!PostMessage(edit, KeyDown, new IntPtr(ReturnKey), new IntPtr(1)) ||
-            !PostMessage(edit, KeyUp, new IntPtr(ReturnKey), new IntPtr(unchecked((int)0xc0000001))))
-            throw new Win32Exception(Marshal.GetLastWin32Error(), "Submitting the Save filename failed");
+        IntPtr save = IntPtr.Zero;
+        EnumChildWindows(dialog, delegate(IntPtr child, IntPtr state) {
+            if (GetDlgCtrlID(child) != AcceptId || !IsWindowVisible(child))
+                return true;
+            var name = new StringBuilder(256);
+            GetClassName(child, name, name.Capacity);
+            if (!String.Equals(name.ToString(), "Button", StringComparison.OrdinalIgnoreCase))
+                return true;
+            save = child;
+            return false;
+        }, IntPtr.Zero);
+        if (save == IntPtr.Zero || !PostMessage(save, ClickButton, IntPtr.Zero, IntPtr.Zero))
+            throw new InvalidOperationException("Could not click the native Save button");
     }
 
     public static string ReadFileName(IntPtr edit, int expectedLength)

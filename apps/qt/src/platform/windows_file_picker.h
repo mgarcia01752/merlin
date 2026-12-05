@@ -96,8 +96,8 @@ inline QString chooseWindowsSelection(const QString &title, bool multiple, bool 
     DWORD cookie = 0;
     bool observing = false;
     if (workbench && !save) {
-        const QString evidence = QDir::fromNativeSeparators(qEnvironmentVariable("MERLIN_TEST_PICKER_EVIDENCE"));
-        if (!evidence.isEmpty() && QDir::isAbsolutePath(evidence)) {
+        const QString evidence = windowsPickerEvidenceDirectory();
+        if (!evidence.isEmpty()) {
             const auto observer = Microsoft::WRL::Make<WindowsPickerObservation>(evidence);
             observing = observer && SUCCEEDED(chooser->Advise(observer.Get(), &cookie));
         }

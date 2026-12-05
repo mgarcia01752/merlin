@@ -2859,7 +2859,9 @@ and [INSTALL-EXAMPLES-01](development/checklist.md#task-install-examples-01)
 owns installed validation. Its [Windows acceptance requirement](requirements.md#ds-install-examples-01)
 compares the initial filesystem folder reported by the displayed Windows Shell dialog
 with the expected directory, alongside the visible downstream and upstream folders.
-The Windows test opts in to one observation per workbench Open helper process.
+The Windows test opts in to one initial-folder observation per workbench Open
+helper and one returned URI or cancellation per workbench Save helper. The
+driver verifies the selected native destination before checking the saved file.
 Linux shared-resource, portable and macOS resource layouts are recognized.
 The Ubuntu DEB and Windows MSI ship the example inventory. Native Windows
 chooser acceptance for this correction remains open.
