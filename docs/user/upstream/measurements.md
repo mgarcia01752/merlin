@@ -1,5 +1,7 @@
 # Upstream measurement admission
 
+For native file drops, select Upstream and drag a UCD, CMTS RxMER or CM Pre-Eq capture onto the canvas. The capture viewer can inspect an admitted original before any run. A raw full-bank snapshot supplies neither a physical-channel estimate nor an activation time. LastUpdate and ranging SET/ADJUST depend on explicit lineage. [Workbench import and recovery](../workbench.md#drop-measurement-files).
+
 The [upstream OFDMA measurement index](../../../examples/measurements/upstream/README.md) links the UCD, CMTS RxMER, CM Pre-Eq and association examples. For CM RxMER or a downstream channel estimate, use the [downstream OFDM measurement index](../../../examples/measurements/downstream/README.md).
 
 [Upstream guide](README.md) · [Synthetic fixtures](../../../examples/measurements/upstream/README.md)

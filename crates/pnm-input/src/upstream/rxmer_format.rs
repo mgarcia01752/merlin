@@ -5,7 +5,7 @@
 //! CCAP-OSSI I18 Table 410, printed p419: one owner for decoder/encoder fields.
 use docsis_ofdma::configuration::Numerology;
 
-pub(super) const FILE_TYPE: [u8; 4] = [0x50, 0x4e, 0x4e, 0x69];
+pub(crate) const FILE_TYPE: [u8; 4] = [0x50, 0x4e, 0x4e, 0x69];
 pub(super) const MAJOR_VERSION: u8 = 2;
 pub(super) const MINOR_VERSION: u8 = 0;
 pub(super) const HEADER_BYTES: usize = 297;

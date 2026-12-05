@@ -59,6 +59,9 @@ impl CombinedProject {
                 "Combined project members have incorrect directions",
             ));
         }
+        if upstream.is_measurement_project() && upstream.measurement_base().is_none() {
+            return Err(invalid("A combined project requires an executable upstream configuration. Save inspection-only measurements as an individual Workbench."));
+        }
         let info = Project::collection_info(&[&downstream, &upstream])?;
         Ok(Self {
             downstream,

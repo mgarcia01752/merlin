@@ -15,7 +15,8 @@
       "provenance": "downstream/single/provenance.json",
       "direction": "downstream",
       "companions": [
-        "downstream/single/payload-1500-bytes.merlin.json"
+        "downstream/single/payload-1500-bytes.merlin.json",
+        "downstream/single/profile-0-stress-11db.merlin.json"
       ]
     },
     {

@@ -4517,3 +4517,14 @@ The reviewed source/API plan does not establish implementation acceptance.
 
 <a id="task-uigrid-01"></a>
 - [x] **UIGRID-01** Convert and verify the numerical editor inventory. [REQ-UIGRID-01](../requirements.md#req-uigrid-01) · [Architecture](../architecture.md#numerical-configuration-editors) · [Owners and development plan](features/configuration-grids/design.md) · [Executed acceptance](features/configuration-grids/design.md#integrated-results).
+
+<a id="task-wb-pnm-drop-01"></a>
+- [ ] **WB-PNM-DROP-01** Admit dropped DS/US measurement files incrementally.
+  Requirements: [REQ-PNM-DROP-01](../requirements.md#req-pnm-drop-01).
+  Architecture: [incremental admission](../architecture.md#incremental-pnm-file-admission).
+  Dependencies: [WB-COMBINED-01](#task-wb-combined-01), [UIU-QA-01](#task-uiu-qa-01).
+  Implementation: [owner and transaction design](features/pnm-drop/design.md).
+  Tests: [validation matrix](features/pnm-drop/design.md#verification).
+  Acceptance: Native incremental construction, lossless reopen, guarded errors,
+  direction isolation and actual desktop review of the rejection grid in both themes.
+  Evidence: [execution record](features/pnm-drop/validation.md).

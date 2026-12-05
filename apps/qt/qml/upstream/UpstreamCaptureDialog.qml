@@ -15,6 +15,14 @@ import "../shared/instruments"
 // display strings and bounded pages; decoding never establishes association here.
 WorkbenchDialog {
     id: dialog
+    property var droppedFiles: []
+    signal droppedSelected(int index)
+    property int selectedOriginal: -1
+    function selectOriginal(kind) {
+        const first = droppedFiles.find(f => f.family === kind)
+        selectedOriginal = first ? first.index : -1
+        if (first) droppedSelected(first.index)
+    }
     property string family: ""
     property var presentation: ({})
     property bool busy: false
@@ -208,6 +216,20 @@ WorkbenchDialog {
         ColumnLayout {
             width: scroller.availableWidth
             spacing: dialog.sectionSpacing
+            ComboBox {
+                id: originals
+                objectName: "upstreamDroppedSources"
+                Layout.fillWidth: true
+                visible: count > 0
+                model: dialog.droppedFiles.filter(f => f.family === dialog.family)
+                textRole: "name"
+                Accessible.name: qsTr("Admitted measurement file")
+                currentIndex: model.findIndex(file => file.index === dialog.selectedOriginal)
+                onActivated: i => {
+                    dialog.selectedOriginal = model[i].index
+                    dialog.droppedSelected(dialog.selectedOriginal)
+                }
+            }
             Label {
                 objectName: "upstreamCaptureSummary"
                 Layout.fillWidth: true

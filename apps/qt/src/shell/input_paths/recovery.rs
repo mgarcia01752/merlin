@@ -117,12 +117,13 @@ impl InputPaths {
     /// Original commit result after one infallible registry swap.
     /// # Errors
     /// Changed path inventory or commit rejection preserves every old record.
-    pub(in crate::shell) fn replace_with<T>(
+    pub(in crate::shell) fn replace_with<T, E>(
         &self,
         candidate: Self,
         expected: &[OriginalPath],
-        commit: impl FnOnce() -> Result<T, crate::shell::ApplicationError>,
-    ) -> Result<T, crate::shell::ApplicationError> {
+        stale: E,
+        commit: impl FnOnce() -> Result<T, E>,
+    ) -> Result<T, E> {
         let mut records = self.records();
         if records.len() != expected.len()
             || !expected.iter().all(|path| {
@@ -132,9 +133,7 @@ impl InputPaths {
                 })
             })
         {
-            return Err(crate::shell::ApplicationError::Session(
-                crate::shell::SessionError::StaleGuard,
-            ));
+            return Err(stale);
         }
         let result = commit()?;
         std::mem::swap(&mut *records, &mut *candidate.records());

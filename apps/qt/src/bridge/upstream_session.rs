@@ -149,6 +149,10 @@ pub mod bridge {
         #[qinvokable]
         fn choose_capture(self: Pin<&mut UpstreamSession>, family: &QString) -> QString;
 
+        /// Opens a previously accepted original by index.
+        #[qinvokable]
+        fn inspect_drop(self: Pin<&mut UpstreamSession>, family: &QString, index: i32) -> QString;
+
         /// Requests another bounded page of the same admitted original capture.
         /// # Arguments
         /// * `family` - Original capture family.
@@ -883,6 +887,26 @@ impl bridge::UpstreamSession {
         QString::from(result.err().unwrap_or_default())
     }
 
+    /// Selects a saved upstream delivery for the existing paged capture viewer.
+    pub fn inspect_drop(
+        mut self: core::pin::Pin<&mut Self>,
+        family: &QString,
+        index: i32,
+    ) -> QString {
+        let result = (|| {
+            if family.len() > MAX_CAPTURE_FAMILY_CHARACTERS {
+                return Err("Invalid measurement family".into());
+            }
+            let family = CaptureFamily::parse(&family.to_string())?;
+            let index = usize::try_from(index).map_err(|_| "Invalid measurement index")?;
+            self.as_mut()
+                .rust_mut()
+                .ensure_model()
+                .ok_or("Upstream model unavailable")?
+                .inspect_drop(family, index)
+        })();
+        QString::from(result.err().unwrap_or_default())
+    }
     /// Queues a bounded original-source measurement viewport off the GUI thread.
     /// # Arguments
     /// * `family` - Existing explicit capture family tag.

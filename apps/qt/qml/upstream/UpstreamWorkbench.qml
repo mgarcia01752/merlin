@@ -132,7 +132,13 @@ Item {
      * Emit a presentation navigation request and open its local drill-in.
      * Unknown identifiers do nothing; opening never applies configuration.
      */
+    readonly property var admittedFiles: host?.upstreamState?.project?.measurement_files || []
+    function hasInspection(family) {
+        return !host?.upstreamState?.configured && admittedFiles.some(file => file.family === family)
+    }
     function openSection(sectionId) {
+        const family = sectionId === "preEqualization" ? "pre_eq" : sectionId
+        if (hasInspection(family)) return openCapture(family)
         const popup = sectionDialogs[sectionId];
         if (!popup) {
             return;
@@ -155,6 +161,7 @@ Item {
 
     /** Open the shared configuration workspace at the requested diagram section. */
     function openConfigurationWorkspace(section) {
+        if (section === "ucd" && hasInspection("ucd")) return openCapture("ucd")
         sectionRequested(section);
         return ofdmaWorkspace.showSection(section);
     }
@@ -165,6 +172,8 @@ Item {
             return false;
         }
         captureDialog.family = family;
+        captureDialog.selectOriginal(family)
+
         return captureDialog.openChecked();
     }
 
@@ -833,6 +842,12 @@ Item {
     UpstreamCaptureDialog {
         id: captureDialog
         objectName: "upstreamCaptureDialog"
+        droppedFiles: workbench.host?.upstreamState?.project?.measurement_files || []
+        onDroppedSelected: index => {
+            const error = workbench.host.upstreamBackend.inspect_drop(family,index)
+            workbench.host.poll()
+            workbench.host.feedback(error)
+        }
         theme: workbench.theme
         readonly property var captureState: workbench.host && workbench.host.upstreamState ? workbench.host.upstreamState.capture_view : null
         presentation: captureState && captureState.family === family ? captureState.view : ({})

@@ -47,6 +47,11 @@ pub(super) fn retain_measured_source(
 /// Immutable, charged scientific owner shared with a finite recovery worker.
 /// No scientific payload or allocation is copied by this handle.
 pub(crate) struct ProjectSource {
+    pub(crate) originals: Option<crate::downstream::workbench::project_load::combined::Document>,
+    scientific: Option<ScientificSource>,
+}
+/// Idle scientific source and its directional spectrum settings.
+struct ScientificSource {
     spectrum_analyzer: merlin::upstream::SpectrumSettings,
     session: super::SharedSession,
 }
@@ -80,8 +85,11 @@ impl UpstreamController {
             return Err(format!("{:?}", ControllerError::Busy));
         }
         Ok(ProjectSource {
-            spectrum_analyzer: self.spectrum_analyzer,
-            session: std::sync::Arc::clone(&self.session),
+            originals: None,
+            scientific: Some(ScientificSource {
+                spectrum_analyzer: self.spectrum_analyzer,
+                session: std::sync::Arc::clone(&self.session),
+            }),
         })
     }
 }
@@ -93,6 +101,48 @@ impl ProjectSource {
     /// # Errors
     /// Busy scientific storage, missing original source or public serialization error.
     pub(crate) fn document(&self) -> Result<Vec<u8>, String> {
+        let base = self
+            .scientific
+            .as_ref()
+            .map(ScientificSource::document)
+            .transpose()?;
+        if let Some(originals) = &self.originals {
+            let project = merlin::common::Project::from_bytes(originals.value())
+                .map_err(|e| e.to_string())?;
+            let inputs = project.measurements().map_err(|e| e.to_string())?;
+            return Ok(
+                merlin::common::Project::from_measurements(base.as_deref(), &inputs)
+                    .map_err(|e| e.to_string())?
+                    .original_document()
+                    .to_vec(),
+            );
+        }
+        base.ok_or_else(|| "The upstream project is empty.".into())
+    }
+    /// Captures a non-executable original inventory for Save and restart recovery.
+    pub(crate) fn passive(
+        originals: crate::downstream::workbench::project_load::combined::Document,
+    ) -> Self {
+        Self {
+            originals: Some(originals),
+            scientific: None,
+        }
+    }
+}
+
+impl super::PreparedSession {
+    /// Serializes this prepared scientific source before publishing a measured drop.
+    pub(crate) fn original_project(&self) -> Result<Vec<u8>, String> {
+        ScientificSource {
+            spectrum_analyzer: self.spectrum_analyzer,
+            session: self.session.clone(),
+        }
+        .document()
+    }
+}
+
+impl ScientificSource {
+    fn document(&self) -> Result<Vec<u8>, String> {
         let storage = match self.session.value().try_lock() {
             Ok(storage) => storage,
             Err(TryLockError::Poisoned(cause)) => cause.into_inner(),

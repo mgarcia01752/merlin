@@ -88,6 +88,13 @@ impl Observations {
 }
 
 impl UpstreamContents {
+    pub(super) fn measured_document(&self) -> Option<&[u8]> {
+        match &self.input {
+            Input::Measured { document } => Some(document.as_bytes()),
+            _ => None,
+        }
+    }
+
     pub(super) fn version(&self) -> u32 {
         match self.input {
             Input::BasicOfdma(_) => BASIC_PROJECT_SCHEMA_VERSION,

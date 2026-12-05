@@ -33,7 +33,7 @@ impl Drop for Directory {
         let _ = std::fs::remove_dir_all(&self.0);
     }
 }
-fn blank() -> (WorkbenchFileRust, Box<Model>) {
+pub(in crate::bridge::workbench_file) fn blank() -> (WorkbenchFileRust, Box<Model>) {
     let application = ApplicationSessions::desktop().unwrap();
     let context = session::Context::for_application(application.clone()).unwrap();
     let upstream = Model::new(application).unwrap();
@@ -44,6 +44,7 @@ fn blank() -> (WorkbenchFileRust, Box<Model>) {
             loader: Default::default(),
             intent: None,
             recovery: None,
+            dropping: None,
             close_pair_guard: None,
             combined: None,
         },
@@ -86,7 +87,7 @@ fn configured(directory: &Directory) -> (WorkbenchFileRust, Box<Model>) {
     assert!(upstream.project_path().is_some(), "{}", upstream.state());
     (file, upstream)
 }
-fn options(runnable: bool) -> Vec<u8> {
+pub(in crate::bridge::workbench_file) fn options(runnable: bool) -> Vec<u8> {
     let project: Project = serde_json::from_slice(DOWNSTREAM).unwrap();
     serde_json::to_vec(&SaveOptions {
         spectrum_analyzer: Default::default(),

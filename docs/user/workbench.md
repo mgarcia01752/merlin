@@ -15,7 +15,7 @@ captured update before Start. See [magnitude, group delay and bank selection](up
 The [Transmitter workbench](transmitter-workbench.md) provides staged test points,
 an SA beside TX Output, and OCD/DPD message inspection.
 
-Use **File → New** or **Open** to activate a WB. **Configure WorkBench**, beside
+Drop a measurement onto the selected canvas, use **File → New** for a blank project, or use **Open** for a saved Workbench. **Configure WorkBench**, beside
 Start, offers **Create New** or **Open Existing…** if no WB is active, then opens
 settings after successful creation/opening. It is disabled during a simulation. Its Run/Profiles
 tabs set duration, total budget, noise seed and profile checkboxes. You can
@@ -327,6 +327,25 @@ original file. This does not start a simulation or save a workbench.
 
 See [supported profile files and limits](measurement-inputs/modulation-profile.md).
 
+## Drop measurement files
+
+Select **Downstream** or **Upstream**, then drag local files from your file manager onto the canvas. A first accepted file creates an unsaved project on that tab. You can add files individually or together. MERLIN checks their contents even if a file has an unusual extension. Use **File → Open** for a saved `*.merlin.json` project.
+
+| Tab | Files you can drop | Where to inspect them |
+| --- | --- | --- |
+| Downstream | OFDM RxMER, channel estimate, modulation profile | **RxMER**, **DS Channel Est.**, or **Downstream Profile Descriptor (DPD)** |
+| Upstream | CMTS RxMER, UCD, CM Pre-Eq bank, or a supported update with its measured plan | **RxMER**, **UCD / OFDMA Configuration**, or **CM Pre-Eq**. The capture viewer lists the admitted originals for that family. |
+
+To try downstream, drop the three binary files in the [single-capture example](../../examples/workbench/downstream/single/). A second RxMER can add an observation from another capture time on the same grid. Open the measurement blocks to inspect their values. The normal source, profile and receiver readiness checks determine when Start becomes available.
+
+After a drop, the canvas shows the number accepted and the most recent filename. If a file is incompatible, the popup identifies the measurement and field. Read **In Workbench** and **In dropped file** side by side to see what differs. For a mixed batch, the footer count identifies which rejection you are reviewing. **Remove Dropped File** dismisses that rejection and moves to the next one. **Cancel** closes the popup. Compatible files in the same batch stay accepted. **Restart Selected Workbench** asks for confirmation and then uses the ordinary unsaved-project decision for that tab. Cancelling while checking a batch discards the entire unpublished batch.
+
+![Native MERLIN import popup identifying a different downstream cable modem](../images/workbench/pnm-drop-incompatible-downstream.png)
+
+[See a downstream file dropped onto the upstream tab in the light theme.](../images/workbench/pnm-drop-incompatible-upstream-light.png)
+
+Upstream captures can be inspected and saved before an executable channel or grants exist. Applying a Pre-Eq update requires the matching applied bank and explicit evidence of the operation, probe and activation order. Drop the initial bank, then its associated measured plan and update. A rejected update must be dropped again. [Upstream measurement association](upstream/measurements.md).
+
 ## Workbench configuration files
 
 Use **File → Open**, **Save** or **Save As** for self-contained JSON workbenches.
@@ -334,8 +353,7 @@ Use **File → Open**, **Save** or **Save As** for self-contained JSON workbench
 An upstream project saved after editing an associated RxMER keeps the original measured plan and the per-source changes. Reopening restores the edited input, its playback policy and the original capture evidence. Older MERLIN versions that predate derived measured plans can open the original project. Use **Save As** to keep both project files. [Loaded-source Designer](upstream/synthetic-rxmer.md#upstream-rxmer-designer).
 Save and Save As write the active direction's accepted project. Each direction
 keeps its own destination and unsaved state; normal Save does not combine both
-projects. New clears only the selected direction. A blank upstream project must
-be configured before it can be saved.
+projects. New clears only the selected direction. An upstream project can be saved after its first accepted measurement or configuration.
 
 Open detects the file's direction and asks about that target's unsaved changes,
 even when the other tab is selected. Save/Discard/Cancel preserves the unrelated
@@ -490,3 +508,5 @@ explicit choices; default workbenches retain supplied-H reference correction and
 the per-subcarrier channel model.
 
 On either tab, use **Simulation Setup** beside **Start** to choose allocation-driven execution or an exact meaningful payload. See [execution controls](simulation/execution-control.md).
+
+![Light-theme upstream capture viewer after dropping a CMTS RxMER file](../images/workbench/pnm-drop-upstream-rxmer-light.png)

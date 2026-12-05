@@ -26,6 +26,9 @@ use merlin::downstream::MAX_TRANSMISSION_DOCUMENT_BYTES;
 use serde_json::json;
 use std::path::PathBuf;
 mod combined;
+mod drop_batch;
+mod drop_downstream;
+mod drops;
 mod intent;
 mod recovery;
 #[cxx_qt::bridge]
@@ -43,6 +46,28 @@ pub mod bridge {
         #[qobject]
         #[qml_element]
         type WorkbenchFile = super::WorkbenchFileRust;
+        /// Queues local file URLs for guarded measurement admission.
+        /// # Safety
+        /// The target is a live upstream QObject on the calling Qt thread.
+        #[qinvokable]
+        unsafe fn drop_files(
+            self: Pin<&mut WorkbenchFile>,
+            target: *mut UpstreamSession,
+            us: bool,
+            urls: &QString,
+            options: &QString,
+        ) -> QString;
+        /// Polls a prepared drop without blocking on decoding.
+        /// # Safety
+        /// The target is the same live upstream QObject on the Qt thread.
+        #[qinvokable]
+        unsafe fn poll_drop_files(
+            self: Pin<&mut WorkbenchFile>,
+            target: *mut UpstreamSession,
+        ) -> QString;
+        /// Cancels before publication.
+        #[qinvokable]
+        fn cancel_drop_files(self: &WorkbenchFile);
         /// Creates a blank WB and clears the prior Save destination and accepted inputs.
         /// # Returns
         /// Reload metadata with default settings and no configured run or inputs.
@@ -179,6 +204,7 @@ pub mod bridge {
 #[derive(Default)]
 pub struct WorkbenchFileRust {
     pub(super) context: crate::downstream::workbench::session::Context,
+    dropping: Option<drops::Job>,
     path: Option<ProjectPath>,
     combined: Option<crate::downstream::workbench::project_load::combined::Attachment>,
     close_pair_guard: Option<crate::downstream::workbench::project_load::combined::Guards>,

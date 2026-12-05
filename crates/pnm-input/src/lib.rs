@@ -17,6 +17,7 @@ use std::{
     io::{Read, Write},
     path::Path,
 };
+pub mod admission;
 pub mod common;
 pub mod project;
 pub mod rxmer_export;

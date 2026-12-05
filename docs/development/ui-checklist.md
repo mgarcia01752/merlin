@@ -1045,3 +1045,8 @@ Closed-loop execution/persistence: [design](features/qt-closed-loop/design.md) Â
   [Design](features/qam-run-results/design.md).
 
   Requirements: [UI-QAM-RUNS-02](../requirements.md#ds-ui-qam-runs-02).
+
+- [ ] Exercise startup, native multi-file drag, inspection, rejection, restart
+  and Save/Open in both directions, themes and compact geometry under
+  [WB-PNM-DROP-01](checklist.md#task-wb-pnm-drop-01) and
+  [REQ-PNM-DROP-01](../requirements.md#req-pnm-drop-01).

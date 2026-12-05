@@ -13,46 +13,60 @@ use crate::{
 impl Pending {
     /// Writes one exact captured revision using its accepted public controller.
     /// # Arguments
-    /// * `controller`, `application` - Actual accepted owner and canonical host.
+    /// * `source`, `application` - Captured originals, optional scientific source and owning host.
     /// * `expected`, `path` - Original revision and separately admitted destination.
     /// # Returns
-    /// Existing passive-query transport, restoring the original controller first.
+    /// A finite pending write retaining the exact source until completion.
     /// # Errors
-    /// Spawn/admission returns the original controller; worker errors preserve
-    /// accepted science and never publish a destination or clean acknowledgement.
-    pub(in crate::upstream::workbench) fn project_save(
-        controller: UpstreamController,
+    /// Spawn, admission and write errors preserve the source and Save destination.
+    pub(in crate::upstream::workbench) fn write_source(
+        source: crate::upstream::ProjectSource,
         application: ApplicationSessions,
         expected: ProjectSnapshot,
         path: ProjectPath,
-    ) -> Result<Self, (UpstreamController, String)> {
-        let (owner, receiver) = query::controller_query(
-            controller,
-            application.budget().clone(),
-            "merlin-upstream-project-save",
-            move |controller, budget| {
-                let reservation = budget
-                    .reserve_resources(RetainedResources {
-                        payload_bytes: std::mem::size_of::<Retained<Written>>(),
-                        ..Default::default()
-                    })
-                    .map_err(|error| format!("{error:?}"))?;
-                let bytes = controller.project_document()?;
-                if application.snapshot(Direction::Upstream) != expected {
-                    return Err("The upstream project changed before writing.".into());
-                }
-                if crate::platform::input_file::is_original(&application, path.value()) {
-                    return Err("Project Save cannot overwrite an imported original input.".into());
-                }
-                project_file::write_bytes(path.value(), &bytes)?;
-                Ok(reservation.retain(Written { path }))
-            },
-        )?;
-        Ok(Self::ProjectSaved {
-            expected,
-            receiver,
-            owner,
+    ) -> Result<Self, String> {
+        let budget = application.budget().clone();
+        let (sender, receiver) = bounded_channel(&budget, PREPARATION_COMPLETION_CAPACITY)
+            .map_err(|e| format!("{e:?}"))?;
+        let delivery = sender.reserve().map_err(|e| format!("{e:?}"))?;
+        let task = admit_task(application.budget(), {
+            let application = application.clone();
+            move || {
+                let result = (|| {
+                    let reserved = budget
+                        .reserve_resources(RetainedResources {
+                            payload_bytes: std::mem::size_of::<Retained<Written>>(),
+                            ..Default::default()
+                        })
+                        .map_err(|e| format!("{e:?}"))?;
+                    let bytes = source.document()?;
+                    if application.snapshot(Direction::Upstream) != expected {
+                        return Err("The upstream project changed before writing.".into());
+                    }
+                    if crate::platform::input_file::is_original(&application, path.value()) {
+                        return Err(
+                            "Project Save cannot overwrite an imported original input.".into()
+                        );
+                    }
+                    project_file::write_bytes(path.value(), &bytes)?;
+                    Ok::<_, String>(reserved.retain(Written { path }))
+                })()
+                .map_err(|e| {
+                    WorkerFailure::admit_with_fallback(
+                        error_text(e).into(),
+                        &budget,
+                        WORKER_FAILURE_ADMISSION_MESSAGE,
+                    )
+                });
+                let _ = delivery.send(result);
+            }
         })
+        .map_err(|e| format!("{e:?}"))?;
+        std::thread::Builder::new()
+            .name("merlin-upstream-project-save".into())
+            .spawn(move || run_task(task))
+            .map_err(|e| e.to_string())?;
+        Ok(Self::ProjectSaved { expected, receiver })
     }
 
     /// Admits a chosen direction project without touching its accepted target.
@@ -85,7 +99,7 @@ impl Pending {
                     .map_err(|error| format!("{error:?}"))?;
                 let project = merlin::common::Project::from_file(path.value())
                     .map_err(|error| error.to_string())?;
-                let session = PreparedSession::from_project(&project, &budget)?;
+                let session = super::super::MeasurementProject::restore(&project, &budget)?;
                 Ok::<_, String>(reservation.retain(Opened {
                     session,
                     path: Some(path),

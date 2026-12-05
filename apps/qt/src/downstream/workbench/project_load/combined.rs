@@ -7,7 +7,7 @@ use super::*;
 use crate::{
     shared::update_recovery::OriginalPath,
     shell::{ApplicationSessions, Direction, ProjectSnapshot},
-    upstream::{workbench::Model as UpstreamModel, PreparedSession},
+    upstream::workbench::{MeasurementProject, Model as UpstreamModel},
 };
 use merlin::common::{CombinedProject, ProjectDirection};
 
@@ -51,7 +51,7 @@ pub(crate) struct Prepared {
     pub(crate) expected: Guards,
     attachment: Attachment,
     downstream: PreparedProject,
-    upstream: PreparedSession,
+    upstream: MeasurementProject,
     old_paths: Box<Retained<Vec<OriginalPath>>>,
     _guard: Retained<()>,
 }
@@ -97,7 +97,7 @@ impl Prepared {
         if !receiver.check_prepared_target(budget)? {
             return Err("The downstream component is not ready to run.".into());
         }
-        let upstream = PreparedSession::from_project(&up, budget)?;
+        let upstream = MeasurementProject::restore(&up, budget)?;
         Ok(Self {
             expected,
             attachment: Attachment {
@@ -135,14 +135,14 @@ impl Prepared {
             let keys = app
                 .restore_projects(
                     self.expected,
-                    (true, true),
+                    (true, self.upstream.session.is_some()),
                     (false, false),
                     selected,
                     paths,
                     self.old_paths.value(),
                 )
                 .map_err(|e| format!("{e:?}"))?;
-            target.attach_recovery(Some(self.upstream), None, keys.1);
+            target.attach_measurements(Some(self.upstream), None, keys.1);
             Ok(keys.0)
         })?;
         self.attachment.baseline = guards(app);

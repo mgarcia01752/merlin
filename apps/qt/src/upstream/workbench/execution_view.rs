@@ -72,6 +72,8 @@ impl Model {
             (
                 if self.current() {
                     "Upstream ready"
+                } else if self.drop_originals.is_some() {
+                    "Measurements available · Supply a channel configuration and grants to run"
                 } else {
                     "Configure upstream"
                 },

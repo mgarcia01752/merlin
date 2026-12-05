@@ -202,3 +202,5 @@ The [full-width workbench validation record](features/profile-performance/full-w
 The [accepted upstream RxMER viewer](features/upstream-synthetic-rxmer/viewer.md) records the shared editor controls, direct pre-run query and native screenshot checks.
 
 [Standalone upstream Rust and Python acceptance](features/profile-performance/third-party-api.md) validates both construction paths against the native receiver evidence.
+
+[Incremental Workbench measurement import](features/pnm-drop/design.md) covers native measurement drops and guarded admission.

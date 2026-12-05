@@ -8,6 +8,8 @@ mod captures;
 mod configuration_view;
 mod configured_rxmer_export;
 mod drafts;
+mod drop_inputs;
+pub(crate) use drop_inputs::MeasurementProject;
 mod execution_control;
 mod execution_view;
 mod grid;
@@ -76,6 +78,8 @@ pub(crate) struct Model {
     error: WorkerFailure,
     draft: Option<drafts::SharedDraft>,
     draft_outcome: drafts::Outcome,
+    drop_inventory: Option<Retained<serde_json::Value>>,
+    drop_originals: Option<crate::downstream::workbench::project_load::combined::Document>,
     capture: Option<Retained<captures::CaptureDisplay>>,
     designer: Option<Retained<captures::CaptureDisplay>>,
     grid: Option<(SessionKey, Retained<grid::Display>)>,
@@ -124,6 +128,8 @@ impl Model {
             error: WorkerFailure::default(),
             draft: None,
             draft_outcome: drafts::Outcome::default(),
+            drop_originals: None,
+            drop_inventory: None,
             capture: None,
             designer: None,
             grid: None,
@@ -166,6 +172,7 @@ impl Model {
             })
             .map_err(|error| format!("{error:?}"))?;
         self.pending = Some(Pending::configuration(
+            self.drop_originals.clone(),
             reservation.retain(document.into()),
             self.application.budget().clone(),
             self.application.snapshot(Direction::Upstream).key,
@@ -337,6 +344,7 @@ impl Model {
                 delivery: _delivery_guard,
             } => {
                 self.controller = Some(controller);
+                let candidate = *candidate;
                 if purpose.is_setup() {
                     self.finish_simulation_setup(expected, purpose, candidate);
                     return Ok(());
@@ -350,11 +358,9 @@ impl Model {
             }
             Prepared::ProjectSaved {
                 expected,
-                controller,
                 candidate,
                 delivery: _delivery_guard,
             } => {
-                self.controller = Some(controller);
                 self.adopt_project_save(expected, candidate)?;
             }
             Prepared::ProjectOpened {

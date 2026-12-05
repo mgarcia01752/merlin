@@ -5,6 +5,8 @@ from __future__ import annotations
 from merlin.types import JsonValue
 from typing import Literal, NoReturn, TypedDict, overload
 from project_fixtures import DownstreamFixture, single_profile_fixture
+import base64
+import hashlib
 import json
 from collections.abc import Sequence
 import os
@@ -113,6 +115,28 @@ def reference() -> ProjectReference:
 
 class ProjectTests(unittest.TestCase):
     """Exercise native project admission, file limits and independently restored simulation state."""
+    def test_inspection_project_rejects_incompatible_originals_with_correct_digests(self) -> None:
+        """A valid hash cannot associate two upstream captures from different modems."""
+        plan = json.loads((ROOT / "examples/measurements/upstream/measured/capture-driven.json").read_bytes())
+        original = bytes(plan["pre_eq_initial"]["bytes"])
+        changed = bytearray(original)
+        # Last CM MAC octet in the OSSI upstream Pre-Eq capture header.
+        modem_address_last_octet = 16
+        changed[modem_address_last_octet] ^= 1
+        originals = [{"name": "initial.bin", "sha256": hashlib.sha256(original).hexdigest(),
+                      "base64": base64.b64encode(original).decode("ascii")}]
+        wire = {"schema_version": 6, "application": "MERLIN", "direction": "upstream",
+                "contents": {"base_project": None, "originals": originals}}
+        accepted = common.Project.from_bytes(json.dumps(wire).encode())
+        self.assertEqual(accepted.direction, "upstream")
+        with self.assertRaisesRegex(downstream.ApiError, "Inspection only"):
+            accepted.upstream_simulation()
+        originals.append({"name": "other.bin", "sha256": hashlib.sha256(changed).hexdigest(),
+                          "base64": base64.b64encode(changed).decode("ascii")})
+        with self.assertRaisesRegex(downstream.ApiError, "cm_mac"):
+            common.Project.from_bytes(json.dumps(wire).encode())
+        self.assertEqual(len(json.loads(accepted.to_json())["contents"]["originals"]), 1)
+
     def test_real_common_namespace_legacy_originals_idle_ownership_and_precancel(self) -> None:
         """Restore original project inputs and keep idle and precancelled states distinct."""
         self.assertEqual(common.Project.__module__, 'merlin.common')

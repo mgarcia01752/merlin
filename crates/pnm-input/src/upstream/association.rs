@@ -13,6 +13,7 @@ use super::{
     PreEqCaptureKind, RxmerCapture,
 };
 use docsis_ofdma::api::*;
+pub(crate) use ranging::capture_epoch;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{collections::BTreeSet, sync::Arc};
@@ -216,6 +217,13 @@ impl MeasuredExperiment {
     /// Borrowed exact plan bytes, or None for directly constructed typed plans.
     pub fn original_bytes(&self) -> Option<&[u8]> {
         self.original.as_deref()
+    }
+    /// Returns the acquisition document carried through an admitted RxMER Designer edit.
+    pub(crate) fn acquisition_document(&self) -> Option<&[u8]> {
+        self.derived
+            .as_ref()
+            .map(|edit| edit.original_document.as_bytes())
+            .or_else(|| self.original_bytes())
     }
     /// Exports the complete original-valued schema after full preflight.
     ///

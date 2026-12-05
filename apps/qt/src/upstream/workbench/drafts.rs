@@ -488,6 +488,7 @@ impl Model {
             .take()
             .ok_or("Upstream source is unavailable.")?;
         match Pending::edit(
+            self.drop_originals.clone(),
             controller,
             self.application.budget().clone(),
             draft,

@@ -2706,3 +2706,17 @@ Owner/tests/acceptance: [design](development/features/project-environment/design
 
 <a id="req-uigrid-01"></a>
 **REQ-UIGRID-01** Both PHY directions shall expose numerical configuration in aligned scalar or record grids, with explicit applicable units, existing editor domains, visible focus and validation, and compatible Apply, Cancel and Save/Open. The UCD preset appears once above its grid. Verify real inputs in both themes and constrained layouts. [Architecture](architecture.md#numerical-configuration-editors) · [UIGRID-01](development/checklist.md#task-uigrid-01) · [Owners and acceptance](development/features/configuration-grids/design.md).
+<a id="req-pnm-drop-01"></a>
+**REQ-PNM-DROP-01** An idle direction shall accept bounded local measurement
+file drops at startup and incrementally, identify each file by validated
+contents, retain its original bytes and provenance, and expose admitted data
+through its measurement viewer. Admission shall preserve previous inputs on
+error, distinguish inspection from execution readiness, and obey all existing
+grid, time, identity, probe, bank and multipart rules. Each rejection shall
+identify the file and field and offer removal, confirmed direction-local restart
+and dismissal. Both directions shall show a compact, themed rejection grid with the filename,
+recognized measurement type, exact field and side-by-side values when available.
+A mixed-batch result identifies how many files were accepted and which rejection is open. Existing project, recovery, API and save semantics shall survive.
+[Architecture](architecture.md#incremental-pnm-file-admission) ·
+[WB-PNM-DROP-01](development/checklist.md#task-wb-pnm-drop-01) ·
+[Detailed acceptance and owners](development/features/pnm-drop/design.md).

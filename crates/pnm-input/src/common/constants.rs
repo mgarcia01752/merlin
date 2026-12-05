@@ -46,3 +46,6 @@ pub const MAX_MEASURED_PROVENANCE_BYTES: usize = 16 * 1024 * 1024;
 /// Existing Designer baseline collection work ceiling in original carrier values.
 /// Independent of equal-valued playback limits: this bounds saved recipe evaluation.
 pub const MAX_DESIGNER_COLLECTION_VALUES: usize = 4_000_000;
+
+/// Upstream measurement inventory with optional independently validated execution project.
+pub const MEASUREMENT_PROJECT_SCHEMA_VERSION: u32 = 6;

@@ -18,6 +18,7 @@ impl Pending {
     /// # Errors
     /// Slot/transport/task admission or spawn rejection returns the old controller.
     pub(in crate::upstream::workbench) fn edit(
+        originals: Option<crate::downstream::workbench::project_load::combined::Document>,
         controller: UpstreamController,
         budget: RetentionBudget,
         draft: SharedDraft,
@@ -64,6 +65,9 @@ impl Pending {
                         })
                         .map_err(|error| format!("{error:?}"))
                         .and_then(|result| result)
+                        .and_then(|candidate| {
+                            super::super::drop_inputs::validate_edit(candidate, originals.as_ref())
+                        })
                         .map_err(error_text)
                         .map_err(|message| {
                             WorkerFailure::admit_with_fallback(

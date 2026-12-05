@@ -59,6 +59,8 @@ fn main() {
                 ],
                 qml_files: &[
                     "qml/Main.qml",
+                    "qml/shell/MeasurementDropArea.qml",
+                    "qml/shell/MeasurementImportDialog.qml",
                     "qml/upstream/BurstProfilesDialog.qml",
                     "qml/upstream/ChannelDialog.qml",
                     "qml/upstream/ChannelFirEditor.qml",

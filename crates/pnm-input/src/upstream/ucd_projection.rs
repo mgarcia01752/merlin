@@ -44,6 +44,16 @@ fn required<'a>(fields: &BTreeMap<u8, &'a [u8]>, kind: u8, length: usize) -> Api
         .filter(|v| v.len() == length)
         .ok_or_else(|| invalid("ucd.required_field_length"))
 }
+/// MULPI UCD channel parameters identifying the FFT frequency grid.
+const SPACING_TLV: u8 = 28;
+const CARRIER_ZERO_TLV: u8 = 29;
+fn spacing_khz(encoded: u8) -> ApiResult<u8> {
+    match encoded {
+        1 => Ok(25),
+        2 => Ok(50),
+        _ => Err(invalid("ucd.spacing_enum")),
+    }
+}
 fn integer(value: &[u8]) -> u32 {
     value.iter().fold(0, |n, b| (n << 8) | u32::from(*b))
 }
@@ -126,6 +136,25 @@ pub fn reassemble_ucd(fragments: &[Vec<u8>]) -> ApiResult<UcdCapture> {
     UcdCapture::from_mac_management(&assembled)
 }
 impl UcdCapture {
+    /// Reads available bin-zero frequency and spacing without projecting bandwidth or grants.
+    pub(crate) fn observed_frequencies(&self) -> ApiResult<(Option<u32>, Option<u32>)> {
+        let mut grid = BTreeMap::new();
+        for tlv in self
+            .channel_parameters()
+            .iter()
+            .filter(|t| matches!(t.kind, SPACING_TLV | CARRIER_ZERO_TLV))
+        {
+            if grid.insert(tlv.kind, tlv.value.as_slice()).is_some() {
+                return Err(invalid("ucd.duplicate_projection_tlv"));
+            }
+        }
+        let spacing = optional(&grid, SPACING_TLV, 1)?
+            .map(|v| spacing_khz(v as u8))
+            .transpose()?
+            .map(|khz| u32::from(khz) * crate::common::constants::HERTZ_PER_KILOHERTZ);
+        Ok((optional(&grid, CARRIER_ZERO_TLV, 4)?, spacing))
+    }
+
     /// Projects all supported channel/burst fields using explicit PHY bandwidth.
     ///
     /// Returns a source-validated channel. `bandwidth_hz` is external PHY geometry;
@@ -153,11 +182,7 @@ impl UcdCapture {
         let rp = *Waveform::ROLLOFF_SAMPLE_COUNTS
             .get(rp.wrapping_sub(1))
             .ok_or_else(|| invalid("ucd.rp_enum"))?;
-        let spacing = match required(&f, 28, 1)?[0] {
-            1 => 25,
-            2 => 50,
-            _ => return Err(invalid("ucd.spacing_enum")),
-        };
+        let spacing = spacing_khz(required(&f, SPACING_TLV, 1)?[0])?;
         let ts = required(&f, 25, 9)?;
         let high = ts[..5].iter().fold(0_u64, |n, b| (n << 8) | u64::from(*b));
         let mut bursts = Vec::new();
@@ -222,7 +247,7 @@ impl UcdCapture {
             cyclic_prefix_samples: cp,
             rolloff_samples: rp,
             subcarrier_spacing_khz: spacing,
-            subcarrier_zero_hz: integer(required(&f, 29, 4)?),
+            subcarrier_zero_hz: integer(required(&f, CARRIER_ZERO_TLV, 4)?),
             excluded_bands: bands(&f, 30, true)?,
             unused_bands: bands(&f, 31, false)?,
             frame_symbols: usize::from(required(&f, 32, 1)?[0]),

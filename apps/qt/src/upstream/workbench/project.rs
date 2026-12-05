@@ -10,14 +10,13 @@ use crate::{
         worker_failure::WorkerFailure,
     },
     shell::{Direction, ProjectSnapshot, ReplacePermission, Retained},
-    upstream::PreparedSession,
 };
 use std::path::{Path, PathBuf};
 
 /// Tracks upstream file status, current destination and any pending replacement.
 #[derive(Default)]
 pub(super) struct Files {
-    created_blank: Option<crate::shell::SessionKey>,
+    pub(super) created_blank: Option<crate::shell::SessionKey>,
     path: Option<ProjectPath>,
     status: Status,
     intent: Option<Intent>,
@@ -56,7 +55,7 @@ pub(super) struct Written {
 
 /// Holds a prepared upstream session and its optional source path.
 pub(crate) struct Opened {
-    pub(crate) session: PreparedSession,
+    pub(crate) session: super::MeasurementProject,
     pub(crate) path: Option<ProjectPath>,
 }
 
@@ -107,9 +106,16 @@ impl Model {
         }
         self.ensure_project_idle()?;
         match &self.controller {
-            Some(controller) if self.current() => controller.project_source().map(Some),
+            Some(controller) if self.current() => {
+                let mut source = controller.project_source()?;
+                source.originals = self.drop_originals.clone();
+                Ok(Some(source))
+            }
             Some(_) => Err("The upstream project changed before recovery preparation.".into()),
-            None => Ok(None),
+            None => Ok(self
+                .drop_originals
+                .clone()
+                .map(crate::upstream::ProjectSource::passive)),
         }
     }
 
@@ -121,17 +127,41 @@ impl Model {
     /// # Returns
     /// Unit after infallible native attachment; paths, dirty flags and selection
     /// were already validated by the canonical transaction. No source path is cleared.
+    #[cfg(test)]
     pub(crate) fn attach_recovery(
         &mut self,
-        session: Option<PreparedSession>,
+        session: Option<crate::upstream::PreparedSession>,
         path: Option<ProjectPath>,
         key: crate::shell::SessionKey,
     ) {
+        self.attach_members(key, session.map(super::MeasurementProject::configured));
+        self.project.path = path;
+    }
+    pub(crate) fn attach_measurements(
+        &mut self,
+        session: Option<super::MeasurementProject>,
+        path: Option<ProjectPath>,
+        key: crate::shell::SessionKey,
+    ) {
+        self.attach_members(key, session);
+        self.project.path = path;
+    }
+    fn attach_members(
+        &mut self,
+        key: crate::shell::SessionKey,
+        project: Option<super::MeasurementProject>,
+    ) {
+        let (session, originals, view, inventory) = project
+            .map(|p| (p.session, p.originals, p.view, p.inventory))
+            .unwrap_or_default();
         self.install_session(key, session);
         self.clear_project_views();
+        self.drop_originals = originals;
+        self.capture = view;
+        self.drop_inventory = inventory;
         self.project = Files {
-            created_blank: None,
-            path,
+            created_blank: self.drop_originals.as_ref().map(|_| key),
+            path: None,
             status: Status::Opened,
             intent: None,
         };
@@ -227,7 +257,7 @@ impl Model {
         }
     }
 
-    pub(super) fn ensure_project_intent_available(&self) -> Result<(), String> {
+    pub(crate) fn ensure_project_intent_available(&self) -> Result<(), String> {
         self.ensure_project_idle()?;
         if self.project.intent.is_some() {
             return Err("Finish the pending upstream project decision first.".into());
@@ -255,8 +285,11 @@ impl Model {
     /// rejection leaves the accepted owner, old path and dirty revision intact.
     pub(crate) fn save_project(&mut self, destination: Option<PathBuf>) -> Result<(), String> {
         self.ensure_project_idle()?;
-        if !self.current() {
-            return Err("Apply an upstream configuration before saving a project.".into());
+        if !self.current() && self.drop_originals.is_none() {
+            return Err(
+                "Apply an upstream configuration or drop a measurement before saving a project."
+                    .into(),
+            );
         }
         let destination = destination
             .or_else(|| self.project_path().map(Path::to_path_buf))
@@ -266,17 +299,15 @@ impl Model {
             self.application.budget(),
         )?;
         let expected = self.application.snapshot(Direction::Upstream);
-        let controller = self
-            .controller
-            .take()
-            .ok_or("Upstream session is unavailable.")?;
-        match Pending::project_save(controller, self.application.clone(), expected, path) {
-            Ok(pending) => self.pending = Some(pending),
-            Err((controller, error)) => {
-                self.controller = Some(controller);
-                return Err(error);
-            }
-        }
+        let source = self
+            .source_for_save(&self.application)?
+            .ok_or("Upstream project is empty")?;
+        self.pending = Some(Pending::write_source(
+            source,
+            self.application.clone(),
+            expected,
+            path,
+        )?);
         self.project.status = Status::Saving;
         self.preparation_cancelled = false;
         self.error = Default::default();
@@ -417,18 +448,23 @@ impl Model {
         let candidate = candidate?;
         let key = self
             .application
-            .replace_project(expected, permission, true)
+            .replace_project(
+                expected,
+                permission,
+                candidate.value().session.session.is_some(),
+            )
             .map_err(|error| self.admit_error(format!("{error:?}")))?;
         let (opened, _guard) = candidate.into_parts();
-        self.install_session(key, Some(opened.session));
-        self.clear_project_views();
+        self.attach_members(key, Some(opened.session));
         self.project.path = opened.path;
         self.project.status = Status::Opened;
         self.application.clear_input_paths(Direction::Upstream);
         Ok(())
     }
 
-    fn clear_project_views(&mut self) {
+    pub(super) fn clear_project_views(&mut self) {
+        self.drop_originals = None;
+        self.drop_inventory = None;
         self.history = None;
         self.report = None;
         self.grid = None;
@@ -450,7 +486,7 @@ impl Model {
         serde_json::json!({"dirty":snapshot.dirty,
             "has_workbench":self.current() || self.project.created_blank == Some(snapshot.key),
         "path":self.project_path().map(|path|path.to_string_lossy()),
-            "can_save":self.current()&&self.pending.is_none()&&!self.is_running(),
+            "measurement_files":self.drop_inventory.as_ref().map(Retained::value),"inspection":self.drop_originals.is_some(),"can_save":(self.current()||self.drop_originals.is_some())&&self.pending.is_none()&&!self.is_running(),
             "decision":self.project.intent.as_ref().map(|intent|match intent.kind {
                 IntentKind::New=>"new", IntentKind::Open(_)|IntentKind::Prepared(_)=>"open",
             }),

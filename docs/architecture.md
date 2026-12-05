@@ -5104,3 +5104,17 @@ and [design](development/features/project-environment/design.md).
 ### Numerical configuration editors
 
 Qt configuration windows share scalar Parameter, Value and Unit columns. Repeated records use named property columns keyed to their original draft records. The direction adapters retain draft identity, native validation, acceptance and persisted settings. [Editor inventory](development/features/configuration-grids/design.md) · [REQ-UIGRID-01](requirements.md#req-uigrid-01) · [UIGRID-01](development/checklist.md#task-uigrid-01).
+
+### Incremental PNM file admission
+
+The native input adapter classifies bounded file contents through the direction's
+existing decoders. The desktop file coordinator captures the selected session
+revision and prepares candidates away from the GUI thread. Only admitted
+members may edit that revision. Existing editor sections own downstream
+measurements. Upstream capture inspection retains originals independently of
+executable UCD, grant and replay evidence. A file drop has no execution, save or
+project-replacement side effects. The shared import dialog lays out Rust diagnostics in a
+read-only grid with separate accepted and dropped values when both exist. Explicit File/Open and update recovery retain
+their existing owners. [Admission and recovery design](development/features/pnm-drop/design.md) ·
+[REQ-PNM-DROP-01](requirements.md#req-pnm-drop-01) ·
+[WB-PNM-DROP-01](development/checklist.md#task-wb-pnm-drop-01).

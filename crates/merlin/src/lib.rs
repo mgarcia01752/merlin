@@ -57,6 +57,8 @@ pub mod common {
     };
     pub use merlin_dsp::types::{qam, rf};
     #[cfg(feature = "native-input")]
+    pub use pnm_input::admission;
+    #[cfg(feature = "native-input")]
     pub use pnm_input::common::constants::{
         MAX_PROJECT_COLLECTION_BYTES, MAX_PROJECT_COLLECTION_COUNT,
     };

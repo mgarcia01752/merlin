@@ -4,11 +4,13 @@
  */
 //! Native bounded upstream measurement admission, separate from PHY processing.
 mod association;
+pub(crate) use association::capture_epoch;
 mod constants;
 mod pre_eq;
 mod pre_eq_response;
 mod rxmer;
 mod rxmer_format;
+pub(crate) use rxmer_format::FILE_TYPE as RXMER_SIGNATURE;
 mod source_json;
 mod synthetic_rxmer;
 mod ucd;

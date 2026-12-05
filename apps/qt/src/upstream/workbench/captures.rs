@@ -50,6 +50,11 @@ pub(super) struct CaptureDisplay {
 
 /// Describes a capture design, export or load submitted to a worker.
 pub(super) enum Request {
+    Dropped {
+        document: crate::downstream::workbench::project_load::combined::Document,
+        family: Family,
+        index: usize,
+    },
     Design {
         request: Retained<Box<[u8]>>,
     },
@@ -136,6 +141,20 @@ impl Request {
         budget: &RetentionBudget,
     ) -> Result<Retained<CaptureDisplay>, String> {
         let (source, view) = match self {
+            Self::Dropped {
+                document,
+                family,
+                index,
+            } => {
+                let project = merlin::common::Project::from_bytes(document.value())
+                    .map_err(|e| e.to_string())?;
+                let inputs = project.measurements().map_err(|e| e.to_string())?;
+                let m = inputs.get(index).ok_or("Unknown measurement index")?;
+                if super::drop_inputs::family(m.kind) != Some(family) {
+                    return Err("Choose a source from the same measurement family.".into());
+                }
+                return super::drop_inputs::display(family, m, budget);
+            }
             Self::Load { family, bytes } => {
                 let inspected = inspection::inspect(family, bytes.value(), 0)?;
                 let payload_bytes = size_of::<Retained<CaptureSource>>()
@@ -206,6 +225,20 @@ impl Request {
 }
 
 impl Model {
+    /// Opens one previously admitted delivery in its existing family viewer.
+    pub(crate) fn inspect_drop(&mut self, family: Family, index: usize) -> Result<(), String> {
+        self.ensure_configuration_idle()?;
+        let document = self
+            .drop_originals
+            .clone()
+            .ok_or("No dropped sources are available.")?;
+        self.queue_capture(Request::Dropped {
+            document,
+            family,
+            index,
+        })
+    }
+
     /// Loads an actual local binary/source-JSON capture without applying science.
     /// # Arguments
     /// * `family` - Explicit typed inspection destination.

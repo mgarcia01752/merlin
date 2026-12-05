@@ -24,37 +24,32 @@ pub(crate) fn read_local(
     url: &str,
     limit: usize,
 ) -> Result<(String, Vec<u8>), String> {
-    let result = read_untracked(url, limit)?;
-    let path = QUrl::from(&QString::from(url))
-        .to_local_file()
-        .ok_or("Choose a local file")?;
-    let path = std::fs::canonicalize(path.to_string()).map_err(|e| e.to_string())?;
-    application.register_input_path(direction, path)?;
-    Ok(result)
+    let (name, bytes, original) = read_original(url, limit)?;
+    application.register_input_path(direction, original)?;
+    Ok((name, bytes))
 }
 
-/// Reads a project document without treating its own Save destination as source input.
-/// # Arguments
-/// * `url` - Local project URI.
-/// * `limit` - Maximum project bytes.
-/// # Returns
-/// Original bounded project bytes and basename.
-/// # Errors
-/// Reports invalid local paths, file kinds, length or read failures.
-pub(crate) fn read_untracked(url: &str, limit: usize) -> Result<(String, Vec<u8>), String> {
+/// Opens the canonical original used by both file reading and later Save protection.
+pub(crate) fn read_original(
+    url: &str,
+    limit: usize,
+) -> Result<(String, Vec<u8>, std::path::PathBuf), String> {
     let path = QUrl::from(&QString::from(url))
         .to_local_file()
         .ok_or("Choose a local file.")?;
     let path = std::path::PathBuf::from(path.to_string());
+    let original = path
+        .canonicalize()
+        .map_err(|error| format!("Cannot locate input: {error}"))?;
     let metadata =
-        std::fs::metadata(&path).map_err(|error| format!("Cannot inspect input: {error}"))?;
+        std::fs::metadata(&original).map_err(|error| format!("Cannot inspect input: {error}"))?;
     if !metadata.is_file() {
         return Err("Choose a regular input file.".into());
     }
     if metadata.len() > limit as u64 {
         return Err(format!("Input exceeds the {limit}-byte file limit."));
     }
-    let file = File::open(&path).map_err(|error| format!("Cannot open input: {error}"))?;
+    let file = File::open(&original).map_err(|error| format!("Cannot open input: {error}"))?;
     if !file
         .metadata()
         .map_err(|error| error.to_string())?
@@ -75,6 +70,7 @@ pub(crate) fn read_untracked(url: &str, limit: usize) -> Result<(String, Vec<u8>
             .to_string_lossy()
             .into_owned(),
         bytes,
+        original,
     ))
 }
 

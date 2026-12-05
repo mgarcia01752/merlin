@@ -45,6 +45,21 @@ struct Group {
     parts: Vec<Record>,
 }
 
+/// Reads captured transaction metadata without asserting application or reconstructing coefficients.
+pub(crate) fn capture_epoch(bytes: &[u8]) -> ApiResult<u32> {
+    let group: Group =
+        serde_json::from_slice(bytes).map_err(|_| docsis_ofdma::PhyError::InvalidInput {
+            field: "ranging.envelope",
+        })?;
+    if group.parts.is_empty() {
+        return Err(docsis_ofdma::PhyError::InvalidInput {
+            field: "ranging.parts",
+        }
+        .into());
+    }
+    Ok(group.epoch_seconds)
+}
+
 /// Count original captured messages, including retained retransmissions.
 pub(super) fn captured_parts(source: &CaptureSource) -> ApiResult<usize> {
     let group: Group = serde_json::from_slice(&source.bytes)

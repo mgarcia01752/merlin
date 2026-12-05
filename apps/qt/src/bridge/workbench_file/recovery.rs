@@ -22,7 +22,10 @@ use crate::{
         admit_task, bounded_channel, run_task, ApplicationSessions, DeliveryReceiver, Direction,
         ProjectSnapshot, RetainedResources, RetentionBudget,
     },
-    upstream::{workbench::Model, PreparedSession, ProjectSource},
+    upstream::{
+        workbench::{MeasurementProject, Model},
+        ProjectSource,
+    },
 };
 use std::{io::Read, mem::size_of, path::Path, sync::mpsc::TryRecvError};
 
@@ -54,7 +57,7 @@ pub(super) enum Product {
         combined: Option<Box<Attachment>>,
         expected: Guards,
         downstream: Box<PreparedProject>,
-        upstream: Option<PreparedSession>,
+        upstream: Option<MeasurementProject>,
         upstream_path: Option<ProjectPath>,
         paths: crate::shell::InputPaths,
         expected_paths: Box<Retained<Vec<OriginalPath>>>,
@@ -356,7 +359,7 @@ impl WorkbenchFileRust {
                 upstream.recovery_source()?;
                 check(&self.context.application, expected)?;
                 let application = self.context.application.clone();
-                let ready = prepared.is_some();
+                let ready = prepared.as_ref().is_some_and(|p| p.session.is_some());
                 let adopted = downstream.adopt_transaction(&self.context, |downstream_ready| {
                     let keys = application
                         .restore_projects(
@@ -368,7 +371,7 @@ impl WorkbenchFileRust {
                             expected_paths.value(),
                         )
                         .map_err(|error| format!("{error:?}"))?;
-                    upstream.attach_recovery(prepared, upstream_path, keys.1);
+                    upstream.attach_measurements(prepared, upstream_path, keys.1);
                     Ok(keys.0)
                 })?;
                 if let Some(pair) = combined.as_mut() {
@@ -606,7 +609,7 @@ fn prepare_bundle(
         .map(|bytes| {
             let project =
                 merlin::common::Project::from_bytes(bytes).map_err(|error| error.to_string())?;
-            PreparedSession::from_project(&project, application.budget())
+            MeasurementProject::restore(&project, application.budget())
         })
         .transpose()?;
     let downstream = PreparedProject::prepare_recovery(
@@ -666,4 +669,4 @@ fn prepare_bundle(
 
 #[cfg(test)]
 #[path = "recovery_tests.rs"]
-mod tests;
+pub(super) mod tests;

@@ -266,6 +266,39 @@ impl PreparedProject {
         })
     }
 
+    /// Prepares incrementally edited sections against the exact original project revision.
+    pub(crate) fn for_drop(
+        project: Project,
+        options: &SaveOptions,
+        application: &crate::shell::ApplicationSessions,
+        target: crate::shell::ProjectSnapshot,
+        expected: Snapshot,
+    ) -> Result<Self, String> {
+        let plan = if options.runnable {
+            let observations: Option<merlin::downstream::FullLoopObservationInput> =
+                serde_json::from_str(&options.observations).map_err(|e| e.to_string())?;
+            let bytes = super::project_envelope::encode_runnable(&project, observations.as_ref())?;
+            Some(
+                merlin::common::Project::from_bytes(&bytes)
+                    .and_then(|p| p.downstream_plan())
+                    .map_err(|e| e.to_string())?,
+            )
+        } else {
+            None
+        };
+        let mut candidate = Self::prepare_with_plan(
+            project,
+            None,
+            application,
+            target.key,
+            expected,
+            MetadataKind::Created,
+            plan,
+        )?;
+        candidate.project_guard = target;
+        Ok(candidate)
+    }
+
     /// Prepares one nested recovery document through the normal native owners.
     /// # Arguments
     /// * `bytes`, `path` - Exact project bytes and its saved normal destination.
@@ -678,8 +711,10 @@ impl Loader {
                         ..Default::default()
                     })
                     .map_err(|error| format!("{error:?}"))?;
-                let session =
-                    crate::upstream::PreparedSession::from_project(&public, application.budget())?;
+                let session = crate::upstream::workbench::MeasurementProject::restore(
+                    &public,
+                    application.budget(),
+                )?;
                 let prepared = crate::upstream::workbench::PreparedProject {
                     session,
                     path: destination,

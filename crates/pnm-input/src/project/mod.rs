@@ -4,6 +4,7 @@
  */
 //! Direction-tagged original-preserving project admission; no scientific implementation.
 mod combined;
+mod measurements;
 pub use combined::{CombinedProject, COMBINED_PROJECT_SCHEMA_VERSION};
 mod error;
 #[cfg(test)]
@@ -66,6 +67,7 @@ struct Output<'project> {
 enum Contents {
     Downstream(DownstreamContents),
     Upstream(UpstreamContents),
+    Measurements(measurements::Measurements),
 }
 /// Contains the embedded downstream workbench and its observation settings.
 #[derive(Serialize, Deserialize)]
@@ -161,6 +163,15 @@ impl Project {
                     }
                 }
             }
+            MEASUREMENT_PROJECT_SCHEMA_VERSION => {
+                let wire: Wire = serde_json::from_slice(bytes).map_err(malformed)?;
+                if wire.application != "MERLIN" || wire.direction != ProjectDirection::Upstream {
+                    return Err(invalid("Invalid measurement project direction/application"));
+                }
+                Contents::Measurements(
+                    serde_json::from_str(wire.contents.get()).map_err(malformed)?,
+                )
+            }
             _ => {
                 return Err(ApiError::new(
                     ErrorCode::UnsupportedCapability,
@@ -174,6 +185,7 @@ impl Project {
                 crate::workbench::prepare(saved.workbench.as_bytes(), saved.observations.clone())?;
                 crate::workbench::project_metadata(saved.workbench.as_bytes())?
             }
+            Contents::Measurements(saved) => saved.metadata()?,
             Contents::Upstream(saved) => (saved.simulation()?.1, saved.spectrum_analyzer),
         };
         if original_input_bytes > MAX_TOTAL_ORIGINAL_BYTES {
@@ -207,7 +219,7 @@ impl Project {
     pub fn direction(&self) -> ProjectDirection {
         match &self.contents {
             Contents::Downstream(_) => ProjectDirection::Downstream,
-            Contents::Upstream(_) => ProjectDirection::Upstream,
+            Contents::Upstream(_) | Contents::Measurements(_) => ProjectDirection::Upstream,
         }
     }
 
@@ -234,6 +246,18 @@ impl Project {
             serde_json::from_slice(self.original_document()).map_err(malformed)?;
         let value = serde_json::to_value(settings).map_err(malformed)?;
         match &self.contents {
+            Contents::Measurements(m) => {
+                let base = m
+                    .base()?
+                    .ok_or_else(|| {
+                        invalid("Set spectrum options after admitting an executable configuration")
+                    })?
+                    .with_spectrum_analyzer(settings)?;
+                return Self::from_measurements(
+                    Some(base.original_document()),
+                    &self.measurements()?,
+                );
+            }
             Contents::Upstream(_) => document["contents"]["spectrum_analyzer"] = value,
             Contents::Downstream(saved) if document.get("contents").is_some() => {
                 let mut member: serde_json::Value =
@@ -264,6 +288,7 @@ impl Project {
         Ok(crate::upstream::bounded_json(
             &Output {
                 schema_version: match &self.contents {
+                    Contents::Measurements(_) => MEASUREMENT_PROJECT_SCHEMA_VERSION,
                     Contents::Upstream(saved) => saved.version(),
                     Contents::Downstream(_) => PROJECT_SCHEMA_VERSION,
                 },
@@ -309,7 +334,9 @@ impl Project {
                 saved.workbench.as_bytes(),
                 saved.observations.clone(),
             )?),
-            Contents::Upstream(_) => Err(invalid("Project direction is upstream")),
+            Contents::Upstream(_) | Contents::Measurements(_) => {
+                Err(invalid("Project direction is upstream"))
+            }
         }
     }
 
@@ -320,6 +347,14 @@ impl Project {
     /// Rejects a downstream project with InvalidInput; no existing state is changed.
     pub fn upstream_simulation(&self) -> Result<Simulation, ProjectError> {
         match &self.contents {
+            Contents::Measurements(m) => m
+                .base()?
+                .ok_or_else(|| {
+                    invalid(
+                        "Inspection only: supply an associated upstream configuration and grants",
+                    )
+                })?
+                .upstream_simulation(),
             Contents::Upstream(saved) => Ok(saved.simulation()?.0),
             Contents::Downstream(_) => Err(invalid("Project direction is downstream")),
         }

@@ -776,7 +776,7 @@ ApplicationWindow {
                 Layout.fillWidth: true
                 theme: applicationTheme
                 combinedAttached: window.combinedAttached
-                combinedAvailable: fileActionsEnabled && !!window.workbench?.allBlocksComplete && !!directionHost.upstreamState.project?.can_save
+                combinedAvailable: fileActionsEnabled && !!window.workbench?.allBlocksComplete && !!directionHost.upstreamState.configured && !!directionHost.upstreamState.project?.can_save
                 onCombinedSaveRequested: window.savePair("combined", true)
                 onExportDirectionRequested: window.savePair(window.selectedDirection, true)
                 fileActionsEnabled: !window.combinedSaving && !window.combinedDecision && !!window.workbench && window.pendingFileDirection === window.noFileDirection
@@ -810,6 +810,43 @@ ApplicationWindow {
     Rectangle {
         anchors.fill: parent
         color: applicationTheme.background
+    }
+    MeasurementDropArea {
+        id: measurementDrop
+        objectName: "measurementDrop"
+        parent: directionTabs
+        anchors.fill: parent
+        anchors.topMargin: directionTabs.tabHeight + directionTabs.frameSpacing
+        z: 1
+        theme: applicationTheme
+        direction: window.selectedDirection
+        available: unifiedFrame.enabled && !window.combinedSaving && !window.combinedDecision
+            && window.pendingFileDirection === window.noFileDirection
+            && !!window.workbench && !window.workbench.loadingProject && !window.workbench.runState.busy
+            && !directionHost.upstreamState.busy && !directionHost.upstreamState.preparing
+        blank: direction === "upstream" ? !directionHost.upstreamState.project?.has_workbench : !window.workbench?.hasProject
+        onFilesOffered: urls => {
+            const r = JSON.parse(workbenchFile.drop_files(upstreamSession, direction === "upstream",
+                JSON.stringify(urls), window.workbench.saveOptionsPacket()))
+            if (r.error) workbenchError.report(qsTr("Measurement import"), r.error)
+            working = !!r.pending
+        }
+        onCancelRequested: workbenchFile.cancel_drop_files()
+        onRestartRequested: window.routeFile("new", false)
+    }
+    Timer {
+        interval: applicationTheme.sessionPollIntervalMs
+        running: measurementDrop.working
+        repeat: true
+        onTriggered: {
+            const r = JSON.parse(workbenchFile.poll_drop_files(upstreamSession))
+            if (r.pending) return
+            measurementDrop.working = false
+            if (r.error) { workbenchError.report(qsTr("Measurement import"), r.error); return }
+            if (r.downstream) window.workbench.adoptProject(r.downstream)
+            directionHost.poll()
+            measurementDrop.report(window.selectedDirection, r.members || [])
+        }
     }
     ColumnLayout {
         id: unifiedFrame

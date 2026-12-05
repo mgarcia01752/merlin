@@ -29,6 +29,8 @@ single-document projects and is unavailable for measured inputs. Both Rust and
 the Basic Python API use this same contract. Neither original text nor an original
 hash can replace accepted edited settings.
 
+Upstream schema 6 stores an inspection inventory under `contents.originals`. Each entry carries its delivered basename, SHA-256 and base64-encoded original bytes. The optional `contents.base_project` contains the existing schema 3 or 4 upstream project as UTF-8 text. A passive inventory can be saved and reopened in Rust and Python. Calling `upstream_simulation()` requires an executable base. Admission rechecks the original hashes, mutual compatibility and the supplied base on every load. Older readers without schema 6 support require a project saved in their supported schema. [Desktop measurement import](../workbench.md#drop-measurement-files).
+
 Unknown fields, duplicate fields, unsupported versions and wrong-direction
 contents fail before an accepted project is returned.
 

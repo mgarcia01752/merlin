@@ -57,7 +57,6 @@ pub(super) enum Pending {
     ProjectSaved {
         expected: crate::shell::ProjectSnapshot,
         receiver: DeliveryReceiver<Result<Retained<super::project::Written>, WorkerFailure>>,
-        owner: ControllerSlot,
     },
     ProjectOpened {
         expected: crate::shell::ProjectSnapshot,
@@ -112,7 +111,6 @@ pub(super) enum Prepared {
     },
     ProjectSaved {
         expected: crate::shell::ProjectSnapshot,
-        controller: UpstreamController,
         candidate: Result<Retained<super::project::Written>, WorkerFailure>,
         delivery: Option<RetentionReservation>,
     },
@@ -133,7 +131,7 @@ pub(super) enum Prepared {
         purpose: super::simulation_setup::Purpose,
         expected: SessionKey,
         controller: UpstreamController,
-        candidate: Result<Retained<super::execution_control::Candidate>, WorkerFailure>,
+        candidate: Box<Result<Retained<super::execution_control::Candidate>, WorkerFailure>>,
         delivery: Option<RetentionReservation>,
     },
     Grid {
@@ -178,6 +176,7 @@ impl Pending {
     /// # Errors
     /// Thread creation failure leaves accepted configuration untouched.
     pub(super) fn configuration(
+        originals: Option<crate::downstream::workbench::project_load::combined::Document>,
         bytes: Retained<Box<[u8]>>,
         budget: RetentionBudget,
         expected: SessionKey,
@@ -191,6 +190,9 @@ impl Pending {
         let task_budget = budget.clone();
         let task = admit_task(&task_budget, move || {
             let prepared = prepare_input(bytes.value(), &budget)
+                .and_then(|candidate| {
+                    super::drop_inputs::validate_edit(candidate, originals.as_ref())
+                })
                 .map_err(error_text)
                 .map_err(|message| {
                     WorkerFailure::admit_with_fallback(
@@ -308,16 +310,13 @@ impl Pending {
                 candidate,
                 delivery,
             }),
-            Self::ProjectSaved {
-                expected,
-                receiver,
-                owner,
-            } => receive(receiver).map(|(delivery, candidate)| Prepared::ProjectSaved {
-                expected: *expected,
-                controller: take_controller(owner),
-                candidate,
-                delivery,
-            }),
+            Self::ProjectSaved { expected, receiver } => {
+                receive(receiver).map(|(delivery, candidate)| Prepared::ProjectSaved {
+                    expected: *expected,
+                    candidate,
+                    delivery,
+                })
+            }
             Self::ProjectOpened {
                 expected,
                 permission,
@@ -349,7 +348,7 @@ impl Pending {
                 purpose: *purpose,
                 expected: *expected,
                 controller: take_controller(owner),
-                candidate,
+                candidate: Box::new(candidate),
                 delivery,
             }),
             Self::Grid {

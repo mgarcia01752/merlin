@@ -10,6 +10,24 @@ use super::{
 use crate::shell::ReplacePermission;
 
 impl ApplicationSessions {
+    /// Publishes a direction's input edit and its original-path guards in the same transaction.
+    pub(crate) fn commit_drop_paths<T>(
+        &self,
+        paths: super::InputPaths,
+        expected: &[crate::shared::update_recovery::OriginalPath],
+        commit: impl FnOnce() -> Result<T, String>,
+    ) -> Result<T, String> {
+        if !paths.belongs_to(&self.budget) {
+            return Err("Foreign original-path owner.".into());
+        }
+        self.input_paths.replace_with(
+            paths,
+            expected,
+            "The original-file inventory changed during the drop.".into(),
+            commit,
+        )
+    }
+
     /// Publish one staged combined file while both captured projects are current and idle.
     /// Both clean acknowledgements follow the successful rename under the same session lock.
     pub(crate) fn publish_pair(
@@ -63,12 +81,16 @@ impl ApplicationSessions {
         }
         let downstream = metadata(&self.budget, DownstreamReadiness(ready.0))?;
         let upstream = metadata(&self.budget, UpstreamReadiness(ready.1))?;
-        let mut sessions = lock(self.sessions.value());
-        self.input_paths.replace_with(paths, expected_paths, || {
-            sessions
-                .restore_projects(expected, downstream, upstream, dirty, selected)
-                .map_err(ApplicationError::Session)
-        })
+        self.input_paths.replace_with(
+            paths,
+            expected_paths,
+            ApplicationError::Session(crate::shell::SessionError::StaleGuard),
+            || {
+                lock(self.sessions.value())
+                    .restore_projects(expected, downstream, upstream, dirty, selected)
+                    .map_err(ApplicationError::Session)
+            },
+        )
     }
 
     /// Closes only after both exact project guards and dirty decisions pass atomically.
