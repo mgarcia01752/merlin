@@ -1,13 +1,32 @@
 # CableLabs-style 192 MHz / 8 MHz notch experiment
 
-Open **workbench.merlin.json** in MERLIN for the notched case, or
-**baseline.merlin.json** for the flat comparison. Opening does not start a run.
-Both files are self-contained; press **Start** to run the actual Rust decoder.
+Open the [8 MHz notch workbench](workbench.merlin.json) or the
+[flat comparison workbench](baseline.merlin.json) and select **Start**.
 
 This synthetic experiment approximates CM-GL-PNM-3.1-V05-230927, Appendix II,
 pp.208–210 (especially Figure 192). It is an indirect comparison, not a
 reproduction of CableLabs hardware measurements or an LTE waveform generator.
 [Source/download and page map](../../../../skills/docsis-pnm-rxmer-fec/references/source-map.md).
+
+## What the receiver saw
+
+Open **CM Receiver → Profile Performance** after running the notch workbench.
+The blue receiver MER trace drops from about 42 dB to 10 dB between 371 and
+379 MHz. The yellow PLC band near 333 MHz sits outside the notch. Both frames
+below show the same 10 ms run of 4096-QAM Profile 3 with noise seed 41.
+
+![Receiver Profile Performance for Profile 3 with the 8 MHz notch and 1,273 corrected codewords](../../../../docs/images/workbench/downstream-profile3-8mhz-notch-performance.png)
+
+Open **CM Receiver → FEC Monitor → Overview** to see how the decoder recovered
+the payload. In the observation window, all 1,273 codewords needed correction.
+Across the whole run, the receiver compared 18,145,800 bits with zero errors.
+
+![FEC Monitor for the same notch run with the codeword outcomes, LDPC iteration histogram and whole-run payload recovery](../../../../docs/images/workbench/downstream-profile3-8mhz-notch-fec.png)
+
+| RxMER input | Observation-window codewords | Corrected | Uncorrectable | Post-FEC BER |
+| --- | ---: | ---: | ---: | ---: |
+| [Flat 42 dB](baseline.merlin.json) | 1,273 | 1,057 | 0 | 0 |
+| [10 dB notch in a 42 dB background](workbench.merlin.json) | 1,273 | 1,273 | 0 | 0 |
 
 ## Configuration
 

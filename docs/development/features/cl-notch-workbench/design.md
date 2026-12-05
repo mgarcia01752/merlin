@@ -22,6 +22,16 @@ reproducible generator, user instructions, native admission and bounded run evid
 
 ## Validation
 
+Run the [10 dB notch](../../../../examples/workbench/downstream/cl-192mhz-8mhz-notch/workbench.merlin.json)
+and the [flat 42 dB baseline](../../../../examples/workbench/downstream/cl-192mhz-8mhz-notch/baseline.merlin.json)
+to compare Profile 3 on a unity channel. The two frames show the notched run.
+Its observation window contains 1,273 codewords and its whole-run comparison
+covers 1,275 payload words.
+
+| Receiver Profile Performance | FEC Monitor |
+| --- | --- |
+| [![Profile 3 receiver MER across the 8 MHz notch](../../../images/workbench/downstream-profile3-8mhz-notch-performance.png)](../../../images/workbench/downstream-profile3-8mhz-notch-performance.png) | [![Observation-window codeword outcomes and whole-run recovery](../../../images/workbench/downstream-profile3-8mhz-notch-fec.png)](../../../images/workbench/downstream-profile3-8mhz-notch-fec.png) |
+
 Both saved files passed Rust preparation. The notch WB also passed native Qt
 `--check-workbench`. The existing Python WB runner (native MERLIN 0.3.1 on this
 Ubuntu host) completed both 10 ms experiments: 1,273 total words each, zero UFEC

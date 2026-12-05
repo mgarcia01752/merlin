@@ -156,6 +156,38 @@ The local acceptance scope is the optimized Ubuntu Qt desktop, native project ad
 
 ### Sequential native runs
 
+#### Inspect the 50 kHz receiver frames
+
+Open the [IUC 9 workbench](../../../../examples/workbench/upstream/full-width-iuc-performance/50khz/iuc-09.merlin.json)
+or the [IUC 13 workbench](../../../../examples/workbench/upstream/full-width-iuc-performance/50khz/iuc-13.merlin.json)
+and select **Start**. Open **CMTS Receiver → IUC Performance** after completion.
+Both send 1 MiB with the same synthetic CMTS RxMER input (32 dB target mean,
+−4 dB tilt), 237 minislots and pilot pattern 1. Enable **Configured RxMER
+reference** to overlay the input in purple on the receiver's post-equalization MER in teal.
+
+| IUC 9 · 2048-QAM | IUC 13 · 16-QAM |
+| --- | --- |
+| [![IUC 9 receiver MER trace with 648 uncorrectable words](../../../images/workbench/upstream-50khz-iuc9-performance.png)](../../../images/workbench/upstream-50khz-iuc9-performance.png) | [![IUC 13 receiver MER trace with 916 clean words](../../../images/workbench/upstream-50khz-iuc13-performance.png)](../../../images/workbench/upstream-50khz-iuc13-performance.png) |
+| [![IUC 9 decoder histogram showing 648 words at the 50-iteration limit](../../../images/workbench/upstream-50khz-iuc9-decoder.png)](../../../images/workbench/upstream-50khz-iuc9-decoder.png) | [![IUC 13 decoder histogram showing all 916 words at zero iterations](../../../images/workbench/upstream-50khz-iuc13-decoder.png)](../../../images/workbench/upstream-50khz-iuc13-decoder.png) |
+
+Select **Decoder details** for the lower pair of frames. IUC 9 reached the
+50-iteration limit on all 648 words and produced **185,777 errors in 8,388,608
+compared bits**. IUC 13 delivered all 916 words clean with **zero errors in
+8,388,608 compared bits**. Select an image to inspect the full-size frame.
+The [50 kHz master workbench](../../../../examples/workbench/upstream/full-width-iuc-performance/50khz/master.merlin.json)
+lets you repeat both runs in one session using **Simulation Setup → Transmit IUC**.
+
+For a single codeword, open **CMTS Receiver → LDPC decode → FEC Monitor**.
+The frames below show word 0 of original grant 1. The IUC 9 word failed parity
+after 50 iterations. The IUC 13 word passed its first parity check at zero
+iterations. The histograms above cover every completed word in each run.
+
+| FEC Monitor · IUC 9 | FEC Monitor · IUC 13 |
+| --- | --- |
+| [![IUC 9 first retained LDPC word with failed convergence and parity](../../../images/workbench/upstream-50khz-iuc9-fec.png)](../../../images/workbench/upstream-50khz-iuc9-fec.png) | [![IUC 13 first retained LDPC word with passing convergence and parity](../../../images/workbench/upstream-iuc13-fec-dark.png)](../../../images/workbench/upstream-iuc13-fec-dark.png) |
+
+#### Results across all profiles
+
 Executed: `xvfb-run -a -s '-noreset -screen 0 1600x900x24' python3 apps/qt/tests/iuc_selection_review.py 25 docs/development/local/ui-review/iuc-selection/verified-25khz` — exit 0 — all five independent master selections and the reopened IUC 13 run passed. Each terminal receiver report matched the corresponding individual fixture.
 
 Executed: `xvfb-run -a -s '-noreset -screen 0 1600x900x24' python3 apps/qt/tests/iuc_selection_review.py 50 docs/development/local/ui-review/iuc-selection/verified-50khz` — exit 0 — all five independent master selections and the reopened IUC 13 run passed. Each terminal receiver report matched the corresponding individual fixture.

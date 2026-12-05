@@ -102,6 +102,26 @@ were zero: the observed correction workload was handled by LDPC.
 
 ## Finding the post-FEC error boundary
 
+### Inspect the 11 dB run in the workbench
+
+Open the [11 dB stress workbench](../../../examples/workbench/downstream/single/profile-0-stress-11db.merlin.json),
+select **Start**, then **CM Receiver → Profile Performance**. It runs 256-QAM
+Profile 0 for 3 ms with a supplied CM channel estimate, PRBS15 seed 32767 and
+noise seed 41. The blue receiver MER trace shows the 700–727 MHz stress band.
+The PLC near 651 MHz remains outside it.
+
+![Receiver Profile Performance for the 11 dB stress case, showing the MER trough and two uncorrectable words](../../images/workbench/downstream-profile0-11db-stress-performance.png)
+
+In **CM Receiver → FEC Monitor → Overview**, the top counters cover the
+250 words fully inside the observation window. Of these, 248 were corrected
+and two were uncorrectable. The bottom panel covers all 254 words in the run.
+The independent comparison found **483 errors in 3,614,928 bits**
+(BER 0.0001336). The LDPC histogram shows a whole-run mean of 9.933 iterations.
+
+![FEC Monitor for the same 11 dB run, showing the iteration distribution and 483 whole-run bit errors](../../images/workbench/downstream-profile0-11db-stress-fec.png)
+
+### Reproduce the sweep from the CLI
+
 A single narrow LTE footprint may remain correctable even with very poor RxMER.
 Use a separate synthetic stress case to distinguish impairment depth from width:
 
