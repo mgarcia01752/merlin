@@ -26,6 +26,7 @@ pub enum PayloadSourceConfig {
         payload: FilePayload,
     },
 }
+/// Generates meaningful source bits from the selected PRBS or file input.
 #[cfg(feature = "simulation")]
 pub(crate) enum PayloadSource {
     Prbs {
@@ -34,6 +35,7 @@ pub(crate) enum PayloadSource {
     },
     File(FileSource),
 }
+/// Independently compares recovered bits with the corresponding PRBS or file source.
 #[cfg(feature = "simulation")]
 pub(crate) enum PayloadVerifier {
     Prbs {

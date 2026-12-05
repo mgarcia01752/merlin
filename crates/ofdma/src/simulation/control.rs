@@ -61,6 +61,7 @@ pub struct ProgressSnapshot {
 #[cfg(test)]
 const TEST_GRANT_CANCELLATION_UNSET: usize = usize::MAX;
 
+/// Shares cancellation, pause and progress state among upstream run-control handles.
 struct State {
     cancel: AtomicBool,
     #[cfg(test)]
@@ -72,6 +73,7 @@ struct State {
     wake: Condvar,
 }
 
+/// Tracks the request and elapsed time used to exclude pauses from active execution.
 struct PauseState {
     requested: bool,
     since: Option<Instant>,
@@ -310,6 +312,7 @@ impl merlin_api::Cancellation for RunControl {
     }
 }
 
+/// Claims a run control for the lifetime of one upstream execution.
 pub(crate) struct Lease(RunControl);
 impl Drop for Lease {
     fn drop(&mut self) {

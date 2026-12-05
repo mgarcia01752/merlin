@@ -10,6 +10,7 @@ use std::{
     time::Duration,
 };
 
+/// Shares the transport's retention reservation for the lifetime of its channel owners.
 type ChannelGuard = Arc<Retained<()>>;
 
 // The shared witness is one real Arc allocation, independent of its endpoints.

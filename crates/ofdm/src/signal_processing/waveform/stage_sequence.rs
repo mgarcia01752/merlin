@@ -10,6 +10,7 @@ use serde::Serialize;
 /// Application retention guard; independent of the PHY symbol count or Welch averages.
 pub(crate) const MAX_STAGE_SEQUENCE_FRAMES: usize = 64;
 
+/// Borrows a retained waveform interval and its position within the originating frame.
 pub(crate) struct StageSequenceFrame<'samples> {
     pub retained_index: usize,
     pub channel_symbol: u64,
@@ -48,6 +49,7 @@ pub enum StageSequenceStop {
     MissingFramePrefix,
     IncompleteFrame,
 }
+/// Collects a sequence of available stage samples, segment boundaries and termination reason.
 pub(crate) struct StageSequenceWindow {
     pub samples: Vec<[f64; 2]>,
     pub segments: Vec<StageSequenceSegment>,

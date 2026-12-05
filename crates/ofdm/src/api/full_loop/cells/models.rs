@@ -4,6 +4,8 @@
  */
 //! Typed source/window and owned original-cell/result metadata.
 use super::*;
+use crate::types::{IqPair, ProfileId, SubcarrierIdx};
+use merlin_dsp::types::qam::{ConstellationOrder, ReferenceAmplitude};
 use serde::{Deserialize, Serialize};
 
 /// Actual received role, independent of transport profile and display stage.
@@ -23,11 +25,11 @@ pub enum FullLoopCellStream {
 #[serde(default, deny_unknown_fields)]
 pub struct FullLoopCellQuery {
     pub stream: FullLoopCellStream,
-    pub profile_id: Option<u8>,
+    pub profile_id: Option<ProfileId>,
     /// None selects the first actually available order after the profile filter.
-    pub modulation_order: Option<u16>,
-    pub first_bin: Option<u16>,
-    pub last_bin: Option<u16>,
+    pub modulation_order: Option<ConstellationOrder>,
+    pub first_bin: Option<SubcarrierIdx>,
+    pub last_bin: Option<SubcarrierIdx>,
     pub first_symbol: Option<u64>,
     pub last_symbol: Option<u64>,
     /// Offset inside the filtered original population, never a physical-bin number.
@@ -39,16 +41,16 @@ pub struct FullLoopCellQuery {
 #[derive(Serialize)]
 #[non_exhaustive]
 pub struct FullLoopCell {
-    pub physical_bin: u16,
-    pub frequency_hz: u32,
+    pub physical_bin: SubcarrierIdx,
+    pub frequency_hz: merlin_dsp::types::rf::FrequencyHz,
     pub channel_symbol_index: u64,
     pub source_symbol_index: Option<u64>,
-    pub profile_id: Option<u8>,
-    pub modulation_order: u16,
-    pub reference_amplitude: f64,
-    pub before_equalization: [f64; 2],
-    pub after_equalization: [f64; 2],
-    pub reference_iq: Option<[f64; 2]>,
+    pub profile_id: Option<ProfileId>,
+    pub modulation_order: ConstellationOrder,
+    pub reference_amplitude: ReferenceAmplitude,
+    pub before_equalization: IqPair,
+    pub after_equalization: IqPair,
+    pub reference_iq: Option<IqPair>,
     /// Actual post-descrambling receiver values; protected streams have none.
     pub llrs: Vec<f64>,
 }
@@ -56,8 +58,8 @@ pub struct FullLoopCell {
 #[derive(Serialize)]
 #[non_exhaustive]
 pub struct FullLoopCellBounds {
-    pub first_bin: u16,
-    pub last_bin: u16,
+    pub first_bin: SubcarrierIdx,
+    pub last_bin: SubcarrierIdx,
     pub first_symbol: u64,
     pub last_symbol: u64,
 }

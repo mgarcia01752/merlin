@@ -110,6 +110,7 @@ fn rejected_gate_allocation_preserves_the_existing_application_baseline() {
     }
 }
 
+/// Captures cancellation and budget state when the dispatch control is dropped.
 struct ControlWitness {
     budget: RetentionBudget,
     cancelled: Arc<AtomicUsize>,

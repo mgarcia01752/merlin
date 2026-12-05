@@ -460,6 +460,7 @@ dependencies = [
  "docsis-ofdm-fec",
  "docsis-ofdma",
  "merlin-api",
+ "merlin-dsp",
  "pnm-input",
 ]
 

@@ -22,11 +22,14 @@ use std::{collections::BTreeMap, sync::Arc};
 /// Frozen passive inspection of one explicitly advertised IUC.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct BasicProfileInspection {
-    pub(super) iuc: u8,
+    pub(super) iuc: crate::types::IntervalUsageCode,
     json: Arc<str>,
 }
 impl BasicProfileInspection {
-    pub(super) fn from_record(iuc: u8, record: &impl Serialize) -> ApiResult<Self> {
+    pub(super) fn from_record(
+        iuc: crate::types::IntervalUsageCode,
+        record: &impl Serialize,
+    ) -> ApiResult<Self> {
         let json = crate::api::bounded_json(record, MAX_CONFIGURATION_DOCUMENT_BYTES)?;
         Ok(Self {
             iuc,
@@ -162,15 +165,16 @@ fn origins(
     result
 }
 
+/// Exposes a Basic profile's selected IUC, physical allocation and modulation assignments.
 #[derive(Serialize)]
 struct Inspection<'a> {
     template: &'static str,
     source_kind: &'static str,
-    iuc: u8,
-    selected_iuc: u8,
+    iuc: crate::types::IntervalUsageCode,
+    selected_iuc: crate::types::IntervalUsageCode,
     assigned_iucs: &'a [u8],
     advertised_iucs: &'a [u8],
-    spacing_hz: u32,
+    spacing_hz: merlin_dsp::types::rf::CarrierSpacingHz,
     fft_bins: usize,
     carriers_per_minislot: usize,
     origin_hz: u32,

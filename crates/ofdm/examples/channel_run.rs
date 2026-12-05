@@ -12,6 +12,7 @@ use docsis_ofdm_fec::{
     SimulationError,
 };
 use std::time::Duration;
+/// Receives no events when the example disables stage observation.
 struct UnusedObserver;
 impl ProbeObserver for UnusedObserver {
     /// Accepts no events when the example's probe is disabled.

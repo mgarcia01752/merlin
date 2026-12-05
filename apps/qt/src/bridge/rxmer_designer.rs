@@ -31,6 +31,7 @@ use std::{
         mpsc, Arc,
     },
 };
+/// Owns the delivery, cancellation and progress handles for a capture design batch.
 pub(super) struct Work {
     receiver: DeliveryReceiver<Result<Box<Retained<Vec<Capture>>>, WorkerFailure>>,
     cancel: Arc<Retained<AtomicBool>>,
@@ -40,6 +41,7 @@ pub(super) struct Work {
 }
 
 // Preserve the source charge until the independently admitted editor owns the data.
+/// Holds the batch metadata and source reservation until the captures can be installed.
 struct StagedBatch {
     metadata: Value,
     _source: Option<RetentionReservation>,

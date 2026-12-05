@@ -34,6 +34,7 @@ fn basic_error(cause: api::BasicOfdmaError) -> PyErr {
     .unwrap_or_else(|error| error)
 }
 
+/// Exposes the admitted Basic OFDMA recipe and its generated configuration.
 #[pyclass(frozen, module = "merlin.upstream", name = "BasicOfdmaConfiguration")]
 pub(crate) struct PyBasic(pub(crate) api::BasicOfdmaConfiguration);
 
@@ -81,7 +82,11 @@ impl PyBasic {
     /// A new recipe retaining all original bytes outside the selected-IUC token.
     /// # Errors
     /// Raises BasicOfdmaError when the profile, assignment or grant cannot be admitted.
-    fn with_selected_iuc(&self, py: Python<'_>, iuc: u8) -> PyResult<Self> {
+    fn with_selected_iuc(
+        &self,
+        py: Python<'_>,
+        iuc: merlin::upstream::IntervalUsageCode,
+    ) -> PyResult<Self> {
         py.detach(|| self.0.with_selected_iuc(iuc))
             .map(Self)
             .map_err(basic_error)
@@ -94,13 +99,18 @@ impl PyBasic {
     /// Owned native profile and geometry snapshot.
     /// # Errors
     /// Raises BasicOfdmaError when Rust cannot inspect the requested IUC.
-    fn inspect_profile(&self, py: Python<'_>, iuc: u8) -> PyResult<PyInspection> {
+    fn inspect_profile(
+        &self,
+        py: Python<'_>,
+        iuc: merlin::upstream::IntervalUsageCode,
+    ) -> PyResult<PyInspection> {
         py.detach(|| self.0.inspect_profile(iuc))
             .map(PyInspection)
             .map_err(basic_error)
     }
 }
 
+/// Returns the native interpretation of one Basic burst profile.
 #[pyclass(frozen, module = "merlin.upstream", name = "BasicProfileInspection")]
 pub(crate) struct PyInspection(pub(super) api::BasicProfileInspection);
 

@@ -18,6 +18,7 @@ const PILOT_DISPLAY_BINS: usize = 256;
 // 25 kHz width and longest 50 kHz frame as independent bounds (16 × 36).
 const PILOT_DETAIL_DISPLAY_BINS: usize = 576;
 
+/// Selects an overview or detail window in the upstream pilot allocation.
 #[derive(Clone, Copy, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct PilotViewport {
@@ -31,6 +32,7 @@ struct PilotViewport {
     detail_minislot: Option<usize>,
 }
 
+/// Groups overview and detail displays with their selected minislot.
 struct PilotViews {
     overview: Value,
     detail: Value,
@@ -61,7 +63,7 @@ impl PilotViewport {
         self,
         source: &Simulation,
         us: &UsConfiguration,
-        iuc: u8,
+        iuc: merlin::upstream::IntervalUsageCode,
     ) -> Result<PilotViews, String> {
         if self.detail_carrier.is_some() && self.detail_minislot.is_some() {
             return Err("Select one physical carrier or one logical minislot.".into());
@@ -144,11 +146,12 @@ impl PilotViewport {
     }
 }
 
+/// Selects the IUC and information requested from the configuration workspace.
 #[derive(Clone, Copy, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(in crate::upstream::workbench) struct Request {
     #[serde(default)]
-    iuc: Option<u8>,
+    iuc: Option<merlin::upstream::IntervalUsageCode>,
     #[serde(default)]
     validate: bool,
     #[serde(default)]

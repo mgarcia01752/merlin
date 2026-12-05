@@ -7,6 +7,7 @@ use super::*;
 use crate::profile_capture::PyProfileCapture;
 use pyo3::types::PySequence;
 
+/// Holds the prepared downstream requests for the selected modulation profiles.
 #[pyclass(from_py_object, frozen, module = "merlin", name = "FullLoopSweepPlan")]
 #[derive(Clone)]
 pub(crate) struct PyFullLoopSweepPlan(api::FullLoopSweepPlan);

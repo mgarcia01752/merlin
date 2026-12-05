@@ -160,7 +160,7 @@ impl MeasurementSequence {
     /// epoch, coverage and playback-mode errors otherwise.
     pub fn from_capture(
         capture: &super::ProfileCapture,
-        profile_id: u8,
+        profile_id: crate::types::ProfileId,
         transmission: &TransmissionConfiguration,
         captures: Vec<RxMer>,
         options: MeasurementSequenceOptions,
@@ -271,7 +271,7 @@ impl TransmissionConfiguration {
     pub fn check_response_capture(
         &self,
         capture: &super::ProfileCapture,
-        profile_id: u8,
+        profile_id: crate::types::ProfileId,
         response: Option<&ChannelEstimate>,
         tolerance: AssociationTolerance,
     ) -> ApiResult<()> {

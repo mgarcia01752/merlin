@@ -4,9 +4,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 //! Validate preserved PyPNM resources and embed normalized QAM tables at build time.
+use merlin_dsp::types::qam::{ConstellationOrder, LatticeSite};
 use std::{collections::BTreeSet, env, fmt::Write, fs, path::PathBuf};
 
-const SUPPORTED_ORDERS: [u16; 12] = [2, 4, 16, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384];
+const SUPPORTED_ORDERS: [ConstellationOrder; 12] =
+    [2, 4, 16, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384];
 
 /// Generates static reference points; runtime decoding needs no text files.
 /// # Returns
@@ -32,7 +34,7 @@ pub(super) fn generate() {
         let energy = scales.iter().find(|entry| entry.0 == bits).unwrap().1;
         assert!(energy.is_finite() && energy > 0.0);
         let text = fs::read_to_string(root.join(format!("{order}QAM_table.txt"))).unwrap();
-        let points: Vec<(i16, i16)> = text
+        let points: Vec<LatticeSite> = text
             .lines()
             .filter(|line| !line.trim().is_empty())
             .map(|line| {

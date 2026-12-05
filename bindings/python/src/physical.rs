@@ -52,7 +52,7 @@ impl PyTransmission {
         &self,
         py: Python<'_>,
         capture: &PyProfileCapture,
-        profile_id: u8,
+        profile_id: merlin::downstream::EncodedProfileId,
         channel_symbol: u64,
         start: usize,
         count: usize,

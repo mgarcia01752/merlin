@@ -91,6 +91,7 @@ pub(crate) fn curve(x: &[f64], values: &[Option<f64>], axis: &str, coordinate: &
         .collect();
     json!({"available":!points.is_empty(),"points":points,"x_ticks":x_ticks,"y_ticks":y_ticks,"axis_label":axis,"frequency_label":coordinate})
 }
+/// Selects a response snapshot, display metric and propagation velocity setting.
 #[derive(Deserialize)]
 #[serde(default, deny_unknown_fields)]
 struct ResponseQuery {

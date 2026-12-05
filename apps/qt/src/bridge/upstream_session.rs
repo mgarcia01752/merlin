@@ -16,9 +16,11 @@ use cxx_qt_lib::QString;
 pub mod bridge {
     unsafe extern "C++" {
         include!("cxx-qt-lib/qstring.h");
+        /// Carries Qt UTF-16 text across the native bridge.
         type QString = cxx_qt_lib::QString;
     }
     extern "RustQt" {
+        /// Routes upstream execution and instrument requests to the current session.
         #[qobject]
         #[qml_element]
         type UpstreamSession = super::UpstreamSessionRust;

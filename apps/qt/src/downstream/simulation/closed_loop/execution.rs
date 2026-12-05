@@ -37,13 +37,17 @@ const PREVIEW_TIMEOUT: Duration = Duration::from_secs(20);
 // shared between the foreground editor and its single passive worker.
 const PREVIEW_REPLY_SLOTS: usize = 1;
 const CANCELLATION_ROOTS: usize = 1;
+/// Owns the bounded execution plans indexed by downstream profile ID.
 type Rows = Retained<Vec<(u8, ExecutionPlan)>>;
+/// Couples candidate plan rows to their prepared request and sweep plan.
 struct Candidate {
     rows: Rows,
     request: SharedRequest,
     plan: SharedPlan,
 }
+/// Delivers a prepared execution candidate or its worker failure.
 type Reply = Result<Candidate, WorkerFailure>;
+/// Tracks an asynchronous plan request and the session authorized to accept it.
 struct Pending {
     key: SessionKey,
     apply: bool,
@@ -53,6 +57,7 @@ struct Pending {
     receiver: DeliveryReceiver<Reply>,
 }
 
+/// Keeps the pending plan, applied rows and draft preview for Simulation Control.
 #[derive(Default)]
 pub(super) struct Editor {
     pending: Option<Pending>,

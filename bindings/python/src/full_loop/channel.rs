@@ -31,7 +31,7 @@ impl PyFullLoopResult {
         max_averages: usize,
         start: usize,
         count: usize,
-        rbw_hz: Option<u32>,
+        rbw_hz: Option<merlin::common::rf::ResolutionBandwidthHz>,
         window: Option<&str>,
         beta: Option<f64>,
     ) -> PyResult<Py<PyAny>> {
@@ -80,7 +80,7 @@ impl PyFullLoopResult {
         max_averages: usize,
         start: usize,
         count: usize,
-        rbw_hz: Option<u32>,
+        rbw_hz: Option<merlin::common::rf::ResolutionBandwidthHz>,
         window: Option<&str>,
         beta: Option<f64>,
     ) -> PyResult<Py<PyAny>> {

@@ -20,6 +20,7 @@ const ORIGINAL_BYTES: &[u8] = b"original accepted project";
 const REPLACEMENT_BYTES: &[u8] = b"\0\xffreplacement\n";
 static NEXT_DIRECTORY: AtomicUsize = AtomicUsize::new(0);
 
+/// Owns the temporary file directory for this test.
 struct TestDirectory {
     path: PathBuf,
 }

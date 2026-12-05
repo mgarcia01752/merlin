@@ -18,6 +18,7 @@ pub use limits::RxMerDesignLimits;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
+/// Selects the flat or captured reference from which a saved design was generated.
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(tag = "mode", rename_all = "snake_case", deny_unknown_fields)]
 enum Baseline {
@@ -31,6 +32,7 @@ enum Baseline {
         original: Stored,
     },
 }
+/// Reads the recipe, baseline and capture position used to regenerate designed RxMER.
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct RecipeInput {

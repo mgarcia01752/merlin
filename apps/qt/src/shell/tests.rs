@@ -9,8 +9,10 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 // Deliberately ample for these tiny fixed-size fixtures, not a production policy.
 const FIXTURE_BUDGET_BYTES: usize = 4096;
+/// Uses unequal fixed-size payloads to exercise independent direction ownership.
 type Sessions = ShellSessions<[u8; 4], [u8; 12], [u8; 8], [u8; 16]>;
 
+/// Counts cancellation requests delivered to the test run control.
 #[derive(Default)]
 struct CancellationCounter(AtomicUsize);
 
@@ -645,6 +647,7 @@ fn foreign_owner_destruction_never_cancels_another_sessions_worker() {
 
 #[test]
 fn retained_payload_is_destroyed_before_its_byte_reservation_is_released() {
+    /// Records the budget visible when a test session value is dropped.
     struct DropProbe {
         budget: RetentionBudget,
         observed: Arc<AtomicUsize>,

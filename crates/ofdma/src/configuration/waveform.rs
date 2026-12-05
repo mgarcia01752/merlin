@@ -16,7 +16,7 @@ use merlin_api::{
 use serde::{Deserialize, Serialize};
 
 /// Fixed upstream sample rate, in samples per second.
-pub const SAMPLE_RATE_HZ: u32 = 102_400_000;
+pub const SAMPLE_RATE_HZ: merlin_dsp::types::rf::SampleRateHz = 102_400_000;
 
 /// Ordinary coaxial upstream numerology; RFoG requires separate admission.
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -80,7 +80,11 @@ impl Numerology {
     ///
     /// A zero-loaded slot has no pilot family. Ordinary patterns are
     /// specified by PHY I20 §§7.4.16 and 8.2.3 across the whole channel.
-    pub(crate) fn pilot_family(self, loading: u8, pattern: u8) -> PhyResult<Option<bool>> {
+    pub(crate) fn pilot_family(
+        self,
+        loading: merlin_dsp::types::qam::BitsPerSymbol,
+        pattern: u8,
+    ) -> PhyResult<Option<bool>> {
         if loading == 0 {
             return if pattern == 0 {
                 Ok(None)
@@ -107,7 +111,7 @@ impl Numerology {
     /// Returns subcarrier spacing in integer hertz.
     ///
     /// The sample clock remains 102.4 MHz for both modes.
-    pub fn spacing_hz(self) -> u32 {
+    pub fn spacing_hz(self) -> merlin_dsp::types::rf::CarrierSpacingHz {
         SAMPLE_RATE_HZ / self.fft_len() as u32
     }
 }
@@ -202,7 +206,7 @@ impl Waveform {
     /// Returns configured encompassed bandwidth in hertz.
     ///
     /// Exclusions and loading do not reduce this reported bandwidth.
-    pub fn bandwidth_hz(&self) -> u32 {
+    pub fn bandwidth_hz(&self) -> merlin_dsp::types::rf::ChannelBandwidthHz {
         self.bandwidth_hz
     }
     /// Returns nominal symbol stride N+C in sample ticks.

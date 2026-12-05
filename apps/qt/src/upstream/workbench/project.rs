@@ -14,6 +14,7 @@ use crate::{
 };
 use std::path::{Path, PathBuf};
 
+/// Tracks upstream file status, current destination and any pending replacement.
 #[derive(Default)]
 pub(super) struct Files {
     created_blank: Option<crate::shell::SessionKey>,
@@ -22,16 +23,19 @@ pub(super) struct Files {
     intent: Option<Intent>,
 }
 
+/// Couples an expected project revision with the requested replacement.
 struct Intent {
     expected: ProjectSnapshot,
     kind: IntentKind,
 }
+/// Selects a new session, file open or previously prepared project.
 enum IntentKind {
     New,
     Open(ProjectPath),
     Prepared(Box<Retained<Opened>>),
 }
 
+/// Reports the progress or outcome of an upstream file action.
 #[derive(Clone, Copy, Default)]
 enum Status {
     #[default]
@@ -45,10 +49,12 @@ enum Status {
     Rejected,
 }
 
+/// Identifies the destination of a successful upstream save.
 pub(super) struct Written {
     pub(super) path: ProjectPath,
 }
 
+/// Holds a prepared upstream session and its optional source path.
 pub(crate) struct Opened {
     pub(crate) session: PreparedSession,
     pub(crate) path: Option<ProjectPath>,

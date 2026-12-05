@@ -16,12 +16,14 @@ use serde_json::{json, Value};
 /// Bound a compiled destination before copying Qt UTF-16 text.
 pub(crate) const MAX_INSTRUMENT_KIND_CHARACTERS: isize = 16;
 
+/// Associates an instrument display with its session revision and optional run.
 pub(super) struct Observation {
     pub(super) key: SessionKey,
     pub(super) run: Option<RunToken>,
     pub(super) display: Retained<instruments::Display>,
 }
 
+/// Identifies the query and run to which an instrument reply belongs.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Context {

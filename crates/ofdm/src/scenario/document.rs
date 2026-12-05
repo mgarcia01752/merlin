@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ScenarioDocument {
-    pub schema_version: u32,
+    pub schema_version: merlin_api::types::SchemaVersion,
     pub protocol: ProtocolScope,
     pub frames: Vec<RxMerFrame>,
     #[serde(default)]

@@ -59,6 +59,7 @@ impl<Writer: Write> JsonlProbeExporter<Writer> {
         Ok(self.writer)
     }
 }
+/// Collects bytes of one bounded test-point record before writing it.
 struct RecordBuffer(Vec<u8>);
 impl Write for RecordBuffer {
     /// Extends one record buffer while reserving space for its final newline.
@@ -103,6 +104,7 @@ impl<Writer: Write> ProbeObserver for JsonlProbeExporter<Writer> {
                 "Probe export is closed after failure.",
             ));
         }
+        /// Associates a borrowed probe event with the serialization schema revision.
         #[derive(serde::Serialize)]
         struct Envelope<'event, 'data> {
             schema_version: u8,

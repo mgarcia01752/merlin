@@ -26,6 +26,7 @@ use sha2::{Digest, Sha256};
 /// One octet is written as two hexadecimal digits in a persisted SHA-256.
 const HEX_DIGITS_PER_BYTE: usize = 2;
 
+/// Identifies the selected measurement baseline by source kind, ID and checksum.
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Binding {
@@ -104,6 +105,7 @@ impl Binding {
     }
 }
 
+/// Distinguishes measured and synthetic baselines for an upstream RxMER design.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub(super) enum SourceKind {

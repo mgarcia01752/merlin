@@ -337,6 +337,7 @@ fn failed_probe_export_retains_already_classified_pairs_and_scientific_totals() 
         },
         SimulationError,
     };
+    /// Rejects test-point exports to exercise the constellation collector's error path.
     struct FailedExport;
     impl ProbeObserver for FailedExport {
         fn observe(&mut self, _event: &ProbeEvent<'_>) -> Result<(), SimulationError> {

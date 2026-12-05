@@ -11,7 +11,7 @@ use serde::Serialize;
 /// Complete finite window coefficient snapshot on the existing transmitter sample clock.
 #[derive(Serialize)]
 pub struct SymbolWindow {
-    pub sample_rate_hz: u32,
+    pub sample_rate_hz: merlin_dsp::types::rf::SampleRateHz,
     pub fft_samples: usize,
     pub prefix_samples: usize,
     pub roll_off_samples: usize,

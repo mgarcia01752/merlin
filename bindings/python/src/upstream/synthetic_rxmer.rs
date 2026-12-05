@@ -7,6 +7,7 @@ use super::error;
 use merlin::upstream::inputs::{SyntheticRxmerCapture, MAX_SYNTHETIC_RXMER_REQUEST_BYTES};
 use pyo3::{prelude::*, types::PyBytes};
 
+/// Owns a generated CMTS RxMER capture and its native export data.
 #[pyclass(
     from_py_object,
     frozen,

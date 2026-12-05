@@ -5,17 +5,22 @@
  */
 //! Passive nearest-symbol geometry expressed in a mapper's unit reference plane.
 
+use crate::types::qam::{
+    BoundaryParameter, DecisionSegment, IqPair, MapperBounds, RmsEvmPercent, SquaredIqTotal,
+    SumOfSquaredIqError, SumOfSquaredReferenceIq,
+};
+
 /// One nearest-symbol edge at `origin + direction * t`. Absent bounds extend to infinity.
 #[derive(Debug, serde::Serialize)]
 pub struct DecisionBoundary {
     /// Point on the bisector in normalized I/Q.
-    pub origin: [f64; 2],
+    pub origin: IqPair,
     /// Direction along the edge.
-    pub direction: [f64; 2],
+    pub direction: IqPair,
     /// First parameter on the edge, if bounded.
-    pub minimum: Option<f64>,
+    pub minimum: Option<BoundaryParameter>,
     /// Last parameter on the edge, if bounded.
-    pub maximum: Option<f64>,
+    pub maximum: Option<BoundaryParameter>,
 }
 
 // Adapted from the pinned PNM decision-boundary viewport clipper.
@@ -26,11 +31,7 @@ impl DecisionBoundary {
     /// # Returns
     /// Two finite endpoints, or None for invalid bounds, a missing intersection
     /// or a point-only contact. Clipping adds no artificial symbol boundaries.
-    pub fn clipped(
-        &self,
-        lower: crate::ComplexSample,
-        upper: crate::ComplexSample,
-    ) -> Option<[crate::ComplexSample; 2]> {
+    pub fn clipped(&self, lower: IqPair, upper: IqPair) -> Option<DecisionSegment> {
         if !lower
             .into_iter()
             .chain(upper)
@@ -65,7 +66,7 @@ impl DecisionBoundary {
         if !minimum.is_finite() || !maximum.is_finite() || minimum >= maximum {
             return None;
         }
-        let point = |parameter: f64| {
+        let point = |parameter: BoundaryParameter| {
             [
                 (self.origin[0] + self.direction[0] * parameter).clamp(lower[0], upper[0]),
                 (self.origin[1] + self.direction[1] * parameter).clamp(lower[1], upper[1]),
@@ -83,8 +84,8 @@ impl DecisionBoundary {
 /// Finite I/Q segments. Shared strip seams contribute at most one horizontal edge.
 pub fn display_segments(
     edges: &[DecisionBoundary],
-    regions: &[[[f64; 2]; 2]],
-) -> Vec<[[f64; 2]; 2]> {
+    regions: &[MapperBounds],
+) -> Vec<DecisionSegment> {
     let mut result = Vec::new();
     for edge in edges {
         let mut segments: Vec<_> = regions
@@ -118,11 +119,53 @@ pub fn display_segments(
 /// # Returns
 /// RMS EVM in percent, including zero for perfect agreement. Missing reference
 /// power, invalid energies and unrepresentable results yield None.
-pub fn rms_evm_percent(reference_energy: f64, error_energy: f64) -> Option<f64> {
+pub fn rms_evm_percent(
+    reference_energy: SquaredIqTotal,
+    error_energy: SquaredIqTotal,
+) -> Option<RmsEvmPercent> {
+    measured_rms_evm(
+        SumOfSquaredReferenceIq::from_total(reference_energy),
+        SumOfSquaredIqError::from_total(error_energy),
+    )
+}
+
+/// Computes RMS EVM from the reference symbols and their corresponding errors.
+/// # Arguments
+/// * `reference`, `error` - Squared I/Q sums from the same matched population.
+/// # Returns
+/// Percent, or None for missing reference power or an unrepresentable result.
+/// A zero error on a positive reference yields zero.
+/// ```compile_fail,E0308
+/// use merlin_dsp::{qam::measured_rms_evm, types::qam::{SumOfSquaredReferenceIq, SumOfSquaredIqError}};
+/// let reference = SumOfSquaredReferenceIq::default();
+/// let error = SumOfSquaredIqError::default();
+/// measured_rms_evm(error, reference);
+/// ```
+pub fn measured_rms_evm(
+    reference: SumOfSquaredReferenceIq,
+    error: SumOfSquaredIqError,
+) -> Option<RmsEvmPercent> {
+    let reference_energy = reference.total();
+    let error_energy = error.total();
     const PERCENT_PER_UNIT: f64 = 100.0;
     if !reference_energy.is_finite() || reference_energy <= 0.0 || error_energy < 0.0 {
         return None;
     }
     let percent = error_energy.sqrt() / reference_energy.sqrt() * PERCENT_PER_UNIT;
     percent.is_finite().then_some(percent)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reference_and_error_sums_count_distinct_contributions() {
+        let reference = SumOfSquaredReferenceIq::default().including([3.0, 4.0]);
+        let error = SumOfSquaredIqError::default().including([3.0, 3.0], [3.0, 4.0]);
+        assert_eq!(reference.total(), 25.0);
+        assert_eq!(error.total(), 1.0);
+        assert_eq!(measured_rms_evm(reference, error), Some(20.0));
+        assert_eq!(rms_evm_percent(25.0, 1.0), Some(20.0));
+    }
 }

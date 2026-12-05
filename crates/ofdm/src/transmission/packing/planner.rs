@@ -14,6 +14,7 @@ use crate::{
 };
 use std::collections::VecDeque;
 
+/// Describes tentative payload cells and control entries before committing symbol packing.
 pub(super) struct Preview {
     pub cells: Vec<PackedCell>,
     pub entries: Vec<NcpPlanEntry>,

@@ -11,6 +11,7 @@ use docsis_ofdm_fec::{
     transmission::{layout::CarrierLayoutSettings, SubcarrierSpacing, TransmissionSettings},
     SimulationError,
 };
+/// Receives no events when the example disables stage observation.
 struct UnusedObserver;
 impl ProbeObserver for UnusedObserver {
     /// Accepts no data when the example's probe is disabled.

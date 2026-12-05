@@ -27,6 +27,7 @@ fn quantities(
 
 #[test]
 fn exclusive_payload_and_guard_transfer_keeps_charge_through_payload_destruction() {
+    /// Checks retention state when its test object is destroyed.
     struct Probe {
         budget: RetentionBudget,
         dropped: Arc<AtomicBool>,
@@ -209,6 +210,7 @@ fn queued_and_replaced_aliases_keep_every_charge_until_final_drop() {
 
 #[test]
 fn data_destructor_and_unwind_release_all_quantities_in_order() {
+    /// Checks whether the expected budget was still reserved during destruction.
     struct ObservedDrop {
         budget: RetentionBudget,
         expected: RetainedResources,
@@ -244,6 +246,7 @@ fn data_destructor_and_unwind_release_all_quantities_in_order() {
 
 #[test]
 fn paused_cancel_rejected_replacement_and_destroyed_owner_keep_all_charges() {
+    /// Counts cancellation requests delivered to the test run control.
     #[derive(Default)]
     struct CancellationCounter(AtomicUsize);
 

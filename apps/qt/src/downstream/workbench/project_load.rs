@@ -83,11 +83,13 @@ pub(crate) struct AdoptedProject {
     pub(crate) metadata: Box<Retained<Value>>,
 }
 
+/// Distinguishes data retained for an opened project from a newly created one.
 enum MetadataKind {
     Opened,
     Created,
 }
 
+/// Holds an admitted downstream project and the revisions it may replace.
 pub(crate) struct PreparedProject {
     pub path: Option<ProjectPath>,
     accepted: AcceptedState,
@@ -473,6 +475,7 @@ const LOADER_BUSY_MESSAGE: &str = "A workbench is already loading.";
 // One loader completion; independent of scientific progress callback capacity.
 const LOADER_COMPLETION_CAPACITY: usize = 1;
 
+/// Identifies which direction or file operation the prepared product belongs to.
 enum LoadCandidate {
     Combined(Box<combined::Prepared>),
     Downstream(Box<PreparedProject>),
@@ -480,6 +483,7 @@ enum LoadCandidate {
     Saved(Box<Retained<save::Saved>>),
 }
 
+/// Owns cancellation, stage and result delivery for a project operation.
 struct Job {
     receiver: DeliveryReceiver<Result<Option<LoadCandidate>, WorkerFailure>>,
     cancelled: Arc<Retained<AtomicBool>>,

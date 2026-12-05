@@ -5,6 +5,7 @@
 //! One test process owns its logger; library setup must not claim global state.
 use fec_codec::plc::PlcFecCodec;
 use std::sync::Mutex;
+/// Collects log levels and messages emitted during the FEC logging test.
 struct Recorder(Mutex<Vec<(log::Level, String)>>);
 static RECORDS: Recorder = Recorder(Mutex::new(Vec::new()));
 impl log::Log for Recorder {

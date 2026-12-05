@@ -36,11 +36,13 @@ pub struct WorkerTerminal<E> {
     _delivery: RetentionReservation,
 }
 
+/// Keeps terminal status with the lease to release after delivery.
 struct KnownTerminal<E> {
     status: WorkerStatus<E>,
     lease: Option<RunLease>,
 }
 
+/// Carries a token-scoped worker message or a terminal outcome.
 enum Completion<T, E> {
     Message { token: RunToken, value: T },
     Terminal(KnownTerminal<E>),
@@ -53,6 +55,7 @@ pub struct WorkerSender<T, E> {
     _buffer: RetentionReservation,
 }
 
+/// Reserves storage and delivery permits before the worker starts.
 struct MessageInventory<T, E> {
     permits: Box<[DeliveryPermit<Completion<T, E>>]>,
     buffer: RetentionReservation,
@@ -84,6 +87,7 @@ pub struct PreparedWorker<Input, T, E> {
 // The recoverable lease/input slot is one real Arc pointee, separate from channel.
 const RECOVERY_SLOT_SHARED_ROOTS: usize = 1;
 
+/// Shares a run lease and input until the worker takes ownership.
 type PendingInput<Input> = Arc<Retained<Mutex<Option<(RunLease, Input)>>>>;
 
 /// Failed thread admission preserves the original lease for host acknowledgement.

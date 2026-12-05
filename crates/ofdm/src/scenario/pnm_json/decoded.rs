@@ -11,13 +11,14 @@ use crate::{
 };
 use serde::Deserialize;
 
+/// Reads the format identity, revision and capture timestamp of a decoded PNM file.
 #[derive(Deserialize)]
 pub(super) struct Header {
     pub file_type: String,
     pub file_type_version: u8,
     pub major_version: u8,
     pub minor_version: u8,
-    pub capture_time: u32,
+    pub capture_time: merlin_api::types::CaptureTime,
 }
 impl Header {
     /// Checks the supported current decoded capture identity.
@@ -38,13 +39,14 @@ impl Header {
         Ok(())
     }
 }
+/// Identifies the device, channel and physical frequency grid of a capture.
 #[derive(Deserialize)]
 pub(super) struct Grid {
     mac_address: String,
     channel_id: u8,
-    subcarrier_zero_frequency: u32,
+    subcarrier_zero_frequency: merlin_dsp::types::rf::FrequencyHz,
     first_active_subcarrier_index: u16,
-    subcarrier_spacing: u32,
+    subcarrier_spacing: merlin_dsp::types::rf::CarrierSpacingHz,
 }
 impl Grid {
     /// Converts decoded header coordinates without modifying them.
@@ -82,6 +84,7 @@ impl Grid {
         })
     }
 }
+/// Reads nullable downstream MER values and their declared units and count.
 #[derive(Deserialize)]
 pub(super) struct Rxmer {
     #[serde(rename = "pnm_header")]
@@ -92,6 +95,7 @@ pub(super) struct Rxmer {
     pub value_units: String,
     pub values: Vec<Option<f64>>,
 }
+/// Reads nullable complex channel coefficients and their declared count.
 #[derive(Deserialize)]
 pub(super) struct Channel {
     #[serde(rename = "pnm_header")]
@@ -101,6 +105,7 @@ pub(super) struct Channel {
     pub data_length: usize,
     pub iq: Vec<Option<IqPair>>,
 }
+/// Reads the captured modulation profiles and their common measurement header.
 #[derive(Deserialize)]
 pub(super) struct ProfileDocument {
     #[serde(rename = "pnm_header")]
@@ -110,17 +115,19 @@ pub(super) struct ProfileDocument {
     pub num_profiles: usize,
     pub profiles: Vec<Profile>,
 }
+/// Identifies one captured profile and its carrier assignments.
 #[derive(Deserialize)]
 pub(super) struct Profile {
-    pub profile_id: u8,
+    pub profile_id: crate::types::ProfileId,
     pub schemes: Vec<Scheme>,
 }
+/// Describes a decoded modulation assignment from the captured profile.
 #[derive(Deserialize)]
 pub(super) struct Scheme {
     pub schema_type: String,
     pub num_subcarriers: usize,
     pub modulation_order_code: u8,
     pub modulation_order: String,
-    pub bit_loading: Option<u8>,
+    pub bit_loading: Option<merlin_dsp::types::qam::BitsPerSymbol>,
     pub carrier_type: CarrierType,
 }

@@ -40,7 +40,7 @@ pub struct WindowAcquisition {
     pub calibration: merlin_dsp::spectrum::WindowCalibration,
     pub window: &'static str,
     pub window_samples: usize,
-    pub requested_rbw_hz: u32,
+    pub requested_rbw_hz: merlin_dsp::types::rf::ResolutionBandwidthHz,
 }
 
 /// Existing PSD with explicit electrical units and full-band power independent of viewport.
@@ -55,9 +55,9 @@ pub struct ChannelSpectrum {
     pub bucket_units: &'static str,
     /// None means relative units; no electrical reference is inferred from the samples.
     pub millivolts_squared_per_unit: Option<f64>,
-    pub sample_rate_hz: u32,
-    pub zero_frequency_hz: u32,
-    pub spacing_hz: u32,
+    pub sample_rate_hz: merlin_dsp::types::rf::SampleRateHz,
+    pub zero_frequency_hz: merlin_dsp::types::rf::FrequencyHz,
+    pub spacing_hz: merlin_dsp::types::rf::FftBinSpacingHz,
     pub fft_samples: usize,
     pub averages: usize,
     pub equivalent_noise_bandwidth_hz: f64,

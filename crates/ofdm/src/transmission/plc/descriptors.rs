@@ -219,7 +219,7 @@ pub struct DescriptorTlv {
 pub struct ParsedDescriptor {
     pub channel_id: ChannelId,
     pub change_count: u8,
-    pub profile_id: Option<u8>,
+    pub profile_id: Option<crate::types::ProfileId>,
     pub tlvs: Vec<DescriptorTlv>,
 }
 /// Parses bounded OCD/DPD fixed fields and range TLVs after packet CRC validation.

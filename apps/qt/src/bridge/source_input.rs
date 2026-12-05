@@ -13,9 +13,11 @@ use model::SourceModel;
 pub mod bridge {
     unsafe extern "C++" {
         include!("cxx-qt-lib/qstring.h");
+        /// Carries Qt UTF-16 text across the native bridge.
         type QString = cxx_qt_lib::QString;
     }
     extern "RustQt" {
+        /// Exposes source selection, PRBS parameters and file admission to QML.
         #[qobject]
         #[qml_element]
         type SourceInput = super::SourceInputRust;

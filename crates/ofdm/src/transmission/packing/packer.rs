@@ -15,6 +15,7 @@ use crate::{
 };
 use std::collections::VecDeque;
 
+/// Stores mapped labels and the next unread position for one queued codeword.
 pub(super) struct QueuedWord {
     pub id: CodewordId,
     pub labels: Vec<SymbolLabel>,

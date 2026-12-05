@@ -9,6 +9,7 @@ mod error;
 mod execution;
 mod payload;
 mod retention;
+pub mod types;
 pub use control::{Cancellation, RunControl};
 pub use error::ErrorCode;
 pub use execution::{ExecutionPlan, ExecutionPolicy, ExecutionProgress};

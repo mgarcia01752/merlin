@@ -27,6 +27,7 @@ const OPEN_NOFOLLOW: i32 = 0x20000;
 const OPEN_DIRECTORY: i32 = 0x10000;
 const OPEN_NONBLOCK: i32 = 0x800;
 
+/// Pins the version, download URL, length and checksum of the installer.
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Plan {
@@ -59,6 +60,7 @@ impl Plan {
     }
 }
 
+/// Owns the staging directory used for the downloaded installer.
 struct Directory(PathBuf);
 impl Directory {
     fn new() -> Result<Self, String> {

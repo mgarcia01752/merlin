@@ -14,7 +14,11 @@ const AMPLITUDE_DECIBEL_FACTOR: f64 = 20.0;
 /// * `length`, `spacing_hz` - Original even FFT dimension and physical carrier spacing.
 /// # Returns
 /// Baseband frequency without guessing any absolute RF origin or compacting excluded bins.
-pub(super) fn frequency_hz(carrier: usize, length: usize, spacing_hz: u32) -> f64 {
+pub(super) fn frequency_hz(
+    carrier: usize,
+    length: usize,
+    spacing_hz: merlin_dsp::types::rf::CarrierSpacingHz,
+) -> f64 {
     (carrier as f64 - length as f64 / 2.0) * f64::from(spacing_hz)
 }
 

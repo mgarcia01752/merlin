@@ -29,7 +29,7 @@ impl Prbs15 {
     /// Loads `seed` bits 0..14 at absolute source position zero.
     ///
     /// Returns independent idle state; rejects zero and values above 32767.
-    pub fn new(seed: u16) -> PhyResult<Self> {
+    pub fn new(seed: merlin_dsp::prbs15::PrbsSeed) -> PhyResult<Self> {
         if seed == 0 || seed > merlin_dsp::common::constants::PRBS15_MAX_SEED {
             return Err(invalid("source.seed"));
         }

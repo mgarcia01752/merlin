@@ -11,6 +11,7 @@ pub(crate) const PROJECT: &str = "https://github.com/mgarcia01752/merlin";
 const ENDPOINT: &str = "https://api.github.com/repos/mgarcia01752/merlin/releases/latest";
 const MAX_RESPONSE: u64 = 1_048_576;
 
+/// Reads release eligibility, tag, page and available assets from the update feed.
 #[derive(Deserialize)]
 struct Release {
     draft: bool,
@@ -19,6 +20,7 @@ struct Release {
     html_url: String,
     assets: Vec<Asset>,
 }
+/// Identifies a downloadable artifact by name, URL, length and optional digest.
 #[derive(Deserialize)]
 struct Asset {
     name: String,

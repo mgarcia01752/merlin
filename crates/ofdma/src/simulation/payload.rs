@@ -7,6 +7,7 @@ use super::GrantReport;
 use crate::{grant::GrantPlan, resources::ResourcePlan};
 use merlin_api::{ExecutionPolicy, ExecutionProgress};
 
+/// Counts meaningful, fill, padding, parity and coded bits in one allocated symbol.
 #[derive(Clone, Default)]
 pub(super) struct SymbolCoverage {
     meaningful: usize,

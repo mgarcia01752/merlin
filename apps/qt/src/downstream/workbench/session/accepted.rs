@@ -10,12 +10,15 @@ use merlin::downstream::{ChannelEstimate, ProfileCapture, SourceInput};
 use serde_json::Value;
 use std::{borrow::Borrow, collections::BTreeMap, mem::size_of, ops::Deref, sync::Arc};
 
+/// Maps saved workbench section names to their accepted JSON values.
 pub(crate) type Sections = BTreeMap<String, Value>;
+/// Shares one immutable, budgeted downstream state across snapshots.
 pub(crate) type Shared = Arc<Retained<State>>;
 
 // One actual allocation owns the admitted immutable state and its last reservation.
 const ACCEPTED_SHARED_ROOTS: usize = 1;
 
+/// Couples the admitted backend inputs with their persisted workbench sections.
 #[derive(Clone, Default)]
 pub(crate) struct State {
     /// Matching scientific/editor selections, preserving source originals.
@@ -71,6 +74,7 @@ impl Clone for Snapshot {
 }
 
 impl Deref for Snapshot {
+    /// The accepted downstream input values borrowed through this snapshot.
     type Target = Inputs;
 
     /// Borrows accepted inputs while keeping their original reservation alive.
@@ -83,6 +87,7 @@ impl Deref for Snapshot {
 }
 
 impl Deref for SectionSnapshot {
+    /// The named JSON sections borrowed from the accepted project.
     type Target = Sections;
 
     /// Borrows the matching saved map without producing an independent copy.
@@ -121,6 +126,7 @@ impl serde::Serialize for SectionSnapshot {
 }
 
 impl Deref for Section {
+    /// The JSON section value borrowed by the workbench reader.
     type Target = Value;
 
     /// Borrows one exact accepted section, retaining its complete source owner.

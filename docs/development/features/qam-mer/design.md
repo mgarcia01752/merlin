@@ -105,3 +105,65 @@ Executed: `python3 apps/qt/tests/channel_workbench_review.py docs/development/lo
 Formatting passed for the workspace, Qt and the Python binding. Warnings-denied Clippy passed for the affected Rust crates, the native Python binding and Qt. The Qt API dependency check reported zero direct scientific dependencies. The release-mode desktop was rebuilt for the native checks. Full-workspace, hosted-platform and installer suites were outside this focused analyzer change.
 
 Executed: `scripts/cargo-local.sh test --locked --manifest-path apps/qt/Cargo.toml upstream::workbench::instruments` — exit 0 — all 30 Qt adapter tests passed. The full-width receiver test compared the analyzer text against the public report for five QAM orders at both upstream spacings. The downstream Qt test `mer_uses_selected_cells_beyond_display_cap_and_separate_reference_planes` also passed.
+
+## Scientific type ownership
+
+[QAM-TYPES-01](../../checklist.md#task-qam-types-01) · [REQ-QAM-TYPES-01](../../../requirements.md#req-qam-types-01) · [Architecture](../../../architecture.md#qam-domain-types). The review base is `7e94d854`. Centralize quantities in the shared DSP leaf, use them in each PHY, then verify the public Rust, Python and Qt consumers. Preserve the distinct counts of supplied, selected and actually matched observations. Downstream invalidates the measurement on a bad sample. Upstream rejects a nonfinite pair before committing an update. Preserve those policies and verify the public numbers at their existing boundaries. [Repository-wide delivery](../../checklist.md#task-rust-types-01).
+
+### Repository coverage
+
+[REQ-RUST-TYPES-01](../../../requirements.md#req-rust-types-01) and
+[RUST-TYPES-01](../../checklist.md#task-rust-types-01) apply the definition and
+reuse rule to every MERLIN-owned Rust source file. Run
+`python3 tools/validation/rust_domain_types.py` at the checkout root. Its source
+inventory includes tracked files and new, non-ignored files in every directory.
+The [regression tests](../../../../tools/validation/test_rust_domain_types.py)
+run in the existing validation-tool suite. The check finds a missing definition.
+Reviewers verify the definition's meaning, unit, population and choice of owner.
+
+| Meaning | Definition and consumers |
+| --- | --- |
+| Reference and error sums | [Shared QAM types](../../../../crates/dsp/src/types/qam.rs). Both PHYs collect the energies of the same paired population. One reference contributes `Iref² + Qref²`. Its received symbol contributes `(Irx − Iref)² + (Qrx − Qref)²` to the error total. The typed EVM operation rejects swapped sums at compile time. Public measurement fields retain their names and numeric representation. |
+| Frequency and bandwidth | [RF units](../../../../crates/dsp/src/types/rf.rs). Carrier frequency and separation, channel bandwidth, sample clock, requested resolution bandwidth and FFT bin spacing have distinct definitions. A requested spectrum bandwidth can produce an FFT whose bin spacing differs from the requested bandwidth. |
+| Capture and document identity | [Common API types](../../../../crates/phy-api/src/types.rs). Captures and projects share the existing representations of MAC addresses, original capture time and document revisions. The six-byte RPD identifier has its own semantics. The downstream legacy import paths re-export the shared definitions. |
+| Source and scheduling | The [shared PRBS15 owner](../../../../crates/dsp/src/prbs15.rs) defines the source seed. The [upstream PHY](../../../../crates/ofdma/src/types/mod.rs) owns IUC, burst profile ID, pilot pattern, base grant ID and the distinct scrambler seed. The [downstream owner](../../../../crates/ofdm/src/types/mod.rs) preserves one-byte encoded profile IDs alongside the existing checked public API. |
+| Geometry and presentation | Build-time tables use the shared lattice and scale definitions. Both PHYs and their public facade preserve mapper coordinates. Only the [Qt projector](../../../../apps/qt/src/shared/presentation/qam_grid.rs) owns plot positions. A Wilson confidence interval has separate semantics even though its raw representation also contains two floats. |
+| Private, test and adapter models | CLI requests, Qt workers, PyO3 classes, serde wire models, FEC fixtures and reference tests describe the operation or data they own. Fixed-width file fields retain their original widths. Pure loop indices, byte buffers and foreign ABI types retain their native representation. |
+
+The original 27-file QAM review covered downstream and upstream mapper tables,
+both build scripts and the shared footprint generator, MER and EVM calculations,
+facade references and geometry tests, native Python namespace registration and
+reference bindings, both Qt instrument adapters, transmitter and channel routing,
+execution-status tests and the loaded-RxMER design regression. Routing-only
+callers use the owners through their existing imports. Generated table products
+are checked through their generator. The repository-wide inventory additionally
+covers core and independent crates, build sources, all examples, unit and integration
+tests, Qt and native Python adapters. Imported source and its checksum manifest
+remain governed by the existing provenance check.
+
+
+Executed: `python3 tools/validation/rust_domain_types.py` — exit 0 — verified 1,450 authored Rust type declarations in 1,181 source files, including new and private types. All carried definitions. The figure counts macro declarations at their templates and includes Rust-Qt bridge declarations.
+
+Executed: `python3 -m unittest discover -s tools/validation -p test_rust_domain_types.py` — exit 0 — all three source discovery, documentation syntax and full-checkout cases passed.
+
+Executed: `qmltestrunner -input apps/qt/tests/tst_qam_plot.qml` — exit 0 — 16 shared QAM presentation checks passed on Qt 6.8.3. The upstream instrument suite also passed all 25 cases.
+
+Executed: `python3 tools/validation/integration_traceability.py` — exit 0 — task, requirement, architecture and recorded implementation chains passed. The Qt API boundary audit found zero direct scientific dependencies.
+
+Executed: `scripts/cargo-local.sh test --locked -p merlin-dsp --doc` — exit 0 — the compile-fail example passed. Rust rejected reversing the reference and error sum arguments. The independent complex pair in the DSP unit test contributed 25 squared reference units and one squared error unit, yielding 20% RMS EVM. Downstream constellation MER, upstream QAM views and the facade decision-grid tests passed 5, 8 and 3 cases respectively.
+
+Executed: `python -m unittest test_qam_decision_grid test_upstream_qam_views test_loaded_rxmer_design` — exit 0 — seven cases passed in a fresh environment with the local CPython 3.10 wheel installed. The parity test read the original 25 and 50 kHz observations from a separate invocation of the Rust upstream QAM example.
+
+Executed: `python3 -m unittest discover -s tools/validation -p 'test_*.py'` — exit 0 — 134 validation-tool tests passed. The independent pinned PNM source inventory and the final Qt facade boundary check also passed. The Rust compiler accepted the facade with no default features, downstream only and upstream only.
+
+Executed: `scripts/cargo-local.sh test --locked --manifest-path apps/qt/Cargo.toml qam` — exit 0 — 18 Qt Rust cases passed. Clippy passed with warnings denied for the workspace, Qt and native Python targets. Formatting passed for all three manifests.
+
+Executed: `scripts/qt-desktop.sh build` — exit 0 — the optimized desktop build passed. Ran the native channel-workbench review against the rebuilt binary and inspected both 1600×900 captures under `docs/development/local/ui-review/qam-domain-types/`. The downstream 4096-QAM equalized view showed 40.27 dB MER and 0.97% RMS EVM. The upstream IUC 12 equalized view at 25 kHz showed 33.30 dB and 2.16%.
+
+Executed: `scripts/test-local.sh all` — exit 100 — 1,039 of 1,041 executed workspace cases passed on the concurrent run, with four skipped. Two downstream pause/stop cases exceeded their worker-boundary wait while builds were also running. The helper stopped at that phase.
+
+Executed: `MERLIN_TEST_THREADS=1 scripts/test-local.sh workspace -E 'test(=acknowledged_pause_resume_cancel_retains_completed_comparisons) | test(=exact_payload_pause_resume_and_stop_preserve_the_remaining_source_count)'` — exit 0 — both cases passed on the serial retry in 9.1 and 9.7 seconds respectively. The workspace doctests passed. The tests, runtime deadlines and worker code were unchanged.
+
+Executed: `scripts/test-local.sh example` — exit 0 — all four example regression tests and all 14 public API example executions passed.
+
+Executed: `scripts/test-local.sh analysis` — exit 0 — all 140 downstream tests passed with default features disabled.

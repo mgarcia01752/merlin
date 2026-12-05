@@ -42,7 +42,7 @@ pub struct CarrierAssignment {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CandidateProfile {
-    pub schema_version: u32,
+    pub schema_version: merlin_api::types::SchemaVersion,
     pub name: String,
     pub protocol: ProtocolScope,
     pub key: ScenarioKey,

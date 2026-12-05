@@ -10,6 +10,7 @@ use crate::{
 };
 use std::mem::size_of;
 
+/// Couples an export request to its selected range of captures.
 pub(super) struct Input {
     pub(super) request: Request,
     pub(super) selection: Selection,

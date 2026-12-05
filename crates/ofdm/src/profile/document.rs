@@ -16,7 +16,7 @@ pub use crate::scenario::document::ScenarioDocument;
 #[serde(deny_unknown_fields)]
 pub struct CandidateDocument {
     pub document_kind: String,
-    pub schema_version: u32,
+    pub schema_version: merlin_api::types::SchemaVersion,
     pub candidate: CandidateProfile,
     pub settings: EvaluationSettings,
     pub evaluation: Option<EvaluationReport>,

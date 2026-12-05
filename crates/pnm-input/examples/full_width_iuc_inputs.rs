@@ -15,6 +15,7 @@ use serde::Serialize;
 use serde_json::{json, Value};
 use std::{error::Error, fs, path::Path};
 
+/// Returns a constructed measurement fixture or its input, generation or file error.
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
 // Basic takes active-center bounds. The distinct nominal envelope is metadata.
@@ -42,10 +43,11 @@ const PROFILES: [(u8, &str); 5] = [
     (13, "16qam"),
 ];
 
+/// Pairs an example's carrier spacing in kilohertz with its pilot pattern and seed.
 #[derive(Clone, Copy)]
 struct Mode {
     spacing_khz: u8,
-    pilot_pattern: u8,
+    pilot_pattern: docsis_ofdma::api::PilotPatternId,
     random_seed: u32,
 }
 
@@ -73,7 +75,7 @@ impl Mode {
         }
     }
 
-    fn basic_request(self, iuc: u8) -> Value {
+    fn basic_request(self, iuc: docsis_ofdma::api::IntervalUsageCode) -> Value {
         let profiles: Vec<_> = PROFILES
             .into_iter()
             .map(|(id, loading)| {
@@ -94,6 +96,7 @@ impl Mode {
     }
 }
 
+/// Summarizes the average, tilt, detrended deviation and extrema of RxMER readings in decibels.
 #[derive(Serialize)]
 struct Fit {
     mean_db: f64,
@@ -217,7 +220,11 @@ fn capture(mode: Mode, path: &Path) -> Result<RxmerCapture> {
     Ok(decoded)
 }
 
-fn measured_input(mode: Mode, iuc: u8, capture: &RxmerCapture) -> Result<Vec<u8>> {
+fn measured_input(
+    mode: Mode,
+    iuc: docsis_ofdma::api::IntervalUsageCode,
+    capture: &RxmerCapture,
+) -> Result<Vec<u8>> {
     let basic = BasicOfdmaConfiguration::from_json(&serde_json::to_vec(&mode.basic_request(iuc))?)
         .map_err(|e| format!("{} kHz IUC {iuc}: {e:?}", mode.spacing_khz))?;
     let mut document = basic.document().clone();

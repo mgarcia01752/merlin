@@ -43,7 +43,7 @@ pub(crate) fn project(window: &SymbolWindow) -> Value {
     })
 }
 
-fn microseconds(samples: usize, sample_rate_hz: u32) -> f64 {
+fn microseconds(samples: usize, sample_rate_hz: merlin::common::rf::SampleRateHz) -> f64 {
     samples as f64 * MICROSECONDS_PER_SECOND / f64::from(sample_rate_hz)
 }
 

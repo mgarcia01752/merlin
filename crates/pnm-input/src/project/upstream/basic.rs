@@ -8,6 +8,7 @@ use crate::common::constants::{MAX_EMBEDDED_BYTES, MAX_TOTAL_ORIGINAL_BYTES};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
+/// Preserves the recipe, generated configuration and corresponding digests for Basic input.
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct BasicInput {

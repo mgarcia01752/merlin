@@ -22,6 +22,7 @@ const TEST_MAXIMUM: RetainedResources = RetainedResources {
 };
 // Independent application callers racing one captured Open target.
 const RACING_OPEN_COUNT: usize = 2;
+/// Counts cancellation requests delivered to the test run control.
 #[derive(Default)]
 struct CancellationCount(AtomicUsize);
 impl RunCancellation for CancellationCount {

@@ -25,6 +25,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::borrow::Cow;
 
+/// Selects measurement playback timing, association tolerance and captures.
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Options {
@@ -134,6 +135,7 @@ impl Options {
         .map_err(|cause| cause.message().to_owned())
     }
 }
+/// Keeps separate draft and accepted measurements and playback options.
 #[derive(Clone)]
 pub(crate) struct Model {
     pub draft_rx: Vec<Capture>,
@@ -155,6 +157,7 @@ impl Default for Model {
         }
     }
 }
+/// Requests a bounded slice of a measurement for a selected metric and symbol.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct ChartRequest {
@@ -294,6 +297,7 @@ impl Model {
         if value.is_null() {
             return Ok(Self::default());
         }
+        /// Decodes the saved RxMER, response and playback sections on project restore.
         #[derive(Deserialize)]
         #[serde(deny_unknown_fields)]
         struct Saved {

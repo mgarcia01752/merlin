@@ -91,13 +91,13 @@ pub struct PilotPatternDetail {
     /// Zero-based effective loading/pilot group as used by profile inspection.
     pub modulation_group: Option<usize>,
     /// Original data bits per cell before pilot adjustments.
-    pub configured_data_loading: Option<u8>,
+    pub configured_data_loading: Option<merlin_dsp::types::qam::BitsPerSymbol>,
     /// Original configured pilot ID, including zero for a zero-loaded slot.
-    pub pilot_pattern: Option<u8>,
+    pub pilot_pattern: Option<crate::types::PilotPatternId>,
     /// Edge/body classification only for a participating loaded minislot.
     pub edge: Option<bool>,
     /// Base-grant identity only for actually assigned minislots in scheduled mode.
-    pub grant_id: Option<u64>,
+    pub grant_id: Option<crate::types::BaseGrantId>,
 }
 
 /// One symbol and contiguous physical-carrier interval, independent of plot pixels.
@@ -124,11 +124,11 @@ pub struct PilotPatternSnapshot {
     /// Interpretation of all returned cells and their edge/body context.
     pub mode: PilotPatternMode,
     /// The passively selected, advertised IUC.
-    pub iuc: u8,
+    pub iuc: crate::types::IntervalUsageCode,
     /// Internal original profile identity independent of the IUC.
-    pub profile_id: u16,
+    pub profile_id: crate::types::BurstProfileId,
     /// Bin spacing in hertz.
-    pub spacing_hz: u32,
+    pub spacing_hz: merlin_dsp::types::rf::CarrierSpacingHz,
     /// Physical Fourier transform length.
     pub fft_samples: usize,
     /// Complete number of symbols in a frame.
@@ -138,7 +138,7 @@ pub struct PilotPatternSnapshot {
     /// Absolute frame identity, only in scheduled mode.
     pub absolute_frame: Option<u64>,
     /// Accepted base-grant identity, only in scheduled mode.
-    pub grant_id: Option<u64>,
+    pub grant_id: Option<crate::types::BaseGrantId>,
     /// Finite number of configured base-grant frames, only in scheduled mode.
     pub grant_frames: Option<usize>,
     /// First requested symbol within the frame.
@@ -161,13 +161,14 @@ pub struct PilotPatternSnapshot {
 
 // The carrier axis is bounded by the admitted FFT. Store one entry per carrier
 // and stream the symbol dimension into the requested number of output bins.
+/// Associates a carrier's pilot role with its minislot, loading and grant assignment.
 #[derive(Clone, Copy)]
 struct Carrier {
     role: PilotPatternRole,
     first: usize,
     minislot: Option<usize>,
     group: Option<usize>,
-    loading: Option<u8>,
+    loading: Option<merlin_dsp::types::qam::BitsPerSymbol>,
     pattern: Option<u8>,
     edge: Option<bool>,
     allocated_grant: Option<u64>,
@@ -249,7 +250,7 @@ fn carrier_context(
 pub(crate) fn project(
     configuration: &UsConfiguration,
     generation: u64,
-    iuc: u8,
+    iuc: crate::types::IntervalUsageCode,
     mode: PilotPatternMode,
     request: ResourceGridRequest,
 ) -> PhyResult<PilotPatternSnapshot> {

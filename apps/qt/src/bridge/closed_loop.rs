@@ -12,9 +12,11 @@ use merlin::downstream::{TransmissionConfiguration, MAX_TRANSMISSION_DOCUMENT_BY
 pub mod bridge {
     unsafe extern "C++" {
         include!("cxx-qt-lib/qstring.h");
+        /// Carries Qt UTF-16 text across the native bridge.
         type QString = cxx_qt_lib::QString;
     }
     extern "RustQt" {
+        /// Accepts downstream execution commands and exposes progress and results to QML.
         #[qobject]
         #[qml_element]
         type ClosedLoop = super::ClosedLoopRust;

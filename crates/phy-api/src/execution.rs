@@ -25,6 +25,7 @@ pub enum ExecutionPolicy {
 }
 
 // Struct variants make unknown allocation fields reject as strictly as payload fields.
+/// Decodes allocation-driven execution or an exact, nonzero meaningful payload bit count.
 #[derive(Deserialize)]
 #[serde(tag = "mode", rename_all = "snake_case", deny_unknown_fields)]
 enum WirePolicy {
@@ -35,6 +36,7 @@ enum WirePolicy {
 }
 
 impl TryFrom<WirePolicy> for ExecutionPolicy {
+    /// Allocation-driven default construction always succeeds.
     type Error = std::convert::Infallible;
 
     fn try_from(policy: WirePolicy) -> Result<Self, Self::Error> {

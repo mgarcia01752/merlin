@@ -44,12 +44,14 @@ pub enum DispatchError {
     Cancelling,
 }
 
+/// Stores the active run and whether cancellation has already been requested.
 struct Occupied {
     active: ActiveRun,
     cancellation: Arc<dyn RunCancellation>,
     cancellation_requested: bool,
 }
 
+/// Serializes ownership of the active run and its retention reservation.
 #[derive(Default)]
 struct GateStorage {
     state: Mutex<Option<Occupied>>,
@@ -286,6 +288,7 @@ mod tests {
 
     #[test]
     fn duplicate_or_stale_terminal_does_not_release_newer_run() {
+        /// Supplies a cancellation target for the dispatch gate test.
         struct Cancel;
         impl RunCancellation for Cancel {
             /// A no-op immediate control for identity-only gate tests.

@@ -38,31 +38,36 @@ pub struct ProjectCollectionInfo {
     /// Directions in the caller's collection order; no duplicates.
     pub directions: Vec<ProjectDirection>,
 }
+/// Reads the schema revision before decoding project contents.
 #[derive(Deserialize)]
 struct Header {
-    schema_version: u32,
+    schema_version: merlin_api::types::SchemaVersion,
 }
+/// Reads an individual project and preserves its direction-specific raw contents.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Wire {
-    schema_version: u32,
+    schema_version: merlin_api::types::SchemaVersion,
     application: String,
     direction: ProjectDirection,
     contents: Box<serde_json::value::RawValue>,
 }
+/// Writes the version, application, direction and associated contents.
 #[derive(Serialize)]
 struct Output<'project> {
-    schema_version: u32,
+    schema_version: merlin_api::types::SchemaVersion,
     application: &'static str,
     direction: ProjectDirection,
     contents: &'project Contents,
 }
+/// Selects direction-specific saved settings according to the project type.
 #[derive(Serialize)]
 #[serde(untagged)]
 enum Contents {
     Downstream(DownstreamContents),
     Upstream(UpstreamContents),
 }
+/// Contains the embedded downstream workbench and its observation settings.
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct DownstreamContents {

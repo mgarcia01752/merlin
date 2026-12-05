@@ -23,8 +23,10 @@ const REGISTRY_SHARED_ROOTS: usize = 1;
 // Each distinct record is one ordered entry; its path and guard are exclusive.
 const PATH_ORDERED_ENTRIES: usize = 1;
 
+/// Owns the synchronized, budgeted set of registered input paths.
 type Storage = Retained<Mutex<BTreeSet<Record>>>;
 
+/// Identifies which workbench directions currently reference a path.
 #[derive(Clone, Copy, Default)]
 struct Owners {
     downstream: bool,
@@ -45,6 +47,7 @@ impl Owners {
     }
 }
 
+/// Associates a protected input path with its owners and budget reservation.
 struct Record {
     path: PathBuf,
     owners: Cell<Owners>,

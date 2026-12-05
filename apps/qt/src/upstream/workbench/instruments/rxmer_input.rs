@@ -8,6 +8,7 @@ use merlin::upstream::Simulation;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
+/// Selects the source capture, symbol and carrier span for an RxMER inspection.
 #[derive(Clone, Copy, Debug, Default, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
 pub(in crate::upstream::workbench) struct Request {

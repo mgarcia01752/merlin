@@ -16,18 +16,20 @@ pub(in crate::upstream::workbench) struct Request {
     full_fft: bool,
 }
 
+/// Groups allocation, modulation, pilot and measurement state for one carrier style.
 #[derive(Serialize, PartialEq)]
 struct CarrierStyle {
     allocation: Value,
     group_index: Option<usize>,
-    pilot_pattern: Option<u8>,
-    loading: Option<u8>,
+    pilot_pattern: Option<merlin::upstream::PilotPatternId>,
+    loading: Option<merlin::common::qam::BitsPerSymbol>,
     mer_state: Value,
     role_first_symbol: Value,
     data_pairs: usize,
     complementary_pairs: usize,
 }
 
+/// Describes consecutive carrier indices sharing the same performance display attributes.
 #[derive(Serialize)]
 struct Span {
     first: usize,

@@ -9,9 +9,11 @@ use serde_json::json;
 pub mod bridge {
     unsafe extern "C++" {
         include!("cxx-qt-lib/qstring.h");
+        /// Carries Qt UTF-16 text across the native bridge.
         type QString = cxx_qt_lib::QString;
     }
     extern "RustQt" {
+        /// Exposes application version and build information to the About dialog.
         #[qobject]
         #[qml_element]
         type AboutInfo = super::AboutInfoRust;

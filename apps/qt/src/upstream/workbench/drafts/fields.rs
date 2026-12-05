@@ -110,6 +110,7 @@ pub(super) struct Fields {
     pub(super) presentation: Value,
 }
 
+/// Collects UI field descriptors, bindings and accepted values during inspection.
 #[derive(Default)]
 struct Builder {
     bindings: Vec<Binding>,
@@ -971,6 +972,7 @@ fn apply(
 
 /// Translates the effective UCD's own channel extent into an editable wire request.
 fn use_cmts_channel(request: &mut Value, simulation: &Simulation) -> Result<(), String> {
+    /// Reads physical carrier centers and their reference frequency for the editor.
     #[derive(serde::Deserialize)]
     struct ChannelInspection {
         origin_hz: Option<u32>,

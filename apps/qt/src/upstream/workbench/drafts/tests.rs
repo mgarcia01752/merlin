@@ -376,6 +376,7 @@ fn stale_open_base_and_stale_preparation_preserve_the_new_canonical_generation()
     }
 }
 
+/// Supplies the run cancellation handle required by this session test.
 struct Control;
 impl RunCancellation for Control {
     /// Preserves the fixture lease until explicit terminal disposal.

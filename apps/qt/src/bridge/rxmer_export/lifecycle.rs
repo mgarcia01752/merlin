@@ -12,6 +12,7 @@ use crate::{
 };
 use std::io;
 
+/// Owns a single export operation that can move to a worker thread.
 type Task = Box<dyn FnOnce() + Send>;
 
 /// Starts the existing detached native export worker.

@@ -19,6 +19,7 @@ use crate::{
     SimulationError,
 };
 use std::collections::BTreeMap;
+/// Associates observed I/Q before and after equalization with a transmitted cell.
 #[derive(Clone)]
 struct Coordinate {
     channel_symbol: u64,
@@ -27,6 +28,7 @@ struct Coordinate {
     after: IqPair,
     reference: Option<IqPair>,
 }
+/// Tracks inverse interleaving to reconnect received cells to their originating symbols.
 struct CoordinateStream {
     origin: u64,
     end_source: u64,
@@ -35,6 +37,7 @@ struct CoordinateStream {
     inverse: SymbolInterleaver<Coordinate>,
     max_pending: usize,
 }
+/// Pairs bounded received and reference observations across data and control cells.
 pub(crate) struct ConstellationCollector {
     result: ConstellationResult,
     stream: Option<CoordinateStream>,

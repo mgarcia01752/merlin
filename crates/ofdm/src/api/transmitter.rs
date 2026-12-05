@@ -22,7 +22,7 @@ pub use timing::*;
 pub struct TransmitterPreviewRequest {
     request: engine::TransmitterPreviewRequest,
     key: ScenarioKey,
-    profile_id: u8,
+    profile_id: crate::types::ProfileId,
     sources: Vec<CaptureProvenance>,
     source: SourceInput,
 }
@@ -63,7 +63,7 @@ impl TransmitterPreviewRequest {
     pub fn from_capture(
         transmission: &TransmissionConfiguration,
         capture: &ProfileCapture,
-        profile_id: u8,
+        profile_id: crate::types::ProfileId,
         source: &SourceInput,
     ) -> ApiResult<Self> {
         Self::prepare(

@@ -37,7 +37,7 @@ pub struct Cell {
     /// Configured role, independent of observed samples.
     pub role: CellRole,
     /// Payload loading; zero only for known pilots.
-    pub loading: u8,
+    pub loading: merlin_dsp::types::qam::BitsPerSymbol,
     /// Prescribed pilot/complementary amplitude gain, applied/removed once.
     pub gain: f64,
     /// Coded-bit position within a frame before the next cell's bits.

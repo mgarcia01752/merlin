@@ -43,8 +43,8 @@ pub struct FullLoopResponse {
     pub source: FullLoopResponseSource,
     pub reference_plane: &'static str,
     pub channel_symbol_index: Option<u64>,
-    pub zero_frequency_hz: u32,
-    pub spacing_hz: u32,
+    pub zero_frequency_hz: merlin_dsp::types::rf::FrequencyHz,
+    pub spacing_hz: merlin_dsp::types::rf::CarrierSpacingHz,
     pub velocity_factor: f64,
     pub diagnostics: FullLoopResponseDiagnostics,
 }

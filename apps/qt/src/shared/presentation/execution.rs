@@ -27,6 +27,7 @@ pub(crate) fn elapsed_clock(milliseconds: u64) -> String {
 /// Upper bound for one small mode, decimal amount and unit selector.
 pub(crate) const MAX_ENTRY_BYTES: usize = 256;
 
+/// Describes an allocation-driven run or an exact amount entered with a payload unit.
 #[derive(Deserialize)]
 #[serde(tag = "mode", rename_all = "snake_case", deny_unknown_fields)]
 enum Entry {

@@ -24,7 +24,10 @@ pub struct ProfileCapture {
 }
 
 impl ProfileCapture {
-    pub(crate) fn profile_ref(&self, profile_id: u8) -> ApiResult<&CapturedProfile> {
+    pub(crate) fn profile_ref(
+        &self,
+        profile_id: crate::types::ProfileId,
+    ) -> ApiResult<&CapturedProfile> {
         self.profiles
             .iter()
             .find(|profile| profile.profile_id == profile_id)
@@ -44,7 +47,7 @@ impl ProfileCapture {
     /// original/intermediate capture bytes remain in this catalog's separate provenance.
     /// # Errors
     /// InvalidIdentifier when the source identity is absent.
-    pub fn frame(&self, profile_id: u8) -> ApiResult<&SourceProfileFrame> {
+    pub fn frame(&self, profile_id: crate::types::ProfileId) -> ApiResult<&SourceProfileFrame> {
         self.profile_ref(profile_id)
     }
 
@@ -147,7 +150,7 @@ impl ProfileCapture {
     /// Owned role counts and uncoded useful-symbol capacity; no receiver/net-rate claim.
     /// # Errors
     /// InvalidIdentifier for an unavailable source identity.
-    pub fn summary(&self, profile_id: u8) -> ApiResult<ProfileSummary> {
+    pub fn summary(&self, profile_id: crate::types::ProfileId) -> ApiResult<ProfileSummary> {
         self.summaries
             .iter()
             .find(|profile| profile.profile_id == profile_id)
@@ -171,7 +174,7 @@ impl ProfileCapture {
     /// Rejects unavailable identities, invalid limits and positions beyond the source.
     pub fn schemes(
         &self,
-        profile_id: u8,
+        profile_id: crate::types::ProfileId,
         start: usize,
         limit: usize,
     ) -> ApiResult<ProfileSchemeWindow> {

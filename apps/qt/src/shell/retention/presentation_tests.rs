@@ -190,6 +190,7 @@ fn replacement_requires_actual_overlap_and_rejection_preserves_the_old_owner() {
 fn final_alias_releases_logical_quantities_after_payload_destruction() {
     // Test-only refcount/Drop instrumentation; this exercises logical reservations,
     // not complete Rust allocation metadata for this fixture's observer handles.
+    /// Observes object destruction and the associated presentation retention budget.
     struct Probe {
         budget: RetentionBudget,
         destroyed: Arc<AtomicBool>,

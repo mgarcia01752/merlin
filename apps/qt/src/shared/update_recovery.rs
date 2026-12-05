@@ -95,6 +95,7 @@ pub(crate) struct Bundle {
     pub(crate) original_paths: Vec<OriginalPath>,
 }
 
+/// Writes the paired recovery documents, destination and selected direction.
 #[derive(Serialize)]
 struct Wire<'bundle> {
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -109,6 +110,7 @@ struct Wire<'bundle> {
     original_paths: &'bundle [OriginalPath],
 }
 
+/// Borrows one direction's saved document, path and dirty flag.
 #[derive(Serialize)]
 struct WireProject<'bundle> {
     document: Option<&'bundle str>,
@@ -116,6 +118,7 @@ struct WireProject<'bundle> {
     dirty: bool,
 }
 
+/// Reads both direction records and the selected workbench from a recovery bundle.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct DecodedWire {
@@ -145,6 +148,7 @@ fn recovery_version(combined: Option<&CombinedDestination>) -> u32 {
     }
 }
 
+/// Owns the restored document text, original path and dirty flag for one direction.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct DecodedProject {
@@ -157,6 +161,7 @@ struct DecodedProject {
 
 // The private seam gives boundary tests small limits without allocating full
 // project-sized fixtures. Production always uses the existing application caps.
+/// Caps recovery document bytes, metadata bytes and original path count.
 #[derive(Clone, Copy)]
 struct Limits {
     project_bytes: usize,
@@ -164,6 +169,7 @@ struct Limits {
     original_paths: usize,
 }
 
+/// Counts or collects the bytes emitted while serializing recovery.
 struct Output {
     bytes: Option<Vec<u8>>,
     length: usize,

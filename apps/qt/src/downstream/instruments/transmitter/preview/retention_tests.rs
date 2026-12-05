@@ -36,6 +36,7 @@ const EXTRA_ROLE_SPAN_SLOTS: usize = 5;
 const WATCHDOG: Duration = Duration::from_secs(30);
 const POLL_CADENCE: Duration = Duration::from_millis(10);
 
+/// Selects the retained resource dimension limited by this admission test.
 #[derive(Clone, Copy)]
 enum Dimension {
     Payload,

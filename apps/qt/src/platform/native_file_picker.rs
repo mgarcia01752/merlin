@@ -10,6 +10,7 @@ const CMTS_RXMER_FILENAME: &str = "cmts-rxmer.bin";
 mod bridge {
     unsafe extern "C++" {
         include!("cxx-qt-lib/qstring.h");
+        /// Carries Qt UTF-16 text across the native bridge.
         type QString = cxx_qt_lib::QString;
         include!("platform/native_file_picker.h");
         fn chooseNativeFile(title: &QString) -> QString;

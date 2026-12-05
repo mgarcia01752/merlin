@@ -17,6 +17,7 @@ pub(crate) use crate::shared::presentation::constants::MAX_VIEW_REQUEST_JSON_BYT
 /// native 25 kHz full-span admission rejects the larger 16384-cell viewport.
 const MAX_GRID_VIEW_CELLS: usize = 4096;
 
+/// Selects the frame, symbol and carrier viewport within the cell budget.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Request {
@@ -28,6 +29,7 @@ struct Request {
     max_cells: usize,
 }
 
+/// Identifies the session, configuration revision and grant for a grid query.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Context {

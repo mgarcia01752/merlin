@@ -25,6 +25,7 @@ pub(super) struct PreparedResult<'request> {
     reservation: RetentionReservation,
 }
 
+/// Distinguishes backend result errors from failures to retain the result.
 #[derive(Debug)]
 pub(super) enum ResultError {
     Backend(ApiError),

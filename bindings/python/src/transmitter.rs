@@ -14,6 +14,7 @@ use pyo3::prelude::*;
 mod result;
 use result::PyTransmitterPreview;
 
+/// Controls and monitors a native transmitter preview from Python.
 #[pyclass(
     from_py_object,
     frozen,
@@ -22,6 +23,7 @@ use result::PyTransmitterPreview;
 )]
 #[derive(Clone)]
 pub(crate) struct PyTransmitterControl(api::TransmitterPreviewControl);
+/// Specifies source, transmission settings and requested transmitter observations.
 #[pyclass(
     from_py_object,
     frozen,
@@ -121,7 +123,7 @@ impl PyTransmitterRequest {
         py: Python<'_>,
         transmission: &PyTransmission,
         capture: &PyProfileCapture,
-        profile_id: u8,
+        profile_id: merlin::downstream::EncodedProfileId,
         source: &PySourceInput,
     ) -> PyResult<Self> {
         py.detach(|| {

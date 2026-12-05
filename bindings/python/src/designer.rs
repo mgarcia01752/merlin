@@ -13,6 +13,7 @@ use crate::{
 use merlin::downstream::inputs::{RxMerDesign, RxMerDesignPosition};
 use pyo3::{prelude::*, types::PyBytes};
 
+/// Specifies where a design edit acts on the RxMER frequency axis.
 #[pyclass(
     from_py_object,
     frozen,
@@ -21,6 +22,7 @@ use pyo3::{prelude::*, types::PyBytes};
 )]
 #[derive(Clone)]
 pub(crate) struct PyDesignPosition(RxMerDesignPosition);
+/// Describes the native recipe applied to an RxMER baseline.
 #[pyclass(from_py_object, frozen, module = "merlin", name = "RxMerDesign")]
 #[derive(Clone)]
 pub(crate) struct PyDesign(RxMerDesign);
@@ -168,7 +170,7 @@ impl PyDesign {
     fn flat_capture(
         py: Python<'_>,
         capture: &PyProfileCapture,
-        profile_id: u8,
+        profile_id: merlin::downstream::EncodedProfileId,
         baseline: &PyMerDb,
         epoch: &PyCaptureTime,
         recipe_json: Option<&[u8]>,
@@ -200,7 +202,7 @@ impl PyDesign {
     fn imported_capture(
         py: Python<'_>,
         capture: &PyProfileCapture,
-        profile_id: u8,
+        profile_id: merlin::downstream::EncodedProfileId,
         name: &str,
         data: &[u8],
         recipe_json: Option<&[u8]>,
@@ -242,7 +244,11 @@ impl PyDesign {
     /// None on exact device/channel/grid equality, without changing inputs or epochs.
     /// # Errors
     /// Missing sources and incompatible grids raise the shared ApiError.
-    fn check_capture(&self, capture: &PyProfileCapture, profile_id: u8) -> PyResult<()> {
+    fn check_capture(
+        &self,
+        capture: &PyProfileCapture,
+        profile_id: merlin::downstream::EncodedProfileId,
+    ) -> PyResult<()> {
         self.0.check_capture(&capture.0, profile_id).map_err(error)
     }
 

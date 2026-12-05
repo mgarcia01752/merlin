@@ -12,9 +12,11 @@ mod close;
 pub mod bridge {
     unsafe extern "C++" {
         include!("cxx-qt-lib/qstring.h");
+        /// Carries Qt UTF-16 text across the native bridge.
         type QString = cxx_qt_lib::QString;
     }
     extern "RustQt" {
+        /// Routes workbench close and session lifecycle requests for both directions.
         #[qobject]
         #[qml_element]
         type DirectionShell = super::DirectionShellRust;

@@ -29,7 +29,7 @@ mod workbench;
 use merlin::downstream as api;
 
 fn spectrum_settings(
-    rbw_hz: Option<u32>,
+    rbw_hz: Option<merlin::common::rf::ResolutionBandwidthHz>,
     window: Option<&str>,
     beta: Option<f64>,
 ) -> pyo3::PyResult<Option<api::SpectrumSettings>> {

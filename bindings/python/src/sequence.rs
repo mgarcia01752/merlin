@@ -13,6 +13,7 @@ use crate::{
 };
 use pyo3::{prelude::*, types::PySequence as PythonSequence};
 
+/// Configures how downstream measurement captures are associated and played back.
 #[pyclass(
     from_py_object,
     frozen,
@@ -22,6 +23,7 @@ use pyo3::{prelude::*, types::PySequence as PythonSequence};
 #[derive(Clone)]
 pub(crate) struct PySequenceOptions(api::MeasurementSequenceOptions);
 
+/// Exposes the admitted measurements in their native playback order.
 #[pyclass(
     from_py_object,
     frozen,
@@ -170,7 +172,7 @@ impl PySequence {
     fn from_capture(
         py: Python<'_>,
         capture: &PyProfileCapture,
-        profile_id: u8,
+        profile_id: merlin::downstream::EncodedProfileId,
         transmission: &PyTransmission,
         captures: &Bound<'_, PythonSequence>,
         options: &PySequenceOptions,
@@ -319,7 +321,7 @@ impl PyTransmission {
         &self,
         py: Python<'_>,
         capture: &PyProfileCapture,
-        profile_id: u8,
+        profile_id: merlin::downstream::EncodedProfileId,
         response: Option<&PyChannelEstimate>,
         tolerance: Option<&PyAssociationTolerance>,
     ) -> PyResult<()> {

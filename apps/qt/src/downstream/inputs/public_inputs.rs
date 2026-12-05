@@ -10,16 +10,18 @@ use merlin::downstream::{
 use serde::Deserialize;
 use serde_json::Value;
 
+/// Decodes the source mode, PRBS seeds and exact-file fill policy.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct SourceOptions {
     mode: String,
-    seed: u16,
+    seed: merlin::common::PrbsSeed,
     append: bool,
     target_bits: u64,
-    fill_seed: u16,
+    fill_seed: merlin::common::PrbsSeed,
 }
 
+/// Reads the saved source options and optional embedded input.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct SourceSection {
@@ -27,18 +29,19 @@ struct SourceSection {
     file: Option<Value>,
 }
 
+/// Associates an embedded modulation profile with its selected profile ID.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct ProfileSection {
     file: Value,
-    profile_id: u8,
+    profile_id: merlin::downstream::EncodedProfileId,
 }
 
 /// Passive API inputs with original bytes and original encoded profile identity.
 pub(crate) struct TransmitterInputs {
     pub source: SourceInput,
     pub capture: ProfileCapture,
-    pub profile_id: u8,
+    pub profile_id: merlin::downstream::EncodedProfileId,
 }
 
 fn original(value: &Value) -> Result<NamedCapture, String> {

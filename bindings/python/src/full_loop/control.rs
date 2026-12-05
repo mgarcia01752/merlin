@@ -4,6 +4,7 @@
  */
 //! Thin polling/control conversion; no scientific/result ownership or callbacks in Python.
 use super::*;
+/// Provides Python access to lifecycle control and progress of a downstream run.
 #[pyclass(from_py_object, frozen, module = "merlin", name = "FullLoopControl")]
 #[derive(Clone)]
 pub(super) struct PyFullLoopControl(pub(super) api::FullLoopControl);

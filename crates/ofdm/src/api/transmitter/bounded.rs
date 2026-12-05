@@ -15,11 +15,12 @@ use crate::{
 use merlin_api::retention_support::sum;
 use std::mem::size_of;
 
+/// Holds the validated source, layout and sample limits for constructing a transmitter preview.
 struct Prepared {
     settings: TransmissionSettings,
     layout: CarrierLayoutSettings,
     key: ScenarioKey,
-    profile_id: u8,
+    profile_id: crate::types::ProfileId,
     sources: Vec<CaptureProvenance>,
     source: SourceInput,
     samples: usize,

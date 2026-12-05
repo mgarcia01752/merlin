@@ -17,8 +17,10 @@ use std::{mem::size_of, sync::Arc};
 // One immutable prepared allocation plus its separate retained-wrapper allocation.
 const PREPARED_SHARED_ROOTS: usize = 2;
 
+/// Shares an admitted transmitter preview preparation across its owners.
 pub(super) type SharedPrepared = Arc<Retained<Arc<PreparedPreview>>>;
 
+/// Classifies failures preparing, retaining or transferring a preview.
 #[derive(Debug)]
 pub(crate) enum PreviewError {
     Metadata(ApiError),

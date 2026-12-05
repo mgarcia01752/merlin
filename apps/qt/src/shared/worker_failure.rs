@@ -26,6 +26,7 @@ pub(crate) fn bounded_message(message: impl AsRef<str>) -> String {
         .collect()
 }
 
+/// Carries a worker error with bounded storage when detailed diagnostics cannot fit.
 #[derive(Debug)]
 pub(crate) enum WorkerFailure {
     Detailed(Box<Retained<AdmissionError>>),

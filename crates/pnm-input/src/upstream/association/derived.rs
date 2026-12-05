@@ -24,11 +24,12 @@ const FORMAT: &str = "merlin.upstream.derived-measured-experiment";
 const SCHEMA_VERSION: u32 = 1;
 const MAX_SOURCE_EDITS: usize = crate::common::constants::MAX_CAPTURES;
 
+/// Associates derived edits with their original measured document and baseline hash.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Derived {
     format: String,
-    schema_version: u32,
+    schema_version: merlin_api::types::SchemaVersion,
     pub(super) original_document: String,
     // The legacy struct has publicly editable fields. Detect typed mutations
     // against the admitted immutable source before exporting a derived wrapper.
@@ -40,6 +41,7 @@ pub(super) struct Derived {
     pub(super) rxmer_edits: Vec<Edit>,
 }
 
+/// Identifies changed RxMER readings and the checksums of the original and derived captures.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Edit {
@@ -83,6 +85,7 @@ impl Derived {
     /// # Errors
     /// Invalid JSON, recursive/unknown formats, version or original admission failures.
     pub(super) fn parse(bytes: &[u8]) -> ApiResult<MeasuredExperiment> {
+        /// Reads the format marker before attempting to decode the derived-edit envelope.
         #[derive(Deserialize)]
         struct Tag {
             format: String,
@@ -161,7 +164,10 @@ impl MeasuredExperiment {
     /// its original capture octets and sealed derived readings, under the edited schedule.
     /// # Errors
     /// Captured UCD controls, immutable MAPs, invalid assignment, association or size.
-    pub fn with_synthetic_transmit_iuc(&self, iuc: u8) -> ApiResult<Self> {
+    pub fn with_synthetic_transmit_iuc(
+        &self,
+        iuc: docsis_ofdma::api::IntervalUsageCode,
+    ) -> ApiResult<Self> {
         self.prepare()?;
         if !self.ucd_fragments.is_empty() {
             return Err(invalid("measured.captured_ucd_assignment"));

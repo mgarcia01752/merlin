@@ -37,6 +37,7 @@ mod tests {
     use rand::SeedableRng;
     #[test]
     fn rejected_noise_observation_does_not_change_future_gaussian_draws() {
+        /// Injects an observer failure into the noise test.
         struct Failure;
         impl ProbeObserver for Failure {
             fn observe(&mut self, _event: &ProbeEvent<'_>) -> Result<(), SimulationError> {

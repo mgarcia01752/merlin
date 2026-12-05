@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 //! Derive compact display strips from the mapper's actual integer lattice.
+use merlin_dsp::types::qam::{LatticeSite, QamScaleFactor};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
 
@@ -12,7 +13,7 @@ use std::fmt::Write;
 /// * `output` - Generated fields of the direction's static reference record.
 /// # Panics
 /// Degenerate point tables with no distinct axis coordinates are invalid.
-pub(super) fn write_regions(sites: &[(i16, i16)], scale: f64, output: &mut String) {
+pub(super) fn write_regions(sites: &[LatticeSite], scale: QamScaleFactor, output: &mut String) {
     let mut rows = BTreeMap::<i16, (i16, i16)>::new();
     let mut columns = BTreeSet::new();
     for &(i, q) in sites {

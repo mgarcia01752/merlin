@@ -13,16 +13,19 @@ use serde::Deserialize;
 // The immutable public Project already validates the complete wire contract.
 // This projection reads only the measured source needed by the existing owner;
 // other fields stay with public admission, without another private schema check.
+/// Reads the contents section during upstream session restore.
 #[derive(Deserialize)]
 struct ProjectEnvelope {
     contents: ProjectContents,
 }
 
+/// Selects the input member needed to restore the session's source.
 #[derive(Deserialize)]
 struct ProjectContents {
     input: ProjectInput,
 }
 
+/// Distinguishes canonical, Basic and measured inputs during restoration.
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 enum ProjectInput {

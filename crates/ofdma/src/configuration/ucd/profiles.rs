@@ -21,7 +21,7 @@ pub struct ProfileGroup {
     /// High nibble: 0 or 2..12; 1 and 13..15 are reserved.
     pub modulation_index: u8,
     /// Low nibble: zero iff no loading; otherwise numerology-specific 1..14.
-    pub pilot_pattern: u8,
+    pub pilot_pattern: crate::types::PilotPatternId,
     /// Second byte, additional identical minislots after the first (0..255).
     pub additional_minislots: u8,
 }
@@ -48,7 +48,7 @@ pub struct IrPowerControl {
 #[serde(deny_unknown_fields)]
 pub struct BurstDescriptor {
     /// Low four-bit IUC; 1/2, 3, 4 and data IUCs have distinct attribute rules.
-    pub iuc: u8,
+    pub iuc: crate::types::IntervalUsageCode,
     /// Type 3, bits, at most 512; required only for IUC 3/4.
     pub preamble_length_bits: Option<u16>,
     /// Type 4, bit offset into the MSB-first preamble superstring.

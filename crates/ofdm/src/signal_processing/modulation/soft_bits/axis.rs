@@ -6,6 +6,7 @@
 use super::super::qam::QamReference;
 use crate::types::IqPair;
 
+/// Locates the nearest lower and higher axis levels for each hypothesis.
 struct Neighbors {
     below: Vec<Option<usize>>,
     above: Vec<Option<usize>>,
@@ -31,6 +32,7 @@ impl Neighbors {
         Self { below, above }
     }
 }
+/// Associates a label bit with its axis and the candidate levels for zero and one.
 struct BitAxis {
     axis: usize,
     hypotheses: [Neighbors; 2],

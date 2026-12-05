@@ -11,6 +11,7 @@ use crate::{
     inputs::{PyChannelEstimate, PyDpd},
     sequence::PySequence,
 };
+/// Owns the admitted downstream inputs used to start a full-loop experiment.
 #[pyclass(from_py_object, frozen, module = "merlin", name = "FullLoopRequest")]
 #[derive(Clone)]
 pub(super) struct PyFullLoopRequest(pub(super) api::FullLoopRequest);

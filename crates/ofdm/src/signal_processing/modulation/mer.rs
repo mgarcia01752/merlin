@@ -6,6 +6,13 @@
 //! Full-capture decision-directed MER in decoded amplitude coordinates.
 use super::reference_for_order;
 use crate::{error::invalid, types::IqPair, SimulationError};
+use merlin_dsp::{
+    qam::measured_rms_evm,
+    types::qam::{
+        ConstellationOrder, IqAmplitude, MerDecibels, ReferenceAmplitude, RmsEvmPercent,
+        SquaredIqTotal, SumOfSquaredIqError, SumOfSquaredReferenceIq, SuppliedSampleCount,
+    },
+};
 use serde::Serialize;
 
 /// Availability and exceptional conditions; JSON never encodes NaN or infinity.
@@ -25,22 +32,24 @@ pub enum MerStatus {
 /// Power sums use every received sample and its corresponding reference symbol.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 pub struct MerResult {
-    pub mer_db: Option<f64>,
+    pub mer_db: Option<MerDecibels>,
     /// Number of supplied soft samples, including invalid entries.
-    pub sample_count: usize,
-    pub signal_power: Option<f64>,
-    pub error_power: Option<f64>,
-    pub rms_evm_percent: Option<f64>,
+    pub sample_count: SuppliedSampleCount,
+    /// Sum of I_ref² + Q_ref² across the supplied symbol pairs.
+    pub signal_power: Option<SquaredIqTotal>,
+    /// Sum of squared received-minus-reference I and Q differences.
+    pub error_power: Option<SquaredIqTotal>,
+    pub rms_evm_percent: Option<RmsEvmPercent>,
     pub calculation_status: MerStatus,
 }
 impl MerResult {
-    /// Describes an unavailable measurement without inventing finite powers.
+    /// Describes an unavailable measurement without inventing finite measurements.
     /// # Arguments
     /// * `sample_count` - Original soft-sample count, including invalid entries.
     /// * `status` - Reason the measurement cannot be calculated.
     /// # Returns
     /// A structured result with null numeric measurements.
-    pub fn unavailable(sample_count: usize, status: MerStatus) -> Self {
+    pub fn unavailable(sample_count: SuppliedSampleCount, status: MerStatus) -> Self {
         Self {
             mer_db: None,
             sample_count,
@@ -52,58 +61,70 @@ impl MerResult {
     }
 }
 
-#[derive(Default)]
-struct Powers {
-    sample_count: usize,
-    signal: f64,
-    error: f64,
-    invalid: bool,
+/// Records whether any supplied symbol or its reference was missing or nonfinite.
+#[derive(Default, PartialEq)]
+enum SampleValidity {
+    #[default]
+    Valid,
+    Invalid,
 }
-impl Powers {
+
+/// Counts supplied samples and accumulates the paired I/Q sums for a downstream MER reading.
+#[derive(Default)]
+struct MerAccumulator {
+    supplied_samples: SuppliedSampleCount,
+    reference_energy: SumOfSquaredReferenceIq,
+    error_energy: SumOfSquaredIqError,
+    input_validity: SampleValidity,
+}
+impl MerAccumulator {
     fn push(&mut self, soft: Option<IqPair>, hard: Option<IqPair>) {
-        self.sample_count += 1;
+        self.supplied_samples += 1;
         let (Some(soft), Some(hard)) = (soft, hard) else {
-            self.invalid = true;
+            self.input_validity = SampleValidity::Invalid;
             return;
         };
         if !soft.into_iter().chain(hard).all(f64::is_finite) {
-            self.invalid = true;
+            self.input_validity = SampleValidity::Invalid;
             return;
         }
-        self.signal += hard[0].powi(2) + hard[1].powi(2);
-        self.error += (soft[0] - hard[0]).powi(2) + (soft[1] - hard[1]).powi(2);
+        self.reference_energy = self.reference_energy.including(hard);
+        self.error_energy = self.error_energy.including(soft, hard);
     }
-    fn finish(self, expected_count: usize) -> MerResult {
-        let status = if self.sample_count != expected_count {
+    fn finish(self, expected_count: SuppliedSampleCount) -> MerResult {
+        let status = if self.supplied_samples != expected_count {
             Some(MerStatus::SampleCountMismatch)
-        } else if self.sample_count == 0 {
+        } else if self.supplied_samples == 0 {
             Some(MerStatus::NoSamples)
-        } else if self.invalid {
+        } else if self.input_validity == SampleValidity::Invalid {
             Some(MerStatus::InvalidSamples)
-        } else if !self.signal.is_finite() || !self.error.is_finite() {
+        } else if !self.reference_energy.total().is_finite()
+            || !self.error_energy.total().is_finite()
+        {
             Some(MerStatus::NonFiniteResult)
         } else {
             None
         };
         if let Some(status) = status {
-            return MerResult::unavailable(self.sample_count, status);
+            return MerResult::unavailable(self.supplied_samples, status);
         }
         let mut result = MerResult {
-            signal_power: Some(self.signal),
-            error_power: Some(self.error),
-            ..MerResult::unavailable(self.sample_count, MerStatus::ZeroSignalPower)
+            signal_power: Some(self.reference_energy.total()),
+            error_power: Some(self.error_energy.total()),
+            ..MerResult::unavailable(self.supplied_samples, MerStatus::ZeroSignalPower)
         };
-        if self.signal == 0.0 {
+        if self.reference_energy.total() == 0.0 {
             return result;
         }
-        if self.error == 0.0 {
+        if self.error_energy.total() == 0.0 {
             result.calculation_status = MerStatus::PerfectReference;
             result.rms_evm_percent = Some(0.0);
             return result;
         }
         // Log differences avoid overflowing the intermediate power ratio.
-        let mer_db = 10.0 * (self.signal.log10() - self.error.log10());
-        let rms_evm_percent = merlin_dsp::qam::rms_evm_percent(self.signal, self.error);
+        let mer_db = merlin_dsp::common::constants::POWER_RATIO_DECIBEL_FACTOR
+            * (self.reference_energy.total().log10() - self.error_energy.total().log10());
+        let rms_evm_percent = measured_rms_evm(self.reference_energy, self.error_energy);
         if !mer_db.is_finite() || rms_evm_percent.is_none() {
             result.calculation_status = MerStatus::NonFiniteResult;
             return result;
@@ -127,11 +148,11 @@ pub fn calculate_mer(soft: &[IqPair], hard: &[IqPair]) -> MerResult {
     if soft.len() != hard.len() {
         return MerResult::unavailable(soft.len(), MerStatus::SampleCountMismatch);
     }
-    let mut powers = Powers::default();
+    let mut accumulator = MerAccumulator::default();
     for (&soft, &hard) in soft.iter().zip(hard) {
-        powers.push(Some(soft), Some(hard));
+        accumulator.push(Some(soft), Some(hard));
     }
-    powers.finish(soft.len())
+    accumulator.finish(soft.len())
 }
 
 /// Calculates MER from a bounded stream of matched received/reference I/Q pairs.
@@ -141,20 +162,22 @@ pub fn calculate_mer(soft: &[IqPair], hard: &[IqPair]) -> MerResult {
 /// Typed power sums and explicit status; all supplied pairs contribute, without fitting.
 /// This remains independent of Qt, receiver decisions and transport ownership.
 pub fn calculate_mer_pairs(pairs: impl IntoIterator<Item = (IqPair, IqPair)>) -> MerResult {
-    let mut powers = Powers::default();
+    let mut accumulator = MerAccumulator::default();
     for (received, reference) in pairs {
-        powers.push(Some(received), Some(reference));
+        accumulator.push(Some(received), Some(reference));
     }
-    let count = powers.sample_count;
-    powers.finish(count)
+    let count = accumulator.supplied_samples;
+    accumulator.finish(count)
 }
 
 // Index actual reference rows rather than assuming a square constellation or
 // fixed symbol spacing. Cross-QAM rows have different lengths/missing corners.
+/// Groups the in-phase amplitudes sharing one reference quadrature coordinate.
 struct ReferenceRow {
-    quadrature: f64,
-    in_phase: Vec<f64>,
+    quadrature: IqAmplitude,
+    in_phase: Vec<IqAmplitude>,
 }
+/// Indexes mapper symbols by row to find the closest nominal I/Q point.
 struct Slicer {
     rows: Vec<ReferenceRow>,
 }
@@ -211,7 +234,7 @@ impl Slicer {
 /// This does not use transmitter truth or compensate gain, phase or channel H.
 pub struct MerCalculator {
     slicer: Slicer,
-    amplitude: f64,
+    amplitude: ReferenceAmplitude,
 }
 impl MerCalculator {
     /// Builds a bounded row index over the existing embedded constellation.
@@ -222,7 +245,10 @@ impl MerCalculator {
     /// A reusable index with at most 16384 reference points.
     /// # Errors
     /// Rejects unsupported orders and nonfinite/nonpositive reference amplitudes.
-    pub fn new(order: u16, amplitude: f64) -> Result<Self, SimulationError> {
+    pub fn new(
+        order: ConstellationOrder,
+        amplitude: ReferenceAmplitude,
+    ) -> Result<Self, SimulationError> {
         let reference = reference_for_order(usize::from(order))
             .ok_or_else(|| invalid("Unsupported MER constellation."))?;
         if !amplitude.is_finite() || amplitude <= 0.0 {
@@ -244,16 +270,16 @@ impl MerCalculator {
     /// No samples are dropped or fitted; zero error has null dB and zero EVM.
     /// Work uses row/pruned binary search, rather than scanning every QAM point.
     pub fn calculate(&self, samples: impl IntoIterator<Item = IqPair>) -> MerResult {
-        let mut powers = Powers::default();
+        let mut accumulator = MerAccumulator::default();
         for sample in samples {
             let normalized = [sample[0] / self.amplitude, sample[1] / self.amplitude];
             let hard = normalized.iter().all(|value| value.is_finite()).then(|| {
                 let point = self.slicer.nearest(normalized);
                 [point[0] * self.amplitude, point[1] * self.amplitude]
             });
-            powers.push(Some(sample), hard);
+            accumulator.push(Some(sample), hard);
         }
-        let count = powers.sample_count;
-        powers.finish(count)
+        let count = accumulator.supplied_samples;
+        accumulator.finish(count)
     }
 }

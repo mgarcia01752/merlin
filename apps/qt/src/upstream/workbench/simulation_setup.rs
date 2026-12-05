@@ -93,7 +93,7 @@ impl Model {
     pub(super) fn queue_setup_pair(
         &mut self,
         expected: SessionKey,
-        iuc: u8,
+        iuc: merlin::upstream::IntervalUsageCode,
         policy: Option<ExecutionPolicy>,
         purpose: Purpose,
     ) -> Result<(), String> {

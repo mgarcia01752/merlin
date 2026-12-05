@@ -28,6 +28,7 @@ const WATCHDOG: Duration = Duration::from_secs(30);
 const ESTIMATE_FRAMES: usize = 0;
 const ESTIMATE_POINTS: usize = 0;
 
+/// Uses empty scientific payloads to exercise session identities independently.
 type Identities = ShellSessions<(), (), (), ()>;
 fn fixture() -> (
     RetentionBudget,

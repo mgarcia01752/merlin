@@ -213,6 +213,7 @@ mod tests {
     use super::*;
     // Independent display fixtures supply meanings explicitly. Backend-owner tests
     // validate scientific decoding; unavailable raw vectors never get guessed meanings.
+    /// Supplies one TLV's type, encoded bytes and expected interpretation to the field formatter.
     struct FieldFixture {
         kind: u8,
         value: Vec<u8>,

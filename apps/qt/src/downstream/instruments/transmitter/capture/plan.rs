@@ -11,12 +11,14 @@ use crate::shell::{RetainedResources, RetentionError};
 use merlin::downstream::{FullLoopStagePhase, FullLoopStageSnapshot};
 use std::mem::size_of;
 
+/// Identifies an unsupported capture representation or a retention failure.
 #[derive(Debug)]
 pub(crate) enum PlanError {
     Retention(RetentionError),
     UnsupportedRepresentation,
 }
 
+/// Budgets the selected stage snapshots, waveform samples and frame bytes.
 #[derive(Default)]
 pub(crate) struct Plan {
     snapshots: [bool; STAGES.len()],

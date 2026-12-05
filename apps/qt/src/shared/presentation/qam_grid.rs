@@ -3,10 +3,14 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 //! Project each distinct mapper reference once; samples remain immutable.
+use merlin::common::qam::{
+    ConstellationOrder, DecisionSegment, IqAmplitude, IqPair, MerDecibels, ReferenceAmplitude,
+    RmsEvmPercent,
+};
 use serde_json::{json, Value};
 
-/// Two endpoints in the normalized I/Q plane of the selected mapper.
-type DisplaySegment = [[f64; 2]; 2];
+/// Horizontal and vertical positions as fractions of the Qt plot, with positive Y downwards.
+pub(crate) type PlotPosition = (f64, f64);
 
 /// Projects the distinct nominal references of one observation into its scatter coordinates.
 /// # Arguments
@@ -16,9 +20,9 @@ type DisplaySegment = [[f64; 2]; 2];
 /// # Returns
 /// Selectable compact segment lists in screen fractions, with positive Q upwards.
 pub(crate) fn grids(
-    references: impl IntoIterator<Item = (u16, f64)>,
-    extent: f64,
-    lookup: fn(u16) -> Option<Vec<DisplaySegment>>,
+    references: impl IntoIterator<Item = (ConstellationOrder, ReferenceAmplitude)>,
+    extent: IqAmplitude,
+    lookup: fn(ConstellationOrder) -> Option<Vec<DecisionSegment>>,
 ) -> Value {
     if !extent.is_finite() || extent <= 0.0 {
         return Value::Array(Vec::new());
@@ -37,15 +41,15 @@ pub(crate) fn grids(
         let segments: Vec<_> = boundaries
             .iter()
             .map(|&[a, b]| {
-                let project = |point: [f64; 2]| {
+                let project = |point: IqPair| -> PlotPosition {
                     let scale = (amplitude / extent) * super::constants::SCATTER_AXIS_CENTER;
-                    [
+                    (
                         super::constants::SCATTER_AXIS_CENTER + point[0] * scale,
                         super::constants::SCATTER_AXIS_CENTER - point[1] * scale,
-                    ]
+                    )
                 };
-                let [x1, y1] = project(a);
-                let [x2, y2] = project(b);
+                let (x1, y1) = project(a);
+                let (x2, y2) = project(b);
                 [x1, y1, x2, y2]
             })
             .collect();
@@ -65,7 +69,11 @@ pub(crate) fn grids(
 /// * `db`, `perfect`, `evm` - Finite MER, zero-error state and RMS EVM percent.
 /// # Returns
 /// One compact overlay with explicit units and a dash for unavailable values.
-pub(crate) fn metric_label(db: Option<f64>, perfect: bool, evm: Option<f64>) -> String {
+pub(crate) fn metric_label(
+    db: Option<MerDecibels>,
+    perfect: bool,
+    evm: Option<RmsEvmPercent>,
+) -> String {
     let mer = match db {
         Some(value) => format!("{value:.2} dB"),
         None if perfect => "∞ dB".into(),

@@ -26,6 +26,7 @@ pub(crate) enum EffectiveCarrierRole {
     Eligible,
 }
 
+/// Identifies a contiguous carrier range, its effective role and the assignment source.
 #[derive(Serialize)]
 pub(crate) struct EffectiveSpan {
     pub(crate) first: usize,
@@ -63,7 +64,10 @@ fn same_rf(candidate: &ConfigurationPreset, generated: &ConfigurationPreset) -> 
 
 impl UsConfiguration {
     /// Resolve one advertised, unambiguous profile or return a structured admission error.
-    pub(crate) fn profile_for_iuc(&self, iuc: u8) -> crate::PhyResult<&Profile> {
+    pub(crate) fn profile_for_iuc(
+        &self,
+        iuc: crate::types::IntervalUsageCode,
+    ) -> crate::PhyResult<&Profile> {
         let mut matches = self
             .profiles()
             .iter()
@@ -159,7 +163,10 @@ impl Simulation {
     /// # Errors
     /// Missing configuration, absent or ambiguous IUCs and export limits reject
     /// without selecting a profile, running a simulation or advancing source state.
-    pub fn inspect_profile(&self, iuc: u8) -> ApiResult<BasicProfileInspection> {
+    pub fn inspect_profile(
+        &self,
+        iuc: crate::types::IntervalUsageCode,
+    ) -> ApiResult<BasicProfileInspection> {
         let us = &self
             .configuration()
             .ok_or(ApiError::MissingSetting)?

@@ -8,11 +8,11 @@ mod plan;
 use crate::downstream::common::constants::{
     MAX_INSTRUMENT_TIME_SAMPLES, MAX_TRANSMITTER_MESSAGE_FRAMES, MAX_TX_FRAME_SEQUENCE_SAMPLES,
 };
+use merlin::common::qam::IqPair;
 use merlin::downstream::{
     FullLoopStage as TestPointId, FullLoopStageData as ProbeData, FullLoopStageSnapshot,
 };
 pub(crate) use plan::{Plan, PlanError};
-type IqPair = [f64; 2];
 use serde_json::Value;
 use std::collections::BTreeMap;
 
@@ -43,6 +43,7 @@ pub(super) const WAVE_STAGES: &[TestPointId] = &[
     TestPointId::TxOverlap,
 ];
 
+/// Describes the retained portion of a transmitter stage and its symbol position.
 pub(crate) struct Snapshot {
     pub data: Value,
     pub total: usize,
@@ -52,6 +53,7 @@ pub(crate) struct Snapshot {
     pub source_symbol: Option<u64>,
 }
 
+/// Groups stage snapshots, waveform taps and frame records for a transmitter preview.
 #[derive(Default)]
 pub(crate) struct Capture {
     pub snapshots: BTreeMap<TestPointId, Snapshot>,

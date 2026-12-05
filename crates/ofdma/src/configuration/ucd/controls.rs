@@ -21,7 +21,7 @@ use std::collections::BTreeSet;
 #[serde(deny_unknown_fields)]
 pub struct CmAssignment {
     /// Explicit CM identity, independent from a file name or a SID.
-    pub cm_mac: [u8; 6],
+    pub cm_mac: merlin_api::types::MacAddress,
     /// Registration state selects pre-registration IUC13 versus assigned profiles.
     pub registered: bool,
     /// One or two data IUCs after registration; empty before registration.
@@ -66,7 +66,7 @@ impl CmAssignment {
     /// Checks whether selected data IUC is permitted by this frozen CM context.
     ///
     /// Returns true for IUC13 before registration or explicit assigned IUCs after it.
-    pub fn permits(&self, iuc: u8) -> bool {
+    pub fn permits(&self, iuc: crate::types::IntervalUsageCode) -> bool {
         if self.registered {
             self.assigned_iucs.contains(&iuc)
         } else {
@@ -85,7 +85,7 @@ pub struct MapElement {
     /// 14-bit SID, or expanded IUC value for IUC15.
     pub sid: u16,
     /// Four-bit Table 32 usage; 0,8,14 are reserved.
-    pub iuc: u8,
+    pub iuc: crate::types::IntervalUsageCode,
     /// Fourteen-bit allocation offset, or number of additional words for IUC15.
     pub minislot_offset: u16,
     /// Exact additional expansion words only for IUC15; no invented semantics.

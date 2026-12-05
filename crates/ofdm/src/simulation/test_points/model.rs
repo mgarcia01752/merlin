@@ -244,13 +244,13 @@ impl PlcProbeGrid {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub struct PhysicalProbeGrid {
     pub spacing: SubcarrierSpacing,
-    pub zero_frequency_hz: crate::types::FrequencyHz,
+    pub zero_frequency_hz: merlin_dsp::types::rf::FrequencyHz,
 }
 /// Full waveform numerology retained even when only a few samples/bins are selected.
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
 pub struct WaveformProbeGrid {
     pub geometry: crate::signal_processing::waveform::WaveformGeometry,
-    pub sample_rate_hz: crate::types::FrequencyHz,
+    pub sample_rate_hz: merlin_dsp::types::rf::SampleRateHz,
 }
 /// Complete cell-domain geometry and explicit synchronized-session origin.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]

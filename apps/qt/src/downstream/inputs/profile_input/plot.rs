@@ -14,6 +14,7 @@ use merlin::downstream::{
 };
 use serde_json::{json, Value};
 
+/// Selects profile IDs, carrier roles, metric and carrier range for plotting.
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 struct ViewRequest {
@@ -35,7 +36,7 @@ struct ViewRequest {
 /// Preserves capture admission and unavailable/overflow/out-of-bounds viewport errors.
 pub(crate) fn viewport(
     capture: &Capture,
-    profile_id: u8,
+    profile_id: merlin::downstream::EncodedProfileId,
     start: usize,
     count: usize,
 ) -> Result<Value, String> {
@@ -44,7 +45,7 @@ pub(crate) fn viewport(
 
 fn viewport_document(
     capture: &ProfileCapture,
-    profile_id: u8,
+    profile_id: merlin::downstream::EncodedProfileId,
     start: usize,
     count: usize,
 ) -> Result<Value, String> {

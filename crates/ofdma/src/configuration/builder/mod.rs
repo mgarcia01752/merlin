@@ -28,6 +28,7 @@ use sha2::{Digest, Sha256};
 use std::sync::Arc;
 use template::{Inputs, TEMPLATE};
 use wire::Fields;
+/// Returns a generated Basic configuration value or a field-specific admission error.
 type Result<T> = std::result::Result<T, BasicOfdmaError>;
 
 /// Versioned Basic OFDMA wire-format discriminator, distinct from canonical documents.
@@ -50,6 +51,7 @@ const TOP_LEVEL: &[&str] = &[
 #[derive(Debug, Clone, PartialEq)]
 pub struct BasicOfdmaConfiguration(Arc<BasicData>);
 
+/// Keeps the original recipe bytes, generated configuration, budgets and profile inspections.
 #[derive(Debug, Clone, PartialEq)]
 struct BasicData {
     original: Arc<[u8]>,
@@ -219,7 +221,10 @@ impl BasicOfdmaConfiguration {
     /// A bounded view of logical groups and every corresponding physical run.
     /// # Errors
     /// An unadvertised IUC returns a diagnostic and leaves all state intact.
-    pub fn inspect_profile(&self, iuc: u8) -> Result<BasicProfileInspection> {
+    pub fn inspect_profile(
+        &self,
+        iuc: crate::types::IntervalUsageCode,
+    ) -> Result<BasicProfileInspection> {
         self.0
             .profiles
             .iter()

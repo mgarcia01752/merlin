@@ -25,37 +25,43 @@ pub(crate) struct Decoded {
     pub(crate) public_plan: Option<FullLoopSweepPlan>,
 }
 
+/// Reads the schema revision before selecting the downstream project decoder.
 #[derive(Deserialize)]
 struct Header {
-    schema_version: u32,
+    schema_version: merlin::common::types::SchemaVersion,
 }
 
 // Only project-admitted schema-3 bytes reach this projection. All strict envelope
 // and observation validation remains with the public Project owner.
+/// Reads the contents section of the downstream project envelope.
 #[derive(Deserialize)]
 struct Envelope {
     contents: Contents,
 }
 
+/// Holds the embedded workbench text from a decoded project.
 #[derive(Deserialize)]
 struct Contents {
     workbench: String,
 }
 
+/// Writes the version, direction and borrowed downstream payload to JSON.
 #[derive(Serialize)]
 struct Output<'project, 'observations> {
-    schema_version: u32,
+    schema_version: merlin::common::types::SchemaVersion,
     application: &'static str,
     direction: ProjectDirection,
     contents: OutputContents<'project, 'observations>,
 }
 
+/// Borrows the workbench and optional observation settings during serialization.
 #[derive(Serialize)]
 struct OutputContents<'project, 'observations> {
     workbench: &'project str,
     observations: Option<&'observations FullLoopObservationInput>,
 }
 
+/// Collects serialized project bytes up to the configured maximum.
 struct ProjectOutput {
     bytes: Vec<u8>,
     maximum_bytes: usize,

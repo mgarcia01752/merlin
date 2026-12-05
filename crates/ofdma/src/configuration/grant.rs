@@ -18,9 +18,9 @@ use serde::{Deserialize, Serialize};
 #[serde(deny_unknown_fields)]
 pub struct SyntheticGrant {
     /// Unique within the accepted run.
-    pub id: u64,
+    pub id: crate::types::BaseGrantId,
     /// Retained profile selected explicitly; its IUC does not imply loading.
-    pub profile_id: u16,
+    pub profile_id: crate::types::BurstProfileId,
     /// Absolute first prefix sample tick at 102.4 MHz.
     pub epoch_sample: u64,
     /// Absolute first frame identity.

@@ -50,6 +50,7 @@ pub(super) fn rows<'a, const MAX: usize>(
     )
 }
 
+/// Indexes admitted JSON fields by name while preserving their source path.
 pub(super) struct Fields<'a> {
     path: String,
     members: BTreeMap<&'static str, &'a RawValue>,
@@ -61,12 +62,14 @@ impl<'a> Fields<'a> {
         path: &str,
         allowed: &'static [&'static str],
     ) -> Result<Self> {
+        /// Reads named fields and reports disallowed or duplicate members at the owning path.
         struct Members<'p> {
             path: &'p str,
             allowed: &'static [&'static str],
             failure: &'p mut Option<Error>,
         }
         impl<'de> Visitor<'de> for Members<'_> {
+            /// The admitted field names and their borrowed original JSON values.
             type Value = BTreeMap<&'static str, &'de RawValue>;
             fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
                 f.write_str("a Basic v1 object")
@@ -198,8 +201,10 @@ pub(super) fn check_depth(text: &str) -> Result<()> {
 }
 
 pub(super) fn has_basic_format(bytes: &[u8]) -> bool {
+    /// Checks for the identifying members of a configuration envelope during deserialization.
     struct Probe<'a>(&'a mut bool);
     impl<'de> Visitor<'de> for Probe<'_> {
+        /// Unit after inspecting the envelope without retaining its members.
         type Value = ();
         fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
             f.write_str("configuration envelope")

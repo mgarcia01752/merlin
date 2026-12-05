@@ -18,6 +18,7 @@ const POLL_DELAY: Duration = Duration::from_millis(2);
 const SENTINEL: &[u8] = b"Independent existing output sentinel";
 static DIRECTORY_SEQUENCE: AtomicU64 = AtomicU64::new(0);
 
+/// Owns the temporary file directory for this test.
 struct Directory(PathBuf);
 impl Directory {
     fn new() -> Self {

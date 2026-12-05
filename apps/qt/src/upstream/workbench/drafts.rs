@@ -25,8 +25,10 @@ use std::{
 // Zero denotes an unissued draft. Process-wide tokens never wrap or reuse.
 static NEXT_DRAFT_ID: AtomicU64 = AtomicU64::new(FIRST_DRAFT_ID);
 
+/// Shares one budgeted upstream editor draft across preparation and display.
 pub(super) type SharedDraft = Arc<Retained<Draft>>;
 
+/// Binds editable fields and loaded RxMER identity to their source revision.
 pub(super) struct Draft {
     id: u64,
     pub(super) base: SessionKey,
@@ -36,12 +38,14 @@ pub(super) struct Draft {
     has_source: bool,
 }
 
+/// Distinguishes previewing an edit from applying it.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum EditIntent {
     Preview,
     Apply,
 }
 
+/// Reports the draft lifecycle including rejection and stale inputs.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub(super) enum Outcome {
     #[default]
@@ -136,10 +140,11 @@ impl Draft {
             .map_err(|error| format!("{error:?}"));
         }
         if self.section == "basic" {
+            /// Reads the selected transmit IUC from an edit.
             #[derive(serde::Deserialize)]
             #[serde(deny_unknown_fields)]
             struct Selection {
-                selected_iuc: u8,
+                selected_iuc: merlin::upstream::IntervalUsageCode,
             }
             let selection: Selection =
                 serde_json::from_value(changes.clone()).map_err(|error| error.to_string())?;
@@ -179,6 +184,7 @@ impl Model {
     /// Verifies that a loaded-source preview still belongs to the current admitted draft.
     /// The capture worker validates the recipe and computes the observations separately.
     pub(super) fn check_rxmer_preview_source(&self, bytes: &[u8]) -> Result<(), String> {
+        /// Extracts source metadata from the serialized draft input.
         #[derive(serde::Deserialize)]
         struct Envelope {
             source: Option<Value>,

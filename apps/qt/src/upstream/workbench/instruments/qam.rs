@@ -5,6 +5,8 @@
 //! Screen-only scatter coordinates over original or backend-normalized QAM.
 use super::{common, QamRequest};
 use crate::shared::presentation::constants::{SCATTER_AXIS_CENTER, SCATTER_HEADROOM_RATIO};
+use crate::shared::presentation::qam_grid::PlotPosition;
+use merlin::common::qam::{BitsPerSymbol, IqAmplitude};
 use merlin::upstream::{
     BatchReport, CellRole, Iq, MerValue, PhyError, QamMerReading, QamPoint, Tap,
     MAX_QAM_CONSTELLATION_REFERENCES, MAX_QAM_PAIR_POINTS, MAX_QAM_QUERY_POINTS,
@@ -12,8 +14,9 @@ use merlin::upstream::{
 use serde_json::{json, Value};
 
 // Symmetric display extent for an all-zero plot, never a scientific amplitude floor.
-const ZERO_SCATTER_DISPLAY_EXTENT: f64 = 1.0;
+const ZERO_SCATTER_DISPLAY_EXTENT: IqAmplitude = 1.0;
 
+/// Associates one observed I/Q point with its series and retained inspection metadata.
 struct Marker {
     value: Iq,
     role: Value,
@@ -267,7 +270,11 @@ fn choices(report: &BatchReport, selected: Tap) -> Result<Value, String> {
     )
 }
 
-fn available(report: &BatchReport, tap: Tap, loading: Option<u8>) -> Result<bool, String> {
+fn available(
+    report: &BatchReport,
+    tap: Tap,
+    loading: Option<BitsPerSymbol>,
+) -> Result<bool, String> {
     match report.qam(tap, loading, 1) {
         Ok(_) => Ok(true),
         Err(PhyError::Unsupported { .. }) => Ok(false),
@@ -314,7 +321,7 @@ fn marker(point: &QamPoint, value: Iq, series: &'static str) -> Result<Marker, S
     })
 }
 
-fn scatter_extent(values: impl Iterator<Item = Iq>) -> Result<f64, String> {
+fn scatter_extent(values: impl Iterator<Item = Iq>) -> Result<IqAmplitude, String> {
     let mut extent = 0.0_f64;
     for value in values {
         if !value.re.is_finite() || !value.im.is_finite() {
@@ -332,7 +339,7 @@ fn scatter_extent(values: impl Iterator<Item = Iq>) -> Result<f64, String> {
     Ok(extent)
 }
 
-fn scatter_position(value: Iq, extent: f64) -> (f64, f64) {
+fn scatter_position(value: Iq, extent: IqAmplitude) -> PlotPosition {
     (
         SCATTER_AXIS_CENTER + (value.re / extent) * SCATTER_AXIS_CENTER,
         SCATTER_AXIS_CENTER - (value.im / extent) * SCATTER_AXIS_CENTER,

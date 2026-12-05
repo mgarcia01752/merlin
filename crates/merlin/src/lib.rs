@@ -46,13 +46,16 @@ pub mod upstream {
 
 /// Genuinely shared contracts, without universal configurations or reports.
 pub mod common {
-    pub use docsis_ofdm_fec::api::{
-        SpectralLevels, SpectrumSettings, SpectrumWindow, WindowCalibration, WindowParameters,
-    };
+    pub use merlin_api::types;
     pub use merlin_api::{
         Cancellation, ErrorCode, ExecutionPlan, ExecutionPolicy, ExecutionProgress, PayloadAmount,
         PayloadUnit, RetainedFootprint, RunControl,
     };
+    pub use merlin_dsp::prbs15::PrbsSeed;
+    pub use merlin_dsp::spectrum::{
+        SpectralLevels, SpectrumSettings, SpectrumWindow, WindowCalibration, WindowParameters,
+    };
+    pub use merlin_dsp::types::{qam, rf};
     #[cfg(feature = "native-input")]
     pub use pnm_input::common::constants::{
         MAX_PROJECT_COLLECTION_BYTES, MAX_PROJECT_COLLECTION_COUNT,

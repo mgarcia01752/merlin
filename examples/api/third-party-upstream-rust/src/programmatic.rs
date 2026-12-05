@@ -20,6 +20,7 @@ const MAX_EXAMPLE_FILE_BYTES: u64 = 16 * 1024 * 1024;
 const MEASURED_EXPERIMENT_SCHEMA: u32 = 1;
 const INITIAL_UNITY_BANK_ID: u64 = 1;
 
+/// Describes the upstream experiment inputs read by the standalone consumer example.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Experiment {
@@ -33,6 +34,7 @@ struct Experiment {
 }
 
 // serde's remote derive maps this example's run-settings input onto the native options.
+/// Reads the example's execution, sample, deadline and instrument budgets.
 #[derive(Deserialize)]
 #[serde(remote = "ExperimentOptions", deny_unknown_fields)]
 struct Options {
@@ -45,6 +47,7 @@ struct Options {
     retained_taps: Vec<Tap>,
 }
 
+/// Selects the maximum retained receiver frames, scalar slots and soft observations.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Observations {
@@ -53,6 +56,7 @@ struct Observations {
     soft: Option<SoftBudget>,
 }
 
+/// Limits cells and soft values retained by the example's demapper observation policy.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct SoftBudget {
@@ -99,7 +103,7 @@ fn read_input(path: &Path) -> Result<Vec<u8>> {
 ///
 /// # Errors
 /// Rejects malformed, mismatched or inadmissible inputs before execution.
-pub(super) fn configure(basic: &Path, measurement: &Path, iuc: u8) -> Result<Simulation> {
+pub(super) fn configure(basic: &Path, measurement: &Path, iuc: merlin::upstream::IntervalUsageCode) -> Result<Simulation> {
     let basic_configuration =
         BasicOfdmaConfiguration::from_json(&read_input(basic)?)?.with_selected_iuc(iuc)?;
     let experiment: Experiment =

@@ -25,22 +25,26 @@ use retention::SharedPrepared;
 use serde_json::{json, Value};
 use std::sync::{mpsc::TryRecvError, Arc};
 
+/// Couples a transmitter preview request to the admitted carrier layout.
 struct PreviewInput {
     request: TransmitterPreviewRequest,
     layout: PhysicalLayoutView,
 }
 
+/// Keeps validated transmission timing with any available preview inputs.
 struct PreparedPreview {
     timing: TransmissionConfiguration,
     preview: Option<PreviewInput>,
 }
 
+/// Tracks one revision's preview control and worker delivery.
 struct Job {
     revision: u64,
     control: Arc<Retained<TransmitterPreviewControl>>,
     receiver: DeliveryReceiver<Result<Box<Retained<TransmitterPreview>>, WorkerFailure>>,
 }
 
+/// Manages the accepted preview, active worker and retained transmitter result.
 pub(crate) struct Analyzer {
     pub(crate) context: Context,
     revision: u64,

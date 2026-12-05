@@ -19,7 +19,7 @@ pub struct BasicOfdmaError {
     /// Source half-open carrier-center interval in Hz when available.
     pub interval: Option<[u32; 2]>,
     /// Affected advertised, requested, or selected profile when available.
-    pub iuc: Option<u8>,
+    pub iuc: Option<crate::types::IntervalUsageCode>,
     /// Original parser or scientific domain diagnostic when applicable.
     pub cause: Option<String>,
 }
@@ -56,7 +56,7 @@ impl BasicOfdmaError {
         self
     }
 
-    pub(super) fn iuc(mut self, iuc: u8) -> Self {
+    pub(super) fn iuc(mut self, iuc: crate::types::IntervalUsageCode) -> Self {
         self.iuc = Some(iuc);
         self
     }
@@ -78,7 +78,7 @@ impl fmt::Display for BasicOfdmaError {
 impl std::error::Error for BasicOfdmaError {}
 
 impl BasicOfdmaError {
-    pub(super) fn native_for_run(error: ApiError, iuc: u8) -> Self {
+    pub(super) fn native_for_run(error: ApiError, iuc: crate::types::IntervalUsageCode) -> Self {
         use crate::PhyError;
         let field = match &error {
             ApiError::Domain(

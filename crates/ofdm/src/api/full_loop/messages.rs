@@ -21,7 +21,7 @@ use serde::Serialize;
 #[non_exhaustive]
 pub struct FullLoopPlcMessage {
     pub message_type: u8,
-    pub source_address: [u8; 6],
+    pub source_address: merlin_api::types::MacAddress,
     pub packet_bytes: Vec<u8>,
     pub descriptor: FullLoopDescriptor,
     pub last_frame_context: FullLoopStageContext,

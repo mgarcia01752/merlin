@@ -9,6 +9,7 @@ use crate::{
     shell::{Direction, ProjectSnapshot, ReplacePermission, RetainedResources},
 };
 
+/// Records whether the pending replacement creates a project or installs a prepared one.
 pub(super) enum Intent {
     New(ProjectSnapshot),
     Open(Box<PreparedProject>),

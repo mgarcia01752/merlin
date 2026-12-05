@@ -172,6 +172,7 @@ fn simulation_setup_validation_and_noop_preserve_actual_report_and_accepted_prev
     assert!(Arc::ptr_eq(&report, current_report));
 }
 
+/// Supplies the active-run cancellation target used by the setup test.
 struct ActiveControl;
 impl RunCancellation for ActiveControl {
     fn request_cancel(&self) {

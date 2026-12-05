@@ -5,6 +5,7 @@
 //! Native stage policy and owned query conversion; no numerical preparation in the binding.
 use super::*;
 use crate::constants::MAX_STAGE_IDENTIFIER_BYTES;
+/// Selects the stages and limits for retaining downstream observations.
 #[pyclass(
     from_py_object,
     frozen,

@@ -7,6 +7,7 @@ use super::*;
 use crate::{shared::update_recovery::OriginalPath, shell::SessionError};
 use std::path::PathBuf;
 
+/// Supplies the run cancellation handle required by this session test.
 struct Control;
 impl crate::shell::RunCancellation for Control {
     /// Accepts cancellation without simulating terminal acknowledgement.

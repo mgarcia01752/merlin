@@ -10,6 +10,7 @@ use std::sync::{
     Arc,
 };
 
+/// Counts cancellation requests delivered to the test run control.
 #[derive(Default)]
 struct CancellationCount(AtomicUsize);
 impl RunCancellation for CancellationCount {

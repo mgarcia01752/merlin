@@ -46,11 +46,11 @@ pub struct RunSettings {
     /// scheduled_data, initial_ranging, fine_ranging, probe or profile_testing.
     pub mode: String,
     /// Explicit selected normative burst IUC; never inferred from template IDs.
-    pub selected_iuc: u8,
+    pub selected_iuc: crate::types::IntervalUsageCode,
     /// Independent nonzero continuous PRBS15 payload seed.
-    pub source_seed: u16,
+    pub source_seed: merlin_dsp::prbs15::PrbsSeed,
     /// First synthetic grant identity.
-    pub grant_id: u64,
+    pub grant_id: crate::types::BaseGrantId,
     /// Explicit first-prefix origin in 102.4 MHz sample ticks.
     pub epoch_sample: u64,
     /// First synthetic physical frame identity.
@@ -99,7 +99,7 @@ pub struct ConfigurationDocument {
     /// Exactly merlin.upstream.configuration, distinct from experiment/FEC reports.
     pub format: String,
     /// Exactly 1; unsupported versions require an explicit future migration.
-    pub schema_version: u32,
+    pub schema_version: merlin_api::types::SchemaVersion,
     /// Complete generic source inventory, 1..256 entries.
     #[serde(deserialize_with = "crate::configuration::serde_limits::bounded_vec::<_, _, 256>")]
     pub presets: Vec<ConfigurationPreset>,
@@ -155,7 +155,10 @@ impl ConfigurationDocument {
     /// # Errors
     /// Captured MAP/P-MAP, unsupported scheduling, unavailable IUC or invalid
     /// resulting configuration. This operation never mutates the original.
-    pub fn with_synthetic_transmit_iuc(&self, iuc: u8) -> ApiResult<Self> {
+    pub fn with_synthetic_transmit_iuc(
+        &self,
+        iuc: crate::types::IntervalUsageCode,
+    ) -> ApiResult<Self> {
         let mut candidate = self.clone();
         let preset = candidate
             .presets

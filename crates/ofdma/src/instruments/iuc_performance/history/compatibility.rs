@@ -12,6 +12,7 @@ use crate::{
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 
+/// Fingerprints waveform, allocation, receiver, channel and playback to compare IUC runs.
 #[derive(Debug)]
 pub(super) struct Scope {
     waveform: [u8; 32],

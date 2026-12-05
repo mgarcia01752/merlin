@@ -9,6 +9,7 @@ use crate::upstream::PreparedSession;
 use merlin::common::{ExecutionPlan, Project};
 use serde_json::{json, Value};
 
+/// Couples a calculated execution plan to any session prepared for Apply.
 pub(super) struct Candidate {
     pub(super) plan: ExecutionPlan,
     pub(super) session: Option<PreparedSession>,

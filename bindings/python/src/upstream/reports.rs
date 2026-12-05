@@ -16,6 +16,7 @@ use super::{api, configuration::tap, error};
 use api::ReportJson;
 use pyo3::prelude::*;
 
+/// Exposes the calculated upstream experiment preview before execution.
 #[pyclass(frozen, module = "merlin.upstream", name = "ExperimentPreview")]
 pub(crate) struct PyPreview(pub(crate) api::ExperimentPreview);
 #[pymethods]
@@ -42,6 +43,7 @@ impl PyPreview {
     }
 }
 
+/// Exposes retained upstream constellation samples at the selected tap.
 #[pyclass(frozen, module = "merlin.upstream", name = "QamSnapshot")]
 pub(crate) struct PyQam(pub(crate) api::QamSnapshot);
 #[pymethods]
@@ -65,6 +67,7 @@ impl PyQam {
     }
 }
 
+/// Exposes a native spectrum with its frequency axis and measurement metadata.
 #[pyclass(frozen, module = "merlin.upstream", name = "SpectrumSnapshot")]
 pub(crate) struct PySpectrum(pub(crate) api::SpectrumSnapshot);
 #[pymethods]
@@ -98,6 +101,7 @@ impl PySpectrum {
     }
 }
 
+/// Exposes actual grant outcomes, verification and retained observations for a batch.
 #[pyclass(frozen, module = "merlin.upstream", name = "BatchReport")]
 pub(crate) struct PyBatchReport(pub(crate) api::BatchReport);
 #[pymethods]
@@ -171,7 +175,12 @@ impl PyBatchReport {
     ///
     /// `maximum` bounds returned points; unavailable taps remain typed failures.
     #[pyo3(signature=(tap_name,loading=None,maximum=4096))]
-    fn qam(&self, tap_name: &str, loading: Option<u8>, maximum: usize) -> PyResult<PyQam> {
+    fn qam(
+        &self,
+        tap_name: &str,
+        loading: Option<merlin::common::qam::BitsPerSymbol>,
+        maximum: usize,
+    ) -> PyResult<PyQam> {
         self.0
             .qam(tap(tap_name)?, loading, maximum)
             .map(PyQam)
@@ -200,7 +209,7 @@ impl PyBatchReport {
     fn windowed_spectrum(
         &self,
         tap_name: &str,
-        rbw_hz: u32,
+        rbw_hz: merlin::common::rf::ResolutionBandwidthHz,
         window: &str,
         beta: Option<f64>,
     ) -> PyResult<PySpectrum> {

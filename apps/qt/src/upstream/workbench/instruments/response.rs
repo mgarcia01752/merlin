@@ -63,6 +63,7 @@ pub(in crate::upstream::workbench) struct ResponseRequest {
     pub(super) count: usize,
 }
 
+/// Associates a plotted coordinate with its optional reading, metadata and display text.
 struct Sample {
     index: usize,
     coordinate: f64,

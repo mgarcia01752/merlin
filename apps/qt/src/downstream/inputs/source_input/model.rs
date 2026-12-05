@@ -12,14 +12,15 @@ use merlin::downstream::{FileFillPolicy, NamedCapture, PrbsSeed, SourceFileInfo,
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
+/// Configures PRBS or exact-file input and optional fill to a requested bit count.
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Options {
     mode: String,
-    seed: u16,
+    seed: merlin::common::PrbsSeed,
     append: bool,
     target_bits: u64,
-    fill_seed: u16,
+    fill_seed: merlin::common::PrbsSeed,
 }
 
 impl Default for Options {
@@ -37,11 +38,13 @@ impl Default for Options {
     }
 }
 
+/// Owns the public source input created from admitted file bytes.
 #[derive(Clone)]
 struct SourceFile {
     payload: SourceInput,
 }
 
+/// Keeps the source and optional file that passed Apply.
 #[derive(Clone)]
 struct Accepted {
     options: Options,
@@ -49,6 +52,7 @@ struct Accepted {
     config: SourceInput,
 }
 
+/// Owns the currently selected file and last accepted source configuration.
 #[derive(Clone, Default)]
 pub(crate) struct SourceModel {
     file: Option<SourceFile>,
@@ -101,6 +105,7 @@ impl SourceModel {
         if value.is_null() {
             return Ok(Self::default());
         }
+        /// Reads source options and optional file data from the saved section.
         #[derive(Deserialize)]
         #[serde(deny_unknown_fields)]
         struct Saved {

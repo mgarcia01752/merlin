@@ -16,6 +16,7 @@ use docsis_ofdm_fec::{
     transmission::{plc::receiver_configuration::ReceiverConfigurationStatus, SubcarrierSpacing},
     SimulationError,
 };
+/// Counts waveform events and records which transmitter and receiver stages were observed.
 struct Sink {
     events: usize,
     seen_tx: bool,

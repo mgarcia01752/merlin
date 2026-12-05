@@ -86,10 +86,11 @@ impl Context {
     }
 }
 
+/// Associates an accepted source configuration with its PRBS seed.
 #[derive(Clone)]
 pub(crate) struct AcceptedSource {
     pub config: SourceInput,
-    pub seed: u16,
+    pub seed: merlin::common::PrbsSeed,
 }
 
 /// Passive accepted editor selection; scientific admission belongs to MeasurementSequence.
@@ -102,6 +103,7 @@ pub(crate) struct PlaybackInputs {
     pub tolerance_seconds: u32,
 }
 
+/// Holds the accepted source, channel, profile and measurement inputs for downstream.
 #[derive(Clone)]
 pub(crate) struct Inputs {
     pub power: PowerConditioning,

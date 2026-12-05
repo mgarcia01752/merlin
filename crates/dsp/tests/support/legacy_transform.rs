@@ -5,7 +5,8 @@
 //! Frozen former MERLIN kernel, test-only equivalence oracle.
 //! Base 37be29ec2d536a96a504211fd49b20152e5555cb; source SHA-256 e63b74521c7a0b0c659f4d77f2c34426e4d13d7fddc2fe6eab9f1bede6363770.
 //! Adaptations: raw bounded test length and local error/validation, math unchanged.
-type IqPair = [f64; 2];
+use merlin_dsp::types::qam::IqPair;
+/// Signals invalid input to the independent transform fixture.
 type SimulationError = ();
 fn validate_samples(input: &[IqPair], length: usize) -> Result<(), SimulationError> {
     if input.len() != length || input.iter().flatten().any(|value| !value.is_finite()) {
@@ -14,6 +15,7 @@ fn validate_samples(input: &[IqPair], length: usize) -> Result<(), SimulationErr
     Ok(())
 }
 use std::f64::consts::TAU;
+/// Stores bit-reversal indices and complex roots for the reference transform.
 pub(super) struct TransformPlan {
     order: Vec<usize>,
     roots: Vec<IqPair>,

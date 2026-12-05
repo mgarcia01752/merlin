@@ -6,6 +6,7 @@
 use merlin::common::WindowCalibration;
 use pyo3::{exceptions::PyValueError, prelude::*};
 
+/// Exposes gain, bin spacing and noise bandwidth computed from the actual FFT window.
 #[pyclass(frozen, module = "merlin.common", name = "SpectrumCalibration")]
 pub(crate) struct PySpectrumCalibration(WindowCalibration);
 
@@ -15,8 +16,8 @@ impl PySpectrumCalibration {
     #[new]
     #[pyo3(signature=(sample_rate_hz,*,rbw_hz=None,window="hann",beta=None))]
     fn new(
-        sample_rate_hz: u32,
-        rbw_hz: Option<u32>,
+        sample_rate_hz: merlin::common::rf::SampleRateHz,
+        rbw_hz: Option<merlin::common::rf::ResolutionBandwidthHz>,
         window: &str,
         beta: Option<f64>,
     ) -> PyResult<Self> {

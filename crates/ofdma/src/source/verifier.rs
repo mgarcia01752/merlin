@@ -37,7 +37,7 @@ impl PrbsVerifier {
     /// Initializes an independent chronological recurrence from `seed`.
     ///
     /// Returns idle state; rejects zero/out-of-range seed without source access.
-    pub fn new(seed: u16) -> PhyResult<Self> {
+    pub fn new(seed: merlin_dsp::prbs15::PrbsSeed) -> PhyResult<Self> {
         if seed == 0 || seed > merlin_dsp::common::constants::PRBS15_MAX_SEED {
             return Err(invalid("verifier.seed"));
         }

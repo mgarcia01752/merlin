@@ -15,7 +15,7 @@ pub const MAX_TRANSMITTER_PREVIEW_SAMPLES: usize = 4096;
 pub struct TransmitterPreview {
     pub(super) inner: Arc<engine::TransmitterPreview>,
     pub(super) key: ScenarioKey,
-    pub(super) profile_id: u8,
+    pub(super) profile_id: crate::types::ProfileId,
     pub(super) sources: Vec<CaptureProvenance>,
     pub(super) source: SourceInput,
 }
@@ -25,7 +25,7 @@ pub struct TransmitterPreview {
 pub struct TransmitterPreviewInfo {
     pub reference_plane: &'static str,
     pub key: ScenarioKey,
-    pub profile_id: u8,
+    pub profile_id: crate::types::ProfileId,
     pub sources: Vec<CaptureProvenance>,
     pub settings: TransmissionSettings,
     pub layout: crate::transmission::layout::CarrierLayoutSettings,
@@ -49,9 +49,9 @@ pub struct TransmitterSampleView {
 pub struct TransmitterSpectrum {
     pub reference_plane: &'static str,
     pub density_units: &'static str,
-    pub sample_rate_hz: u32,
-    pub zero_frequency_hz: u32,
-    pub spacing_hz: u32,
+    pub sample_rate_hz: merlin_dsp::types::rf::SampleRateHz,
+    pub zero_frequency_hz: merlin_dsp::types::rf::FrequencyHz,
+    pub spacing_hz: merlin_dsp::types::rf::FftBinSpacingHz,
     pub fft_samples: usize,
     pub averages: usize,
     pub equivalent_noise_bandwidth_hz: f64,

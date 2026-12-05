@@ -20,12 +20,13 @@ use std::{collections::BTreeSet, io::Read, path::Path, sync::Arc};
 
 pub use crate::common::constants::MAX_WORKBENCH_BYTES;
 
+/// Reads the downstream project's accepted settings, source sections and receiver options.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Document {
     #[serde(default)]
     spectrum_analyzer: SpectrumSettings,
-    schema_version: u32,
+    schema_version: merlin_api::types::SchemaVersion,
     application: String,
     transmission: TransmissionSettings,
     sections: Sections,
@@ -33,6 +34,7 @@ struct Document {
     comparison_enabled: bool,
     dark: bool,
 }
+/// Groups the saved source, profile, measurements and channel conditioning.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Sections {
@@ -42,6 +44,7 @@ struct Sections {
     channel_model: Option<Loss>,
     channel_power: Option<Power>,
 }
+/// Pairs an embedded file's encoded bytes with length and checksum for validation.
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Stored {
@@ -71,27 +74,31 @@ impl merlin_api::retention_support::RetainedPayload for Stored {
         ])
     }
 }
+/// Selects one profile from its embedded modulation capture.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Profile {
     file: Stored,
-    profile_id: u8,
+    profile_id: docsis_ofdm_fec::types::ProfileId,
 }
+/// Couples source-selection options with the optional original file.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Source {
     file: Option<Stored>,
     options: SourceOptions,
 }
+/// Describes seed, exact-file length and optional fill when restoring a source.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct SourceOptions {
     mode: String,
-    seed: u16,
+    seed: docsis_ofdma::api::PrbsSeed,
     append: bool,
     target_bits: u64,
-    fill_seed: u16,
+    fill_seed: docsis_ofdma::api::PrbsSeed,
 }
+/// Holds saved RxMER and channel-response inputs with their playback options.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Measurements {
@@ -100,6 +107,7 @@ struct Measurements {
     response_tolerance: u32,
     options: MeasurementOptions,
 }
+/// Selects capture playback, association tolerance and symbol interval.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct MeasurementOptions {
@@ -109,6 +117,7 @@ struct MeasurementOptions {
     #[serde(default)]
     selected_captures: Option<Vec<String>>,
 }
+/// Reads saved receiver configuration and profile selection.
 #[derive(Deserialize)]
 #[serde(default, deny_unknown_fields)]
 struct Receiver {
@@ -144,16 +153,18 @@ impl Default for Receiver {
         }
     }
 }
+/// Restores downstream channel loss from the versioned project section.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Loss {
-    schema_version: u32,
+    schema_version: merlin_api::types::SchemaVersion,
     additional_loss: docsis_ofdm_fec::signal_processing::channel::additional_loss::AdditionalLoss,
 }
+/// Restores downstream power conditioning from the versioned project section.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Power {
-    schema_version: u32,
+    schema_version: merlin_api::types::SchemaVersion,
     conditioning: docsis_ofdm_fec::signal_processing::channel::power::PowerConditioning,
 }
 fn invalid(message: impl Into<String>) -> ApiError {

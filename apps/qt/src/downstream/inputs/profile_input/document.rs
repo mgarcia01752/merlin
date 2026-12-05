@@ -20,6 +20,7 @@ use std::sync::Arc;
 /// Chooser byte bound comes from the authoritative public capture-admission owner.
 pub(crate) const MAX_INPUT_BYTES: usize = MAX_CAPTURE_BYTES;
 
+/// Keeps the profile catalog, source document and identity for a downstream capture.
 #[derive(Clone)]
 pub(crate) struct Capture {
     pub name: String,
@@ -75,7 +76,10 @@ impl Capture {
     /// The unchanged decoded profile.
     /// # Errors
     /// Rejects an unavailable profile ID.
-    pub(crate) fn profile(&self, profile_id: u8) -> Result<&SourceProfileFrame, String> {
+    pub(crate) fn profile(
+        &self,
+        profile_id: merlin::downstream::EncodedProfileId,
+    ) -> Result<&SourceProfileFrame, String> {
         self.catalog
             .frame(profile_id)
             .map_err(|_| "Choose an available profile.".into())
@@ -104,7 +108,7 @@ impl Capture {
     /// Rejects invalid settings, unavailable profiles or incompatible grids.
     pub(crate) fn compatible(
         &self,
-        profile_id: u8,
+        profile_id: merlin::downstream::EncodedProfileId,
         settings: &TransmissionSettings,
     ) -> Result<(), String> {
         TransmissionConfiguration::new(settings.clone())

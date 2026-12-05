@@ -19,6 +19,7 @@ const DOCUMENT_25: &[u8] = include_bytes!("../../../../../../examples/cli/upstre
 // Independent existing thin-transport policy, unrelated to scientific cell limits.
 const TRANSPORT_BYTE_LIMIT: usize = 4096;
 
+/// Snapshots the accepted inputs, retained report and project revisions for isolation checks.
 struct Science {
     key: Option<SessionKey>,
     address: usize,

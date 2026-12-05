@@ -50,6 +50,7 @@ pub(crate) fn tap(name: &str) -> PyResult<api::Tap> {
     }
 }
 
+/// Describes the upstream OFDMA waveform geometry accepted by the native API.
 #[pyclass(from_py_object, frozen, module = "merlin.upstream", name = "Waveform")]
 #[derive(Clone)]
 pub(crate) struct PyWaveform(pub(crate) api::Waveform);
@@ -78,6 +79,7 @@ impl PyWaveform {
     }
 }
 
+/// Describes the time and carrier resources assigned to a minislot.
 #[pyclass(from_py_object, frozen, module = "merlin.upstream", name = "Minislot")]
 #[derive(Clone)]
 pub(crate) struct PyMinislot(pub(crate) api::Minislot);
@@ -87,7 +89,11 @@ impl PyMinislot {
     ///
     /// Returns a typed candidate; Profile/UsConfiguration own shared admission.
     #[new]
-    fn new(first_carrier: usize, loading: u8, pilot_pattern: u8) -> Self {
+    fn new(
+        first_carrier: usize,
+        loading: merlin::common::qam::BitsPerSymbol,
+        pilot_pattern: merlin::upstream::PilotPatternId,
+    ) -> Self {
         Self(api::Minislot {
             first_carrier,
             loading,
@@ -96,6 +102,7 @@ impl PyMinislot {
     }
 }
 
+/// Selects modulation and pilot assignments for an upstream burst profile.
 #[pyclass(from_py_object, frozen, module = "merlin.upstream", name = "Profile")]
 #[derive(Clone)]
 pub(crate) struct PyProfile(pub(crate) api::Profile);
@@ -105,7 +112,12 @@ impl PyProfile {
     ///
     /// Returns immutable native profile; no fixed IUC/QAM/LDPC mapping is added.
     #[new]
-    fn new(id: u16, iuc: u8, seed: u32, minislots: &Bound<'_, PyList>) -> PyResult<Self> {
+    fn new(
+        id: merlin::upstream::BurstProfileId,
+        iuc: merlin::upstream::IntervalUsageCode,
+        seed: merlin::upstream::ScramblerSeed,
+        minislots: &Bound<'_, PyList>,
+    ) -> PyResult<Self> {
         bounded(minislots, 256, "profile.minislots")?;
         let minislots = minislots
             .iter()
@@ -121,6 +133,7 @@ impl PyProfile {
     }
 }
 
+/// Describes a simulator-generated grant and its transmission allocation.
 #[pyclass(
     from_py_object,
     frozen,
@@ -136,8 +149,8 @@ impl PyGrant {
     /// Returns a candidate; UsConfiguration validates budgets/associations.
     #[new]
     fn new(
-        id: u64,
-        profile_id: u16,
+        id: merlin::upstream::BaseGrantId,
+        profile_id: merlin::upstream::BurstProfileId,
         epoch_sample: u64,
         first_frame: u64,
         frames: usize,
@@ -155,6 +168,7 @@ impl PyGrant {
     }
 }
 
+/// Combines upstream waveform, profiles and grants into an admitted channel configuration.
 #[pyclass(
     from_py_object,
     frozen,
@@ -203,6 +217,7 @@ impl PyUs {
     }
 }
 
+/// Selects upstream receiver processing and estimation options.
 #[pyclass(
     from_py_object,
     frozen,
@@ -240,6 +255,7 @@ impl PyReceiver {
     }
 }
 
+/// Configures modem transmit correction before channel propagation.
 #[pyclass(from_py_object, frozen, module = "merlin.upstream", name = "PreEqBank")]
 #[derive(Clone)]
 pub(crate) struct PyPreEq(pub(crate) api::PreEqBank);
@@ -297,6 +313,7 @@ impl PyPreEq {
     }
 }
 
+/// Describes the upstream propagation and impairment model.
 #[pyclass(
     from_py_object,
     frozen,
@@ -348,6 +365,7 @@ impl PyChannel {
     }
 }
 
+/// Groups the native settings required for an upstream experiment.
 #[pyclass(
     from_py_object,
     frozen,
@@ -368,7 +386,7 @@ impl PyConfig {
     #[pyo3(signature=(us_configuration,source_seed,receiver=None,pre_eq=None,channel=None,rxmer=None,pre_eq_updates=None,leading_guard_samples=0,trailing_guard_samples=0))]
     fn new(
         us_configuration: PyRef<'_, PyUs>,
-        source_seed: u16,
+        source_seed: merlin::common::PrbsSeed,
         receiver: Option<PyRef<'_, PyReceiver>>,
         pre_eq: Option<PyRef<'_, PyPreEq>>,
         channel: Option<PyRef<'_, PyChannel>>,
@@ -402,6 +420,7 @@ impl PyConfig {
     }
 }
 
+/// Sets execution and observation budgets for an upstream experiment.
 #[pyclass(
     from_py_object,
     frozen,

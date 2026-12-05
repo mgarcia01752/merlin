@@ -19,11 +19,12 @@ const DESIGN_FORMAT: &str = "merlin.upstream.rxmer-design";
 pub(super) const SINGLE_CAPTURE_POSITION: usize = 1;
 pub(super) const SINGLE_CAPTURE_COUNT: usize = 1;
 
+/// Persists the synthetic RxMER request, edit recipe and optional baseline identity.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Record {
     format: String,
-    schema_version: u32,
+    schema_version: merlin_api::types::SchemaVersion,
     pub(super) request: SyntheticRxmerRequest,
     pub(super) recipe: RxmerRecipe,
     #[serde(default, skip_serializing_if = "Option::is_none")]

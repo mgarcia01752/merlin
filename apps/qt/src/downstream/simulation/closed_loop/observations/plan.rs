@@ -10,6 +10,7 @@ use crate::transmitter_instruments::capture;
 use merlin::downstream::FullLoopStage as Stage;
 use std::mem::size_of;
 
+/// Counts the retained samples, stage entries and text needed for an observation copy.
 #[derive(Default)]
 pub(super) struct Plan {
     tx: capture::Plan,

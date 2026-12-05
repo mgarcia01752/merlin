@@ -21,6 +21,7 @@ const INDEX_BITS: u32 = 12;
 const INDEX_MASK: usize = (1 << INDEX_BITS) - 1;
 const S1_14_SCALE: f64 = 16384.0;
 
+/// Associates one original ranging message with its transaction and packet sequence.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Record {
@@ -32,6 +33,7 @@ struct Record {
     message: Vec<u8>,
 }
 
+/// Groups captured parts of a ranging transaction with its epoch in seconds.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Group {
@@ -50,6 +52,7 @@ pub(super) fn captured_parts(source: &CaptureSource) -> ApiResult<usize> {
     Ok(group.parts.len())
 }
 
+/// Represents a reassembled update and the original packet range from which it was decoded.
 pub(super) struct Command {
     pub(super) transaction: u64,
     pub(super) epoch: u32,
@@ -74,7 +77,7 @@ pub(super) fn failure(source_id: u64, field: &'static str) -> ApiError {
 pub(super) fn assemble(
     source: &CaptureSource,
     preset: &ConfigurationPreset,
-    cmts: [u8; 6],
+    cmts: merlin_api::types::MacAddress,
     us: &UsConfiguration,
     set: bool,
 ) -> ApiResult<Command> {

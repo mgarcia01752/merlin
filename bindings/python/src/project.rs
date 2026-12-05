@@ -12,6 +12,7 @@ use pyo3::{
 };
 use std::sync::Arc;
 
+/// Shares a native saved workbench across Python project inspections.
 #[pyclass(frozen, module = "merlin.common", name = "Project")]
 struct PyProject(Arc<Project>);
 
@@ -92,7 +93,7 @@ impl PyProject {
         &self,
         py: Python<'_>,
         window: &str,
-        rbw_hz: Option<u32>,
+        rbw_hz: Option<merlin::common::rf::ResolutionBandwidthHz>,
         beta: Option<f64>,
     ) -> PyResult<Self> {
         let settings = crate::spectrum_settings(rbw_hz, Some(window), beta)?.unwrap_or_default();

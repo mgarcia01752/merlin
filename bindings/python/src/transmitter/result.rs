@@ -4,6 +4,7 @@
  */
 //! Owned bounded result conversions; scientific queries execute through the facade.
 use super::*;
+/// Provides the retained stages and samples from a native transmitter preview.
 #[pyclass(from_py_object, frozen, module = "merlin", name = "TransmitterPreview")]
 #[derive(Clone)]
 pub(crate) struct PyTransmitterPreview(pub(super) api::TransmitterPreview);
@@ -45,7 +46,7 @@ impl PyTransmitterPreview {
         channel: &crate::channel::PyChannelConfiguration,
         start: usize,
         count: usize,
-        rbw_hz: Option<u32>,
+        rbw_hz: Option<merlin::common::rf::ResolutionBandwidthHz>,
         window: Option<&str>,
         beta: Option<f64>,
     ) -> PyResult<Py<PyAny>> {

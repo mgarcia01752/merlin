@@ -519,6 +519,7 @@ fn publish(
 }
 
 // Dispatch retains one scientific owner per model; RX sees only returned samples.
+/// Selects sample-domain propagation or the admitted RxMER residual impairment model.
 enum RunChannel {
     Samples(Box<Channel>),
     Residual(Box<RxmerChannel>),

@@ -24,8 +24,11 @@ use std::{
 // These are direction-specific lifecycle metadata. Scientific configurations and
 // actual reports stay in the existing Context/Model and upstream controller;
 // readiness flags never establish scientific or aggregate-memory acceptance.
+/// Records whether downstream inputs permit starting a run.
 struct DownstreamReadiness(bool);
+/// Records whether upstream inputs permit starting a run.
 struct UpstreamReadiness(bool);
+/// Pairs the independent readiness states under the application's session owner.
 type Sessions = ShellSessions<DownstreamReadiness, (), UpstreamReadiness, ()>;
 
 // The canonical lifecycle owner adds one shared Sessions pointee to the host.

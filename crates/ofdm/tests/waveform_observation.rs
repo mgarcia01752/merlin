@@ -21,6 +21,7 @@ use docsis_ofdm_fec::{
     },
     SimulationError,
 };
+/// Returns an observer error when a waveform probe delivers an event.
 struct FailingSink;
 impl ProbeObserver for FailingSink {
     fn observe(&mut self, _event: &ProbeEvent<'_>) -> Result<(), SimulationError> {

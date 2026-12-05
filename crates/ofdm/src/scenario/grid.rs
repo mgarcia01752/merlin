@@ -18,7 +18,7 @@ pub const MAX_LAB_CARRIERS: usize = 65_536;
 pub struct FrequencyGrid {
     pub zero_frequency_hz: FrequencyHz,
     pub first_subcarrier_index: SubcarrierIdx,
-    pub spacing_hz: FrequencyHz,
+    pub spacing_hz: merlin_dsp::types::rf::CarrierSpacingHz,
     pub sample_count: usize,
 }
 impl FrequencyGrid {

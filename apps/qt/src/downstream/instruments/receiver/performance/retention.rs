@@ -17,6 +17,7 @@ use std::mem::size_of;
 // bounded engine diagnostic; a setup rejection moves its actual supplied String.
 // These finite builders are separate from retained owner admission, not an
 // aggregate temporary-byte or preparation-peak guarantee.
+/// Holds a profile result while the history admission cost is determined.
 pub(super) struct PreparedEntry {
     id: u8,
     channel: u8,

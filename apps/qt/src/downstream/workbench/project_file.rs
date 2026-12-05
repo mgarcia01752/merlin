@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::{borrow::Borrow, collections::BTreeMap, path::Path};
+/// Represents the saved downstream settings, source sections and instrument options.
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Project<Sections = BTreeMap<String, Value>> {
@@ -17,7 +18,7 @@ pub(crate) struct Project<Sections = BTreeMap<String, Value>> {
         skip_serializing_if = "merlin::downstream::SpectrumSettings::is_default"
     )]
     pub spectrum_analyzer: merlin::downstream::SpectrumSettings,
-    pub schema_version: u32,
+    pub schema_version: merlin::common::types::SchemaVersion,
     pub application: String,
     pub transmission: merlin::downstream::TransmissionSettings,
     pub sections: Sections,
@@ -42,7 +43,7 @@ const SAVED_EDITOR_SECTIONS: [&str; 5] = [
 /// Minimal version dispatch; the selected existing owner validates the contents.
 #[derive(Deserialize)]
 pub(super) struct CheckHeader {
-    pub(super) schema_version: u32,
+    pub(super) schema_version: merlin::common::types::SchemaVersion,
     project_type: Option<String>,
     pub(super) direction: Option<merlin::common::ProjectDirection>,
 }
@@ -70,6 +71,7 @@ pub(crate) fn encode(name: &str, bytes: &[u8]) -> Value {
 /// # Errors
 /// Rejects unknown fields, invalid base64, names, counts or digest mismatches.
 pub(crate) fn decode(value: &Value) -> Result<(String, Vec<u8>), String> {
+    /// Associates embedded bytes with their name, declared length and checksum.
     #[derive(Deserialize)]
     #[serde(deny_unknown_fields)]
     struct Stored {

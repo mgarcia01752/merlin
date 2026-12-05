@@ -4,6 +4,7 @@
  */
 //! Stateless owned reference projections through the accepted public Rust namespace.
 use crate::{api, controller::PyMerlin, error, object_from_json};
+use merlin::common::qam::{ConstellationOrder, DecisionSegment, ReferenceAmplitude, SymbolLabel};
 use pyo3::prelude::*;
 fn transport_error(cause: serde_json::Error) -> api::ApiError {
     api::ApiError::new(api::ErrorCode::InvalidInput, cause.to_string())
@@ -23,7 +24,7 @@ fn decision_edges(py: Python<'_>, edges: Option<&[api::DecisionBoundary]>) -> Py
 /// # Errors
 /// Propagates serialization or Python allocation failures.
 #[pyfunction(name = "qam_decision_boundaries")]
-pub(crate) fn downstream_edges(py: Python<'_>, order: u16) -> PyResult<Py<PyAny>> {
+pub(crate) fn downstream_edges(py: Python<'_>, order: ConstellationOrder) -> PyResult<Py<PyAny>> {
     decision_edges(py, api::qam_decision_boundaries(order))
 }
 
@@ -35,7 +36,7 @@ pub(crate) fn downstream_edges(py: Python<'_>, order: u16) -> PyResult<Py<PyAny>
 /// # Errors
 /// Propagates serialization or Python allocation failures.
 #[pyfunction(name = "qam_decision_boundaries")]
-pub(crate) fn upstream_edges(py: Python<'_>, order: u16) -> PyResult<Py<PyAny>> {
+pub(crate) fn upstream_edges(py: Python<'_>, order: ConstellationOrder) -> PyResult<Py<PyAny>> {
     decision_edges(py, merlin::upstream::qam_decision_boundaries(order))
 }
 /// Retrieves finite unit-reference segments for the selected mapper footprint.
@@ -44,7 +45,7 @@ pub(crate) fn upstream_edges(py: Python<'_>, order: u16) -> PyResult<Py<PyAny>> 
 /// # Returns
 /// Endpoint pairs, or None for an unsupported order.
 #[pyfunction(name = "qam_display_segments")]
-pub(crate) fn downstream_segments(order: u16) -> Option<Vec<[[f64; 2]; 2]>> {
+pub(crate) fn downstream_segments(order: ConstellationOrder) -> Option<Vec<DecisionSegment>> {
     merlin::downstream::qam_display_segments(order)
 }
 
@@ -54,7 +55,7 @@ pub(crate) fn downstream_segments(order: u16) -> Option<Vec<[[f64; 2]; 2]>> {
 /// # Returns
 /// Endpoint pairs, or None for an unsupported order.
 #[pyfunction(name = "qam_display_segments")]
-pub(crate) fn upstream_segments(order: u16) -> Option<Vec<[[f64; 2]; 2]>> {
+pub(crate) fn upstream_segments(order: ConstellationOrder) -> Option<Vec<DecisionSegment>> {
     merlin::upstream::qam_display_segments(order)
 }
 
@@ -73,8 +74,8 @@ impl PyMerlin {
     #[pyo3(signature=(order,amplitude=1.0,start=0,count=0))]
     fn constellation_reference(
         py: Python<'_>,
-        order: u16,
-        amplitude: f64,
+        order: ConstellationOrder,
+        amplitude: ReferenceAmplitude,
         start: usize,
         count: usize,
     ) -> PyResult<Py<PyAny>> {
@@ -100,9 +101,9 @@ impl PyMerlin {
     #[pyo3(signature=(order,label,amplitude=1.0))]
     fn decision_region(
         py: Python<'_>,
-        order: u16,
-        label: u16,
-        amplitude: f64,
+        order: ConstellationOrder,
+        label: SymbolLabel,
+        amplitude: ReferenceAmplitude,
     ) -> PyResult<Py<PyAny>> {
         let text = py
             .detach(|| {

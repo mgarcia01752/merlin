@@ -27,6 +27,7 @@ const CANONICAL_50: &[u8] =
 // body and edge, E an additional edge-only known pilot. The figures leave
 // the carrier direction unlabeled. MERLIN maps first printed row to slot
 // offset zero; see pilot-pattern-evidence.md for the independent scope.
+/// Encodes the expected pilot columns and roles from a reference pattern figure.
 struct Figure {
     pattern: u8,
     width: usize,
@@ -250,7 +251,7 @@ fn basic_session(bytes: &[u8]) -> Simulation {
 
 fn exact(
     session: &Simulation,
-    iuc: u8,
+    iuc: docsis_ofdma::api::IntervalUsageCode,
     mode: PilotPatternMode,
     symbol: usize,
     carrier: usize,

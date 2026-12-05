@@ -24,3 +24,6 @@ pub fn step(register: u16) -> (u16, u8) {
         output,
     )
 }
+
+/// Initial fifteen PRBS register bits, lowest bit emitted first, admitted as nonzero by source owners.
+pub type PrbsSeed = u16;

@@ -16,12 +16,14 @@ const CATALOG: &str = include_str!("../../../../resources/help/diagnostics.json"
 const FAQ: &str = include_str!("../../../../docs/user/faq.md");
 const PLAYBACK_CODE: &str = "PlaybackObservationTooShort";
 
+/// Describes the versioned set of help entries shown by the workbench.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Catalog {
-    schema_version: u32,
+    schema_version: merlin::common::types::SchemaVersion,
     entries: Vec<Entry>,
 }
+/// Associates a diagnostic code with its explanation, suggestion and FAQ location.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Entry {

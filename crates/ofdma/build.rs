@@ -19,14 +19,15 @@ mod qam_footprint;
 
 #[path = "src/signal_processing/qam_small_tables.rs"]
 mod small_tables;
+use merlin_dsp::types::qam::LatticePoint;
 use std::{collections::BTreeSet, env, fmt::Write, fs, path::PathBuf};
 
 fn main() {
     let root = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap())
         .join("../ofdm/resources/qam-table");
     println!("cargo:rerun-if-changed=../ofdm/resources/qam-table");
-    let mut output = String::from("const TABLES: &[(u8, &[[i16; 2]])] = &[\n");
-    let mut grids = String::from("static GRIDS: &[(u16, CompiledGrid)] = &[\n");
+    let mut output = String::from("const TABLES: &[(BitsPerSymbol, &[LatticePoint])] = &[\n");
+    let mut grids = String::from("static GRIDS: &[(ConstellationOrder, CompiledGrid)] = &[\n");
     for (bits, energy) in [
         (1, 1),
         (2, 2),
@@ -41,7 +42,7 @@ fn main() {
     ] {
         let order = 1_usize << bits;
         let raw = fs::read_to_string(root.join(format!("{order}QAM_table.txt"))).unwrap();
-        let points: Vec<[i16; 2]> = raw
+        let points: Vec<LatticePoint> = raw
             .lines()
             .filter(|line| !line.trim().is_empty())
             .map(|line| {
@@ -93,7 +94,7 @@ fn main() {
     .unwrap();
 }
 
-fn append_grid(output: &mut String, points: &[[i16; 2]], mean_energy: i64) {
+fn append_grid(output: &mut String, points: &[LatticePoint], mean_energy: i64) {
     let sites: Vec<_> = points.iter().map(|&[i, q]| (i, q)).collect();
     writeln!(output, "({}, CompiledGrid {{", sites.len()).unwrap();
     let scale = (mean_energy as f64).sqrt().recip();

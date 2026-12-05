@@ -31,6 +31,7 @@ pub struct TransmitterPreviewProgress {
     pub cancellation_requested: bool,
 }
 
+/// Shares stop state and completed work counts across transmitter preview handles.
 #[derive(Default)]
 struct Shared {
     stop: RunControl,

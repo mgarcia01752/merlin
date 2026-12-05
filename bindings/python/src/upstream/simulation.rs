@@ -23,6 +23,7 @@ use std::{
     time::Duration,
 };
 
+/// Controls the lifecycle and progress of a running upstream experiment.
 #[pyclass(
     from_py_object,
     frozen,
@@ -99,6 +100,7 @@ impl PyControl {
     }
 }
 
+/// Owns the upstream native session accessed by Python callers.
 #[pyclass(frozen, module = "merlin.upstream", name = "Simulation")]
 pub(crate) struct PySimulation {
     state: Arc<Mutex<Option<api::Simulation>>>,
@@ -111,6 +113,7 @@ fn busy() -> api::ApiError {
     .into()
 }
 
+/// Returns exclusive simulation ownership when a Python operation finishes.
 struct SessionLease {
     state: Arc<Mutex<Option<api::Simulation>>>,
     session: Option<api::Simulation>,
@@ -325,7 +328,11 @@ impl PySimulation {
     /// An owned native inspection, preserving effective loading and known or unknown RF origin.
     /// # Errors
     /// Propagates Busy, MissingSetting and native profile admission failures.
-    fn inspect_profile(&self, py: Python<'_>, iuc: u8) -> PyResult<super::basic::PyInspection> {
+    fn inspect_profile(
+        &self,
+        py: Python<'_>,
+        iuc: merlin::upstream::IntervalUsageCode,
+    ) -> PyResult<super::basic::PyInspection> {
         self.access_long(py, |session| session.inspect_profile(iuc))
             .map(super::basic::PyInspection)
     }

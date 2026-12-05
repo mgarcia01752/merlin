@@ -9,6 +9,7 @@
 use super::{api, error};
 use pyo3::{prelude::*, types::PyBytes};
 
+/// Owns a decoded upstream channel descriptor and its original capture.
 #[pyclass(
     from_py_object,
     frozen,
@@ -98,6 +99,7 @@ pub(crate) fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
     Ok(())
 }
 
+/// Owns a captured modem transmit-correction coefficient set.
 #[pyclass(
     from_py_object,
     frozen,
@@ -181,6 +183,7 @@ impl PyPreEqCapture {
     }
 }
 
+/// Owns captured CMTS receiver MER readings and their source grid.
 #[pyclass(
     from_py_object,
     frozen,

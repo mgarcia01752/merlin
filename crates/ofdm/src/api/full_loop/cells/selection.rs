@@ -7,19 +7,22 @@ use super::*;
 use crate::simulation::channel::{
     constellation::ConstellationResult, protected_constellation::ProtectedConstellation,
 };
+use crate::types::{FrequencyHz as CarrierFrequencyHz, IqPair, ProfileId, SubcarrierIdx};
+use merlin_dsp::types::qam::{ConstellationOrder, ReferenceAmplitude};
 use std::collections::BTreeSet;
 
+/// Borrows one observed constellation cell and its physical and source coordinates.
 pub(super) struct Cell<'a> {
-    pub bin: u16,
-    pub frequency: u32,
+    pub bin: SubcarrierIdx,
+    pub frequency: CarrierFrequencyHz,
     pub symbol: u64,
     pub source: Option<u64>,
-    pub profile: Option<u8>,
-    pub order: u16,
-    pub amplitude: f64,
-    pub before: &'a [f64; 2],
-    pub after: &'a [f64; 2],
-    pub reference: Option<[f64; 2]>,
+    pub profile: Option<ProfileId>,
+    pub order: ConstellationOrder,
+    pub amplitude: ReferenceAmplitude,
+    pub before: &'a IqPair,
+    pub after: &'a IqPair,
+    pub reference: Option<IqPair>,
     pub llrs: &'a [f64],
 }
 impl Cell<'_> {
@@ -39,6 +42,7 @@ impl Cell<'_> {
         }
     }
 }
+/// Collects matching cells and the metadata describing their selection.
 pub(super) struct Selected<'a> {
     pub cells: Vec<Cell<'a>>,
     pub info: FullLoopCellSelection,

@@ -47,7 +47,7 @@ pub struct ReferenceExperiment {
 /// Actual PLC decode comparisons and bounded waveform statistics; no full stream retained.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct ReferenceWaveformResult {
-    pub spacing_hz: u32,
+    pub spacing_hz: merlin_dsp::types::rf::CarrierSpacingHz,
     pub fft_samples: usize,
     pub prefix_samples: usize,
     pub roll_off_samples: usize,

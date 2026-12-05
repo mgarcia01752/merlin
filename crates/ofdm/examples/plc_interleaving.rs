@@ -17,6 +17,7 @@ use docsis_ofdm_fec::{
     },
     SimulationError,
 };
+/// Collects PLC interleaving events as JSON for the example's output.
 #[derive(Default)]
 struct Sink {
     events: Vec<serde_json::Value>,

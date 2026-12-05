@@ -23,6 +23,7 @@ const TEST_LIMIT: RetainedResources = RetainedResources {
     open_views: 0,
 };
 
+/// Selects the retained resource dimension limited by this admission test.
 #[derive(Clone, Copy)]
 enum Dimension {
     Payload,

@@ -22,6 +22,7 @@ const WATCHDOG: Duration = Duration::from_secs(5);
 const CALLBACK_SLOTS: usize = 1; // Backpressure, independent of total events.
 const DATA_EVENTS: usize = 3; // Three held fixture callbacks exceed that capacity.
 
+/// Supplies the run cancellation handle required by this session test.
 struct Control;
 impl RunCancellation for Control {
     /// Fixture control has no scientific state to advance.

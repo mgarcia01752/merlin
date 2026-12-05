@@ -8,7 +8,7 @@ use super::BitsPerSymbol;
 use serde::{Deserialize, Serialize};
 
 /// Physical constellation size, not an encoded PNM modulation assignment.
-pub type ConstellationOrder = u16;
+pub use merlin_dsp::types::qam::ConstellationOrder;
 /// Endpoint support requirement in the pinned downstream modulation section.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]

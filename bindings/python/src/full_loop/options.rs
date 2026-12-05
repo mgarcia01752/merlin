@@ -4,6 +4,7 @@
  */
 //! Frozen native option snapshots; all scientific/work validation remains Rust-owned.
 use super::*;
+/// Configures execution and receiver options for a downstream full-loop run.
 #[pyclass(from_py_object, frozen, module = "merlin", name = "FullLoopOptions")]
 #[derive(Clone)]
 pub(super) struct PyFullLoopOptions(pub(super) api::FullLoopOptions);

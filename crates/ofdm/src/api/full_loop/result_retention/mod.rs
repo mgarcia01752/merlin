@@ -19,6 +19,7 @@ use merlin_api::{
     RetainedFootprint,
 };
 
+/// Keeps the accepted settings, input sources and observation policy needed by a retained result.
 struct Frozen {
     settings: ChannelRunSettings,
     inputs: FullLoopInputs,

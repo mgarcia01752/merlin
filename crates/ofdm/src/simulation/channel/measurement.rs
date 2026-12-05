@@ -99,7 +99,7 @@ pub struct MeasurementSelection {
     #[serde(default)]
     pub transitions: Vec<MeasurementTransition>,
     pub frame_index: usize,
-    pub profile_id: u8,
+    pub profile_id: crate::types::ProfileId,
     pub channel_index: Option<usize>,
     pub tolerance_seconds: u32,
     pub noise_seed: u64,

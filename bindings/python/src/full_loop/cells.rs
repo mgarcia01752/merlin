@@ -6,6 +6,7 @@
 use super::*;
 use crate::constants::MAX_CELL_STREAM_IDENTIFIER_BYTES;
 
+/// Selects the bounded set of downstream cells returned to a Python caller.
 #[pyclass(from_py_object, frozen, module = "merlin", name = "FullLoopCellQuery")]
 #[derive(Clone)]
 pub(super) struct PyCellQuery(pub(super) api::FullLoopCellQuery);

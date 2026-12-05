@@ -32,7 +32,7 @@ fn expectations() -> Value {
 fn build(value: &Value) -> Result<BasicOfdmaConfiguration, BasicOfdmaError> {
     BasicOfdmaConfiguration::from_json(&serde_json::to_vec(value).unwrap())
 }
-fn inspection(basic: &BasicOfdmaConfiguration, iuc: u8) -> Value {
+fn inspection(basic: &BasicOfdmaConfiguration, iuc: docsis_ofdma::api::IntervalUsageCode) -> Value {
     serde_json::from_str(&basic.inspect_profile(iuc).unwrap().to_json().unwrap()).unwrap()
 }
 fn recipe(index: usize) -> Value {

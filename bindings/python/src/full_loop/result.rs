@@ -5,6 +5,7 @@
 //! Owned immutable scientific report/provenance/file-byte queries with no global result routing.
 use super::*;
 use pyo3::types::PyBytes;
+/// Exposes the outcome, metrics and retained stages of a downstream run.
 #[pyclass(from_py_object, frozen, module = "merlin", name = "FullLoopResult")]
 #[derive(Clone)]
 pub(super) struct PyFullLoopResult(pub(super) api::FullLoopResult);

@@ -11,10 +11,10 @@ use crate::{
 };
 use merlin_dsp::qam::DecisionBoundary;
 
-/// Integer value of an MSB-first binary cell word;14bits covers16384-QAM.
-pub type SymbolLabel = u16;
 /// Multiplier applied to integer reference coordinates for unit mean energy.
-pub type QamScaleFactor = f64;
+pub use merlin_dsp::types::qam::QamScaleFactor;
+/// Integer value of an MSB-first binary cell word;14bits covers16384-QAM.
+pub use merlin_dsp::types::qam::SymbolLabel;
 
 /// Borrowed unit-average-energy coordinates indexed by cell-word label.
 ///
@@ -33,7 +33,7 @@ pub struct QamReference {
     /// Nearest-symbol bisectors compiled from exactly these mapper sites.
     pub decision_boundaries: &'static [DecisionBoundary],
     /// Normalized lower/upper corners of contiguous occupied mapper rows.
-    pub display_regions: &'static [[[f64; 2]; 2]],
+    pub display_regions: &'static [merlin_dsp::types::qam::MapperBounds],
 }
 include!(concat!(env!("OUT_DIR"), "/qam_references.rs"));
 

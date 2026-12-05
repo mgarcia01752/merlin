@@ -85,7 +85,7 @@ pub struct SoftCellSnapshot {
     /// Actual data or complementary role; known pilots do not consume LLR positions.
     pub role: CellRole,
     /// Actual MSB-first payload-bit count for this cell.
-    pub loading: u8,
+    pub loading: merlin_dsp::types::qam::BitsPerSymbol,
     /// Original coded-bit start within the grant, including any final grant pad.
     pub coded_offset: usize,
     /// Actual equalized I/Q after role-gain removal; absent cells remain unavailable.

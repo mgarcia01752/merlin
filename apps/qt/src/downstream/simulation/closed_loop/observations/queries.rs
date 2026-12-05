@@ -11,6 +11,7 @@ use merlin::downstream::{
 };
 use std::mem::size_of;
 
+/// Holds result queries and the budget reservations for copying their retained pages.
 pub(super) struct Queries<'result> {
     result: &'result FullLoopResult,
     inventory: Retained<Vec<FullLoopStageInfo>>,

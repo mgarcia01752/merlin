@@ -12,6 +12,7 @@ pub mod bridge {
         fn setWorkbenchIcon(dark: bool);
     }
     extern "RustQt" {
+        /// Applies the application icon for the active Qt theme.
         #[qobject]
         #[qml_element]
         type Branding = super::BrandingRust;

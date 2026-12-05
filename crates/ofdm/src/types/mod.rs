@@ -3,23 +3,24 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 //! Domain representations for decoded measurements; no PNM parser dependency.
+/// Capture timestamp encoded as unsigned epoch seconds; no calendar validation.
+pub use merlin_api::types::CaptureTime;
 /// Six octets of a MAC address in encoded order.
 /// This alias names the representation; it does not validate address semantics.
-pub type MacAddress = [u8; 6];
-/// Capture timestamp encoded as unsigned epoch seconds; no calendar validation.
-pub type CaptureTime = u32;
+pub use merlin_api::types::MacAddress;
 /// Encoded channel identifier; range semantics belong to the measurement format.
 pub type ChannelId = u8;
 /// Frequency in Hz; arithmetic must be checked against the u32 range.
-pub type FrequencyHz = u32;
+pub use merlin_dsp::types::rf::FrequencyHz;
+
 /// Encoded subcarrier index, matching the RxMER header's 16-bit field.
 pub type SubcarrierIdx = u16;
 /// Decoded [I, Q] pair: in-phase (real), then quadrature (imaginary).
-pub type IqPair = [f64; 2];
+pub use merlin_dsp::types::qam::IqPair;
 /// Profile identifier encoded in one byte.
 pub type ProfileId = u8;
 /// Number of data bits carried by one modulation symbol.
-pub type BitsPerSymbol = u8;
+pub use merlin_dsp::types::qam::BitsPerSymbol;
 /// Encoded modulation assignment; unknown values remain representable.
 pub type ModulationOrder = u8;
 /// Ideal gross transmission rate in bits per second, before overhead.

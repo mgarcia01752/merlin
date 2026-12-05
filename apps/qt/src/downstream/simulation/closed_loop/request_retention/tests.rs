@@ -31,6 +31,7 @@ const ACTIVE_EXECUTION_LIMIT_MS: u64 = 60000;
 const WATCHDOG: Duration = Duration::from_secs(20);
 const POLL_INTERVAL: Duration = Duration::from_millis(5);
 
+/// Selects the retained resource dimension limited by this admission test.
 #[derive(Debug, Clone, Copy)]
 enum Dimension {
     Payload,

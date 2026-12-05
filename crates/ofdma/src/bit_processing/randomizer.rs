@@ -23,7 +23,7 @@ impl Randomizer23 {
     /// Loads raw numeric `seed` without warmup or PRBS15 restrictions.
     ///
     /// Returns a new grant state; rejects bits outside the 23-bit register.
-    pub fn new(seed: u32) -> PhyResult<Self> {
+    pub fn new(seed: crate::types::ScramblerSeed) -> PhyResult<Self> {
         if seed > 0x7f_ffff {
             return Err(invalid("randomizer.seed"));
         }

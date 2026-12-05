@@ -16,6 +16,7 @@ use docsis_ofdm_fec::{
     SimulationError,
 };
 use std::time::Duration;
+/// Detects unexpected probe callbacks when observation is disabled.
 struct Unused;
 impl ProbeObserver for Unused {
     fn observe(&mut self, _event: &ProbeEvent<'_>) -> Result<(), SimulationError> {
@@ -145,6 +146,7 @@ fn invalid_configuration_rejects_before_processing_and_long_plan_is_bounded() {
     assert!(ChannelRun::new(&config).is_err());
 }
 
+/// Produces a probe failure to verify the channel runner's error path.
 struct Failure;
 impl ProbeObserver for Failure {
     fn observe(&mut self, _event: &ProbeEvent<'_>) -> Result<(), SimulationError> {

@@ -7,6 +7,7 @@ use super::*;
 use crate::shell::RunCancellation;
 use std::sync::Arc;
 
+/// Supplies the run cancellation handle required by this session test.
 struct Control;
 impl RunCancellation for Control {
     /// Supplies a nonblocking fixture cancellation.

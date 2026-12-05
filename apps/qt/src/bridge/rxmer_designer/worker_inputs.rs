@@ -13,6 +13,7 @@ use crate::{
 };
 use std::mem::size_of;
 
+/// Records which capture hashes, profile and options the worker is preparing.
 pub(super) struct SelectionSnapshot {
     pub(super) hashes: Vec<String>,
     pub(super) profile_hash: String,

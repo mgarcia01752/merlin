@@ -11,6 +11,7 @@ use merlin::upstream::{
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
+/// Selects a symbol, correction plane, metric and carrier range from Pre-Eq input.
 #[derive(Clone, Copy, Debug, Default, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
 pub(in crate::upstream::workbench) struct Request {

@@ -23,6 +23,8 @@ pub use crate::scenario::{FrequencyGrid, ScenarioKey};
 pub use crate::signal_processing::receiver::channel_estimation::ReceiverMode;
 pub use crate::transmission::SubcarrierSpacing;
 pub use crate::transmission::{DurationTiming, TransmissionSettings};
+/// Downstream profile identifier in its original one-byte representation.
+pub use crate::types::ProfileId as EncodedProfileId;
 pub use crate::types::ProtocolScope;
 pub use admission::{
     FileFillPolicy, SourceFileInfo, SourceFileLimits, SourceInput, TransmissionConfiguration,

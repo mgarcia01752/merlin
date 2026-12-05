@@ -15,9 +15,11 @@ use serde_json::{json, Value};
 pub mod bridge {
     unsafe extern "C++" {
         include!("cxx-qt-lib/qstring.h");
+        /// Carries Qt UTF-16 text across the native bridge.
         type QString = cxx_qt_lib::QString;
     }
     extern "RustQt" {
+        /// Connects downstream measurement import, editing and playback to QML.
         #[qobject]
         #[qml_element]
         type MeasurementInputs = super::MeasurementInputsRust;

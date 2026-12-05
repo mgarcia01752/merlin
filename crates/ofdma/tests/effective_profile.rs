@@ -11,7 +11,7 @@ const BASIC: &[u8] =
 const CANONICAL: &[u8] = include_bytes!(
     "../../../docs/development/features/simplified-ofdma/vectors/canonical-50khz.json"
 );
-fn view(session: &Simulation, iuc: u8) -> Value {
+fn view(session: &Simulation, iuc: docsis_ofdma::api::IntervalUsageCode) -> Value {
     serde_json::from_str(&session.inspect_profile(iuc).unwrap().to_json().unwrap()).unwrap()
 }
 

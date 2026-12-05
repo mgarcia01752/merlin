@@ -30,21 +30,23 @@ impl CaptureKind {
     }
 }
 
+/// Reads an original capture and the family, length and digest needed for verification.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct SourceEnvelope {
     format: String,
-    schema_version: u32,
+    schema_version: merlin_api::types::SchemaVersion,
     capture_kind: String,
     original_byte_count: usize,
     original_sha256: String,
     original_bytes: Vec<u8>,
 }
 
+/// Borrows original bytes while writing the capture identity and integrity fields.
 #[derive(Serialize)]
 struct SourceEnvelopeRef<'source> {
     format: &'static str,
-    schema_version: u32,
+    schema_version: merlin_api::types::SchemaVersion,
     capture_kind: &'static str,
     original_byte_count: usize,
     original_sha256: String,

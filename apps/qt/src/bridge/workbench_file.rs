@@ -32,11 +32,14 @@ mod recovery;
 pub mod bridge {
     unsafe extern "C++" {
         include!("cxx-qt-lib/qstring.h");
+        /// Carries Qt UTF-16 text across the native bridge.
         type QString = cxx_qt_lib::QString;
         include!("merlin-qt/src/bridge/upstream_session.cxxqt.h");
+        /// Identifies the upstream session QObject used by cross-direction file actions.
         type UpstreamSession = crate::bridge::upstream_session::bridge::UpstreamSession;
     }
     extern "RustQt" {
+        /// Routes project creation, open, save and recovery from QML.
         #[qobject]
         #[qml_element]
         type WorkbenchFile = super::WorkbenchFileRust;

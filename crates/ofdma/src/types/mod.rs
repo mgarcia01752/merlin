@@ -13,3 +13,14 @@ mod samples;
 pub use bits::{BitRange, Identity, SourceChunk};
 pub use iq::Iq;
 pub use samples::SampleBlock;
+
+/// Interval usage code advertised by the CMTS to identify the purpose or burst profile of a grant.
+pub type IntervalUsageCode = u8;
+/// Simulator identity of an upstream burst profile, independent of its interval usage code.
+pub type BurstProfileId = u16;
+/// Configured OFDMA pilot pattern encoded in a minislot assignment.
+pub type PilotPatternId = u8;
+/// Identity of a configured MAP allocation before synthetic repetition or playback.
+pub type BaseGrantId = u64;
+/// Initial 23 register bits used to generate the upstream grant's PHY scrambling mask.
+pub type ScramblerSeed = u32;

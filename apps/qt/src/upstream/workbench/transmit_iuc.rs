@@ -68,7 +68,7 @@ impl Model {
 pub(super) fn prepare_selection(
     simulation: &Simulation,
     measured: Option<&[u8]>,
-    iuc: u8,
+    iuc: merlin::upstream::IntervalUsageCode,
     policy: merlin::common::ExecutionPolicy,
     budget: &RetentionBudget,
 ) -> Result<PreparedSession, String> {

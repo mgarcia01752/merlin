@@ -16,6 +16,7 @@ use crate::{
 };
 use std::mem::size_of;
 
+/// Classifies the terminal outcome of saving a capture.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(in crate::bridge) enum Status {
     Saved,
@@ -23,6 +24,7 @@ pub(in crate::bridge) enum Status {
     Failed,
 }
 
+/// Carries retained save details or a bounded status when details cannot be admitted.
 pub(in crate::bridge) enum Saved {
     Detailed(Box<Retained<Value>>),
     Rejected(Status),

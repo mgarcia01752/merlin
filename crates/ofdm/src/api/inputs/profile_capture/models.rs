@@ -40,7 +40,7 @@ pub struct ProfileRoleCount {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct ProfileSummary {
     /// Original byte-sized source identity, independent of legacy Simulation ProfileId.
-    pub profile_id: u8,
+    pub profile_id: crate::types::ProfileId,
     pub origin: ProfileOrigin,
     pub capture_time: CaptureTime,
     pub carrier_count: usize,
@@ -65,7 +65,7 @@ pub struct ProfileCaptureInfo {
 /// Bounded page of original compact scheme records, never reconstructed source ranges.
 #[derive(Serialize)]
 pub struct ProfileSchemeWindow {
-    pub profile_id: u8,
+    pub profile_id: crate::types::ProfileId,
     pub start: usize,
     pub total: usize,
     pub schemes: Vec<ProfileSchemeInfo>,
@@ -125,7 +125,7 @@ impl ProfileViewRequest {
 pub struct ProfileCoordinate {
     pub offset: usize,
     pub physical_carrier: usize,
-    pub frequency_hz: u32,
+    pub frequency_hz: merlin_dsp::types::rf::FrequencyHz,
 }
 
 /// One selected role's actual support and loading extrema inside an original bucket.
@@ -154,7 +154,7 @@ pub struct ProfileMetricBucket {
 /// One selected original profile's bounded metric/role view.
 #[derive(Serialize)]
 pub struct ProfileSeriesView {
-    pub profile_id: u8,
+    pub profile_id: crate::types::ProfileId,
     pub buckets: Vec<ProfileMetricBucket>,
 }
 
@@ -166,8 +166,8 @@ pub struct ProfileInspection {
     pub metric: ProfileMetric,
     pub start: usize,
     pub count: usize,
-    pub first_frequency_hz: u32,
-    pub last_frequency_hz: u32,
+    pub first_frequency_hz: merlin_dsp::types::rf::FrequencyHz,
+    pub last_frequency_hz: merlin_dsp::types::rf::FrequencyHz,
     pub profiles: Vec<ProfileSummary>,
     /// Whole-original-grid counts over selected profiles, independent of viewport/role filtering.
     pub selected_role_counts: Vec<ProfileRoleCount>,

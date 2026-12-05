@@ -22,6 +22,7 @@ pub(super) const PAUSE_FIXTURE_GRANTS: usize = 16;
 
 static DIRECTORY_SEQUENCE: AtomicU64 = AtomicU64::new(0);
 
+/// Owns the temporary file directory for this test.
 pub(super) struct Directory(pub(super) std::path::PathBuf);
 impl Directory {
     pub(super) fn new() -> Self {

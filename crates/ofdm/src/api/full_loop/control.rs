@@ -38,10 +38,12 @@ pub struct FullLoopProgress {
     pub cancellation_requested: bool,
     pub progress: Option<ChannelProgress>,
 }
+/// Tracks the latest progress snapshot and the time of the last notification.
 struct ProgressState {
     snapshot: FullLoopProgress,
     last_notification: Option<Instant>,
 }
+/// Shares stop, pause and progress state across the run control handles.
 struct Shared {
     stop: RunControl,
     paused: AtomicBool,

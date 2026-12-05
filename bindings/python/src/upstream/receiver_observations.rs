@@ -6,6 +6,7 @@
 use super::{api, error};
 use pyo3::prelude::*;
 
+/// Limits which received frames and estimates may be retained.
 #[pyclass(
     from_py_object,
     frozen,
@@ -15,6 +16,7 @@ use pyo3::prelude::*;
 #[derive(Clone)]
 pub(crate) struct PyReceiverObservationPolicy(pub(crate) api::ReceiverObservationPolicy);
 
+/// Limits the soft-demapper observations retained for later inspection.
 #[pyclass(
     from_py_object,
     frozen,

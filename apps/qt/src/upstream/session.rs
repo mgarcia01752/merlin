@@ -39,13 +39,16 @@ use std::{
 /// or a nested allocation requires a separate host reservation before allocation.
 pub type RetainedReport = Arc<Retained<merlin::upstream::BatchReport>>;
 
+/// Shares the budgeted storage that owns the upstream simulation.
 type SharedSession = Arc<Retained<Mutex<SessionStorage>>>;
 
 // One real batch report at most; known terminal has its own delivery permit.
 const RUN_REPORT_EVENTS: usize = 1;
 
+/// Delivers the retained run report and the corresponding history candidate.
 type Events = WorkerReceiver<(RetainedReport, history::HistoryCandidate), RunFailure>;
 
+/// Holds the native simulation and optional original measured-source bytes.
 struct SessionStorage {
     simulation: Option<Simulation>,
     measured_source: Option<Retained<Box<[u8]>>>,
@@ -144,6 +147,7 @@ pub enum ControllerEvent {
     Terminal(WorkerTerminal<RunFailure>),
 }
 
+/// Pairs the executing run token with its control and result channel.
 struct Active {
     token: RunToken,
     control: Arc<UpstreamControl>,
@@ -173,6 +177,7 @@ pub struct UpstreamController {
     report: Option<(RunToken, RetainedReport)>,
 }
 
+/// Returns the borrowed simulation to its shared owner after execution.
 struct RunningSession {
     simulation: Option<Simulation>,
     owner: SharedSession,

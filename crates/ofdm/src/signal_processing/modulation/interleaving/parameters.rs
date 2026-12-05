@@ -5,6 +5,7 @@
 //! PHY I20 Tables24–25 and ETSI EN302769 V1.2.1 Table10(a), short8/9.
 use crate::types::ofdm_modulation::ConstellationOrder;
 
+/// Selects interleaver rows, column rotations and bit demultiplexing for one loading.
 pub(super) struct Parameters {
     pub rows: usize,
     pub twists: &'static [usize],

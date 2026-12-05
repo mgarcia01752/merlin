@@ -27,6 +27,7 @@ use std::sync::{
     Arc,
 };
 
+/// Identifies the original imported measurement or flat grid used to start a design.
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(tag = "mode", rename_all = "snake_case", deny_unknown_fields)]
 pub(crate) enum Baseline {
@@ -40,6 +41,7 @@ pub(crate) enum Baseline {
         baseline_db: f64,
     },
 }
+/// Records the baseline, recipe and capture position needed to reproduce a design.
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Record {
@@ -49,11 +51,13 @@ pub(crate) struct Record {
     capture_index: usize,
     capture_count: usize,
 }
+/// Pairs a stored recipe with the corresponding generated design.
 #[derive(Clone)]
 pub(crate) struct Origin {
     record: Record,
     design: RxMerDesign,
 }
+/// Specifies the source, capture count, baseline level and edits for a design batch.
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Request {
@@ -62,6 +66,7 @@ pub(crate) struct Request {
     pub baseline_db: f64,
     pub recipe: RxmerRecipe,
 }
+/// Keeps the selected profile, input identities and active design request together.
 #[derive(Clone)]
 pub(crate) struct Session {
     pub hashes: Vec<String>,

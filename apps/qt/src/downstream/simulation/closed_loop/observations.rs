@@ -18,14 +18,16 @@ const RX_TAPS: &[Stage] = &[
     Stage::RxUseful,
     Stage::RxFft,
 ];
-type IqPair = [f64; 2];
+use merlin::common::qam::IqPair;
 
+/// Collects contiguous I/Q values at a tap and tracks the next sample position.
 #[derive(Default)]
 pub(crate) struct Samples {
     pub values: Vec<IqPair>,
     next: Option<u64>,
 }
 
+/// Groups the transmitter, receiver tap and decoder observations from one downstream result.
 #[derive(Default)]
 pub(crate) struct Observations {
     pub tx: crate::transmitter_instruments::capture::Capture,

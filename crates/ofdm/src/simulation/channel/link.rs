@@ -32,15 +32,19 @@ use crate::{
     types::{IqPair, PLC_FRAME_SYMBOLS},
     SimulationError,
 };
+use merlin_dsp::types::qam::{
+    AccumulatedPairCount, SquaredIqTotal, SumOfSquaredIqError, SumOfSquaredReferenceIq,
+};
 const REFERENCE_VARIANCE: f64 = 0.01;
 const REFERENCE_CHANNEL_ID: u8 = 7;
 const REFERENCE_SOURCE_MAC: crate::types::MacAddress = [0, 0xca, 0, 0, 0, 1];
+/// Aggregates per-carrier MER, signal and error contributions measured across a waveform link.
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
 pub struct LinkStats {
     pub carrier_mer: Vec<super::performance::CarrierMer>,
-    pub data_signal_power: f64,
-    pub data_error_power: f64,
-    pub compared_data_carriers: u64,
+    pub data_signal_power: SquaredIqTotal,
+    pub data_error_power: SquaredIqTotal,
+    pub compared_data_carriers: AccumulatedPairCount,
     pub compared_bins: u64,
     pub maximum_bin_error: f64,
     pub plc_frames: u64,
@@ -49,11 +53,13 @@ pub struct LinkStats {
     pub plc_ldpc_iterations: Vec<usize>,
     pub preambles_match: bool,
 }
+/// Borrows loading, filter and receiver settings needed to initialize the link.
 pub(crate) struct LinkSetup<'a> {
     pub data_loading: Option<&'a [u8]>,
     pub filter: &'a crate::signal_processing::channel::filter::ChannelFilterSettings,
     pub mode: crate::signal_processing::receiver::channel_estimation::ReceiverMode,
 }
+/// Carries a transmitted waveform through the channel into the downstream receiver.
 pub(crate) struct WaveformLink {
     channel: super::impairment::ImpairedChannel,
     geometry: WaveformGeometry,
@@ -597,10 +603,14 @@ impl WaveformLink {
             self.stats.compared_bins += 1;
             if phase == RunPhase::Observation && physical.roles[bin] == PhysicalCarrierRole::Data {
                 self.stats.carrier_mer[bin].observe(*expected, *sample);
-                self.stats.data_signal_power +=
-                    expected[0] * expected[0] + expected[1] * expected[1];
-                self.stats.data_error_power +=
-                    (sample[0] - expected[0]).powi(2) + (sample[1] - expected[1]).powi(2);
+                self.stats.data_signal_power =
+                    SumOfSquaredReferenceIq::from_total(self.stats.data_signal_power)
+                        .including(*expected)
+                        .total();
+                self.stats.data_error_power =
+                    SumOfSquaredIqError::from_total(self.stats.data_error_power)
+                        .including(*sample, *expected)
+                        .total();
                 self.stats.compared_data_carriers += 1;
             }
         }

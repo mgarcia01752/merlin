@@ -36,26 +36,29 @@ const MODULATIONS: &[&str] = &[
     "4096qam",
 ];
 
+/// Describes consecutive minislots with common modulation and pilot assignments.
 #[derive(Debug, Serialize)]
 pub(crate) struct Group {
     pub first_minislot: usize,
     pub count: usize,
     pub modulation_index: u8,
-    pub pilot_pattern: u8,
+    pub pilot_pattern: crate::types::PilotPatternId,
     pub physical_spans: Vec<Band>,
 }
 
+/// Applies modulation and pilot assignments over a frequency interval in hertz.
 #[derive(Debug, Serialize)]
 pub(super) struct Override {
-    pub lower_frequency_hz: u32,
-    pub upper_frequency_hz: u32,
+    pub lower_frequency_hz: merlin_dsp::types::rf::FrequencyHz,
+    pub upper_frequency_hz: merlin_dsp::types::rf::FrequencyHz,
     pub modulation_index: u8,
-    pub pilot_pattern: u8,
+    pub pilot_pattern: crate::types::PilotPatternId,
     pub source: String,
 }
 
+/// Groups the defaults, minislot groups and frequency overrides belonging to one IUC.
 pub(super) struct Profile {
-    pub iuc: u8,
+    pub iuc: crate::types::IntervalUsageCode,
     pub default: (u8, u8),
     pub groups: Vec<Group>,
     pub overrides: Vec<Override>,
@@ -67,7 +70,7 @@ fn pair(
     pilot_key: &str,
     geometry: &Geometry,
     family: &mut Option<bool>,
-    iuc: u8,
+    iuc: crate::types::IntervalUsageCode,
 ) -> Result<(u8, u8)> {
     let value: String = fields.value(loading_key, "profile.modulation")?;
     let loading = if value == "zero" {

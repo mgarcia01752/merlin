@@ -40,6 +40,7 @@ const LIMITS: RetainedResources = RetainedResources {
     open_views: 0,
 };
 
+/// Groups the temporary export directory, destination and its URI.
 struct Delivery {
     directory: PathBuf,
     path: PathBuf,
@@ -73,6 +74,7 @@ impl Drop for Delivery {
     }
 }
 
+/// Snapshots both workbenches and the retained report to check capture isolation.
 struct Science {
     key: Option<SessionKey>,
     address: usize,

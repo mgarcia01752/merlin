@@ -145,6 +145,7 @@ fn seeded_source_and_existing_awgn_draws_are_unchanged_by_enabled_and_exhausted_
 }
 #[test]
 fn callback_and_export_failures_do_not_change_future_source_draws() {
+    /// Injects an error when the simulation dispatches a probe event.
     struct Failure;
     impl ProbeObserver for Failure {
         fn observe(&mut self, _event: &ProbeEvent<'_>) -> Result<(), SimulationError> {
@@ -170,6 +171,7 @@ fn callback_and_export_failures_do_not_change_future_source_draws() {
 }
 #[test]
 fn failing_writer_returns_typed_io_error_and_closes_export() {
+    /// Simulates a writer that fails while writing record bytes.
     struct Fails;
     impl Write for Fails {
         fn write(&mut self, _bytes: &[u8]) -> std::io::Result<usize> {
@@ -226,6 +228,7 @@ fn oversized_serialized_record_rejects_before_mutating_writer() {
 
 #[test]
 fn final_writer_flush_failure_is_not_reported_as_success() {
+    /// Simulates a writer that accepts data but fails on flush.
     struct FlushFailure;
     impl Write for FlushFailure {
         fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {

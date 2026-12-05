@@ -6,6 +6,7 @@
 use crate::{error::invalid, transmission::SubcarrierSpacing, types::IqPair, SimulationError};
 use merlin_dsp::transform::{TransformPlan as NumericalPlan, TransformSize};
 
+/// Wraps the shared numerical transform plan for the downstream waveform stages.
 pub(super) struct TransformPlan {
     numerical: NumericalPlan,
 }

@@ -37,14 +37,17 @@ const CONTROLLER_SLOT_SHARED_ROOTS: usize = 1;
 const MEASURED_INPUT_FORMAT: &str = "merlin.upstream.measured-experiment";
 const DERIVED_MEASURED_INPUT_FORMAT: &str = "merlin.upstream.derived-measured-experiment";
 
+/// Extracts the source format and application markers before loading.
 #[derive(Deserialize)]
 struct InputFormat {
     format: Option<String>,
     application: Option<String>,
 }
 
+/// Shares upstream controller ownership while a worker prepares a result.
 type ControllerSlot = Arc<Retained<Mutex<Option<UpstreamController>>>>;
 
+/// Tracks an in-flight upstream preparation and its delivery handles.
 pub(super) enum Pending {
     RxmerExport {
         owner: ControllerSlot,
@@ -100,6 +103,7 @@ pub(super) enum Pending {
     },
 }
 
+/// Identifies a finished preparation awaiting installation or delivery.
 pub(super) enum Prepared {
     RxmerExport {
         controller: UpstreamController,

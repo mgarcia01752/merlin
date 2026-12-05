@@ -16,6 +16,7 @@ use docsis_ofdm_fec::{
     },
     SimulationError,
 };
+/// Receives no events when the example disables stage observation.
 struct UnusedObserver;
 impl ProbeObserver for UnusedObserver {
     /// Receives no events from the example's disabled selector.

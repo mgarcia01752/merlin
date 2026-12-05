@@ -60,7 +60,7 @@ pub struct QamPoint {
     /// Known pilot/data/complementary role.
     pub role: CellRole,
     /// Original payload loading; known pilots carry zero payload bits.
-    pub loading: u8,
+    pub loading: merlin_dsp::types::qam::BitsPerSymbol,
     /// Actual observed I/Q, never replaced by an ideal point.
     pub value: Iq,
 }
@@ -74,6 +74,7 @@ pub struct QamSnapshot {
     pub points: Vec<QamPoint>,
 }
 
+/// Retains samples, constellation cells and role gains at one upstream instrument tap.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub(crate) struct Trace {
     pub(crate) origin: Option<u64>,
@@ -152,7 +153,12 @@ impl ObservationStore {
     ///
     /// `maximum` is 1..4096. Missing/unretained data is a typed unavailable result,
     /// never a replay. Filtering and query frequency cannot alter scientific state.
-    pub fn qam(&self, tap: Tap, loading: Option<u8>, maximum: usize) -> PhyResult<QamSnapshot> {
+    pub fn qam(
+        &self,
+        tap: Tap,
+        loading: Option<merlin_dsp::types::qam::BitsPerSymbol>,
+        maximum: usize,
+    ) -> PhyResult<QamSnapshot> {
         if !(1..=MAX_QAM_QUERY_POINTS).contains(&maximum) {
             return Err(invalid("qam_query.maximum"));
         }

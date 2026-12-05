@@ -27,6 +27,7 @@ pub struct RandomizerState {
     pub register_d1: RandomizerRegister,
 }
 
+/// Holds the running feedback-register state of the downstream cell randomizer.
 #[derive(Clone)]
 pub(crate) struct Lfsr {
     state: RandomizerState,

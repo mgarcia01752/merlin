@@ -59,9 +59,9 @@ pub struct IucCarrierPerformance {
     /// Zero-based effective configured modulation-group index.
     pub group_index: Option<usize>,
     /// Original pilot-pattern ID.
-    pub pilot_pattern: Option<u8>,
+    pub pilot_pattern: Option<crate::types::PilotPatternId>,
     /// Configured data bits per cell prior to pilot adjustments.
-    pub loading: Option<u8>,
+    pub loading: Option<merlin_dsp::types::qam::BitsPerSymbol>,
     /// Configured role at the first symbol only; known pilots never enter payload MER.
     pub role_first_symbol: PilotPatternRole,
     /// Observed matched ordinary data cell count across all grants.
@@ -69,11 +69,11 @@ pub struct IucCarrierPerformance {
     /// Observed matched deboosted data-bearing complementary pilot count.
     pub complementary_pairs: usize,
     /// Accumulated ideal energy; absent when the multi-grant sum cannot be represented.
-    pub reference_energy: Option<f64>,
+    pub reference_energy: Option<merlin_dsp::types::qam::SquaredIqTotal>,
     /// Accumulated equalized-minus-ideal squared error; absent when the sum cannot be represented.
-    pub error_energy: Option<f64>,
+    pub error_energy: Option<merlin_dsp::types::qam::SquaredIqTotal>,
     /// Actual finite receiver MER when available.
-    pub mer_db: Option<f64>,
+    pub mer_db: Option<merlin_dsp::types::qam::MerDecibels>,
     /// Explicit scientific availability regardless of allocation.
     pub mer_state: IucMerState,
     /// Optional configured probe-reference target in dB, distinct from measured payload MER.
@@ -135,13 +135,13 @@ pub struct IucPerformanceSnapshot {
     /// Configuration generation captured by the run.
     pub configuration_generation: u64,
     /// IUC of the profile actually scheduled.
-    pub iuc: u8,
+    pub iuc: crate::types::IntervalUsageCode,
     /// Original profile identifier independent of the IUC.
-    pub profile_id: u16,
+    pub profile_id: crate::types::BurstProfileId,
     /// Actual upstream channel identifier from the effective UCD, absent for typed baseband input.
     pub upstream_channel_id: Option<u8>,
     /// Physical FFT bin spacing in hertz.
-    pub spacing_hz: u32,
+    pub spacing_hz: merlin_dsp::types::rf::CarrierSpacingHz,
     /// Complete physical FFT length, including unallocated bins.
     pub fft_bins: usize,
     /// Original first bin in the returned window.

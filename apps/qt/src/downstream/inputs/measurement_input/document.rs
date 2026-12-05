@@ -16,11 +16,13 @@ pub(crate) const MAX_INPUT_BYTES: usize = MAX_CAPTURE_BYTES;
 /// Independent legacy editor retention policy, shared with its batch/Designer adapters.
 pub(crate) const MAX_TOTAL_BYTES: usize = MAX_MEASUREMENT_COLLECTION_ORIGINAL_BYTES;
 
+/// Distinguishes downstream RxMER readings from channel-response coefficients.
 #[derive(Clone)]
 pub(crate) enum Measurement {
     Rxmer(Arc<RxMerFrame>),
     Response(Arc<ChannelEstimateFrame>),
 }
+/// Keeps the original measurement bytes with decoded values, hashes and design provenance.
 #[derive(Clone)]
 pub(crate) struct Capture {
     pub name: String,

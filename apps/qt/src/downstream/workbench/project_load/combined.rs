@@ -11,7 +11,9 @@ use crate::{
 };
 use merlin::common::{CombinedProject, ProjectDirection};
 
+/// Couples both directions' expected revisions for atomic project replacement.
 pub(crate) type Guards = (ProjectSnapshot, ProjectSnapshot);
+/// Shares budgeted project bytes across preparation and installation.
 pub(crate) type Document = Arc<Retained<Vec<u8>>>;
 
 pub(crate) fn guards(application: &ApplicationSessions) -> Guards {
@@ -44,6 +46,7 @@ pub(crate) struct Attachment {
     pub(crate) documents: (Document, Document),
     pub(crate) baseline: Guards,
 }
+/// Holds both prepared sessions and their attachment until commit.
 pub(crate) struct Prepared {
     pub(crate) expected: Guards,
     attachment: Attachment,

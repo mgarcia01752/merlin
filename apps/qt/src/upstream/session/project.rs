@@ -33,14 +33,16 @@ pub(super) enum Input<'input> {
     Measured(&'input [u8]),
 }
 
+/// Writes a versioned upstream project with its direction and contents.
 #[derive(Serialize)]
 struct Wire<'input> {
-    schema_version: u32,
+    schema_version: merlin::common::types::SchemaVersion,
     application: &'static str,
     direction: ProjectDirection,
     contents: Contents<'input>,
 }
 
+/// Groups the upstream source, execution, spectrum and observation settings.
 #[derive(Serialize)]
 struct Contents<'input> {
     #[serde(skip_serializing_if = "merlin::upstream::SpectrumSettings::is_default")]
@@ -50,6 +52,7 @@ struct Contents<'input> {
     receiver_observations: Observations,
 }
 
+/// Selects canonical, Basic or measured source data for saving.
 #[derive(Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 enum Source<'input> {
@@ -63,6 +66,7 @@ enum Source<'input> {
     },
 }
 
+/// Writes the receiver's frame, scalar-slot and soft-data retention policy.
 #[derive(Serialize)]
 struct Observations {
     maximum_frames: usize,
@@ -72,6 +76,7 @@ struct Observations {
     soft: Option<SoftObservationPolicyInfo>,
 }
 
+/// Collects upstream project bytes within the serialization budget.
 struct ProjectOutput {
     bytes: Vec<u8>,
     maximum_bytes: usize,

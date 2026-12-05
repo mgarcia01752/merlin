@@ -35,12 +35,14 @@ const JSON_ARRAY_SPARE_SLOTS: usize = 5;
 const PROJECT: &[u8] =
     include_bytes!("../../../../../../examples/workbench/downstream/single/workbench.merlin.json");
 
+/// Selects the byte or entry budget exercised by the load test.
 #[derive(Clone, Copy)]
 enum MetadataDimension {
     Bytes,
     Entries,
 }
 
+/// Selects the incompatible prepared-product condition exercised by the test.
 #[derive(Clone, Copy)]
 enum ProductMismatch {
     Path,

@@ -53,6 +53,7 @@ impl Iq {
 }
 
 impl Add for Iq {
+    /// The componentwise sum of two complex amplitudes.
     type Output = Self;
     /// Adds `rhs` componentwise in the same reference plane.
     ///
@@ -66,6 +67,7 @@ impl Add for Iq {
 }
 
 impl Sub for Iq {
+    /// The componentwise difference between two complex amplitudes.
     type Output = Self;
     /// Subtracts `rhs` componentwise without normalization.
     ///
@@ -79,6 +81,7 @@ impl Sub for Iq {
 }
 
 impl Mul for Iq {
+    /// The Cartesian representation of the complex product.
     type Output = Self;
     /// Multiplies by complex `rhs` using Cartesian arithmetic.
     ///
@@ -92,6 +95,7 @@ impl Mul for Iq {
 }
 
 impl Mul<f64> for Iq {
+    /// The complex amplitude after scaling its two components by a real factor.
     type Output = Self;
     /// Scales both components by real `rhs`, exactly once.
     ///

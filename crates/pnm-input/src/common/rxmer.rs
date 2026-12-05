@@ -14,11 +14,13 @@ pub(crate) const STEPS_PER_DB: f64 = 4.0;
 /// Both OSSI formats reserve this octet for an unavailable reading.
 pub(crate) const MISSING_VALUE: u8 = 0xff;
 
+/// Identifies a nonfinite or unrepresentable RxMER input to the encoder.
 pub(crate) enum ReadingFailure {
     Nonfinite,
     OutOfRange,
 }
 
+/// Pairs an encoded reading byte with its bounded and decoded values in decibels.
 pub(crate) struct QuantizedReading {
     pub(crate) byte: u8,
     pub(crate) bounded_db: f64,

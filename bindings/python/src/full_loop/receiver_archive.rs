@@ -5,6 +5,7 @@
 //! Thin immutable native archive transport; Rust owns retention, admission and all diagnostics.
 use super::{cells::PyCellQuery, *};
 
+/// Selects which receiver measurements may be archived and their limits.
 #[pyclass(
     from_py_object,
     frozen,
@@ -66,6 +67,7 @@ impl PyReceiverArchivePolicy {
     }
 }
 
+/// Keeps the admitted receiver observations available for later Python queries.
 #[pyclass(
     from_py_object,
     frozen,

@@ -42,15 +42,15 @@ pub struct CaptureAssociation {
     /// Explicit upstream CCAP interface mapping to selected UCD UCID.
     pub if_index: Option<u32>,
     /// Exact RPD identity, zeros for integrated CCAP.
-    pub rpd_id: Option<[u8; 6]>,
+    pub rpd_id: Option<merlin_api::types::RpdIdentifier>,
     /// Exact RPD port associated with that CCAP interface.
     pub rpd_port: Option<u8>,
     /// Downstream management MAC receiving MAP/UCD, explicitly supplied.
-    pub cmts_mac: [u8; 6],
+    pub cmts_mac: merlin_api::types::MacAddress,
     /// Inclusive source-time admission interval, Unix epoch seconds.
-    pub earliest_epoch_seconds: u32,
+    pub earliest_epoch_seconds: merlin_api::types::CaptureTime,
     /// Inclusive upper bound; never converted to simulation symbol offsets.
-    pub latest_epoch_seconds: u32,
+    pub latest_epoch_seconds: merlin_api::types::CaptureTime,
     /// Source/exporter evidence for the selected MS-octet-first/Boolean0/1 profile.
     pub adapter_evidence: String,
 }
@@ -91,7 +91,7 @@ pub struct MeasuredExperiment {
     /// Exactly merlin.upstream.measured-experiment, independent of all input/report formats.
     pub format: String,
     /// Exactly one; unknown typed fields/versions reject without implicit migration.
-    pub schema_version: u32,
+    pub schema_version: merlin_api::types::SchemaVersion,
     /// Complete generic source context including explicit CM/grant/bandwidth.
     pub configuration: ConfigurationDocument,
     /// Ordered complete multipart set, or empty for explicitly supplied JSON channel.
@@ -693,16 +693,18 @@ impl MeasuredExperiment {
     pub fn provenance_json(&self) -> ApiResult<String> {
         self.prepare()?;
         self.configuration.to_json()?;
+        /// Associates an input family and source ID with its original capture checksum.
         #[derive(Serialize)]
         struct SourceDigest {
             family: &'static str,
             id: u64,
             sha256: String,
         }
+        /// Records the measured plan, original source identities and derived measurement edits.
         #[derive(Serialize)]
         struct Provenance<'plan> {
             format: &'static str,
-            schema_version: u32,
+            schema_version: merlin_api::types::SchemaVersion,
             plan: &'plan MeasuredExperiment,
             original_plan_bytes: Option<&'plan [u8]>,
             source_hashes: Vec<SourceDigest>,

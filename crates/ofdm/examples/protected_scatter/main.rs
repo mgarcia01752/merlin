@@ -29,6 +29,7 @@ use std::{
 const MAX_INPUT_BYTES: u64 = 16 * 1024 * 1024;
 const CONTEXT_BINS: usize = 256;
 const NUMERICAL_TOLERANCE: f64 = 1e-8;
+/// Associates pre- and post-equalization I/Q with its physical bin and symbol.
 #[derive(Serialize)]
 struct Pair {
     physical_bin: SubcarrierIdx,
@@ -37,6 +38,7 @@ struct Pair {
     before_equalization: IqPair,
     after_equalization: IqPair,
 }
+/// Matches received symbol data to each protected scatter stream.
 struct Collector {
     layout: CarrierLayout,
     pending: Option<(u64, usize, Vec<IqPair>)>,

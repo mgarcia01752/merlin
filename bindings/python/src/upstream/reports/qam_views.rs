@@ -15,7 +15,12 @@ impl PyBatchReport {
     /// # Errors
     /// Rejects unknown or unavailable taps and inconsistent observations.
     #[pyo3(signature=(tap_name="RxEqualized", loading=None))]
-    fn qam_mer(&self, py: Python<'_>, tap_name: &str, loading: Option<u8>) -> PyResult<Py<PyAny>> {
+    fn qam_mer(
+        &self,
+        py: Python<'_>,
+        tap_name: &str,
+        loading: Option<merlin::common::qam::BitsPerSymbol>,
+    ) -> PyResult<Py<PyAny>> {
         let selected = tap(tap_name)?;
         snapshot(py, || {
             let reading = self.0.qam_mer(selected, loading)?;
@@ -41,7 +46,7 @@ impl PyBatchReport {
         &self,
         py: Python<'_>,
         tap_name: &str,
-        loading: u8,
+        loading: merlin::common::qam::BitsPerSymbol,
         maximum_points: usize,
         maximum_references: usize,
     ) -> PyResult<Py<PyAny>> {
@@ -76,7 +81,7 @@ impl PyBatchReport {
         py: Python<'_>,
         left: &str,
         right: &str,
-        loading: Option<u8>,
+        loading: Option<merlin::common::qam::BitsPerSymbol>,
         maximum_pairs: usize,
     ) -> PyResult<Py<PyAny>> {
         let request = api::QamPairRequest {

@@ -28,17 +28,21 @@ use std::{io::Read, mem::size_of, path::Path, sync::mpsc::TryRecvError};
 
 // One recovery operation owns exactly one terminal result, independently of run traffic.
 const RECOVERY_COMPLETION_CAPACITY: usize = 1;
+/// Captures the expected downstream and upstream revisions before recovery.
 type Guards = (ProjectSnapshot, ProjectSnapshot);
 
+/// Groups the recovery destination with each available direction's document.
 struct RecoveryPair {
     destination: CombinedDestination,
     downstream: Option<Document>,
     upstream: Option<Document>,
 }
 
+/// Receives the terminal product of a recovery worker.
 pub(super) struct Job {
     receiver: DeliveryReceiver<Result<Product, WorkerFailure>>,
 }
+/// Identifies a staged write, completed write or prepared recovery operation.
 pub(super) enum Product {
     Combined(Box<super::combined::Write>),
     Written {
@@ -519,12 +523,13 @@ fn decode_bundle(bytes: &[u8]) -> Result<Bundle, String> {
     if bytes.len() > MAX_RECOVERY_BYTES {
         return Err("Update recovery exceeds its byte limit.".into());
     }
+    /// Reads the header fields that distinguish historical recovery file formats.
     #[derive(serde::Deserialize)]
     struct LegacyDiscriminator {
         #[serde(rename = "format", default, deserialize_with = "format_present")]
         format_present: bool,
         application: Option<String>,
-        schema_version: Option<u32>,
+        schema_version: Option<merlin::common::types::SchemaVersion>,
     }
     let header: LegacyDiscriminator =
         serde_json::from_slice(bytes).map_err(|error| error.to_string())?;

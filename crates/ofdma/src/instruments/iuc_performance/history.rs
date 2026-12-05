@@ -30,6 +30,7 @@ pub const MAX_IUC_HISTORY_BYTES: usize = 16 * 1024 * 1024;
 pub struct IucHistoryEntry(IucHistoryRecord);
 
 impl std::ops::Deref for IucHistoryEntry {
+    /// The immutable performance record borrowed from this history entry.
     type Target = IucHistoryRecord;
 
     fn deref(&self) -> &Self::Target {

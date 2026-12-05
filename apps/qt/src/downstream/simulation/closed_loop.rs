@@ -38,6 +38,7 @@ use worker::{DownstreamControl, Worker, WorkerMessage};
 /// Read-only compatibility projection of the authoritative public result.
 pub(crate) struct JobView(Retained<FullLoopResult>);
 impl Deref for JobView {
+    /// The downstream report exposed through this retained result.
     type Target = FullLoopReport;
     /// Borrows the unchanged actual report; no mutable engine state is exposed.
     /// # Returns
@@ -47,6 +48,7 @@ impl Deref for JobView {
     }
 }
 
+/// Holds a completed downstream job summary and its available observations.
 pub(crate) struct ResultData {
     pub observations: observations::Observations,
     observation_error: Option<&'static str>,
@@ -121,6 +123,7 @@ fn publish(context: &Context, result: Option<Arc<ResultData>>) {
     context.result.with(|stored| *stored.borrow_mut() = result);
 }
 
+/// Owns the downstream run configuration, worker and retained results for the UI.
 pub(crate) struct Model {
     pub(crate) context: Context,
     pub options: Option<Options>,

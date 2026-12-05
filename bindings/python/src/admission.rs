@@ -12,6 +12,7 @@ use crate::{
 };
 use pyo3::{prelude::*, types::PyBytes};
 
+/// Selects downstream symbol timing and allocation for a Python request.
 #[pyclass(
     from_py_object,
     frozen,
@@ -21,10 +22,12 @@ use pyo3::{prelude::*, types::PyBytes};
 #[derive(Clone)]
 pub(crate) struct PyTransmission(pub(crate) api::TransmissionConfiguration);
 
+/// Specifies whether and how a file source is extended with PRBS bits.
 #[pyclass(from_py_object, frozen, module = "merlin", name = "FileFillPolicy")]
 #[derive(Clone)]
 pub(crate) struct PyFileFill(pub(crate) api::FileFillPolicy);
 
+/// Owns the admitted PRBS or file source used by downstream Python callers.
 #[pyclass(from_py_object, frozen, module = "merlin", name = "SourceInput")]
 #[derive(Clone)]
 pub(crate) struct PySourceInput(pub(crate) api::SourceInput);
@@ -188,7 +191,11 @@ impl PyTransmission {
     ///
     /// # Errors
     /// Shared missing-ID/grid failures raise ApiError; integer-width errors stay native.
-    fn check_profile_capture(&self, capture: &PyProfileCapture, profile_id: u8) -> PyResult<()> {
+    fn check_profile_capture(
+        &self,
+        capture: &PyProfileCapture,
+        profile_id: merlin::downstream::EncodedProfileId,
+    ) -> PyResult<()> {
         self.0
             .check_profile_capture(&capture.0, profile_id)
             .map_err(error)

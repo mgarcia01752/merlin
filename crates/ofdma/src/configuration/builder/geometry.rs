@@ -26,6 +26,7 @@ pub(super) const CHANNEL_FIELDS: &[&str] = &[
     "unused_bands",
 ];
 
+/// Classifies the usable or unavailable role of a physical carrier.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub(super) enum Role {
@@ -36,6 +37,7 @@ pub(super) enum Role {
     Eligible,
 }
 
+/// Associates inclusive carrier indices with their assigned role and source.
 #[derive(Clone, Debug, Serialize)]
 pub(super) struct Span {
     pub first: usize,
@@ -44,6 +46,7 @@ pub(super) struct Span {
     pub source: String,
 }
 
+/// Holds numerology, carrier centers, physical edges and minislot positions for a Basic recipe.
 #[derive(Debug)]
 pub(super) struct Geometry {
     pub mode: Numerology,

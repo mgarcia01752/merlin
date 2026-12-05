@@ -13,6 +13,7 @@ use super::{
 };
 use pyo3::{prelude::*, types::PyList};
 
+/// Describes simulator-generated per-carrier CMTS RxMER input.
 #[pyclass(
     from_py_object,
     frozen,
@@ -34,6 +35,7 @@ impl PyRxmer {
             .map_err(error)
     }
 }
+/// Configures when a sequence of upstream RxMER inputs applies.
 #[pyclass(
     from_py_object,
     frozen,
@@ -94,6 +96,7 @@ impl PyRxmerPlayback {
         serde_json::to_string(&snapshot).map_err(|cause| error(api::ApiError::Serialization(cause)))
     }
 }
+/// Identifies a probe reference used for upstream measurement association.
 #[pyclass(
     from_py_object,
     frozen,
@@ -112,6 +115,7 @@ impl PyProbe {
         Self(api::ProbeReference { id, bank_id })
     }
 }
+/// Applies one coefficient-bank event to the modem transmit correction.
 #[pyclass(
     from_py_object,
     frozen,
@@ -184,6 +188,7 @@ impl PyPreEqEvent {
         }))
     }
 }
+/// Describes the sequence of transmit-correction events across symbols.
 #[pyclass(
     from_py_object,
     frozen,

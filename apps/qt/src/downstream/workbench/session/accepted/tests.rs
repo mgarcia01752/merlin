@@ -30,7 +30,7 @@ const NEW_SEED: u16 = 31;
 fn context() -> Context {
     Context::for_application(ApplicationSessions::new(TEST_MAXIMUM).unwrap()).unwrap()
 }
-fn accept(context: &Context, seed: u16) -> Result<(), String> {
+fn accept(context: &Context, seed: merlin::common::PrbsSeed) -> Result<(), String> {
     session::update(context, |inputs, sections| {
         inputs.source = Some(AcceptedSource {
             config: SourceInput::prbs15(PrbsSeed::new(seed).unwrap()),

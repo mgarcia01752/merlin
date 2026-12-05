@@ -9,34 +9,40 @@ use serde::Deserialize;
 use serde_json::Value;
 use std::mem::size_of_val;
 
+/// Reads the optional baseline source binding for a design destination.
 #[derive(Deserialize)]
 struct Destination {
     source: Option<Binding>,
 }
 
+/// Identifies the kind of source bound to a design.
 #[derive(Deserialize)]
 struct Binding {
     kind: String,
 }
 
+/// Extracts a design request's physical grid for plotting.
 #[derive(Deserialize)]
 struct Envelope {
     request: Grid,
 }
 
+/// Associates the first carrier, carrier-zero frequency and spacing with its readings.
 #[derive(Deserialize)]
 struct Grid {
     first_active_subcarrier: u16,
-    subcarrier_zero_hz: u32,
+    subcarrier_zero_hz: merlin::common::rf::FrequencyHz,
     subcarrier_spacing_khz: u8,
     values: Samples,
 }
 
+/// Holds nullable RxMER readings in decibels in carrier order.
 #[derive(Deserialize)]
 struct Samples {
     readings_db: Vec<Option<f64>>,
 }
 
+/// Pairs the loaded and designed readings on their physical frequency axis.
 pub(super) struct ModelPlot {
     first: u16,
     baseline: Box<[Option<f64>]>,

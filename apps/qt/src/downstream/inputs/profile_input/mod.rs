@@ -132,11 +132,12 @@ impl ProfileModel {
         if value.is_null() {
             return Ok(Self::for_context(context));
         }
+        /// Reads the embedded profile file and selected profile ID from a saved project.
         #[derive(serde::Deserialize)]
         #[serde(deny_unknown_fields)]
         struct Saved {
             file: Value,
-            profile_id: u8,
+            profile_id: merlin::downstream::EncodedProfileId,
         }
         let saved: Saved = serde_json::from_value(value.clone()).map_err(|e| e.to_string())?;
         let (name, bytes) = crate::downstream::workbench::project_file::decode(&saved.file)?;

@@ -7,6 +7,7 @@ use super::*;
 use crate::shell::{ProjectSnapshot, ReplacePermission, Retained, RetainedResources};
 use serde_json::{json, Value};
 
+/// Captures both project revisions and the user's replacement decisions during Close.
 pub(super) struct Intent {
     downstream: ProjectSnapshot,
     upstream: ProjectSnapshot,

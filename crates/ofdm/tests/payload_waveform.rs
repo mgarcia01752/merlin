@@ -16,6 +16,7 @@ use docsis_ofdm_fec::{
     transmission::{packing::NcpModulation, SubcarrierSpacing},
     SimulationError,
 };
+/// Detects an unexpected probe callback when waveform observations are disabled.
 struct NoObserver;
 impl ProbeObserver for NoObserver {
     fn observe(&mut self, _event: &ProbeEvent<'_>) -> Result<(), SimulationError> {

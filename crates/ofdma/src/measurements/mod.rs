@@ -25,6 +25,7 @@ pub use rxmer::{
 };
 use serde::Serialize;
 
+/// Identifies the waveform, excluded carriers and provenance for a synthesized measurement.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 struct SyntheticGrid {
     waveform: Waveform,

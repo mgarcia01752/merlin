@@ -79,7 +79,7 @@ fn assert_provenance(report: &BatchReport, bytes: &[u8]) {
     assert_eq!(actual["source_hashes"], json!(expected_hashes));
 }
 
-fn run_measured(bytes: &[u8], spacing_hz: u32) {
+fn run_measured(bytes: &[u8], spacing_hz: merlin::common::rf::CarrierSpacingHz) {
     let application = ApplicationSessions::desktop().unwrap();
     let downstream = application.snapshot(Direction::Downstream);
     let mut model = Model::new(application.clone()).unwrap();

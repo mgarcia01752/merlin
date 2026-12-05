@@ -37,7 +37,7 @@ pub struct ChannelPowerReference {
 #[derive(Serialize)]
 pub struct ChannelResponsePoint {
     pub physical_carrier: u16,
-    pub frequency_hz: u32,
+    pub frequency_hz: merlin_dsp::types::rf::FrequencyHz,
     pub additional_gain_db: f64,
     pub effective_gain_db: Option<f64>,
 }
@@ -46,7 +46,7 @@ pub struct ChannelResponsePoint {
 #[derive(Serialize)]
 pub struct ChannelPreview {
     pub reference_plane: &'static str,
-    pub profile_id: u8,
+    pub profile_id: crate::types::ProfileId,
     pub key: ScenarioKey,
     pub sources: Vec<CaptureProvenance>,
     /// Original full source-grid response; excluded carriers remain explicit gaps.

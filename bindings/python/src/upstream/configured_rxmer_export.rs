@@ -8,6 +8,7 @@ use merlin::upstream::inputs::ConfiguredRxmerExport;
 use pyo3::{prelude::*, types::PyBytes};
 use std::{path::Path, sync::atomic::AtomicBool};
 
+/// Holds a configured upstream RxMER export prepared by the native PNM encoder.
 #[pyclass(frozen, module = "merlin.upstream", name = "ConfiguredRxmerExport")]
 struct PyConfiguredRxmerExport(ConfiguredRxmerExport);
 
@@ -16,9 +17,14 @@ impl PyConfiguredRxmerExport {
     /// Prepare one accepted PNM input by stable source ID, including any applied derivative.
     /// Invalid associations, absent sources and stale input witnesses raise ApiError.
     #[staticmethod]
-    fn from_measured(py: Python<'_>, plan: &PyMeasuredExperiment, source_id: u64) -> PyResult<Self> {
+    fn from_measured(
+        py: Python<'_>,
+        plan: &PyMeasuredExperiment,
+        source_id: u64,
+    ) -> PyResult<Self> {
         py.detach(|| ConfiguredRxmerExport::from_measured(&plan.0, source_id))
-            .map(Self).map_err(error)
+            .map(Self)
+            .map_err(error)
     }
 
     /// Encode a native synthetic source's materialized physical grid without running the PHY.
@@ -26,7 +32,8 @@ impl PyConfiguredRxmerExport {
     #[staticmethod]
     fn from_configuration(py: Python<'_>, document: &PyDocument, source_id: u64) -> PyResult<Self> {
         py.detach(|| ConfiguredRxmerExport::from_configuration(&document.0, source_id))
-            .map(Self).map_err(error)
+            .map(Self)
+            .map_err(error)
     }
 
     /// Return owned bytes of the complete header and quantized carrier readings.

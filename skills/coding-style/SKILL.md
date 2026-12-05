@@ -205,9 +205,10 @@ six-octet MAC values; do not replace unrelated byte arrays merely because they
 have the same length.
 Do not rename primitives solely by width (such as UInt8); name their meaning.
 
-Before adding shared measurement fields, search `crates/ofdm/src/types` and
-reuse the existing domain vocabulary (CaptureTime, ChannelId, FrequencyHz,
-SubcarrierIdx). Preserve consumer metadata widths without introducing a PNM
+Before adding a field, search the [shared DSP types](../../crates/dsp/src/types/mod.rs),
+[shared contracts](../../crates/phy-api/src/types.rs) and the
+[downstream](../../crates/ofdm/src/types/mod.rs) and [upstream](../../crates/ofdma/src/types/mod.rs)
+type owners. Check the physical meaning, population, width and admission rules. Preserve consumer metadata widths without introducing a PNM
 binary parser dependency into the toolkit.
 FrequencyHz is u32 for stored and calculated Hz; use checked arithmetic and
 report overflow rather than silently wrapping or introducing a wider public type.
@@ -222,16 +223,15 @@ Choose the lightest appropriate representation:
   units/identifiers must be prevented or construction must enforce invariants.
 - A struct such as FrequencyGrid groups related metadata with named fields.
 
-Introduce shared domain types in `crates/ofdm/src/types/` when needed; keep types owned
-by a specific component near that component (for example SimulationSettings in
-the simulation module). Reuse existing definitions rather than creating parser-local aliases
-for the same concept. Document units, ranges and whether validation is enforced.
-Do not change encoded widths, accepted input or conversions merely to add a name.
+Define scientific quantities, counts, identifiers and coordinate planes in private and public Rust declarations with named domain types. Each domain alias, newtype, struct and enum requires a one-line `///` definition above its declaration (outer attributes may follow it). Explain what the value represents in plain language. Include units or reference plane where applicable. For a sum, identify the inputs and what one observation contributes. Add further Rustdoc paragraphs when necessary. A definition that repeats the name is insufficient.
 
-Apply incrementally as we develop and review each parser; do not migrate every
-primitive in advance. Raw bytes can remain u8 and ordinary lengths/indexing can
-remain usize when their meaning is clear. Keep Rust ownership, Result/Option
-and traits; C ABI layout is unrelated to these readability choices.
+Give each meaning one authoritative owner. Both PHYs use `crates/dsp/src/types/` for shared numerical vocabulary. Keep format-specific decoded types in their existing directional owners, and presentation coordinates in Qt. Import or re-export the owner's type. Choose distinct newtypes for operands whose accidental interchange changes a calculation, such as squared reference I/Q and squared I/Q error. Keep public wire widths, error states and existing Rust call sites compatible at conversion boundaries. Ordinary collection offsets, raw wire bytes and UI widget indices can use their native representation.
+
+Run `python3 tools/validation/rust_domain_types.py` over the whole checkout.
+It checks the presence of a definition on declared types and macro templates.
+Reviewers check the meaning, unit, population, owner and actual reuse. Apply this
+rule to public, internal, test, tool, example and binding code. Use the existing
+external ABI for foreign types and preserve pinned source provenance.
 
 ## Descriptive identifiers and lifetime names
 

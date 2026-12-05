@@ -28,7 +28,7 @@ pub struct DescriptorField {
 pub enum DescriptorMeaning {
     Numerology {
         fft_samples: u32,
-        spacing_hz: u32,
+        spacing_hz: merlin_dsp::types::rf::CarrierSpacingHz,
     },
     CyclicPrefix {
         samples: u16,
@@ -37,7 +37,7 @@ pub enum DescriptorMeaning {
         samples: u16,
     },
     SubcarrierZeroFrequency {
-        frequency_hz: u32,
+        frequency_hz: merlin_dsp::types::rf::FrequencyHz,
     },
     InterleaverDepth {
         symbols: u8,
@@ -54,7 +54,7 @@ pub enum DescriptorMeaning {
         default: bool,
         bits_per_carrier: u8,
         /// None denotes explicit zero loading, never an unsupported substituted constellation.
-        modulation_order: Option<u16>,
+        modulation_order: Option<merlin_dsp::types::qam::ConstellationOrder>,
         first: u16,
         last: u16,
     },
@@ -64,7 +64,7 @@ pub enum DescriptorMeaning {
 #[non_exhaustive]
 pub struct DescriptorInspection {
     pub channel_id: ChannelId,
-    pub profile_id: Option<u8>,
+    pub profile_id: Option<crate::types::ProfileId>,
     pub change_count: u8,
     pub fields: Vec<DescriptorField>,
 }

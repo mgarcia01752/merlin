@@ -16,6 +16,7 @@ pub use policy::*;
 use serde::Serialize;
 use std::{mem::size_of, sync::Arc};
 
+/// Owns the receiver observations admitted under one archive policy.
 struct Retained {
     policy: FullLoopReceiverArchivePolicy,
     receiver_mode: ReceiverMode,

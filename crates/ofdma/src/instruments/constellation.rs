@@ -25,7 +25,7 @@ pub struct QamConstellationRequest {
     /// TxGrid or RxEqualized; other raw planes reject a unit-reference overlay.
     pub tap: Tap,
     /// Original payload bits; zero selects known pilots with BPSK references.
-    pub loading: u8,
+    pub loading: merlin_dsp::types::qam::BitsPerSymbol,
     /// Positive actual-point copy limit, at most MAX_QAM_QUERY_POINTS.
     pub maximum_points: usize,
     /// Positive reference-point limit, at most MAX_QAM_CONSTELLATION_REFERENCES.
@@ -60,7 +60,7 @@ pub struct QamReferenceSample {
 #[non_exhaustive]
 pub struct QamReferencePoint {
     /// Original MSB-first label under upstream mapping conventions.
-    pub label: u16,
+    pub label: merlin_dsp::types::qam::SymbolLabel,
     /// Exact upstream map_symbol result; no downstream/generic geometry substitution.
     pub value: Iq,
 }
@@ -72,9 +72,9 @@ pub struct QamConstellationSnapshot {
     /// Original actual stage.
     pub tap: Tap,
     /// Original payload loading; zero remains a known-pilot selection.
-    pub payload_loading: u8,
+    pub payload_loading: merlin_dsp::types::qam::BitsPerSymbol,
     /// Reference label width; one for BPSK even with zero pilot payload bits.
-    pub reference_bits: u8,
+    pub reference_bits: merlin_dsp::types::qam::BitsPerSymbol,
     /// Actual backend normalization, independent of screen transforms.
     pub normalization: QamNormalization,
     /// Explicit dimensionless unit-reference plane.
@@ -112,7 +112,14 @@ impl BatchReport {
     /// # Returns
     /// Physical order and nominal amplitude. Raw FFT and Pre-Eq observations retain
     /// channel/correction effects relative to this reference. Equalized cells use unit gain.
-    pub fn qam_reference_levels(&self, tap: Tap, loading: Option<u8>) -> Vec<(u16, f64)> {
+    pub fn qam_reference_levels(
+        &self,
+        tap: Tap,
+        loading: Option<merlin_dsp::types::qam::BitsPerSymbol>,
+    ) -> Vec<(
+        merlin_dsp::types::qam::ConstellationOrder,
+        merlin_dsp::types::qam::ReferenceAmplitude,
+    )> {
         let Some(trace) = self.observations.trace(tap) else {
             return Vec::new();
         };

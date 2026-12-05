@@ -12,7 +12,7 @@ use merlin_dsp::common::constants::{PRBS15_MAX_SEED, PRBS15_PERIOD_BITS, PRBS15_
 use serde::Serialize;
 
 /// Fifteen initial bits; bit zero is emitted first. Zero is forbidden.
-pub type PrbsSeed = u16;
+pub use merlin_dsp::prbs15::PrbsSeed;
 /// Absolute source-bit identity, continuous across codewords and periods.
 pub type SourceBitIndex = u64;
 /// Experiment allocation/work bound per operation, not a DOCSIS limit.

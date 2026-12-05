@@ -90,7 +90,7 @@ pub struct BatchReport {
     /// Format identifier distinguishing this document from input/FEC JSON.
     pub format: &'static str,
     /// Experiment export schema version, independent of configuration format.
-    pub schema_version: u32,
+    pub schema_version: merlin_api::types::SchemaVersion,
     /// Retained independent generic configuration document, absent for typed-only runs.
     pub source_configuration_json: Option<String>,
     /// Exact original generic JSON bytes, distinct from the resolved canonical export.
@@ -146,7 +146,7 @@ impl BatchReport {
     pub fn qam(
         &self,
         tap: crate::instruments::Tap,
-        loading: Option<u8>,
+        loading: Option<merlin_dsp::types::qam::BitsPerSymbol>,
         maximum: usize,
     ) -> crate::PhyResult<crate::instruments::QamSnapshot> {
         self.observations.qam(tap, loading, maximum)

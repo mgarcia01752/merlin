@@ -17,7 +17,7 @@ pub struct ConstellationPair {
     pub frequency_hz: FrequencyHz,
     pub data_position: usize,
     pub profile_id: ProfileId,
-    pub modulation_order: u16,
+    pub modulation_order: merlin_dsp::types::qam::ConstellationOrder,
     pub before_equalization: IqPair,
     pub after_equalization: IqPair,
     /// Matched physical TX symbol for diagnostics only; never an RX input.
@@ -34,7 +34,7 @@ pub struct NcpConstellationPair {
     pub physical_bin: SubcarrierIdx,
     pub frequency_hz: FrequencyHz,
     pub data_position: usize,
-    pub modulation_order: u16,
+    pub modulation_order: merlin_dsp::types::qam::ConstellationOrder,
     pub before_equalization: IqPair,
     pub after_equalization: IqPair,
     /// Matched physical TX symbol for diagnostics only; never an RX input.

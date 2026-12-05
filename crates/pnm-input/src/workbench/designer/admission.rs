@@ -122,7 +122,7 @@ impl RxMerDesign {
     /// InvalidIdentifier for an absent source; existing flat-design errors otherwise.
     pub fn flat_capture(
         capture: &ProfileCapture,
-        profile_id: u8,
+        profile_id: docsis_ofdm_fec::types::ProfileId,
         level: MerDb,
         epoch: CaptureTime,
         recipe: RxmerRecipe,
@@ -202,7 +202,7 @@ impl RxMerDesign {
     /// InvalidIdentifier for an absent source; existing imported-design errors otherwise.
     pub fn imported_capture(
         capture: &ProfileCapture,
-        profile_id: u8,
+        profile_id: docsis_ofdm_fec::types::ProfileId,
         input: &NamedCapture,
         recipe: RxmerRecipe,
         position: RxMerDesignPosition,
@@ -279,7 +279,11 @@ impl RxMerDesign {
     /// Unit on exact device/channel/grid equality, without changing epochs or recipes.
     /// # Errors
     /// InvalidIdentifier for an absent source; IncompatibleGrid for spatial mismatch.
-    pub fn check_capture(&self, capture: &ProfileCapture, profile_id: u8) -> ApiResult<()> {
+    pub fn check_capture(
+        &self,
+        capture: &ProfileCapture,
+        profile_id: docsis_ofdm_fec::types::ProfileId,
+    ) -> ApiResult<()> {
         self.check_key(&capture.frame(profile_id)?.key)
     }
 

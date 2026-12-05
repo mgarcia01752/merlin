@@ -18,7 +18,7 @@ use serde::Serialize;
 pub struct PhysicalFrequencySymbol {
     pub symbol_index: u64,
     pub spacing: crate::transmission::SubcarrierSpacing,
-    pub zero_frequency_hz: crate::types::FrequencyHz,
+    pub zero_frequency_hz: merlin_dsp::types::rf::FrequencyHz,
     pub reference_rms: f64,
     pub roles: Vec<PhysicalCarrierRole>,
     pub bins: Vec<Option<IqPair>>,

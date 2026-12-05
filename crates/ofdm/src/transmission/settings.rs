@@ -4,18 +4,18 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 //! PHY I20 Tables38–40 and section7.5.6.1; fixed per-session numerology.
-use crate::{error::invalid, types::FrequencyHz, SimulationError};
+use crate::{error::invalid, SimulationError};
 use merlin_api::{retention_support::RetainedPayload, RetainedFootprint};
 use serde::{Deserialize, Serialize};
 
 /// Fixed downstream sample clock, in samples per second (PHY I20 section7.5.7).
-pub const SAMPLE_RATE_HZ: FrequencyHz = 204_800_000;
+pub const SAMPLE_RATE_HZ: merlin_dsp::types::rf::SampleRateHz = 204_800_000;
 /// Application scope: at most one192MHz downstream channel.
-pub const MAX_CHANNEL_BANDWIDTH_HZ: FrequencyHz = 192_000_000;
+pub const MAX_CHANNEL_BANDWIDTH_HZ: merlin_dsp::types::rf::ChannelBandwidthHz = 192_000_000;
 /// Minimum occupied bandwidth, PHY I20 section7.5.9.
-pub const MIN_CHANNEL_BANDWIDTH_HZ: FrequencyHz = 24_000_000;
+pub const MIN_CHANNEL_BANDWIDTH_HZ: merlin_dsp::types::rf::ChannelBandwidthHz = 24_000_000;
 /// Occupied bandwidth is an integer multiple of6MHz (PHY I20 section7.5.9).
-pub const CHANNEL_BANDWIDTH_STEP_HZ: FrequencyHz = 6_000_000;
+pub const CHANNEL_BANDWIDTH_STEP_HZ: merlin_dsp::types::rf::ChannelBandwidthHz = 6_000_000;
 /// Initial data modulation:256-QAM, eight coded bits per data cell.
 pub const DATA_BITS_PER_CELL: u8 = 8;
 /// Permitted downstream cyclic-prefix lengths in sample-clock ticks.
@@ -33,7 +33,7 @@ pub enum SubcarrierSpacing {
 }
 impl SubcarrierSpacing {
     /// Returns subcarrier separation in Hz.
-    pub fn frequency_hz(self) -> FrequencyHz {
+    pub fn frequency_hz(self) -> merlin_dsp::types::rf::CarrierSpacingHz {
         match self {
             Self::Khz25 => 25_000,
             Self::Khz50 => 50_000,
@@ -81,7 +81,7 @@ impl SubcarrierSpacing {
 #[serde(deny_unknown_fields)]
 pub struct TransmissionSettings {
     /// Occupied bandwidth in Hz, distinct from active/data-carrier bandwidth.
-    pub occupied_bandwidth_hz: FrequencyHz,
+    pub occupied_bandwidth_hz: merlin_dsp::types::rf::ChannelBandwidthHz,
     /// Selects both subcarrier separation and FFT length at the fixed clock.
     pub subcarrier_spacing: SubcarrierSpacing,
     /// Cyclic prefix length in204.8MHz sample-clock ticks.

@@ -9,6 +9,7 @@ use ndarray::Array1;
 use num_traits::Zero;
 use std::collections::VecDeque;
 
+/// Records one pivot parity position and the input positions XORed to solve it.
 struct Equation {
     pivot: usize,
     inputs: Vec<usize>,

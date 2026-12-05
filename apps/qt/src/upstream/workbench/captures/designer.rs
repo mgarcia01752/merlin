@@ -29,6 +29,7 @@ pub(super) struct Source {
     material: Material,
 }
 
+/// Selects original artifact bytes or model data for an RxMER design.
 enum Material {
     Wire { artifact: Box<[u8]> },
     Model(ModelPlot),

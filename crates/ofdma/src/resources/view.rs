@@ -87,15 +87,15 @@ pub struct ResourceGridCell {
     /// Original selected-profile inventory position, absent outside that inventory.
     pub minislot_index: Option<usize>,
     /// Original configured minislot pattern, including zero for zero loading.
-    pub pilot_pattern: Option<u8>,
+    pub pilot_pattern: Option<crate::types::PilotPatternId>,
     /// Original minislot data bits per cell, separate from complementary loading.
-    pub configured_data_loading: Option<u8>,
+    pub configured_data_loading: Option<merlin_dsp::types::qam::BitsPerSymbol>,
     /// Whether this original minislot is selected by the configured base grant.
     pub grant_selected: bool,
     /// Original joint-interleaver visit index, not the spatial output position.
     pub visit_index: Option<usize>,
     /// Actual planned visit bits per cell, zero for known pilots or zero-loaded locations.
-    pub cell_loading: Option<u8>,
+    pub cell_loading: Option<merlin_dsp::types::qam::BitsPerSymbol>,
     /// Original pilot/complementary gain before TX Pre-Eq; absent without a resource visit.
     pub amplitude_gain: Option<f64>,
     /// Original coded-bit offset before this visit within one frame.
@@ -129,7 +129,7 @@ pub struct ResourceGridRegion {
     /// Configured CM transmit allocation, independent of actual sample observations.
     pub reference_plane: &'static str,
     /// Original configured base-grant identity; not a generated run identity.
-    pub grant_id: u64,
+    pub grant_id: crate::types::BaseGrantId,
     /// Original base-grant first-prefix sample tick at 102.4 MHz.
     pub grant_epoch_sample: u64,
     /// Original configured first-frame identity, independent of sample-clock origin.
@@ -137,9 +137,9 @@ pub struct ResourceGridRegion {
     /// Complete configured base-grant frame count, independent of this viewport.
     pub grant_frames: usize,
     /// Original selected profile identity, independent of array position.
-    pub profile_id: u16,
+    pub profile_id: crate::types::BurstProfileId,
     /// Original selected profile IUC, without inferring modulation or coding from it.
-    pub iuc: u8,
+    pub iuc: crate::types::IntervalUsageCode,
     /// Zero-based frame inside the configured base grant.
     pub frame_index: usize,
     /// Original first-frame identity plus the selected relative frame index.
@@ -151,9 +151,9 @@ pub struct ResourceGridRegion {
     /// Original upstream useful FFT length, without carrier renumbering.
     pub fft_samples: usize,
     /// Configured upstream sample clock in samples per second.
-    pub sample_rate_hz: u32,
+    pub sample_rate_hz: merlin_dsp::types::rf::SampleRateHz,
     /// Original upstream FFT carrier spacing in integer hertz.
-    pub spacing_hz: u32,
+    pub spacing_hz: merlin_dsp::types::rf::CarrierSpacingHz,
     /// Accepted cyclic-prefix length in upstream sample ticks.
     pub prefix_samples: usize,
     /// Accepted roll-off/tail length in upstream sample ticks.

@@ -7,13 +7,14 @@ use docsis_ofdm_fec::scenario::grid::FrequencyGrid;
 use serde::Deserialize;
 use serde_json::{json, Value};
 
+/// Reads the device, channel and physical carrier coordinates for fixture alignment.
 #[derive(Debug, Deserialize, PartialEq)]
 struct DecodedHeader {
     channel_id: u8,
     mac_address: String,
-    subcarrier_zero_frequency: u32,
+    subcarrier_zero_frequency: merlin_dsp::types::rf::FrequencyHz,
     first_active_subcarrier_index: u16,
-    subcarrier_spacing: u32,
+    subcarrier_spacing: merlin_dsp::types::rf::CarrierSpacingHz,
 }
 
 /// Checks exact decoded fixture grids and identity without changing observations.

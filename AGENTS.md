@@ -130,6 +130,7 @@ under .agents/skills/ and .claude/skills/.
   to the separate GPL Qt presentation adapter. Development tooling may use Python.
 - Reusable code and tools are Apache-2.0. Preserve copied copyrights and third
   party licenses, including the Rust-adapted MIT BCH implementation and ldpc-toolbox.
+- Every project-owned Rust domain type, public or private, requires a one-line Rustdoc definition explaining its meaning. Reuse centrally owned types for equivalent quantities throughout the repository, including adapters, tools, examples and tests. See [type ownership](docs/architecture.md#repository-domain-types).
 - Follow meaningful domain aliases, descriptive variables/lifetimes and multiline
   public API documentation. New implementations belong in focused modules.
 - Preserve exact source grids, nulls, excluded carriers, hashes and timestamps.

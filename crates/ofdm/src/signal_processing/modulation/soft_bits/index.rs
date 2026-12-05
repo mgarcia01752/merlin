@@ -6,6 +6,7 @@
 use super::{axis::AxisIndex, search::SpatialIndex};
 use crate::{signal_processing::modulation::qam::QamReference, types::IqPair};
 
+/// Selects axis-separated or spatial nearest-point lookup for a modulation alphabet.
 enum Geometry {
     Axes(AxisIndex),
     Spatial(SpatialIndex),

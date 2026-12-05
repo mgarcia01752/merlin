@@ -46,7 +46,7 @@ pub struct TransmitterPreviewRequest {
     loading: Vec<u8>,
     identity: DescriptorIdentity,
     source: PayloadSourceConfig,
-    seed: u16,
+    seed: merlin_dsp::prbs15::PrbsSeed,
 }
 
 /// Actual samples and full PSD retained by the caller; no fabricated spectrum trace.
@@ -78,7 +78,7 @@ impl TransmitterPreviewRequest {
         settings: &TransmissionSettings,
         profile: &CapturedProfile,
         source: PayloadSourceConfig,
-        seed: u16,
+        seed: merlin_dsp::prbs15::PrbsSeed,
     ) -> Result<Self, SimulationError> {
         settings.validate()?;
         if profile.profile_id > 15 {

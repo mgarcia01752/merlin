@@ -13,6 +13,7 @@ use docsis_ofdm_fec::{
 };
 use serde::Deserialize;
 use std::path::PathBuf;
+/// Selects captured RxMER, channel estimates and modulation profiles for association.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Request {

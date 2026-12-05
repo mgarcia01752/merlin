@@ -61,6 +61,7 @@ const DEMAPPER_REFERENCE_VARIANCE: f64 = 0.02;
 const EQUALIZER_POWER_FLOOR: f64 = 1e-12;
 const DEFAULT_PRBS_SEED: u16 = 1;
 
+/// Selects which instrument outputs a Basic recipe requests.
 #[derive(Debug, Serialize)]
 pub(super) struct Outputs {
     pub fec_report: bool,
@@ -158,6 +159,7 @@ fn payload_seed(sim: &Fields<'_>) -> Result<u16> {
     Ok(seed)
 }
 
+/// Borrows the validated sections used to construct an upstream experiment from a recipe.
 pub(super) struct Inputs<'a> {
     pub root: Fields<'a>,
     pub channel: Fields<'a>,

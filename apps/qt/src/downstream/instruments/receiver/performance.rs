@@ -22,6 +22,7 @@ use merlin::downstream::{FecReport, SourceProfileFrame};
 use serde_json::{json, Value};
 
 pub(crate) use crate::downstream::common::constants::MAX_RETAINED_RECEIVER_PROFILES as MAX_PROFILES;
+/// Associates one physical frequency with its measured and ideal MER and sample count.
 struct Point {
     hz: u32,
     mer: Option<f64>,
@@ -29,6 +30,7 @@ struct Point {
     samples: u64,
     plc: bool,
 }
+/// Stores one profile's FEC, BER and frequency-dependent performance results.
 pub(crate) struct Entry {
     id: u8,
     channel: u8,

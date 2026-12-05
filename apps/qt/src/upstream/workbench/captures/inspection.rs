@@ -153,10 +153,17 @@ fn page(first: usize, count: usize) -> Result<(usize, Value), String> {
     ))
 }
 
+/// Identifies a channel, profile or nested attribute within a captured UCD.
 enum UcdRecord<'capture> {
     Channel(&'capture UcdTlv),
-    Iuc { offset: usize, iuc: u8 },
-    Attribute { iuc: u8, tlv: &'capture UcdTlv },
+    Iuc {
+        offset: usize,
+        iuc: merlin::upstream::IntervalUsageCode,
+    },
+    Attribute {
+        iuc: merlin::upstream::IntervalUsageCode,
+        tlv: &'capture UcdTlv,
+    },
 }
 
 impl UcdRecord<'_> {

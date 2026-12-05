@@ -23,6 +23,7 @@ pub struct BchResult {
     pub success: bool,
 }
 
+/// Encodes a polynomial-basis element of the binary extension field used by BCH.
 type FieldElement = u16;
 const BCH_FIELD_BITS: usize = 14;
 const BCH_FIELD_ORDER: usize = (1 << BCH_FIELD_BITS) - 1;
@@ -33,6 +34,7 @@ const BCH_GENERATOR_FACTORS: [FieldElement; BCH_CORRECTION_BITS] = [
     0x402b, 0x4941, 0x4647, 0x5591, 0x6b55, 0x6389, 0x6ce5, 0x4f21, 0x460f, 0x5a49, 0x5811, 0x65ef,
 ];
 static BCH_KERNEL: OnceLock<Result<BchKernel, String>> = OnceLock::new();
+/// Stores field powers, logarithms and generator coefficients for BCH coding.
 struct BchKernel {
     powers: Vec<FieldElement>,
     logarithms: Vec<Option<usize>>,

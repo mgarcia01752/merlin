@@ -73,6 +73,7 @@ pub(crate) fn read_limit_prefix(path: &Path) -> Result<Vec<u8>, String> {
 /// Reports serialization limits, existing paths and I/O failures.
 pub(crate) fn write_json(document: &impl serde::Serialize, path: &Path) -> Result<(), String> {
     // Serialization is bounded before opening a destination, preserving transactional failure.
+    /// Collects serialized CLI output up to the permitted byte limit.
     struct Bounded(Vec<u8>);
     impl Write for Bounded {
         fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {

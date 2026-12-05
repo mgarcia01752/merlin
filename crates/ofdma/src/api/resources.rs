@@ -26,7 +26,7 @@ pub struct ResourceGridSnapshot {
     /// Export identity, distinct from sample observations, configuration and FEC reports.
     pub format: &'static str,
     /// Resource-grid export schema, independent of DOCSIS and application versions.
-    pub schema_version: u32,
+    pub schema_version: merlin_api::types::SchemaVersion,
     /// Accepted immutable session generation; querying does not allocate another identity.
     pub configuration_generation: u64,
     /// Existing finite grant selector decision; a planned cell does not prove emitted payload.

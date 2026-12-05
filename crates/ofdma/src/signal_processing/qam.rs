@@ -8,12 +8,15 @@
 //! Exact upstream labels with Table 54 reference normalization once per axis.
 use super::qam_tables::coordinates;
 use crate::{error::invalid, types::Iq, PhyError, PhyResult};
+use merlin_dsp::types::qam::{
+    BitsPerSymbol, LatticePoint, MeanLatticeEnergy, QamScaleFactor, SymbolLabel,
+};
 
 /// Returns the integer-coordinate mean energy for `bits` from Table 54.
 ///
 /// Supports 1..12 (BPSK is complementary/known-pilot only). Rejects other orders
 /// explicitly, including downstream 8192/16384. No signal-dependent scaling.
-pub fn reference_energy(bits: u8) -> PhyResult<f64> {
+pub fn reference_energy(bits: BitsPerSymbol) -> PhyResult<MeanLatticeEnergy> {
     match bits {
         1 => Ok(1.0),
         2 => Ok(2.0),
@@ -36,7 +39,7 @@ pub fn reference_energy(bits: u8) -> PhyResult<f64> {
 ///
 /// Returns exact source coordinates divided by sqrt(E_ref), without mutation.
 /// Rejects unsupported loading and labels at/above constellation size.
-pub fn map_symbol(bits: u8, label: u16) -> PhyResult<Iq> {
+pub fn map_symbol(bits: BitsPerSymbol, label: SymbolLabel) -> PhyResult<Iq> {
     let energy = reference_energy(bits)?;
     let table = coordinates(bits).ok_or(PhyError::Unsupported { field: "qam.table" })?;
     let coordinates = *table
@@ -46,7 +49,7 @@ pub fn map_symbol(bits: u8, label: u16) -> PhyResult<Iq> {
 }
 
 /// Applies the same Table 54 normalization to a transmitted or reference point.
-pub(super) fn normalized_point([i, q]: [i16; 2], scale: f64) -> Iq {
+pub(super) fn normalized_point([i, q]: LatticePoint, scale: QamScaleFactor) -> Iq {
     Iq {
         re: f64::from(i) * scale,
         im: f64::from(q) * scale,

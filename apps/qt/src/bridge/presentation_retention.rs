@@ -11,9 +11,11 @@ use cxx_qt_lib::QString;
 pub mod bridge {
     unsafe extern "C++" {
         include!("cxx-qt-lib/qstring.h");
+        /// Carries Qt UTF-16 text across the native bridge.
         type QString = cxx_qt_lib::QString;
     }
     extern "RustQt" {
+        /// Exposes the presentation memory limits and reservations to QML.
         #[qobject]
         #[qml_element]
         type PresentationRetention = super::PresentationRetentionRust;

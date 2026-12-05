@@ -21,7 +21,7 @@ pub struct ProfileCaptureHeader {
     pub major_version: u8,
     pub minor_version: u8,
     /// Original whole capture seconds without an invented playback epoch.
-    pub capture_time: u32,
+    pub capture_time: merlin_api::types::CaptureTime,
 }
 
 /// One original compact range with authoritative coordinates and assignment interpretation.
@@ -33,13 +33,13 @@ pub struct ProfileSchemeInfo {
     pub count: usize,
     pub first_physical_carrier: usize,
     pub last_physical_carrier: usize,
-    pub first_frequency_hz: u32,
-    pub last_frequency_hz: u32,
+    pub first_frequency_hz: merlin_dsp::types::rf::FrequencyHz,
+    pub last_frequency_hz: merlin_dsp::types::rf::FrequencyHz,
     /// Unmodified source code, including unassigned values.
     pub modulation_order_code: u8,
     pub modulation_order: &'static str,
     pub carrier_type: CarrierType,
-    pub bit_loading: Option<u8>,
+    pub bit_loading: Option<merlin_dsp::types::qam::BitsPerSymbol>,
     pub display_label: &'static str,
     pub constellation: Option<&'static str>,
     /// Ideal Shannon capacity bound; separate from DOCSIS receiver requirements.

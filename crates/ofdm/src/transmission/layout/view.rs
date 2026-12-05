@@ -15,7 +15,7 @@ const MAX_PHYSICAL_ROLE_SPANS: usize = 1024;
 #[non_exhaustive]
 pub struct PhysicalLayoutCarrier {
     pub physical_bin: u16,
-    pub frequency_hz: u32,
+    pub frequency_hz: merlin_dsp::types::rf::FrequencyHz,
     pub role: PhysicalCarrierRole,
 }
 /// Contiguous equal-role interval on the original physical grid, end exclusive.
@@ -31,8 +31,8 @@ pub struct PhysicalRoleSpan {
 #[non_exhaustive]
 pub struct PhysicalLayoutView {
     pub channel_symbol_index: u64,
-    pub zero_frequency_hz: u32,
-    pub spacing_hz: u32,
+    pub zero_frequency_hz: merlin_dsp::types::rf::FrequencyHz,
+    pub spacing_hz: merlin_dsp::types::rf::CarrierSpacingHz,
     pub fft_bins: usize,
     pub first_bin: usize,
     pub carriers: Vec<PhysicalLayoutCarrier>,

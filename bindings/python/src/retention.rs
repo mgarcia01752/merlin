@@ -6,6 +6,7 @@
 use merlin::common::RetainedFootprint;
 use pyo3::prelude::*;
 
+/// Reports bytes, container entries and shared owners retained by native data.
 #[pyclass(frozen, module = "merlin.common", name = "RetainedFootprint")]
 pub(crate) struct PyRetainedFootprint(pub(crate) RetainedFootprint);
 

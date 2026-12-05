@@ -139,6 +139,7 @@ fn saved_workbench_in_configuration_picker_preserves_accepted_project_and_names_
     assert_eq!(application.snapshot(Direction::Downstream), downstream);
 }
 
+/// Supplies the run cancellation handle required by this session test.
 struct Control;
 impl RunCancellation for Control {
     /// Supplies a nonblocking fixture control without executing any engine.

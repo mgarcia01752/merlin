@@ -244,6 +244,7 @@ fn detached_export_preparation_retains_parsed_input_after_gui_cancel_and_disposa
     );
 }
 
+/// Selects the retained resource dimension limited by this admission test.
 #[derive(Clone, Copy)]
 enum Dimension {
     Payload,

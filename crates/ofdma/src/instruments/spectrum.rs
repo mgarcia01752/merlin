@@ -23,7 +23,7 @@ pub struct SpectrumSnapshot {
     /// Run/configuration/grant identity of this actually retained interval.
     pub identity: crate::types::Identity,
     /// Actual fixed complex-baseband clock in samples per second.
-    pub sample_rate_hz: u32,
+    pub sample_rate_hz: merlin_dsp::types::rf::SampleRateHz,
     /// Explicit linear PSD units, distinct from calibrated RF power.
     pub units: &'static str,
     /// Analysis window, independent from TX taper.
@@ -47,7 +47,7 @@ pub struct SpectrumAcquisition {
     /// Original acquisition choice with effective shape parameters.
     pub settings: merlin_dsp::spectrum::SpectrumSettings,
     pub calibration: merlin_dsp::spectrum::WindowCalibration,
-    pub requested_rbw_hz: u32,
+    pub requested_rbw_hz: merlin_dsp::types::rf::ResolutionBandwidthHz,
     pub achieved_rbw_hz: f64,
     pub window_samples: usize,
     pub averages: usize,

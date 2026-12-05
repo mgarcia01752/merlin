@@ -6,6 +6,7 @@
 use super::{api, error, reports::PyBatchReport};
 use pyo3::{prelude::*, types::PyList};
 
+/// Keeps native per-IUC performance summaries for comparing retained runs.
 #[pyclass(name = "IucPerformanceHistory", module = "merlin.upstream")]
 pub(crate) struct PyHistory(api::IucPerformanceHistory);
 

@@ -132,6 +132,7 @@ fn every_addition_and_capacity_multiplication_checks_overflow() {
 
 #[test]
 fn owner_overflow_propagates_without_returning_an_underestimated_root() {
+    /// Forces footprint arithmetic overflow to exercise the retention error path.
     struct Overflow;
 
     impl RetainedPayload for Overflow {

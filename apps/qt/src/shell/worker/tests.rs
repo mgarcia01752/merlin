@@ -64,6 +64,7 @@ impl<E> WorkerTerminal<E> {
     }
 }
 
+/// Signals the test when cancellation is requested.
 struct CancellationProbe(Option<mpsc::Sender<()>>);
 
 impl RunCancellation for CancellationProbe {

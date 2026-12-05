@@ -29,7 +29,7 @@ pub struct ExperimentConfig {
     /// Accepted synthetic channel/profile/grant settings.
     pub us_configuration: UsConfiguration,
     /// Nonzero continuous PRBS15 payload seed; never passed to normal RX.
-    pub source_seed: u16,
+    pub source_seed: merlin_dsp::prbs15::PrbsSeed,
     /// Transmitter-only static corrective bank, not a channel estimate.
     pub pre_eq: PreEqBank,
     /// Explicit synthetic per-symbol replay, independently preflighted in full.
@@ -51,7 +51,7 @@ impl ExperimentConfig {
     /// Rejects invalid source seed without beginning any processing.
     pub fn new(
         us_configuration: UsConfiguration,
-        source_seed: u16,
+        source_seed: merlin_dsp::prbs15::PrbsSeed,
         receiver: ReceiverConfig,
     ) -> PhyResult<Self> {
         Prbs15::new(source_seed)?;

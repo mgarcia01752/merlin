@@ -23,23 +23,23 @@ pub struct RxmerHeader {
     /// Vendor-assigned minor byte, preserved without guessing extensions.
     pub minor_version: u8,
     /// Original unsigned Unix epoch seconds; zero is never replaced with now.
-    pub capture_time_epoch_seconds: u32,
+    pub capture_time_epoch_seconds: merlin_api::types::CaptureTime,
     /// Original upstream interface index, not a guessed channel ID.
     pub if_index: u32,
     /// All 256 CCAP-ID octets, including terminator and opaque padding.
     pub ccap_id_raw: Vec<u8>,
     /// Exact six-octet RPD identifier, including integrated-CCAP zeros.
-    pub rpd_id: [u8; 6],
+    pub rpd_id: merlin_api::types::RpdIdentifier,
     /// Raw one-octet RPD port value.
     pub rpd_port: u8,
     /// Exact measured CM identity, distinct from a management-frame destination.
-    pub cm_mac: [u8; 6],
+    pub cm_mac: merlin_api::types::MacAddress,
     /// Raw two-octet number-of-averages field; no new averaging is performed.
     pub number_of_averages: u16,
     /// Original flag octet; optional rendering never replaces this value.
     pub pre_eq_on_off: u8,
     /// Original physical subcarrier-zero center frequency in hertz.
-    pub subcarrier_zero_hz: u32,
+    pub subcarrier_zero_hz: docsis_ofdma::api::rf::FrequencyHz,
     /// First physical subcarrier index in the retained contiguous data extent.
     pub first_active_subcarrier: u16,
     /// Raw spacing in kHz, admitted as 25 or 50 in this decoder profile.
@@ -308,10 +308,11 @@ impl RxmerCapture {
     /// # Errors
     /// Returns a structured error if serialization fails or the output exceeds its byte budget.
     pub fn to_json(&self) -> ApiResult<String> {
+        /// Describes the reference plane, encoding and source identity of decoded upstream RxMER.
         #[derive(Serialize)]
         struct Observation<'a> {
             format: &'static str,
-            schema_version: u32,
+            schema_version: merlin_api::types::SchemaVersion,
             semantics: &'static str,
             reference_plane: &'static str,
             numeric_encoding: &'static str,

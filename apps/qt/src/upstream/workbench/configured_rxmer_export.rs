@@ -16,8 +16,10 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use std::{mem::size_of, sync::atomic::Ordering, sync::Arc};
 
+/// Delivers the retained optional export path or a worker failure.
 pub(super) type Completion = Result<Retained<Option<project_path::ProjectPath>>, WorkerFailure>;
 
+/// Reads the origin recorded by the configured RxMER export.
 #[derive(Deserialize)]
 struct Provenance<'a> {
     origin: &'a str,

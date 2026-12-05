@@ -15,7 +15,7 @@ use serde::Serialize;
 #[non_exhaustive]
 pub struct FullLoopPhysicalBin {
     pub physical_bin: u16,
-    pub iq: Option<[f64; 2]>,
+    pub iq: Option<crate::types::IqPair>,
     pub linear_power: Option<f64>,
     /// Relative power, not spectral density; known zero has no finite dB value.
     pub power_db: Option<f64>,

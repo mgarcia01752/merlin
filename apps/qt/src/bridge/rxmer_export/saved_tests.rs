@@ -21,6 +21,7 @@ static DIRECTORY_SEQUENCE: AtomicU64 = AtomicU64::new(0);
 // Sentinel bytes prove rejected publication never overwrites the destination.
 const EXISTING_DESTINATION: &[u8] = b"Preserve this existing fixture output.";
 
+/// Owns the temporary file directory for this test.
 struct Directory(PathBuf);
 
 impl Directory {
@@ -117,6 +118,7 @@ fn actual_json_publication_retains_queued_status_then_preserves_exact_ready_and_
 
 #[test]
 fn rejected_status_after_publication_keeps_the_saved_file_and_truthful_static_reply() {
+    /// Selects the retained resource dimension limited by this admission test.
     #[derive(Clone, Copy)]
     enum Dimension {
         Payload,

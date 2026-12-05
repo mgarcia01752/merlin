@@ -21,6 +21,7 @@ const LTE_MODEL: LteDownlinkIngress = LteDownlinkIngress {
     interference_to_signal_db: -30.0,
 };
 
+/// Selects the full-band, center-notch or downlink-interference measurement fixture.
 #[derive(Clone, Copy)]
 enum Variant {
     FullBand,

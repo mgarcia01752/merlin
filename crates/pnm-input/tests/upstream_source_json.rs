@@ -29,6 +29,7 @@ const LITERAL_UCD: &[u8] = br#"{
   "original_bytes":[2,0,0,0,0,1,2,0,0,0,0,2,0,10,0,0,3,5,51,0,7,254,0,9]
 }"#;
 
+/// Admits captured bytes through a selected upstream decoder and returns any API error.
 type Import = fn(&[u8]) -> Result<(), ApiError>;
 
 fn importers() -> [(&'static str, Import); 3] {

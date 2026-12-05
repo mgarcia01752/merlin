@@ -106,7 +106,7 @@ pub struct PeriodicImpulse {
     /// Complete N-sample period; this is not unaliased causal echo support.
     pub period_samples: usize,
     /// Actual complex-baseband sample clock in samples per second.
-    pub sample_rate_hz: u32,
+    pub sample_rate_hz: merlin_dsp::types::rf::SampleRateHz,
     /// Explicit inverse-transform normalization, separate from waveform scaling.
     pub normalization: &'static str,
     /// Maximum finite magnitude over the complete period; zero if the entire response is zero.
@@ -130,11 +130,11 @@ pub struct ConfiguredResponseSnapshot {
     /// Original report run identity when retained; idle and never-started reports have none.
     pub run_id: Option<u64>,
     /// Original configured base-grant identity, not a later batch grant identity.
-    pub grant_id: u64,
+    pub grant_id: crate::types::BaseGrantId,
     /// Original selected profile identity, independent of viewport position.
-    pub profile_id: u16,
+    pub profile_id: crate::types::BurstProfileId,
     /// Original selected IUC, without deriving QAM order from it.
-    pub iuc: u8,
+    pub iuc: crate::types::IntervalUsageCode,
     /// Original selected base-grant symbol, before any source or waveform execution.
     pub grant_symbol: usize,
     /// Actual selected corrective bank generation; absent for a pure physical-H query.
@@ -142,9 +142,9 @@ pub struct ConfiguredResponseSnapshot {
     /// Complete upstream centered FFT size, independent of display reduction.
     pub fft_samples: usize,
     /// Actual upstream sample clock in samples per second.
-    pub sample_rate_hz: u32,
+    pub sample_rate_hz: merlin_dsp::types::rf::SampleRateHz,
     /// Original physical FFT carrier spacing in hertz.
-    pub spacing_hz: u32,
+    pub spacing_hz: merlin_dsp::types::rf::CarrierSpacingHz,
     /// First original physical carrier in this viewport.
     pub first_carrier: usize,
     /// Resolved original frequency-point count.

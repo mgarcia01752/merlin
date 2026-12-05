@@ -6,6 +6,7 @@
 use super::{api, error};
 use pyo3::prelude::*;
 
+/// Associates an upstream configuration with its admitted measurement sources.
 #[pyclass(frozen, module = "merlin.upstream", name = "MeasuredExperiment")]
 pub(super) struct PyMeasuredExperiment(pub(super) api::MeasuredExperiment);
 

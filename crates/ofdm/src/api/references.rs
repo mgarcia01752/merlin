@@ -11,13 +11,16 @@ pub use views::{
 };
 
 pub use merlin_dsp::qam::DecisionBoundary;
+use merlin_dsp::types::qam::{
+    ConstellationOrder, DecisionSegment, ReferenceAmplitude, SymbolLabel,
+};
 
 /// Borrows the selected downstream mapper's merged nearest-symbol edges.
 /// # Arguments
 /// * `order` - Number of points in the physical constellation.
 /// # Returns
 /// Static unit-reference geometry, or None for an unsupported order.
-pub fn qam_decision_boundaries(order: u16) -> Option<&'static [DecisionBoundary]> {
+pub fn qam_decision_boundaries(order: ConstellationOrder) -> Option<&'static [DecisionBoundary]> {
     Some(reference_for_order(usize::from(order))?.decision_boundaries)
 }
 
@@ -26,7 +29,7 @@ pub fn qam_decision_boundaries(order: u16) -> Option<&'static [DecisionBoundary]
 /// * `order` - Physical number of constellation symbols.
 /// # Returns
 /// Unit-reference endpoint pairs, or None for an unsupported mapping.
-pub fn qam_display_segments(order: u16) -> Option<Vec<[[f64; 2]; 2]>> {
+pub fn qam_display_segments(order: ConstellationOrder) -> Option<Vec<DecisionSegment>> {
     let grid = reference_for_order(usize::from(order))?;
     Some(merlin_dsp::qam::display_segments(
         grid.decision_boundaries,
@@ -34,7 +37,7 @@ pub fn qam_display_segments(order: u16) -> Option<Vec<[[f64; 2]; 2]>> {
     ))
 }
 
-fn check_order(order: u16) -> ApiResult<()> {
+fn check_order(order: ConstellationOrder) -> ApiResult<()> {
     if reference_for_order(usize::from(order)).is_none() {
         return Err(ApiError::new(
             ErrorCode::UnsupportedCapability,
@@ -56,8 +59,8 @@ impl Simulation {
     /// UnsupportedCapability for unknown orders, ResourceLimit for oversized output and
     /// InvalidIdentifier for absent starting labels; original amplitude/numerical errors otherwise.
     pub fn constellation_reference(
-        order: u16,
-        amplitude: f64,
+        order: ConstellationOrder,
+        amplitude: ReferenceAmplitude,
         start: usize,
         count: usize,
     ) -> ApiResult<QamReferenceView> {
@@ -86,7 +89,11 @@ impl Simulation {
     /// Closed geometric boundaries retain the existing slicer's lowest-label tie convention.
     /// # Errors
     /// Rejects unsupported orders, unavailable labels, invalid amplitudes and finite/work overflow.
-    pub fn decision_region(order: u16, label: u16, amplitude: f64) -> ApiResult<QamDecisionRegion> {
+    pub fn decision_region(
+        order: ConstellationOrder,
+        label: SymbolLabel,
+        amplitude: ReferenceAmplitude,
+    ) -> ApiResult<QamDecisionRegion> {
         check_order(order)?;
         if label >= order {
             return Err(ApiError::new(

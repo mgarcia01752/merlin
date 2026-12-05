@@ -21,8 +21,10 @@ where
     D: Deserializer<'de>,
     T: Deserialize<'de>,
 {
+    /// Admits a JSON sequence with at most the specified number of elements.
     struct Bounded<T, const MAX: usize>(PhantomData<T>);
     impl<'de, T: Deserialize<'de>, const MAX: usize> Visitor<'de> for Bounded<T, MAX> {
+        /// The admitted elements of a length-limited input sequence.
         type Value = Vec<T>;
         fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
             write!(formatter, "a sequence of at most {MAX} elements")
@@ -57,8 +59,10 @@ where
     D: Deserializer<'de>,
     T: Deserialize<'de>,
 {
+    /// Reads a nullable sequence while applying the same maximum element count.
     struct Optional<T, const MAX: usize>(PhantomData<T>);
     impl<'de, T: Deserialize<'de>, const MAX: usize> Visitor<'de> for Optional<T, MAX> {
+        /// The admitted sequence, or None for a missing optional input.
         type Value = Option<Vec<T>>;
         fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
             write!(formatter, "null or a sequence of at most {MAX} elements")

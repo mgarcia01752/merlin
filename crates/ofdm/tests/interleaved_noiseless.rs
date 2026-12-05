@@ -23,6 +23,7 @@ use docsis_ofdm_fec::{
 };
 use fec_codec::concatenated::{compare_payload, ConcatenatedCodec};
 
+/// Distinguishes a reserved pilot position from a data sample in the test waveform.
 #[derive(Clone)]
 enum Cell {
     PilotPlaceholder,
@@ -64,6 +65,7 @@ fn transmit(
         })
         .collect()
 }
+/// Tracks inverse interleaving, demapping and decoding across noiseless test symbols.
 struct Receiver {
     control: NcpFieldCodec,
     data_randomizer: CellRandomizer,

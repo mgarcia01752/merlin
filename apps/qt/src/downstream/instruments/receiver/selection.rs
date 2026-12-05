@@ -9,6 +9,7 @@ use crate::downstream::workbench::session::Context;
 use crate::shared::presentation::constants::{
     MAX_SCATTER_PLOT_POINTS, SCATTER_AXIS_CENTER, SCATTER_HEADROOM_RATIO,
 };
+use merlin::common::qam::{ConstellationOrder, SelectedCellCount};
 use merlin::downstream::{
     FullLoopCell, FullLoopCellQuery, FullLoopCellStream, FullLoopQamView, ReceiverMode,
     SubcarrierIndex,
@@ -28,6 +29,7 @@ pub(crate) fn correction_name(mode: ReceiverMode) -> &'static str {
         ReceiverMode::MerlinChannelEstimated => "MERLIN Channel Estimation (MCE)",
     }
 }
+/// Carries the workbench selection from widget indices and optional bin bounds to a native query.
 #[derive(Clone, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub(crate) struct Query {
@@ -36,7 +38,7 @@ pub(crate) struct Query {
     pub view: usize,
     pub part: usize,
     pub profile: i32,
-    pub order: u16,
+    pub order: ConstellationOrder,
     pub first_bin: i32,
     pub last_bin: i32,
     pub first_symbol: i64,
@@ -150,7 +152,7 @@ impl Query {
 pub(crate) struct Selected {
     pub cells: Vec<FullLoopCell>,
     pub metadata: Value,
-    pub selected_count: usize,
+    pub selected_count: SelectedCellCount,
     raw_mer: Value,
     equalized_mer: Value,
     raw_reference_mer: Value,

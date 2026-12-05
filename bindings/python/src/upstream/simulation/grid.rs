@@ -5,6 +5,7 @@
 //! Native conversion for the immutable authoritative resource-grid observation.
 use super::*;
 
+/// Exposes the native allocation and roles of upstream time-frequency cells.
 #[pyclass(frozen, module = "merlin.upstream", name = "ResourceGridSnapshot")]
 pub(super) struct PyResourceGridSnapshot(api::ResourceGridSnapshot);
 
@@ -64,6 +65,7 @@ impl PySimulation {
     }
 }
 
+/// Exposes the native pilot roles and their positions within a selected viewport.
 #[pyclass(frozen, module = "merlin.upstream", name = "PilotPatternSnapshot")]
 pub(super) struct PyPilotPatternSnapshot(api::PilotPatternSnapshot);
 
@@ -98,7 +100,7 @@ impl PySimulation {
     fn pilot_pattern(
         &self,
         py: Python<'_>,
-        iuc: u8,
+        iuc: merlin::upstream::IntervalUsageCode,
         mode: &str,
         frame_index: usize,
         first_symbol: usize,

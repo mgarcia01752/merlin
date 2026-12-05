@@ -21,17 +21,17 @@ pub struct Minislot {
     /// First physical carrier, ascending frequency; width comes from numerology.
     pub first_carrier: usize,
     /// Ordinary data bits per cell (2..12); zero denotes a zero-valued minislot.
-    pub loading: u8,
+    pub loading: merlin_dsp::types::qam::BitsPerSymbol,
     /// Pinned pilot pattern 1..14, or exactly 0 for zero loading,, validated against numerology.
-    pub pilot_pattern: u8,
+    pub pilot_pattern: crate::types::PilotPatternId,
 }
 
 /// Immutable profile; IUC selects this record rather than a fixed code/QAM size.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Profile {
-    id: u16,
-    iuc: u8,
-    seed: u32,
+    id: crate::types::BurstProfileId,
+    iuc: crate::types::IntervalUsageCode,
+    seed: crate::types::ScramblerSeed,
     minislots: Vec<Minislot>,
 }
 
@@ -41,7 +41,12 @@ impl Profile {
     /// `id` is session-local; `iuc` is a data IUC, `seed` is a raw 23-bit seed,
     /// and `minislots` retains physical ordering. Returns an immutable profile.
     /// Rejects unsupported IUC/loading/seed, empty or excessive inventories.
-    pub fn new(id: u16, iuc: u8, seed: u32, minislots: Vec<Minislot>) -> PhyResult<Self> {
+    pub fn new(
+        id: crate::types::BurstProfileId,
+        iuc: crate::types::IntervalUsageCode,
+        seed: crate::types::ScramblerSeed,
+        minislots: Vec<Minislot>,
+    ) -> PhyResult<Self> {
         if ![5, 6, 9, 10, 11, 12, 13].contains(&iuc)
             || seed > 0x7f_ffff
             || minislots.is_empty()
@@ -62,19 +67,19 @@ impl Profile {
     /// Returns the retained profile identity without guessing from its IUC.
     ///
     /// IDs remain distinct when profiles happen to share loading values.
-    pub fn id(&self) -> u16 {
+    pub fn id(&self) -> crate::types::BurstProfileId {
         self.id
     }
     /// Returns this profile's explicit scheduled-data IUC association.
     ///
     /// No LDPC family or constellation is inferred from this identifier.
-    pub fn iuc(&self) -> u8 {
+    pub fn iuc(&self) -> crate::types::IntervalUsageCode {
         self.iuc
     }
     /// Returns the accepted raw numeric Figure 7 register seed.
     ///
     /// This is not a PRBS15 seed or a serialized UCD byte field.
-    pub fn seed(&self) -> u32 {
+    pub fn seed(&self) -> crate::types::ScramblerSeed {
         self.seed
     }
     /// Borrows all original physical minislot assignments in order.

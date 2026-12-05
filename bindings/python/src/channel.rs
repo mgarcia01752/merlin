@@ -13,6 +13,7 @@ use crate::{
 };
 use pyo3::prelude::*;
 
+/// Configures downstream channel propagation and impairment through the Rust API.
 #[pyclass(
     from_py_object,
     frozen,
@@ -138,7 +139,7 @@ impl PyChannelConfiguration {
         py: Python<'_>,
         transmission: &PyTransmission,
         capture: &PyProfileCapture,
-        profile_id: u8,
+        profile_id: merlin::downstream::EncodedProfileId,
         response: Option<&PyChannelEstimate>,
         tolerance: Option<&PyAssociationTolerance>,
     ) -> PyResult<Py<PyAny>> {

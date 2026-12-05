@@ -18,6 +18,7 @@ use std::{
 const MAX_PROFILE_TIMINGS: usize =
     crate::downstream::instruments::receiver::performance::MAX_PROFILES;
 
+/// Tracks run and profile timestamps, last phase and recovered-bit counts.
 struct State {
     started: Instant,
     profile_started: Instant,
@@ -34,6 +35,7 @@ pub(crate) struct PreparedTiming {
     reservation: RetentionReservation,
 }
 
+/// Synchronizes timing snapshots shared with the running-status display.
 pub(crate) struct RunTiming {
     state: Mutex<State>,
 

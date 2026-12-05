@@ -81,7 +81,7 @@ pub struct OfdmaChannel {
     /// TLV 28 decoded 25 or 50 kHz spacing, not the wire enum number.
     pub subcarrier_spacing_khz: u8,
     /// TLV 29, physical carrier-zero center frequency in Hz, spacing aligned.
-    pub subcarrier_zero_hz: u32,
+    pub subcarrier_zero_hz: merlin_dsp::types::rf::FrequencyHz,
     /// TLV 30 inclusive exclusion bands, including mandatory outer guards.
     #[serde(deserialize_with = "crate::configuration::serde_limits::bounded_vec::<_, _, 63>")]
     pub excluded_bands: Vec<Band>,

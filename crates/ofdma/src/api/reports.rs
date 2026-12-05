@@ -18,6 +18,7 @@ pub trait ReportJson {
     fn to_json(&self) -> ApiResult<String>;
 }
 
+/// Collects serialized upstream report bytes within the caller's size limit.
 struct LimitedBuffer {
     bytes: Vec<u8>,
     maximum: usize,

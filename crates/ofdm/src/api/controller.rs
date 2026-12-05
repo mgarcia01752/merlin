@@ -22,8 +22,8 @@ use serde::Serialize;
 use std::sync::atomic::{AtomicU64, Ordering};
 static NEXT_SCOPE: AtomicU64 = AtomicU64::new(1);
 macro_rules! identifier {
-    ($name:ident) => {
-        #[doc = "Opaque controller-scoped identity; callers cannot construct numeric IDs."]
+    ($name:ident, $meaning:literal) => {
+        #[doc = $meaning]
         #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
         pub struct $name {
             scope: u64,
@@ -31,9 +31,18 @@ macro_rules! identifier {
         }
     };
 }
-identifier!(RxMerId);
-identifier!(ChannelEstimateId);
-identifier!(ExperimentId);
+identifier!(
+    RxMerId,
+    "Identifies an admitted RxMER capture within its owning downstream controller."
+);
+identifier!(
+    ChannelEstimateId,
+    "Identifies an admitted channel-estimate capture within its owning downstream controller."
+);
+identifier!(
+    ExperimentId,
+    "Identifies an experiment prepared by its owning downstream controller."
+);
 /// Static RxMER preparation policy; independent experiments are not playback.
 #[derive(Debug, Clone, Copy, Serialize)]
 pub enum RxMerSelection {

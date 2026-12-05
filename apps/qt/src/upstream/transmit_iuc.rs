@@ -11,12 +11,14 @@ use serde_json::{json, Value};
 // The DOCSIS IUC is a four-bit interval usage code. Fixed inline slots retain no heap owner.
 const IUC_CODEPOINTS: usize = 16;
 
+/// Records a transmit profile's availability and modulation assignment.
 #[derive(Clone, Copy)]
 struct Choice {
     loading: Loading,
     available: bool,
 }
 
+/// Distinguishes unassigned, uniform and mixed payload bits per cell.
 #[derive(Clone, Copy)]
 enum Loading {
     Empty,
@@ -60,10 +62,12 @@ pub(super) struct Inventory {
 
 // Basic's optional assignment controls whether a singleton can follow selection. Read only
 // its presence from the original recipe; with_selected_iuc enforces the complete contract.
+/// Reads the simulation section when inspecting a Basic recipe.
 #[derive(Deserialize)]
 struct BasicInput {
     simulation: BasicSettings,
 }
+/// Detects the presence of explicit IUC assignments in a Basic recipe.
 #[derive(Deserialize)]
 struct BasicSettings {
     assigned_iucs: Option<serde::de::IgnoredAny>,
@@ -125,7 +129,7 @@ impl Inventory {
     }
 
     /// Looks up this exact advertised choice without selecting a fallback.
-    pub(super) fn available(&self, iuc: u8) -> bool {
+    pub(super) fn available(&self, iuc: merlin::upstream::IntervalUsageCode) -> bool {
         self.choices
             .get(usize::from(iuc))
             .copied()

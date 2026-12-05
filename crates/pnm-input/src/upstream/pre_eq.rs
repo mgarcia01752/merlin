@@ -34,15 +34,15 @@ pub struct PreEqHeader {
     /// Opaque vendor revision, not a guessed extension indicator.
     pub minor_version: u8,
     /// Original Unix epoch seconds.
-    pub capture_time_epoch_seconds: u32,
+    pub capture_time_epoch_seconds: merlin_api::types::CaptureTime,
     /// Original upstream channel ID, not an interface index.
     pub upstream_channel_id: u8,
     /// Original measured CM identity.
-    pub cm_mac: [u8; 6],
+    pub cm_mac: merlin_api::types::MacAddress,
     /// Downstream MAC receiving MAPs/UCDs, not an invented CCAP ID.
-    pub cmts_mac: [u8; 6],
+    pub cmts_mac: merlin_api::types::MacAddress,
     /// Physical bin-zero frequency in hertz.
-    pub subcarrier_zero_hz: u32,
+    pub subcarrier_zero_hz: docsis_ofdma::api::rf::FrequencyHz,
     /// First physical bin. Mapping later applied words can require an explicit packed-bin map.
     pub first_active_subcarrier: u16,
     /// Exactly 25 or 50 kHz in this profile.

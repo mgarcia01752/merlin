@@ -15,9 +15,11 @@ use pyo3::{
 };
 use std::path::PathBuf;
 
+/// Selects profiles, carrier roles and ranges for inspecting a modulation capture.
 #[pyclass(from_py_object, frozen, module = "merlin", name = "ProfileViewRequest")]
 #[derive(Clone)]
 pub(crate) struct PyProfileView(pub(crate) api::ProfileViewRequest);
+/// Exposes the original modulation-profile capture and its decoded catalog.
 #[pyclass(from_py_object, frozen, module = "merlin", name = "ProfileCapture")]
 #[derive(Clone)]
 pub(crate) struct PyProfileCapture(pub(crate) api::ProfileCapture);
@@ -133,7 +135,7 @@ impl PyProfileCapture {
     fn unity_response_preview(
         &self,
         py: Python<'_>,
-        profile_id: u8,
+        profile_id: merlin::downstream::EncodedProfileId,
         metric: &str,
         start: usize,
         count: usize,
@@ -262,7 +264,11 @@ impl PyProfileCapture {
     /// cannot change the catalog; original capture provenance is available separately.
     /// # Errors
     /// Missing identities raise InvalidIdentifier; transport/allocation failures remain errors.
-    fn frame(&self, py: Python<'_>, profile_id: u8) -> PyResult<Py<PyAny>> {
+    fn frame(
+        &self,
+        py: Python<'_>,
+        profile_id: merlin::downstream::EncodedProfileId,
+    ) -> PyResult<Py<PyAny>> {
         let text = py
             .detach(|| serde_json::to_string(self.0.frame(profile_id)?).map_err(transport_error))
             .map_err(error)?;
@@ -276,7 +282,11 @@ impl PyProfileCapture {
     /// Owned scientific summary dictionary; no measured/net-throughput inference.
     /// # Errors
     /// Unavailable identities raise shared InvalidIdentifier errors.
-    fn summary(&self, py: Python<'_>, profile_id: u8) -> PyResult<Py<PyAny>> {
+    fn summary(
+        &self,
+        py: Python<'_>,
+        profile_id: merlin::downstream::EncodedProfileId,
+    ) -> PyResult<Py<PyAny>> {
         let text = py
             .detach(|| {
                 let summary = self.0.summary(profile_id)?;
@@ -300,7 +310,7 @@ impl PyProfileCapture {
     fn schemes(
         &self,
         py: Python<'_>,
-        profile_id: u8,
+        profile_id: merlin::downstream::EncodedProfileId,
         start: usize,
         limit: usize,
     ) -> PyResult<Py<PyAny>> {

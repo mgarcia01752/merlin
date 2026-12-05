@@ -117,10 +117,11 @@ impl ConfiguredRxmerExport {
         let spacing = u32::from(header.subcarrier_spacing_khz) * HERTZ_PER_KILOHERTZ;
         let fft = fft_len(header.subcarrier_spacing_khz)
             .ok_or_else(|| invalid("rxmer.export.spacing"))?;
+        /// Records the source, normative format and reference plane of a configured RxMER export.
         #[derive(Serialize)]
         struct Manifest<'source> {
             format: &'static str,
-            schema_version: u32,
+            schema_version: merlin_api::types::SchemaVersion,
             normative_source: &'static str,
             reference_plane: &'static str,
             measurement_performed_by_export: bool,
@@ -131,7 +132,7 @@ impl ConfiguredRxmerExport {
             ccap_id_text: Option<&'source str>,
             pre_eq_enabled: Option<bool>,
             fft_length: usize,
-            spacing_hz: u32,
+            spacing_hz: docsis_ofdma::api::rf::CarrierSpacingHz,
             carrier_count: usize,
             excluded_physical_carriers: &'source [usize],
             requested_readings_db: &'source [Option<f64>],

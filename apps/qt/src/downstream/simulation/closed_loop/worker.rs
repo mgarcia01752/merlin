@@ -28,12 +28,14 @@ use std::{
 // One final borrowed sweep-status event follows the per-profile data inventory.
 const SWEEP_STATUS_EVENTS: usize = 1;
 
+/// Delivers a profile result, rejection or terminal status from a downstream run.
 pub(super) enum WorkerMessage {
     Profile(Box<ResultData>),
     Rejected(u8, u8, WorkerFailure),
     Finished(&'static str),
 }
 
+/// Tracks pause, cancellation and the profile currently executing.
 #[derive(Default)]
 struct Dispatch {
     cancelled: bool,
@@ -52,6 +54,7 @@ pub(super) struct DownstreamControl {
     _guard: Retained<()>,
 }
 
+/// Owns one downstream run token, worker control and results channel.
 pub(super) struct Worker {
     control: Arc<DownstreamControl>,
     token: RunToken,
@@ -67,6 +70,7 @@ pub(super) struct PreparedDispatch {
     profile_count: usize,
 }
 
+/// Keeps the selected profile IDs and their retention reservation together.
 struct ProfileIds {
     ids: Vec<u8>,
     guard: RetentionReservation,

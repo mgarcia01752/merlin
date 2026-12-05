@@ -59,7 +59,7 @@ pub struct PayloadWaveformResult {
     pub source: PayloadSource,
     /// Independent continuous PRBS comparison, absent for seeded-random trials.
     pub prbs_comparison: Option<PrbsComparison>,
-    pub spacing_hz: u32,
+    pub spacing_hz: merlin_dsp::types::rf::CarrierSpacingHz,
     pub ncp_order: u16,
     pub payload_origin_symbol: u64,
     pub source_symbols: u16,

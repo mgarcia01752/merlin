@@ -20,7 +20,7 @@ impl BasicOfdmaConfiguration {
     /// byte. Omitted assignment derives its singleton from the new selection.
     /// # Errors
     /// Rejection preserves this source, its scientific state and its lineage.
-    pub fn with_selected_iuc(&self, iuc: u8) -> Result<Self> {
+    pub fn with_selected_iuc(&self, iuc: crate::types::IntervalUsageCode) -> Result<Self> {
         if self.document().simulation.selected_iuc == iuc {
             return Ok(self.clone());
         }

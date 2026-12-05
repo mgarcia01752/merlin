@@ -31,9 +31,9 @@ const OFDMA_BURST_TYPE: u8 = 23;
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct UcdHeader {
     /// Management destination, not an inferred measured-CM identity.
-    pub destination: [u8; 6],
+    pub destination: merlin_api::types::MacAddress,
     /// Management sender MAC-domain address.
-    pub source: [u8; 6],
+    pub source: merlin_api::types::MacAddress,
     /// Original big-endian length from DSAP through management payload.
     pub message_length: u16,
     /// Admitted management version, currently exactly 5.
@@ -69,7 +69,7 @@ pub struct UcdBurst {
     /// Absolute wrapper-type offset, preserving the source location.
     pub offset: usize,
     /// Low-nibble source IUC; this is not a QAM order or vendor preset number.
-    pub iuc: u8,
+    pub iuc: docsis_ofdma::api::IntervalUsageCode,
     /// Ordered raw burst attributes, retaining unknowns and duplicates.
     pub attributes: Vec<UcdTlv>,
 }
@@ -329,10 +329,11 @@ impl UcdCapture {
     /// # Errors
     /// Returns a structured error if serialization fails or the output exceeds its byte budget.
     pub fn to_json(&self) -> ApiResult<String> {
+        /// Borrows decoded UCD header and attributes with the original capture identity for inspection.
         #[derive(Serialize)]
         struct Inspection<'a> {
             format: &'static str,
-            schema_version: u32,
+            schema_version: merlin_api::types::SchemaVersion,
             semantics: &'static str,
             original_byte_count: usize,
             original_sha256: String,

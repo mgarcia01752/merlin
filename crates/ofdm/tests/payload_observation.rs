@@ -19,6 +19,7 @@ use docsis_ofdm_fec::{
     SimulationError,
 };
 use std::collections::BTreeSet;
+/// Records emitted payload stages and carrier roles with optional injected failure.
 struct Sink {
     fail: bool,
     stages: BTreeSet<TestPointId>,

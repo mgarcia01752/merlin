@@ -4,9 +4,12 @@
  */
 //! Verify compiled decision geometry against independent distances to every actual mapper site.
 #![cfg(all(feature = "downstream", feature = "upstream"))]
-use merlin::{downstream, upstream};
+use merlin::{
+    common::qam::{ConstellationOrder, IqPair},
+    downstream, upstream,
+};
 
-fn verify_grid(order: u16, grid: &[downstream::DecisionBoundary], sites: &[[f64; 2]]) {
+fn verify_grid(order: ConstellationOrder, grid: &[downstream::DecisionBoundary], sites: &[IqPair]) {
     let side = order.isqrt();
     if side * side == order {
         assert_eq!(grid.len(), usize::from(2 * (side - 1)), "square {order}");

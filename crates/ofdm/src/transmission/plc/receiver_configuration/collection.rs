@@ -20,6 +20,7 @@ pub struct MissingDescriptors {
     pub profile_a: bool,
     pub ncp: bool,
 }
+/// Keeps a received management packet with its parsed downstream channel or profile descriptor.
 #[derive(Clone)]
 pub(super) struct CollectedDescriptor {
     pub packet: ManagementPacket,

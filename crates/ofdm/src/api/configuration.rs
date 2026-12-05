@@ -174,7 +174,10 @@ fn resolve<T: Copy>(explicit: Option<T>, derived: Option<T>, default: T) -> Reso
     }
 }
 // Infer only a unique supported channel width; a minimum fit is not evidence.
-fn unique_bandwidth(sample_count: usize, spacing_hz: u32) -> Option<BandwidthHz> {
+fn unique_bandwidth(
+    sample_count: usize,
+    spacing_hz: merlin_dsp::types::rf::CarrierSpacingHz,
+) -> Option<BandwidthHz> {
     use crate::transmission::settings::{
         CHANNEL_BANDWIDTH_STEP_HZ, MAX_CHANNEL_BANDWIDTH_HZ, MIN_CHANNEL_BANDWIDTH_HZ,
     };

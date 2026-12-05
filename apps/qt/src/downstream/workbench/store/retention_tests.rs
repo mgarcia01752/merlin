@@ -61,6 +61,7 @@ fn fixed_store_admits_exact_bytes_and_root_without_ordered_entries() {
     assert_eq!(budget.usage(), RetainedResources::default());
 }
 
+/// Records the budget visible when the test's retained object is destroyed.
 struct DropWitness {
     budget: RetentionBudget,
     observed: Arc<Mutex<Option<RetainedResources>>>,

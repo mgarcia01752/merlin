@@ -21,6 +21,8 @@ const SIMULATION_ASSUMPTIONS:[&str;6]=[
 ];
 const VALIDATION_STATE: &str =
     "experimental_coding_chain_independent_interoperability_vectors_pending";
+/// Lower and upper Wilson bounds on the fraction of codewords in error, at 95% confidence.
+pub type CodewordErrorInterval = [f64; 2];
 /// Trial progress, small enough for bounded application polling/notifications.
 #[derive(Debug, Clone, Serialize)]
 pub struct SimulationProgress {
@@ -54,7 +56,7 @@ pub struct SimulationResult {
     pub post_bch_payload_codeword_errors: usize,
     pub post_bch_payload_cwer: Option<f64>,
     pub zero_error_one_sided_upper_95: Option<f64>,
-    pub cwer_wilson_95: Option<[f64; 2]>,
+    pub cwer_wilson_95: Option<CodewordErrorInterval>,
     pub total_decoder_iterations: usize,
     pub maximum_decoder_iterations_used: usize,
     pub mean_decoder_iterations: Option<f64>,

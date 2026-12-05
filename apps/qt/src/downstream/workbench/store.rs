@@ -85,6 +85,7 @@ impl<T> Clone for Store<T> {
 }
 
 impl<T> Deref for ReadGuard<'_, T> {
+    /// The underlying stored value borrowed by its reader.
     type Target = T;
 
     /// Borrows the locked payload for the lifetime of this read-only guard.

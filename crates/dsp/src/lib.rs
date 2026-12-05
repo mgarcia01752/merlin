@@ -12,6 +12,7 @@ pub mod prbs15;
 pub mod qam;
 pub mod spectrum;
 pub mod transform;
+pub mod types;
 
 pub use complex::ComplexSample;
 pub use error::DspError;

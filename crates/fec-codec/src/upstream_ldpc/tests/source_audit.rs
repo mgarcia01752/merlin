@@ -13,6 +13,7 @@ mod source_fixtures;
 use super::{fixture, llrs};
 use crate::upstream_ldpc::DocsisLdpcCode;
 
+/// Pins matrix dimensions, fingerprints and impulse checks for one LDPC family.
 struct SourceFixture {
     code: DocsisLdpcCode,
     codeword_bits: usize,
@@ -24,6 +25,7 @@ struct SourceFixture {
     impulses: &'static [ImpulseFixture],
 }
 
+/// Maps a single nonzero information bit to the expected parity positions.
 struct ImpulseFixture {
     information_one: usize,
 

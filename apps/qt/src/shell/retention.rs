@@ -80,6 +80,7 @@ pub enum RetentionError {
     },
 }
 
+/// Tracks maximum and currently reserved retained resources for one budget.
 #[derive(Debug)]
 struct Accounting {
     maximum: RetainedResources,

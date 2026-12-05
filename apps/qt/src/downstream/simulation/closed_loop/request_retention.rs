@@ -16,9 +16,12 @@ use std::{mem::size_of, sync::Arc};
 // Their private refcount headers are excluded by the approved payload-byte contract.
 const OWNER_SHARED_ROOTS: usize = 2;
 
+/// Shares a budgeted full-loop request with the downstream worker.
 pub(super) type SharedRequest = Arc<Retained<Arc<FullLoopRequest>>>;
+/// Shares the admitted multi-profile execution plan across task owners.
 pub(super) type SharedPlan = Arc<Retained<Arc<FullLoopSweepPlan>>>;
 
+/// Distinguishes a backend metadata error from failure to reserve retention.
 #[derive(Debug)]
 pub(super) enum OwnerError {
     Metadata(ApiError),

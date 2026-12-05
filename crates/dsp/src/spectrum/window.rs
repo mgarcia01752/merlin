@@ -7,8 +7,8 @@ use crate::DspError;
 use serde::{Deserialize, Serialize};
 
 /// Operator-selected resolution bandwidths in hertz.
-pub const RBW_PRESETS_HZ: [u32; 3] = [30_000, 60_000, 120_000];
-pub const DEFAULT_RBW_HZ: u32 = RBW_PRESETS_HZ[0];
+pub const RBW_PRESETS_HZ: [crate::types::rf::ResolutionBandwidthHz; 3] = [30_000, 60_000, 120_000];
+pub const DEFAULT_RBW_HZ: crate::types::rf::ResolutionBandwidthHz = RBW_PRESETS_HZ[0];
 /// Kaiser shape range covered by the fixed analysis-grid and Bessel bounds.
 pub const MAX_KAISER_BETA: f64 = 32.0;
 /// Conventional Kaiser default used by both workbenches.
@@ -83,7 +83,7 @@ pub struct WindowParameters {
     pub beta: f64,
 }
 
-const fn default_rbw() -> u32 {
+const fn default_rbw() -> crate::types::rf::ResolutionBandwidthHz {
     DEFAULT_RBW_HZ
 }
 
@@ -92,27 +92,29 @@ const fn default_rbw() -> u32 {
 #[serde(try_from = "WireSettings")]
 pub struct SpectrumSettings {
     #[serde(skip_serializing_if = "is_default_rbw")]
-    pub rbw_hz: u32,
+    pub rbw_hz: crate::types::rf::ResolutionBandwidthHz,
     #[serde(default)]
     pub window: SpectrumWindow,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub window_parameters: Option<WindowParameters>,
 }
 
-fn is_default_rbw(value: &u32) -> bool {
+fn is_default_rbw(value: &crate::types::rf::ResolutionBandwidthHz) -> bool {
     *value == DEFAULT_RBW_HZ
 }
 
+/// Reads the selected FFT window, optional parameters and requested bandwidth from JSON.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct WireSettings {
     #[serde(default = "default_rbw")]
-    rbw_hz: u32,
+    rbw_hz: crate::types::rf::ResolutionBandwidthHz,
     #[serde(default)]
     window: SpectrumWindow,
     window_parameters: Option<WindowParameters>,
 }
 impl TryFrom<WireSettings> for SpectrumSettings {
+    /// A static diagnostic explaining an invalid spectrum setting.
     type Error = &'static str;
     fn try_from(wire: WireSettings) -> Result<Self, Self::Error> {
         Self {
@@ -158,7 +160,7 @@ impl Default for SpectrumSettings {
     }
 }
 impl From<u32> for SpectrumSettings {
-    fn from(rbw_hz: u32) -> Self {
+    fn from(rbw_hz: crate::types::rf::ResolutionBandwidthHz) -> Self {
         Self {
             rbw_hz,
             window: SpectrumWindow::Hann,
@@ -197,7 +199,7 @@ impl WindowCalibration {
     /// # Errors
     /// Rejects invalid shapes, unsupported bandwidths and sample clocks outside the bounded FFT.
     pub fn for_acquisition(
-        sample_rate_hz: u32,
+        sample_rate_hz: crate::types::rf::SampleRateHz,
         settings: SpectrumSettings,
     ) -> Result<Self, DspError> {
         Ok(super::SpectrumPlan::new(sample_rate_hz, settings)?.calibration)

@@ -16,6 +16,7 @@ const WATCHDOG: Duration = Duration::from_secs(30);
 const POLL_INTERVAL: Duration = Duration::from_millis(2);
 const ORIGINAL: &[u8] = b"Original source bytes must survive recovery and Save rejection.";
 static DIRECTORY_SEQUENCE: AtomicU64 = AtomicU64::new(0);
+/// Owns the temporary file directory for this test.
 struct Directory(PathBuf);
 impl Directory {
     fn new() -> Self {
@@ -599,6 +600,7 @@ fn pair_atomic_save_exports_and_private_restart_keep_destination_and_originals()
 
 #[test]
 fn running_and_paused_owners_block_paired_replacement_for_either_direction() {
+    /// Supplies the run cancellation handle required by this session test.
     struct Control;
     impl crate::shell::RunCancellation for Control {
         fn request_cancel(&self) {}

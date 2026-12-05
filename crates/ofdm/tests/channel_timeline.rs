@@ -144,6 +144,7 @@ fn changed_response_is_applied_at_exact_physical_observation_boundary() {
         },
         SimulationError,
     };
+    /// Records symbol positions and complex samples observed during a channel timeline test.
     struct Samples(Vec<(u64, [f64; 2])>);
     impl ProbeObserver for Samples {
         /// Records the selected received pilot for an independent transition check.

@@ -8,6 +8,7 @@ use merlin::{common::Project, upstream::Simulation};
 use serde_json::{json, Value};
 use std::{env, error::Error, io, path::Path};
 
+/// Returns a consumer example value or the public API, parsing or file error encountered.
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
 fn configured_session() -> Result<Simulation> {

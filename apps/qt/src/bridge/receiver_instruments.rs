@@ -16,9 +16,11 @@ const NO_RESULTS: &str = "Run the closed loop to retain receiver observations.";
 pub mod bridge {
     unsafe extern "C++" {
         include!("cxx-qt-lib/qstring.h");
+        /// Carries Qt UTF-16 text across the native bridge.
         type QString = cxx_qt_lib::QString;
     }
     extern "RustQt" {
+        /// Retrieves retained downstream receiver measurements for QML instruments.
         #[qobject]
         #[qml_element]
         type ReceiverInstruments = super::ReceiverInstrumentsRust;

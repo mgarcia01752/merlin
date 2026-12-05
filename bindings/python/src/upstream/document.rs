@@ -9,6 +9,7 @@
 use super::{api, error};
 use pyo3::{prelude::*, types::PyBytes};
 
+/// Owns the versioned upstream configuration document and its selected preset.
 #[pyclass(
     from_py_object,
     frozen,

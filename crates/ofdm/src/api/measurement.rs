@@ -54,7 +54,7 @@ pub struct MeasurementPreview {
 #[non_exhaustive]
 pub struct ConfiguredResponsePreview {
     /// Original byte-sized source identity, independent of simulation-profile admission.
-    pub profile_id: u8,
+    pub profile_id: crate::types::ProfileId,
     /// Exact source grid, without resampling or inferred numerology compatibility.
     pub grid: FrequencyGrid,
     /// Existing bounded projection with missing/zero-value semantics preserved.
@@ -80,7 +80,7 @@ impl ProfileCapture {
     /// InvalidIdentifier for an absent source; existing grid/viewport/range errors otherwise.
     pub fn unity_response_preview(
         &self,
-        profile_id: u8,
+        profile_id: crate::types::ProfileId,
         viewport: MeasurementViewport,
         metric: ChannelResponseMetric,
     ) -> ApiResult<ConfiguredResponsePreview> {

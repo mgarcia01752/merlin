@@ -291,7 +291,7 @@ impl Simulation {
     /// Rejects absent settings, unsupported profile, unmatched scheduled IUC, invalid frame, extent or budget.
     pub fn pilot_pattern(
         &self,
-        iuc: u8,
+        iuc: crate::types::IntervalUsageCode,
         mode: super::PilotPatternMode,
         request: super::ResourceGridRequest,
     ) -> ApiResult<super::PilotPatternSnapshot> {

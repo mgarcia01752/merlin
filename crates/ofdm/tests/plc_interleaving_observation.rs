@@ -15,6 +15,7 @@ use docsis_ofdm_fec::{
     transmission::SubcarrierSpacing,
     SimulationError,
 };
+/// Records PLC interleaving events and can reject a callback to test error propagation.
 #[derive(Default)]
 struct Sink {
     events: Vec<serde_json::Value>,

@@ -10,10 +10,15 @@
 //! Integer source coordinates, indexed by the MSB-first cell-word label.
 use merlin_dsp::qam::DecisionBoundary;
 
+use merlin_dsp::types::qam::{
+    BitsPerSymbol, ConstellationOrder, DecisionSegment, LatticePoint, MapperBounds,
+};
+
+/// Holds nearest-symbol boundaries and occupied strips for one upstream mapper.
 struct CompiledGrid {
     decision_boundaries: &'static [DecisionBoundary],
     /// Normalized lower/upper corners of contiguous occupied mapper rows.
-    display_regions: &'static [[[f64; 2]; 2]],
+    display_regions: &'static [MapperBounds],
 }
 
 /// Retrieves merged nearest-symbol lines for a supported upstream mapping.
@@ -21,7 +26,7 @@ struct CompiledGrid {
 /// * `order` - Physical number of reference symbols.
 /// # Returns
 /// Static unit-reference boundaries, or None for an unsupported order.
-pub fn qam_decision_boundaries(order: u16) -> Option<&'static [DecisionBoundary]> {
+pub fn qam_decision_boundaries(order: ConstellationOrder) -> Option<&'static [DecisionBoundary]> {
     GRIDS
         .iter()
         .find(|(size, _)| *size == order)
@@ -32,7 +37,7 @@ pub fn qam_decision_boundaries(order: u16) -> Option<&'static [DecisionBoundary]
 /// * `order` - Physical number of constellation symbols.
 /// # Returns
 /// Unit-reference endpoint pairs, or None for an unsupported mapping.
-pub fn qam_display_segments(order: u16) -> Option<Vec<[[f64; 2]; 2]>> {
+pub fn qam_display_segments(order: ConstellationOrder) -> Option<Vec<DecisionSegment>> {
     let grid = &GRIDS.iter().find(|(size, _)| *size == order)?.1;
     Some(merlin_dsp::qam::display_segments(
         grid.decision_boundaries,
@@ -46,7 +51,7 @@ include!(concat!(env!("OUT_DIR"), "/qam_tables.rs"));
 mod small_tables;
 use small_tables::{QAM32, QAM8};
 
-pub(super) fn coordinates(bits: u8) -> Option<&'static [[i16; 2]]> {
+pub(super) fn coordinates(bits: BitsPerSymbol) -> Option<&'static [LatticePoint]> {
     match bits {
         3 => Some(&QAM8),
         5 => Some(&QAM32),

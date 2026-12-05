@@ -11,6 +11,7 @@ use crate::{common::constants::MAX_MEASURED_EXPERIMENT_BYTES, upstream::Measured
 use docsis_ofdma::api;
 use serde::{Deserialize, Serialize};
 
+/// Holds an upstream source, execution settings and receiver observation budget.
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct UpstreamContents {
@@ -20,6 +21,7 @@ pub(super) struct UpstreamContents {
     options: Options,
     receiver_observations: Observations,
 }
+/// Selects Basic, canonical or measured input from a saved project.
 #[derive(Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 enum Input {
@@ -33,6 +35,7 @@ enum Input {
         document: String,
     },
 }
+/// Decodes execution policy, grants and sample and time limits.
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Options {
@@ -48,6 +51,7 @@ struct Options {
     retained_points: usize,
     retained_taps: Vec<api::Tap>,
 }
+/// Decodes the allowed receiver frame, scalar and soft-data retention.
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Observations {
@@ -55,6 +59,7 @@ struct Observations {
     maximum_scalar_slots: usize,
     soft: Option<Soft>,
 }
+/// Decodes the cell and value limits for retained soft-demapper observations.
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Soft {

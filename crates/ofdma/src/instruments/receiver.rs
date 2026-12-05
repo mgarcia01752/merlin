@@ -206,9 +206,9 @@ pub struct ReceiverEstimateSnapshot {
     /// Original complete physical FFT size, independent of this viewport.
     pub fft_samples: usize,
     /// Actual upstream complex-baseband sample clock in samples per second.
-    pub sample_rate_hz: u32,
+    pub sample_rate_hz: merlin_dsp::types::rf::SampleRateHz,
     /// Original carrier spacing in hertz.
-    pub spacing_hz: u32,
+    pub spacing_hz: merlin_dsp::types::rf::CarrierSpacingHz,
     /// First original physical carrier of this viewport.
     pub first_carrier: usize,
     /// Resolved original carrier count, including unavailable bins.
@@ -217,6 +217,7 @@ pub struct ReceiverEstimateSnapshot {
     pub points: Vec<ReceiverEstimatePoint>,
 }
 
+/// Keeps one received frame's pilot-based channel estimates and estimator identity.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 struct EstimateFrame {
     identity: Identity,
@@ -226,6 +227,7 @@ struct EstimateFrame {
     estimates: Vec<Option<Iq>>,
 }
 
+/// Retains receiver estimates and soft data within the admitted frame and scalar budgets.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub(crate) struct ReceiverEstimateStore {
     policy: ReceiverObservationPolicy,

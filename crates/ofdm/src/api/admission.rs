@@ -206,7 +206,7 @@ impl TransmissionConfiguration {
     pub fn check_profile_capture(
         &self,
         capture: &super::ProfileCapture,
-        profile_id: u8,
+        profile_id: crate::types::ProfileId,
     ) -> ApiResult<()> {
         self.check_profile_grid(&capture.profile_ref(profile_id)?.key.grid)
     }

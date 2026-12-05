@@ -40,6 +40,7 @@ const ASYNC_TEST_DEADLINE: Duration = Duration::from_secs(10);
 // One actual report plus its terminal; this is a test transport policy.
 const CALLBACK_CAPACITY: usize = 2;
 
+/// Uses empty scientific payloads to exercise session identities independently.
 type Identities = ShellSessions<(), (), (), ()>;
 
 impl UpstreamController {

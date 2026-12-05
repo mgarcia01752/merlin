@@ -29,6 +29,7 @@ use std::{
         mpsc, Arc,
     },
 };
+/// Selects the capture range, collection mode and out-of-range handling for export.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Selection {
@@ -37,6 +38,7 @@ struct Selection {
     clamp: bool,
     collection: bool,
 }
+/// Holds admitted RxMER frames, encoding policy and export diagnostics.
 pub(super) struct Prepared {
     frames: Vec<RxMerFrame>,
     policy: RangePolicy,
@@ -47,6 +49,7 @@ pub(super) struct Prepared {
     diagnostic: Value,
     collection: bool,
 }
+/// Shares one budgeted export preparation between work and result handlers.
 type SharedPrepared = Arc<Retained<Prepared>>;
 
 impl Prepared {
@@ -61,10 +64,12 @@ impl Prepared {
     }
 }
 
+/// Identifies prepared export data or the result of writing it.
 pub(super) enum Outcome {
     Ready(SharedPrepared),
     Saved(saved::Saved, SharedPrepared),
 }
+/// Tracks the export worker and the previously admitted result.
 pub(super) enum State {
     Working {
         receiver: DeliveryReceiver<Result<Outcome, WorkerFailure>>,

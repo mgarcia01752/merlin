@@ -17,6 +17,7 @@ use std::collections::BTreeMap;
 pub(crate) type Sections = BTreeMap<String, Value>;
 pub(crate) const MAX_DURATION_MS: u64 = MAX_FULL_LOOP_DURATION_MS;
 
+/// Selects downstream receiver, filter and profile execution options.
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub(crate) struct Options {

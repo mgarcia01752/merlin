@@ -13,6 +13,7 @@ use fec_codec::{
     concatenated::ConcatenatedCodec,
     shortening::{compare_payload, ShortenedCodec, Shortening},
 };
+/// Specifies independent row shifts, bit routing and expected cell count for one QAM order.
 struct Mode {
     order: u16,
     rows: usize,

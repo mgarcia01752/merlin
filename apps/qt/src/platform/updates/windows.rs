@@ -17,6 +17,7 @@ use std::{
 const HELPER: &str = include_str!("windows_handoff.ps1");
 static HANDOFF: Mutex<Option<Handoff>> = Mutex::new(None);
 
+/// Keeps the installer helper process and its staging directory together.
 struct Handoff {
     child: Child,
     directory: PathBuf,

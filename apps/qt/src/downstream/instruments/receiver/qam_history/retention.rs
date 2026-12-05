@@ -16,6 +16,7 @@ use std::{mem::size_of, sync::Arc};
 // The backend bound already includes its own detached Arc; Snapshot adds one actual Arc.
 const SNAPSHOT_SHARED_ROOTS: usize = 1;
 
+/// Distinguishes receiver archive failures from retention budget failures.
 #[derive(Debug)]
 pub(super) enum ArchiveError {
     Backend(ApiError),

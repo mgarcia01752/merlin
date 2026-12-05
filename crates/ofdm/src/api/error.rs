@@ -12,6 +12,7 @@ pub struct ApiError {
     pub(crate) message: String,
     pub(crate) engine: Option<crate::SimulationError>,
 }
+/// Returns a downstream API value or its structured admission or execution error.
 pub type ApiResult<T> = Result<T, ApiError>;
 impl ApiError {
     /// Constructs an adapter diagnostic without losing its stable category.

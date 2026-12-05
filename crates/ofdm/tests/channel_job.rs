@@ -31,6 +31,7 @@ fn settings() -> ChannelRunSettings {
 #[test]
 fn tx_message_and_frame_observation_preserve_channel_results() {
     use docsis_ofdm_fec::simulation::test_points::{ProbeData, RunPhase};
+    /// Counts emitted messages and carrier grids during the transmitter job test.
     struct TxSink {
         messages: usize,
         grids: usize,
@@ -228,6 +229,7 @@ fn pre_cancel_and_invalid_work_limits_do_not_fabricate_compared_bits() {
 }
 #[test]
 fn failed_sink_preserves_science_completed_before_the_callback() {
+    /// Injects a probe error to exercise job failure propagation.
     struct Failure;
     impl ProbeObserver for Failure {
         fn observe(&mut self, _event: &ProbeEvent<'_>) -> Result<(), SimulationError> {

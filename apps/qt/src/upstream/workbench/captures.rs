@@ -30,6 +30,7 @@ pub(crate) enum Family {
     PreEq,
 }
 
+/// Shares retained original and delivered capture bytes across operations.
 pub(super) type SharedSource = Arc<Retained<CaptureSource>>;
 
 /// Exact delivery and decoded binary evidence, separate from executable inputs.
@@ -47,6 +48,7 @@ pub(super) struct CaptureDisplay {
     view: Value,
 }
 
+/// Describes a capture design, export or load submitted to a worker.
 pub(super) enum Request {
     Design {
         request: Retained<Box<[u8]>>,

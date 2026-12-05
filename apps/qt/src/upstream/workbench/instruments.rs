@@ -49,7 +49,7 @@ pub(super) enum QamRequest {
     /// Original actual stage values, optionally filtered by original loading.
     Raw {
         tap: Tap,
-        loading: Option<u8>,
+        loading: Option<merlin::common::qam::BitsPerSymbol>,
         maximum_points: usize,
     },
     /// Existing backend role-gain normalization and canonical labelled references.

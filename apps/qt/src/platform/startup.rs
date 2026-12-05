@@ -12,11 +12,13 @@ use std::{
     sync::{Mutex, OnceLock},
 };
 
+/// Selects a startup workbench from a file or standard input.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum WorkbenchSource {
     File(PathBuf),
     Stdin,
 }
+/// Holds the parsed startup source and UI debug switch.
 #[derive(Default, Debug)]
 pub(crate) struct Options {
     pub workbench: Option<WorkbenchSource>,
@@ -30,6 +32,7 @@ pub(crate) enum AdmittedSource {
     Stdin,
 }
 
+/// Keeps the admitted startup source for the running Qt application.
 #[derive(Debug)]
 struct RuntimeOptions {
     workbench: Option<AdmittedSource>,

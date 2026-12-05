@@ -20,7 +20,7 @@ use serde::Serialize;
 #[non_exhaustive]
 pub struct ConfiguredPhysicalLayout {
     pub reference_plane: &'static str,
-    pub profile_id: u8,
+    pub profile_id: crate::types::ProfileId,
     pub key: ScenarioKey,
     pub sources: Vec<CaptureProvenance>,
     pub layout: PhysicalLayoutView,
@@ -67,7 +67,7 @@ impl TransmissionConfiguration {
     pub fn physical_layout_capture(
         &self,
         capture: &ProfileCapture,
-        profile_id: u8,
+        profile_id: crate::types::ProfileId,
         channel_symbol: u64,
         start: usize,
         count: usize,

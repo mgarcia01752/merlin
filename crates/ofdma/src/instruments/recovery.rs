@@ -152,7 +152,7 @@ pub struct VerificationSnapshot {
     /// Actual terminal lifecycle state, independent of recovery.
     pub status: RunStatus,
     /// Original continuous PRBS15 source seed, never a PHY randomizer seed.
-    pub source_seed: u16,
+    pub source_seed: merlin_dsp::prbs15::PrbsSeed,
     /// Originally planned meaningful source bits, excluding fill and parity.
     pub planned_source_bits: usize,
     /// Actual meaningful source bits generated across started grants.
@@ -218,9 +218,9 @@ pub struct FecWordPage {
     /// Actual run/configuration/grant association of every returned word.
     pub identity: Identity,
     /// Original selected profile identity, independent of page position.
-    pub profile_id: u16,
+    pub profile_id: crate::types::BurstProfileId,
     /// Original selected profile IUC, without inferring a QAM order from it.
-    pub iuc: u8,
+    pub iuc: crate::types::IntervalUsageCode,
     /// Complete selected-grant completed-word count, including failed decisions.
     pub total_completed_words: usize,
     /// Selected-grant words without completed outcomes.

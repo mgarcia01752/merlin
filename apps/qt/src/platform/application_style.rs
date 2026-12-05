@@ -7,6 +7,7 @@
 mod bridge {
     unsafe extern "C++" {
         include!("cxx-qt-lib/qstring.h");
+        /// Carries Qt UTF-16 text across the native bridge.
         type QString = cxx_qt_lib::QString;
         include!("platform/application_style.h");
         fn configureQuickControlsStyle() -> QString;

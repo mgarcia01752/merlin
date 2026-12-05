@@ -23,8 +23,8 @@ pub(crate) const WELCH_HOP_DIVISOR: usize = 2;
 /// Full-resolution centered PSD; powers are normalized sample units squared/Hz.
 #[derive(Clone)]
 pub struct PowerSpectrum {
-    pub zero_frequency_hz: u32,
-    pub spacing_hz: u32,
+    pub zero_frequency_hz: merlin_dsp::types::rf::FrequencyHz,
+    pub spacing_hz: merlin_dsp::types::rf::FftBinSpacingHz,
     pub fft_samples: usize,
     pub averages: usize,
     pub equivalent_noise_bandwidth_hz: f64,
@@ -64,7 +64,7 @@ pub fn density_db(density: f64) -> Option<f64> {
 /// Rejects invalid lengths, nonfinite samples, frequency overflow or FFT failures.
 pub fn estimate(
     spacing: SubcarrierSpacing,
-    zero_frequency_hz: u32,
+    zero_frequency_hz: merlin_dsp::types::rf::FrequencyHz,
     samples: &[IqPair],
 ) -> Result<PowerSpectrum, SimulationError> {
     let length = spacing.fft_samples() as usize;
@@ -123,7 +123,7 @@ pub(crate) fn analysis_plan(
 #[cfg(all(feature = "simulation", feature = "pnm-input"))]
 pub(crate) fn estimate_windowed(
     plan: &merlin_dsp::spectrum::SpectrumPlan,
-    zero_frequency_hz: u32,
+    zero_frequency_hz: merlin_dsp::types::rf::FrequencyHz,
     samples: &[IqPair],
 ) -> Result<PowerSpectrum, SimulationError> {
     if samples.len() < plan.window_samples() {

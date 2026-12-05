@@ -17,6 +17,7 @@ use docsis_ofdm_fec::{
     },
     SimulationError,
 };
+/// Collects pilot probe events as JSON for the example's output.
 struct JsonSink {
     events: Vec<serde_json::Value>,
 }

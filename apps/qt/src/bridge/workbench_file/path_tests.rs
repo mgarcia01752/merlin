@@ -17,6 +17,7 @@ const EXISTING_DESTINATION: &[u8] = b"Preserve this existing project output.";
 // Optional validation artifact directory; never read by the desktop application.
 const PROJECT_EVIDENCE_DIRECTORY: &str = "MERLIN_QT_PROJECT_EVIDENCE_DIR";
 
+/// Owns the temporary file directory for this test.
 struct Directory(PathBuf);
 impl Directory {
     fn new() -> Self {

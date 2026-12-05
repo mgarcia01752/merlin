@@ -26,11 +26,12 @@ Use --scenario and --candidate with simulate for measured per-carrier noise.
 Use --scenario with channel and request.measurement for waveform RxMER noise.
 Existing output files are never replaced. Ctrl-C preserves completed FEC trials.
 RUST_LOG controls stderr logging (default: info)."#;
+/// Holds the selected CLI operation, input paths, destination and operation options.
 #[derive(Default)]
 pub(crate) struct Arguments {
     pub(crate) command: String,
     pub(crate) upstream_operation: Option<String>,
-    pub(crate) iuc: Option<u8>,
+    pub(crate) iuc: Option<merlin::upstream::IntervalUsageCode>,
     pub(crate) input: PathBuf,
     pub(crate) output: PathBuf,
     pub(crate) scenario: Option<PathBuf>,

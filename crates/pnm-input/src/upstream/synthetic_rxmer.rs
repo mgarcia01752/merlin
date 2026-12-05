@@ -62,9 +62,9 @@ pub struct SyntheticRxmerRequest {
     /// Exactly merlin.upstream.synthetic-rxmer-request; not captured input JSON.
     pub format: String,
     /// Exactly one; unsupported request versions reject explicitly.
-    pub schema_version: u32,
+    pub schema_version: merlin_api::types::SchemaVersion,
     /// Caller-selected unsigned Unix epoch, preserved even when zero.
-    pub capture_time_epoch_seconds: u32,
+    pub capture_time_epoch_seconds: merlin_api::types::CaptureTime,
     /// Explicit upstream interface identity, never derived from channel ID.
     pub if_index: u32,
     /// Nonempty identifier, at most 255 UTF-8 octets without embedded NUL.
@@ -80,7 +80,7 @@ pub struct SyntheticRxmerRequest {
     /// Explicit object-model Boolean profile; does not apply transmit correction.
     pub pre_eq_enabled: bool,
     /// Physical subcarrier-zero center frequency, in hertz.
-    pub subcarrier_zero_hz: u32,
+    pub subcarrier_zero_hz: docsis_ofdma::api::rf::FrequencyHz,
     /// First physical carrier of the contiguous extent.
     pub first_active_subcarrier: u16,
     /// Exactly 25 or 50 kHz; unsupported modes reject.

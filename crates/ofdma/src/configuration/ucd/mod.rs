@@ -12,6 +12,6 @@ mod profiles;
 pub use channel::{Band, OfdmaChannel, TimestampSnapshot};
 pub use controls::{CmAssignment, MapControl, MapElement, ProbeControl, ProbeElement};
 pub use profiles::{BurstDescriptor, IrPowerControl, ProfileGroup};
-pub(crate) fn data_iuc(iuc: u8) -> bool {
+pub(crate) fn data_iuc(iuc: crate::types::IntervalUsageCode) -> bool {
     matches!(iuc, 5 | 6 | 9..=13)
 }

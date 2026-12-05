@@ -17,7 +17,7 @@ pub(crate) const MAX_LOG_LLR_MAGNITUDE: f64 = 50.0;
 ///
 /// Each of the M leaves computes a distance. Each of M−1 pairs updates the two
 /// bit-class minima. All pairs except the root also produce a parent minimum.
-pub(crate) fn max_log_work(bits: u8) -> usize {
+pub(crate) fn max_log_work(bits: merlin_dsp::types::qam::BitsPerSymbol) -> usize {
     let labels = 1_usize << bits;
     let pairs = labels - 1;
     labels + 2 * pairs + (pairs - 1)
@@ -29,7 +29,11 @@ pub(crate) fn max_log_work(bits: u8) -> usize {
 /// `variance` is complex reference-plane error power after role gain removal.
 /// Returns MSB-first metrics clamped to ±50; rejects invalid/nonfinite arithmetic.
 /// Work is bounded by the constellation size and the binary label reduction.
-pub fn max_log(bits: u8, value: Option<Iq>, variance: f64) -> PhyResult<Vec<f64>> {
+pub fn max_log(
+    bits: merlin_dsp::types::qam::BitsPerSymbol,
+    value: Option<Iq>,
+    variance: f64,
+) -> PhyResult<Vec<f64>> {
     let scale = reference_energy(bits)?.sqrt().recip();
     if !variance.is_finite() || variance <= 0.0 || !variance.recip().is_finite() {
         return Err(invalid("demapping.variance"));

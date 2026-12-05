@@ -14,6 +14,7 @@ use std::sync::{
 
 // The existing application test module's private control is not a sibling API.
 // This local witness observes the same nonblocking RunCancellation contract.
+/// Counts cancellation requests delivered to the test run control.
 #[derive(Default)]
 struct CancellationCount(AtomicUsize);
 

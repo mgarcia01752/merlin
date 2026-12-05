@@ -242,6 +242,7 @@ fn host_clones_share_sessions_until_final_drop_then_leave_only_accounting() {
     assert_eq!(budget.usage(), accounting);
 }
 
+/// Observes cancellation and budget use when the worker control is destroyed.
 struct ControlWitness {
     budget: RetentionBudget,
     cancellations: Arc<AtomicUsize>,
@@ -262,6 +263,7 @@ impl Drop for ControlWitness {
     }
 }
 
+/// Selects normal completion, failure or panic for the worker lifecycle test.
 #[derive(Clone, Copy)]
 enum Outcome {
     Completed,

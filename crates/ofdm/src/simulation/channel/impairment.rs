@@ -18,6 +18,7 @@ use crate::{
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
 
+/// Applies admitted channel response, filtering and noise to the transmitted waveform.
 pub(super) struct ImpairedChannel {
     pub plan: ImpairmentPlan,
     synthesis: Option<WaveformTransmitter>,

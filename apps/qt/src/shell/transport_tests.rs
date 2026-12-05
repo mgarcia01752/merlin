@@ -139,6 +139,7 @@ fn rendezvous_permit_keeps_channel_and_disconnect_returns_original_payload() {
     assert_eq!(budget.usage(), RetainedResources::default());
 }
 
+/// Records retained resources while a test message is being destroyed.
 struct DropProbe {
     budget: RetentionBudget,
     observed: Arc<Mutex<Option<RetainedResources>>>,
@@ -153,6 +154,7 @@ impl Drop for DropProbe {
     }
 }
 
+/// Selects return, panic or discard as the test task's termination path.
 #[derive(Clone, Copy, Eq, PartialEq)]
 enum TaskMode {
     Return,

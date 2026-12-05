@@ -10,6 +10,7 @@ use docsis_ofdm_fec::{
     },
     SimulationError,
 };
+/// Collects serialized probe events and can reject a callback to exercise failure handling.
 #[derive(Default)]
 struct Sink {
     events: Vec<serde_json::Value>,

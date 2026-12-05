@@ -120,7 +120,7 @@ impl ChannelConfiguration {
         &self,
         transmission: &TransmissionConfiguration,
         capture: &ProfileCapture,
-        profile_id: u8,
+        profile_id: crate::types::ProfileId,
         response: Option<&ChannelEstimate>,
         tolerance: AssociationTolerance,
     ) -> ApiResult<ChannelPreview> {

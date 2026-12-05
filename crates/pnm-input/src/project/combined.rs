@@ -17,6 +17,7 @@ pub const COMBINED_PROJECT_SCHEMA_VERSION: u32 = 5;
 const APPLICATION: &str = "MERLIN";
 const PROJECT_TYPE: &str = "combined";
 
+/// Borrows or owns the two direction documents embedded in a combined workbench.
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Members<'a> {
@@ -25,11 +26,12 @@ struct Members<'a> {
     #[serde(borrow)]
     upstream: Cow<'a, str>,
 }
+/// Writes both project members with the combined format identity and schema revision.
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Envelope<'a> {
     application: &'a str,
-    schema_version: u32,
+    schema_version: merlin_api::types::SchemaVersion,
     project_type: &'a str,
     #[serde(borrow)]
     projects: Members<'a>,

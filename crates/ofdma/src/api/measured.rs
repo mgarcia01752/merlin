@@ -46,10 +46,11 @@ impl MeasuredConfiguration {
             }
             .into());
         }
+        /// Reads the format and revision before admitting measured-experiment provenance.
         #[derive(Deserialize)]
         struct Envelope {
             format: String,
-            schema_version: u32,
+            schema_version: merlin_api::types::SchemaVersion,
         }
         let envelope: Envelope = serde_json::from_str(&provenance_json)?;
         if envelope.format != "merlin.upstream.measured-provenance" || envelope.schema_version != 1

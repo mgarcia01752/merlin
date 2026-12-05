@@ -1196,6 +1196,24 @@ implementation. None earned graphical acceptance.
   Acceptance: Verify a known pooled result, unequal group sizes, wrong decisions, empty and perfect selections, different tap gains, mixed loading, and retained versus rendered counts. Check DS and US native readouts, including IUC selection and both upstream spacings. Changing only the LLR scale or plot zoom must preserve MER for identical I/Q pairs. Verify colocated Avg MER and RMS EVM, perfect and unavailable readings, and equivalent energy normalization across directions.
   Evidence: [Original cross-direction plan and DS coverage](features/qam-mer/design.md#cross-direction-qam-readout), [cross-direction implementation and verification](features/qam-mer/design.md#cross-direction-implementation-and-verification).
 
+<a id="task-rust-types-01"></a>
+- [x] **RUST-TYPES-01** Apply the type-definition and reuse rule to the full repository.
+  Requirements: [REQ-RUST-TYPES-01](../requirements.md#req-rust-types-01), [REQ-012](../requirements.md#req-012). Architecture: [repository-wide ownership](../architecture.md#repository-domain-types).
+  Dependencies: [QAM-TYPES-01](#task-qam-types-01).
+  Implementation: [coding style](../../skills/coding-style/SKILL.md#primitive-representation-and-readable-domain-types) and project-owned Rust source, including tests and adapters.
+  Tests: [Repository-wide declaration and discovery checks](../../tools/validation/test_rust_domain_types.py).
+  Acceptance: Inspect the full Rust source inventory for missing summaries and duplicate vocabulary. Verify applicable API, science and tooling gates.
+  Evidence: [Scientific type ownership](features/qam-mer/design.md#scientific-type-ownership).
+
+<a id="task-qam-types-01"></a>
+- [x] **QAM-TYPES-01** Centralize and document the scientific domain types in the 27 Rust files from `7e94d854` and their direct owners.
+  Requirements: [REQ-QAM-TYPES-01](../requirements.md#req-qam-types-01), [REQ-011](../requirements.md#req-011), [REQ-012](../requirements.md#req-012). Architecture: [QAM domain types](../architecture.md#qam-domain-types).
+  Dependencies: [QAM-MER-01](#task-qam-mer-01), [QAM-DECISION-GRID-01](#task-qam-decision-grid-01).
+  Implementation: [shared DSP](../../crates/dsp/src/qam.rs), [DS accumulator](../../crates/ofdm/src/signal_processing/modulation/mer.rs), [US matched pairs](../../crates/ofdma/src/instruments/metrics.rs).
+  Tests: [DS analytical cases](../../crates/ofdm/tests/constellation_mer.rs), [US paired cases](../../crates/ofdma/tests/api_qam_views.rs), [cross-direction geometry](../../crates/merlin/tests/qam_decision_grid.rs).
+  Acceptance: Audit the full file inventory, reject swapped sums at compile time, and verify scientific, Rust, Python and Qt compatibility.
+  Evidence: [Type ownership and validation](features/qam-mer/design.md#scientific-type-ownership).
+
 <a id="task-qam-decision-grid-01"></a>
 - [x] **QAM-DECISION-GRID-01** Display the selected nominal decision grid across all constellation analyzers.
   Requirements: [REQ-QAM-DECISION-GRID-01](../requirements.md#req-qam-decision-grid-01).

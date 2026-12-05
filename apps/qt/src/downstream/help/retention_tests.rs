@@ -16,6 +16,7 @@ const FIXTURE_MESSAGE: &str = "Original Designer worker failure.";
 const EXTRA_MESSAGE_BYTES: usize = 31;
 const EXTRA_DIAGNOSTIC_BYTES: usize = 37;
 
+/// Selects the diagnostic string whose allocated capacity the test changes.
 enum DiagnosticText {
     Code,
     Title,

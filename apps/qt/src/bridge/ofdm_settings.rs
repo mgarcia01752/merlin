@@ -17,9 +17,11 @@ const REGISTRY: &str = include_str!("../../../../resources/registry/ofdm-setting
 pub mod bridge {
     unsafe extern "C++" {
         include!("cxx-qt-lib/qstring.h");
+        /// Carries Qt UTF-16 text across the native bridge.
         type QString = cxx_qt_lib::QString;
     }
     extern "RustQt" {
+        /// Exposes accepted downstream PHY and analyzer settings to QML.
         #[qobject]
         #[qml_element]
         type OfdmSettings = super::OfdmSettingsRust;

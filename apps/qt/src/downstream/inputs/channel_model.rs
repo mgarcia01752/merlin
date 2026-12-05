@@ -21,10 +21,11 @@ use merlin::downstream::{
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
+/// Stores accepted downstream channel loss in its versioned project section.
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Saved {
-    schema_version: u32,
+    schema_version: merlin::common::types::SchemaVersion,
     additional_loss: AdditionalLoss,
 }
 /// Restores a versioned model independently of incomplete source/profile editors.
@@ -220,10 +221,11 @@ pub(crate) fn combined_preview(
 /// # Errors
 /// Rejects unknown fields, unsupported versions and invalid electrical parameters.
 pub(crate) fn restore_power(value: &Value) -> Result<PowerConditioning, String> {
+    /// Stores accepted power conditioning in its versioned project section.
     #[derive(Deserialize)]
     #[serde(deny_unknown_fields)]
     struct SavedPower {
-        schema_version: u32,
+        schema_version: merlin::common::types::SchemaVersion,
         conditioning: PowerConditioning,
     }
     if value.is_null() {

@@ -203,6 +203,7 @@ pub(super) struct TransmittedWords {
     sent: Emission,
 }
 
+/// Counts payload, coding padding and other emitted bits for a downstream transmission.
 #[derive(Default)]
 struct Emission {
     payload: u64,

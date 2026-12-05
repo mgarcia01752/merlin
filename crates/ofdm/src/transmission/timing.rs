@@ -15,7 +15,7 @@ use std::time::Duration;
 /// Acquisition, queue completion, cell drain and window tails are separate.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub struct DurationTiming {
-    pub sample_rate_hz: u32,
+    pub sample_rate_hz: merlin_dsp::types::rf::SampleRateHz,
     pub fft_samples: u32,
     pub symbol_period_samples: u32,
     pub windowed_symbol_samples: u32,
@@ -31,7 +31,7 @@ pub struct DurationTiming {
 /// actual transmitter/receiver state and must be reported separately by a runner.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub struct TransmissionTiming {
-    pub sample_rate_hz: u32,
+    pub sample_rate_hz: merlin_dsp::types::rf::SampleRateHz,
     pub fft_samples: u32,
     pub symbol_period_samples: u32,
     pub windowed_symbol_samples: u32,

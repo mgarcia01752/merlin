@@ -5,6 +5,7 @@
 //! Existing controller-slot query transport shared by actual grid/instrument consumers.
 use super::*;
 
+/// Returns controller ownership with the channel delivering a budgeted query result.
 type QueryCompletion<T> = (
     ControllerSlot,
     DeliveryReceiver<Result<Retained<T>, WorkerFailure>>,

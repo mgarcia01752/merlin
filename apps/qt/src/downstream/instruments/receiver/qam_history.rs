@@ -22,6 +22,7 @@ pub(crate) struct Snapshot {
     // All charged archive data drops before its reservation.
     _retained: Retained<()>,
 }
+/// Associates a profile's completion status with its retained constellation snapshot.
 #[derive(Clone)]
 pub(crate) struct Entry {
     id: u8,
@@ -49,6 +50,7 @@ impl Registry {
 }
 
 impl std::ops::Deref for Registry {
+    /// The retained list of receiver constellation history entries.
     type Target = Vec<Entry>;
 
     /// Borrows current entries without exposing a mutation that could bypass admission.

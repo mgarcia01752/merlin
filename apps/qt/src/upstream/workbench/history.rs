@@ -20,6 +20,7 @@ pub(super) struct Archive {
     _guard: RetentionReservation,
 }
 
+/// Requests stored IUC history for selected runs within a session.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Request {
@@ -27,6 +28,7 @@ struct Request {
     selection: Vec<RunSelection>,
 }
 
+/// Identifies one retained run by session and run token.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct RunSelection {

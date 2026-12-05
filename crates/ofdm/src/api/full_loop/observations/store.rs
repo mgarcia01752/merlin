@@ -53,6 +53,7 @@ pub struct FullLoopStageViewport {
     pub count: usize,
 }
 
+/// Stores captured events by processing stage and counts their use of the observation budget.
 #[derive(Default)]
 pub(in crate::api::full_loop) struct RetainedStages {
     events: BTreeMap<FullLoopStage, Vec<FullLoopStageSnapshot>>,

@@ -32,7 +32,7 @@ pub struct ReferenceView {
     pub order: u16,
     pub bits_per_symbol: u8,
     pub normalization_scale_factor: f64,
-    pub reference_amplitude: f64,
+    pub reference_amplitude: merlin_dsp::types::qam::ReferenceAmplitude,
     pub start: usize,
     pub total_points: usize,
     pub points: Vec<ReferencePoint>,
@@ -50,7 +50,7 @@ pub struct RelativeReference {
 pub struct DecisionRegion {
     pub order: u16,
     pub selected_label: u16,
-    pub reference_amplitude: f64,
+    pub reference_amplitude: merlin_dsp::types::qam::ReferenceAmplitude,
     pub center_iq: IqPair,
     pub viewport_half_extent: f64,
     pub boundary_tie_rule: &'static str,

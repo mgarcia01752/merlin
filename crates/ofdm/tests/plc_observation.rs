@@ -21,6 +21,7 @@ use docsis_ofdm_fec::{
     },
     SimulationError,
 };
+/// Records PLC events as JSON and can reject a callback to test error propagation.
 #[derive(Default)]
 struct Sink {
     events: Vec<serde_json::Value>,

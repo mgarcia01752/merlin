@@ -39,6 +39,7 @@ const TEST_OWNER_LIMITS: RetainedResources = RetainedResources {
     open_views: 0,
 };
 
+/// Uses empty scientific payloads to exercise session identities independently.
 type Identities = ShellSessions<(), (), (), ()>;
 
 fn admit(

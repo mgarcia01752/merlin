@@ -16,6 +16,7 @@ use crate::{
 use merlin::common::{CombinedProject, Project as PublicProject, MAX_PROJECT_COLLECTION_BYTES};
 use std::sync::Arc;
 
+/// Holds a staged combined file and its retained attachment until write completion.
 pub(super) struct Write {
     staged: StagedFile,
     attachment: Attachment,

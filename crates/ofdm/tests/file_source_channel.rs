@@ -146,6 +146,7 @@ fn short_duration_and_cancellation_report_partial_source_and_preserve_recovered_
     assert_eq!(prefix.bytes(), &bytes[..prefix.bytes().len()]);
     assert!(!cancelled.summary.file_source.unwrap().fully_compared);
 }
+/// Receives probe callbacks during the file-source channel test.
 struct Sink;
 impl ProbeObserver for Sink {
     fn observe(&mut self, _event: &ProbeEvent<'_>) -> Result<(), SimulationError> {
@@ -214,6 +215,7 @@ fn source_probe_excludes_final_bch_padding_for_exact_prbs_and_file_bits() {
     use fec_codec::parameters::BCH_INPUT_BITS;
     use merlin_api::ExecutionPolicy;
 
+    /// Collects emitted source bits for comparison with the admitted file contents.
     #[derive(Default)]
     struct ObservedSource(Vec<u8>);
 

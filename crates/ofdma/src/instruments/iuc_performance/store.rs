@@ -14,6 +14,7 @@ use merlin_api::{
     RetainedFootprint,
 };
 
+/// Pools matched reference and error contributions for one carrier and counts complementary pairs.
 #[derive(Debug, Default, Clone, PartialEq)]
 pub(super) struct CarrierEnergy {
     pub matched: MatchedMer,
@@ -21,10 +22,11 @@ pub(super) struct CarrierEnergy {
     pub energy_overflow: bool,
 }
 
+/// Keeps per-carrier accumulations, matched-pair totals and FEC outcomes for IUC inspection.
 #[derive(Debug, Default, Clone, PartialEq)]
 pub(crate) struct PerformanceStore {
     pub(super) carriers: Vec<CarrierEnergy>,
-    pub(super) matched_pairs: usize,
+    pub(super) matched_pairs: merlin_dsp::types::qam::MatchedPairCount,
     pub(super) fec: IucFecStatistics,
 }
 

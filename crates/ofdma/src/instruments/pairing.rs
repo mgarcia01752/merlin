@@ -24,7 +24,7 @@ pub struct QamPairRequest {
     /// Original right stage; no channel normalization is inferred.
     pub right: Tap,
     /// Original payload loading; zero selects pilots and None selects all.
-    pub loading: Option<u8>,
+    pub loading: Option<merlin_dsp::types::qam::BitsPerSymbol>,
     /// Positive copied-pair budget, at most MAX_QAM_PAIR_POINTS.
     pub maximum_pairs: usize,
 }
@@ -48,7 +48,7 @@ pub struct QamPairSnapshot {
     /// Original right actual stage.
     pub right: Tap,
     /// Original optional payload-loading selection.
-    pub loading: Option<u8>,
+    pub loading: Option<merlin_dsp::types::qam::BitsPerSymbol>,
     /// Selected left retained points before display capping.
     pub left_selected: usize,
     /// Selected right retained points before display capping.
@@ -69,6 +69,7 @@ pub struct QamPairSnapshot {
     pub pairs: Vec<QamPair>,
 }
 
+/// Identifies one cell by run, generation, grant, frame, symbol and carrier for I/Q pairing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 struct Coordinate {
     run: u64,

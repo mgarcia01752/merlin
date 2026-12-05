@@ -14,6 +14,7 @@ use crate::{
     shell::RetentionBudget,
 };
 
+/// Carries an optional admitted sweep plan and request or their preparation error.
 type PreparedConfiguration<Error = AdmissionError> = Option<
     Result<
         (
