@@ -110,6 +110,7 @@ pub(crate) fn object_from_json(py: Python<'_>, json: &str) -> PyResult<Py<PyAny>
 fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add("__version__", env!("CARGO_PKG_VERSION"))?;
     module.add_function(wrap_pyfunction!(references::downstream_edges, module)?)?;
+    module.add_function(wrap_pyfunction!(references::downstream_segments, module)?)?;
     module.add_class::<PyErrorCode>()?;
     module.add_class::<spectrum::PySpectrumCalibration>()?;
     let window_keys: Vec<String> = api::SpectrumWindow::ALL

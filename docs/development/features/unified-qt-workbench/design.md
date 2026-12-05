@@ -6219,8 +6219,20 @@ not run or claimed; no official UIU task was reopened.
 
 The upstream session publishes its accepted key and Rust-derived RxMER presence together on project replacement or configuration acceptance. Workers can temporarily own the scientific session. The canvas continues to read readiness from the accepted key and the RxMER flag. PRBS-RX signals automatic comparison readiness and its dialog retains the verification report.
 
-The shared footer admits progress and clock strings for the selected direction and session on each poll. Downstream provides its existing profile and timing presentation. Upstream formats its public grant, emitted-sample and compared-bit counters. Either direction can pause, resume or stop through the existing controller. A terminal transition clears live text even if admitting the replacement presentation is temporarily blocked.
+The shared footer admits progress and clock strings for the selected direction and session on each poll. Downstream provides its existing profile and timing presentation. The upstream Qt Rust execution view formats its public counters with grants after the lifecycle and an explicit line break before emitted samples. Nonbreaking spaces keep each waveform or comparison label and count together in the shared wrapping QML label. Elapsed time keeps its own row. Either direction can pause, resume or stop through the existing controller. A terminal transition clears live text even if admitting the replacement presentation is temporarily blocked.
 
 ### WB-COMBINED-01 paired project persistence
 
 [WB-COMBINED-01](../../checklist.md#task-wb-combined-01) implements [combined project ownership](../../../architecture.md#combined-workbench-projects) and [REQ-WB-COMBINED-01](../../../requirements.md#req-wb-combined-01) from revision `0a68a26a`. Reuse the source serializers, public project and collection admission, existing scientific request/session types, worker budget, paired restoration and atomic sibling writer. The combined layer owns only format identification, the pair of documents, aggregate admission, destination and paired save baseline. Acceptance exercises the downstream single-capture project, both full-width upstream masters, rejected members and target staleness. Native acceptance includes real File/Open, dirty decisions, Save, process restart and independent runs in both tabs. [Executed local validation](validation.md#wb-combined-01-paired-project-acceptance).
+
+### TX and RX activity indicators
+
+[Architecture](../../../architecture.md#workbench-tx-rx-activity) · [Requirement](../../../requirements.md#req-wb-tx-rx-activity-01) · [Open task](../../checklist.md#task-wb-tx-rx-activity-01).
+
+Place one small labelled indicator on each proposed block. TX on PRBS-TX means meaningful payload was transmitted. RX on PRBS-RX means meaningful payload was recovered. The existing side stripe continues to show configuration readiness. In downstream file-source mode the same TX indicator follows file payload.
+
+The [public execution progress](../../../../crates/phy-api/src/execution.rs) already exposes `transmitted_bits` and `recovered_bits`. The [downstream runner](../../../../crates/ofdm/src/simulation/channel/runner.rs) publishes transmitted payload after advancing and credits recovered words independently of comparison. The [upstream runner](../../../../crates/ofdma/src/simulation/run.rs) combines the previous grants and current grant in a live snapshot using the [native payload counters](../../../../crates/ofdma/src/simulation/payload.rs). Receipt of waveform samples can include guard or tail samples. A disabled comparison can leave compared bits at zero during real reception.
+
+On each existing UI poll, pulse each LED independently on a positive change in its current-run counter. A fresh run starts from zero. Repeated snapshots allow a pulse to expire. An unavailable counter leaves its LED idle. Discard a pending pulse on pause, cancellation, completion or session replacement. Resume requires fresh progress. Keep the accessible activity description and the light/dark placement consistent across directions.
+
+Review the placement and payload meaning with the user before implementation. Acceptance will exercise a DS file source with comparison disabled, a partial US grant, direction switching and the lifecycle transitions above in real runs.

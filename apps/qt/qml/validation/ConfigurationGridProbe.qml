@@ -120,9 +120,9 @@ Timer {
             // Inspect the same admitted native plot that the Designer actually displays.
             const plot = popup.visiblePlot
             if (!plot || !plot.points.length) return
-            if (scenario.includes("-effects-") && !effectsRequested) {
+            if ((scenario.includes("-effects-") || scenario.includes("-variation-")) && !effectsRequested) {
                 effectsRequested = true
-                const enabledEffects = popup.loadedSource ? ["usDesignerTilt"] : ["usDesignerRandom", "usDesignerTilt"]
+                const enabledEffects = scenario.includes("-variation-") ? ["usDesignerRandom"] : popup.loadedSource ? ["usDesignerTilt"] : ["usDesignerRandom", "usDesignerTilt"]
                 for (const name of enabledEffects) {
                     const effect = namedChild(popup.contentItem, name)
                     if (!effect || !effect.enabled) { fail("Effect control unavailable: " + name); return }

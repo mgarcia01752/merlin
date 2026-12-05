@@ -14,6 +14,8 @@
 // Use the pinned, licensed geometry compiler on this PHY's own mapper tables.
 #[path = "../../third-party/pnm/crates/core/build/qam_boundaries.rs"]
 mod qam_boundaries;
+#[path = "../ofdm/build/qam_footprint.rs"]
+mod qam_footprint;
 
 #[path = "src/signal_processing/qam_small_tables.rs"]
 mod small_tables;
@@ -94,6 +96,8 @@ fn main() {
 fn append_grid(output: &mut String, points: &[[i16; 2]], mean_energy: i64) {
     let sites: Vec<_> = points.iter().map(|&[i, q]| (i, q)).collect();
     writeln!(output, "({}, CompiledGrid {{", sites.len()).unwrap();
-    qam_boundaries::write_boundaries(&sites, (mean_energy as f64).sqrt().recip(), output);
+    let scale = (mean_energy as f64).sqrt().recip();
+    qam_footprint::write_regions(&sites, scale, output);
+    qam_boundaries::write_boundaries(&sites, scale, output);
     output.push_str("}),\n");
 }

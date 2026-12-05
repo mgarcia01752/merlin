@@ -74,6 +74,7 @@ pub(super) fn generate() {
             .unwrap();
         }
         output.push_str("],\n");
+        super::qam_footprint::write_regions(&points, scale_factor, &mut output);
         super::qam_boundaries::write_boundaries(&points, scale_factor, &mut output);
         output.push_str("},\n");
     }

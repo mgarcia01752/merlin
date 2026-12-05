@@ -174,7 +174,7 @@ pub(crate) fn qam(context: &Context, tap: i32, document: &str) -> Value {
                 .iter()
                 .map(|cell| (cell.modulation_order, cell.reference_amplitude)),
             extent,
-            merlin::downstream::qam_decision_boundaries,
+            merlin::downstream::qam_display_segments,
         );
         let mut view = selected.metadata;
         view["decision_grids"] = grids;

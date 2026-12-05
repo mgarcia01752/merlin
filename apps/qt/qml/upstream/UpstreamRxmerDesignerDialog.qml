@@ -67,6 +67,7 @@ WorkbenchDialog {
         && (draft.outcome === "editing" || draft.outcome === "rejected")
     readonly property string loadedSourceId: form.token && form.token === draft.token ? draft.options?.loaded_rxmer_id || "" : ""
     readonly property bool loadedSource: loadedSourceId.length > 0
+    readonly property bool supportsVariation: loadedSource || sourceMode.currentIndex === 0
     readonly property bool cmtsInitialGrid: currentDraft && draft.options?.initial_grid_from_cmts === true
     readonly property bool previewCurrent: currentDraft && plottedCurrent && !!currentRequest
         && preview.request === currentRequest && !busy && !nativePresentationRejected && !coverage.rejected
@@ -204,7 +205,7 @@ WorkbenchDialog {
             const original = form.basis.recipe || {}
             const all = {mode:"all"}
             const recipe = {
-                random_variation:randomVariation.checked && sourceMode.currentIndex === 0 ? {standard_deviation_db:requestNumber(deviation.text),seed:requestNumber(seed.text)} : null,
+                random_variation:randomVariation.checked && supportsVariation ? {standard_deviation_db:requestNumber(deviation.text),seed:requestNumber(seed.text)} : null,
                 tilt:tilt.checked ? {scope:original.tilt?.scope || all,tilt_db:requestNumber(tiltDb.text)} : null,
                 ripple:ripple.checked ? {scope:original.ripple?.scope || all,peak_to_peak_db:requestNumber(rippleDb.text),spacing:echoMode.checked
                     ? {mode:"echo_distance",distance_metres:requestNumber(distance.text),velocity_factor:requestNumber(velocityFactor.text)}
@@ -415,7 +416,7 @@ WorkbenchDialog {
                         Input {id:zeroHz;objectName:"usDesignerZeroHz";readOnly:dialog.loadedSource;Accessible.name:"Physical carrier zero frequency in Hz"}
                     }
                     Label { text: "Starting variation"; color: dialog.theme.accent; font.bold: true }
-                    CheckBox {id:randomVariation;objectName:"usDesignerRandom";text:"Random variation";enabled:dialog.fieldsAdmitted && sourceMode.currentIndex === 0;onToggled:dialog.refreshRequest()}
+                    CheckBox {id:randomVariation;objectName:"usDesignerRandom";text:"Random variation";enabled:dialog.fieldsAdmitted && dialog.supportsVariation;onToggled:dialog.refreshRequest()}
                     ConfigurationRow {
                         theme: dialog.theme; parameter: "Standard deviation"; unit: "dB"
                         enabled:randomVariation.checked && randomVariation.enabled

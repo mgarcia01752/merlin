@@ -92,14 +92,14 @@ Changing a filter cannot retrieve data outside these retained windows.
 
 ## Calculated MER
 
-Channel Output / RX Input and Receiver QAM show **MER (TX reference)** for
+Channel Output / RX Input and Receiver QAM show **Avg MER** and **RMS EVM** on the plot for
 Raw and Equalized separately. Each received sample is compared with the actual
 transmitted symbol at the same physical bin and time. The reference is diagnostic
 only; the receiver never receives it. All retained cells matching the filters
 contribute, including cells beyond the 2,048 rendered dots.
 
 The formula is **MER = 10 log10(total TX reference power / total squared I/Q
-error)**. The smaller **Nearest-point estimate** uses the RAVEN method:
+error)**. RMS EVM (%) is 100 times the square root of the inverse of that linear power ratio. Hover over the readout for its reference, retained count and the separate **Nearest-point estimate**, which uses the RAVEN method:
 compare each sample with the nearest ideal point. Dense QAM and wrong decisions
 can make that estimate much too high even when the received points look badly
 spread. It does not replace TX-reference MER or imported RxMER. Raw includes

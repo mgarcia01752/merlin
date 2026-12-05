@@ -41,7 +41,7 @@ pub use crate::measurements::{
     ProbeReference, RxmerPlayback, RxmerPolicy, SyntheticRxmer,
 };
 pub use crate::resources::CellRole;
-pub use crate::signal_processing::{qam_decision_boundaries, PreEqBank};
+pub use crate::signal_processing::{qam_decision_boundaries, qam_display_segments, PreEqBank};
 pub use crate::simulation::{
     BatchReport, ExperimentConfig, ExperimentOptions, ExperimentPreview, GrantReport,
     ProgressSnapshot, RunControl, RunStatus, StreamedGrantSummary,

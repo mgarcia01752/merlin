@@ -217,7 +217,7 @@ Pane {
             lastQuery=JSON.parse(document)
             if (!retainedCells) { return qam(lastQuery.signal,lastQuery.view,lastQuery.part) }
             const available=lastQuery.run_profile!==7 && (lastQuery.first_bin<0 || lastQuery.first_bin<=320) && (lastQuery.last_bin<0 || lastQuery.last_bin>=320)
-            return JSON.stringify({available:available,correction_mode:lastQuery.run_profile===7 ? undefined : correctionMode,correction_name:lastQuery.run_profile===7 ? undefined : correctionName,correction_help:"Recorded receiver mode",diagnostic:lastQuery.run_profile===7 ? {code:"QamRunUnavailable",tooltip:"Select the profile in Configure WorkBench and run it."} : null,reason:available ? "Actual test observations" : "No cells match",points:available ? [{raw_x:0.4,raw_y:0.4,eq_x:0.5,eq_y:0.5}] : [],profiles:[0],orders:[256],first_bin:320,last_bin:320,first_symbol:10,last_symbol:10,retained:1,runs:[{id:0,available:true},{id:3,available:true},{id:7,available:false}],raw_reference_mer:{text:available ? "MER (TX reference): 30.00 dB · 1 cells" : "TX-reference MER unavailable"},equalized_reference_mer:{text:available ? "MER (TX reference): 40.00 dB · 1 cells" : "TX-reference MER unavailable"},raw_mer:{text:available ? "MER estimate: 30.00 dB · 1 cells" : "MER unavailable · no selected cells"},equalized_mer:{text:available ? "MER estimate: 40.00 dB · 1 cells" : "MER unavailable · no selected cells"},detail:"Retained test result"})
+            return JSON.stringify({available:available,correction_mode:lastQuery.run_profile===7 ? undefined : correctionMode,correction_name:lastQuery.run_profile===7 ? undefined : correctionName,correction_help:"Recorded receiver mode",diagnostic:lastQuery.run_profile===7 ? {code:"QamRunUnavailable",tooltip:"Select the profile in Configure WorkBench and run it."} : null,reason:available ? "Actual test observations" : "No cells match",points:available ? [{raw_x:0.4,raw_y:0.4,eq_x:0.5,eq_y:0.5}] : [],profiles:[0],orders:[256],first_bin:320,last_bin:320,first_symbol:10,last_symbol:10,retained:1,runs:[{id:0,available:true},{id:3,available:true},{id:7,available:false}],raw_reference_mer:{overlay:available ? "Avg MER 30.00 dB · RMS EVM 3.16%" : null,text:available ? "MER (TX reference): 30.00 dB · 1 cells" : "TX-reference MER unavailable"},equalized_reference_mer:{overlay:available ? "Avg MER 40.00 dB · RMS EVM 1.00%" : null,text:available ? "MER (TX reference): 40.00 dB · 1 cells" : "TX-reference MER unavailable"},raw_mer:{text:available ? "MER estimate: 30.00 dB · 1 cells" : "MER unavailable · no selected cells"},equalized_mer:{text:available ? "MER estimate: 40.00 dB · 1 cells" : "MER unavailable · no selected cells"},detail:"Retained test result"})
         }
         function response(document) { lastQuery=JSON.parse(document);return JSON.stringify({available:retainedCells,points:[],x_ticks:[],y_ticks:[],snapshots:[10],reason:"Response test",summary:"Actual response query"}) }
         function slicer(document,decoderInput) { lastQuery=JSON.parse(document);lastDecoderInput=decoderInput;return JSON.stringify({available:retainedCells,rows:[],llr:{count:retainedCells ? 8 : 0},histogram:{points:[],x_ticks:[],y_ticks:[]},detail:"Actual soft query"}) }
@@ -1918,7 +1918,7 @@ Pane {
             receiverBackend.correctionMode="MCE";receiverBackend.correctionName="MERLIN Channel Estimation (MCE)";qam.refresh()
             verify(findChild(qam,"receiverProfile").enabled)
             tryVerify(function(){return findVisualItem(qam.contentItem,"receiverEqualizedMer")!==null})
-            compare(findVisualItem(qam.contentItem,"receiverEqualizedMer").text,"MER (TX reference): 40.00 dB · 1 cells")
+            compare(findVisualItem(qam.contentItem,"receiverEqualizedMer").text,"Avg MER 40.00 dB · RMS EVM 1.00%")
             const runChoice=findChild(qam,"receiverRunProfile")
             compare(runChoice.model.length,4)
             runChoice.currentIndex=2;runChoice.activated(2)
@@ -1926,14 +1926,14 @@ Pane {
             const qamView=findChild(qam,"receiverQamView")
             qamView.currentIndex=2;qamView.activated(2)
             tryVerify(function(){return findVisualItem(qam.contentItem,"receiverRawMer")!==null})
-            compare(findVisualItem(qam.contentItem,"receiverRawMer").text,"MER (TX reference): 30.00 dB · 1 cells")
+            compare(findVisualItem(qam.contentItem,"receiverRawMer").text,"Avg MER 30.00 dB · RMS EVM 3.16%")
             const first=findChild(qam,"receiverFirstBin")
             compare(first.contentItem.text, "All")
             first.value=400;first.valueModified()
             compare(first.contentItem.text, "400")
             compare(receiverBackend.lastQuery.first_bin,400)
             compare(qam.observation.points.length,0)
-            compare(findVisualItem(qam.contentItem,"receiverRawMer").text,"TX-reference MER unavailable")
+            compare(findVisualItem(qam.contentItem,"receiverRawMer").text,"Avg MER — · RMS EVM —")
             qam.selectionControls.resetFilters()
             compare(qam.observation.points.length,1)
             runChoice.currentIndex=3;runChoice.activated(3)

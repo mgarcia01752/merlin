@@ -80,6 +80,10 @@ pub(crate) fn register(parent: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add("ApiError", parent.py().get_type::<crate::ApiError>())?;
     module.add("ErrorCode", parent.py().get_type::<crate::PyErrorCode>())?;
     module.add_function(pyo3::wrap_pyfunction!(
+        crate::references::upstream_segments,
+        &module
+    )?)?;
+    module.add_function(pyo3::wrap_pyfunction!(
         crate::references::upstream_edges,
         &module
     )?)?;

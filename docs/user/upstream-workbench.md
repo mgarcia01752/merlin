@@ -232,8 +232,10 @@ The ideal 25 kHz saved example is ready to Start with its optional RxMER unused.
 ## Run and inspect results
 
 After accepting a configuration, click **Start**. Preparation and simulation run
-in the background. The footer updates completed grants, emitted samples and independently
-compared bits. **Elapsed HH:MM:SS** shows active backend time and excludes acknowledged
+in the background. The first status line shows completed grants. The next line starts
+with **Emitted samples**, the count of complex I/Q waveform samples the CM has
+sent into the channel. **Compared bits** counts the payload bits checked against
+the source. **Elapsed HH:MM:SS** shows active backend time and excludes acknowledged
 pauses. The counts remain visible during pause and clear when the run ends. Open
 **Plan / progress** or **PRBS-RX** to inspect the retained result.
 

@@ -330,17 +330,20 @@ Item {
         }
 
         function test_run_footer_updates_live_counters_and_releases_them_at_terminal() {
-            const controls = createTemporaryObject(controlsFactory, window, {direction:"upstream", identity:"generation-1"})
+            const controls = createTemporaryObject(controlsFactory, window, {direction:"upstream", identity:"generation-1", width:960})
             verify(controls)
             const label = findChild(controls,"directionRunProgress")
             const clock = findChild(controls,"directionRunElapsed")
             controls.busy = true
             controls.status = "Upstream running"
-            controls.liveProgress = "Grants: 1 · Emitted samples: 123 · Compared bits: 8"
+            controls.liveProgress = "Grants:\u00a016\nEmitted\u00a0samples:\u00a0437597 ·\u00a0Compared\u00a0bits:\u00a03456000"
             controls.elapsed = "Elapsed 00:00:01"
             tryCompare(label,"text",controls.status+" · "+controls.liveProgress)
             tryCompare(clock,"text",controls.elapsed)
-            controls.liveProgress = "Grants: 2 · Emitted samples: 246 · Compared bits: 16"
+            tryCompare(label,"lineCount",2)
+            tryVerify(() => clock.y >= label.y + label.height)
+            compare(clock.x, label.x)
+            controls.liveProgress = "Grants:\u00a017\nEmitted\u00a0samples:\u00a0464947 ·\u00a0Compared\u00a0bits:\u00a03672000"
             tryCompare(label,"text",controls.status+" · "+controls.liveProgress)
             controls.status = "Upstream paused"
             tryCompare(label,"text",controls.status+" · "+controls.liveProgress)

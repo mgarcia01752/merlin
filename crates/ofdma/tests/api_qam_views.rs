@@ -435,6 +435,15 @@ fn average_mer_uses_retained_rx_population_without_requesting_a_tx_trace() {
         close(pairs.right_mer.matched.reference_energy, reference);
         close(pairs.right_mer.matched.error_energy, error);
         assert_eq!(pairs.left_mer.mer, MerValue::Unavailable);
+        assert_eq!(pairs.left_mer.rms_evm_percent, None);
+        close(
+            pairs.right_mer.rms_evm_percent.unwrap(),
+            100.0 * (error / reference).sqrt(),
+        );
+        assert_eq!(
+            report.qam_mer(Tap::TxPreEq, None).unwrap().rms_evm_percent,
+            Some(0.0)
+        );
         assert_eq!(
             report.qam_mer(Tap::TxPreEq, None).unwrap().mer,
             MerValue::ZeroError

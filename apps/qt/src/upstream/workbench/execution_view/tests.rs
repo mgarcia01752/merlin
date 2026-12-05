@@ -178,7 +178,7 @@ fn real_pause_progress_and_cancelled_prefix_use_original_public_outcomes() {
     assert_eq!(
         view["activity"],
         format!(
-            "Grants: {} · Emitted samples: {} · Compared bits: {}",
+            "Grants:\u{a0}{}\nEmitted\u{a0}samples:\u{a0}{} ·\u{a0}Compared\u{a0}bits:\u{a0}{}",
             progress.1.completed_grants, progress.1.emitted_samples, progress.1.compared_bits
         )
     );

@@ -24,9 +24,9 @@ original value, role, loading and lossless identities. References and actual
 points share the same screen transform. Copy limits and retained coverage remain
 separate from the number of transmitted or recovered bits.
 
-The **Avg MER (TX reference)** reading pools error energy across matched retained cells for the selected loading. It stays the same when you zoom. See [how MER is calculated and which cells count](qam-views.md#average-mer-in-the-qam-window).
+The plot overlays **Avg MER** in dB and **RMS EVM** in percent from the same matched retained cells for the selected loading. **Details** gives the tap and matched count. It stays the same when you zoom. See [how MER is calculated and which cells count](qam-views.md#average-mer-in-the-qam-window).
 
-The same analyzer opens from **CMTS Receiver → RX QAM**. This 50 kHz full-width IUC 11 example shows the received 512-QAM constellation after equalization. Its four outer corners contain no reference symbols. The diagonal lines separate the nearest valid symbols there.
+The same analyzer opens from **CMTS Receiver → RX QAM**. This 50 kHz full-width IUC 11 example shows the received 512-QAM constellation after equalization. Its four outer corners contain no reference symbols. The analyzer stops drawing at the occupied footprint. The [cross-QAM guide](../qam-mapping.md#reading-a-non-square-constellation) shows where diagonal decisions arise beyond it.
 
 ![Equalized IUC 11 receive samples, centered axes and 512-QAM decision boundaries](../../images/workbench/upstream-qam-dark.png)
 

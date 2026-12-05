@@ -6,6 +6,7 @@
 from ._native import _upstream
 
 qam_decision_boundaries = _upstream.qam_decision_boundaries
+qam_display_segments = _upstream.qam_display_segments
 ApiError = _upstream.ApiError
 BasicOfdmaError = _upstream.BasicOfdmaError
 BasicOfdmaConfiguration = _upstream.BasicOfdmaConfiguration
@@ -46,4 +47,4 @@ ConfigurationDocument = _upstream.ConfigurationDocument
 ErrorCode = _upstream.ErrorCode
 __version__ = _upstream.__version__
 
-__all__ = ['qam_decision_boundaries', 'ApiError', 'BasicOfdmaError', 'BasicOfdmaConfiguration', 'BasicProfileInspection', 'UcdCapture', 'Waveform', 'PreEqCapture', 'RxmerCapture', 'SyntheticRxmerCapture', 'ConfiguredRxmerExport', 'MeasuredExperiment', 'Minislot', 'Profile', 'SyntheticGrant', 'UsConfiguration', 'ReceiverConfig', 'ReceiverObservationPolicy', 'SoftObservationPolicy', 'PreEqBank', 'ChannelConfig', 'ExperimentConfig', 'ExperimentOptions', 'ExperimentPreview', 'RunControl', 'QamSnapshot', 'SpectrumSnapshot', 'ResourceGridSnapshot', 'PilotPatternSnapshot', 'BatchReport', 'IucPerformanceHistory', 'Simulation', 'SyntheticRxmer', 'RxmerPlayback', 'ProbeReference', 'PreEqEvent', 'PreEqPlayback', 'ConfigurationDocument', 'ErrorCode', '__version__']
+__all__ = ['qam_decision_boundaries', 'qam_display_segments', 'ApiError', 'BasicOfdmaError', 'BasicOfdmaConfiguration', 'BasicProfileInspection', 'UcdCapture', 'Waveform', 'PreEqCapture', 'RxmerCapture', 'SyntheticRxmerCapture', 'ConfiguredRxmerExport', 'MeasuredExperiment', 'Minislot', 'Profile', 'SyntheticGrant', 'UsConfiguration', 'ReceiverConfig', 'ReceiverObservationPolicy', 'SoftObservationPolicy', 'PreEqBank', 'ChannelConfig', 'ExperimentConfig', 'ExperimentOptions', 'ExperimentPreview', 'RunControl', 'QamSnapshot', 'SpectrumSnapshot', 'ResourceGridSnapshot', 'PilotPatternSnapshot', 'BatchReport', 'IucPerformanceHistory', 'Simulation', 'SyntheticRxmer', 'RxmerPlayback', 'ProbeReference', 'PreEqEvent', 'PreEqPlayback', 'ConfigurationDocument', 'ErrorCode', '__version__']

@@ -21,6 +21,19 @@ pub fn qam_decision_boundaries(order: u16) -> Option<&'static [DecisionBoundary]
     Some(reference_for_order(usize::from(order))?.decision_boundaries)
 }
 
+/// Looks up finite display segments inside this mapper's occupied row spans.
+/// # Arguments
+/// * `order` - Physical number of constellation symbols.
+/// # Returns
+/// Unit-reference endpoint pairs, or None for an unsupported mapping.
+pub fn qam_display_segments(order: u16) -> Option<Vec<[[f64; 2]; 2]>> {
+    let grid = reference_for_order(usize::from(order))?;
+    Some(merlin_dsp::qam::display_segments(
+        grid.decision_boundaries,
+        grid.display_regions,
+    ))
+}
+
 fn check_order(order: u16) -> ApiResult<()> {
     if reference_for_order(usize::from(order)).is_none() {
         return Err(ApiError::new(

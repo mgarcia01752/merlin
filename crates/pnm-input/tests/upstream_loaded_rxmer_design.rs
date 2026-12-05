@@ -290,3 +290,40 @@ fn measured_edits_export_the_exact_admitted_wire_header_for_opaque_ccap_identiti
         assert!(SyntheticRxmerCapture::design_from_json(&changed_identity.to_string()).is_err());
     }
 }
+
+#[test]
+fn loaded_random_variation_replays_from_capture_preserving_nulls_and_source_bytes() {
+    for fixture in [FULL_25, FULL_50] {
+        let wb: Value = serde_json::from_slice(fixture).unwrap();
+        let original = wb["contents"]["input"]["document"].as_str().unwrap();
+        let plan = MeasuredExperiment::from_json(original.as_bytes()).unwrap();
+        let source = &plan.rxmer[0];
+        let mut edit = parsed(&plan.rxmer_source_design(source.id).unwrap());
+        let preview = |edit: &Value| {
+            SyntheticRxmerCapture::source_design_readings(&edit.to_string()).unwrap()
+        };
+        let baseline = preview(&edit);
+        edit["recipe"]["random_variation"] = json!({"standard_deviation_db":1.5,"seed":41});
+        let varied = preview(&edit);
+        assert_ne!(varied, baseline);
+        assert_eq!(varied, preview(&edit));
+        assert!(varied
+            .iter()
+            .zip(&baseline)
+            .all(|(v, b)| v.is_none() == b.is_none()));
+        let applied = plan
+            .with_rxmer_source_design(source.id, &edit.to_string())
+            .unwrap();
+        let reopened =
+            MeasuredExperiment::from_json(applied.to_json().unwrap().as_bytes()).unwrap();
+        assert_eq!(reopened.rxmer[0].bytes, source.bytes);
+        assert_eq!(
+            preview(&parsed(&reopened.rxmer_source_design(source.id).unwrap())),
+            varied
+        );
+        edit["recipe"]["random_variation"]["seed"] = json!(42);
+        assert_ne!(preview(&edit), varied);
+        edit["recipe"]["random_variation"]["standard_deviation_db"] = json!(0);
+        assert_eq!(preview(&edit), baseline);
+    }
+}

@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 from . import qam_decision_boundaries as qam_decision_boundaries
+from . import qam_display_segments as qam_display_segments
 from . import ApiError as ApiError
 from . import AssociationTolerance as AssociationTolerance
 from . import BandwidthHz as BandwidthHz

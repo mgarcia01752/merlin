@@ -32,13 +32,13 @@ this does not establish full receive coverage.
 
 ### Average MER in the QAM window
 
-After running the upstream workbench, open **CMTS Receiver → RX QAM**. **Avg MER (TX reference)** shows the combined MER for the selected loading and tap. For example, select IUC 12 for the run and eight payload bits per cell in the equalized view to inspect its 256-QAM data. The adjacent count shows how many of the selected retained cells had a matched transmitted reference. Zoom and the limit on drawn markers leave that population unchanged.
+After running the upstream workbench, open **CMTS Receiver → RX QAM**. The in-plot **Avg MER** and **RMS EVM** readings use the selected loading and tap. The backend calculates `RMS EVM (%) = 100 × √(total error energy / total reference energy)`. For example, select IUC 12 for the run and eight payload bits per cell in the equalized view to inspect its 256-QAM data. **Details** shows how many of the selected retained cells had a matched transmitted reference. Zoom and the limit on drawn markers leave that population unchanged.
 
 The backend sums transmitted symbol energy and squared I/Q error before converting their ratio to dB. Raw FFT includes channel distortion. Equalized I/Q uses the reference after role-gain removal. Pre-Eq output compares the corrected grid with its transmitted input, so intentional correction contributes to the difference. TX grid alone has no independent comparison. A paired view reports both stages over only their common physical coordinates. The readout is independent of LLR confidence and configured RxMER.
 
 In the [50 kHz IUC 12 example](../../../examples/workbench/upstream/full-width-iuc-performance/50khz/iuc-12.merlin.json), a 1,501-bit test run gave 32.70 dB over 5,868 matched retained 256-QAM cells. The chart drew 2,048 markers.
 
-![Upstream equalized 256-QAM with average MER and matched cell count](../../images/workbench/upstream-qam-mer-iuc12-dark.png)
+![Upstream equalized 256-QAM with Avg MER and RMS EVM](../../images/workbench/upstream-qam-mer-iuc12-dark.png)
 
 With an existing report and the relevant taps retained:
 

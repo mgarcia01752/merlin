@@ -32,6 +32,8 @@ pub struct QamReference {
     pub iq: &'static [IqPair],
     /// Nearest-symbol bisectors compiled from exactly these mapper sites.
     pub decision_boundaries: &'static [DecisionBoundary],
+    /// Normalized lower/upper corners of contiguous occupied mapper rows.
+    pub display_regions: &'static [[[f64; 2]; 2]],
 }
 include!(concat!(env!("OUT_DIR"), "/qam_references.rs"));
 

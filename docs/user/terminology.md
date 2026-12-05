@@ -57,6 +57,7 @@ See the [workbench](workbench.md), [source editor](source-input.md) and
 | Pilot | A known reference signal used for tasks such as tracking and channel estimation. Continuous and scattered pilots occupy different patterns. |
 | Roll-off period (RP) | The transition interval used by the transmit window to smooth symbol boundaries. |
 | Sample rate | Number of time-domain samples per second, shown in MS/s for millions of samples per second. |
+| Emitted samples (upstream) | Running count of complex I/Q values the simulated CM transmitter has sent into the channel across its grants, including the transmitted waveform tail. **Compared bits** counts recovered payload bits checked against the source. See [upstream execution](upstream-workbench.md#run-and-inspect-results). |
 | Subcarrier | One frequency position in the OFDM grid. Depending on configuration and time, it can carry data, control, a pilot or no signal. |
 
 See [transmission settings](transmission.md), [waveform stages](waveform/README.md)

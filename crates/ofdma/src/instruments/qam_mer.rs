@@ -19,6 +19,8 @@ pub struct QamMerReading {
     pub matched: MatchedMer,
     /// Finite dB, perfect agreement, or unavailable when no positive reference energy exists.
     pub mer: MerValue,
+    /// Pooled RMS error amplitude as a percentage of the same matched reference.
+    pub rms_evm_percent: Option<f64>,
 }
 
 impl QamMerReading {
@@ -27,6 +29,10 @@ impl QamMerReading {
             tap,
             selected_cells,
             mer: matched.value(),
+            rms_evm_percent: merlin_dsp::qam::rms_evm_percent(
+                matched.reference_energy,
+                matched.error_energy,
+            ),
             matched,
         }
     }

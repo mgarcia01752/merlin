@@ -3,12 +3,10 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 //! Project each distinct mapper reference once; samples remain immutable.
-use merlin::downstream::DecisionBoundary;
 use serde_json::{json, Value};
 
-/// The bounded pan policy permits a viewport overlapping the fitted square by
-/// even a sliver during anchored zoom. Three fitted half-extents cover its far edge.
-const REACHABLE_HALF_EXTENTS: f64 = 3.0;
+/// Two endpoints in the normalized I/Q plane of the selected mapper.
+type DisplaySegment = [[f64; 2]; 2];
 
 /// Projects the distinct nominal references of one observation into its scatter coordinates.
 /// # Arguments
@@ -20,7 +18,7 @@ const REACHABLE_HALF_EXTENTS: f64 = 3.0;
 pub(crate) fn grids(
     references: impl IntoIterator<Item = (u16, f64)>,
     extent: f64,
-    lookup: fn(u16) -> Option<&'static [DecisionBoundary]>,
+    lookup: fn(u16) -> Option<Vec<DisplaySegment>>,
 ) -> Value {
     if !extent.is_finite() || extent <= 0.0 {
         return Value::Array(Vec::new());
@@ -35,11 +33,10 @@ pub(crate) fn grids(
             continue;
         };
         unique.push((order, amplitude));
-        let bound = REACHABLE_HALF_EXTENTS * extent / amplitude;
+
         let segments: Vec<_> = boundaries
             .iter()
-            .filter_map(|line| {
-                let [a, b] = line.clipped([-bound; 2], [bound; 2])?;
+            .map(|&[a, b]| {
                 let project = |point: [f64; 2]| {
                     let scale = (amplitude / extent) * super::constants::SCATTER_AXIS_CENTER;
                     [
@@ -49,7 +46,7 @@ pub(crate) fn grids(
                 };
                 let [x1, y1] = project(a);
                 let [x2, y2] = project(b);
-                Some([x1, y1, x2, y2])
+                [x1, y1, x2, y2]
             })
             .collect();
         let label = if amplitude == 1.0 {
@@ -63,6 +60,25 @@ pub(crate) fn grids(
     Value::Array(result)
 }
 
+/// Formats matched-reference readouts supplied by either public Rust API.
+/// # Arguments
+/// * `db`, `perfect`, `evm` - Finite MER, zero-error state and RMS EVM percent.
+/// # Returns
+/// One compact overlay with explicit units and a dash for unavailable values.
+pub(crate) fn metric_label(db: Option<f64>, perfect: bool, evm: Option<f64>) -> String {
+    let mer = match db {
+        Some(value) => format!("{value:.2} dB"),
+        None if perfect => "∞ dB".into(),
+        None => "—".into(),
+    };
+    let evm = match evm {
+        Some(value) if value > 0.0 && value < 0.01 => "<0.01%".into(), // Two-decimal display precision.
+        Some(value) => format!("{value:.2}%"),
+        None => "—".into(),
+    };
+    format!("Avg MER {mer} · RMS EVM {evm}")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -72,11 +88,7 @@ mod tests {
         let extent = 3.0;
         let gain = 2.0;
         let references = [(16, gain), (16, gain), (4, 1.0)];
-        let result = grids(
-            references,
-            extent,
-            merlin::downstream::qam_decision_boundaries,
-        );
+        let result = grids(references, extent, merlin::downstream::qam_display_segments);
         assert_eq!(result.as_array().unwrap().len(), 2);
         let lines = result[0]["segments"].as_array().unwrap();
         assert_eq!(lines.len(), 6);
@@ -91,7 +103,7 @@ mod tests {
                 ));
         }
         assert!(
-            grids(references, 0.0, merlin::downstream::qam_decision_boundaries)
+            grids(references, 0.0, merlin::downstream::qam_display_segments)
                 .as_array()
                 .unwrap()
                 .is_empty()

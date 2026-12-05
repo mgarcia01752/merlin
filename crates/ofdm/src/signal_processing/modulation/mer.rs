@@ -103,13 +103,13 @@ impl Powers {
         }
         // Log differences avoid overflowing the intermediate power ratio.
         let mer_db = 10.0 * (self.signal.log10() - self.error.log10());
-        let rms_evm_percent = self.error.sqrt() / self.signal.sqrt() * 100.0;
-        if !mer_db.is_finite() || !rms_evm_percent.is_finite() {
+        let rms_evm_percent = merlin_dsp::qam::rms_evm_percent(self.signal, self.error);
+        if !mer_db.is_finite() || rms_evm_percent.is_none() {
             result.calculation_status = MerStatus::NonFiniteResult;
             return result;
         }
         result.mer_db = Some(mer_db);
-        result.rms_evm_percent = Some(rms_evm_percent);
+        result.rms_evm_percent = rms_evm_percent;
         result.calculation_status = MerStatus::Available;
         result
     }

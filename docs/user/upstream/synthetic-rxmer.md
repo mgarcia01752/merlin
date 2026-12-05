@@ -156,7 +156,7 @@ There is no PLC shading, PLC zoom or downstream modulation-profile prerequisite.
 
 When the project contains an RxMER, the Designer opens on its actual readings. A single source opens directly. When several sources contribute to playback, first select the individual source you want to edit in the RxMER viewer. The original source ID, physical grid and missing bins stay bound to the design.
 
-![Designer initialized from the associated CMTS source](../../images/workbench/upstream-rxmer-designer-loaded-dark.png)
+![Seeded random variation on the associated 25 kHz CMTS source](../../images/workbench/upstream-rxmer-designer-loaded-dark.png)
 
 Enable an effect, type a value or use its step arrows. The solid curve updates automatically after a short pause in typing. For an exact carrier or frequency band, enter the bounds and replacement level, then choose **Add value edit** or **Update value edit**. **Apply** uses the edited source in this workbench. Other sources keep their original playback order and timing. Save the workbench to reopen the edit later. The measured project keeps its original capture bytes and records the derivative separately. **Cancel** discards the draft.
 
@@ -176,7 +176,7 @@ octets; missing readings use JSON `null`. Metadata does not perform averaging or
 claim a real acquisition.
 
 Optional controls mirror the downstream effects: independent seeded random
-variation for flat input, signed tilt, ripple with crest spacing or the echo
+variation for flat input or an individual loaded RxMER source (enable **Random variation**, then change **Standard deviation** or **Random seed** to update the curve), signed tilt, ripple with crest spacing or the echo
 helper, notch center/width/depth/edges and exact value edits. Frequency fields use
 MHz where labelled. Advanced exact edits retain the API's Hz fields. Each update
 starts from the original baseline and preserves unavailable physical positions.

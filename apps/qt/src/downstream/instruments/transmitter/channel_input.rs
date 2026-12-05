@@ -121,7 +121,7 @@ pub(crate) fn qam_at_boundary(
                 .into_iter()
                 .map(|(order, amplitude)| (order, amplitude * amplifier.amplitude)),
             extent,
-            merlin::downstream::qam_decision_boundaries,
+            merlin::downstream::qam_display_segments,
         );
         let view = json!({"available":!points.is_empty(),"points":points,"symbol":symbol,
             "selected":selected.len(),"reason":reason,"extent":extent,"decision_grids":grids});

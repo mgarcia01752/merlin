@@ -1151,7 +1151,7 @@ implementation. None earned graphical acceptance.
   Dependencies: US-RXMER-VIEW-01.
   Implementation: [measured inputs](../../crates/pnm-input/src/upstream/association.rs), [native draft](../../apps/qt/src/upstream/workbench/drafts.rs), [Designer](../../apps/qt/qml/upstream/UpstreamRxmerDesignerDialog.qml).
   Tests: [source-bound preview](../../apps/qt/src/upstream/workbench/captures/designer/tests.rs), [native project round trip](../../apps/qt/src/upstream/workbench/saved_draft_policy_tests.rs), [input fidelity](../../crates/pnm-input/tests/upstream_loaded_rxmer_design.rs), [installed Python](../../bindings/python/tests/test_loaded_rxmer_design.py), [Designer interactions](../../apps/qt/tests/upstream/tst_upstream_rxmer_designer.qml).
-  Acceptance: Open real loaded and blank projects, edit and preview one source, apply, save and reopen. Verify values, missing bins, original capture integrity, other sources, stale/cancel behavior and the README screenshots.
+  Acceptance: Open real loaded and blank projects, edit and preview one source, apply, save and reopen. Verify values, missing bins, original capture integrity, other sources, stale/cancel behavior and the README screenshots. Verify live deviation and seed changes on loaded captures, deterministic replay and unchanged nulls.
   Evidence: [validation record](features/upstream-synthetic-rxmer/viewer.md#editing-an-associated-source).
 
 <a id="task-wb-us-rxmer-export-01"></a>
@@ -1193,7 +1193,7 @@ implementation. None earned graphical acceptance.
   Dependencies: [UI-QAM-RUNS-02](#task-ui-qam-runs-02), [UIU-SHARED-01](#task-uiu-shared-01).
   Implementation: [DS retained-cell query](../../crates/ofdm/src/api/full_loop/cells/queries.rs), [US QAM readout](../../crates/ofdma/src/instruments/qam_mer.rs), [US MER accumulator](../../crates/ofdma/src/instruments/metrics.rs), [US cell pairing](../../crates/ofdma/src/instruments/pairing.rs), [US QAM presentation](../../apps/qt/src/upstream/workbench/instruments/qam.rs).
   Tests: [DS MER vectors](../../crates/ofdm/tests/constellation_mer.rs), [US QAM queries](../../crates/ofdma/tests/api_qam_views.rs), [installed Python QAM views](../../bindings/python/tests/test_upstream_qam_views.py) and [native analyzer review](../../apps/qt/tests/channel_workbench_review.py).
-  Acceptance: Verify a known pooled result, unequal group sizes, wrong decisions, empty and perfect selections, different tap gains, mixed loading, and retained versus rendered counts. Check DS and US native readouts, including IUC selection and both upstream spacings. Changing only the LLR scale or plot zoom must preserve MER for identical I/Q pairs.
+  Acceptance: Verify a known pooled result, unequal group sizes, wrong decisions, empty and perfect selections, different tap gains, mixed loading, and retained versus rendered counts. Check DS and US native readouts, including IUC selection and both upstream spacings. Changing only the LLR scale or plot zoom must preserve MER for identical I/Q pairs. Verify colocated Avg MER and RMS EVM, perfect and unavailable readings, and equivalent energy normalization across directions.
   Evidence: [Original cross-direction plan and DS coverage](features/qam-mer/design.md#cross-direction-qam-readout), [cross-direction implementation and verification](features/qam-mer/design.md#cross-direction-implementation-and-verification).
 
 <a id="task-qam-decision-grid-01"></a>
@@ -1204,7 +1204,7 @@ implementation. None earned graphical acceptance.
   Implementation: [upstream mapper](../../crates/ofdma/src/signal_processing/qam.rs), [downstream mapper](../../crates/ofdm/src/signal_processing/modulation/qam.rs), [shared QAM plot](../../apps/qt/qml/shared/instruments/QamPlot.qml).
   Tests: [mapper distance verification](../../crates/merlin/tests/qam_decision_grid.rs), [native Python geometry](../../bindings/python/tests/test_qam_decision_grid.py), [QAM presentation](../../apps/qt/tests/tst_qam_plot.qml), [native workbenches](../../apps/qt/tests/channel_workbench_review.py).
   Evidence: [mapper, Qt and native acceptance](features/unified-qt-workbench/validation.md#qam-decision-grids-and-centered-iq-axes) and [installed Python aliases](features/unified-qt-workbench/validation.md#installed-qam-boundary-exports).
-  Acceptance: Verify supported square, cross and special mappings against symbol distances, scaled references and original plane selection, and verify unlabelled clipped drawing under navigation for both workbenches.
+  Acceptance: Verify supported square, cross and special mappings against symbol distances, scaled references and original plane selection, and verify unlabelled clipped drawing under navigation for both workbenches. Verify the grid stops at the occupied footprint and both axes omit numeric ticks.
 
 <a id="task-us-channel-wb-01"></a>
 - [ ] **US-CHANNEL-WB-01** Deliver the graphical upstream Channel Simulator Workbench.
@@ -1347,8 +1347,17 @@ implementation. None earned graphical acceptance.
   Dependencies: [UIU-US-02](#task-uiu-us-02).
   Implementation: [configuration presentation](../../apps/qt/src/upstream/workbench/configuration_view.rs), [execution presentation](../../apps/qt/src/upstream/workbench/execution_view.rs).
   Tests: [real worker lifecycle](../../apps/qt/src/upstream/workbench/execution_view/tests.rs), [curated project lifecycle](../../apps/qt/src/upstream/workbench/project_tests.rs), [startup canvas](../../apps/qt/tests/upstream/tst_upstream_workbench.qml), [shared footer](../../apps/qt/tests/shell/tst_shell_host.qml), [native footer capture](../../apps/qt/qml/validation/ExecutionReviewProbe.qml).
-  Acceptance: Check accepted and blank projects, optional RxMER, automatic comparison, pause, resume, stop, completion, direction isolation and the native Qt controls. Verify the main footer updates actual active-run counters in both directions, hides terminal totals and formats both clocks consistently.
+  Acceptance: Check accepted and blank projects, optional RxMER, automatic comparison, pause, resume, stop, completion, direction isolation and the native Qt controls. Verify the main footer updates actual active-run counters in both directions, hides terminal totals and formats both clocks consistently. Verify the upstream sample counter starts a second line and sample and comparison values wrap with their labels at compact widths.
   Evidence: [run indicator checks](features/unified-qt-workbench/validation.md#upstream-run-indicator-checks).
+
+<a id="task-wb-tx-rx-activity-01"></a>
+- [ ] **WB-TX-RX-ACTIVITY-01** Plan and review distinct TX/RX activity LEDs in both workbenches.
+  Requirements: [REQ-WB-TX-RX-ACTIVITY-01](../requirements.md#req-wb-tx-rx-activity-01). Architecture: [TX/RX activity](../architecture.md#workbench-tx-rx-activity).
+  Dependencies: [US-RUN-INDICATORS-01](#task-us-run-indicators-01).
+  Implementation: Proposed reuse of [WorkbenchBlock](../../apps/qt/qml/shared/components/WorkbenchBlock.qml), [DS live progress](../../apps/qt/src/downstream/simulation/run_timing.rs) and [US live progress](../../apps/qt/src/upstream/workbench/presentation.rs). Audit public progress semantics before selecting either counter.
+  Tests: Extend [shared shell tests](../../apps/qt/tests/shell/tst_shell_host.qml) and [native run probe](../../apps/qt/qml/validation/ExecutionReviewProbe.qml) with real DS/US runs, downstream comparison off and file input, stale polling, direction switch, pause/resume, cancellation and both themes.
+  Acceptance: Review placement and signal ownership before implementing. Verify independent TX/RX activity on actual progress, idle appearance after pause/stop, accessible labels and unchanged block readiness.
+  Evidence: Pending design review and native execution. [Plan](features/unified-qt-workbench/design.md#tx-and-rx-activity-indicators).
 
 <a id="task-ui-tabs-01"></a>
 - [x] **UI-TABS-01** Present direction pages as connected folder-style tabs.

@@ -37,8 +37,7 @@ WorkbenchDialog {
     function tapCandidate(value, selectedTap, name, query) {
         return {observation:value,tap:selectedTap,tapName:name,query:query,display:{
             title:"QAM Analyzer · "+name,
-            shown:"Showing "+(value.points || []).length+" of "+value.retained+" retained cells.",
-            axis:"Raw I/Q Axis: ±"+Number(value.extent || 0).toPrecision(4)+" normalized units"
+            shown:"Showing "+(value.points || []).length+" of "+value.retained+" retained cells."
         }}
     }
 
@@ -113,19 +112,14 @@ WorkbenchDialog {
             Item {Layout.fillWidth:true}
         }
         Label {objectName:"tapQamRetention";visible:presentation.rejected;text:presentation.message;color:dialog.theme.statusAttention;Layout.fillWidth:true;wrapMode:Text.WordWrap}
-        Label {
-            objectName:"tapQamMer"
-            text:dialog.displayedTap === 2 ? (dialog.observation.reference_mer?.text || qsTr("Avg MER unavailable"))
-                : qsTr("Avg MER unavailable · no matched TX reference for these bins")
-            color:dialog.theme.accent
-            HoverHandler {id:merHover}
-            ToolTip.delay: theme.tooltipDelayMs; ToolTip.visible:merHover.hovered
-            ToolTip.text:(dialog.observation.reference_mer || {}).help || "Select retained cells to calculate MER."
+        TransmitterScatter {
+            analyzer: true; objectName: "tapQamScatter"; metricName: "tapQamMer"
+            metricText: dialog.displayedTap === 2 && dialog.observation.reference_mer?.overlay || unavailableMetrics
+            metricDetails: dialog.displayedTap === 2 ? [dialog.observation.reference_mer?.text, dialog.observation.mer?.text].filter(Boolean).join("\n") : qsTr("No matched TX reference for these bins")
+            theme: dialog.theme; observation: dialog.observation; receivedSamples: true
+            Layout.fillWidth: true; Layout.fillHeight: true
         }
-        Label {visible:dialog.displayedTap===2;text:(dialog.observation.mer || {}).text || "";color:dialog.theme.muted;font.pixelSize:11;Layout.fillWidth:true;wrapMode:Text.WordWrap}
-        TransmitterScatter { analyzer: true;objectName:"tapQamScatter";theme:dialog.theme;observation:dialog.observation;receivedSamples:true;Layout.fillWidth:true;Layout.fillHeight:true}
         Label {objectName:"tapQamDisplayLimit";visible:dialog.displayedTap===2 && dialog.observation.available && dialog.observation.retained>dialog.observation.points.length;text:dialog.display.shown || "";color:dialog.theme.muted;Layout.fillWidth:true;wrapMode:Text.WordWrap;font.pixelSize:12}
-        Label {visible:!!dialog.observation.extent;text:dialog.display.axis || "";color:dialog.theme.muted}
         ContextualStatus {theme:dialog.theme;diagnostic:dialog.observation.diagnostic || null;onHelpRequested:function(code){dialog.contextHelpRequested(code)};visible:!dialog.observation.available;text:dialog.observation.reason || "Run the simulation to retain this TapPoint.";color:dialog.theme.statusAttention;Layout.fillWidth:true;wrapMode:Text.WordWrap}
     }
 }

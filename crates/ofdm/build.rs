@@ -10,6 +10,8 @@ mod qam_tables;
 // Use the pinned, licensed geometry compiler on this PHY's own mapper tables.
 #[path = "../../third-party/pnm/crates/core/build/qam_boundaries.rs"]
 mod qam_boundaries;
+#[path = "build/qam_footprint.rs"]
+mod qam_footprint;
 
 /// Generates immutable constellation resources for this build.
 fn main() {

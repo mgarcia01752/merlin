@@ -125,27 +125,13 @@ WorkbenchDialog {
                                 : dialog.display.equalizedTitle || ""
                             color: dialog.theme.text; font.bold: true; Layout.fillWidth:true; wrapMode:Text.WordWrap
                         }
-                        Label {
-                            id:merReading
-                            objectName:modelData.indexOf("Raw")===0 ? "receiverRawMer" : "receiverEqualizedMer"
-                            readonly property var reading:modelData.indexOf("Raw")===0 ? (dialog.observation.raw_reference_mer || {}) : (dialog.observation.equalized_reference_mer || {})
-                            text:reading.text || "TX-reference MER unavailable"
-                            color:dialog.theme.accent
-                            Layout.fillWidth:true
-                            wrapMode:Text.WordWrap
-                            HoverHandler {id:merHover}
-                            ToolTip.delay: theme.tooltipDelayMs; ToolTip.visible:merHover.hovered
-                            ToolTip.text:merReading.reading.help || "Select retained cells to calculate MER."
-                        }
-                        Label {
-                            text:((modelData.indexOf("Raw")===0 ? dialog.observation.raw_mer : dialog.observation.equalized_mer) || {}).text || ""
-                            color:dialog.theme.muted;font.pixelSize:11
-                            Layout.fillWidth:true;wrapMode:Text.WordWrap
-                            HoverHandler {id:estimateHover}
-                            ToolTip.delay: theme.tooltipDelayMs; ToolTip.visible:estimateHover.hovered
-                            ToolTip.text:"Nearest ideal point estimate. Dense constellations and incorrect decisions can make it too high, even when received symbols are badly impaired."
-                        }
                         QamPlot {
+                            readonly property bool raw: modelData.indexOf("Raw") === 0
+                            readonly property var matched: (raw ? dialog.observation.raw_reference_mer : dialog.observation.equalized_reference_mer) || {}
+                            readonly property var estimate: (raw ? dialog.observation.raw_mer : dialog.observation.equalized_mer) || {}
+                            metricName: raw ? "receiverRawMer" : "receiverEqualizedMer"
+                            metricText: matched.overlay || unavailableMetrics
+                            metricDetails: [matched.text, matched.help, estimate.text, estimate.help].filter(Boolean).join("\n")
                             analyzer: true
                             objectName: modelData.indexOf("Raw") === 0 ? "receiverRawScatter" : "receiverEqualizedScatter"
                             Layout.fillWidth: true; Layout.fillHeight: true

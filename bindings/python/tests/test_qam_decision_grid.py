@@ -10,6 +10,9 @@ from merlin import downstream, upstream
 class DecisionGridTests(unittest.TestCase):
     def test_directional_references(self):
         for direction in (upstream, downstream):
+            finite = direction.qam_display_segments(16)
+            self.assertEqual(len(finite), 6)
+            self.assertAlmostEqual(max(abs(v) for edge in finite for xy in edge for v in xy), 4 / math.sqrt(10))
             edges = direction.qam_decision_boundaries(16)
             self.assertEqual(len(edges), 6)
             positions = sorted(edge["origin"][0] for edge in edges if edge["direction"][0] == 0)

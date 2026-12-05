@@ -36,8 +36,9 @@ impl Model {
                     lifecycle_label(progress.status)
                 },
                 format!("Elapsed {}", elapsed_clock(progress.elapsed_ms)),
+                // Keep each label with its count when the footer wraps.
                 format!(
-                    "Grants: {} · Emitted samples: {} · Compared bits: {}",
+                    "Grants:\u{a0}{}\nEmitted\u{a0}samples:\u{a0}{} ·\u{a0}Compared\u{a0}bits:\u{a0}{}",
                     progress.completed_grants, progress.emitted_samples, progress.compared_bits
                 ),
             )

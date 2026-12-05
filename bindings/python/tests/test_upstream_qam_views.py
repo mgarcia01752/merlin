@@ -116,6 +116,11 @@ class UpstreamQamViews(unittest.TestCase):
             simulation = configured(spacing)
             report = simulation.run()
             full = report.qam_pairing()
+            reading = report.qam_mer("RxEqualized")
+            sums = reading["matched"]
+            self.assertAlmostEqual(reading["rms_evm_percent"],
+                                   100 * (sums["error_energy"] / sums["reference_energy"]) ** 0.5)
+            self.assertIsNone(report.qam_mer("TxGrid")["rms_evm_percent"])
             self.assertEqual(full['matched_total'], expected)
             self.assertEqual(full['unpaired_left'], EXPECTED_TX_PILOTS)
             for pair in full['pairs']:

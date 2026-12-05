@@ -127,6 +127,7 @@ These dispositions describe the audit snapshot. Subsequent [directional science 
 
 | Tasks | Disposition and next acceptance criterion |
 | --- | --- |
+| [WB-TX-RX-ACTIVITY-01](checklist.md#task-wb-tx-rx-activity-01) | Planned. Review the [proposed separate TX/RX indicators](features/unified-qt-workbench/design.md#tx-and-rx-activity-indicators), counter semantics and placement before implementation. |
 | [US-CHANNEL-WB-01](checklist.md#task-us-channel-wb-01) | Pending user implementation review of the [channel workbench](features/unified-qt-workbench/validation.md#upstream-channel-workbench-validation). |
 | [QAM-MER-01](checklist.md#task-qam-mer-01) | The [cross-direction QAM readout](features/qam-mer/design.md#cross-direction-qam-readout) passed scientific, API and native Qt checks. The [verification record](features/qam-mer/design.md#cross-direction-implementation-and-verification) includes the DS receiver and both upstream spacings. |
 | [WB-SPECTRUM-WINDOW-01](checklist.md#task-wb-spectrum-window-01) | Accepted eight periodic windows, independent calibration, directional persistence and native presentation. [Window validation](features/transmitter-spectrum/validation.md#window-selection). |

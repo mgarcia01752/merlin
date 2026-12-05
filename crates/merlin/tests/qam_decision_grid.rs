@@ -84,3 +84,33 @@ fn upstream_edges_match_actual_table_54_reference_scaling() {
     }
     assert!(upstream::qam_decision_boundaries(8192).is_none());
 }
+
+#[test]
+fn display_grid_is_symmetric_and_stops_at_occupied_cross_cells() {
+    // Normalized 32-cross-QAM has extrema 5/sqrt(20) and its four corner sites are absent.
+    let scale = 20_f64.sqrt().recip();
+    let grid = upstream::qam_display_segments(32).unwrap();
+    for &[a, b] in &grid {
+        for [x, y] in [a, b] {
+            assert!(x.abs().max(y.abs()) <= 6.0 * scale + 1e-12);
+            assert!(x.abs().min(y.abs()) <= 4.0 * scale + 1e-12);
+        }
+        let flipped =
+            |p: [f64; 2], q: [f64; 2]| (p[0] + q[0]).abs() < 1e-12 && (p[1] + q[1]).abs() < 1e-12;
+        assert!(grid
+            .iter()
+            .any(|&[c, d]| (flipped(a, c) && flipped(b, d)) || (flipped(a, d) && flipped(b, c))));
+    }
+    for order in [4, 16, 64, 128, 256, 512, 1024, 2048, 4096] {
+        assert_eq!(
+            downstream::qam_display_segments(order),
+            upstream::qam_display_segments(order)
+        );
+    }
+    assert_eq!(downstream::qam_display_segments(16384).unwrap().len(), 254);
+    assert!(downstream::qam_display_segments(32).is_none());
+    assert!(upstream::qam_display_segments(8)
+        .unwrap()
+        .iter()
+        .any(|[a, b]| a[0] != b[0] && a[1] != b[1]));
+}

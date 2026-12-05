@@ -86,10 +86,10 @@ Pane {
                 correction_name: "Fixture correction",
                 reason: "Original unavailable diagnostic",
                 raw_reference_mer: {
-                    text: "Raw reference fixture"
+                    overlay: "Raw reference fixture"
                 },
                 equalized_reference_mer: {
-                    text: "Equalized reference fixture"
+                    overlay: "Equalized reference fixture"
                 }
             });
         }
@@ -204,7 +204,7 @@ Pane {
             compare(transmitter.panY, 0)
         }
 
-        function test_decision_grid_reference_and_physical_ticks() {
+        function test_decision_grid_reference_and_centered_viewport() {
             transmitter.analyzer = true
             transmitter.showFitButton = false
             const line = [0.25, 0, 0.25, 1]
@@ -222,13 +222,10 @@ Pane {
                 transmitter.width = size[0]
                 transmitter.height = size[1]
                 compare(transmitter.screenPosition(0.5, 0.5), Qt.point(size[0]/2, size[1]/2))
-                const ticks = transmitter.axisTicks(1.43, false)
-                compare(ticks, transmitter.axisTicks(1.43, true))
-                verify(ticks.includes(0))
-                compare(ticks[0], -ticks[ticks.length - 1])
+                compare(transmitter.screenPosition(0.75, 0.5).x - size[0]/2,
+                        size[1]/2 - transmitter.screenPosition(0.5, 0.25).y)
             }
             verify(transmitter.zoom(2, 0.2, 0.8))
-            verify(transmitter.axisTicks(1.43, true).includes(0))
             verify(transmitter.pan(20, -10))
             compare(transmitter.pointPosition(transmitter.points[0]), transmitter.screenPosition(0.25, 0.75))
             transmitter.observation = {points: []}

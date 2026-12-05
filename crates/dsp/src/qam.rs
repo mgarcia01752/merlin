@@ -74,3 +74,55 @@ impl DecisionBoundary {
         Some([point(minimum), point(maximum)])
     }
 }
+
+/// Clips mathematical edges to a mapper's finite occupied display footprint.
+/// # Arguments
+/// * `edges` - Normalized nearest-symbol geometry, including infinite rays.
+/// * `regions` - Contiguous row strips padded by half the mapper lattice pitch.
+/// # Returns
+/// Finite I/Q segments. Shared strip seams contribute at most one horizontal edge.
+pub fn display_segments(
+    edges: &[DecisionBoundary],
+    regions: &[[[f64; 2]; 2]],
+) -> Vec<[[f64; 2]; 2]> {
+    let mut result = Vec::new();
+    for edge in edges {
+        let mut segments: Vec<_> = regions
+            .iter()
+            .filter_map(|[lower, upper]| edge.clipped(*lower, *upper))
+            .collect();
+        // A horizontal edge exactly on a shared seam can appear in both strips.
+        if edge.direction[1] == 0.0 && segments.len() > 1 {
+            for segment in &mut segments {
+                if segment[0][0] > segment[1][0] {
+                    segment.swap(0, 1);
+                }
+            }
+            segments.sort_by(|a, b| a[0][0].total_cmp(&b[0][0]));
+            segments.dedup_by(|next, previous| {
+                if next[0][0] <= previous[1][0] {
+                    previous[1][0] = previous[1][0].max(next[1][0]);
+                    return true;
+                }
+                false
+            });
+        }
+        result.extend(segments);
+    }
+    result
+}
+
+/// Calculates pooled RMS error vector magnitude relative to the matched reference.
+/// # Arguments
+/// * `reference_energy`, `error_energy` - Linear sums over identical I/Q pairs.
+/// # Returns
+/// RMS EVM in percent, including zero for perfect agreement. Missing reference
+/// power, invalid energies and unrepresentable results yield None.
+pub fn rms_evm_percent(reference_energy: f64, error_energy: f64) -> Option<f64> {
+    const PERCENT_PER_UNIT: f64 = 100.0;
+    if !reference_energy.is_finite() || reference_energy <= 0.0 || error_energy < 0.0 {
+        return None;
+    }
+    let percent = error_energy.sqrt() / reference_energy.sqrt() * PERCENT_PER_UNIT;
+    percent.is_finite().then_some(percent)
+}

@@ -38,6 +38,26 @@ pub(crate) fn downstream_edges(py: Python<'_>, order: u16) -> PyResult<Py<PyAny>
 pub(crate) fn upstream_edges(py: Python<'_>, order: u16) -> PyResult<Py<PyAny>> {
     decision_edges(py, merlin::upstream::qam_decision_boundaries(order))
 }
+/// Retrieves finite unit-reference segments for the selected mapper footprint.
+/// # Arguments
+/// * `order` - Physical constellation size.
+/// # Returns
+/// Endpoint pairs, or None for an unsupported order.
+#[pyfunction(name = "qam_display_segments")]
+pub(crate) fn downstream_segments(order: u16) -> Option<Vec<[[f64; 2]; 2]>> {
+    merlin::downstream::qam_display_segments(order)
+}
+
+/// Retrieves finite unit-reference segments for the selected mapper footprint.
+/// # Arguments
+/// * `order` - Physical constellation size.
+/// # Returns
+/// Endpoint pairs, or None for an unsupported order.
+#[pyfunction(name = "qam_display_segments")]
+pub(crate) fn upstream_segments(order: u16) -> Option<Vec<[[f64; 2]; 2]>> {
+    merlin::upstream::qam_display_segments(order)
+}
+
 #[pymethods]
 impl PyMerlin {
     /// Copies original label-ordered reference points through the Rust modulation owner.

@@ -324,7 +324,7 @@ Pane {
             verify(control("usDesignerLoadedSource").text.includes("18446744073709551611"))
             verify(!control("usDesignerSource").visible)
             verify(!control("usDesignerFlatDb").visible)
-            verify(!control("usDesignerRandom").enabled)
+            verify(control("usDesignerRandom").enabled)
             verify(!control("usDesignerSpacing").enabled)
             verify(control("usDesignerFirst").readOnly)
             compare(control("usDesignerCount").text,"3")
@@ -358,6 +358,24 @@ Pane {
             compare(fresh.recipe.edits.length,0)
             compare(fresh.recipe.tilt,null)
         }
+        function test_loaded_variation_updates_live_recipe_from_same_baseline() {
+            const baseline = openLoaded([35,null,26.25],"upstream-draft/variation")
+            mouseClick(control("usDesignerRandom"))
+            tryVerify(() => popup.previewCurrent)
+            compare(JSON.parse(fixtureHost.submitted).recipe.random_variation.seed,41)
+            mouseClick(control("usDesignerDeviationUp"))
+            control("usDesignerSeed").forceActiveFocus()
+            control("usDesignerSeed").selectAll()
+            keyClick(Qt.Key_1); keyClick(Qt.Key_7)
+            tryVerify(() => popup.previewCurrent && JSON.parse(fixtureHost.submitted).recipe.random_variation.seed === 17)
+            const edited = JSON.parse(fixtureHost.submitted)
+            compare(edited.recipe.random_variation.standard_deviation_db,2)
+            compare(edited.request,baseline)
+            mouseClick(control("usDesignerRandom"))
+            tryVerify(() => popup.previewCurrent && JSON.parse(fixtureHost.submitted).recipe.random_variation === null)
+            compare(JSON.parse(fixtureHost.submitted).request,baseline)
+        }
+
         function test_loaded_source_waits_for_its_own_preview_before_displaying_a_curve() {
             const previous = {family:"rxmer",view:{request:"previous draft",plot:{points:[{x:0,y:1}]}}}
             fixtureHost.delayPreview = true

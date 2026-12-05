@@ -85,3 +85,17 @@ returns `None`. Each edge describes `origin + t * direction` in physical I/Q.
 Optional `minimum` and `maximum` bound the parameter, so an outer decision
 region can extend beyond the observed points. A display applies the known
 reference amplitude to both coordinates before projecting them onto its axes.
+
+### What the analyzer draws
+
+Both Rust namespaces and their native Python counterparts expose
+`qam_display_segments(order)`. Each item holds two normalized I/Q endpoints.
+MERLIN clips the mathematical boundaries to the occupied mapper rows with a
+half-cell margin. A square map fills a square. A cross map leaves its missing
+corners clear. Zoom, pan and the reference gain transform dots and lines together.
+The display shows I and Q orientation. Inspect a point for its numerical coordinates.
+
+Figure 2 illustrates interior, edge and corner decision regions in cross-QAM.
+For DOCSIS mapper positions, see Annex A, Figure 105 (128-QAM) and Figure 109
+(512-QAM, first quadrant). [Cross-QAM decision regions](https://doi.org/10.1155/2010/917954)
+· [CableLabs PHY I20, Annex A](https://account.cablelabs.com/server/alfresco/4eb470eb-aca3-4e64-af88-773b8c594fbd#page=199).

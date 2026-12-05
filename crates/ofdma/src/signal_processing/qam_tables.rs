@@ -12,6 +12,8 @@ use merlin_dsp::qam::DecisionBoundary;
 
 struct CompiledGrid {
     decision_boundaries: &'static [DecisionBoundary],
+    /// Normalized lower/upper corners of contiguous occupied mapper rows.
+    display_regions: &'static [[[f64; 2]; 2]],
 }
 
 /// Retrieves merged nearest-symbol lines for a supported upstream mapping.
@@ -25,6 +27,19 @@ pub fn qam_decision_boundaries(order: u16) -> Option<&'static [DecisionBoundary]
         .find(|(size, _)| *size == order)
         .map(|(_, grid)| grid.decision_boundaries)
 }
+/// Looks up finite display segments inside this mapper's occupied row spans.
+/// # Arguments
+/// * `order` - Physical number of constellation symbols.
+/// # Returns
+/// Unit-reference endpoint pairs, or None for an unsupported mapping.
+pub fn qam_display_segments(order: u16) -> Option<Vec<[[f64; 2]; 2]>> {
+    let grid = &GRIDS.iter().find(|(size, _)| *size == order)?.1;
+    Some(merlin_dsp::qam::display_segments(
+        grid.decision_boundaries,
+        grid.display_regions,
+    ))
+}
+
 include!(concat!(env!("OUT_DIR"), "/qam_tables.rs"));
 
 #[path = "qam_small_tables.rs"]

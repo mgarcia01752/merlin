@@ -109,7 +109,7 @@ pub(crate) fn stage(context: &Context, index: i32, offset: i32) -> Value {
         let grids = crate::shared::presentation::qam_grid::grids(
             levels,
             scatter["extent"].as_f64().unwrap_or_default(),
-            merlin::downstream::qam_decision_boundaries,
+            merlin::downstream::qam_display_segments,
         );
         let graph = super::graphs::project(
             id,

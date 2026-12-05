@@ -115,6 +115,17 @@ All32,720 data labels now have complete pinned-table preservation tests.
 QAM-04 is complete within MERLIN's documented closed-loop scope. External
 interoperability is not a minimum acceptance requirement.
 
+## Reading a non-square constellation
+
+A cross constellation leaves the four outer corners vacant. Interior symbols
+can have square decision cells. Near an empty corner, the closest two symbols
+can lie on a diagonal, so their decision boundary can also be diagonal. MERLIN
+ends the visible lines at the occupied footprint. The slicer still assigns
+points beyond that footprint. Figure 2 of the public paper illustrates the
+distinction. [Cross-QAM decision regions](https://doi.org/10.1155/2010/917954)
+· [DOCSIS PHY I20, Annex A, Figures 105 and 109](https://account.cablelabs.com/server/alfresco/4eb470eb-aca3-4e64-af88-773b8c594fbd#page=199)
+· [MERLIN analyzer geometry API](api/slicer-views.md#whole-constellation-decision-boundaries).
+
 ## Evidence and validation
 
 Local CM-SP-PHYv3.1-I20-230419 AnnexA, PDF197–206, defines labeling and scaling.

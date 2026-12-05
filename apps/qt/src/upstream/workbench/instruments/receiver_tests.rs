@@ -147,8 +147,8 @@ fn received_graph_matches_frozen_full_width_planes_at_both_spacings_and_five_qam
         assert_eq!(
             equalized["mer_text"],
             format!(
-                "Avg MER (TX reference): {db:.2} dB · {0}/{0} retained cells matched",
-                mer.selected_cells
+                "Avg MER {db:.2} dB · RMS EVM {:.2}%",
+                mer.rms_evm_percent.unwrap()
             )
         );
         let grid = &equalized["scatter"]["decision_grids"][0];

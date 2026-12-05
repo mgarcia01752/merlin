@@ -301,7 +301,7 @@ fn format_metric(result: &Value, reference: bool) -> Value {
         "MER unavailable".into()
     };
     if reference {
-        json!({"text":text,"result":result,"help":"Measured against the actual transmitted I/Q at the same physical bin and symbol. TX reference is diagnostic only and is never passed to the receiver. Uses all cells in this retained selection."})
+        json!({"text":text,"overlay":crate::shared::presentation::qam_grid::metric_label(result["mer_db"].as_f64(), perfect, result["rms_evm_percent"].as_f64()),"result":result,"help":"Measured against the actual transmitted I/Q at the same physical bin and symbol. TX reference is diagnostic only and is never passed to the receiver. Uses all cells in this retained selection."})
     } else {
         json!({"text":text,"result":result,"method":"nearest_reference_euclidean","help":"Decision-directed estimate over all selected retained cells. Severe noise may make it optimistic. No gain or phase fitting; raw values include channel distortion. This is not the imported RxMER reading."})
     }
@@ -373,7 +373,7 @@ pub(crate) fn qam(context: &Context, query: &Query) -> Value {
             .iter()
             .map(|c| (c.modulation_order, c.reference_amplitude)),
         extent,
-        merlin::downstream::qam_decision_boundaries,
+        merlin::downstream::qam_display_segments,
     );
     let mut state = selection.metadata;
     state["raw_reference_mer"] = raw_reference_mer;

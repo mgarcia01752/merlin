@@ -61,6 +61,7 @@ pub(super) fn project(report: &BatchReport, request: QamRequest) -> Result<Value
                 .qam_mer(tap, loading)
                 .map_err(|error| error.to_string())?;
             display["mer_text"] = mer_label(&reading).into();
+            metadata["matched_tx_reference"] = json!(reading);
             metadata["tap"] = json!(source.tap);
             metadata["reference_plane"] =
                 "Original actual stage I/Q; no unit-reference normalization.".into();
@@ -104,6 +105,7 @@ pub(super) fn project(report: &BatchReport, request: QamRequest) -> Result<Value
                 .qam_mer(source.tap, Some(source.payload_loading))
                 .map_err(|error| error.to_string())?;
             display["mer_text"] = mer_label(&reading).into();
+            metadata["matched_tx_reference"] = json!(reading);
             metadata["tap"] = json!(source.tap);
             metadata["reference_plane"] = match source.tap {
                 Tap::RxEqualized => "Actual received I/Q after equalization and role-gain removal. Markers overlay the canonical reference for the selected loading.",
@@ -141,13 +143,15 @@ pub(super) fn project(report: &BatchReport, request: QamRequest) -> Result<Value
                 Err(error) => return common::unavailable(display, error),
             };
             display["mer_text"] = format!(
-                "{:?}: {}   ·   {:?}: {}",
+                "{:?}: {}\n{:?}: {}",
                 source.left,
                 mer_label(&source.left_mer),
                 source.right,
                 mer_label(&source.right_mer)
             )
             .into();
+            metadata["left_tx_reference"] = json!(source.left_mer);
+            metadata["right_tx_reference"] = json!(source.right_mer);
             metadata["left"] = json!(source.left);
             metadata["right"] = json!(source.right);
             metadata["reference_plane"] =
@@ -183,7 +187,7 @@ pub(super) fn project(report: &BatchReport, request: QamRequest) -> Result<Value
     scatter["decision_grids"] = crate::shared::presentation::qam_grid::grids(
         levels,
         scatter["extent"].as_f64().unwrap(),
-        merlin::upstream::qam_decision_boundaries,
+        merlin::upstream::qam_display_segments,
     );
     display["scatter"] = scatter;
     Ok(display)
@@ -211,20 +215,20 @@ pub(super) fn thumbnail(
     let grids = crate::shared::presentation::qam_grid::grids(
         report.qam_reference_levels(source.tap, None),
         extent,
-        merlin::upstream::qam_decision_boundaries,
+        merlin::upstream::qam_display_segments,
     );
     Ok(json!({"extent":extent, "points":points, "decision_grids":grids}))
 }
 
 fn mer_label(reading: &QamMerReading) -> String {
-    let result = match reading.mer {
-        MerValue::FiniteDb(db) => format!("{db:.2} dB"),
-        MerValue::ZeroError => "perfect agreement".to_owned(),
-        MerValue::Unavailable => "unavailable".to_owned(),
+    let db = match reading.mer {
+        MerValue::FiniteDb(value) => Some(value),
+        _ => None,
     };
-    format!(
-        "Avg MER (TX reference): {result} · {}/{} retained cells matched",
-        reading.matched.pairs, reading.selected_cells
+    crate::shared::presentation::qam_grid::metric_label(
+        db,
+        reading.mer == MerValue::ZeroError,
+        reading.rms_evm_percent,
     )
 }
 

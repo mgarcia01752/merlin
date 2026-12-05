@@ -208,14 +208,6 @@ WorkbenchDialog {
     contentItem: ColumnLayout {
         spacing: dialog.sectionSpacing
         Label {
-            objectName: "upstreamQamSummary"
-            text: dialog.snapshot.summary || ""
-            textFormat: Text.PlainText
-            color: dialog.theme.text
-            wrapMode: Text.WordWrap
-            Layout.fillWidth: true
-        }
-        Label {
             objectName: "upstreamQamStatus"
             text: dialog.statusText
             textFormat: Text.PlainText
@@ -313,18 +305,10 @@ WorkbenchDialog {
         }
         RowLayout {
             Layout.fillWidth: true
-            Label { visible: dialog.displayable && dialog.receivedConstellation; text: "● Received I/Q"; color: dialog.theme.accent }
-            Label { visible: dialog.displayable && dialog.receivedConstellation; text: "● Canonical reference"; color: dialog.theme.muted }
-            Label { visible: dialog.displayable && dialog.receivedConstellation; text: "IUC " + (dialog.snapshot.metadata?.iuc ?? "—"); color: dialog.theme.text }
-            Label {
-                objectName: "upstreamQamMer"
-                Layout.fillWidth: true
-                horizontalAlignment: Text.AlignRight
-                wrapMode: Text.WordWrap
-                color: dialog.theme.accent
-                text: dialog.displayable && dialog.snapshot.mer_text
-                    ? dialog.snapshot.mer_text : qsTr("Avg MER unavailable")
-            }
+            visible: dialog.displayable && dialog.receivedConstellation
+            Label { text: "● Received I/Q"; color: dialog.theme.accent }
+            Label { text: "● Canonical reference"; color: dialog.theme.muted }
+            Label { text: "IUC " + (dialog.snapshot.metadata?.iuc ?? "—"); color: dialog.theme.text }
         }
         Item {
             Layout.fillWidth: true
@@ -332,6 +316,8 @@ WorkbenchDialog {
             Layout.minimumHeight: 0
             QamPlot {
                 id: actualPlot
+                metricName: "upstreamQamMer"
+                metricText: dialog.displayable && dialog.snapshot.mer_text ? dialog.snapshot.mer_text : unavailableMetrics
                 analyzer: true
                 resetOnNewObservation: false
                 gesturesEnabled: dialog.displayable && dialog.actionsEnabled
@@ -419,6 +405,7 @@ WorkbenchDialog {
             }
         }
     }
+    property alias detailsPopup: details
     WorkbenchDialog {
         id: details
         title: qsTr("QAM observation details")
@@ -435,6 +422,14 @@ WorkbenchDialog {
             contentWidth: availableWidth
             ColumnLayout {
                 width: detailsScroll.availableWidth
+                Label {
+                    objectName: "upstreamQamSummary"
+                    text: dialog.snapshot.summary || ""
+                    textFormat: Text.PlainText
+                    color: dialog.theme.text
+                    wrapMode: Text.WordWrap
+                    Layout.fillWidth: true
+                }
                 Label {
                     visible: text.length > 0
                     Layout.fillWidth: true

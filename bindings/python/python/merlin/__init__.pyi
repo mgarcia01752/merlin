@@ -8,6 +8,7 @@ from .common import RetainedFootprint
 
 __version__: str
 
+def qam_display_segments(order: int) -> list[list[list[float]]] | None: ...
 def qam_decision_boundaries(order: int) -> list[dict[str, list[float] | float | None]] | None: ...
 
 class ApiError(Exception):

@@ -64,7 +64,7 @@ Timer {
         if (!controls.busy || !held || !held.display.live || !held.display.elapsed) return
         const state = controls.currentState
         const counter = downstream ? state.completed_symbols : state.progress && state.progress.emitted_samples
-        const expected = downstream ? "Symbols: " + counter : "Emitted samples: " + counter
+        const expected = downstream ? "Symbols: " + counter : "\nEmitted\u00a0samples:\u00a0" + counter
         if (!counter || held.identity !== controls.identity || !held.display.status.includes(expected)
                 || held.display.elapsed !== controls.elapsed) return
         if (!firstLiveCounter) {

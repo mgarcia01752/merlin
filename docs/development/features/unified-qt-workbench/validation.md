@@ -5515,6 +5515,10 @@ No push, master merge, release or system-wide installation is claimed.
 
 [US-RUN-INDICATORS-01](../../checklist.md#task-us-run-indicators-01) · [Requirement](../../../requirements.md#req-us-run-indicators-01) · [Design](design.md#upstream-block-readiness-and-live-run-controls). Ubuntu development checkout, Qt 6.8.3, software render under X11. The pre-planning revision was `e2e6f6c37f9839dfd189cc58f09c6934e10a8615`.
 
+Executed: `qmltestrunner -input apps/qt/tests/shell/tst_shell_host.qml` — exit 0 — 20 checks passed on the revised footer, including two lines at 960 pixels with 437597 emitted samples and 3456000 compared bits, elapsed below, pause and terminal reset.
+
+Executed: `merlin-qt --workbench examples/workbench/upstream/ideal-50khz/workbench.merlin.json --execution-review upstream-1-mib-live-footer-dark <fresh.png>` — exit 0 — the rebuilt desktop based on `5712944c` showed 33 grants on the lifecycle row, 889,152 emitted samples and 65,208 compared bits on the next row, and elapsed time below. Pause retained the counts and cancellation cleared them. The inspected capture is `docs/development/local/ui-review/qam-footprint/upstream-live-footer-dark.png`. All 83 shared shell QML checks also passed.
+
 Executed: `qmltestrunner -input apps/qt/tests/shell` — exit 0 — 69 passed. Live footer strings updated and cleared on terminal even when presentation admission rejected their replacement. Direction switching and stale control identities retained their existing protection.
 
 Executed: `qmltestrunner -input apps/qt/tests/upstream/tst_upstream_workbench.qml` — exit 0 — 15 passed, including readiness accessibility and stripe colors in both themes.
@@ -5688,8 +5692,18 @@ The Qt changes affect rendering and a private receiver display field derived fro
 
 [QAM-DECISION-GRID-01](../../checklist.md#task-qam-decision-grid-01) implements [REQ-QAM-DECISION-GRID-01](../../../requirements.md#req-qam-decision-grid-01) under the [shared instrument architecture](../../../architecture.md#unified-qt-shared-instruments). The plot uses zero-centered physical coordinates at fit. Cursor zoom and drag share a single transformation with the grid, canonical references and actual samples. This revises the previous opposite-edge behavior specifically when returning to 1×.
 
+Executed: `scripts/cargo-local.sh test --locked -p merlin --test qam_decision_grid` — exit 0 — three tests passed, including finite 32-QAM endpoints, inversion symmetry, high-order square lines, parity of the shared orders and true diagonals for the special 8-point mapper. The revised Qt plot omits numerical tick labels. The earlier labeled-axis captures below describe the previous presentation.
+
+Executed: `scripts/cargo-local.sh test --manifest-path apps/qt/Cargo.toml --locked qam` — exit 0 — 18 current Qt adapter tests passed on the working tree based on `5712944c`, including the received full-width planes at both spacings and five QAM orders. All seven upstream execution-view tests also passed. The affected QML suites passed 216 checks across the shell, downstream workbench, upstream instruments, loaded Designer and shared QAM plot.
+
+Executed: `python3 apps/qt/tests/channel_workbench_review.py docs/development/local/ui-review/qam-footprint/native-current --case output-qam-iuc11 --case downstream-qam --case output-qam-iuc12-50khz --case input-qam-light` — exit 0 — four native Ubuntu captures passed on the optimized desktop based on `5712944c`. The 512-QAM grid ended at the cross outline and the 256-QAM grid at the square outline. Their overlays read 32.75 dB / 2.30% and 32.70 dB / 2.32%. Both DS receiver planes showed separate readouts. The 960 × 640 light view kept the I/Q axes and wrapped its overlay within the smaller plot. In all four views the axes had no numerical labels. [512-QAM](../../../images/workbench/upstream-qam-dark.png) · [256-QAM](../../../images/workbench/upstream-qam-mer-iuc12-dark.png) · [DS paired plots](../../../images/workbench/receiver-qam-mer-dark.png).
+
 Executed: `scripts/cargo-local.sh test --locked -p merlin --test qam_decision_grid` — exit 0 — both directional tests passed. Across 12 downstream orders through 16384 and 12 upstream orders through 4096, three positions on every clipped segment tied the two nearest actual mapped symbols within a squared-distance tolerance of 1e-11. The square-order line counts and non-square diagonals were also checked.
 Executed: `qmltestrunner -input apps/qt/tests/tst_qam_plot.qml` — exit 0 — 16 shared plot checks passed. These exercise painted line pixels, selectable references, original samples, viewport resizing, anchored zoom, drag and recentering to physical zero.
+
+While checking the revised overlay, the native raw-input wheel probe failed its existing minimum plot-area assertion. Hiding the unused reference legend as a whole returns the space to the scatter plot. The reference legend still occupies one row for a received constellation.
+
+Executed: `python3 apps/qt/tests/channel_workbench_review.py docs/development/local/ui-review/qam-footprint/legend-final --case input-qam-zoom --case input-qam-pan --case input-qam-reset --case input-qam-light --case output-qam-iuc11 --case output-qam-iuc12-50khz` — exit 0 — all six checkpoints passed on the rebuilt release executable. Wheel zoom, drag and reset kept a 640-pixel square at 1600 × 900. Reset restored both pan coordinates to zero. The 960 × 640 light view used a 380-pixel square, and both received IUC views used 618-pixel squares. The native PNGs were inspected after the run.
 Executed: `qmltestrunner -input apps/qt/tests/upstream/tst_upstream_instruments.qml` — exit 0 — 25 upstream instrument checks passed.
 Executed: `python -m unittest discover -s bindings/python/tests -p test_qam_decision_grid.py -v` — exit 0 — the independently installed Linux CPython 3.10 wheel passed its public DS/US reference test, including unsupported orders, square thresholds and the higher-order limit.
 

@@ -72,9 +72,32 @@ Canvas {
     property bool showFitButton: analyzer
     property alias pointerName: pointer.objectName
     signal pointInspected(real x, real y)
-    readonly property int tickIntervals: 4
-    readonly property real tickGutter: 34
-    readonly property real usableInset: analyzer ? Math.max(plotInset, tickGutter) : plotInset
+    readonly property string unavailableMetrics: qsTr("Avg MER — · RMS EVM —")
+    property string metricText: unavailableMetrics
+    property string metricDetails: ""
+    property alias metricName: metric.objectName
+    readonly property real axisGutter: axisFontPixels + axisLabelOffset
+    readonly property real usableInset: analyzer ? Math.max(plotInset, axisGutter) : plotInset
+
+    Label {
+        id: metric
+        visible: plot.analyzer
+        x: plot.plotLeft + plot.axisLabelOffset
+        y: plot.plotTop + plot.plotEdge - height - plot.axisLabelOffset
+        width: Math.min(implicitWidth, Math.max(0, plot.plotEdge - 2 * plot.axisLabelOffset))
+        padding: plot.axisLabelOffset
+        color: plot.theme.accent
+        text: plot.metricText
+        textFormat: Text.PlainText
+        wrapMode: Text.WordWrap
+        z: 1
+        background: Rectangle { color: plot.theme.panel }
+        HoverHandler { id: metricHover }
+        ToolTip.delay: plot.theme.tooltipDelayMs
+        ToolTip.visible: metricHover.hovered && plot.metricDetails.length > 0
+        ToolTip.text: plot.metricDetails
+        Accessible.description: plot.metricDetails
+    }
 
     MouseArea {
         id: pointer
@@ -234,46 +257,14 @@ Canvas {
         panY = 0;
     }
 
-    /** Use standard 1/2/5 tick intervals anchored on the physical origin. */
-    function tickStep(extent) {
-        const target = extent * 2 / (magnification * tickIntervals)
-        const decade = Math.pow(10, Math.floor(Math.log10(target)))
-        const leading = target / decade
-        return (leading >= 5 ? 5 : leading >= 2 ? 2 : 1) * decade
-    }
-
-    /** Physical tick coordinates for one axis, in ascending value order. */
-    function axisTicks(extent, vertical) {
-        const step = tickStep(extent)
-        const radius = extent / magnification
-        const center = (vertical ? panY : -panX) * radius / centerFraction
-        const ticks = []
-        for (let index = Math.ceil((center - radius) / step); index <= Math.floor((center + radius) / step); ++index)
-            ticks.push(index === 0 ? 0 : index * step)
-        return ticks
-    }
-
-    /** Place each I/Q tick at its actual physical coordinate. */
-    function drawTicks(context) {
-        const extent = observation.extent
+    /** Label the orientation of the square viewport without numerical tick values. */
+    function drawFrame(context) {
         context.strokeStyle = theme.line
         context.strokeRect(plotLeft, plotTop, plotEdge, plotEdge)
         context.fillStyle = theme.muted
         context.font = axisFontPixels + "px sans-serif"
-        if (Number.isFinite(extent) && extent > 0) {
-            context.textAlign = "center"
-            for (const i of axisTicks(extent, false)) {
-                const p = screenPosition(centerFraction + i / extent * centerFraction, centerFraction)
-                context.fillText(Number(i.toPrecision(4)).toString(), p.x, plotTop + plotEdge + axisFontPixels + 2)
-            }
-            context.textAlign = "right"
-            for (const q of axisTicks(extent, true)) {
-                const p = screenPosition(centerFraction, centerFraction - q / extent * centerFraction)
-                context.fillText(Number(q.toPrecision(4)).toString(), plotLeft - axisLabelOffset, p.y + axisFontPixels / 3)
-            }
-        }
         context.textAlign = "center"
-        context.fillText("I", width / 2, plotTop + plotEdge + axisFontPixels * 2 + 4)
+        context.fillText("I", width / 2, plotTop + plotEdge + axisFontPixels)
         context.fillText("Q", plotLeft, plotTop - axisLabelOffset)
     }
 
@@ -376,6 +367,6 @@ Canvas {
         if (drawingClipped) {
             context.restore();
         }
-        if (analyzer && plotEdge > 0) drawTicks(context);
+        if (analyzer && plotEdge > 0) drawFrame(context);
     }
 }

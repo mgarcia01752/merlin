@@ -93,7 +93,7 @@ Pane {
                     status: "ready",
                     message: "",
                     summary: "<b>Native exact summary</b>",
-                    mer_text: "Avg MER (TX reference): 22.97 dB · 2/2 retained cells matched",
+                    mer_text: "Avg MER 22.97 dB · RMS EVM 7.10%",
                     metadata_rows: [
                         {
                             label: "Plane",
@@ -294,8 +294,12 @@ Pane {
             compare(child(qam, "upstreamQamMode").count, 3);
             compare(child(qam, "upstreamQamTap").count, 3);
             compare(child(qam, "upstreamQamLoading").count, 2);
-            compare(child(qam, "upstreamQamSummary").text, "<b>Native exact summary</b>");
-            compare(child(qam, "upstreamQamSummary").textFormat, Text.PlainText);
+            verify(!qam.detailsPopup.visible)
+            child(qam, "upstreamQamDetails").clicked()
+            tryCompare(qam.detailsPopup, "opened", true)
+            compare(child(qam.detailsPopup, "upstreamQamSummary").text, "<b>Native exact summary</b>");
+            compare(child(qam.detailsPopup, "upstreamQamSummary").textFormat, Text.PlainText);
+            qam.detailsPopup.close()
             verify(qam.envelope === host.instrumentState);
         }
 
@@ -454,7 +458,7 @@ Pane {
             compare(plot.panX, 0);
             compare(plot.panY, 0);
             tryCompare(plot, "paintedPointCount", 0);
-            compare(child(qam, "upstreamQamMer").text, "Avg MER unavailable");
+            compare(child(qam, "upstreamQamMer").text, "Avg MER — · RMS EVM —");
             verify(!qam.displayable);
             compare(qamSpy.count, 0);
         }
