@@ -232,3 +232,17 @@ Windows install guide. The UI skill and both discovery links validated. Rust
 Qt-adapter tests passed all 85 cases in 47.40 s; the full QML suite passed
 83 cases in 28.12 s. Formatting, Clippy and the desktop build passed. No Windows PowerShell runtime
 is available on this host; its new native path contract remains unexecuted here.
+
+## Independent installer retries
+
+[UI-MSI-10](../../checklist.md#task-ui-msi-10) keeps the Windows Qt build,
+adapter/QML tests, portable picker checks and MSI creation together for build
+cache reuse. The successful build uploads its package and manifest under the
+existing release artifact name. A separate Windows job uses the release
+collector to verify those bytes before the existing installer script runs.
+Both jobs use the same source revision. The Release workflow consumes that
+same artifact after the entire validation workflow succeeds.
+
+Ordinary master and PR runs retain their Qt validation. Tag runs and the
+existing `windows_msi_review` dispatch run the installer job. Build reports
+belong to the producer and per-launch/installer logs belong to the consumer.

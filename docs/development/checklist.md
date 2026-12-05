@@ -3270,6 +3270,17 @@ validation are complete; the user guide includes the current dark capture.
   Requirements: [UI-SA-DETAILS-01](../requirements.md#ds-ui-sa-details-01).
 
 
+<a id="task-release-msg-01"></a>
+- [x] **RELEASE-MSG-01** Generate and verify the tagged release subject, detail
+  and local test-mode line.
+  Requirements: [RELEASE-MSG-01](../requirements.md#ds-release-msg-01) · [Architecture](../architecture.md#tagged-release-commit-identity).
+  Dependencies: [RELEASE-RESUME-01](#task-release-resume-01).
+  Implementation: [Release helper](../../tools/git/push-release.py).
+  Tests: [Disposable Git release tests](../../tools/git/tests/test_release.py).
+  Acceptance: Verify the tagged commit message for each local validation mode
+  and detect interrupted releases with either the current or historical subject.
+  Evidence: [Tagged release message tests](features/release-resume/design.md#tagged-release-message-tests).
+
 <a id="task-release-resume-01"></a>
 - [x] **RELEASE-RESUME-01** Explicit version-only interrupted-bump recovery
   with unchanged index, exact candidate validation and no second bump.
@@ -3581,6 +3592,16 @@ validation are complete; the user guide includes the current dark capture.
   Tests: [Windows packaging tests](../../tools/packaging/test_windows_desktop.py).
   Acceptance: The packaged checker opens every directional and combined manifest entry using the bundled runtime. The native job validates installation, launch, repair and removal.
   Evidence: [Combined project packaging preflight](features/windows-desktop/validation.md#combined-project-packaging-preflight).
+
+<a id="task-ui-msi-10"></a>
+- [ ] **UI-MSI-10** Independently retry Windows installer validation.
+  Requirements: [UI-MSI-10](../requirements.md#ds-ui-msi-10).
+  Architecture: [Windows desktop delivery](../architecture.md#ui-msi-01-windows-desktop-delivery).
+  Dependencies: [UI-MSI-02](#task-ui-msi-02).
+  Implementation: [Master workflow](../../.github/workflows/ci.yml) and [release collector](../../tools/packaging/collect_release.py).
+  Tests: [Installed lifecycle](../../scripts/windows/test-installed.ps1) and [Windows packaging tests](../../tools/packaging/test_windows_desktop.py).
+  Acceptance: Native installer validation consumes the producer's verified MSI for a tag or explicit review. A retry reuses the package with no recompile. All checks still gate publication.
+  Evidence: [Local checks and pending hosted acceptance](features/windows-desktop/validation.md#retrying-windows-installer-validation).
 
 <a id="task-ui-msi-09"></a>
 - [ ] **UI-MSI-09** Interactively verify icons, wizard, native pickers and

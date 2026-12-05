@@ -40,3 +40,12 @@ The original error and nonzero exit remain; no real release action was executed.
 RELEASE-RESUME-02 completion: all 52 current Git-helper tests pass, plus the
 focused plain retry regression at all three bump modes. Recovery commands
 include `--test-quick` when selected and never discard files or bypass checks.
+
+## Tagged release message tests
+
+[RELEASE-MSG-01](../../checklist.md#task-release-msg-01) verifies the subject
+and body on the commit reached by peeling the annotated tag. Disposable local
+remotes cover the full, quick and skipped test modes and recovery when either
+release subject format is present without its tag.
+
+Executed: `python3 -m unittest discover -s tools/git/tests -p test_release.py` — exit 0 — 37 release-helper tests passed.

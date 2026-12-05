@@ -59,6 +59,12 @@ Original input artwork remains untouched; no macOS assets are generated.
 On disposable GitHub Windows runners only, `scripts/windows/test-installed.ps1`
 checks default install, repair, removal, opted-in shortcut install, offline GUI/
 examples and final removal while preserving a user WB. It retains MSI logs.
+For tag releases and manual `windows_msi_review` runs, **Windows x64 desktop UI**
+uploads the MSI and SHA256SUMS. **Windows x64 installed UI and MSI lifecycle**
+downloads that run's package and verifies its bytes before installation. If only
+the installer job fails, choose **Re-run failed jobs** to reuse the successful
+build. The build report is in `merlin-windows-packaging-evidence` and installed
+picker and MSI logs are in `merlin-windows-installer-evidence`.
 Do not run machine-changing tests on a normal development workstation.
 
 Local Linux Python/Qt checks validate source contracts and Linux regression

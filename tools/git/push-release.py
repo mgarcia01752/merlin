@@ -18,6 +18,11 @@ sys.path.insert(0, str(ROOT / 'tools/python'))
 from update_integration_doc import DOCUMENT, INPUTS, update
 
 
+def release_subject(tag):
+    """Return the canonical Git subject for a new MERLIN release tag."""
+    return f'Release MERLIN {tag}'
+
+
 def refresh_integration_document(write=False):
     """Invoke the separate guide generator without adding Git side effects.
 
@@ -174,7 +179,8 @@ def release(part, existing_tag, dry_run, force=False, skip_test=False, resume=Fa
             raise RuntimeError(f'HEAD is already tagged v{current}; use git-push.sh --tag v{current} instead of bumping again')
         if local_tag.returncode == 0 or tag_ref in refs:
             raise RuntimeError(f'Tag {tag} already exists; never move a release tag')
-        if (git('log', '-1', '--format=%s').stdout.strip() == f'Feature: Release DOCSIS OFDM Channel Sim v{current}'
+        if (git('log', '-1', '--format=%s').stdout.strip() in (
+                release_subject(f'v{current}'), f'Feature: Release DOCSIS OFDM Channel Sim v{current}')
                 and not ((force or resume) and published_head)):
             raise RuntimeError(f'HEAD is a release commit without its tag; review and create v{current}, then use --tag v{current}')
     ensure_checkout(starting_commit, initial_status)
@@ -200,10 +206,13 @@ def release(part, existing_tag, dry_run, force=False, skip_test=False, resume=Fa
     candidate = {name: (ROOT / name).read_bytes() for name in changes}
     print('Running local checks on the release candidate...', flush=True)
     check_arguments = []
+    test_summary = 'Full local release gate passed'
     if skip_test:
         check_arguments.append('--skip-test')
+        test_summary = 'Local checks passed; Rust tests and smokes skipped'
     elif test_quick:
         check_arguments.append('--test-quick')
+        test_summary = 'Quick local release gate passed'
     subprocess.run(['bash', str(ROOT / 'scripts/check-before-push.sh'), *check_arguments],
                    cwd=ROOT, check=True)
     ensure_checkout(starting_commit, expected_status)
@@ -215,7 +224,9 @@ def release(part, existing_tag, dry_run, force=False, skip_test=False, resume=Fa
     if not existing_tag:
         git('add', '--', *changes)
         candidate_tree = git('write-tree').stdout.strip()
-        git('commit', '-m', f'Feature: Release DOCSIS OFDM Channel Sim {tag}')
+        details = ('- Update version metadata and the Python integration guide\n'
+                   f'- Tests: {test_summary}')
+        git('commit', '-m', release_subject(tag), '-m', details)
         release_commit = git('rev-parse', 'HEAD').stdout.strip()
         ensure_checkout(release_commit)
         if (git('rev-parse', 'HEAD^{tree}').stdout.strip() != candidate_tree

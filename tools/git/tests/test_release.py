@@ -98,6 +98,10 @@ esac
         self.assertEqual(synchronize(self.root, '0.1.1'), [])
         self.assertFalse(update(self.root))
         self.assertIn(DOCUMENT, self.git('diff-tree', '--no-commit-id', '--name-only', '-r', 'HEAD').stdout)
+        self.assertEqual(self.git('show', '-s', '--format=%B', 'v0.1.1^{commit}').stdout.strip(),
+                         'Release MERLIN v0.1.1\n\n'
+                         '- Update version metadata and the Python integration guide\n'
+                         '- Tests: Full local release gate passed')
         commit = self.git('rev-parse', 'HEAD').stdout.strip()
         self.assertNotEqual(commit, self.start)
         self.assertEqual(self.git('status', '--porcelain').stdout, '')
@@ -118,6 +122,10 @@ esac
         """Explicit test omission still validates and pushes matching objects."""
         result = self.run_helper('--tag-patch', '--skip-test')
         self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.git('show', '-s', '--format=%B', 'v0.1.1^{commit}').stdout.strip(),
+                         'Release MERLIN v0.1.1\n\n'
+                         '- Update version metadata and the Python integration guide\n'
+                         '- Tests: Local checks passed; Rust tests and smokes skipped')
         self.assertEqual(self.trace.read_text(), '0.1.1\n--skip-test\n')
         self.assertEqual(self.git('rev-parse', 'v0.1.1^{commit}', remote=True).stdout.strip(),
                          self.git('rev-parse', 'HEAD').stdout.strip())
@@ -134,6 +142,10 @@ esac
         self.environment['RELEASE_TEST_MODE'] = 'pass'
         result = self.run_helper('--tag-patch', '--resume', '--test-quick')
         self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.git('show', '-s', '--format=%B', 'v0.1.1^{commit}').stdout.strip(),
+                         'Release MERLIN v0.1.1\n\n'
+                         '- Update version metadata and the Python integration guide\n'
+                         '- Tests: Quick local release gate passed')
         self.assertEqual(self.trace.read_text(), '0.1.1\n--test-quick\n0.1.1\n--test-quick\n')
         self.assertEqual(self.git('rev-parse', 'v0.1.1^{commit}', remote=True).stdout.strip(),
                          self.git('rev-parse', 'HEAD').stdout.strip())
@@ -425,6 +437,16 @@ esac
         self.assertEqual(self.git('rev-parse', 'v0.1.1^{commit}', remote=True).stdout.strip(), pending)
         self.assertEqual((self.root / 'VERSION').read_text().strip(), '0.1.1')
         self.assertEqual(self.trace.read_text(), '0.1.1\n0.1.1\n')
+
+    def test_untagged_release_commit_cannot_bump_twice(self):
+        """Recognize both current and historical subjects when tag creation was interrupted."""
+        for subject in ('Release MERLIN v0.1.0', 'Feature: Release DOCSIS OFDM Channel Sim v0.1.0'):
+            with self.subTest(subject=subject):
+                self.git('commit', '--allow-empty', '-m', subject, '-m', '- Update versions\n- Tests: Local gate passed')
+                result = self.run_helper('--tag-patch')
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn('release commit without its tag', result.stderr)
+                self.assertEqual((self.root / 'VERSION').read_text(), '0.1.0\n')
 
     def test_existing_first_tag_publishes_without_bump(self):
         """Support the initial v0.1.0 release and make a repeated push a no-op."""

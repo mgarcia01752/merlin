@@ -18,6 +18,10 @@ changes; a warm source cache does not establish release readiness.
 
 Use tools/bump-version.sh --bump major|minor|patch for local version edits.
 --dry-run previews without writes. Major resets minor/patch; minor resets patch.
+New release commits use the exact subject `Release MERLIN <tag>`, then a blank
+line, change bullets and a final `- Tests:` line reporting the completed local
+gate. Record the actual full, quick or skipped test scope. Published and
+interrupted historical releases retain their original identity.
 Tags are vMAJOR.MINOR.PATCH. Bumping does not authorize committing or pushing.
 
 Combined tools/git/git-push.sh --tag-patch|--tag-minor|--tag-major requires clean

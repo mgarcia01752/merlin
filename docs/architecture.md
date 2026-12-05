@@ -4525,6 +4525,14 @@ playback plan; unknown errors retain their original message without advice.
 Spectrum acquisition details appear below the axes and can be hidden with
 **Details**, independently of warnings and power readings.
 
+### Tagged release commit identity
+
+The version bump helper owns the subject `Release MERLIN <tag>` and records
+its completed local validation mode in the body. The validated tree, annotated
+tag and atomic push are owned by the same release transaction. Recovery
+recognizes both historical and current release subjects.
+[Requirement](requirements.md#ds-release-msg-01) · [Delivery](development/checklist.md#task-release-msg-01).
+
 ### Interrupted release candidate recovery
 
 The release helper owns explicit `--resume` admission. It reconstructs an exact
@@ -4731,6 +4739,12 @@ change only the view, and capture/recipe edits retain zoom. See the
 The [UI-MSI-04](requirements.md#ds-ui-msi-04) offscreen QML runner reads installed Windows fonts for layout and plotting checks. Font discovery is verified inside the rendering process.
 
 Windows x64 adds a Qt desktop MSI alongside the Ubuntu desktop and Linux CLI.
+For release tags and explicit pre-release MSI reviews, the Windows build job
+uploads the MSI and its SHA256SUMS once. A dependent Windows runner downloads
+the same run's package, verifies the manifest, and exercises the installed UI
+and MSI lifecycle. A failed installer job can be retried using the successful
+build's artifact. Publication still requires the entire reusable validation
+workflow to succeed. [Requirement](requirements.md#ds-ui-msi-10) · [Delivery](development/checklist.md#task-ui-msi-10).
 No Windows CLI package is part of the release inventory; macOS remains deferred.
 `tools/packaging/desktop_payload.py` shares the existing public examples/docs
 and full Cargo/Qt notices between native desktop builders. Windows staging

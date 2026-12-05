@@ -220,6 +220,10 @@ BugFix: or Documentation:, followed by - detail lines and - Tests:, at most60
 characters per message line. Supply commands unless asked to execute.
 Begin Git command blocks with cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&.
 
+For a new tagged release the first line is `Release MERLIN <tag>`. Follow a
+blank line with change bullets and a final `- Tests:` line naming the local
+validation performed. Ordinary development commits use the prefixes above.
+
 VERSION is canonical. tools/bump-version.sh synchronizes every local package and
 Cargo.lock. Combined --tag-patch/--tag-minor/--tag-major modes require clean master,
 validate the bumped candidate, commit version files and the generated Python

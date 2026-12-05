@@ -299,25 +299,48 @@ jobs:
       - name: Build and package Windows desktop MSI
         if: env.TEST_WINDOWS_MSI == 'true'
         run: ./scripts/windows/qt-desktop.ps1 package
-      - name: Verify installed UI, repair and uninstall
-        if: env.TEST_WINDOWS_MSI == 'true'
-        run: ./scripts/windows/test-installed.ps1
-      - name: Retain native packaging and installer evidence
+      - name: Retain Windows packaging report
         if: always() && env.TEST_WINDOWS_MSI == 'true'
         uses: actions/upload-artifact@v6
         with:
-          name: merlin-windows-installer-evidence
-          path: |
-            dist/windows-desktop-report.json
-            dist/windows-installer-logs/
+          name: merlin-windows-packaging-evidence
+          path: dist/windows-desktop-report.json
           if-no-files-found: warn
           retention-days: 14
       - uses: actions/upload-artifact@v6
-        if: inputs.release && github.ref_type == 'tag'
+        if: env.TEST_WINDOWS_MSI == 'true'
         with:
           name: merlin-assets-desktop-windows-amd64
           path: dist/windows-desktop/
           if-no-files-found: error
+          retention-days: 14
+
+  windows-installer:
+    name: Windows x64 installed UI and MSI lifecycle
+    needs: windows-desktop
+    if: (inputs.release && github.ref_type == 'tag') || (github.event_name == 'workflow_dispatch' && inputs.windows_msi_review)
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v7
+        with:
+          name: merlin-assets-desktop-windows-amd64
+          path: dist/download/merlin-assets-desktop-windows-amd64
+      - name: Verify package checksum and stage the exact MSI for installation
+        run: python tools/packaging/collect_release.py --source dist/download --output dist/windows-desktop --expected-artifacts merlin-assets-desktop-windows-amd64
+      - name: Verify installed UI, repair and uninstall
+        run: ./scripts/windows/test-installed.ps1
+      - name: Retain Windows installer evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: merlin-windows-installer-evidence
+          path: dist/windows-installer-logs/
+          if-no-files-found: warn
           retention-days: 14
 
   python-installer:

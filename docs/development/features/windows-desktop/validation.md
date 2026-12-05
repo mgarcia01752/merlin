@@ -210,3 +210,21 @@ to the candidate's hosted run. See [UI-MSI-04](../../checklist.md#task-ui-msi-04
 and [its requirement](../../../requirements.md#ds-ui-msi-04).
 
 Executed: `qmltestrunner -input ../../../apps/qt/tests` — exit 0 — all 610 Linux offscreen QML checks passed with system fonts, including the four originally reported failures.
+
+## Retrying Windows installer validation
+
+[UI-MSI-10](../../checklist.md#task-ui-msi-10) separates a failed installer
+check from its successful build. On the previous workflow the
+[v0.6.3 Windows retry](https://github.com/mgarcia01752/merlin/actions/runs/47467495408/job/145522621092)
+spent 26m 24s on native validation and 11m 42s on optimized packaging before
+the installer lifecycle passed in 1m 14s.
+
+Executed: `python3 -m unittest discover -s tools/packaging -p 'test_*.py'` — exit 0 — 27 packaging tests passed. The handoff regression checked the producer, consumer and publication wiring, rejected a modified MSI before staging and preserved the verified bytes.
+
+The working-tree handoff also passed with the real v0.6.3 Windows workflow
+artifact (ID 15913063836). The collector staged the 72,372,188-byte MSI with
+SHA-256 `330917ee1d202ca95b83ac9689e6b4528611b8a8f61fe7a655d3623996be1988`.
+Workflow lint passed with only the existing Ubuntu 26.04 runner-label exception.
+Local verification did not install the MSI. Hosted acceptance remains open
+until the split jobs run on Windows and an installer-only retry reuses the
+same build artifact. The earlier v0.6.3 release used the former combined job.

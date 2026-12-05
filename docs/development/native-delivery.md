@@ -21,7 +21,9 @@ The only entry points are Master (`.github/workflows/ci.yml`) and Release
 (`.github/workflows/release.yml`). Master runs a Linux preflight (versions, tooling tests,
 ShellCheck, formatting and Clippy), then native tests on Ubuntu 22.04,
 24.04 and 26.04 x64. A separate Windows x64 desktop UI job validates the
-Qt adapter and QML; tag runs additionally build/test the MSI. macOS is deferred. Matrix failures do not cancel
+Qt adapter and QML. Tag releases and explicit MSI reviews also build the MSI,
+then validate that artifact in a [separately retryable installer job](windows-desktop.md).
+macOS is deferred. Matrix failures do not cancel
 other platforms. Every platform uses the pinned nextest runner with four concurrent test
 processes for workspace, no-default-feature and fixture-preparation tests,
 retains doctests, builds the CLI and exercises version/help,

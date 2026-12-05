@@ -103,6 +103,20 @@ bump, validate the candidate with the selected local checks, commit version file
 atomically push master plus that tag. They never force-push or overwrite a tag.
 Add --dry-run to preview without a bump/build/commit/tag/push; it still reads origin.
 
+For every newly created release commit, the first line is `Release MERLIN <tag>`.
+Use the exact tag including its lowercase `v`. A blank line separates the subject
+from the change details and final local validation line. Example for a patch:
+
+```text
+Release MERLIN v1.2.3
+
+- Update version metadata and the Python integration guide
+- Tests: Local checks passed; Rust tests and smokes skipped
+```
+
+The helper records full, quick or skipped local test scope after the gate runs.
+Existing tag retries reuse their original commit.
+
 A clean HEAD already published under its current tag is a no-op. Explicit --force
 with a bump mode permits another release for a rebuild/test, while retaining all
 checks. It is not Git force-push and does not bypass unpublished release recovery.

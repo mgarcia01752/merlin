@@ -8,7 +8,11 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
+import shlex
 import struct
+import subprocess
+import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -21,6 +25,49 @@ NAMESPACE = {'w': NS}
 
 
 class WindowsDesktopTests(unittest.TestCase):
+    def test_installer_job_reuses_the_checksummed_release_artifact(self):
+        """Exercise the workflow handoff and reject changed MSI bytes before installation."""
+        workflow = (ROOT / '.github/workflows/ci.yml').read_text()
+        sections = re.split(r'^  ([\w-]+):\s*$', workflow.split('\njobs:\n', 1)[1], flags=re.M)
+        jobs = dict(zip(sections[1::2], sections[2::2]))
+        build, install = jobs['windows-desktop'], jobs['windows-installer']
+        artifact = 'merlin-assets-desktop-windows-amd64'
+        self.assertIn(f'name: {artifact}\n          path: dist/windows-desktop/', build)
+        release_or_review = ("(inputs.release && github.ref_type == 'tag') || "
+                             "(github.event_name == 'workflow_dispatch' && inputs.windows_msi_review)")
+        self.assertIn(release_or_review, build)
+        self.assertIn(f'if: {release_or_review}', install)
+        self.assertIn('needs: windows-desktop', install)
+        self.assertNotIn('qt-desktop.ps1', install)
+        self.assertNotIn('test-installed.ps1', build)
+        self.assertIn(f'name: {artifact}\n          path: dist/download/{artifact}', install)
+        command = next(line.strip().removeprefix('run: ') for line in install.splitlines()
+                       if 'run: python tools/packaging/collect_release.py' in line)
+        self.assertLess(install.index(command), install.index('run: ./scripts/windows/test-installed.ps1'))
+        release = (ROOT / '.github/workflows/release.yml').read_text()
+        self.assertIn('publish:\n    needs:\n      - version\n      - validate', release)
+        self.assertIn(artifact, release)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            package = root / 'dist/download' / artifact
+            package.mkdir(parents=True)
+            name = asset_name('desktop', version(), 'windows', 'amd64', 'msi')
+            msi = package / name
+            contents = b'Windows installer fixture'
+            digest = hashlib.sha256(contents).hexdigest()
+            (package / 'SHA256SUMS').write_text(f'{digest}  {name}\n', encoding='ascii')
+            _, script, *args = shlex.split(command)
+            verify = [sys.executable, str(ROOT / script), *args]
+            destination = root / 'dist/windows-desktop'
+            msi.write_bytes(b'altered')
+            failure = subprocess.run(verify, cwd=root, capture_output=True, text=True)
+            self.assertNotEqual(failure.returncode, 0)
+            self.assertIn('checksum mismatch', failure.stderr)
+            self.assertFalse(destination.exists())
+            msi.write_bytes(contents)
+            subprocess.run(verify, cwd=root, check=True)
+            self.assertEqual((destination / name).read_bytes(), contents)
+
     def test_stable_components_upgrade_icon_and_unchecked_shortcut(self):
         """Adding a file must not change identities for existing installed paths."""
         with tempfile.TemporaryDirectory() as directory:
