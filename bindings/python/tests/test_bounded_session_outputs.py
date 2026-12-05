@@ -3,6 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Installed bounded targets: real Rust science, ownership and worker lifecycle."""
+from __future__ import annotations
+from merlin.types import JsonValue
 import gc
 import json
 import os
@@ -31,7 +33,7 @@ CONTROL_DEADLINE_SECONDS = 15
 CONTROL_POLL_SECONDS = 0.001
 
 
-def fits(test, actual, bound):
+def fits(test: unittest.TestCase, actual: common.RetainedFootprint, bound: common.RetainedFootprint) -> None:
     """Compare three Rust quantities without estimating storage in Python.
 
     Args:
@@ -45,7 +47,7 @@ def fits(test, actual, bound):
         test.assertLessEqual(value, quantities(bound)[name], name)
 
 
-def stable(value):
+def stable(value: object) -> JsonValue:
     """Exclude only execution identity and host elapsed time from science parity.
 
     Args:
@@ -60,10 +62,12 @@ def stable(value):
         if 'generation' in value and 'grant' in value:
             ignored.add('run')
         return {key: stable(child) for key, child in value.items() if key not in ignored}
-    return value
+    if value is None or isinstance(value, (str, int, float)):
+        return value
+    raise TypeError(f"Unexpected native report value: {type(value).__name__}")
 
 
-def preview_request(file=False):
+def preview_request(file: bool = False) -> tuple[ds.TransmitterPreviewRequest, ds.SourceInput]:
     """Prepare the original catalog and one passive source through Rust.
 
     Args:
@@ -79,7 +83,9 @@ def preview_request(file=False):
 
 
 class BoundedSessionOutputTests(unittest.TestCase):
-    def test_downstream_dimensions_reject_before_control_and_preserve_complete_science(self):
+    """Check native output budgeting, worker cancellation and reuse in both directions."""
+    def test_downstream_dimensions_reject_before_control_and_preserve_complete_science(self) -> None:
+        """Reject insufficient downstream capacity before a control can claim the run."""
         _, request = prepare(observed=True)
         bound = request.result_retained_bound()
         before = request.settings
@@ -103,14 +109,16 @@ class BoundedSessionOutputTests(unittest.TestCase):
         gc.collect()
         self.assertEqual((output.input_summary(), output.fec_recovery()), snapshot)
 
-    def test_downstream_bounded_worker_keeps_gil_busy_and_cancel_contracts(self):
+    def test_downstream_bounded_worker_keeps_gil_busy_and_cancel_contracts(self) -> None:
+        """Keep the interpreter responsive during bounded downstream execution and cancellation."""
         _, request = prepare(observed=True)
         bound = request.result_retained_bound()
         control = ds.FullLoopControl()
         control.pause()
         results, failures = [], []
 
-        def run():
+        def run() -> None:
+            """Collect the bounded worker outcome or its exception on the background thread."""
             try:
                 results.append(request.run_bounded(bound, control))
             except BaseException as failure:
@@ -136,11 +144,14 @@ class BoundedSessionOutputTests(unittest.TestCase):
         self.assertEqual(results[0].report()['status'], 'cancelled')
         fits(self, results[0].retained_footprint(), bound)
 
-    def test_upstream_dimensions_reject_and_restore_idle_session_lease(self):
+    def test_upstream_dimensions_reject_and_restore_idle_session_lease(self) -> None:
+        """Release the upstream session lease after capacity rejection."""
         simulation = configured(observed=True)
         bound = simulation.batch_report_retained_bound()
         before = quantities(simulation.retained_footprint())
-        original = simulation.document().original_bytes()
+        admitted = simulation.document()
+        assert admitted is not None
+        original = admitted.original_bytes()
         for name, value in quantities(bound).items():
             self.assertGreater(value, 0)
             control = us.RunControl()
@@ -151,7 +162,9 @@ class BoundedSessionOutputTests(unittest.TestCase):
             self.assertEqual(rejected.exception.code, common.ErrorCode.ResourceLimit)
             self.assertEqual(control.progress_json(), progress)
             self.assertEqual(quantities(simulation.retained_footprint()), before)
-            self.assertEqual(simulation.document().original_bytes(), original)
+            current = simulation.document()
+            assert current is not None
+            self.assertEqual(current.original_bytes(), original)
         legacy = simulation.run()
         output = simulation.run_with_control_bounded(us.RunControl(), bound)
         fits(self, output.retained_footprint(), bound)
@@ -161,7 +174,8 @@ class BoundedSessionOutputTests(unittest.TestCase):
         gc.collect()
         self.assertEqual(output.to_json(), report)
 
-    def test_upstream_bounded_worker_keeps_gil_busy_cancel_and_reusable_session(self):
+    def test_upstream_bounded_worker_keeps_gil_busy_cancel_and_reusable_session(self) -> None:
+        """Reuse the upstream session after cancelling a bounded worker."""
         simulation = configured(observed=True)
         bound = simulation.batch_report_retained_bound()
         before = quantities(simulation.retained_footprint())
@@ -169,7 +183,8 @@ class BoundedSessionOutputTests(unittest.TestCase):
         control.pause()
         results, failures = [], []
 
-        def run():
+        def run() -> None:
+            """Collect the bounded worker outcome or its exception on the background thread."""
             try:
                 results.append(simulation.run_with_control_bounded(control, bound))
             except BaseException as failure:
@@ -196,7 +211,8 @@ class BoundedSessionOutputTests(unittest.TestCase):
         fits(self, results[0].retained_footprint(), bound)
         self.assertEqual(quantities(simulation.retained_footprint()), before)
 
-    def test_preview_exact_bound_rejection_precancel_and_original_source(self):
+    def test_preview_exact_bound_rejection_precancel_and_original_source(self) -> None:
+        """Preserve the original preview source across capacity rejection and precancellation."""
         request, source = preview_request(file=True)
         bound = request.preview_retained_bound()
         self.assertEqual(bound.ordered_entries, 0)
@@ -223,7 +239,8 @@ class BoundedSessionOutputTests(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get('MERLIN_BOUNDED_SESSION_REFERENCE'),
                          'Separate current Rust-process bound/science reference required')
-    def test_all_bounded_products_match_separate_rust_process(self):
+    def test_all_bounded_products_match_separate_rust_process(self) -> None:
+        """Compare accepted bounded products to a separately executed Rust reference."""
         reference = json.loads(Path(os.environ['MERLIN_BOUNDED_SESSION_REFERENCE']).read_text())
         self.assertEqual(tuple(map(len, (reference['downstream'], reference['upstream'],
                                          reference['transmitter']))), (8, 8, 2))
@@ -244,17 +261,17 @@ class BoundedSessionOutputTests(unittest.TestCase):
         for case in reference['upstream']:
             simulation = configured(case['spacing'], case['observed'])
             bound = simulation.batch_report_retained_bound()
-            control = us.RunControl()
+            upstream_control = us.RunControl()
             if case['cancelled']:
-                control.cancel()
-            report = simulation.run_with_control_bounded(control, bound)
+                upstream_control.cancel()
+            report = simulation.run_with_control_bounded(upstream_control, bound)
             self.assertEqual(quantities(bound), case['bound'])
             self.assertEqual(quantities(report.retained_footprint()), case['actual'])
             self.assertEqual(stable(json.loads(report.to_json())), stable(case['report']))
         for case in reference['transmitter']:
-            request, _ = preview_request(case['file'])
-            bound = request.preview_retained_bound()
-            preview = request.generate_bounded(bound)
+            preview_input, _ = preview_request(case['file'])
+            bound = preview_input.preview_retained_bound()
+            preview = preview_input.generate_bounded(bound)
             self.assertEqual(quantities(bound), case['bound'])
             self.assertEqual(quantities(preview.retained_footprint()), case['actual'])
             self.assertEqual(preview.info(), case['info'])

@@ -4,6 +4,8 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Guard compiler inventory against wildcard, trait and stale-file omissions."""
+from __future__ import annotations
+from audit_types import RustInventory, RustExport, RustMethod
 from pathlib import Path
 import json
 import tempfile
@@ -16,7 +18,7 @@ from rust_api_inventory import inventory, main, resolve_reexport_owners
 class RustdocExportTests(unittest.TestCase):
     """Use independent minimal rustdoc shapes to verify public export discovery."""
 
-    def common_facade(self, root):
+    def common_facade(self, root: Path) -> tuple[RustInventory, Path, Path, Path]:
         """Prepare a source-less inline facade trait and its original compiler page.
 
         Args:
@@ -47,7 +49,7 @@ class RustdocExportTests(unittest.TestCase):
         data = {'common': inventory('merlin::common', facade / 'index.html', docs)}
         return data, source, docs, page
 
-    def test_inline_common_facade_without_source_uses_exact_original_trait_docs(self):
+    def test_inline_common_facade_without_source_uses_exact_original_trait_docs(self) -> None:
         """The raw merlin_api origin avoids resolving back to the facade itself."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -59,7 +61,7 @@ class RustdocExportTests(unittest.TestCase):
             self.assertEqual(method['reexport_origin'], 'merlin_api::Cancellation')
             self.assertEqual(method['rustdoc'], 'merlin/common/trait.Cancellation.html')
 
-    def test_inline_common_facade_rejects_imports_in_other_or_nested_modules(self):
+    def test_inline_common_facade_rejects_imports_in_other_or_nested_modules(self) -> None:
         """Same-named imports outside the exact inline module never prove origin."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -79,7 +81,7 @@ class RustdocExportTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'compiler inventory'):
                 resolve_reexport_owners(data, root, docs)
 
-    def test_inline_common_facade_rejects_ambiguous_import_and_compiler_sources(self):
+    def test_inline_common_facade_rejects_ambiguous_import_and_compiler_sources(self) -> None:
         """Neither source imports nor same-export compiler pages may be guessed."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -100,7 +102,7 @@ class RustdocExportTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'compiler inventory'):
                 resolve_reexport_owners(data, root, docs)
 
-    def test_inline_common_facade_rejects_signature_kind_and_missing_source_drift(self):
+    def test_inline_common_facade_rejects_signature_kind_and_missing_source_drift(self) -> None:
         """An exact import still requires the original compiler kind/signature/source."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -122,7 +124,7 @@ class RustdocExportTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'kind/identity'):
                 resolve_reexport_owners(data, root, docs)
 
-    def project_facade(self, root, exposed_name='Project'):
+    def project_facade(self, root: Path, exposed_name: str = 'Project') -> tuple[Path, Path]:
         """Prepare compiler constructor spellings over one proven nominal import.
 
         Args:
@@ -155,7 +157,7 @@ class RustdocExportTests(unittest.TestCase):
             '-&gt; Result&lt;Self, ProjectError&gt;</h4>')
         return docs, page
 
-    def test_nominal_constructor_self_spelling_keeps_both_compiler_signatures(self):
+    def test_nominal_constructor_self_spelling_keeps_both_compiler_signatures(self) -> None:
         """A concrete facade return and canonical Self both remain exact compiler evidence."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -169,7 +171,7 @@ class RustdocExportTests(unittest.TestCase):
             self.assertEqual(method['source_file'], 'crates/pnm-input/src/project/mod.rs')
             self.assertEqual(method['reexport_origin'], 'pnm_input::project::Project')
 
-    def test_nominal_alias_constructor_uses_only_its_proven_original_type(self):
+    def test_nominal_alias_constructor_uses_only_its_proven_original_type(self) -> None:
         """An explicit public alias has the same Self identity without losing either spelling."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -183,7 +185,7 @@ class RustdocExportTests(unittest.TestCase):
                              'pub fn from_bytes(bytes: &[u8]) -> Result<Self, ProjectError>')
             self.assertEqual(method['reexport_origin'], 'pnm_input::project::Project')
 
-    def test_nominal_signature_equivalence_rejects_other_types_namespaces_and_parameters(self):
+    def test_nominal_signature_equivalence_rejects_other_types_namespaces_and_parameters(self) -> None:
         """Only whole nominal tokens change; all other compiler signature text must agree."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -205,7 +207,7 @@ class RustdocExportTests(unittest.TestCase):
                     self.assertEqual(method['signature'], signature)
                     self.assertNotIn('reexport_canonical_signature', method)
 
-    def test_main_discovers_adapter_reexports_from_the_actual_common_facade(self):
+    def test_main_discovers_adapter_reexports_from_the_actual_common_facade(self) -> None:
         """A neutral leaf alone cannot enumerate additional facade-owned public exports."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -228,7 +230,7 @@ class RustdocExportTests(unittest.TestCase):
             self.assertEqual(common[0]['methods'][0]['operation'], 'merlin::common::Project::direction')
             self.assertEqual(common[0]['methods'][0]['source_file'], 'crates/pnm-input/src/project/mod.rs')
 
-    def test_compiler_explicit_rename_preserves_public_name_and_canonical_method_owner(self):
+    def test_compiler_explicit_rename_preserves_public_name_and_canonical_method_owner(self) -> None:
         """A compiler pub-use alias names the caller API; origin names are not extra exports."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -247,7 +249,7 @@ class RustdocExportTests(unittest.TestCase):
             self.assertEqual(inventory('public',root / 'index.html',root)[0]['export'],
                              'public::Original')
 
-    def test_glob_keeps_namespace_modules_extend_it_and_stale_items_are_absent(self):
+    def test_glob_keeps_namespace_modules_extend_it_and_stale_items_are_absent(self) -> None:
         """A wildcard imports items directly; an actual module adds one component."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -264,7 +266,7 @@ class RustdocExportTests(unittest.TestCase):
             self.assertEqual([row["export"] for row in rows], ["public::Value", "public::nested::Other"])
             self.assertEqual(rows[0]["methods"][0]["signature"], "pub fn new(value: usize) -> Self")
 
-    def test_macro_generated_methods_and_required_trait_declarations_are_complete(self):
+    def test_macro_generated_methods_and_required_trait_declarations_are_complete(self) -> None:
         """Expanded methods count once; private and implicit trait methods do not."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -289,7 +291,7 @@ class RustdocExportTests(unittest.TestCase):
             self.assertEqual(rows[0]["methods"][0]["source_file"], "crates/ofdm/src/api/units.rs")
             self.assertEqual(len(rows[1]["methods"]), 1)
 
-    def test_free_functions_keep_one_name_and_missing_current_targets_fail(self):
+    def test_free_functions_keep_one_name_and_missing_current_targets_fail(self) -> None:
         """A missing linked function fails instead of falling back to stale files."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -301,17 +303,18 @@ class RustdocExportTests(unittest.TestCase):
             self.assertEqual(rows[0]["methods"][0]["operation"], "public::load")
             self.assertEqual(rows[0]["methods"][0]["signature"], "pub fn load(bytes: &[u8]) -> Result<Value, Error>")
 
-    def test_external_reexport_without_source_links_uses_exact_origin_not_type_name(self):
+    def test_external_reexport_without_source_links_uses_exact_origin_not_type_name(self) -> None:
         """Two same-named PHY types remain distinct when rustdoc omits source links."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             source = root / 'crates/pnm-input/src/upstream/mod.rs'
             source.parent.mkdir(parents=True)
             source.write_text('pub use docsis_ofdma::api::{ApiError, ApiResult};\n')
-            def item(export, owner):
+            def item(export: str, owner: str | None) -> RustExport:
+                """Build Rustdoc inventory data for the selected export and implementation owner."""
                 return {'export': export, 'kind': 'enum', 'methods': [
                     {'operation': export + '::code', 'signature': 'pub fn code(&self) -> Code', 'source_file': owner}]}
-            data = {'downstream': [item('merlin::downstream::ApiError', 'crates/ofdm/src/api/error.rs')],
+            data: RustInventory = {'downstream': [item('merlin::downstream::ApiError', 'crates/ofdm/src/api/error.rs')],
                     'upstream': [item('merlin::upstream::ApiError', 'crates/ofdma/src/api/error.rs')],
                     'native-input': [item('pnm_input::upstream::ApiError', None)]}
             resolve_reexport_owners(data, root)
@@ -323,7 +326,7 @@ class RustdocExportTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'unique explicit source'):
                 resolve_reexport_owners(data, root)
 
-    def test_explicit_scientific_reexport_resolves_canonical_compiler_owner_and_rejects_drift(self):
+    def test_explicit_scientific_reexport_resolves_canonical_compiler_owner_and_rejects_drift(self) -> None:
         """Only the declared module and exact compiler signature establish provenance."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -336,8 +339,8 @@ class RustdocExportTests(unittest.TestCase):
             (module / 'index.html').write_text('<a class="enum" href="enum.CaptureScope.html" title="enum owner::CaptureScope">CaptureScope</a>')
             page = module / 'enum.CaptureScope.html'
             page.write_text('<a class="src" href="../../../src/docsis_ofdm_fec/signal_processing/rxmer_designer/config.rs.html#10">Source</a><h4 class="code-header">pub fn validate(&amp;self) -&gt; Result&lt;(), Error&gt;</h4>')
-            method = {'operation': 'pnm_input::CaptureScope::validate', 'signature': 'pub fn validate(&self) -> Result<(), Error>', 'source_file': None}
-            data = {'native-input': [{'export': 'pnm_input::CaptureScope', 'kind': 'enum', 'methods': [method]}]}
+            method: RustMethod = {'operation': 'pnm_input::CaptureScope::validate', 'signature': 'pub fn validate(&self) -> Result<(), Error>', 'source_file': None}
+            data: RustInventory = {'native-input': [{'export': 'pnm_input::CaptureScope', 'kind': 'enum', 'methods': [method]}]}
             resolve_reexport_owners(data, root, docs)
             self.assertEqual(method['source_file'], 'crates/ofdm/src/signal_processing/rxmer_designer/config.rs')
             self.assertEqual(method['reexport_origin'], 'docsis_ofdm_fec::signal_processing::rxmer_designer::CaptureScope')
@@ -349,19 +352,19 @@ class RustdocExportTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'unique explicit source'):
                 resolve_reexport_owners(data, root, docs)
 
-    def test_two_explicit_import_origins_never_choose_a_same_named_type(self):
+    def test_two_explicit_import_origins_never_choose_a_same_named_type(self) -> None:
         """Ambiguous explicit imports reject instead of guessing source ownership."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             source = root / 'crates/pnm-input/src/lib.rs'
             source.parent.mkdir(parents=True)
             source.write_text('pub use docsis_ofdm_fec::api::{ApiError}; pub use docsis_ofdma::api::{ApiError};')
-            data = {'native-input': [{'export': 'pnm_input::ApiError', 'kind': 'enum', 'methods': [
+            data: RustInventory = {'native-input': [{'export': 'pnm_input::ApiError', 'kind': 'enum', 'methods': [
                 {'operation': 'pnm_input::ApiError::code', 'signature': 'pub fn code(&self) -> Code', 'source_file': None}]}]}
             with self.assertRaisesRegex(ValueError, 'unique explicit source'):
                 resolve_reexport_owners(data, root)
 
-    def test_compiler_linked_primitive_alias_allows_exact_expansion_but_not_type_drift(self):
+    def test_compiler_linked_primitive_alias_allows_exact_expansion_but_not_type_drift(self) -> None:
         """Rustdoc may expand an imported alias; only its actual declaration resolves it."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -377,8 +380,8 @@ class RustdocExportTests(unittest.TestCase):
             types.mkdir()
             alias = types / 'type.FrequencyHz.html'
             alias.write_text('<pre class="item-decl">pub type FrequencyHz = u32;</pre>')
-            method = {'operation': 'pnm_input::RippleSpacing::frequency_hz', 'signature': 'pub fn frequency_hz(&self) -> u32', 'source_file': None}
-            data = {'native-input': [{'export': 'pnm_input::RippleSpacing', 'kind': 'enum', 'methods': [method]}]}
+            method: RustMethod = {'operation': 'pnm_input::RippleSpacing::frequency_hz', 'signature': 'pub fn frequency_hz(&self) -> u32', 'source_file': None}
+            data: RustInventory = {'native-input': [{'export': 'pnm_input::RippleSpacing', 'kind': 'enum', 'methods': [method]}]}
             resolve_reexport_owners(data, root, docs)
             self.assertEqual(method['source_file'], 'crates/ofdm/src/signal_processing/rxmer_designer.rs')
             method['source_file'] = None

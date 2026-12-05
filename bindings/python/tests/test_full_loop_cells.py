@@ -3,6 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Installed receiver selections keep actual scientific populations separate from display caps."""
+from __future__ import annotations
+from merlin.types import JsonValue
 import json
 import math
 import os
@@ -14,12 +16,15 @@ import merlin.downstream as m
 from test_full_loop import request
 
 
-def query(**values):
+def query(**values: JsonValue) -> m.FullLoopCellQuery:
+    """Build a cell selector with the specified coordinate and retention bounds."""
     return m.FullLoopCellQuery.from_json(json.dumps(values).encode())
 
 
 class FullLoopCellTests(unittest.TestCase):
-    def test_actual_pairings_all_selected_metrics_and_owned_query_parameters(self):
+    """Inspect selected native symbol pairs and soft decisions in original cell coordinates."""
+    def test_actual_pairings_all_selected_metrics_and_owned_query_parameters(self) -> None:
+        """Verify matched-cell metrics and ownership of the query parameters."""
         self.assertIs(merlin.FullLoopCellQuery, m.FullLoopCellQuery)
         result = request().run()
         selected = query(count=5)
@@ -44,7 +49,8 @@ class FullLoopCellTests(unittest.TestCase):
         view['cells'][0]['after_equalization'] = [99, 99]
         self.assertNotEqual(result.qam(query(count=1))['cells'][0]['after_equalization'], [99, 99])
 
-    def test_all_actual_roles_decisions_and_cell_soft_values_keep_reference_coordinates(self):
+    def test_all_actual_roles_decisions_and_cell_soft_values_keep_reference_coordinates(self) -> None:
+        """Preserve source coordinates across cell roles, decisions and soft observations."""
         result = request().run()
         for stream in ['payload', 'ncp', 'plc_data', 'plc_preamble', 'continuous_pilots', 'scattered_pilots']:
             with self.subTest(stream=stream):
@@ -67,7 +73,8 @@ class FullLoopCellTests(unittest.TestCase):
                     self.assertEqual(decisions['llr_statistics']['count'], 0)
         self.assertEqual(result.report()['summary']['comparison']['bit_errors'], 0)
 
-    def test_absent_filtered_invalid_and_bounded_views_never_create_history(self):
+    def test_absent_filtered_invalid_and_bounded_views_never_create_history(self) -> None:
+        """Return only data present in the retained window after filtering."""
         for data in [b'{', b'{"unknown":1}', b'{"stream":"unknown"}', b'{"modulation_order":8}',
                      b'{"first_bin":8192}', b'{"first_symbol":3,"last_symbol":2}',
                      b'{"count":2049}', b' ' * 4097]:
@@ -94,20 +101,25 @@ class FullLoopCellTests(unittest.TestCase):
             result.qam(query(start=2**64-1))
 
     @unittest.skipUnless(os.environ.get('MERLIN_FULL_LOOP_PARITY'), 'Direct Rust process reference required')
-    def test_direct_rust_process_selected_cells_metrics_and_decisions_match(self):
+    def test_direct_rust_process_selected_cells_metrics_and_decisions_match(self) -> None:
+        """Compare selected cells and demapper decisions with the Rust oracle."""
         expected = json.loads(Path(os.environ['MERLIN_FULL_LOOP_PARITY']).read_text())['cells']
         result = request().run()
 
-        def compare(actual, reference):
+        def compare(actual: object, reference: object) -> None:
+            """Compare nested cell observations to the independently produced native record."""
             if isinstance(reference, dict):
+                assert isinstance(actual, dict)
                 self.assertEqual(actual.keys(), reference.keys())
                 for key in reference:
                     compare(actual[key], reference[key])
             elif isinstance(reference, list):
+                assert isinstance(actual, list)
                 self.assertEqual(len(actual), len(reference))
                 for a, b in zip(actual, reference):
                     compare(a, b)
             elif isinstance(reference, float):
+                assert isinstance(actual, (float, int))
                 self.assertTrue(math.isclose(actual, reference, rel_tol=1e-10, abs_tol=1e-10), (actual, reference))
             else:
                 self.assertEqual(actual, reference)

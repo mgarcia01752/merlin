@@ -28,7 +28,7 @@ MAX_RUNTIME_MS = 300_000
 BER_FORMAT = ".3e"
 
 
-def main():
+def main() -> None:
     """Run the bounded fixture and print independently owned Rust FEC results.
 
     Returns:
@@ -76,8 +76,8 @@ def main():
         print("Total:", report.fec.total_codewords.value)
         print("Corrected:", report.fec.corrected_codewords.value)
         print("Uncorrectable:", report.fec.uncorrectable_codewords.value)
-        print("BER:", format(report.profile.post_fec_ber.value, BER_FORMAT)
-              if report.profile.post_fec_ber is not None else "unavailable")
+        ber = report.profile.post_fec_ber if report.profile is not None else None
+        print("BER:", format(ber.value, BER_FORMAT) if ber is not None else "unavailable")
 
 
 if __name__ == "__main__":

@@ -41,7 +41,7 @@ INTERLEAVER_DEPTH = 16
 BER_FORMAT = ".3e"
 
 
-def main():
+def main() -> None:
     """Load the designed original, then explicitly run each captured profile.
 
     Returns:
@@ -106,7 +106,7 @@ def main():
             print("Total:", report.fec.total_codewords.value)
             print("Corrected:", report.fec.corrected_codewords.value)
             print("Uncorrectable:", report.fec.uncorrectable_codewords.value)
-            ber = report.profile.post_fec_ber
+            ber = report.profile.post_fec_ber if report.profile is not None else None
             print("BER:", format(ber.value, BER_FORMAT) if ber is not None else "unavailable")
     print(f"Total experiment wall time: {perf_counter() - started:.3f} seconds")
 

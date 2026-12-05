@@ -13,7 +13,9 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 class ConfiguredRxmerExportTests(TestCase):
-    def test_native_export_preserves_both_master_inputs_and_fails_on_collision(self):
+    """Verify exported CMTS RxMER bytes against the accepted upstream sources."""
+    def test_native_export_preserves_both_master_inputs_and_fails_on_collision(self) -> None:
+        """Export original CMTS inputs and refuse to overwrite a prior export."""
         directory = ROOT / "examples/workbench/upstream/full-width-iuc-performance"
         for spacing in (25, 50):
             master = json.loads((directory / f"{spacing}khz/master.merlin.json").read_text())
@@ -35,7 +37,8 @@ class ConfiguredRxmerExportTests(TestCase):
             with self.assertRaises(ApiError):
                 ConfiguredRxmerExport.from_measured(accepted, 0)
 
-    def test_materialized_model_selects_one_individual_source(self):
+    def test_materialized_model_selects_one_individual_source(self) -> None:
+        """Resolve a materialized model to its selected source identity."""
         wire = (ROOT / "examples/cli/upstream/us-synthetic-playback.json").read_bytes()
         configuration = ConfigurationDocument.from_json(wire)
         target = json.loads(wire)["simulation"]["synthetic_rxmer"]

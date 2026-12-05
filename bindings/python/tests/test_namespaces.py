@@ -22,7 +22,8 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 class NamespaceImports(unittest.TestCase):
-    def test_installed_imports_and_legacy_identity(self):
+    """Exercise installed namespace discovery, legacy imports and common cancellation."""
+    def test_installed_imports_and_legacy_identity(self) -> None:
         """Real files load outside the checkout and old classes retain identity."""
         native = merlin._native
         self.assertTrue(Path(native.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()))
@@ -46,7 +47,7 @@ class NamespaceImports(unittest.TestCase):
         self.assertIsNone(missing.exception.field)
         self.assertIsNone(missing.exception.offset)
 
-    def test_discovery_and_typing_payload(self):
+    def test_discovery_and_typing_payload(self) -> None:
         """Installed files expose real import specs, discovery and PEP561 metadata."""
         package = Path(merlin.__file__).parent
         discovered = {entry.name for entry in pkgutil.iter_modules(merlin.__path__)}
@@ -62,7 +63,7 @@ class NamespaceImports(unittest.TestCase):
         self.assertEqual(len(binaries), 1)
         self.assertTrue(binaries[0].name.startswith('_native.'))
 
-    def test_common_control_bridge(self):
+    def test_common_control_bridge(self) -> None:
         """Cancelling the common token releases a real paused native worker."""
         shared = common.RunControl()
         control = upstream.RunControl(cancellation=shared)
@@ -73,7 +74,8 @@ class NamespaceImports(unittest.TestCase):
         session.configure_json((ROOT / 'examples/cli/upstream/us-50khz.json').read_bytes())
         reports = []
         failures = []
-        def run():
+        def run() -> None:
+            """Capture the result of the upstream run wrapped by a common cancellation token."""
             try:
                 reports.append(session.run_with_control(control))
             except BaseException as failure:
@@ -100,7 +102,7 @@ class NamespaceImports(unittest.TestCase):
         upstream.RunControl(another).cancel()
         self.assertTrue(another.is_cancelled())
 
-    def test_stub_signatures_and_root_alias(self):
+    def test_stub_signatures_and_root_alias(self) -> None:
         """Declarations preserve every parameter/default of callable native exports."""
         for module, name in [(merlin, '__init__.pyi'), (upstream, 'upstream.pyi')]:
             tree = ast.parse(Path(merlin.__file__).with_name(name).read_text())

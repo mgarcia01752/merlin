@@ -15,7 +15,7 @@ from update_integration_doc import DOCUMENT, INPUTS, ROOT, render, update
 class IntegrationDocumentTests(unittest.TestCase):
     """Exercise only disposable inputs; never invoke network or repository Git."""
 
-    def setUp(self):
+    def setUp(self) -> None:
         """Copy the minimum production inputs into a disposable directory."""
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
@@ -25,7 +25,7 @@ class IntegrationDocumentTests(unittest.TestCase):
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / name, target)
 
-    def set_version(self, version):
+    def set_version(self, version: str) -> None:
         """Set a matching synthetic package and source version in the fixture."""
         previous = (self.root / 'VERSION').read_text().strip()
         (self.root / 'VERSION').write_text(version + '\n')
@@ -33,7 +33,7 @@ class IntegrationDocumentTests(unittest.TestCase):
         manifest.write_text(manifest.read_text().replace(
             f'version = "{previous}"', f'version = "{version}"', 1))
 
-    def test_check_is_read_only_and_writes_are_idempotent(self):
+    def test_check_is_read_only_and_writes_are_idempotent(self) -> None:
         """Stale checks never create/replace output; unchanged writes retain mtime."""
         target = self.root / DOCUMENT
         self.assertTrue(update(self.root))
@@ -46,7 +46,7 @@ class IntegrationDocumentTests(unittest.TestCase):
         self.assertTrue(update(self.root))
         self.assertEqual(target.read_text(), 'stale user edit\n')
 
-    def test_versions_refresh_every_install_pin_without_claiming_publication(self):
+    def test_versions_refresh_every_install_pin_without_claiming_publication(self) -> None:
         """Patch/minor/major changes update pins and preserve honest asset status."""
         for version in ('1.2.3', '1.3.0', '2.0.0'):
             self.set_version(version)
@@ -60,7 +60,7 @@ class IntegrationDocumentTests(unittest.TestCase):
             self.assertNotIn('{{VERSION}}', text)
             self.assertEqual(text, render(self.root))
 
-    def test_invalid_metadata_and_tokens_preserve_existing_document(self):
+    def test_invalid_metadata_and_tokens_preserve_existing_document(self) -> None:
         """Reject drift and invalid templates before any output mutation."""
         update(self.root, write=True)
         original = (self.root / DOCUMENT).read_bytes()
@@ -77,7 +77,7 @@ class IntegrationDocumentTests(unittest.TestCase):
             update(self.root, write=True)
         self.assertEqual((self.root / DOCUMENT).read_bytes(), original)
 
-    def test_redirected_output_and_inputs_are_rejected(self):
+    def test_redirected_output_and_inputs_are_rejected(self) -> None:
         """Never follow symlinks when reading generator inputs or replacing output."""
         update(self.root, write=True)
         original = (self.root / DOCUMENT).read_bytes()

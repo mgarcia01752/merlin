@@ -15,7 +15,8 @@ FIXTURE = ROOT / "examples/measurements/downstream/single-channel/rxmer.json"
 
 
 class RxmerExportTests(unittest.TestCase):
-    def test_shared_conversion_guards_and_lossless_json(self):
+    """Export accepted downstream RxMER and verify the returned bytes and provenance."""
+    def test_shared_conversion_guards_and_lossless_json(self) -> None:
         """Verify Rust numeric anchors, null preservation and no-clobber saves."""
         document = json.loads(FIXTURE.read_text())
         # Independent anchors: range endpoints, half-quarter ties and missing data.

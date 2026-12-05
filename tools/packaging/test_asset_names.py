@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Release filename, updater compatibility and native package contracts."""
+from __future__ import annotations
 import hashlib
 from pathlib import Path
 import shutil
@@ -21,7 +22,7 @@ import package as portable
 class AssetNameTests(unittest.TestCase):
     """Canonical names preserve existing package identities and updater access."""
 
-    def test_component_version_platform_architecture_order(self):
+    def test_component_version_platform_architecture_order(self) -> None:
         """Every prepared format uses the same fields and canonical CPU names."""
         for role, target, arch, extension, expected in [
             ('desktop', 'ubuntu22.04', 'amd64', 'deb', 'merlin-desktop_0.1.5_ubuntu22.04_amd64.deb'),
@@ -40,7 +41,7 @@ class AssetNameTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 asset_name(*arguments)
 
-    def test_legacy_desktop_copy_is_identical_checksummed_and_never_clobbered(self):
+    def test_legacy_desktop_copy_is_identical_checksummed_and_never_clobbered(self) -> None:
         """Old updaters receive the exact canonical bytes through a distinct name."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -58,7 +59,7 @@ class AssetNameTests(unittest.TestCase):
             self.assertEqual(alias.read_bytes(), b'identical package bytes')
             self.assertEqual(legacy_desktop_name('0.1.5'), alias.name)
 
-    def test_linux_portable_archive_uses_canonical_name_and_checksum(self):
+    def test_linux_portable_archive_uses_canonical_name_and_checksum(self) -> None:
         """Build a tiny archive and enforce both payload directory and asset name."""
         import tarfile
         with tempfile.TemporaryDirectory() as directory:
@@ -66,7 +67,8 @@ class AssetNameTests(unittest.TestCase):
             binary = root / 'ofdm-fec'
             binary.write_bytes(b'not executed')
             output = root / 'assets'
-            def stage_fixture(source, destination):
+            def stage_fixture(source: Path, destination: Path) -> Path:
+                """Create the minimal staged payload needed to check release asset naming."""
                 destination.mkdir()
                 (destination / 'fixture').write_bytes(source.read_bytes())
                 return destination
@@ -81,7 +83,7 @@ class AssetNameTests(unittest.TestCase):
             self.assertIn(name, (output / 'SHA256SUMS').read_text())
 
     @unittest.skipUnless(shutil.which('dpkg-deb'), 'Native Debian tools unavailable')
-    def test_cli_deb_filename_changes_without_renaming_installed_package(self):
+    def test_cli_deb_filename_changes_without_renaming_installed_package(self) -> None:
         """Build and inspect a tiny native DEB without installing or executing it."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

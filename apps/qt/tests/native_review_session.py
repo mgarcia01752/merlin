@@ -1,6 +1,9 @@
 # Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: GPL-3.0-only
 """Launch a native MERLIN review in an isolated profile and read bounded event records."""
+from __future__ import annotations
+from collections.abc import Iterator, Sequence
+from typing import BinaryIO
 from contextlib import contextmanager
 import os
 from pathlib import Path
@@ -14,7 +17,7 @@ from full_width_review import (
 )
 
 
-def records(reader, process, deadline):
+def records(reader: BinaryIO, process: subprocess.Popen[bytes], deadline: float) -> Iterator[tuple[str, str]]:
     """Yield complete marker/data pairs until the native desktop exits or the deadline expires."""
     pending = b""
     while time.monotonic() < deadline:
@@ -37,7 +40,7 @@ def records(reader, process, deadline):
 
 
 @contextmanager
-def session(command, output, duration):
+def session(command: Sequence[str | Path], output: Path, duration: float) -> Iterator[tuple[subprocess.Popen[bytes], NativePicker, Iterator[tuple[str, str]]]]:
     """Run a native X11 window and its file choosers, preserving stdout/stderr and cleanup."""
     if not os.environ.get("DISPLAY"):
         raise ValueError("Use a private X display such as xvfb-run -a")

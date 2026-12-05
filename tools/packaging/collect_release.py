@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Verify native artifact checksums and collect assets without silent name collisions."""
+from collections.abc import Sequence
 import argparse
 import hashlib
 import re
@@ -12,7 +13,8 @@ from pathlib import Path
 from common import checksums
 
 
-def collect(source, destination, expected_artifacts=None):
+def collect(source: Path, destination: Path, expected_artifacts: Sequence[str] | None = None) -> None:
+    """Verify artifact checksums and collect outputs into a new release directory."""
     manifests=sorted(source.glob("*/SHA256SUMS"))
     if expected_artifacts is not None and {path.parent.name for path in manifests} != set(expected_artifacts):
         raise ValueError("Expected native platform artifacts are missing or unexpected")

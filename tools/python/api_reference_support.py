@@ -4,8 +4,83 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Inspect native public API metadata and adapt Rust docstrings for Sphinx."""
+from __future__ import annotations
+from collections.abc import Sequence
+from types import ModuleType, BuiltinFunctionType, SimpleNamespace
 import inspect
 import re
+
+from typing import Literal, TypedDict
+
+
+class NativeOperation(TypedDict):
+    """Name, access kind and inspected signature of one exported class member."""
+
+    name: str
+    kind: Literal["constructor", "method", "property", "constant"]
+    signature: str | None
+
+
+class NativeClass(TypedDict):
+    """An installed class and its actual constructor, member and operation inventory."""
+
+    name: str
+    canonical_name: str
+    module: str
+    signature: str | None
+    constructible: bool
+    members: list[str]
+    operations: list[NativeOperation]
+
+
+class NativeFunction(TypedDict):
+    """A callable exposed by the installed extension and the namespace exporting it."""
+
+    namespace: str
+    name: str
+    kind: Literal["function"]
+    canonical_name: str
+    module: str
+    signature: str
+
+
+class LegacyCompatibility(TypedDict):
+    """The previously recorded release inventory and number of preserved class exports."""
+
+    inventory_sha256: str
+    preserved_class_exports: int
+    scope: str
+
+
+class _InventoryProvenance(TypedDict, total=False):
+    """Digest added after the documentation builder verifies the installed binary."""
+
+    native_sha256: str
+    scope: str
+    legacy_compatibility: LegacyCompatibility
+
+
+class NativeInventory(_InventoryProvenance):
+    """The classes and functions exported by a particular installed release."""
+
+    version: str
+    native_artifact: str
+    classes: list[NativeClass]
+    root_class_names: list[str]
+    namespaces: dict[str, list[NativeClass]]
+    functions: list[NativeFunction]
+
+
+class ReferenceEntry(TypedDict):
+    """One documented import, its generated page and the canonical target of any alias."""
+
+    full_name: str
+    page: str
+    item: NativeClass | NativeFunction
+    module: str
+    target_page: str
+    target_name: str
+
 
 # Convert Rust inline code to reStructuredText literals, matching a single
 # backtick-delimited nonempty span anywhere in a doc line. For example `path`
@@ -15,7 +90,7 @@ SECTIONS = {"# Arguments": "Parameters", "# Returns": "Returns",
             "# Errors": "Raises", "# Panics": "Panics"}
 
 
-def public_exports(module):
+def public_exports(module: ModuleType | SimpleNamespace) -> tuple[list[tuple[str, type]], list[tuple[str, BuiltinFunctionType]]]:
     """Read public class and native module-function identities without executing them.
 
     Args:
@@ -44,7 +119,7 @@ def public_exports(module):
     return sorted(classes), sorted(functions)
 
 
-def public_members(value):
+def public_members(value: type) -> list[str]:
     """Read explicit class descriptors without evaluating instance getters.
 
     Args:
@@ -57,7 +132,7 @@ def public_members(value):
                   if not name.startswith("_") or name in protocols)
 
 
-def public_operations(value):
+def public_operations(value: type) -> list[NativeOperation]:
     """Inspect exact native signatures and descriptors without running a session.
 
     Args:
@@ -68,12 +143,13 @@ def public_operations(value):
     Raises:
         ValueError if a callable lacks a discoverable native signature.
     """
-    result = []
+    result: list[NativeOperation] = []
     members = public_members(value)
     if '__new__' in vars(value):
         members = ['__init__', *members]
     for name in members:
         member = value if name == '__init__' else getattr(value, name)
+        kind: Literal['method', 'constructor', 'property', 'constant']
         if name == '__init__' or callable(member) and not isinstance(member, type(value)):
             kind = 'method'
             if name == '__init__':
@@ -90,7 +166,7 @@ def public_operations(value):
     return result
 
 
-def sphinx_docstring(lines):
+def sphinx_docstring(lines: Sequence[str]) -> list[str]:
     """Convert Rust section/inline markup without inventing parameter semantics.
 
     Args:

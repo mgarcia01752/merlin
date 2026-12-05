@@ -1,6 +1,9 @@
 # Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: Apache-2.0
 """Git preservation checks for the existing canonical-document audit."""
+from __future__ import annotations
+from collections.abc import Iterable
+from audit_types import AcceptanceTask, DocumentLink, HistoryIdentity
 from collections import Counter
 from pathlib import Path
 import json
@@ -19,7 +22,7 @@ BASELINE = "381fe7968f2954a2ff28b392873e8feb0f2ba4d0"
 CANONICAL = (ARCHITECTURE, REQUIREMENTS, CHECKLIST)
 
 
-def git(root, *args):
+def git(root: Path, *args: str | Path) -> str:
     """Run Git in root and return its UTF-8 output.
 
     Callers supply the command and arguments separately. An unsuccessful
@@ -29,7 +32,7 @@ def git(root, *args):
                           capture_output=True, encoding="utf-8").stdout
 
 
-def competing_document(path):
+def competing_document(path: Path | str) -> bool:
     """Recognize names that designate another ARC register.
 
     The caller supplies a newly introduced repository path. Supporting names
@@ -45,7 +48,7 @@ def competing_document(path):
         any(t in versions or re.fullmatch(r"v?\d+", t) for t in tokens))
 
 
-def evidence_links(body, source):
+def evidence_links(body: str, source: Path) -> set[DocumentLink]:
     """Collect evidence destinations relative to the canonical source document.
 
     Include labeled evidence and the historical validation filenames used
@@ -57,7 +60,7 @@ def evidence_links(body, source):
                    ("validation", "evidence", "receipt", "test-results"))}
 
 
-def inventory(path, text, historical_ids):
+def inventory(path: Path, text: str, historical_ids: dict[str, str]) -> set[HistoryIdentity]:
     """Extract the protected identities from one canonical Git blob.
 
     Historical IDs reconcile legacy display names. The returned set also
@@ -71,7 +74,7 @@ def inventory(path, text, historical_ids):
         return {("requirement", key) for key in records} | {
             ("evidence", key, str(p), f) for key, block in records.items()
             for p, f in evidence_links(block, path)}
-    entries = set()
+    entries: set[HistoryIdentity] = set()
     for key, task in checklist_tasks(text, [], historical_ids).items():
         entries.add(("task", key, task["id"]))
         if task["display_id"]:
@@ -82,7 +85,7 @@ def inventory(path, text, historical_ids):
             entries.add(("evidence", key, str(p), f))
         # Named steps keep their anchors; older unanchored completed steps keep their titles.
         previous = 0
-        repeats = Counter()
+        repeats: Counter[str] = Counter()
         for mark in TASK.finditer(task["body"]):
             preceding = task["body"][previous:mark.start()].rstrip().splitlines()
             previous = mark.end()
@@ -94,7 +97,7 @@ def inventory(path, text, historical_ids):
     return entries
 
 
-def successful_receipt(root, path, fragment, task, prior_text=""):
+def successful_receipt(root: Path, path: Path, fragment: str, task: AcceptanceTask, prior_text: str = "") -> bool:
     """Check for a recorded pass for the specified official task.
 
     Markdown receipts must identify the task in the linked section. JSON
@@ -128,7 +131,7 @@ def successful_receipt(root, path, fragment, task, prior_text=""):
                for result in receipts)
 
 
-def changed_record_errors(root, before, current, historical_ids):
+def changed_record_errors(root: Path, before: dict[Path, str], current: dict[Path, str], historical_ids: dict[str, str]) -> list[str]:
     """Validate new and revised planning and acceptance records.
 
     Compare parsed canonical texts under the existing legacy ID mapping.
@@ -152,9 +155,9 @@ def changed_record_errors(root, before, current, historical_ids):
     old_tasks = checklist_tasks(before[CHECKLIST], [], historical_ids)
     for key, task in checklist_tasks(current[CHECKLIST], [], historical_ids).items():
         block = task["body"]
-        previous_task = old_tasks.get(key, {})
-        newly_completed = task["complete"] and not previous_task.get("complete")
-        if previous_task.get("body") == block or (lifecycle(block) and not newly_completed):
+        previous_task = old_tasks.get(key)
+        newly_completed = task["complete"] and (previous_task is None or not previous_task["complete"])
+        if (previous_task and previous_task["body"] == block) or (lifecycle(block) and not newly_completed):
             continue
         declared = DEPENDENCIES.search(block)
         if not declared or (not re.match(r"none\b", declared[1].strip(), re.I)
@@ -172,12 +175,12 @@ def changed_record_errors(root, before, current, historical_ids):
             errors.append(f"{key}: missing acceptance criteria")
         if task["complete"]:
             receipts = local_links(field(block, "Evidence"), CHECKLIST)
-            if not any(successful_receipt(root, p, f, dict(task, anchor=key)) for p, f in receipts):
+            if not any(successful_receipt(root, p, f, {"id": task["id"], "anchor": key}) for p, f in receipts):
                 errors.append(f"{key}: completion requires task-linked executed evidence")
     return errors
 
 
-def functional_range_errors(root, revision, historical_ids):
+def functional_range_errors(root: Path, revision: str, historical_ids: dict[str, str]) -> list[str]:
     """Reconcile a functional change from the lead's pre-planning Git revision.
 
     Each changed requirement must lead to a changed architecture section and
@@ -191,7 +194,7 @@ def functional_range_errors(root, revision, historical_ids):
     affected = {key for key, body in new_reqs.items() if old_reqs.get(key) != body}
     old_tasks = checklist_tasks(before[CHECKLIST], [], historical_ids)
     tasks = checklist_tasks(after[CHECKLIST], [], historical_ids)
-    changed_tasks = {key for key, task in tasks.items() if old_tasks.get(key, {}).get("body") != task["body"]}
+    changed_tasks = {key for key, task in tasks.items() if key not in old_tasks or old_tasks[key]["body"] != task["body"]}
     if not affected or not changed_tasks:
         return ["Functional range lacks a changed architecture section, requirement and linked official task"]
     errors = []
@@ -216,14 +219,14 @@ def functional_range_errors(root, revision, historical_ids):
             prior = ""
             if git(root, "ls-tree", revision, "--", path):
                 prior = git(root, "show", f"{revision}:{path}")
-            if successful_receipt(root, path, fragment, dict(task, anchor=key), prior):
+            if successful_receipt(root, path, fragment, {"id": task["id"], "anchor": key}, prior):
                 break
         else:
             errors.append(f"{key}: functional acceptance lacks a new passing execution receipt")
     return errors
 
 
-def recorded_outcomes(path, text, fragment):
+def recorded_outcomes(path: Path, text: str, fragment: str) -> set[str]:
     """Read explicit execution results in the historical receipt format.
 
     Markdown may append further executions under the same evidence anchor.
@@ -242,7 +245,7 @@ def recorded_outcomes(path, text, fragment):
     return set()
 
 
-def receipt_history_errors(root, baseline, evidence):
+def receipt_history_errors(root: Path, baseline: str, evidence: Iterable[HistoryIdentity]) -> list[str]:
     """Detect overwriting a recorded result behind a preserved evidence link.
 
     Inspect changed feature receipts and their integrated versions. Legacy
@@ -251,18 +254,18 @@ def receipt_history_errors(root, baseline, evidence):
     changed = set(git(root, "log", "--first-parent", "--format=", "--name-only",
                       f"{baseline}..HEAD", "--", FEATURES).splitlines())
     changed.update(git(root, "diff", "--name-only", baseline, "--", FEATURES).splitlines())
-    receipts = {}
+    receipts: dict[Path, set[str]] = {}
     for item in evidence:
-        if item[0] == "evidence" and item[2] in changed:
+        if item[0] == "evidence" and isinstance(item[2], str) and item[2] in changed:
             path = Path(item[2])
-            if path.suffix in (".md", ".json"):
+            if path.suffix in (".md", ".json") and isinstance(item[3], str):
                 receipts.setdefault(path, set()).add(item[3])
     errors = []
     for path, fragments in receipts.items():
         current = (root / path).read_text(encoding="utf-8") if (root / path).is_file() else ""
         revisions = [baseline, *git(root, "log", "--first-parent", "--format=%H",
                                     f"{baseline}..HEAD", "--", path).splitlines()]
-        expected = {key: set() for key in fragments}
+        expected: dict[str, set[str]] = {key: set() for key in fragments}
         for revision in revisions:
             if git(root, "ls-tree", revision, "--", path):
                 prior = git(root, "show", f"{revision}:{path}")
@@ -274,7 +277,7 @@ def receipt_history_errors(root, baseline, evidence):
     return errors
 
 
-def history_errors(root, files, baseline=BASELINE, functional_base=None):
+def history_errors(root: Path, files: Iterable[str | Path], baseline: str = BASELINE, functional_base: str | None = None) -> list[str]:
     """Report lost records and unsupported new acceptance in the working tree.
 
     Read the adoption baseline and first-parent ARC revisions. Include
@@ -296,7 +299,7 @@ def history_errors(root, files, baseline=BASELINE, functional_base=None):
         revisions = [baseline, *git(root, "log", "--first-parent", "--format=%H",
                                     f"{baseline}..HEAD", "--", *CANONICAL).splitlines()]
 
-        expected = {path: set() for path in CANONICAL}
+        expected: dict[Path, set[HistoryIdentity]] = {path: set() for path in CANONICAL}
         seen_blobs = set()
         for revision in revisions:
             for entry in git(root, "ls-tree", revision, "--", *CANONICAL).splitlines():

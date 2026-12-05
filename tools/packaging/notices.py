@@ -14,7 +14,7 @@ from pathlib import Path
 SHARED_NOTICE_SOURCES = {"termination_attrib": ("termination", "0.1.2")}
 
 
-def collect_notices(root, destination, manifest=None):
+def collect_notices(root: Path, destination: Path, manifest: Path | None = None) -> None:
     """Collect full notices for the locked Cargo graph selected by manifest.
 
     Args:
@@ -109,7 +109,7 @@ def collect_notices(root, destination, manifest=None):
     (destination / "manifest.json").write_text(json.dumps(records, indent=2) + "\n", encoding="utf-8")
 
 
-def notice_files(directory):
+def notice_files(directory: Path) -> list[Path]:
     """Find full root notices and REUSE license texts with author attribution.
 
     Args:

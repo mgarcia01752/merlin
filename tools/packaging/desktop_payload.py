@@ -4,13 +4,14 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Shared public desktop examples, guides and complete third-party notices."""
+from pathlib import Path
 import shutil
 from common import ROOT, copy_tree
 from notices import collect_notices
 from qt_notices import qt_notices
 
 
-def populate(payload):
+def populate(payload: Path) -> None:
     """Copy the desktop resource allowlist into a fresh native payload.
 
     Args:
@@ -40,7 +41,7 @@ def populate(payload):
         shutil.copy2(ROOT / 'tools/packaging/resources' / name, notices / name)
 
 
-def copy_examples(destination):
+def copy_examples(destination: Path) -> None:
     """Stage the desktop example allowlist, excluding standalone CLI requests.
 
     Args:

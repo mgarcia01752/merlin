@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Exercise release transactions against disposable local bare Git remotes."""
+from __future__ import annotations
 import os
 from pathlib import Path
 import shutil
@@ -22,7 +23,7 @@ from update_integration_doc import DOCUMENT, INPUTS, update
 class ReleaseTests(unittest.TestCase):
     """Verify real Git objects, failed validation, atomic uploads and recovery."""
 
-    def setUp(self):
+    def setUp(self) -> None:
         """Create a normalized synthetic checkout and local-only origin."""
         temporary = tempfile.TemporaryDirectory(prefix='pnm release tests ')
         self.addCleanup(temporary.cleanup)
@@ -66,28 +67,28 @@ esac
         self.git('push', 'origin', 'master')
         self.start = self.git('rev-parse', 'HEAD').stdout.strip()
 
-    def prepare_candidate(self, version):
+    def prepare_candidate(self, version: str) -> None:
         """Prepare complete metadata and guide edits in this disposable checkout."""
         synchronize(self.root, version, write=True)
         update(self.root, write=True)
 
-    def git(self, *arguments, check=True, remote=False):
+    def git(self, *arguments: str, check: bool = True, remote: bool = False) -> subprocess.CompletedProcess[str]:
         """Run real Git only in the disposable checkout or its local origin."""
         return subprocess.run(['git', '-C', str(self.origin if remote else self.root), *arguments],
                               env=self.environment, text=True, capture_output=True, check=check)
 
-    def run_helper(self, *arguments):
+    def run_helper(self, *arguments: str) -> subprocess.CompletedProcess[str]:
         """Invoke the public shell helper from outside its checkout."""
         return subprocess.run(['bash', str(self.root / 'tools/git/git-push.sh'), *arguments],
                               cwd=self.base, env=self.environment, text=True,
                               capture_output=True, timeout=30)
 
-    def assert_origin_unchanged(self):
+    def assert_origin_unchanged(self) -> None:
         """Require no remote release commit or tag after a rejected operation."""
         self.assertEqual(self.git('rev-parse', 'master', remote=True).stdout.strip(), self.start)
         self.assertEqual(self.git('tag', '--list', remote=True).stdout.strip(), '')
 
-    def test_patch_release_and_published_noop(self):
+    def test_patch_release_and_published_noop(self) -> None:
         """Validate the bumped tree and publish matching annotated objects once."""
         result = self.run_helper('--tag-patch')
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -113,12 +114,12 @@ esac
         self.assertIn('Nothing to release', result.stdout)
         self.assertEqual(self.trace.read_text(), '0.1.1\n')
 
-    def publish_baseline(self):
+    def publish_baseline(self) -> None:
         """Publish the synthetic baseline so force tests start at a stable tag."""
         self.git('tag', '-a', 'v0.1.0', '-m', 'Published baseline')
         self.git('push', 'origin', 'refs/tags/v0.1.0')
 
-    def test_skip_test_reaches_gate_and_preserves_atomic_release(self):
+    def test_skip_test_reaches_gate_and_preserves_atomic_release(self) -> None:
         """Explicit test omission still validates and pushes matching objects."""
         result = self.run_helper('--tag-patch', '--skip-test')
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -133,7 +134,7 @@ esac
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('Nothing to push', result.stdout)
 
-    def test_quick_tests_reach_release_gate_and_recovery_hint(self):
+    def test_quick_tests_reach_release_gate_and_recovery_hint(self) -> None:
         """Keep quick selection through interrupted admission and validation."""
         self.environment['RELEASE_TEST_MODE'] = 'fail'
         result = self.run_helper('--tag-patch', '--test-quick')
@@ -150,7 +151,7 @@ esac
         self.assertEqual(self.git('rev-parse', 'v0.1.1^{commit}', remote=True).stdout.strip(),
                          self.git('rev-parse', 'HEAD').stdout.strip())
 
-    def test_skip_test_still_blocks_failed_remaining_checks(self):
+    def test_skip_test_still_blocks_failed_remaining_checks(self) -> None:
         """Omitting Rust tests cannot bypass a failing retained validation gate."""
         self.environment['RELEASE_TEST_MODE'] = 'fail'
         result = self.run_helper('--tag-patch', '--skip-test')
@@ -158,7 +159,7 @@ esac
         self.assertEqual(self.trace.read_text(), '0.1.1\n--skip-test\n')
         self.assert_origin_unchanged()
 
-    def test_force_published_release_bumps_and_validates_again(self):
+    def test_force_published_release_bumps_and_validates_again(self) -> None:
         """Allow consecutive clean releases without rewriting existing tags."""
         result = self.run_helper('--tag-patch')
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -172,7 +173,7 @@ esac
                          self.git('rev-parse', 'HEAD').stdout.strip())
         self.assertEqual(self.git('status', '--porcelain').stdout, '')
 
-    def test_force_dry_run_does_not_mutate_published_checkout(self):
+    def test_force_dry_run_does_not_mutate_published_checkout(self) -> None:
         """Preview an intentional fresh patch without checks or ref changes."""
         self.publish_baseline()
         result = self.run_helper('--tag-patch', '--force', '--dry-run')
@@ -185,7 +186,7 @@ esac
         self.assertEqual(self.git('tag', '--list', remote=True).stdout.strip(), 'v0.1.0')
         self.assertFalse(self.trace.exists())
 
-    def test_force_still_stops_on_failed_validation(self):
+    def test_force_still_stops_on_failed_validation(self) -> None:
         """A forced release must validate before creating or pushing a tag."""
         self.publish_baseline()
         self.environment['RELEASE_TEST_MODE'] = 'fail'
@@ -196,7 +197,7 @@ esac
         self.assertEqual(self.git('tag', '--list', remote=True).stdout.strip(), 'v0.1.0')
         self.assertEqual(self.git('rev-parse', 'HEAD').stdout.strip(), self.start)
 
-    def test_force_still_rejects_dirty_tree_and_tag_collision(self):
+    def test_force_still_rejects_dirty_tree_and_tag_collision(self) -> None:
         """Force only overrides the published-HEAD no-op, not other guards."""
         self.publish_baseline()
         unrelated = self.root / 'user-work'
@@ -212,7 +213,7 @@ esac
         self.assertEqual(self.git('status', '--porcelain').stdout, '')
         self.assertEqual(self.git('tag', '--list', remote=True).stdout.strip(), 'v0.1.0')
 
-    def test_force_does_not_skip_unpublished_release_recovery(self):
+    def test_force_does_not_skip_unpublished_release_recovery(self) -> None:
         """Preserve an unpushed release tag and require explicit --tag recovery."""
         self.git('tag', '-a', 'v0.1.0', '-m', 'Pending baseline')
         result = self.run_helper('--tag-patch', '--force')
@@ -221,7 +222,7 @@ esac
         self.assertFalse(self.trace.exists())
         self.assert_origin_unchanged()
 
-    def test_minor_and_major_modes_reset_lower_components(self):
+    def test_minor_and_major_modes_reset_lower_components(self) -> None:
         """Exercise each public bump mode through real manifests and Git refs."""
         for option, expected in [('--tag-minor', '0.2.0'), ('--tag-major', '1.0.0')]:
             if option == '--tag-major':
@@ -234,7 +235,7 @@ esac
             self.assertEqual(synchronize(self.root, expected), [])
             self.assertEqual(self.git('cat-file', '-t', f'v{expected}', remote=True).stdout.strip(), 'tag')
 
-    def test_dry_run_leaves_files_refs_and_checks_untouched(self):
+    def test_dry_run_leaves_files_refs_and_checks_untouched(self) -> None:
         """A release preview reads origin but creates no candidate or tag."""
         result = self.run_helper('--tag-patch', '--dry-run')
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -247,7 +248,7 @@ esac
         self.assertEqual(self.git('tag', '--list').stdout, '')
         self.assert_origin_unchanged()
 
-    def test_failed_checks_preserve_candidate_without_commit_tag_or_push(self):
+    def test_failed_checks_preserve_candidate_without_commit_tag_or_push(self) -> None:
         """Validation failure retains version edits for review and stops upload."""
         self.environment['RELEASE_TEST_MODE'] = 'fail'
         result = self.run_helper('--tag-patch')
@@ -260,7 +261,7 @@ esac
         self.assertEqual(self.git('tag', '--list').stdout, '')
         self.assert_origin_unchanged()
 
-    def test_interrupted_retry_prints_copyable_resume_command(self):
+    def test_interrupted_retry_prints_copyable_resume_command(self) -> None:
         """Report an exact same-mode retry without changing files or origin."""
         for mode, version in [('--tag-patch', '0.1.1'), ('--tag-minor', '0.2.0'),
                               ('--tag-major', '1.0.0')]:
@@ -282,7 +283,7 @@ esac
                 self.assertFalse(self.trace.exists())
                 self.assert_origin_unchanged()
 
-    def test_unsafe_pending_edits_print_inspection_without_resume_advice(self):
+    def test_unsafe_pending_edits_print_inspection_without_resume_advice(self) -> None:
         """Do not recommend recovery for unrelated, staged or altered candidates."""
         self.prepare_candidate('0.1.1')
         for mutation in ['unrelated', 'staged', 'metadata']:
@@ -313,7 +314,7 @@ esac
         self.assertFalse(self.trace.exists())
         self.assert_origin_unchanged()
 
-    def test_failed_validation_reports_same_version_retry(self):
+    def test_failed_validation_reports_same_version_retry(self) -> None:
         """A failed gate reports resume without pretending validation succeeded."""
         self.environment['RELEASE_TEST_MODE'] = 'fail'
         result = self.run_helper('--tag-patch')
@@ -322,7 +323,7 @@ esac
         self.assertEqual(self.trace.read_text(), '0.1.1\n')
         self.assert_origin_unchanged()
 
-    def test_resume_failed_candidate_reruns_checks_without_second_bump(self):
+    def test_resume_failed_candidate_reruns_checks_without_second_bump(self) -> None:
         """Recover the exact failed version and publish it only after revalidation."""
         self.environment['RELEASE_TEST_MODE'] = 'fail'
         self.assertNotEqual(self.run_helper('--tag-patch').returncode, 0)
@@ -335,7 +336,7 @@ esac
                          self.git('rev-parse', 'HEAD').stdout.strip())
         self.assertEqual(self.git('status', '--porcelain').stdout, '')
 
-    def test_resume_published_base_keeps_exact_pending_candidate(self):
+    def test_resume_published_base_keeps_exact_pending_candidate(self) -> None:
         """A pending forced bump resumes without treating the old tag as a no-op."""
         self.publish_baseline()
         self.prepare_candidate('0.1.1')
@@ -346,7 +347,7 @@ esac
         self.assertEqual(self.git('rev-parse', 'v0.1.1^{commit}', remote=True).stdout.strip(),
                          self.git('rev-parse', 'HEAD').stdout.strip())
 
-    def test_resume_dry_run_and_repeated_failure_preserve_candidate(self):
+    def test_resume_dry_run_and_repeated_failure_preserve_candidate(self) -> None:
         """Preview and failed resumed validation cannot discard or publish edits."""
         self.prepare_candidate('0.1.1')
         before = self.git('diff').stdout
@@ -361,7 +362,7 @@ esac
         self.assertEqual(self.git('diff').stdout, before)
         self.assert_origin_unchanged()
 
-    def test_resume_rejects_unrelated_partial_and_staged_edits(self):
+    def test_resume_rejects_unrelated_partial_and_staged_edits(self) -> None:
         """Only exact full unstaged candidate metadata may enter resumed checks."""
         self.prepare_candidate('0.1.1')
         for name in ['README.md', 'crates/ofdm/Cargo.toml', DOCUMENT, 'untracked']:
@@ -386,7 +387,7 @@ esac
         self.assertFalse(self.trace.exists())
         self.assert_origin_unchanged()
 
-    def test_resume_rejects_clean_wrong_mode_and_tag_collision(self):
+    def test_resume_rejects_clean_wrong_mode_and_tag_collision(self) -> None:
         """Recovery cannot create a new candidate or overwrite an existing tag."""
         self.assertNotEqual(self.run_helper('--tag-patch', '--resume').returncode, 0)
         self.prepare_candidate('0.1.1')
@@ -398,7 +399,7 @@ esac
         self.assertFalse(self.trace.exists())
         self.assert_origin_unchanged()
 
-    def test_check_side_effects_stop_before_commit(self):
+    def test_check_side_effects_stop_before_commit(self) -> None:
         """Reject unrelated changes and edits within expected version files."""
         self.environment['RELEASE_TEST_MODE'] = 'version-change'
         result = self.run_helper('--tag-patch')
@@ -407,7 +408,7 @@ esac
         self.assertEqual(self.git('rev-parse', 'HEAD').stdout.strip(), self.start)
         self.assert_origin_unchanged()
 
-    def test_unrelated_validation_changes_stop_before_commit(self):
+    def test_unrelated_validation_changes_stop_before_commit(self) -> None:
         """Even a successful check cannot add unrelated files to a release."""
         self.environment['RELEASE_TEST_MODE'] = 'dirty'
         result = self.run_helper('--tag-patch')
@@ -416,7 +417,7 @@ esac
         self.assertEqual(self.git('rev-parse', 'HEAD').stdout.strip(), self.start)
         self.assert_origin_unchanged()
 
-    def test_atomic_failure_preserves_refs_and_retry_does_not_bump(self):
+    def test_atomic_failure_preserves_refs_and_retry_does_not_bump(self) -> None:
         """A rejected tag cannot upload only master; --tag recovers the same release."""
         hook = self.origin / 'hooks/update'
         hook.write_text('#!/bin/sh\ncase "$1" in refs/tags/*) exit 1 ;; esac\nexit 0\n')
@@ -438,7 +439,7 @@ esac
         self.assertEqual((self.root / 'VERSION').read_text().strip(), '0.1.1')
         self.assertEqual(self.trace.read_text(), '0.1.1\n0.1.1\n')
 
-    def test_untagged_release_commit_cannot_bump_twice(self):
+    def test_untagged_release_commit_cannot_bump_twice(self) -> None:
         """Recognize both current and historical subjects when tag creation was interrupted."""
         for subject in ('Release MERLIN v0.1.0', 'Feature: Release DOCSIS OFDM Channel Sim v0.1.0'):
             with self.subTest(subject=subject):
@@ -448,7 +449,7 @@ esac
                 self.assertIn('release commit without its tag', result.stderr)
                 self.assertEqual((self.root / 'VERSION').read_text(), '0.1.0\n')
 
-    def test_existing_first_tag_publishes_without_bump(self):
+    def test_existing_first_tag_publishes_without_bump(self) -> None:
         """Support the initial v0.1.0 release and make a repeated push a no-op."""
         self.git('tag', '-a', 'v0.1.0', '-m', 'Initial release')
         result = self.run_helper('--tag', 'v0.1.0')
@@ -460,7 +461,7 @@ esac
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.trace.read_text(), '0.1.0\n')
 
-    def test_unrelated_tags_are_not_followed(self):
+    def test_unrelated_tags_are_not_followed(self) -> None:
         """Explicit refspecs and no-follow-tags override ambient push settings."""
         self.git('tag', '-a', 'v9.9.9', '-m', 'Unrelated tag')
         self.git('config', 'push.followTags', 'true')
@@ -468,7 +469,7 @@ esac
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.git('tag', '--list', remote=True).stdout.strip(), 'v0.1.1')
 
-    def test_behind_origin_stops_before_version_changes(self):
+    def test_behind_origin_stops_before_version_changes(self) -> None:
         """An upstream commit must not be silently bypassed by release preparation."""
         other = self.base / 'other checkout'
         self.git('clone', str(self.origin), str(other))
@@ -485,7 +486,7 @@ esac
         self.assertEqual(self.git('status', '--porcelain').stdout, '')
         self.assertEqual(self.git('rev-parse', 'master', remote=True).stdout.strip(), remote_commit)
 
-    def test_commit_failure_retains_staged_candidate(self):
+    def test_commit_failure_retains_staged_candidate(self) -> None:
         """A failing commit hook leaves reviewable version changes without a tag."""
         hook = self.root / '.git/hooks/pre-commit'
         hook.write_text('#!/bin/sh\nexit 1\n')
@@ -498,7 +499,7 @@ esac
         self.assertTrue(self.git('diff', '--cached', '--name-only').stdout)
         self.assert_origin_unchanged()
 
-    def test_local_and_remote_tag_collisions_are_immutable(self):
+    def test_local_and_remote_tag_collisions_are_immutable(self) -> None:
         """An occupied target version fails before changing any metadata."""
         self.git('tag', 'v0.1.1')
         result = self.run_helper('--tag-patch')
@@ -512,7 +513,7 @@ esac
         self.assertEqual(self.git('status', '--porcelain').stdout, '')
         self.assertFalse(self.trace.exists())
 
-    def test_existing_tag_mismatch_is_rejected(self):
+    def test_existing_tag_mismatch_is_rejected(self) -> None:
         """Never replace an origin tag even if its target commit is identical."""
         self.git('tag', '-a', 'v0.1.0', '-m', 'Origin annotation')
         self.git('push', 'origin', 'refs/tags/v0.1.0')
@@ -525,7 +526,7 @@ esac
         self.assertEqual(self.git('rev-parse', 'v0.1.0', remote=True).stdout.strip(), original)
         self.assertFalse(self.trace.exists())
 
-    def test_dirty_checkout_is_rejected(self):
+    def test_dirty_checkout_is_rejected(self) -> None:
         """Do not include tracked, staged or untracked work in version preparation."""
         (self.root / 'untracked').write_text('User work\n')
         result = self.run_helper('--tag-patch')
@@ -534,7 +535,7 @@ esac
         self.assertFalse(self.trace.exists())
         self.assert_origin_unchanged()
 
-    def test_non_master_release_is_rejected(self):
+    def test_non_master_release_is_rejected(self) -> None:
         """Tag workflow ancestry requires master, even though branch-only allows main."""
         self.git('switch', '-c', 'main')
         result = self.run_helper('--tag-patch')
@@ -542,7 +543,7 @@ esac
         self.assertFalse(self.trace.exists())
         self.assert_origin_unchanged()
 
-    def test_version_drift_is_rejected_before_checks(self):
+    def test_version_drift_is_rejected_before_checks(self) -> None:
         """Consistently committed version metadata is required before bumping."""
         (self.root / 'VERSION').write_text('0.1.2\n')
         self.git('add', 'VERSION')
@@ -553,7 +554,7 @@ esac
         self.assertFalse(self.trace.exists())
         self.assert_origin_unchanged()
 
-    def test_mirror_remote_is_rejected(self):
+    def test_mirror_remote_is_rejected(self) -> None:
         """Prevent remote mirror configuration from widening the pushed ref set."""
         self.git('config', 'remote.origin.mirror', 'true')
         result = self.run_helper('--tag-patch')
@@ -562,7 +563,7 @@ esac
         self.assertFalse(self.trace.exists())
         self.assert_origin_unchanged()
 
-    def test_invalid_modes_and_missing_tags_do_not_modify_checkout(self):
+    def test_invalid_modes_and_missing_tags_do_not_modify_checkout(self) -> None:
         """Reject conflicting/invalid modes and nonmatching or missing tag identities."""
         for arguments in [('--tag-patch', '--test-quick', '--skip-test'),
                           ('--test-quick', '--skip-test'), ('--resume',), ('--master', '--resume'),
@@ -576,7 +577,7 @@ esac
                 self.assertFalse(self.trace.exists())
         self.assert_origin_unchanged()
 
-    def test_save_helper_refreshes_guide_in_the_saved_commit(self):
+    def test_save_helper_refreshes_guide_in_the_saved_commit(self) -> None:
         """A normal explicit save includes guide refresh without pushing."""
         synchronize(self.root, '0.1.1', write=True)
         result = subprocess.run(
@@ -589,7 +590,7 @@ esac
                          (self.root / DOCUMENT).read_text())
         self.assert_origin_unchanged()
 
-    def test_existing_tag_and_dry_run_reject_stale_committed_guide_without_writes(self):
+    def test_existing_tag_and_dry_run_reject_stale_committed_guide_without_writes(self) -> None:
         """Read-only paths reject stale guides and preserve immutable tag content."""
         with (self.root / DOCUMENT).open('a') as output:
             output.write('stale user edit\n')

@@ -3,6 +3,10 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Installed native downstream full-loop contracts retain actual science and controls."""
+from __future__ import annotations
+from merlin.types import FullLoopProgress
+from collections.abc import Callable
+from typing import NamedTuple
 import json
 from datetime import timedelta
 import os
@@ -22,7 +26,18 @@ PROGRESS_AGE_OBSERVATION_MILLISECONDS = 5
 PAUSE_OBSERVATION_MILLISECONDS = 30
 
 
-def inputs():
+class LoopInputs(NamedTuple):
+    """Five admitted positional inputs shared by downstream full-loop fixtures."""
+
+    transmission: m.TransmissionConfiguration
+    profile: m.DPD
+    source: m.SourceInput
+    measurements: m.MeasurementSequence
+    channel: m.ChannelConfiguration
+
+
+def inputs() -> LoopInputs:
+    """Construct the real native inputs used by these full-loop tests."""
     profile = m.DPD.from_file(FIXTURES / 'modulation_profile.json', m.ProfileId(0))
     transmission = m.TransmissionConfiguration()
     original = json.loads((FIXTURES / 'rxmer.json').read_bytes())
@@ -30,33 +45,39 @@ def inputs():
     original['pnm_header']['capture_time'] = 1466967
     measured = m.RxMer.from_bytes('clean', json.dumps(original).encode())
     measurements = m.MeasurementSequence(profile, transmission, [measured], m.MeasurementSequenceOptions('single', 1000))
-    return transmission, profile, m.SourceInput.prbs15(m.PrbsSeed(32767)), measurements, m.ChannelConfiguration()
+    return LoopInputs(transmission, profile, m.SourceInput.prbs15(m.PrbsSeed(32767)), measurements, m.ChannelConfiguration())
 
 
-def options(**changes):
+def options(**changes: int | bool) -> m.FullLoopOptions:
+    """Build bounded run options with only the requested fixture overrides."""
     policy = {'duration_ms': 1, 'max_iterations': 10, 'max_runtime_ms': 60000}
     policy.update(changes)
     return m.FullLoopOptions.from_json(json.dumps(policy).encode())
 
 
-def request(**changes):
+def request(**changes: int | bool) -> m.FullLoopRequest:
+    """Prepare a full loop using the supplied changes to the fixture inputs."""
     return m.Simulation.prepare_full_loop(*inputs(), options=options(**changes))
 
 
 class FullLoopTests(unittest.TestCase):
-    def until(self, control, predicate):
+    """Run prepared downstream loops across completion, cancellation and bounded observation."""
+    def until(self, control: m.FullLoopControl, predicate: Callable[[FullLoopProgress], object]) -> None:
+        """Poll until the worker reaches the requested checkpoint or the test times out."""
         deadline = time.monotonic() + 30
         while not predicate(control.snapshot()):
             self.assertLess(time.monotonic(), deadline)
             time.sleep(0.002)
 
-    def test_execution_policy_units_plan_and_real_partial_word(self):
+    def test_execution_policy_units_plan_and_real_partial_word(self) -> None:
+        """Plan exact source bits and verify the partial final word after execution."""
         baseline = request()
         from merlin.common import payload_policy
         candidate = baseline.with_execution_policy(payload_policy(1500, "bytes"))
         native = candidate.execution_plan()
         self.assertEqual(native["policy"], {"mode": "payload", "requested_bits": 12000})
         self.assertGreaterEqual(native["capacity_bits"], 12000)
+        assert native["symbols"] is not None
         self.assertGreater(native["symbols"], 0)
         self.assertNotIn("execution_policy", baseline.options.settings)
         result = candidate.run(m.FullLoopControl())
@@ -67,7 +88,8 @@ class FullLoopTests(unittest.TestCase):
         self.assertEqual(counts["untransmitted_bits"], 0)
         self.assertEqual(counts["coding_padding_bits"], native["coding_padding_bits"])
 
-    def test_complete_real_fec_original_ownership_and_immutable_requests(self):
+    def test_complete_real_fec_original_ownership_and_immutable_requests(self) -> None:
+        """Retain actual decoder output independently of the original request."""
         accepted = inputs()
         prepared = m.Simulation.prepare_full_loop(*accepted, options=options())
         self.assertEqual(prepared.settings['duration'], {'secs': 0, 'nanos': 1000000})
@@ -82,10 +104,14 @@ class FullLoopTests(unittest.TestCase):
         report = output.report()
         self.assertEqual(report['status'], 'complete')
         self.assertEqual(control.snapshot()['state'], 'completed')
-        self.assertEqual(control.snapshot()['progress']['phase'], 'finished')
+        final_progress = control.snapshot()['progress']
+        assert final_progress is not None
+        self.assertEqual(final_progress['phase'], 'finished')
         age_before = control.last_progress_age_ms()
         time.sleep(timedelta(milliseconds=PROGRESS_AGE_OBSERVATION_MILLISECONDS).total_seconds())
-        self.assertGreaterEqual(control.last_progress_age_ms(), age_before + PROGRESS_AGE_OBSERVATION_MILLISECONDS)
+        age_after = control.last_progress_age_ms()
+        assert age_before is not None and age_after is not None
+        self.assertGreaterEqual(age_after, age_before + PROGRESS_AGE_OBSERVATION_MILLISECONDS)
         self.assertGreater(report['summary']['comparison']['bits_tested'], 0)
         self.assertEqual(report['summary']['comparison']['bit_errors'], 0)
         self.assertEqual(report['summary']['payload_ldpc_failures'], 0)
@@ -112,12 +138,14 @@ class FullLoopTests(unittest.TestCase):
         self.assertEqual(output.input_summary()['profile_sources'], retained['profile_sources'])
         self.assertEqual(output.fec_recovery(), expected_recovery)
 
-    def test_pause_acknowledgement_resume_cancel_busy_and_partial_fec(self):
+    def test_pause_acknowledgement_resume_cancel_busy_and_partial_fec(self) -> None:
+        """Check acknowledged pause, resume, busy rejection and partial FEC after cancellation."""
         prepared = request(duration_ms=1000, max_retained_words=2)
         control = m.FullLoopControl()
         results, errors = [], []
 
-        def run():
+        def run() -> None:
+            """Run the worker in the background and retain its outcome for the test."""
             try:
                 results.append(prepared.run(control))
             except BaseException as cause:
@@ -129,15 +157,18 @@ class FullLoopTests(unittest.TestCase):
         control.pause()
         self.until(control, lambda value: value['state'] == 'paused')
         before = control.snapshot()['progress']
+        assert before is not None
         age_before = control.last_progress_age_ms()
         time.sleep(timedelta(milliseconds=PAUSE_OBSERVATION_MILLISECONDS).total_seconds())
-        self.assertGreaterEqual(control.last_progress_age_ms(), age_before + PAUSE_OBSERVATION_MILLISECONDS)
+        age_after = control.last_progress_age_ms()
+        assert age_before is not None and age_after is not None
+        self.assertGreaterEqual(age_after, age_before + PAUSE_OBSERVATION_MILLISECONDS)
         self.assertEqual(before, control.snapshot()['progress'])
         with self.assertRaises(m.ApiError) as raised:
             prepared.run(control)
         self.assertEqual(raised.exception.code, m.ErrorCode.Busy)
         control.resume()
-        self.until(control, lambda value: value['progress']['completed_source_symbols'] > before['completed_source_symbols'])
+        self.until(control, lambda value: value['progress'] is not None and value['progress']['completed_source_symbols'] > before['completed_source_symbols'])
         control.pause()
         self.until(control, lambda value: value['state'] == 'paused')
         control.cancel()
@@ -159,7 +190,8 @@ class FullLoopTests(unittest.TestCase):
         self.assertEqual(recovery['recovered'], report['summary']['fec']['total_cw'])
         self.assertEqual((recovery['rejected'], recovery['mismatched']), (0, 0))
 
-    def test_initial_pause_precancel_and_exact_finite_file_recovery(self):
+    def test_initial_pause_precancel_and_exact_finite_file_recovery(self) -> None:
+        """Preserve finite file recovery and the distinct precancelled outcome."""
         prepared = request()
         control = m.FullLoopControl()
         control.pause()
@@ -176,8 +208,7 @@ class FullLoopTests(unittest.TestCase):
         self.assertEqual(outputs[0].fec_recovery(),
                          {'generated': 0, 'recovered': 0, 'rejected': 0,
                           'mismatched': 0, 'unrecovered': 0})
-        args = list(inputs())
-        args[2] = m.SourceInput.from_bytes('file', b'exact source\r\n')
+        args = inputs()._replace(source=m.SourceInput.from_bytes('file', b'exact source\r\n'))
         finite = m.Simulation.prepare_full_loop(*args, options=options())
         output = finite.run()
         self.assertEqual(output.recovered_bytes(), b'exact source\r\n')
@@ -190,15 +221,18 @@ class FullLoopTests(unittest.TestCase):
         stopped.cancel()
         self.assertEqual(finite.run(stopped).report()['status'], 'cancelled')
 
-    def test_runtime_limit_narrows_immutably_and_preserves_admission_and_retention(self):
+    def test_runtime_limit_narrows_immutably_and_preserves_admission_and_retention(self) -> None:
+        """Narrow a child runtime budget while preserving the parent's storage settings."""
         prepared = request().with_observations(m.FullLoopObservationPolicy())
         settings = prepared.settings
+        assert prepared.observation_policy is not None
         policy = prepared.observation_policy.settings
         # Independent 30-second limit narrows this fixture's 60-second parent.
         limited = prepared.with_runtime_limit(30_000)
         self.assertEqual(limited.options.settings['max_runtime_ms'], 30_000)
         self.assertEqual(prepared.options.settings['max_runtime_ms'], 60_000)
         self.assertEqual(limited.settings, settings)
+        assert limited.observation_policy is not None
         self.assertEqual(limited.observation_policy.settings, policy)
         self.assertEqual(limited.response_tolerance.value, prepared.response_tolerance.value)
         self.assertEqual(prepared.with_runtime_limit(60_000).settings, settings)
@@ -215,7 +249,8 @@ class FullLoopTests(unittest.TestCase):
         self.assertEqual(prepared.settings, settings)
         self.assertEqual(prepared.options.settings['max_runtime_ms'], 60_000)
 
-    def test_runtime_limit_returns_actual_partial_outcome_without_mutating_parent(self):
+    def test_runtime_limit_returns_actual_partial_outcome_without_mutating_parent(self) -> None:
+        """Report actual partial progress after a child hits its time limit."""
         # One second of simulated observation, with an independent one-ms active host limit.
         prepared = request(duration_ms=1_000)
         settings = prepared.settings
@@ -228,19 +263,20 @@ class FullLoopTests(unittest.TestCase):
         self.assertEqual(prepared.settings, settings)
         self.assertEqual(prepared.options.settings['max_runtime_ms'], 60_000)
 
-    def test_rejections_leave_original_inputs_and_prepared_options_unchanged(self):
+    def test_rejections_leave_original_inputs_and_prepared_options_unchanged(self) -> None:
+        """Preserve prepared inputs and options when a proposed change fails."""
         for data in [b'{', b'{"unknown":1}', b'{"duration_ms":1001}', b'{"max_runtime_ms":0}', b' ' * 65537]:
             with self.assertRaises(m.ApiError):
                 m.FullLoopOptions.from_json(data)
-        args = list(inputs())
-        before = args[1].sources
-        changed = args[0].settings
+        args = inputs()
+        before = args.profile.sources
+        changed = args.transmission.settings
         changed['cyclic_prefix_samples'] = 1024
-        args[0] = m.TransmissionConfiguration.from_json(json.dumps(changed).encode())
+        args = args._replace(transmission=m.TransmissionConfiguration.from_json(json.dumps(changed).encode()))
         with self.assertRaises(m.ApiError) as raised:
             m.Simulation.prepare_full_loop(*args, options=options())
         self.assertEqual(raised.exception.code, m.ErrorCode.IncompatibleGrid)
-        self.assertEqual(args[1].sources, before)
+        self.assertEqual(args.profile.sources, before)
         args = inputs()
         response = m.ChannelEstimate.from_file(FIXTURES / 'channel_estimation.json')
         with self.assertRaises(m.ApiError) as raised:
@@ -248,30 +284,38 @@ class FullLoopTests(unittest.TestCase):
         self.assertEqual(raised.exception.code, m.ErrorCode.AssociationFailed)
 
     @unittest.skipUnless(os.environ.get('MERLIN_FULL_LOOP_PARITY'), 'Direct Rust process reference required')
-    def test_actual_direct_rust_process_counts_fec_settings_and_words_match(self):
+    def test_actual_direct_rust_process_counts_fec_settings_and_words_match(self) -> None:
+        """Compare settings, decoded words and counters with direct Rust execution."""
         reference = json.loads(Path(os.environ['MERLIN_FULL_LOOP_PARITY']).read_text())
         prepared = request()
         output = prepared.run()
         report = output.report()
         self.assertEqual(report['status'], reference['status'])
+        summary = dict(report['summary'])
         for name in ['comparison', 'recovered_payloads', 'payload_ldpc_failures', 'payload_bch_failures', 'generated_payloads']:
-            self.assertEqual(report['summary'][name], reference['summary'][name])
+            self.assertEqual(summary[name], reference['summary'][name])
         self.assertEqual(report['retained_words'], reference['words'])
+        settings = dict(prepared.settings)
         for name in ['transmission', 'layout', 'duration', 'ncp_modulation', 'prbs_seed', 'receiver_mode', 'channel_filter', 'mce', 'constellation', 'protected_constellation', 'max_iterations', 'receive_block_samples', 'data_bit_loading']:
-            self.assertEqual(prepared.settings[name], reference['settings'][name])
+            self.assertEqual(settings[name], reference['settings'][name])
+        playback = prepared.settings['playback']
+        assert playback is not None, 'This fixture has measured playback settings'
+        playback_fields = dict(playback)
         for name in ['mode', 'interval_symbols', 'tolerance_seconds']:
-            self.assertEqual(prepared.settings['playback'][name], reference['settings']['playback'][name])
+            self.assertEqual(playback_fields[name], reference['settings']['playback'][name])
         self.assertEqual(output.input_summary()['key'], reference['inputs']['key'])
         self.assertEqual(output.fec_recovery(), reference['recovery'])
 
     @unittest.skipUnless(sys.platform == 'linux', 'Local Linux signal lifecycle acceptance')
-    def test_interpreter_interrupt_cancels_a_paused_native_worker_and_keeps_partial_report(self):
+    def test_interpreter_interrupt_cancels_a_paused_native_worker_and_keeps_partial_report(self) -> None:
+        """Cancel an acknowledged pause on interrupt and retain completed work."""
         prepared = request()
         control = m.FullLoopControl()
         control.pause()
         delivered = []
 
-        def interrupt():
+        def interrupt() -> None:
+            """Signal the interpreter while the worker is paused."""
             deadline = time.monotonic() + 10
             while control.snapshot()['state'] != 'paused':
                 if time.monotonic() >= deadline:

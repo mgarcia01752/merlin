@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Actual channel planes, full-band calibration and separately derived amplifier observations."""
+from __future__ import annotations
 import inspect
 import json
 import math
@@ -33,7 +34,7 @@ PARITY_RELATIVE_TOLERANCE = 1e-10
 PARITY_ABSOLUTE_TOLERANCE = 1e-10
 
 
-def channel(gain=AMPLIFIER_GAIN_DB, cpa=CPA_ATTENUATION_DB):
+def channel(gain: float = AMPLIFIER_GAIN_DB, cpa: float = CPA_ATTENUATION_DB) -> m.ChannelConfiguration:
     """Build immutable settings through Rust; all electrical calculations remain native."""
     return m.ChannelConfiguration.from_json(json.dumps({'power': {
         'amplifier_gain_db': gain, 'attenuation_db': cpa,
@@ -41,7 +42,7 @@ def channel(gain=AMPLIFIER_GAIN_DB, cpa=CPA_ATTENUATION_DB):
     }}).encode())
 
 
-def observed():
+def observed() -> m.FullLoopResult:
     """Execute the same explicitly configured request as the separate Rust reference."""
     transmission, profile, source, measurements, _ = inputs()
     prepared = m.Simulation.prepare_full_loop(transmission, profile, source, measurements,
@@ -50,23 +51,29 @@ def observed():
 
 
 class ChannelSpectrumTests(unittest.TestCase):
-    def assert_nested(self, actual, expected):
+    """Compare calibrated spectra across transmitter and channel measurement planes."""
+    def assert_nested(self, actual: object, expected: object) -> None:
+        """Compare nested projections against the reference using the scientific tolerance."""
         if isinstance(expected, dict):
+            assert isinstance(actual, dict)
             self.assertEqual(actual.keys(), expected.keys())
             for key in expected:
                 self.assert_nested(actual[key], expected[key])
         elif isinstance(expected, list):
+            assert isinstance(actual, list)
             self.assertEqual(len(actual), len(expected))
             for actual_item, expected_item in zip(actual, expected):
                 self.assert_nested(actual_item, expected_item)
         elif isinstance(expected, float):
+            assert isinstance(actual, (float, int))
             self.assertTrue(math.isclose(actual, expected,
                                         rel_tol=PARITY_RELATIVE_TOLERANCE,
                                         abs_tol=PARITY_ABSOLUTE_TOLERANCE), (actual, expected))
         else:
             self.assertEqual(actual, expected)
 
-    def test_actual_tap_units_zoom_gain_missing_bounds_and_owned_results(self):
+    def test_actual_tap_units_zoom_gain_missing_bounds_and_owned_results(self) -> None:
+        """Keep tap units, viewport coordinates and missing readings in returned spectra."""
         for method in [m.FullLoopResult.calibrated_spectrum, m.FullLoopResult.channel_spectrum]:
             self.assertEqual(inspect.signature(method).parameters['max_averages'].default,
                              EXPECTED_DEFAULT_AVERAGES)
@@ -118,7 +125,8 @@ class ChannelSpectrumTests(unittest.TestCase):
         self.assertEqual(result.spectrum(), before_spectrum)
         self.assertEqual(result.report()['summary']['comparison']['bit_errors'], 0)
 
-    def test_idle_calibration_keeps_relative_mode_and_does_not_apply_configured_amplifier(self):
+    def test_idle_calibration_keeps_relative_mode_and_does_not_apply_configured_amplifier(self) -> None:
+        """Inspect relative calibration while idle without applying amplifier gain."""
         result = m.TransmitterPreviewRequest(*preview_inputs()).generate()
         before = result.spectrum()
         full = result.calibrated_spectrum(channel())
@@ -141,7 +149,8 @@ class ChannelSpectrumTests(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get('MERLIN_FULL_LOOP_PARITY') and os.environ.get('MERLIN_TRANSMITTER_PARITY'),
                          'Direct Rust process references required')
-    def test_direct_rust_process_channel_planes_and_idle_electrical_units_match(self):
+    def test_direct_rust_process_channel_planes_and_idle_electrical_units_match(self) -> None:
+        """Compare channel tap and calibration observations with direct Rust results."""
         result = observed()
         reference = json.loads(Path(os.environ['MERLIN_FULL_LOOP_PARITY']).read_text())['channel_spectra']
         actual = {

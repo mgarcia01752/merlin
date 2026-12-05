@@ -2,6 +2,8 @@
 # Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: GPL-3.0-only
 """Exercise the atomic Simulation Setup dialog on a full-width master using the native desktop."""
+from __future__ import annotations
+from review_types import ReviewRecord
 import argparse
 import json
 import math
@@ -21,7 +23,7 @@ CLEAN_IUC = 13
 EXPECTED_KEYS = ("space", "Tab")
 
 
-def verify_receiver(report, reference):
+def verify_receiver(report: ReviewRecord, reference: list[float | None]) -> ReviewRecord:
     """Check independently compared source bits, decoder results, physical MER and reference input."""
     actual = report.pop("actual_mer")
     configured = report.pop("reference_db")
@@ -40,7 +42,7 @@ def verify_receiver(report, reference):
     return report
 
 
-def run(spacing, output, binary):
+def run(spacing: int, output: Path, binary: Path) -> None:
     """Inspect one native New, Open, Preview, rejection, Apply, Pause, Resume and Save/Open sequence."""
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=False)

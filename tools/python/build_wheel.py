@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT / "tools/packaging"))
 from notices import collect_notices
 
 
-def build_command(interpreter, binding, output, host):
+def build_command(interpreter: str, binding: Path, output: Path, host: str) -> list[str]:
     """Select native maturin flags without changing runtime/scientific behavior.
 
     Args:
@@ -43,7 +43,7 @@ def build_command(interpreter, binding, output, host):
             "--out", str(output)]
 
 
-def prepare_notices(root, destination, manifest):
+def prepare_notices(root: Path, destination: Path, manifest: Path) -> None:
     """Fetch locked host sources before offline license collection on fresh hosts.
 
     Args:
@@ -71,7 +71,7 @@ def prepare_notices(root, destination, manifest):
     collect_notices(root, destination, manifest)
 
 
-def windows_build_environment(environment):
+def windows_build_environment(environment: dict[str, str]) -> dict[str, str]:
     """Select the active MSVC linker even when Git Bash leads the search path.
 
     Args:
@@ -95,7 +95,7 @@ def windows_build_environment(environment):
     return result
 
 
-def validate_notices(wheel, destination):
+def validate_notices(wheel: Path, destination: Path) -> None:
     """Require every generated legal file, with unchanged bytes, in the wheel.
 
     Args:
@@ -113,7 +113,7 @@ def validate_notices(wheel, destination):
                 raise ValueError(f"Wheel lacks unchanged generated notice: {member}")
 
 
-def main():
+def main() -> None:
     """Collect reproducible legal assets, then invoke pinned local maturin.
 
     Arguments come from argparse: --out selects generated wheel storage.

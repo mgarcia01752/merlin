@@ -27,7 +27,8 @@ UI_FEC_REFERENCE = [(0, 83, 0, 0), (3, 114, 5, 0), (4, 124, 19, 0)]
 
 
 class ReceiverModeTests(unittest.TestCase):
-    def test_cpa_setters_getters_and_atomic_validation(self):
+    """Verify receiver setting admission and the effective native correction contract."""
+    def test_cpa_setters_getters_and_atomic_validation(self) -> None:
         """Python shares Rust limits and keeps unrelated session settings."""
         sim, _ = configured()
         sim.set_launch_amplifier_gain_db(12.0)
@@ -48,7 +49,7 @@ class ReceiverModeTests(unittest.TestCase):
             sim.set_launch_amplifier_gain_db(valid)
             self.assertEqual(sim.get_cpa_attenuation_db(), valid)
 
-    def test_receiver_options_are_typed_copied_and_reported(self):
+    def test_receiver_options_are_typed_copied_and_reported(self) -> None:
         """Preserve the old default and independent request/report ownership."""
         self.assertEqual(m.EvaluationOptions().receiver_mode,
                          m.ReceiverMode.CM_CHANNEL_ESTIMATED)
@@ -83,7 +84,7 @@ class ReceiverModeTests(unittest.TestCase):
         sim.set_options(options)
         self.assertEqual(report.options.receiver_mode, m.ReceiverMode.PILOT_ESTIMATED)
 
-    def test_collection_configuration_preserves_wb_settings_except_receiver(self):
+    def test_collection_configuration_preserves_wb_settings_except_receiver(self) -> None:
         """Keep shared fixture settings while explicitly choosing MCE in Python."""
         example = runpy.run_path(str(EXAMPLE))  # Importing never runs main().
         workbench = json.loads(WORKBENCH.read_text())
@@ -107,7 +108,7 @@ class ReceiverModeTests(unittest.TestCase):
         self.assertEqual(workbench["sections"]["source"]["options"]["mode"], "prbs15")
         self.assertEqual(example["PRBS_SEED"], workbench["sections"]["source"]["options"]["seed"])
 
-    def test_collection_actual_fec_matches_native_ui_reference(self):
+    def test_collection_actual_fec_matches_native_ui_reference(self) -> None:
         """Run every discovered profile and compare real counters, not estimates."""
         example = runpy.run_path(str(UI_EXAMPLE))
         output = io.StringIO()

@@ -37,6 +37,7 @@ def configuration() -> upstream.ExperimentConfig:
 
 
 class NativeTests(unittest.TestCase):
+    """Run the native upstream simulation against independent configuration and receiver fixtures."""
     def test_actual_native_exports_defaults_errors_and_lifetime(self) -> None:
         """Runtime imports/structured errors are real; reports outlive sessions."""
         self.assertTrue(upstream.Simulation.__module__.startswith("merlin.upstream"))

@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Actual installed native numerical queries preserve original reference planes and bounds."""
+from __future__ import annotations
 import json
 import math
 import os
@@ -14,7 +15,9 @@ from test_full_loop import request
 
 
 class FullLoopInstrumentTests(unittest.TestCase):
-    def test_full_source_performance_preserves_scope_capacity_and_owned_values(self):
+    """Compare retained spectra, response and likelihood statistics with Rust."""
+    def test_full_source_performance_preserves_scope_capacity_and_owned_values(self) -> None:
+        """Keep population and capacity attached to the returned performance measurements."""
         result = request().run()
         before = result.report()
         performance = result.profile_performance()
@@ -53,7 +56,8 @@ class FullLoopInstrumentTests(unittest.TestCase):
         self.assertIsNotNone(performance['points'][0]['ideal_shannon_mer_db'])
 
     @unittest.skipUnless(os.environ.get('MERLIN_PROFILE_PERFORMANCE_REFERENCE'), 'Direct Rust process reference required')
-    def test_profile_performance_matches_independent_rust_project_process(self):
+    def test_profile_performance_matches_independent_rust_project_process(self) -> None:
+        """Match profile performance against an independently executed Rust project."""
         from merlin.common import Project
         root = Path(__file__).resolve().parents[3]
         source = (root / 'examples/workbench/downstream/single/workbench.merlin.json').read_bytes()
@@ -61,7 +65,8 @@ class FullLoopInstrumentTests(unittest.TestCase):
         expected = json.loads(Path(os.environ['MERLIN_PROFILE_PERFORMANCE_REFERENCE']).read_text())
         self.assertEqual(result.profile_performance(), expected)
 
-    def test_original_psd_response_and_likelihood_metadata_and_owned_results(self):
+    def test_original_psd_response_and_likelihood_metadata_and_owned_results(self) -> None:
+        """Preserve units and ownership of spectral, response and likelihood observations."""
         result = request().with_observations(m.FullLoopObservationPolicy()).run()
         spectrum = result.spectrum()
         self.assertEqual(spectrum['stage'], 'tx.overlap_add.samples')
@@ -108,7 +113,8 @@ class FullLoopInstrumentTests(unittest.TestCase):
         self.assertIsNotNone(estimate['channel_symbol_index'])
         self.assertEqual(estimate['diagnostics']['real'][0], None)
 
-    def test_absent_truncated_gapped_invalid_and_bounded_queries_preserve_science(self):
+    def test_absent_truncated_gapped_invalid_and_bounded_queries_preserve_science(self) -> None:
+        """Preserve receiver outcomes when observation history is missing or clipped."""
         idle = request().run()
         for operation in [idle.spectrum, idle.llr_statistics]:
             with self.assertRaises(m.ApiError):
@@ -144,20 +150,25 @@ class FullLoopInstrumentTests(unittest.TestCase):
         self.assertEqual(result.report()['summary']['comparison']['bit_errors'], 0)
 
     @unittest.skipUnless(os.environ.get('MERLIN_FULL_LOOP_PARITY'), 'Direct Rust process reference required')
-    def test_direct_rust_process_spectrum_response_and_actual_llr_statistics_match(self):
+    def test_direct_rust_process_spectrum_response_and_actual_llr_statistics_match(self) -> None:
+        """Compare spectrum, response and LLR statistics with direct Rust output."""
         reference = json.loads(Path(os.environ['MERLIN_FULL_LOOP_PARITY']).read_text())['instruments']
         result = request().with_observations(m.FullLoopObservationPolicy()).run()
 
-        def compare(actual, expected):
+        def compare(actual: object, expected: object) -> None:
+            """Compare retained instrument data recursively at the expected numeric tolerance."""
             if isinstance(expected, dict):
+                assert isinstance(actual, dict)
                 self.assertEqual(actual.keys(), expected.keys())
                 for key in expected:
                     compare(actual[key], expected[key])
             elif isinstance(expected, list):
+                assert isinstance(actual, list)
                 self.assertEqual(len(actual), len(expected))
                 for a, b in zip(actual, expected):
                     compare(a, b)
             elif isinstance(expected, float):
+                assert isinstance(actual, (float, int))
                 self.assertTrue(math.isclose(actual, expected, rel_tol=1e-11, abs_tol=1e-11), (actual, expected))
             else:
                 self.assertEqual(actual, expected)

@@ -15,7 +15,9 @@ EXAMPLES = Path(__file__).resolve().parents[3] / "examples/workbench/upstream"
 
 
 class MeasuredPreEqPlayback(unittest.TestCase):
-    def test_distributed_inventory_and_consistent_source_aliases(self):
+    """Restore and run measured upstream projects with multiple Pre-Eq updates."""
+    def test_distributed_inventory_and_consistent_source_aliases(self) -> None:
+        """Resolve all shipped Pre-Eq recordings and verify their source aliases."""
         for folder in sorted(EXAMPLES.glob("pre-eq-*")):
             inventory = json.loads((folder / "sha256.json").read_bytes())
             project = folder / "workbench.merlin.json"
@@ -46,7 +48,8 @@ class MeasuredPreEqPlayback(unittest.TestCase):
                     self.assertEqual(data[11:23], modem + headend)
             self.assertEqual(hashes, inventory)
 
-    def test_measured_run_and_transactional_replacement(self):
+    def test_measured_run_and_transactional_replacement(self) -> None:
+        """Replace a measured plan only after its admission succeeds."""
         for example, banks in (("packed-snapshots", 6), ("multipart-ranging", 3)):
             with self.subTest(example=example):
                 file = EXAMPLES / f"pre-eq-{example}/workbench.merlin.json"

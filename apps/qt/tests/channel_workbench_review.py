@@ -2,6 +2,9 @@
 # Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: GPL-3.0-only
 """Render native channel-workbench checkpoints from shipped directional projects."""
+from __future__ import annotations
+from collections.abc import Iterable
+from full_width_review import NativePicker
 import argparse
 import ctypes
 import json
@@ -26,7 +29,7 @@ DRAG_PIXELS = 45
 XTEST_DELAY_MS = 20
 
 
-def pointer_input(picker, action, x, y):
+def pointer_input(picker: NativePicker, action: str, x: int, y: int) -> None:
     """Send actual X11 wheel, drag and click events to the reported Qt widget."""
     motion = picker.xtest.XTestFakeMotionEvent
     button = picker.xtest.XTestFakeButtonEvent
@@ -41,7 +44,7 @@ def pointer_input(picker, action, x, y):
     picker.x.XFlush(picker.display)
 
 
-def render(output, cases, source_qml=False):
+def render(output: Path, cases: Iterable[str], source_qml: bool = False) -> None:
     """Use an isolated desktop profile and a new output path for every checkpoint."""
     output.mkdir(parents=True, exist_ok=True)
     for case in cases:

@@ -17,7 +17,7 @@ LOCKS = ('Cargo.lock', 'apps/qt/Cargo.lock', 'bindings/python/Cargo.lock',
          'examples/api/third-party-upstream-rust/Cargo.lock')
 
 
-def validate(version):
+def validate(version: str) -> str:
     """Validate one whole stable version, raising ValueError for invalid input.
 
     Accept MAJOR.MINOR.PATCH with no leading zeros; return the unchanged text.
@@ -48,7 +48,7 @@ def bumped(version: str, part: str) -> str:
     return ".".join(map(str, parts))
 
 
-def cargo_field(text, field):
+def cargo_field(text: str, field: str) -> str:
     """Read one quoted top-level Cargo field or raise ValueError if absent.
 
     Used only on controlled package manifests/lock blocks, never arbitrary TOML.
@@ -61,7 +61,7 @@ def cargo_field(text, field):
     return match.group(1)
 
 
-def metadata(root):
+def metadata(root: Path) -> tuple[dict[str, str], set[str]]:
     """Read package names and metadata; fail before writing missing inputs.
 
     root is a complete repository or synthetic test checkout. Return all files
@@ -76,7 +76,7 @@ def metadata(root):
     return texts, names
 
 
-def synchronize(root, version, write=False):
+def synchronize(root: Path, version: str, write: bool = False) -> list[str]:
     """Check or synchronize all local package versions to VERSION.
 
     root is the repository path; version is the validated target. With write
@@ -112,7 +112,7 @@ def synchronize(root, version, write=False):
     return sorted(replacements)
 
 
-def main():
+def main() -> None:
     """Check current metadata and optional release tag; exit nonzero on drift."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--tag')

@@ -4,6 +4,9 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Install a verified MERLIN release wheel into a project virtual environment."""
+from __future__ import annotations
+
+from typing import TypedDict
 import argparse
 import hashlib
 import json
@@ -17,6 +20,22 @@ import sys
 import tempfile
 import urllib.request
 
+
+class InterpreterCapabilities(TypedDict):
+    """Capabilities reported by the isolated CPython process considered for installation."""
+
+    version: list[int]
+    implementation: str
+    bits: int
+    machine: str
+    prefix: str
+    base_prefix: str
+    venv: bool
+    ensurepip: bool
+    pip: bool
+    ssl: bool
+
+
 REPOSITORY = "mgarcia01752/merlin"
 METADATA_LIMIT = 2 * 1024 * 1024
 WHEEL_LIMIT = 256 * 1024 * 1024
@@ -26,7 +45,7 @@ PROBE = """import importlib.util,json,platform,struct,sys
 print(json.dumps(dict(version=list(sys.version_info[:2]), implementation=platform.python_implementation(), bits=struct.calcsize('P')*8, machine=platform.machine(), prefix=sys.prefix, base_prefix=sys.base_prefix, venv=importlib.util.find_spec('venv') is not None, ensurepip=importlib.util.find_spec('ensurepip') is not None, pip=importlib.util.find_spec('pip') is not None, ssl=importlib.util.find_spec('ssl') is not None)))"""
 
 
-def run(command, capture=False, timeout=COMMAND_TIMEOUT_SECONDS):
+def run(command: list[str], capture: bool = False, timeout: int = COMMAND_TIMEOUT_SECONDS) -> subprocess.CompletedProcess[str]:
     """Run a bounded child process without a shell.
 
     Args:
@@ -45,7 +64,7 @@ def run(command, capture=False, timeout=COMMAND_TIMEOUT_SECONDS):
                           timeout=timeout, env=environment)
 
 
-def release_identity(value):
+def release_identity(value: str) -> tuple[str, str]:
     """Validate a stable numeric version or tag and derive both forms.
 
     Args:
@@ -63,7 +82,7 @@ def release_identity(value):
     return "v" + match[1], match[1]
 
 
-def host_platform():
+def host_platform() -> str:
     """Check the supported OS and architecture before any installation.
 
     Returns:
@@ -82,7 +101,7 @@ def host_platform():
     raise ValueError("Supported targets: Ubuntu x64 or Windows x64.")
 
 
-def ubuntu_info():
+def ubuntu_info() -> dict[str, str]:
     """Read OS identity without executing shell content.
 
     Returns:
@@ -99,7 +118,7 @@ def ubuntu_info():
     return fields
 
 
-def probe(command):
+def probe(command: list[str]) -> InterpreterCapabilities:
     """Inspect an interpreter using isolated Python execution.
 
     Args:
@@ -109,7 +128,7 @@ def probe(command):
     Raises:
         ValueError or subprocess errors for an unusable interpreter.
     """
-    data = json.loads(run(command + ["-I", "-c", PROBE], capture=True).stdout)
+    data: InterpreterCapabilities = json.loads(run(command + ["-I", "-c", PROBE], capture=True).stdout)
     if (tuple(data["version"]) < (3, 10) or data["implementation"] != "CPython"
             or data["bits"] != 64 or data["machine"].lower() not in ("x86_64", "amd64")
             or not data["ssl"]):
@@ -117,7 +136,7 @@ def probe(command):
     return data
 
 
-def find_python(explicit=None):
+def find_python(explicit: str | None = None) -> tuple[list[str], InterpreterCapabilities]:
     """Locate a compatible interpreter without downloading or modifying it.
 
     Args:
@@ -139,7 +158,7 @@ def find_python(explicit=None):
                      "Ubuntu can use --install-prerequisites; keep system Python unchanged.")
 
 
-def environment_python(destination):
+def environment_python(destination: Path) -> Path:
     """Resolve the platform's interpreter path inside a virtual environment.
 
     Args:
@@ -150,7 +169,7 @@ def environment_python(destination):
     return destination / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
 
 
-def check_destination(destination):
+def check_destination(destination: Path) -> bool:
     """Reject unsafe or unrelated existing destinations before pip can mutate them.
 
     Args:
@@ -177,7 +196,7 @@ def check_destination(destination):
     return True
 
 
-def install_prerequisites():
+def install_prerequisites() -> None:
     """Install Ubuntu Python prerequisites only after the explicit flag.
 
     Returns:
@@ -192,7 +211,7 @@ def install_prerequisites():
     run(["sudo", "apt-get", "install", "-y", "python3", "python3-venv", "python3-dev"])
 
 
-def download(url, destination, limit):
+def download(url: str, destination: Path, limit: int) -> None:
     """Download a bounded HTTPS response to a temporary file.
 
     Args:
@@ -218,7 +237,7 @@ def download(url, destination, limit):
                 output.write(chunk)
 
 
-def verified_wheel(tag, version, suffix, directory, abi="cp310"):
+def verified_wheel(tag: str, version: str, suffix: str, directory: Path, abi: str = "cp310") -> Path:
     """Resolve published assets and verify a wheel before environment creation.
 
     Args:
@@ -265,7 +284,7 @@ def verified_wheel(tag, version, suffix, directory, abi="cp310"):
     return wheel
 
 
-def source_requirements():
+def source_requirements() -> Path:
     """Validate checkout build tools without installing prerequisites.
 
     Returns:
@@ -291,7 +310,7 @@ def source_requirements():
     return root
 
 
-def build_source(root, python, directory):
+def build_source(root: Path, python: str, directory: Path) -> Path:
     """Build the native wheel using the repository's licensed packaging helper.
 
     Args:
@@ -309,7 +328,7 @@ def build_source(root, python, directory):
     return wheels[0]
 
 
-def main(argv=None):
+def main(argv: list[str] | None = None) -> int:
     """Check requirements and install one requested release into a project environment.
 
     Args:
@@ -359,7 +378,7 @@ def main(argv=None):
         if not existing:
             run(command + ["-I", "-m", "venv", str(destination)])
         python = str(environment_python(destination))
-        if args.source:
+        if root is not None:
             wheel = build_source(root, python, Path(temporary))
         run([python, "-I", "-m", "pip", "--isolated", "install", "--force-reinstall", "--no-index", "--only-binary=:all:", str(wheel)])
         check = "import merlin; assert merlin.__version__ == {!r}; print('MERLIN', merlin.__version__, 'ready')".format(version)

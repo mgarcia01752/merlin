@@ -2,6 +2,7 @@
 # Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: GPL-3.0-only
 """Capture the CMTS Receiver from one actual shipped project on an isolated X display."""
+from __future__ import annotations
 import argparse
 from pathlib import Path
 import hashlib
@@ -24,7 +25,7 @@ EXPECTED_VIEWS = ("", "-light-compact", "-rx_input", "-rx_input-linear", "-rx_ff
 OBSERVATION_ROOT = ROOT / "examples/workbench/upstream/full-width-iuc-performance"
 
 
-def run(case, output, binary):
+def run(case: str, output: Path, binary: Path) -> None:
     """Run a single project through all views and File/Open its opposite numerology."""
     if not os.environ.get("DISPLAY"):
         raise ValueError("Run on an isolated X display, for example with xvfb-run -a.")

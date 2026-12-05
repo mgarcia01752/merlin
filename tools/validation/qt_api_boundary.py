@@ -4,6 +4,9 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Enforce Qt's facade boundary while freezing reviewed legacy migration debt."""
+from __future__ import annotations
+from collections.abc import Collection
+from audit_types import BoundaryAudit, BoundaryBaseline, CargoMetadata, ScientificDependency, ScientificSite
 import argparse
 import hashlib
 import json
@@ -44,7 +47,7 @@ BUILD_INFRASTRUCTURE_PACKAGES = {
 CARGO_METADATA_TIMEOUT_SECONDS = 90
 
 
-def digest(data):
+def digest(data: bytes) -> str:
     """Identify exact bytes without changing caller-owned input.
 
     Args:
@@ -55,7 +58,7 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def cargo_metadata(root):
+def cargo_metadata(root: Path) -> CargoMetadata:
     """Read locked direct Qt dependency identities without compiling Qt.
 
     Args:
@@ -68,12 +71,13 @@ def cargo_metadata(root):
     command = [str(root / 'scripts/cargo-local.sh'), 'metadata', '--locked',
                '--no-deps', '--format-version', '1', '--manifest-path',
                str(root / 'apps/qt/Cargo.toml')]
-    return json.loads(subprocess.run(command, cwd=root, check=True,
-                                    capture_output=True,
-                                    timeout=CARGO_METADATA_TIMEOUT_SECONDS).stdout)
+    result = subprocess.run(command, cwd=root, check=True, capture_output=True,
+                            timeout=CARGO_METADATA_TIMEOUT_SECONDS)
+    metadata: CargoMetadata = json.loads(result.stdout)
+    return metadata
 
 
-def dependency_records(root, metadata):
+def dependency_records(root: Path, metadata: CargoMetadata) -> list[ScientificDependency]:
     """Normalize scientific direct dependencies, including path/package aliases.
 
     Args:
@@ -89,7 +93,7 @@ def dependency_records(root, metadata):
                 if Path(p['manifest_path']).resolve() == manifest]
     if len(packages) != 1 or packages[0]['name'] != 'merlin-qt':
         raise ValueError('Cargo metadata must identify the actual merlin-qt manifest')
-    records = []
+    records: list[ScientificDependency] = []
     for dependency in packages[0]['dependencies']:
         actual = dependency['name']
         path = dependency.get('path')
@@ -125,7 +129,7 @@ def dependency_records(root, metadata):
     return sorted(records, key=lambda record: json.dumps(record, sort_keys=True))
 
 
-def scientific_sites(text, roots):
+def scientific_sites(text: str, roots: Collection[str]) -> list[ScientificSite]:
     """Locate scientific crate identifiers in Rust code, preserving line offsets.
 
     Args:
@@ -155,7 +159,7 @@ def scientific_sites(text, roots):
             for offset, name in sorted(candidates.items())]
 
 
-def escaped_modules(root, path, text):
+def escaped_modules(root: Path, path: Path, text: str) -> list[str]:
     """Reject source inclusion of Rust modules outside Qt's owned source tree.
 
     Args:
@@ -185,7 +189,7 @@ def escaped_modules(root, path, text):
     return errors
 
 
-def rust_sources(root):
+def rust_sources(root: Path) -> list[Path]:
     """Collect owned Rust sources without traversing Cargo build artifacts.
 
     Args:
@@ -193,14 +197,14 @@ def rust_sources(root):
     Returns:
         Sorted source paths under Qt, excluding target/cache directories.
     """
-    paths = []
+    paths: list[Path] = []
     for directory, children, names in os.walk(root / 'apps/qt'):
         children[:] = [name for name in children if name not in ('target', 'local', '.git')]
         paths.extend(Path(directory) / name for name in names if name.endswith('.rs'))
     return sorted(paths)
 
 
-def audit(root, metadata, legacy, final=False):
+def audit(root: Path, metadata: CargoMetadata, legacy: BoundaryBaseline, final: bool = False) -> BoundaryAudit:
     """Reject new scientific dependencies/calls and stale or changed exceptions.
 
     Args:
@@ -249,7 +253,7 @@ def audit(root, metadata, legacy, final=False):
             'frozen_legacy_files': len(frozen), 'final': final}
 
 
-def main():
+def main() -> bool:
     """Run the non-mutating boundary gate using actual checkout metadata.
 
     Returns:

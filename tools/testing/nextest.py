@@ -20,7 +20,7 @@ URL = (f'https://github.com/nextest-rs/nextest/releases/download/cargo-nextest-{
 MAX_ARCHIVE_BYTES = 64 * 1024 * 1024
 
 
-def verify(archive):
+def verify(archive: Path) -> None:
     """Require a bounded regular archive matching the reviewed release hash.
 
     Args:
@@ -36,7 +36,7 @@ def verify(archive):
         raise ValueError('Nextest archive checksum mismatch; no executable was run')
 
 
-def prepare(root=ROOT):
+def prepare(root: Path = ROOT) -> Path:
     """Download/reverify nextest and atomically prepare its local executable.
 
     Args:

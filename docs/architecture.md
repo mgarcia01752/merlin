@@ -741,8 +741,8 @@ Installed-wheel imports must run in fresh processes outside the source checkout.
 <a id="python-domain-types"></a>
 **Python domain type ownership.** The native Rust API owns units, ranges, scientific
 results and error states. The Python package owns the annotations describing the
-objects callers actually receive. The planned public owner for reusable Python
-domain types is `merlin.types` in `bindings/python/python/merlin/types.py`.
+objects callers actually receive. The public owner for reusable Python
+domain types is [merlin.types](../bindings/python/python/merlin/types.py).
 Existing native classes keep their authoritative definitions and import paths.
 Directional stubs and Python consumers import shared definitions from their owner.
 Standalone development tools keep tool-specific types with their own code so they
@@ -757,12 +757,21 @@ verification point for public help. [Python docstring requirement](requirements.
 
 The first adoption case is [upstream IUC history](../bindings/python/src/upstream/iuc_history.rs).
 A history key pairs the application's session ID with an execution token within
-that session. The two identities need distinct static types. Python currently
-receives ordinary tuples and owned dictionaries. Typed records will describe
+that session. The two identities have distinct static types. Python
+receives ordinary tuples and owned dictionaries. Typed records describe
 the Rust entry and comparison down to the carrier observations, execution counters
 and nullable source digests. [Requirement](requirements.md#req-py-types-01) ·
 [IUC acceptance](development/checklist.md#task-py-types-01) ·
 [Repository-wide adoption](development/checklist.md#task-py-types-02).
+
+Downstream, upstream and shared stubs describe the native return records using
+`merlin.types`, including pilot and QAM observations, physical layouts,
+execution plans, verification totals and retained footprints. Types for decoded
+JSON inputs can be recursive at the serialization boundary. A known result
+shape names its fields, alternatives and nullable values. The source audit
+covers authored Python across the checkout. A separate strict checker resolves
+types across the public declarations and their example consumers.
+[Source audit](../tools/validation/python_style.py) · [Public checker configuration](../tools/python/mypy-public.ini).
 
 Upstream CLI dispatch now lives in `crates/cli/src/commands/upstream.rs` with
 `crates/cli/tests/upstream.rs` acceptance. The existing executable accepts upstream

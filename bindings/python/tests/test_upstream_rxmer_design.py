@@ -15,7 +15,8 @@ REQUESTS = ROOT / "examples/measurements/upstream/rxmer/generated"
 
 
 class UpstreamRxmerDesignTests(unittest.TestCase):
-    def test_installed_design_matches_separate_rust_and_owns_provenance(self):
+    """Verify upstream measurement design and its admitted configuration and source identity."""
+    def test_installed_design_matches_separate_rust_and_owns_provenance(self) -> None:
         """Compare actual native bytes and JSON with independently run Rust examples."""
         reference = os.environ.get("MERLIN_UPSTREAM_RXMER_DESIGN_RUST_OUTPUT")
         if not reference:
@@ -36,7 +37,7 @@ class UpstreamRxmerDesignTests(unittest.TestCase):
                 self.assertEqual(retained["recipe"][effect], value)
             self.assertFalse(json.loads(provenance)["measurement_performed"])
 
-    def test_literal_tilt_missing_values_and_shared_invalid_errors(self):
+    def test_literal_tilt_missing_values_and_shared_invalid_errors(self) -> None:
         """Independent four-point tilt and quarter-dB/null expectations."""
         envelope = json.loads((REQUESTS / "design-us-50khz.json").read_text())
         envelope["request"]["values"] = {"kind": "samples", "readings_db": [40, 40, None, 40]}
@@ -49,7 +50,7 @@ class UpstreamRxmerDesignTests(unittest.TestCase):
         self.assertEqual(rejected.exception.code, ErrorCode.InvalidInput)
         self.assertEqual(rejected.exception.field, "synthetic_rxmer.recipe")
 
-    def test_apply_materializes_native_configuration_without_changing_source(self):
+    def test_apply_materializes_native_configuration_without_changing_source(self) -> None:
         """Both normative FFT extents produce same-schema, idle reusable documents."""
         for spacing, fft_length in ((25, 4096), (50, 2048)):
             source = (ROOT / f"examples/cli/upstream/us-{spacing}khz.json").read_bytes()

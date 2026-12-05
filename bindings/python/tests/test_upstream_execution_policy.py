@@ -19,7 +19,9 @@ IDEAL_50 = ROOT / "examples/workbench/upstream/ideal-50khz/workbench.merlin.json
 
 
 class UpstreamExecutionPolicyTests(unittest.TestCase):
-    def test_plan_execution_roundtrip_and_original_measurement_association(self):
+    """Check exact upstream payload allocation, persistence and bounded execution."""
+    def test_plan_execution_roundtrip_and_original_measurement_association(self) -> None:
+        """Round-trip the execution plan together with its measurement association."""
         # Existing WB settings supply the exact finite options and observation shape.
         template = ROOT / "examples/workbench/upstream/ideal-50khz/workbench.merlin.json"
         for kind, original in (("configuration", CANONICAL), ("measured", MEASURED)):
@@ -52,7 +54,8 @@ class UpstreamExecutionPolicyTests(unittest.TestCase):
                     provenance = json.loads(report["measurement_provenance_json"])
                     self.assertEqual(bytes(provenance["original_plan_bytes"]), original.read_bytes())
 
-    def test_reported_million_bit_request_recovers_after_an_oversized_draft(self):
+    def test_reported_million_bit_request_recovers_after_an_oversized_draft(self) -> None:
+        """Recover one million requested bits after rejecting an oversized draft."""
         saved = ROOT / "examples/workbench/upstream/ideal-50khz/workbench.merlin.json"
         session = Project.from_file(str(saved)).upstream_simulation()
         with self.assertRaises(upstream.ApiError):
@@ -73,7 +76,8 @@ class UpstreamExecutionPolicyTests(unittest.TestCase):
         self.assertEqual(actual["error_bits"], 0)
         self.assertEqual(actual["untransmitted_bits"], 0)
 
-    def test_extended_payload_executes_the_full_plan_and_retains_bounded_detail(self):
+    def test_extended_payload_executes_the_full_plan_and_retains_bounded_detail(self) -> None:
+        """Run the complete extended payload while retaining only bounded detail."""
         session = Project.from_file(str(IDEAL_50)).upstream_simulation()
         policy = payload_policy(1, "MiB")
         session.set_execution_policy(policy)
@@ -90,7 +94,8 @@ class UpstreamExecutionPolicyTests(unittest.TestCase):
         self.assertEqual(len(wire["grants"]), limit)
         self.assertLess(limit, verified["completed_grants"])
 
-    def test_hundred_mib_saved_project_and_precancel_cover_the_full_schedule(self):
+    def test_hundred_mib_saved_project_and_precancel_cover_the_full_schedule(self) -> None:
+        """Preserve a hundred-MiB plan through save and precancellation."""
         contents = json.loads(IDEAL_50.read_bytes())
         policy = payload_policy(100, "MiB")
         contents["contents"]["options"]["execution_policy"] = policy
@@ -111,7 +116,8 @@ class UpstreamExecutionPolicyTests(unittest.TestCase):
         serialized = json.loads(report.to_json())
         self.assertLess(len(serialized["not_started_grants"]), plan["grants"])
 
-    def test_basic_project_session_roundtrip_and_atomic_failed_policy(self):
+    def test_basic_project_session_roundtrip_and_atomic_failed_policy(self) -> None:
+        """Reject an invalid policy without replacing the restored Basic project."""
         session = upstream.Simulation()
         session.configure_basic(upstream.BasicOfdmaConfiguration.from_json(BASIC.read_bytes()))
         intent = payload_policy(1500, "bytes")

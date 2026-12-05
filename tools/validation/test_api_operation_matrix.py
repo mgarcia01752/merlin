@@ -4,6 +4,12 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Reject incomplete API contracts using independent source/export/run fixtures."""
+from __future__ import annotations
+from audit_types import NativeContract, OperationMatrix, RustContract, RustInventory, RustMethod
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from api_reference_support import NativeInventory, NativeFunction
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -16,7 +22,7 @@ from api_operation_matrix import COLUMNS, executed_cases, validate, validate_nat
 class OperationMatrixTests(unittest.TestCase):
     """Verify exact signatures, test names and successful execution boundaries."""
 
-    def setUp(self):
+    def setUp(self) -> None:
         """Create one complete contract independent of project matrix generation."""
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
@@ -31,28 +37,34 @@ class OperationMatrixTests(unittest.TestCase):
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(body)
-        self.method = {'operation': 'merlin::upstream::Value::new',
-                       'signature': 'pub fn new() -> Value', 'source_file': 'src/api.rs'}
-        row = dict.fromkeys(COLUMNS, 'contract')
-        row.update(direction='upstream', operation=self.method['operation'],
-                   rust_namespace='merlin::upstream', rust_type_method=deepcopy(self.method),
-                   python_namespace='merlin.upstream', python_type_method={'declaration': 'Value()'},
-                   report_contract={'return': 'Value'}, requirement=['REQ-US-API-01'],
-                   checklist=['INT-RUST-01'], tests={'rust': ['tests/api.rs::exact_case'],
-                       'python': {'status': 'existing root case', 'cases': ['tests/native.py::NativeTests.test_real']}})
-        self.data = {'contracts': {'contract': 'An explicit contract.'}, 'operations': [row]}
-        self.exports = {'upstream': [{'export':'merlin::upstream::Value', 'methods': [self.method]}]}
+        self.method: RustMethod = {'operation': 'merlin::upstream::Value::new',
+                      'signature': 'pub fn new() -> Value', 'source_file': 'src/api.rs'}
+        row: RustContract = {
+            'operation': self.method['operation'], 'direction': 'upstream',
+            'rust_namespace': 'merlin::upstream', 'python_namespace': 'merlin.upstream',
+            'rust_type_method': {'source_file': 'src/api.rs', 'signature': self.method['signature']},
+            'python_type_method': {'declaration': 'Value()'}, 'report_contract': {'return': 'Value'},
+            'requirement': ['REQ-US-API-01'], 'checklist': ['INT-RUST-01'],
+            'tests': {'rust': ['tests/api.rs::exact_case'], 'python': {
+                'status': 'existing root case', 'cases': ['tests/native.py::NativeTests.test_real']}},
+            'input_ownership': 'contract', 'units': 'contract', 'error_behavior': 'contract',
+            'lifecycle_behavior': 'contract', 'compatibility': 'contract', 'evidence': 'contract',
+            'status': 'contract',
+        }
+        self.data: OperationMatrix = {'contracts': {'contract': 'An explicit contract.'}, 'operations': [row]}
+        self.exports: RustInventory = {'upstream': [{'export': 'merlin::upstream::Value', 'kind': 'struct',
+                                                     'methods': [self.method]}]}
         self.executions = {'tests/api.rs::exact_case'}
 
-    def test_complete_contract_and_exact_export_execution(self):
+    def test_complete_contract_and_exact_export_execution(self) -> None:
         """Accept complete explicit cells against a real named source/pass tuple."""
         self.assertEqual(validate(self.root, self.data, self.exports, self.executions), [])
 
-    def test_missing_empty_duplicate_and_unknown_references(self):
+    def test_missing_empty_duplicate_and_unknown_references(self) -> None:
         """Reject structural gaps before an accepted task can conceal them."""
         for field in COLUMNS:
             data = deepcopy(self.data)
-            del data['operations'][0][field]
+            del data['operations'][0][field]  # type: ignore[misc]  # Exercise every missing required column.
             self.assertTrue(validate(self.root, data))
         data = deepcopy(self.data)
         data['operations'][0]['units'] = ''
@@ -60,12 +72,18 @@ class OperationMatrixTests(unittest.TestCase):
         data = deepcopy(self.data)
         data['operations'].append(deepcopy(data['operations'][0]))
         self.assertTrue(any('duplicate' in error for error in validate(self.root, data)))
-        for field, value in [('units', 'unknown'), ('requirement', ['REQ-US-API-99']), ('checklist', ['INT-UNKNOWN-01'])]:
+        for column in ('units', 'requirement', 'checklist'):
             data = deepcopy(self.data)
-            data['operations'][0][field] = value
+            row = data['operations'][0]
+            if column == 'units':
+                row['units'] = 'unknown'
+            elif column == 'requirement':
+                row['requirement'] = ['REQ-US-API-99']
+            else:
+                row['checklist'] = ['INT-UNKNOWN-01']
             self.assertTrue(validate(self.root, data))
 
-    def test_stale_signature_missing_export_and_unexecuted_case(self):
+    def test_stale_signature_missing_export_and_unexecuted_case(self) -> None:
         """Compilation/source existence cannot substitute for the exact contract."""
         data = deepcopy(self.data)
         data['operations'][0]['rust_type_method']['signature'] = 'pub fn new() -> Other'
@@ -83,18 +101,20 @@ class OperationMatrixTests(unittest.TestCase):
         data['operations'][0]['tests']['python']['cases'] = ['tests/native.py::Other.test_real']
         self.assertTrue(any('missing exact Python' in error for error in validate(self.root, data)))
 
-    def test_wrong_namespace_direction_and_duplicate_execution_are_rejected(self):
+    def test_wrong_namespace_direction_and_duplicate_execution_are_rejected(self) -> None:
         """Nonempty cells still need exact export scope and unique named passes."""
-        for field, value in [('direction', 'both'), ('rust_namespace', 'other')]:
-            data = deepcopy(self.data)
-            data['operations'][0][field] = value
-            self.assertTrue(validate(self.root, data, self.exports))
+        data = deepcopy(self.data)
+        data['operations'][0]['direction'] = 'both'
+        self.assertTrue(validate(self.root, data, self.exports))
+        data = deepcopy(self.data)
+        data['operations'][0]['rust_namespace'] = 'other'
+        self.assertTrue(validate(self.root, data, self.exports))
         row = {'test_file': 'tests/api.rs', 'qualified_test_case': 'exact_case'}
         (self.root / 'run.json').write_text(json.dumps({'exit_code': 0, 'passed': 2, 'cases': [row, row]}))
         with self.assertRaises(ValueError):
             executed_cases(self.root, ['run.json'])
 
-    def test_failed_or_mismatched_run_records_do_not_become_evidence(self):
+    def test_failed_or_mismatched_run_records_do_not_become_evidence(self) -> None:
         """Only exit-zero runs with complete named-case counts are admitted."""
         record = {'exit_code': 0, 'passed': 1, 'cases': [
             {'test_file': 'tests/api.rs', 'qualified_test_case': 'exact_case'}]}
@@ -108,36 +128,43 @@ class OperationMatrixTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 executed_cases(self.root, ['run.json'])
 
-    def native_fixture(self):
+    def native_fixture(self) -> tuple[OperationMatrix, NativeInventory, set[str]]:
         """Define a distinct native constructor and its real core conversion owner."""
-        cls = {'name': 'Value', 'canonical_name': 'Value', 'module': 'merlin.upstream',
-               'signature': '()', 'constructible': True}
-        native = {'namespaces': {'upstream': [{**cls, 'operations': [
-            {'name': '__init__', 'kind': 'constructor', 'signature': '()'}]}]}}
+        native: NativeInventory = {
+            'version': 'fixture', 'native_artifact': 'fixture', 'classes': [], 'root_class_names': [], 'functions': [],
+            'namespaces': {'upstream': [{
+                'name': 'Value', 'canonical_name': 'Value', 'module': 'merlin.upstream',
+                'signature': '()', 'constructible': True, 'members': ['__init__'],
+                'operations': [{'name': '__init__', 'kind': 'constructor', 'signature': '()'}],
+            }]},
+        }
         data = deepcopy(self.data)
         data['type_exports'] = {'upstream': [{'export': 'merlin::upstream::Value'}]}
-        data['native_type_exports'] = {'upstream': [cls]}
-        row = deepcopy(data['operations'][0])
-        row.update(operation='merlin.upstream.Value.__init__',
-            rust_type_method={'export': 'merlin::upstream::Value', 'source_file': 'src/api.rs',
-                              'symbol': 'Value', 'signature': self.method['signature'],
-                              'delegated_operation': self.method['operation']},
-            python_type_method={'name': '__init__', 'kind': 'constructor', 'signature': '()'})
+        data['native_type_exports'] = {'upstream': [{'name': 'Value', 'canonical_name': 'Value',
+            'module': 'merlin.upstream', 'signature': '()', 'constructible': True}]}
+        row: NativeContract = {
+            **data['operations'][0], 'operation': 'merlin.upstream.Value.__init__',
+            'rust_type_method': {'export': 'merlin::upstream::Value', 'source_file': 'src/api.rs',
+                                'symbol': 'Value', 'signature': self.method['signature'],
+                                'delegated_operation': self.method['operation']},
+            'python_type_method': {'name': '__init__', 'kind': 'constructor', 'signature': '()'},
+        }
         data['python_operations'] = [row]
         executions = self.executions | {'tests/native.py::NativeTests.test_real'}
         return data, native, executions
 
-    def test_native_complete_alias_signature_and_executed_owner_contract(self):
+    def test_native_complete_alias_signature_and_executed_owner_contract(self) -> None:
         """Require actual native rows and preserve deliberate typed projections."""
         data, native, executions = self.native_fixture()
         self.assertEqual(validate_native(self.root, data, native, executions), [])
         data['python_operations'][0]['rust_type_method']['delegated_operation'] = None
         self.assertEqual(validate_native(self.root, data, native, executions), [])
 
-    def test_native_module_function_requires_its_own_row_and_exact_signature(self):
+    def test_native_module_function_requires_its_own_row_and_exact_signature(self) -> None:
         """Free functions have no artificial class or constructor in their import path."""
         data, native, executions = self.native_fixture()
-        function = {'namespace': 'merlin.upstream', 'kind': 'function',
+        function: NativeFunction = {'namespace': 'merlin.upstream', 'kind': 'function',
+                    'module': 'merlin.upstream', 'canonical_name': 'inspect_value',
                     'name': 'inspect_value', 'signature': '(value, /)'}
         native['functions'] = [function]
         path = 'merlin.upstream.inspect_value'
@@ -145,14 +172,15 @@ class OperationMatrixTests(unittest.TestCase):
                       validate_native(self.root, data, native, executions))
         row = deepcopy(data['python_operations'][0])
         row['operation'] = path
-        row['python_type_method'] = {k: function[k] for k in ('kind', 'name', 'signature')}
+        row['python_type_method'] = {'kind': function['kind'], 'name': function['name'],
+                                     'signature': function['signature']}
         data['python_operations'].append(row)
         self.assertEqual(validate_native(self.root, data, native, executions), [])
         row['python_type_method']['signature'] = '(value=1)'
         self.assertIn(f'{path}: stale native signature/descriptor',
                       validate_native(self.root, data, native, executions))
 
-    def test_native_omission_drift_and_unexecuted_evidence_are_rejected(self):
+    def test_native_omission_drift_and_unexecuted_evidence_are_rejected(self) -> None:
         """New exports, stale defaults, wrong owners and declared-only tests fail."""
         for mutation in ('omitted', 'signature', 'alias', 'owner', 'core', 'composed', 'duplicate'):
             data, native, executions = self.native_fixture()

@@ -3,6 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Installed edited-project provenance and independent Rust execution parity."""
+from __future__ import annotations
+from merlin.types import JsonValue
 import copy
 import gc
 import hashlib
@@ -47,7 +49,7 @@ SOURCE_COUNTER_FIELDS = (
 IDENTITY_FIELDS = ("run", "generation", "grant")
 
 
-def _assert_installed_native(case):
+def _assert_installed_native(case: unittest.TestCase) -> None:
     """Require installed native consumers and preserve existing import identities.
 
     Args:
@@ -71,7 +73,7 @@ def _assert_installed_native(case):
     case.assertIsNot(upstream.Simulation, downstream.Simulation)
 
 
-def _assert_integer_identities(case, value):
+def _assert_integer_identities(case: unittest.TestCase, value: JsonValue) -> None:
     """Check native identifier types without converting or comparing process IDs.
 
     Args:
@@ -93,7 +95,8 @@ def _assert_integer_identities(case, value):
 
 
 class ProjectConfigurationEdits(unittest.TestCase):
-    def test_edited_projects_preserve_values_originals_and_independent_rust_parity(self):
+    """Verify accepted project edits can be restored without losing their input provenance."""
+    def test_edited_projects_preserve_values_originals_and_independent_rust_parity(self) -> None:
         """Keep current values and exact prior bytes through owned native reload/run."""
         _assert_installed_native(self)
         reference = json.loads(
@@ -199,7 +202,7 @@ class ProjectConfigurationEdits(unittest.TestCase):
                 self.assertEqual(snapshot.original_sha256(), original_sha256)
         self.assertEqual(spacings, REFERENCE_SPACINGS_KHZ)
 
-    def test_old_shape_and_invalid_original_are_compatible_and_structured(self):
+    def test_old_shape_and_invalid_original_are_compatible_and_structured(self) -> None:
         """Preserve old omission and accepted ownership after failed new admissions."""
         _assert_installed_native(self)
         original = CONFIGURATION_50.read_bytes()

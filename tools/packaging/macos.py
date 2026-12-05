@@ -4,12 +4,13 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Native macOS command-line package; no Qt application or DMG is implied."""
+from pathlib import Path
 import subprocess
 from common import architecture, version
 from asset_names import asset_name
 
 
-def build(payload, output, scratch):
+def build(payload: Path, output: Path, scratch: Path) -> None:
     """Build a canonically named native CLI PKG with its existing installer ID.
 
     payload is the staged CLI tree; output is an owned artifact directory;

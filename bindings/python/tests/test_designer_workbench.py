@@ -3,6 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Saved UI Designer recipes use Rust admission and actual engine results."""
+from __future__ import annotations
+from merlin.types import JsonValue
 import base64
 import hashlib
 import json
@@ -18,7 +20,7 @@ WB = ROOT / "examples/workbench/downstream/cl-192mhz-8mhz-notch/cmce.merlin.json
 RECIPE = ROOT / "crates/pnm-input/tests/fixtures/designer-flat.json"
 
 
-def document():
+def document() -> dict[str, JsonValue]:
     """Assemble the same bounded MCE fixture as the Rust parity test, without science."""
     value = json.loads(WB.read_bytes())
     recipe = RECIPE.read_bytes()
@@ -32,7 +34,8 @@ def document():
 
 
 class DesignerWorkbenchTests(unittest.TestCase):
-    def test_idle_load_and_cancel(self):
+    """Round-trip designed downstream measurements through the native saved workbench."""
+    def test_idle_load_and_cancel(self) -> None:
         """Loading preserves MCE settings; pre-cancellation yields no simulated report."""
         wb = m.Workbench.from_bytes(json.dumps(document()).encode())
         self.assertEqual([p.value for p in wb.profile_ids], [3])
@@ -42,7 +45,7 @@ class DesignerWorkbenchTests(unittest.TestCase):
         for batch in wb.run_with_control(control):
             self.assertTrue(all(entry.report is None for entry in batch))
 
-    def test_designer_real_fec_and_rust_parity(self):
+    def test_designer_real_fec_and_rust_parity(self) -> None:
         """Run the real decoder and optionally compare a freshly executed Rust report."""
         started = time.perf_counter()
         wb = m.Workbench.from_bytes(json.dumps(document()).encode())
@@ -65,7 +68,7 @@ class DesignerWorkbenchTests(unittest.TestCase):
                     self.assertEqual(got["report"]["options"][key], want["report"]["options"][key])
         print(f"Designer Python FEC test: {time.perf_counter() - started:.3f}s", flush=True)
 
-    def test_imported_baseline_matches_ordinary_workbench_fec(self):
+    def test_imported_baseline_matches_ordinary_workbench_fec(self) -> None:
         """An imported baseline with an empty recipe preserves actual decoder results."""
         value = json.loads(WB.read_bytes())
         value["receiver"]["duration_ms"] = 1
@@ -85,7 +88,7 @@ class DesignerWorkbenchTests(unittest.TestCase):
             self.assertEqual(designed["entries"][0]["report"][key],
                              ordinary["entries"][0]["report"][key])
 
-    def test_invalid_recipe_structured_error(self):
+    def test_invalid_recipe_structured_error(self) -> None:
         """Integrity-valid but unsupported Designer versions fail in the Rust loader."""
         value = document()
         recipe = json.loads(RECIPE.read_bytes())

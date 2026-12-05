@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Fixture-backed native lifecycle and conversion checks; no production science."""
+from __future__ import annotations
 import json
 import os
 from pathlib import Path
@@ -17,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[3]
 FIXTURE = ROOT / "examples/workbench/downstream/single"
 
 
-def configured():
+def configured() -> tuple[m.Merlin, m.RxMerId]:
     """Create a validated controller without running simulation, returning its ID."""
     dpd = m.DPD.from_file(FIXTURE / "modulation-profile.bin", m.ProfileId.PROFILE_A)
     ocd = m.OCD.from_profile(m.ProtocolScope.DOCSIS31, dpd,
@@ -34,7 +35,9 @@ def configured():
 
 
 class NativeApiTests(unittest.TestCase):
-    def test_profile_id_discovery_binary_json_and_errors(self):
+    """Verify capture identity, bounded native execution and ownership through installed Python imports."""
+    def test_profile_id_discovery_binary_json_and_errors(self) -> None:
+        """Discover profile IDs from both encodings and reject invalid input."""
         binary_path = FIXTURE / "modulation-profile.bin"
         decoded_path = ROOT / "examples/measurements/downstream/single-channel/modulation_profile.json"
         for path in (binary_path, decoded_path):
@@ -73,7 +76,8 @@ class NativeApiTests(unittest.TestCase):
             m.DPD.profile_ids_from_file(collection / "missing.bin")
         self.assertEqual(context.exception.code, m.ErrorCode.Io)
 
-    def test_loaded_dpd_member_retains_catalog_without_source_file(self):
+    def test_loaded_dpd_member_retains_catalog_without_source_file(self) -> None:
+        """Read the original catalog after the source file has been removed."""
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "profile.bin"
             path.write_bytes((FIXTURE / "modulation-profile.bin").read_bytes())
@@ -95,7 +99,8 @@ class NativeApiTests(unittest.TestCase):
             m.DataModulation.Qam64)
         self.assertEqual([value.value for value in edited.profile_ids], [3])
 
-    def test_content_detection_typed_values_and_provenance(self):
+    def test_content_detection_typed_values_and_provenance(self) -> None:
+        """Detect the capture format from its contents and retain its provenance."""
         binary = m.RxMer.from_file(FIXTURE / "rxmer.bin")
         decoded = m.RxMer.from_file(ROOT / "examples/measurements/downstream/single-channel/rxmer.json")
         self.assertEqual([v.value if v else None for v in binary.values],
@@ -115,7 +120,8 @@ class NativeApiTests(unittest.TestCase):
         with self.assertRaises(AttributeError):
             m.ProfileId.PROFILE_A.value = 2
 
-    def test_defaults_owned_requests_scoped_ids_and_precancelled_batch(self):
+    def test_defaults_owned_requests_scoped_ids_and_precancelled_batch(self) -> None:
+        """Keep request copies and capture identities scoped to their original controller."""
         sim, first = configured()
         other, _ = configured()
         with self.assertRaises(m.ApiError) as context:
@@ -135,7 +141,8 @@ class NativeApiTests(unittest.TestCase):
         self.assertTrue(all(entry.status == m.RunStatus.NotStarted and entry.report is None
                             for entry in batch))
 
-    def test_manual_ocd_profile_creation_and_protected_edits(self):
+    def test_manual_ocd_profile_creation_and_protected_edits(self) -> None:
+        """Protect reserved carriers when editing a profile created from an OCD."""
         sim, _ = configured()
         snapshot = sim.ocd.to_dict()
         request = m.OcdConfiguration.from_json(
@@ -162,7 +169,8 @@ class NativeApiTests(unittest.TestCase):
         control.cancel()
         self.assertEqual(created.run_with_control(control).status, m.BatchStatus.Cancelled)
 
-    def test_runtime_partial_results_and_create_new_export(self):
+    def test_runtime_partial_results_and_create_new_export(self) -> None:
+        """Retain partial native results and refuse to overwrite existing exports."""
         sim, _ = configured()
         sim.add_rxmer(m.RxMer.from_file(FIXTURE / "rxmer.bin"))
         options = sim.options
@@ -186,7 +194,8 @@ class NativeApiTests(unittest.TestCase):
             self.assertEqual(context.exception.code, m.ErrorCode.Io)
             self.assertEqual(path.read_text(), original)
 
-    def test_gil_release_busy_guard_and_cross_thread_cancellation(self):
+    def test_gil_release_busy_guard_and_cross_thread_cancellation(self) -> None:
+        """Allow cancellation from another thread while busy operations reject configuration changes."""
         sim, _ = configured()
         options = sim.options
         options.observation = m.ObservationDuration(100)
@@ -195,7 +204,7 @@ class NativeApiTests(unittest.TestCase):
         outcome = []
         failures = []
 
-        def run():
+        def run() -> None:
             """Dispatch native simulation and preserve any test-thread exception."""
             try:
                 outcome.append(sim.run_with_control(control))
@@ -224,7 +233,8 @@ class NativeApiTests(unittest.TestCase):
                             for entry in outcome[0]))
         self.assertEqual(sim.options.observation.value, 100)
 
-    def test_ctrl_c_returns_owned_partial_batch(self):
+    def test_ctrl_c_returns_owned_partial_batch(self) -> None:
+        """Keep the completed portion of a batch after an interpreter interrupt."""
         sim, _ = configured()
         options = sim.options
         options.observation = m.ObservationDuration(100)
@@ -241,7 +251,8 @@ class NativeApiTests(unittest.TestCase):
 
 
 class DerivedBandwidthTests(unittest.TestCase):
-    def test_profile_without_bandwidth_override(self):
+    """Check the channel bandwidth derived from a downstream profile's physical geometry."""
+    def test_profile_without_bandwidth_override(self) -> None:
         """Derive the fixture width in Rust while preserving explicit origins."""
         profile = m.DPD.from_file(ROOT / "examples/workbench/downstream/single/modulation-profile.bin", m.ProfileId.PROFILE_A)
         derived = m.OCD.from_profile(m.ProtocolScope.DOCSIS31, profile)
@@ -254,7 +265,8 @@ class DerivedBandwidthTests(unittest.TestCase):
 
 
 class SimulationTests(unittest.TestCase):
-    def test_execution_policy_preview_and_apply_through_both_controller_names(self):
+    """Exercise the public downstream controller through allocation and payload-driven execution."""
+    def test_execution_policy_preview_and_apply_through_both_controller_names(self) -> None:
         """The public alias previews passively and runs the last admitted exact policy."""
         from merlin import downstream
         from merlin.common import payload_policy
@@ -268,7 +280,8 @@ class SimulationTests(unittest.TestCase):
         self.assertEqual(payload_plan["policy"], payload)
         self.assertGreater(allocation_plan["codewords"], payload_plan["codewords"])
 
-        def observed_words():
+        def observed_words() -> int:
+            """Run the accepted policy and read the whole-run completed codeword count."""
             entry, = session.run()
             self.assertEqual(entry.status, downstream.RunStatus.Complete)
             return entry.report.to_dict()["report"]["all_completed_fec"]["counters"]["total_cw"]
@@ -281,7 +294,7 @@ class SimulationTests(unittest.TestCase):
         downstream.Merlin.set_execution_policy(session, allocation)
         self.assertEqual(observed_words(), allocation_plan["codewords"])
 
-    def test_idle_load_reload_and_legacy_alias(self):
+    def test_idle_load_reload_and_legacy_alias(self) -> None:
         """Empty sessions fail safely and reload preserves captured identifiers."""
         self.assertIs(m.Merlin, m.Simulation)
         sim = m.Simulation()
@@ -303,7 +316,8 @@ class SimulationTests(unittest.TestCase):
 
 
 class LoadedProfilesTests(unittest.TestCase):
-    def test_inventory_selection_cancellation_and_single_run_parity(self):
+    """Verify catalog selection and original profile identity after loading downstream captures."""
+    def test_inventory_selection_cancellation_and_single_run_parity(self) -> None:
         """Retain profiles and match all-profile outcomes to independent runs."""
         sim = m.Merlin.from_profile_file(FIXTURE / "modulation-profile.bin", m.ProtocolScope.DOCSIS31)
         default_sim = m.Merlin.from_profile_file(FIXTURE / "modulation-profile.bin")

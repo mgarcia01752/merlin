@@ -15,7 +15,9 @@ FIXTURES = ROOT / 'examples/measurements/downstream/single-channel'
 
 
 class MeasurementPreviewTests(unittest.TestCase):
-    def test_original_rxmer_literal_frequency_units_and_owned_view(self):
+    """Verify original RxMER and channel-response observations through native previews."""
+    def test_original_rxmer_literal_frequency_units_and_owned_view(self) -> None:
+        """Preserve frequency units and the original RxMER readings in a bounded preview."""
         original = (FIXTURES / 'rxmer.json').read_bytes()
         capture = m.RxMer.from_bytes('original', original)
         result = capture.preview(count=1)
@@ -34,7 +36,8 @@ class MeasurementPreviewTests(unittest.TestCase):
         del capture
         self.assertEqual(result['grid']['sample_count'], 7480)
 
-    def test_missing_values_viewport_bounds_and_atomic_rejection(self):
+    def test_missing_values_viewport_bounds_and_atomic_rejection(self) -> None:
+        """Keep missing readings intact across viewport checks and rejection."""
         record = json.loads((FIXTURES / 'rxmer.json').read_bytes())
         record['values'][0] = None
         capture = m.RxMer.from_bytes('gap', json.dumps(record).encode())
@@ -49,7 +52,8 @@ class MeasurementPreviewTests(unittest.TestCase):
         self.assertEqual(capture.provenance, original)
         self.assertIsNone(capture.values[0])
 
-    def test_original_h_literal_projections_zero_gaps_and_invalid_metric(self):
+    def test_original_h_literal_projections_zero_gaps_and_invalid_metric(self) -> None:
+        """Represent zeros and gaps faithfully in projections of the original channel."""
         record = json.loads((FIXTURES / 'channel_estimation.json').read_bytes())
         record['iq'] = [[1, 0], [0, 1], [-1, 0], [0, 0], None]
         record['data_length'] = 20
@@ -73,7 +77,8 @@ class MeasurementPreviewTests(unittest.TestCase):
         self.assertEqual(raised.exception.code, m.ErrorCode.InvalidInput)
         self.assertEqual(capture.provenance, before)
 
-    def test_original_channel_frame_preserves_values_lineage_and_owned_copies(self):
+    def test_original_channel_frame_preserves_values_lineage_and_owned_copies(self) -> None:
+        """Keep the original channel lineage and an independently owned frame copy."""
         document = json.loads((FIXTURES / 'channel_estimation.json').read_bytes())
         document['iq'][0] = [3.0, 4.0]  # Independent complex/missing-value anchors.
         document['iq'][1] = None

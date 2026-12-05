@@ -29,7 +29,7 @@ DEPENDENCIES = (
 )
 
 
-def system_packages(libraries):
+def system_packages(libraries: list[Path]) -> list[str]:
     """Resolve every observed system ELF dependency to an installed DEB owner.
 
     Args:
@@ -63,7 +63,7 @@ def system_packages(libraries):
     return sorted(owners)
 
 
-def package(binary, sdk, output):
+def package(binary: Path, sdk: Path, output: Path) -> Path:
     """Stage public desktop assets and produce an immutable DEB/checksum pair.
 
     Args:

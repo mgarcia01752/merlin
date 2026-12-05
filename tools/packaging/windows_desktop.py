@@ -24,7 +24,7 @@ UPGRADE_CODE = 'C1858994-9ED6-43A5-82F8-B998E317B37C'
 ARTWORK = ROOT / 'packaging/windows'
 
 
-def identifier(relative):
+def identifier(relative: Path) -> str:
     """Return a stable WiX identifier for a relative payload path.
 
     The SHA-256 digest avoids ordering-dependent component identities and keeps
@@ -33,7 +33,7 @@ def identifier(relative):
     return 'P' + hashlib.sha256(relative.as_posix().encode('utf-8')).hexdigest()[:40]
 
 
-def author(payload, destination, number):
+def author(payload: Path, destination: Path, number: str) -> Path:
     """Author a desktop-only WiX3 installer with stable upgrade/component IDs.
 
     Args:
@@ -55,16 +55,17 @@ def author(payload, destination, number):
     for path in [payload, *paths]:
         if path.is_symlink() or not (path.is_file() or path.is_dir()):
             raise ValueError(f'Unsupported payload path: {path}')
-        relative = path.relative_to(payload).as_posix()
-        if relative.casefold() in seen:
+        relative_name = path.relative_to(payload).as_posix()
+        if relative_name.casefold() in seen:
             raise ValueError('Windows payload paths collide ignoring case')
-        seen.add(relative.casefold())
+        seen.add(relative_name.casefold())
     if not (payload / 'merlin-qt.exe').is_file():
         raise ValueError('Missing desktop executable')
     ET.register_namespace('', NS)
     root = ET.Element(f'{{{NS}}}Wix')
 
-    def element(parent, tag, **attributes):
+    def element(parent: ET.Element, tag: str, **attributes: str) -> ET.Element:
+        """Append an element in the desktop installer's WiX namespace to the given parent."""
         return ET.SubElement(parent, f'{{{NS}}}{tag}', attributes)
 
     product = element(root, 'Product', Id='*', Name='MERLIN', Language='1033',
@@ -89,7 +90,7 @@ def author(payload, destination, number):
     install = element(program, 'Directory', Id='INSTALLDIR', Name='MERLIN')
     programs = element(target, 'Directory', Id='ProgramMenuFolder')
     menu = element(programs, 'Directory', Id='ApplicationMenu', Name='MERLIN')
-    element(target, 'Directory', Id='DesktopFolder')
+    desktop_folder = element(target, 'Directory', Id='DesktopFolder')
     feature = element(product, 'Feature', Id='Complete', Title='MERLIN desktop', Level='1')
     directories = {Path('.'): install}
     for path in paths:
@@ -104,7 +105,7 @@ def author(payload, destination, number):
         element(feature, 'ComponentRef', Id=identity)
     # HKCU keypaths are required for non-advertised user shell shortcuts (ICE43).
     for name, directory in [('Menu', 'ApplicationMenu'), ('Desktop', 'DesktopFolder')]:
-        component = element(menu if name == 'Menu' else product.find(".//{" + NS + "}Directory[@Id='DesktopFolder']"), 'Component', Id=name + 'Shortcut', Win64='yes',
+        component = element(menu if name == 'Menu' else desktop_folder, 'Component', Id=name + 'Shortcut', Win64='yes',
                             Guid=str(uuid.uuid5(uuid.UUID(UPGRADE_CODE), 'shortcut/' + name)))
         if name == 'Desktop':
             element(component, 'Condition').text = 'DESKTOP_SHORTCUT = "1"'
@@ -136,12 +137,12 @@ def author(payload, destination, number):
         ET.ElementTree(root).write(output, encoding='utf-8', xml_declaration=True)
     license_text = (ROOT / 'apps/qt/LICENSE').read_text(encoding='utf-8')
     text = license_text.replace('\\', '\\\\').replace('{', r'\{').replace('}', r'\}').replace('\n', '\\par\n')
-    with destination.with_suffix('.rtf').open('x', encoding='ascii') as output:
-        output.write('{\\rtf1\\ansi\n' + text + '}')
+    with destination.with_suffix('.rtf').open('x', encoding='ascii') as license_file:
+        license_file.write('{\\rtf1\\ansi\n' + text + '}')
     return destination
 
 
-def package(binary, sdk, crt, output):
+def package(binary: Path, sdk: Path, crt: Path, output: Path) -> Path:
     """Stage/deploy a native desktop and compile the branded MSI/checksums.
 
     Args:
@@ -207,7 +208,7 @@ def package(binary, sdk, crt, output):
     return msi
 
 
-def smoke(payload):
+def smoke(payload: Path) -> None:
     """Run version, all installed example validations and the rendered Qt probe.
 
     Args:

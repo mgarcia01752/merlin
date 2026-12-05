@@ -4,6 +4,8 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Check integration requirement and architecture links in both directions."""
+from __future__ import annotations
+from audit_types import IntegrationInventory
 import argparse
 import ast
 import hashlib
@@ -19,7 +21,7 @@ REQUIREMENTS = Path("docs/requirements.md")
 INVENTORY = Path("docs/development/features/unified-backend/source-inventory.json")
 
 
-def _links(text):
+def _links(text: str) -> list[tuple[str, str]]:
     """Extract local Markdown link labels and paths from a contract block.
 
     For example, [REQ-X](../requirements.md#req-x) yields that label and target.
@@ -29,14 +31,14 @@ def _links(text):
     return re.findall(r"\[([^\]\n]+)\]\(([^)\s]+)\)", text)
 
 
-def _fragment(title):
+def _fragment(title: str) -> str:
     """Return the GitHub heading fragment for a plain canonical section title."""
     # Strip punctuation, preserve word characters/hyphens, and replace spaces:
     # "Unified PNM and capture admission" becomes "unified-pnm-and-capture-admission".
     return re.sub(r"[^\w\- ]", "", title.lower()).replace(" ", "-")
 
 
-def _heading_block(text, fragment):
+def _heading_block(text: str, fragment: str) -> str | None:
     """Return one heading's content through its next heading, or None if absent."""
     headings = list(re.finditer(r"^#{1,6} (.+)$", text, re.MULTILINE))
     for index, heading in enumerate(headings):
@@ -46,7 +48,7 @@ def _heading_block(text, fragment):
     return None
 
 
-def _requirement_block(text, identifier):
+def _requirement_block(text: str, identifier: str) -> str | None:
     """Resolve a stable requirement to its defining table row or heading block."""
     marker = f'<a id="{identifier.lower()}"></a>'
     if text.count(marker) == 1:
@@ -55,7 +57,7 @@ def _requirement_block(text, identifier):
     return _heading_block(text, identifier.lower())
 
 
-def _has_link(text, source, destination, fragment):
+def _has_link(text: str, source: Path, destination: Path, fragment: str) -> bool:
     """Match a local link's resolved document and exact fragment, ignoring its label."""
     for _, target in _links(text):
         url = urlsplit(target)
@@ -67,7 +69,7 @@ def _has_link(text, source, destination, fragment):
     return False
 
 
-def matrix_evidence_errors(root, path):
+def matrix_evidence_errors(root: Path, path: Path) -> list[str]:
     """Resolve exact seed-matrix test cases without claiming they were executed.
 
     Args:
@@ -100,7 +102,7 @@ def matrix_evidence_errors(root, path):
     return errors
 
 
-def master_prompt_errors(root, inventory):
+def master_prompt_errors(root: Path, inventory: IntegrationInventory) -> list[str]:
     """Check every retained prompt section has a nonempty canonical delivery chain.
 
     Args:
@@ -116,8 +118,8 @@ def master_prompt_errors(root, inventory):
             return ["INT-PLAN-01: missing master prompt review inventory"]
         return []
     errors = []
-    for field in ["source", "review", "api_matrix"]:
-        if not (root / review[field]).is_file():
+    for field, name in (("source", review["source"]), ("review", review["review"]), ("api_matrix", review["api_matrix"])):
+        if not (root / name).is_file():
             errors.append(f"Master prompt: missing {field} file")
     if errors:
         return errors
@@ -172,7 +174,7 @@ def master_prompt_errors(root, inventory):
     return errors
 
 
-def audit(root):
+def audit(root: Path) -> list[str]:
     """Audit all declared integration tasks without modifying files or task states.
 
     Args:
@@ -243,7 +245,7 @@ def audit(root):
     return errors
 
 
-def main():
+def main() -> int:
     """Print audit failures and return a nonzero process status on traceability gaps.
 
     The optional repository argument supports isolated synthetic regression tests;

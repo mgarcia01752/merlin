@@ -4,6 +4,9 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Validate accepted implementation chains without rewriting historical evidence."""
+from __future__ import annotations
+from collections.abc import Iterable, Sequence
+from audit_types import AcceptanceInventory, BuildMetadata, NextestCatalog
 import ast
 from functools import lru_cache
 import hashlib
@@ -20,7 +23,7 @@ FIELDS = {'requirement_id', 'architecture_owner', 'feature_design', 'checklist_t
 MAX_CANDIDATE_DESCENDANTS = 256
 
 
-def local_path(root, name):
+def local_path(root: Path, name: str) -> Path:
     """Resolve a repository-relative evidence path, rejecting escaped inputs.
 
     Args:
@@ -37,7 +40,7 @@ def local_path(root, name):
     return root / path
 
 
-def git(root, *arguments):
+def git(root: Path | str, *arguments: str) -> bytes:
     """Read bounded Git metadata without changing the index or worktree.
 
     Args:
@@ -53,7 +56,7 @@ def git(root, *arguments):
 
 
 @lru_cache(maxsize=4096)
-def blob_digest(root, identity):
+def blob_digest(root: str, identity: str) -> str:
     """Hash one immutable Git blob, caching only its digest.
 
     Args:
@@ -65,7 +68,7 @@ def blob_digest(root, identity):
     return hashlib.sha256(git(root, 'cat-file', 'blob', identity)).hexdigest()
 
 
-def fingerprint(files):
+def fingerprint(files: Sequence[dict[str, str]]) -> str:
     """Compute the existing ordered path/tab/SHA-256 candidate contract.
 
     Args:
@@ -77,7 +80,7 @@ def fingerprint(files):
                                   for item in files).encode()).hexdigest()
 
 
-def candidate_revision(root_text, record_name, expected, head):
+def candidate_revision(root_text: str, record_name: str, expected: str, head: str) -> str:
     """Verify a tested manifest against current bytes or its real Git descendant.
 
     Args:
@@ -100,7 +103,7 @@ def candidate_revision(root_text, record_name, expected, head):
         local_path(root, name)
     if data['sha256'] != expected or fingerprint(files) != expected:
         raise ValueError(f'{record_name}: candidate fingerprint mismatch')
-    base = data['base_revision']
+    base: str = data['base_revision']
     if not re.fullmatch(r'[0-9a-f]{40}', base):
         raise ValueError(f'{record_name}: invalid base revision')
     git(root, 'merge-base', '--is-ancestor', base, head)
@@ -125,7 +128,7 @@ def candidate_revision(root_text, record_name, expected, head):
     raise ValueError(f'{record_name}: tested files match no current/descendant revision')
 
 
-def rust_code(text):
+def rust_code(text: str) -> str:
     """Mask comments and literals before locating Rust module/impl declarations.
 
     Args:
@@ -140,7 +143,7 @@ def rust_code(text):
     return re.sub(pattern, lambda match: ' ' * len(match[0]), text)
 
 
-def block(text, opening):
+def block(text: str, opening: int) -> str:
     """Read one balanced, literal-masked Rust declaration body.
 
     Args:
@@ -160,7 +163,7 @@ def block(text, opening):
     return ''
 
 
-def python_symbol(text, names):
+def python_symbol(text: str, names: Sequence[str]) -> bool:
     """Resolve exact Python class/function nesting from syntax without importing.
 
     Args:
@@ -178,7 +181,7 @@ def python_symbol(text, names):
     return True
 
 
-def rust_case(root, name, case):
+def rust_case(root: Path, name: str, case: str) -> bool:
     """Resolve qualified Rust test modules to their exact declaration file/body.
 
     Args:
@@ -201,14 +204,15 @@ def rust_case(root, name, case):
         else:
             directory = path.parent if path.name in ('lib.rs', 'main.rs', 'mod.rs') else path.with_suffix('')
             candidates = [directory / (module + '.rs'), directory / module / 'mod.rs']
-            path = next((path for path in candidates if path.is_file()), None)
-            if path is None:
+            next_path = next((candidate for candidate in candidates if candidate.is_file()), None)
+            if next_path is None:
                 return False
+            path = next_path
             text = rust_code(path.read_text())
     return re.search(r'\bfn\s+' + re.escape(parts[-1]) + r'\s*\(', text) is not None
 
 
-def symbol_exists(root, name, symbol, exports):
+def symbol_exists(root: Path, name: str, symbol: str, exports: set[str]) -> bool:
     """Resolve source-owned Rust/Python symbols and compiler-known facade exports.
 
     Args:
@@ -238,7 +242,7 @@ def symbol_exists(root, name, symbol, exports):
     return re.search(r'\bfn\s+' + re.escape(symbol) + r'\s*(?:<[^;{}]*>)?\s*\(', code) is not None
 
 
-def execution_index(root, names, candidates):
+def execution_index(root: Path, names: Iterable[str], candidates: dict[str, str]) -> set[tuple[str, str]]:
     """Load only successful, complete named MERLIN execution records.
 
     Args:
@@ -275,7 +279,7 @@ def execution_index(root, names, candidates):
     return cases
 
 
-def compiled_cases(root, metadata, catalog):
+def compiled_cases(root: Path, metadata: BuildMetadata, catalog: NextestCatalog) -> set[tuple[str, str]]:
     """Join actual nextest cases to exact Cargo target source paths.
 
     Args:
@@ -306,7 +310,7 @@ def compiled_cases(root, metadata, catalog):
     return result
 
 
-def audit(root, inventory, compiled=None):
+def audit(root: Path, inventory: AcceptanceInventory, compiled: set[tuple[str, str]] | None = None) -> list[str]:
     """Require complete chains for newly accepted integration tasks.
 
     Args:
@@ -372,10 +376,10 @@ def audit(root, inventory, compiled=None):
                     errors.append(f'{name}: duplicate implementation identity {identity}')
                 seen.add(identity)
                 task, requirement = record['checklist_task'], record['requirement_id']
-                if task not in tasks or _requirement_block(requirements, requirement) is None:
+                requirement_block = _requirement_block(requirements, requirement)
+                if task not in tasks or requirement_block is None:
                     errors.append(f'{name}: unknown requirement/task {identity}')
                     continue
-                requirement_block = _requirement_block(requirements, requirement)
                 requirement_owner = record['architecture_owner'].removeprefix('docs/')
                 if (record['architecture_owner'] != 'docs/architecture.md#' + tasks[task]['architecture']
                         and requirement_owner not in requirement_block):
@@ -421,7 +425,9 @@ def audit(root, inventory, compiled=None):
         except (OSError, ValueError, KeyError, SyntaxError, subprocess.SubprocessError) as cause:
             errors.append(f'{name}: invalid implementation evidence: {cause}')
     for task in sorted(completed - historical):
-        for requirement in tasks.get(task, {}).get('requirements', []):
+        if task not in tasks:
+            continue
+        for requirement in tasks[task]['requirements']:
             if (task, requirement) not in coverage:
                 errors.append(f'{task}: accepted task lacks executed requirement chain {requirement}')
     return errors

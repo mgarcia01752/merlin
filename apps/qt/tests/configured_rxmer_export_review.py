@@ -2,6 +2,9 @@
 # Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: GPL-3.0-only
 """Export and independently decode actual upstream viewer artifacts on a private X desktop."""
+from __future__ import annotations
+from full_width_review import NativePicker
+from review_types import ReviewRecord
 import argparse
 import hashlib
 import json
@@ -25,7 +28,7 @@ SIDECAR_SUFFIX = '.merlin.json'
 COLLISION_CONTENT = b'pre-existing sidecar\n'
 
 
-def choose(picker, tag, title, path, output):
+def choose(picker: NativePicker, tag: str, title: str, path: Path | None, output: Path) -> None:
     """Photograph the actual OS save chooser, send Escape or submit the chosen destination."""
     if tag not in ('cancel', 'original'):
         picker.select(title, path)
@@ -46,7 +49,7 @@ def choose(picker, tag, title, path, output):
         picker.select(title, path)
 
 
-def with_missing_carrier(master, output, spacing):
+def with_missing_carrier(master: Path, output: Path, spacing: int) -> Path:
     """Add one unavailable guard-side sample before the unchanged measured band using the Rust generator."""
     document = read(master)
     measured = json.loads(document['contents']['input']['document'])
@@ -64,7 +67,7 @@ def with_missing_carrier(master, output, spacing):
     return path
 
 
-def verify_outputs(paths, master, spacing):
+def verify_outputs(paths: dict[str, Path], master: Path, spacing: int) -> ReviewRecord:
     """Compare physical metadata, each materialized reading and exact saved derivative with native decoding."""
     experiment = decoded_project(master)['contents']['input']['document']
     source = experiment['rxmer'][0]
@@ -111,7 +114,7 @@ def verify_outputs(paths, master, spacing):
     return result
 
 
-def run(spacing, output, binary, missing):
+def run(spacing: int, output: Path, binary: Path, missing: bool) -> None:
     """Exercise the same release desktop controls on a master or explicit missing-carrier companion."""
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=False)

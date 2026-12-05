@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 class QuickSelectionTests(unittest.TestCase):
     """Keep the reviewed omission manifest tied to real tests and bounded input."""
 
-    def test_catalog_names_real_cases_and_preserves_representatives(self):
+    def test_catalog_names_real_cases_and_preserves_representatives(self) -> None:
         """Every exclusion names a real case; representative boundaries remain."""
         cases = quick_tests.exclusions()
         self.assertEqual(len(cases), 21)
@@ -42,7 +42,7 @@ class QuickSelectionTests(unittest.TestCase):
         self.assertEqual(expression.count('binary(='), len(cases))
         self.assertEqual(expression.count('test(='), len(cases))
 
-    def test_catalog_rejects_duplicate_injected_and_oversized_selection(self):
+    def test_catalog_rejects_duplicate_injected_and_oversized_selection(self) -> None:
         """Malformed entries cannot widen the test subset or hide test failures."""
         document = json.loads(quick_tests.CATALOG.read_text())
         with tempfile.TemporaryDirectory() as directory:

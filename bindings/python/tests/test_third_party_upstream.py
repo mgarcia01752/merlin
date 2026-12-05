@@ -1,6 +1,7 @@
 # Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: Apache-2.0
 """Exercise the external client with an installed native MERLIN wheel."""
+from __future__ import annotations
 import json
 from pathlib import Path
 import runpy
@@ -23,14 +24,16 @@ NON_BYTE_ALIGNED_BITS = 81
 PROCESS_FIELDS = {"run_id", "configuration_generation", "elapsed_ms"}
 
 
-def build(spacing, iuc):
+def build(spacing: int, iuc: int) -> upstream.Simulation:
     """Admit the standalone Basic/measurement inputs independently of saved UI files."""
     raster = f"{spacing}khz"
     return EXAMPLE["programmatic_session"](BASIC / raster / "basic.json", MEASUREMENTS / raster, iuc)
 
 
 class ThirdPartyUpstreamTests(unittest.TestCase):
-    def test_every_individual_project_and_master_admit_equivalent_programmatic_input(self):
+    """Exercise saved-project and programmatic upstream consumers against the same measured inputs."""
+    def test_every_individual_project_and_master_admit_equivalent_programmatic_input(self) -> None:
+        """Admit equivalent inputs through the saved and programmatic workflows."""
         for spacing in SPACINGS_KHZ:
             folder = WORKBENCH / f"{spacing}khz"
             for iuc in ADVERTISED_IUCS:
@@ -51,7 +54,8 @@ class ThirdPartyUpstreamTests(unittest.TestCase):
                         self.assertEqual(master.upstream_simulation().document().to_json(),
                                          restored.document().to_json())
 
-    def test_reproduced_receiver_metrics_and_original_provenance_for_both_workflows(self):
+    def test_reproduced_receiver_metrics_and_original_provenance_for_both_workflows(self) -> None:
+        """Compare receiver metrics and capture provenance between the two workflows."""
         for spacing, iuc in ((25, STRESS_IUC), (50, ROBUST_IUC)):
             with self.subTest(spacing=spacing, iuc=iuc):
                 programmed = build(spacing, iuc)
@@ -73,7 +77,8 @@ class ThirdPartyUpstreamTests(unittest.TestCase):
                     independent.append(result)
                 self.assertEqual(independent[0], independent[1])
 
-    def test_rejection_and_precancelled_report_preserve_separate_loaded_sessions(self):
+    def test_rejection_and_precancelled_report_preserve_separate_loaded_sessions(self) -> None:
+        """Keep loaded sessions independent through validation failure and precancellation."""
         path = WORKBENCH / "50khz/master.merlin.json"
         project = common.Project.from_file(str(path))
         original = project.upstream_simulation()

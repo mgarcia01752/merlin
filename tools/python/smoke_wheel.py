@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from typing import TypedDict
 import shutil
 import subprocess
 import sys
@@ -26,7 +27,32 @@ EXPECTED_CORRECTED_CODEWORDS = 0
 EXPECTED_UNCORRECTABLE_CODEWORDS = 0
 
 
-def inspect_wheel(wheel, version, python_tag, platform_tag):
+class ExampleTiming(TypedDict):
+    """Wall-clock duration in seconds of one installed-wheel example."""
+
+    name: str
+    elapsed_seconds: float
+
+
+class WheelRunReport(TypedDict, total=False):
+    """Validation evidence accumulated through installation, execution and staging."""
+
+    status: str
+    platform: str
+    python: str
+    extension: str
+    wheel: str
+    imported_native: str
+    example_elapsed_seconds: float
+    examples: list[ExampleTiming]
+    stdout: str | None
+    stderr: str | None
+    sha256: str
+    error: str
+    elapsed_seconds: float
+
+
+def inspect_wheel(wheel: Path, version: str, python_tag: str, platform_tag: str) -> str:
     """Require the exact version/ABI/platform wheel and its native/legal payload.
 
     Args:
@@ -62,7 +88,7 @@ def inspect_wheel(wheel, version, python_tag, platform_tag):
             raise ValueError("Wheel is missing its expected single native extension")
         if not binaries[0].startswith('merlin/_native'):
             raise ValueError("Wheel must contain its single private native extension")
-        for required in ('__init__.py', 'downstream.py', 'upstream.py', 'common.py', 'merlin.py',
+        for required in ('__init__.py', 'downstream.py', 'upstream.py', 'common.py', 'merlin.py', 'types.py',
                          '__init__.pyi', 'downstream.pyi', 'upstream.pyi', 'common.pyi', 'merlin.pyi', 'py.typed'):
             if f'merlin/{required}' not in names:
                 raise ValueError(f"Wheel lacks namespace/typing payload: {required}")
@@ -74,7 +100,7 @@ def inspect_wheel(wheel, version, python_tag, platform_tag):
     return binaries[0]
 
 
-def validate_example_output(output):
+def validate_example_output(output: str) -> None:
     """Require actual completion and the known single-capture fixture outcomes.
 
     Args:
@@ -89,7 +115,7 @@ def validate_example_output(output):
         raise ValueError(f"Installed-wheel example result differs from fixture: {output}")
 
 
-def validate_upstream_output(output):
+def validate_upstream_output(output: str) -> None:
     """Require the bounded upstream fixture's real inventory and source recovery.
 
     Args:
@@ -104,7 +130,7 @@ def validate_upstream_output(output):
         raise ValueError(f'Installed upstream result differs from fixture: {output}')
 
 
-def main():
+def main() -> None:
     """Install into a fresh temporary venv, run the API example, then stage checksums.
 
     CLI arguments select wheel input, new release output and diagnostic report.
@@ -118,7 +144,7 @@ def main():
     args = parser.parse_args()
     started = time.perf_counter()
     args.report.parent.mkdir(parents=True, exist_ok=True)
-    report = {'status': 'failed', 'platform': sys.platform, 'python': sys.version}
+    report: WheelRunReport = {'status': 'failed', 'platform': sys.platform, 'python': sys.version}
     try:
         version = (ROOT / 'VERSION').read_text().strip()
         wheels = list(args.wheel_dir.glob('*.whl'))

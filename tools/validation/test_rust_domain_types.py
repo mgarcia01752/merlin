@@ -15,7 +15,8 @@ from rust_domain_types import audit, declarations
 class RustTypeDefinitions(unittest.TestCase):
     """Cover private, public, macro-generated and bridge type definitions."""
 
-    def test_definitions_attach_to_the_correct_item(self):
+    def test_definitions_attach_to_the_correct_item(self) -> None:
+        """Associate each Rustdoc summary with the declaration it actually documents."""
         source = '''
             //! Scope of the module.
             /* struct Hidden; /* enum AlsoHidden {} */ */
@@ -37,7 +38,8 @@ class RustTypeDefinitions(unittest.TestCase):
             ('Wire', True), ('Hidden', False), ('Blank', False), ('Inner', False),
         ])
 
-    def test_discovery_includes_new_first_party_source_only(self):
+    def test_discovery_includes_new_first_party_source_only(self) -> None:
+        """Audit new first-party sources while excluding ignored and vendored artifacts."""
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             subprocess.run(['git', 'init', '--quiet', folder], check=True)
@@ -52,7 +54,8 @@ class RustTypeDefinitions(unittest.TestCase):
             self.assertEqual([Path(e.split(':')[0]).as_posix() for e in errors],
                              ['src/model.rs', 'tools/new.rs'])
 
-    def test_all_repository_definitions_have_a_summary(self):
+    def test_all_repository_definitions_have_a_summary(self) -> None:
+        """Check all authored Rust declarations for a one-line domain definition."""
         files, count, errors = audit()
         self.assertGreater(files, 0)
         self.assertGreater(count, 0)

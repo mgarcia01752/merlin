@@ -4,18 +4,19 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Classify every outgoing commit before allowing a docs-only branch push."""
+from pathlib import Path
 import argparse
 from pathlib import PurePosixPath
 import subprocess
 
 
-def git(root, *arguments):
+def git(root: str | Path, *arguments: str) -> bytes:
     """Read Git metadata as bytes, propagating inspection failures."""
     return subprocess.run(['git', '-C', str(root), *arguments], check=True,
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout
 
 
-def documentation_path(path):
+def documentation_path(path: str) -> bool:
     """Allow maintained prose and documentation images, excluding executable inputs."""
     name = PurePosixPath(path)
     return (path == 'README.md'
@@ -24,7 +25,7 @@ def documentation_path(path):
                 and name.suffix.lower() in {'.png', '.jpg', '.jpeg', '.svg', '.webp', '.gif'}))
 
 
-def docs_only(root, base, head):
+def docs_only(root: str | Path, base: str, head: str) -> bool:
     """Require a nonempty outgoing range containing documentation changes only.
 
     Inspect each commit and every merge-parent diff without rename detection.

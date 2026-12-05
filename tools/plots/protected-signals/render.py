@@ -13,7 +13,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 
-def main():
+def main() -> None:
     """Render two rows of actual paired observations; never overwrite output."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("result", type=Path)

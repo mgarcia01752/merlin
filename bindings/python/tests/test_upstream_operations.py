@@ -12,7 +12,8 @@ from test_upstream_experiment import configuration, us_configuration
 
 
 class OperationConversions(unittest.TestCase):
-    def test_owned_configuration_preview_and_actual_report_field_projections(self):
+    """Verify upstream operation conversions preserve their native meaning and failure states."""
+    def test_owned_configuration_preview_and_actual_report_field_projections(self) -> None:
         """Inspect native copies and exact Rust-derived field/reference-plane data."""
         simulation = upstream.Simulation(upstream.ExperimentOptions(retained_points=8192, retained_taps=["TxOutput"]))
         self.assertIsNone(simulation.configuration())
@@ -57,7 +58,7 @@ class OperationConversions(unittest.TestCase):
         another.configure(accepted)
         self.assertEqual(another.preview().source_bits, preview.source_bits)
 
-    def test_normalized_bank_generation_and_initialize_event_through_rust(self):
+    def test_normalized_bank_generation_and_initialize_event_through_rust(self) -> None:
         """Retain phase-only normalization and distinguish initialization from multiplication."""
         config = us_configuration()
         raw = [(0.0, 0.0)] * 2 + [(0.0, 2.0)] * 2046

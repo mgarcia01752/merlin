@@ -1,0 +1,2 @@
+# Development-only static checker for the oldest supported Python API.
+mypy==1.18.2

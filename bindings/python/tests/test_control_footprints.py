@@ -3,6 +3,9 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Installed native control metadata uses Rust quantities and preserves lifecycle."""
+from __future__ import annotations
+from typing import TypedDict
+from merlin.types import FullLoopProgress, JsonValue, TransmitterPreviewProgress
 import gc
 import json
 import os
@@ -20,7 +23,7 @@ WORKER_JOIN_TIMEOUT_SECONDS = 10
 PROGRESS_POLL_INTERVAL_SECONDS = 0.001
 
 
-def quantities(value):
+def quantities(value: common.RetainedFootprint) -> dict[str, int]:
     """Read the native result without calculating storage in Python.
 
     Args:
@@ -32,7 +35,40 @@ def quantities(value):
             for name in ('payload_bytes', 'ordered_entries', 'shared_roots')}
 
 
-def observe(phase, full_loop, transmitter, plain_upstream, shared_upstream):
+class LoopControlObservation(TypedDict):
+    """Downstream run storage and the most recently observed worker state."""
+
+    footprint: dict[str, int]
+    snapshot: FullLoopProgress
+    age_ms: int | None
+
+
+class PreviewControlObservation(TypedDict):
+    """Transmitter preview storage and the progress seen by its controller."""
+
+    footprint: dict[str, int]
+    snapshot: TransmitterPreviewProgress
+
+
+class UpstreamControlObservation(TypedDict):
+    """Native upstream control storage, decoded progress record and cancellation state."""
+
+    footprint: dict[str, int]
+    progress: JsonValue
+    is_cancelled: bool
+
+
+class ControlReceipt(TypedDict):
+    """Independent storage and lifecycle observations at the same test checkpoint."""
+
+    phase: str
+    full_loop: LoopControlObservation
+    transmitter: PreviewControlObservation
+    upstream: UpstreamControlObservation
+    upstream_with_common: UpstreamControlObservation
+
+
+def observe(phase: str, full_loop: downstream.FullLoopControl, transmitter: downstream.TransmitterPreviewControl, plain_upstream: upstream.RunControl, shared_upstream: upstream.RunControl) -> ControlReceipt:
     """Project current public operations exactly as the independent Rust example.
 
     Args:
@@ -62,7 +98,9 @@ def observe(phase, full_loop, transmitter, plain_upstream, shared_upstream):
 
 
 class ControlFootprintTests(unittest.TestCase):
-    def test_direct_rust_process_matches_quantities_and_idle_control_observations(self):
+    """Measure storage associated with each direction's native lifecycle controls."""
+    def test_direct_rust_process_matches_quantities_and_idle_control_observations(self) -> None:
+        """Compare idle native control storage counts with direct Rust results."""
         reference = Path(os.environ['MERLIN_CONTROL_FOOTPRINT_REFERENCE'])
         full_loop = downstream.FullLoopControl()
         transmitter = downstream.TransmitterPreviewControl()
@@ -88,7 +126,8 @@ class ControlFootprintTests(unittest.TestCase):
         self.assertIs(merlin.TransmitterPreviewControl, downstream.TransmitterPreviewControl)
         self.assertIs(merlin.Simulation, downstream.Simulation)
 
-    def test_metadata_is_native_immutable_owned_and_rejects_extra_arguments(self):
+    def test_metadata_is_native_immutable_owned_and_rejects_extra_arguments(self) -> None:
+        """Expose immutable footprint counts and reject unsupported query arguments."""
         controls = [downstream.FullLoopControl(), downstream.TransmitterPreviewControl(),
                     upstream.RunControl(), upstream.RunControl(common.RunControl())]
         metadata = [control.retained_footprint() for control in controls]
@@ -104,7 +143,8 @@ class ControlFootprintTests(unittest.TestCase):
         gc.collect()
         self.assertEqual([quantities(value) for value in metadata], expected)
 
-    def test_paused_native_worker_keeps_control_metadata_and_cancelled_report(self):
+    def test_paused_native_worker_keeps_control_metadata_and_cancelled_report(self) -> None:
+        """Read a paused worker's storage and preserve its report through cancellation."""
         simulation = upstream.Simulation()
         simulation.configure_json((ROOT / 'examples/cli/upstream/us-50khz.json').read_bytes())
         accepted = quantities(simulation.retained_footprint())
@@ -114,7 +154,8 @@ class ControlFootprintTests(unittest.TestCase):
         control.pause()
         reports, failures = [], []
 
-        def run():
+        def run() -> None:
+            """Capture the native worker result while the main thread inspects control storage."""
             try:
                 reports.append(simulation.run_with_control(control))
             except BaseException as cause:

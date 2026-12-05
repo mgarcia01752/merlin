@@ -3,6 +3,12 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Strict native-extension API reference configuration; no mocked imports."""
+from __future__ import annotations
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from sphinx.application import Sphinx
+    from sphinx.ext.autodoc import Options
 import os
 from pathlib import Path
 import sys
@@ -26,7 +32,7 @@ add_module_names = False
 html_show_sourcelink = False
 
 
-def format_docstring(app, what, name, obj, options, lines):
+def format_docstring(app: Sphinx, what: str, name: str, obj: object, options: Options, lines: list[str]) -> None:
     """Render source-owned Rust docstrings as Sphinx sections and literals.
 
     Sphinx supplies the documented object metadata and mutable line list.
@@ -35,6 +41,6 @@ def format_docstring(app, what, name, obj, options, lines):
     lines[:] = sphinx_docstring(lines)
 
 
-def setup(app):
+def setup(app: Sphinx) -> None:
     """Register the presentation-only autodoc hook on the active Sphinx build."""
     app.connect("autodoc-process-docstring", format_docstring)

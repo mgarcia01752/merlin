@@ -12,7 +12,7 @@ import re
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def local_source(root=ROOT):
+def local_source(root: Path = ROOT) -> Path:
     """Validate the complete imported source inventory and return its crate root.
 
     Args:

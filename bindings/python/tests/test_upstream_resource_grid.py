@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Authoritative configured upstream allocation; no Python pilot-placement calculation."""
+from __future__ import annotations
 import inspect
 import json
 import os
@@ -54,7 +55,7 @@ BUSY_RUN_GRANTS = 128
 BUSY_RUN_CHUNK_SAMPLES = 127
 
 
-def configured(spacing=50, pattern=None):
+def configured(spacing: int = 50, pattern: int | None = None) -> tuple[u.Simulation, int, int]:
     """Construct independently labelled literal geometry through Rust's existing validators."""
     first, width, default_pattern = {
         50: (FIRST_50KHZ_CARRIER, MINISLOT_50KHZ_CARRIERS, FIRST_50KHZ_PILOT_PATTERN),
@@ -81,7 +82,7 @@ def configured(spacing=50, pattern=None):
     return simulation, first, width
 
 
-def rectangle(simulation, first, width):
+def rectangle(simulation: u.Simulation, first: int, width: int) -> u.ResourceGridSnapshot:
     """Select original configured coordinates; all roles and timing come back from Rust."""
     return simulation.resource_grid(frame_index=SELECTED_FRAME_INDEX,
                                     symbol_count=0, first_carrier=first - VIEWPORT_BORDER_CARRIERS,
@@ -89,7 +90,9 @@ def rectangle(simulation, first, width):
 
 
 class UpstreamResourceGridTests(unittest.TestCase):
-    def test_literal_physical_roles_timing_original_capacity_and_owned_importable_snapshot(self):
+    """Inspect resource allocations and pilot roles across both upstream numerologies."""
+    def test_literal_physical_roles_timing_original_capacity_and_owned_importable_snapshot(self) -> None:
+        """Preserve original timing, capacity and resource roles in an owned grid view."""
         self.assertTrue(u.ResourceGridSnapshot.__module__.startswith('merlin.upstream'))
         signature = inspect.signature(u.Simulation.resource_grid)
         self.assertEqual(signature.parameters['symbol_count'].default, EXPECTED_DEFAULT_SYMBOL_COUNT)
@@ -128,7 +131,8 @@ class UpstreamResourceGridTests(unittest.TestCase):
         del simulation
         self.assertEqual(snapshot.to_json(), text)
 
-    def test_all_patterns_and_shared_bounds_keep_physical_holes_and_original_state(self):
+    def test_all_patterns_and_shared_bounds_keep_physical_holes_and_original_state(self) -> None:
+        """Keep excluded physical positions in every supported pilot pattern."""
         with self.assertRaises(u.ApiError) as missing:
             u.Simulation().resource_grid()
         self.assertEqual(missing.exception.code, u.ErrorCode.MissingSetting)
@@ -155,7 +159,8 @@ class UpstreamResourceGridTests(unittest.TestCase):
                 simulation.resource_grid(**arguments)
         self.assertEqual(simulation.resource_grid().to_json(), original)
 
-    def test_busy_session_guard_and_cancel_restore_resource_query_without_hidden_execution(self):
+    def test_busy_session_guard_and_cancel_restore_resource_query_without_hidden_execution(self) -> None:
+        """Restore passive grid access after cancelling a busy session."""
         simulation = u.Simulation(u.ExperimentOptions(grants=BUSY_RUN_GRANTS, chunk_samples=BUSY_RUN_CHUNK_SAMPLES))
         simulation.configure(running_configuration())
         before = simulation.resource_grid().to_json()
@@ -163,7 +168,8 @@ class UpstreamResourceGridTests(unittest.TestCase):
         control.pause()
         outputs, failures = [], []
 
-        def run():
+        def run() -> None:
+            """Run the worker while the main thread verifies the grid-query busy guard."""
             try:
                 outputs.append(simulation.run_with_control(control))
             except BaseException as cause:
@@ -188,7 +194,8 @@ class UpstreamResourceGridTests(unittest.TestCase):
         self.assertEqual(simulation.resource_grid().to_json(), before)
 
     @unittest.skipUnless(os.environ.get('MERLIN_UPSTREAM_RUST_RESOURCE_GRID_JSON'), 'Direct Rust grid reference required')
-    def test_separate_rust_process_grid_coordinates_roles_and_metadata_match_at_both_spacings(self):
+    def test_separate_rust_process_grid_coordinates_roles_and_metadata_match_at_both_spacings(self) -> None:
+        """Compare resource coordinates, roles and metadata with both Rust numerologies."""
         references = json.loads(Path(os.environ['MERLIN_UPSTREAM_RUST_RESOURCE_GRID_JSON']).read_text())
         for spacing, expected in zip([50, 25], references):
             simulation, first, width = configured(spacing)

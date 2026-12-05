@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / 'tools/release'))
 from versions import cargo_field, validate
 
 
-def checked_path(root, name):
+def checked_path(root: Path, name: str) -> Path:
     """Resolve a controlled repository path while rejecting redirected components.
 
     Args:
@@ -37,7 +37,7 @@ def checked_path(root, name):
     return path
 
 
-def render(root):
+def render(root: Path) -> str:
     """Produce deterministic guide text from matching source/package versions.
 
     Args:
@@ -67,7 +67,7 @@ def render(root):
     return result
 
 
-def update(root, write=False):
+def update(root: Path, write: bool = False) -> bool:
     """Check or atomically refresh the generated guide, preserving unrelated files.
 
     Args:
@@ -101,7 +101,7 @@ def update(root, write=False):
     return True
 
 
-def main():
+def main() -> None:
     """Parse write/check mode and fail stale checks without modifying Git state.
 
     Returns through the process exit code: zero for a fresh/updated guide and

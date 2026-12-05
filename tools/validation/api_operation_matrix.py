@@ -4,6 +4,14 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Validate exact API rows against Rust exports and executed acceptance cases."""
+from __future__ import annotations
+from collections.abc import Iterable
+from typing import Literal, TYPE_CHECKING
+
+from audit_types import OperationMatrix, RustInventory
+
+if TYPE_CHECKING:
+    from api_reference_support import NativeFunction, NativeInventory, NativeOperation
 import argparse
 import ast
 import json
@@ -19,10 +27,15 @@ COLUMNS = {
     "python_type_method", "input_ownership", "units", "error_behavior", "lifecycle_behavior",
     "report_contract", "compatibility", "requirement", "checklist", "tests", "evidence", "status",
 }
-REFERENCES = {"input_ownership", "units", "error_behavior", "lifecycle_behavior", "compatibility", "evidence", "status"}
+# Operation columns whose values identify shared contract text.
+ContractReference = Literal["input_ownership", "units", "error_behavior", "lifecycle_behavior",
+                            "compatibility", "evidence", "status"]
+REFERENCES: tuple[ContractReference, ...] = (
+    "input_ownership", "units", "error_behavior", "lifecycle_behavior", "compatibility", "evidence", "status",
+)
 
 
-def exact_case(root, locator, language):
+def exact_case(root: Path, locator: str, language: str) -> bool:
     """Resolve one declared test function without interpreting runtime outcomes.
 
     Args:
@@ -53,7 +66,7 @@ def exact_case(root, locator, language):
     return False
 
 
-def executed_cases(root, paths):
+def executed_cases(root: Path, paths: Iterable[str]) -> set[str]:
     """Read successful named cases from retained machine-readable run records.
 
     Args:
@@ -82,7 +95,7 @@ def executed_cases(root, paths):
     return result
 
 
-def validate(root, data, exports=None, executions=None, native=None):
+def validate(root: Path, data: OperationMatrix, exports: RustInventory | None = None, executions: set[str] | None = None, native: NativeInventory | None = None) -> list[str]:
     """Audit complete operation rows, exact signatures and optional executed scope.
 
     Args:
@@ -176,7 +189,7 @@ def validate(root, data, exports=None, executions=None, native=None):
     return errors
 
 
-def validate_native(root, data, native, executions=None):
+def validate_native(root: Path, data: OperationMatrix, native: NativeInventory, executions: set[str] | None = None) -> list[str]:
     """Require complete actual native exports, exact signatures and named cases.
 
     Args:
@@ -188,15 +201,18 @@ def validate_native(root, data, native, executions=None):
         Diagnostics for omissions, stale aliases/signatures, owners or execution.
         Metadata checks establish availability, never scientific branch coverage.
     """
-    errors, actual = [], {}
-    expected_types = {}
+    errors: list[str] = []
+    actual: dict[str, NativeOperation | NativeFunction] = {}
+    expected_types: dict[str, list[dict[str, str | bool | None]]] = {}
     for direction, classes in native.get('namespaces', {}).items():
         expected_types[direction] = []
         for cls in classes:
-            expected_types[direction].append({key: cls[key] for key in
-                ('name', 'canonical_name', 'module', 'signature', 'constructible')})
-            for item in cls['operations']:
-                actual[f"merlin.{direction}.{cls['name']}.{item['name']}"] = item
+            expected_types[direction].append({
+                'name': cls['name'], 'canonical_name': cls['canonical_name'], 'module': cls['module'],
+                'signature': cls['signature'], 'constructible': cls['constructible'],
+            })
+            for member in cls['operations']:
+                actual[f"merlin.{direction}.{cls['name']}.{member['name']}"] = member
     for function in native.get('functions', []):
         operation = f"{function['namespace']}.{function['name']}"
         if operation in actual:
@@ -205,7 +221,7 @@ def validate_native(root, data, native, executions=None):
     if data.get('native_type_exports') != expected_types:
         errors.append('Native class/alias/constructor/module inventory differs from matrix')
     declared, rust_rows = set(), {row['operation']: row for row in data['operations']}
-    types = {item['export'] for items in data['type_exports'].values() for item in items}
+    types = {export['export'] for exports in data['type_exports'].values() for export in exports}
     requirements = (root / 'docs/requirements.md').read_text(encoding='utf-8')
     checklist = (root / 'docs/development/checklist.md').read_text(encoding='utf-8')
     for row in data.get('python_operations', []):
@@ -220,12 +236,12 @@ def validate_native(root, data, native, executions=None):
         if item is None:
             errors.append(f'{operation}: no actual native export')
             continue
-        namespace = item.get('namespace', '.'.join(operation.split('.')[:2]))
+        namespace = item['namespace'] if item['kind'] == 'function' else '.'.join(operation.split('.')[:2])
         direction = namespace.removeprefix('merlin.') if namespace != 'merlin' else 'root'
         if row['direction'] != direction or row['python_namespace'] != namespace:
             errors.append(f'{operation}: stale native namespace/direction')
         python = row['python_type_method']
-        if any(python.get(key) != item[key] for key in ('name', 'kind', 'signature')):
+        if (python.get('name'), python.get('kind'), python.get('signature')) != (item['name'], item['kind'], item['signature']):
             errors.append(f'{operation}: stale native signature/descriptor')
         rust = row['rust_type_method']
         source = root / rust['source_file']
@@ -238,10 +254,10 @@ def validate_native(root, data, native, executions=None):
             target = rust_rows.get(delegated)
             if target is None or target['rust_type_method']['signature'] != rust['signature']:
                 errors.append(f'{operation}: stale delegated Rust operation/signature')
-        for target in rust.get('delegated_operations', []):
-            actual_target = rust_rows.get(target['operation'])
-            if actual_target is None or any(actual_target['rust_type_method'][key] != target[key]
-                                            for key in ('signature', 'source_file')):
+        for composed in rust.get('delegated_operations', []):
+            actual_target = rust_rows.get(composed['operation'])
+            if (actual_target is None or actual_target['rust_type_method']['signature'] != composed['signature']
+                    or actual_target['rust_type_method']['source_file'] != composed['source_file']):
                 errors.append(f'{operation}: stale composed Rust operation/owner')
         for field in REFERENCES:
             if not data.get('contracts', {}).get(row[field], '').strip():
@@ -263,14 +279,14 @@ def validate_native(root, data, native, executions=None):
                     errors.append(f'{operation}: native owner case has no successful execution {case}')
     errors.extend(f'{operation}: native export lacks a matrix row'
                   for operation in sorted(actual.keys() - declared))
-    for row in data['operations']:
-        operation = row['python_type_method'].get('native_operation')
-        if operation is not None and operation not in declared:
-            errors.append(f"{row['operation']}: Rust/Python operation reference is unresolved")
+    for rust_row in data['operations']:
+        native_operation = rust_row['python_type_method'].get('native_operation')
+        if native_operation is not None and native_operation not in declared:
+            errors.append(f"{rust_row['operation']}: Rust/Python operation reference is unresolved")
     return errors
 
 
-def main():
+def main() -> None:
     """Validate the current matrix, optionally requiring fresh exports/executions.
 
     Returns:

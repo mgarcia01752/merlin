@@ -260,6 +260,8 @@ the value before it reaches a typed caller.
   key whose value may be `None` from a key that may be absent. A genuinely
   variable-key mapping can use `dict[K, V]`. Keep tuple order, concrete accepted
   containers, mutability and available result states faithful to the native API.
+  Verify property setters against the implementation. Type-check at least one
+  legal write and one rejected write when a native request is mutable.
 - **Verify both interfaces.** Type-check a valid consumer and a negative example
   with the expected diagnostic. For public bindings also import the advertised
   names from the installed wheel and exercise the native operation. Verify any
@@ -306,6 +308,15 @@ where Python exposes constructor help. Keep signature-only stubs aligned with
 that owner. A re-export uses the original object's docstring. An assignment
 such as `HistoryKey: TypeAlias = tuple[SessionId, RunToken]` has no declaration
 body. Give it the one-line source comment specified in [strict Python domain types](#strict-python-domain-types).
+
+Run `python3 tools/validation/python_style.py --since HEAD` before saving a focused change. For a branch use the pre-change revision. The [source audit](../../tools/validation/python_style.py) compares findings by declaration, including untracked first-party files. Use `--inventory --summary` to report outstanding repository-wide work. Pre-push validation and CI check all first-party annotations and docstrings with `python3 tools/validation/python_style.py --summary`. This structural check complements strict consumer type checking and installed-wheel tests.
+
+For public API changes, install the [checker requirements](../../tools/python/typing-requirements.txt)
+in the development virtual environment and run `python -m mypy --config-file tools/python/mypy-public.ini`
+from the checkout root. Also check consumer examples against the installed wheel
+with the source import path cleared. Exercise the affected native result shapes
+and Python-facing help through that wheel. Run strict checks for changed tools
+in their own import context.
 
 During adoption, use `ast.get_docstring` on authored implementation declarations
 to check for missing or blank text. Inspect the installed public object's own

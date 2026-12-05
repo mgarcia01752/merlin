@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Installed native idle TX API, immutable results and real cross-thread cancellation."""
+from __future__ import annotations
 import json
 import os
 from pathlib import Path
@@ -16,13 +17,16 @@ import merlin.downstream as m
 PROFILE = Path(__file__).resolve().parents[3] / 'examples/measurements/downstream/single-channel/modulation_profile.json'
 
 
-def inputs():
+def inputs() -> tuple[m.TransmissionConfiguration, m.DPD, m.SourceInput]:
+    """Build the native input owners for a transmitter preview."""
     return (m.TransmissionConfiguration(), m.DPD.from_file(PROFILE, m.ProfileId(0)),
             m.SourceInput.prbs15(m.PrbsSeed(32767)))
 
 
 class TransmitterPreviewTests(unittest.TestCase):
-    def test_actual_generation_progress_count_normalization_and_owned_queries(self):
+    """Check generated samples, finite-source EOF and cooperative preview cancellation."""
+    def test_actual_generation_progress_count_normalization_and_owned_queries(self) -> None:
+        """Check generation progress and normalized preview values from the native worker."""
         transmission, profile, source = inputs()
         request = m.TransmitterPreviewRequest(transmission, profile, source)
         control = m.TransmitterPreviewControl()
@@ -71,7 +75,8 @@ class TransmitterPreviewTests(unittest.TestCase):
             m.TransmitterPreviewRequest(*inputs()).generate(control)
         self.assertEqual(raised.exception.code, m.ErrorCode.Busy)
 
-    def test_finite_source_eof_hash_queries_and_input_retention(self):
+    def test_finite_source_eof_hash_queries_and_input_retention(self) -> None:
+        """Retain file identity, exact EOF and source ownership after preview."""
         transmission, profile, _ = inputs()
         original = b'exact source\r\n'
         source = m.SourceInput.from_bytes('source', original)
@@ -90,12 +95,14 @@ class TransmitterPreviewTests(unittest.TestCase):
         with self.assertRaises(OverflowError):
             result.sample_view(-1, 1)
 
-    def test_native_worker_releases_gil_for_busy_progress_and_cancellation(self):
+    def test_native_worker_releases_gil_for_busy_progress_and_cancellation(self) -> None:
+        """Allow concurrent status queries and cancellation during native generation."""
         request = m.TransmitterPreviewRequest(*inputs())
         control = m.TransmitterPreviewControl()
         errors = []
 
-        def generate():
+        def generate() -> None:
+            """Collect the preview result while its control remains observable from the test."""
             try:
                 request.generate(control)
             except m.ApiError as cause:
@@ -124,7 +131,8 @@ class TransmitterPreviewTests(unittest.TestCase):
         self.assertEqual(precancel.snapshot()['completed_symbols'], 0)
         self.assertEqual(precancel.snapshot()['state'], 'cancelled')
 
-    def test_idle_timing_weights_and_raw_identity_preserve_existing_support(self):
+    def test_idle_timing_weights_and_raw_identity_preserve_existing_support(self) -> None:
+        """Keep original capture identities and clock weights during idle inspection."""
         transmission, profile, source = inputs()
         timing = transmission.symbol_timing()
         self.assertEqual(timing['useful_us'], 40)
@@ -151,7 +159,8 @@ class TransmitterPreviewTests(unittest.TestCase):
         m.TransmitterPreviewRequest.from_capture(transmission, capture, 0, source)
 
     @unittest.skipUnless(os.environ.get('MERLIN_TRANSMITTER_PARITY'), 'Direct Rust process reference required')
-    def test_direct_rust_process_samples_psd_timing_and_progress_parity(self):
+    def test_direct_rust_process_samples_psd_timing_and_progress_parity(self) -> None:
+        """Compare generated samples, spectral values and timing with direct Rust output."""
         reference = json.loads(Path(os.environ['MERLIN_TRANSMITTER_PARITY']).read_text())
         transmission, profile, source = inputs()
         control = m.TransmitterPreviewControl()

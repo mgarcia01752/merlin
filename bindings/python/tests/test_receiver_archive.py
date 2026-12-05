@@ -3,6 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Detached public histories preserve actual roles, ownership and live-query compatibility."""
+from __future__ import annotations
+from merlin.types import JsonValue
 import gc
 import json
 import os
@@ -13,13 +15,15 @@ import merlin.downstream as m
 from test_full_loop import request
 
 
-def query(**values):
+def query(**values: JsonValue) -> m.FullLoopCellQuery:
     """Admit one strict actual-cell selector through the existing public Rust owner."""
     return m.FullLoopCellQuery.from_json(json.dumps(values).encode())
 
 
 class ReceiverArchiveTests(unittest.TestCase):
-    def test_policy_domains_exports_and_dictionary_isolation(self):
+    """Inspect a detached receiver archive independently of live simulation state."""
+    def test_policy_domains_exports_and_dictionary_isolation(self) -> None:
+        """Keep receiver settings snapshots isolated from later caller edits."""
         self.assertIs(merlin.FullLoopReceiverArchivePolicy, m.FullLoopReceiverArchivePolicy)
         self.assertIs(merlin.FullLoopReceiverArchive, m.FullLoopReceiverArchive)
         policy = m.FullLoopReceiverArchivePolicy()
@@ -40,7 +44,8 @@ class ReceiverArchiveTests(unittest.TestCase):
             m.FullLoopReceiverArchivePolicy.from_json(b' ' * 4097)
         self.assertEqual(error.exception.code, m.ErrorCode.ResourceLimit)
 
-    def test_actual_roles_reduction_and_lifetime_are_independent_of_live_results(self):
+    def test_actual_roles_reduction_and_lifetime_are_independent_of_live_results(self) -> None:
+        """Keep reduced role observations available after dropping the live receiver result."""
         prepared = request().with_observations(m.FullLoopObservationPolicy())
         live = prepared.run()
         archive = live.receiver_archive()
@@ -80,7 +85,8 @@ class ReceiverArchiveTests(unittest.TestCase):
         edited['cells'][0]['after_equalization'] = [99,99]
         self.assertEqual(archive.qam(query(count=1))['cells'][0]['after_equalization'], original)
 
-    def test_omitted_decoder_zero_roles_byte_rejection_and_invalid_queries_stay_explicit(self):
+    def test_omitted_decoder_zero_roles_byte_rejection_and_invalid_queries_stay_explicit(self) -> None:
+        """Distinguish omitted decoder detail from zero observations and invalid queries."""
         live = request().run()
         archive = live.receiver_archive()
         self.assertIsNone(archive.info['decoder_snapshot_index'])
@@ -103,7 +109,8 @@ class ReceiverArchiveTests(unittest.TestCase):
         self.assertGreater(live.report()['summary']['comparison']['bits_tested'],0)
 
     @unittest.skipUnless(os.environ.get('MERLIN_FULL_LOOP_PARITY'), 'Direct Rust process reference required')
-    def test_fresh_direct_rust_process_archive_fields_and_scientific_views_match(self):
+    def test_fresh_direct_rust_process_archive_fields_and_scientific_views_match(self) -> None:
+        """Match all retained archive views against an independently produced Rust report."""
         expected = json.loads(Path(os.environ['MERLIN_FULL_LOOP_PARITY']).read_text())['archive']
         live = request().with_observations(m.FullLoopObservationPolicy()).run()
         archive = live.receiver_archive()

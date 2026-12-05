@@ -1,6 +1,8 @@
 # Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: Apache-2.0
 """Installed wheel admission of independently executable, exact Workbench documents."""
+from __future__ import annotations
+from merlin.types import JsonValue
 import hashlib
 import json
 import tempfile
@@ -17,7 +19,9 @@ US = ROOT / "upstream/full-width-iuc-performance/50khz/master.merlin.json"
 
 
 class CombinedProjectTests(unittest.TestCase):
-    def test_originals_identity_and_directional_ownership(self):
+    """Check independent project ownership and execution through the combined envelope."""
+    def test_originals_identity_and_directional_ownership(self) -> None:
+        """Preserve each direction's original project bytes in the combined envelope."""
         pair = CombinedProject.from_file(str(PAIR))
         original_ds, original_us = DS.read_bytes(), US.read_bytes()
         self.assertEqual(pair.downstream.original_document, original_ds)
@@ -34,7 +38,8 @@ class CombinedProjectTests(unittest.TestCase):
         with self.assertRaises(downstream.ApiError):
             CombinedProject.from_bytes(b"{}")
 
-    def test_spectrum_settings_roundtrip_independently(self):
+    def test_spectrum_settings_roundtrip_independently(self) -> None:
+        """Restore the independent spectrum settings after serializing both directions."""
         pair = CombinedProject.from_file(str(PAIR))
         self.assertEqual(pair.downstream.spectrum_analyzer, {"window": "hann"})
         self.assertEqual(pair.upstream.spectrum_analyzer, {"window": "hann"})
@@ -48,7 +53,8 @@ class CombinedProjectTests(unittest.TestCase):
             us.with_spectrum_analyzer("hann", beta=12.5)
         self.assertEqual(pair.upstream.original_document, US.read_bytes())
 
-    def test_independent_receiver_results(self):
+    def test_independent_receiver_results(self) -> None:
+        """Run each restored direction and verify its own receiver outcome."""
         pair = CombinedProject.from_file(str(PAIR))
         plan = pair.downstream.downstream_plan()
         us = pair.upstream.upstream_simulation()
@@ -61,7 +67,8 @@ class CombinedProjectTests(unittest.TestCase):
         self.assertEqual(performance["verification"]["bit_errors"], 185777)
         self.assertEqual(performance["fec"]["ufec"], 648)
 
-    def test_corrupted_downstream_capture_and_invalid_upstream_input(self):
+    def test_corrupted_downstream_capture_and_invalid_upstream_input(self) -> None:
+        """Reject damage to either direction's embedded project."""
         for name in ("downstream", "upstream"):
             wire = json.loads(PAIR.read_bytes())
             member = json.loads(wire["projects"][name])
@@ -70,7 +77,8 @@ class CombinedProjectTests(unittest.TestCase):
             else:
                 source = member["contents"]["workbench"] if "contents" in member else wire["projects"][name]
                 editor = json.loads(source)
-                def damage(node):
+                def damage(node: JsonValue) -> bool:
+                    """Corrupt one embedded digest while leaving the surrounding project structure intact."""
                     if isinstance(node, dict):
                         if "sha256" in node:
                             node["sha256"] = "0" * 64
@@ -87,7 +95,8 @@ class CombinedProjectTests(unittest.TestCase):
                 CombinedProject.from_bytes(json.dumps(wire).encode())
             self.assertTrue(hasattr(caught.exception, "code"))
 
-    def test_sparse_combined_file_overflow(self):
+    def test_sparse_combined_file_overflow(self) -> None:
+        """Reject an oversized sparse project before loading its contents."""
         maximum_bytes = 288 * 1024 * 1024
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "oversized.merlin.json"

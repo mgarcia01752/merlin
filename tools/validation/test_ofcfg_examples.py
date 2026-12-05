@@ -16,9 +16,11 @@ API_IMPORT = re.compile(r"\b(?:upstream|docsis_ofdma|MeasuredExperiment)\b|merli
 
 
 class ExampleInventoryTests(unittest.TestCase):
-    def test_each_discovered_file_has_a_loader_or_an_ancillary_role(self):
+    """Check upstream example inventories against shipped configuration and provenance."""
+    def test_each_discovered_file_has_a_loader_or_an_ancillary_role(self) -> None:
+        """Require a loader or an ancillary-file classification for each example input."""
         inventory = json.loads((FEATURE / "examples.json").read_bytes())
-        classified = set()
+        classified: set[Path] = set()
         for group in inventory["groups"]:
             workflow = inventory["workflows"][group["workflow"]]
             for role in ("class", "format", "loader", "admission", "inspection", "execution", "round_trip"):
@@ -62,7 +64,8 @@ class ExampleInventoryTests(unittest.TestCase):
         registered = {p for p in classified if p.suffix in (".rs", ".py")}
         self.assertEqual(programs, registered)
 
-    def test_public_manifest_joins_inventory_and_embedded_sources_match_provenance(self):
+    def test_public_manifest_joins_inventory_and_embedded_sources_match_provenance(self) -> None:
+        """Reconcile the public example inventory with embedded source provenance."""
         inventory = json.loads((FEATURE / "examples.json").read_bytes())
         workbench = ROOT / "examples/workbench"
         public = json.loads((workbench / "manifest.json").read_bytes())
@@ -85,7 +88,8 @@ class ExampleInventoryTests(unittest.TestCase):
                     self.assertEqual(len(content), record["bytes"])
                     self.assertEqual(hashlib.sha256(content).hexdigest(), record["sha256"])
 
-    def test_independent_mixed_vectors_and_delivery_originals(self):
+    def test_independent_mixed_vectors_and_delivery_originals(self) -> None:
+        """Preserve independent numerical vectors and the original distributed fixtures."""
         cli = ROOT / "examples/cli/upstream"
         for spacing in (25, 50):
             vector = (FEATURE / f"vectors/mixed-{spacing}khz.json").read_bytes()

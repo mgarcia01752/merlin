@@ -3,6 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Current input and idle-preview ownership; storage calculations stay in Rust."""
+from __future__ import annotations
+from typing import TypedDict
 import gc
 import json
 import os
@@ -24,7 +26,7 @@ FIXTURE_PROFILE_ID = 0
 SAMPLE_PREFIX_COUNT = 3
 
 
-def quantities(value):
+def quantities(value: common.RetainedFootprint) -> dict[str, int]:
     """Read three native quantities without estimating Python object storage.
 
     Args:
@@ -36,7 +38,20 @@ def quantities(value):
             for name in ('payload_bytes', 'ordered_entries', 'shared_roots')}
 
 
-def owners():
+class InputOwners(TypedDict):
+    """Native objects that independently own the original files, design and preview."""
+
+    source: downstream.SourceInput
+    file: downstream.SourceInput
+    capture: downstream.ProfileCapture
+    response: downstream.ChannelEstimate
+    request: downstream.TransmitterPreviewRequest
+    preview: downstream.TransmitterPreview
+    saved: downstream.RxMerDesign
+    imported: downstream.RxMerDesign
+
+
+def owners() -> InputOwners:
     """Admit identical original fixture bytes and generate one actual idle preview.
 
     Returns:
@@ -62,7 +77,9 @@ def owners():
 
 
 class InputRetainedFootprintTests(unittest.TestCase):
-    def test_native_metadata_legacy_identity_passivity_and_detached_values(self):
+    """Verify admitted input owners retain their data independently of preview lifetimes."""
+    def test_native_metadata_legacy_identity_passivity_and_detached_values(self) -> None:
+        """Read detached storage metadata through the original native aliases."""
         values = owners()
         before = {name: quantities(owner.retained_footprint()) for name, owner in values.items()}
         original = values['saved'].original_bytes
@@ -89,7 +106,8 @@ class InputRetainedFootprintTests(unittest.TestCase):
         self.assertEqual(preview.sample_view(count=SAMPLE_PREFIX_COUNT), samples)
         self.assertEqual({name: quantities(value) for name, value in metadata.items()}, before)
 
-    def test_rejected_design_and_precancelled_preview_preserve_accepted_owners(self):
+    def test_rejected_design_and_precancelled_preview_preserve_accepted_owners(self) -> None:
+        """Retain original input owners after design rejection or preview cancellation."""
         values = owners()
         before = {name: quantities(owner.retained_footprint()) for name, owner in values.items()}
         with self.assertRaises(downstream.ApiError):
@@ -103,7 +121,8 @@ class InputRetainedFootprintTests(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get('MERLIN_INPUT_RETAINED_REFERENCE'),
                          'Separate current Rust-process metadata reference required')
-    def test_installed_owners_and_original_scientific_views_match_direct_rust(self):
+    def test_installed_owners_and_original_scientific_views_match_direct_rust(self) -> None:
+        """Compare original scientific views and ownership charges with Rust."""
         reference = json.loads(Path(os.environ['MERLIN_INPUT_RETAINED_REFERENCE']).read_text())
         values = owners()
         self.assertEqual({name: quantities(owner.retained_footprint())

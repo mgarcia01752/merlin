@@ -17,7 +17,7 @@ SPACINGS_KHZ = (25, 50)
 RUST_REFERENCE = "MERLIN_UPSTREAM_RUST_IUC_PERFORMANCE_JSON"
 
 
-def ideal_simulation(spacing_khz):
+def ideal_simulation(spacing_khz: int) -> u.Simulation:
     """Admit the actual ideal Qt example using its original configuration document."""
     session = u.Simulation()
     session.configure_json((WORKBENCH / f"ideal-{spacing_khz}khz/configuration.json").read_bytes())
@@ -25,7 +25,9 @@ def ideal_simulation(spacing_khz):
 
 
 class UpstreamIucPerformanceTests(unittest.TestCase):
-    def test_report_identity_owned_window_and_scope_match_native_ledgers(self):
+    """Compare per-IUC carrier windows and full-run statistics with original receiver ledgers."""
+    def test_report_identity_owned_window_and_scope_match_native_ledgers(self) -> None:
+        """Reconcile carrier-window records and whole-run counters with the native ledger."""
         signature = inspect.signature(u.BatchReport.iuc_performance)
         self.assertEqual(signature.parameters["first_carrier"].default, 0)
         self.assertEqual(signature.parameters["carrier_count"].default, 0)
@@ -61,7 +63,8 @@ class UpstreamIucPerformanceTests(unittest.TestCase):
                 window["carriers"].clear()
                 self.assertEqual(report.iuc_performance(first, 1)["carriers"], [observed])
 
-    def test_unobserved_run_and_destructive_channel_have_different_availability(self):
+    def test_unobserved_run_and_destructive_channel_have_different_availability(self) -> None:
+        """Distinguish absent receiver observations from observations of a failed channel."""
         sim = configured()
         control = u.RunControl()
         control.cancel()
@@ -78,7 +81,8 @@ class UpstreamIucPerformanceTests(unittest.TestCase):
         self.assertGreater(view["verification"]["bit_errors"], 0)
         self.assertTrue(all(cell["mer_db"] is None for cell in view["carriers"]))
 
-    def test_changing_reference_uses_the_first_playback_symbol_of_the_run(self):
+    def test_changing_reference_uses_the_first_playback_symbol_of_the_run(self) -> None:
+        """Freeze time-varying measurement contributions at the original playback symbol."""
         example = ROOT / "examples/cli/upstream/us-synthetic-playback.json"
         document = json.loads(example.read_bytes())
         playback = document["simulation"]["synthetic_rxmer"]
@@ -92,6 +96,7 @@ class UpstreamIucPerformanceTests(unittest.TestCase):
                 sim.configure_json(json.dumps(document).encode())
                 view = sim.run().iuc_performance(carrier, 1)
                 reference = view["rxmer_reference"]
+                assert reference is not None
                 self.assertTrue(reference["time_varying"])
                 self.assertEqual(reference["policy"], policy)
                 self.assertEqual(reference["playback_symbol"], 0)
@@ -100,7 +105,8 @@ class UpstreamIucPerformanceTests(unittest.TestCase):
                 self.assertAlmostEqual(view["carriers"][0]["configured_rxmer_db"], first["mer_db"][carrier])
 
     @unittest.skipUnless(os.getenv(RUST_REFERENCE), "Separate Rust-process reports required")
-    def test_full_rust_and_installed_python_results_agree_on_each_physical_carrier(self):
+    def test_full_rust_and_installed_python_results_agree_on_each_physical_carrier(self) -> None:
+        """Compare every physical carrier against independent 25 and 50 kHz Rust runs."""
         references = json.loads(Path(os.environ[RUST_REFERENCE]).read_bytes())
         self.assertEqual(len(references), len(SPACINGS_KHZ))
         for spacing, reference in zip(SPACINGS_KHZ, references):

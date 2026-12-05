@@ -2,6 +2,8 @@
 # Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: Apache-2.0
 """Exercise classified upstream example inputs through a freshly built MERLIN CLI."""
+from __future__ import annotations
+from collections.abc import Sequence
 import argparse
 import json
 import os
@@ -15,7 +17,7 @@ CATALOG = ROOT / 'docs/development/features/simplified-ofdma/examples.json'
 PROCESS_TIMEOUT_SECONDS = 320
 
 
-def invoke(executable, operation, source, destination, flags=(), reject=False):
+def invoke(executable: Path, operation: str, source: Path, destination: Path, flags: Sequence[str] = (), reject: bool = False) -> dict[str, object] | str:
     """Run one CLI process and verify its exit, stream and new-file contract."""
     environment = os.environ.copy()
     environment.pop('RUST_LOG', None)
@@ -31,7 +33,7 @@ def invoke(executable, operation, source, destination, flags=(), reject=False):
     return json.loads(destination.read_bytes())
 
 
-def exercise(executable, workflow, path, scratch):
+def exercise(executable: Path, workflow: str, path: Path, scratch: Path) -> dict[str, int | str]:
     """Check the classified input with the public operation and its independent output contract."""
     raw = path.read_bytes()
     if workflow in ('basic', 'canonical', 'measured'):
@@ -72,7 +74,7 @@ def exercise(executable, workflow, path, scratch):
     return {'operation': 'preview', 'rejection': 'wrong loader'}
 
 
-def main():
+def main() -> None:
     """Execute the catalog's CLI workflows and retain one record per real input."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cli', type=Path, required=True, help='Built ofdm-fec executable')

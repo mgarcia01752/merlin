@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT / 'tools/validation'))
 from feature_documentation import markdown_audit
 
 
-def check_upstream_guides(files):
+def check_upstream_guides(files: Path) -> int:
     """Verify the upstream first-run navigation against the delivered files.
 
     Args:
@@ -45,7 +45,7 @@ def check_upstream_guides(files):
     return count
 
 
-def validate(prefix, scratch):
+def validate(prefix: Path, scratch: Path) -> None:
     """Check resources, private dependency resolution, offline UI and WB admission.
 
     Args:

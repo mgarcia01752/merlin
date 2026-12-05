@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Check development setup without package installation or network access."""
+from __future__ import annotations
 import importlib.util
 import os
 from pathlib import Path
@@ -19,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[3]
 class SetupTests(unittest.TestCase):
     """Exercise safe installer modes in an isolated checkout."""
 
-    def setUp(self):
+    def setUp(self) -> None:
         """Create a disposable project under MERLIN's ignored test storage."""
         area = ROOT / "docs/development/local"
         area.mkdir(parents=True, exist_ok=True)
@@ -43,18 +44,18 @@ class SetupTests(unittest.TestCase):
         (self.root / "home").mkdir()
         self.environment.pop("QT_SDK_DIR", None)
 
-    def command(self, name, body):
+    def command(self, name: str, body: str) -> None:
         """Write one fake host command, isolated from production PATH."""
         path = self.bin / name
         path.write_text(f"#!/bin/bash\n{body}\n")
         path.chmod(0o755)
 
-    def run_setup(self, *arguments):
+    def run_setup(self, *arguments: str) -> subprocess.CompletedProcess[str]:
         """Run setup outside its project and capture its status/output."""
         return subprocess.run(["bash", str(self.root / "install.sh"), *arguments],
                               cwd=ROOT, env=self.environment, text=True, capture_output=True)
 
-    def test_safe_modes_and_argument_errors(self):
+    def test_safe_modes_and_argument_errors(self) -> None:
         """Help/plan/check never install, fetch or create local tool roots."""
         self.assertEqual(self.run_setup("--help").returncode, 0)
         for arguments in ((), ("--unknown",), ("--check",),
@@ -67,13 +68,13 @@ class SetupTests(unittest.TestCase):
         self.assertFalse((self.root / "local").exists())
         self.assertFalse((self.root / "forbidden").exists())
 
-    def test_unsupported_platform_is_rejected_before_installation(self):
+    def test_unsupported_platform_is_rejected_before_installation(self) -> None:
         """An unsupported CPU cannot reach package installation."""
         self.command("uname", 'case "$1" in -s) echo Linux;; -m) echo aarch64;; esac')
         self.assertEqual(self.run_setup("--development", "--dry-run").returncode, 2)
         self.assertFalse((self.root / "forbidden").exists())
 
-    def test_qt_checks_require_dialog_and_test_modules(self):
+    def test_qt_checks_require_dialog_and_test_modules(self) -> None:
         """An incomplete SDK or wrong version cannot be reported ready."""
         spec = importlib.util.spec_from_file_location("merlin_qt_sdk", ROOT / "tools/development/qt_sdk.py")
         module = importlib.util.module_from_spec(spec)
@@ -93,7 +94,7 @@ class SetupTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 module.check_sdk(sdk)
 
-    def test_windows_qt_sdk_checks_native_executables(self):
+    def test_windows_qt_sdk_checks_native_executables(self) -> None:
         """Windows SDK checks use .exe names and reject mismatched Qt versions."""
         spec = importlib.util.spec_from_file_location("merlin_windows_qt_sdk", ROOT / "tools/development/qt_sdk.py")
         module = importlib.util.module_from_spec(spec)

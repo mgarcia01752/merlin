@@ -1,6 +1,8 @@
 # Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: Apache-2.0
 """Validate the Basic OFDMA contract against its canonical checklist and review matrix."""
+from __future__ import annotations
+from collections.abc import Collection
 from pathlib import Path
 import re
 
@@ -16,7 +18,7 @@ TASK_IDS = tuple(f"OFCFG-M{number}" for number in range(10))
 REQUIREMENT_IDS = tuple(f"REQ-OFCFG-{number:02}" for number in range(1, 11))
 
 
-def references(text, source, destination, ids, anchor_prefix, errors):
+def references(text: str, source: Path, destination: Path, ids: Collection[str], anchor_prefix: str, errors: list[str]) -> set[str]:
     """Return IDs whose matching Markdown labels resolve to their canonical anchors."""
     found = set()
     for label, target in _links(text):
@@ -31,7 +33,7 @@ def references(text, source, destination, ids, anchor_prefix, errors):
     return found
 
 
-def evidence_rows(root, evidence, errors):
+def evidence_rows(root: Path, evidence: str, errors: list[str]) -> dict[str, list[str]]:
     """Index the seven-column matrix by unique canonical milestone link."""
     section = _heading_block(evidence, "requirement-to-evidence-matrix") or ""
     rows = {}
@@ -53,9 +55,9 @@ def evidence_rows(root, evidence, errors):
     return rows
 
 
-def audit(root, architecture, requirements, checklist):
+def audit(root: Path, architecture: str, requirements: str, checklist: str) -> list[str]:
     """Check ownership, reciprocal links and evidence classifications without running the PHY."""
-    errors = []
+    errors: list[str] = []
     if not (root / EVIDENCE).is_file():
         return [f"OFCFG: missing milestone evidence {EVIDENCE}"]
     evidence = (root / EVIDENCE).read_text(encoding="utf-8")
@@ -95,8 +97,8 @@ def audit(root, architecture, requirements, checklist):
             errors.append(f"{task}: missing architecture owner")
         if not re.search(r'^  Owners and acceptance: \S', block, re.MULTILINE):
             errors.append(f"{task}: missing implementation owner and acceptance")
-        field = re.search(r'^  Requirements: (.+)$', block, re.MULTILINE)
-        forward = references(field[1] if field else "", root / CHECKLIST, root / REQUIREMENTS,
+        requirement_field = re.search(r'^  Requirements: (.+)$', block, re.MULTILINE)
+        forward = references(requirement_field[1] if requirement_field else "", root / CHECKLIST, root / REQUIREMENTS,
                              REQUIREMENT_IDS, "", errors)
         if not forward or forward != {key for key, linked in backlinks.items() if task in linked}:
             errors.append(f"{task}: requirement links are empty or nonreciprocal")

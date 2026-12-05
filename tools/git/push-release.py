@@ -18,12 +18,12 @@ sys.path.insert(0, str(ROOT / 'tools/python'))
 from update_integration_doc import DOCUMENT, INPUTS, update
 
 
-def release_subject(tag):
+def release_subject(tag: str) -> str:
     """Return the canonical Git subject for a new MERLIN release tag."""
     return f'Release MERLIN {tag}'
 
 
-def refresh_integration_document(write=False):
+def refresh_integration_document(write: bool = False) -> None:
     """Invoke the separate guide generator without adding Git side effects.
 
     Args:
@@ -37,7 +37,7 @@ def refresh_integration_document(write=False):
                     '--write' if write else '--check'], cwd=ROOT, check=True)
 
 
-def git(*arguments, check=True):
+def git(*arguments: str, check: bool = True) -> subprocess.CompletedProcess[str]:
     """Run Git in this checkout and return captured output.
 
     arguments are separate Git arguments. With check enabled, failed commands
@@ -55,7 +55,7 @@ class CheckoutChangedError(RuntimeError):
     """Identify a checkout guard failure without matching its display wording."""
 
 
-def ensure_checkout(commit, status=''):
+def ensure_checkout(commit: str, status: str = '') -> None:
     """Reject changes to the expected master commit or working-tree state.
 
     commit is the expected HEAD object; status is the expected porcelain output.
@@ -67,7 +67,7 @@ def ensure_checkout(commit, status=''):
         raise CheckoutChangedError('Branch, commit or working tree changed; review local state before retrying')
 
 
-def remote_refs(*references):
+def remote_refs(*references: str) -> dict[str, str]:
     """Read exact origin refs, propagating remote failures.
 
     references are full ref names (or a peeled annotated-tag ref). Return a
@@ -78,7 +78,7 @@ def remote_refs(*references):
                 (line.split() for line in output.splitlines()))
 
 
-def resume_candidate(commit, part):
+def resume_candidate(commit: str, part: str) -> tuple[str, str]:
     """Recognize only a complete unstaged candidate derived from committed metadata.
 
     commit identifies the immutable base; part selects the requested bump.
@@ -112,7 +112,7 @@ def resume_candidate(commit, part):
     return current, expected
 
 
-def release(part, existing_tag, dry_run, force=False, skip_test=False, resume=False, test_quick=False):
+def release(part: str | None, existing_tag: str | None, dry_run: bool, force: bool = False, skip_test: bool = False, resume: bool = False, test_quick: bool = False) -> None:
     """Prepare a bumped release or push an existing tag at HEAD.
 
     part selects major/minor/patch; existing_tag selects recovery without a bump.
@@ -251,7 +251,7 @@ def release(part, existing_tag, dry_run, force=False, skip_test=False, resume=Fa
     print(f'Pushed {tag}; this helper does not publish GitHub Releases')
 
 
-def recovery_hint(arguments):
+def recovery_hint(arguments: argparse.Namespace) -> str:
     """Suggest a read-only inspection or an exactly recognized bump retry.
 
     arguments contains the parsed release options. Return copyable shell text;
@@ -278,7 +278,7 @@ def recovery_hint(arguments):
     return 'Inspect local changes before retrying:\n' + prefix + 'git status --short && git diff\n'
 
 
-def main():
+def main() -> None:
     """Parse one explicit release mode; report failures without discarding work."""
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group(required=True)

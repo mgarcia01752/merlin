@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Check for a definition on each project-owned Rust type declaration."""
+from collections.abc import Iterator
 from bisect import bisect
 from pathlib import Path
 import os
@@ -23,7 +24,7 @@ COMMENT_EDGES = re.compile(r'/\*|\*/')
 KINDS = {'type', 'struct', 'enum', 'union'}
 
 
-def tokens(source):
+def tokens(source: str) -> Iterator[tuple[int, str]]:
     """Tokenize the Rust text supplied in `source` without interpreting fixture strings.
 
     Yields:
@@ -52,7 +53,7 @@ def tokens(source):
         yield match.start(), value
 
 
-def declarations(source):
+def declarations(source: str) -> Iterator[tuple[int, str, bool]]:
     """Yield (line, name, has_definition) for authored declarations and macro templates.
 
     String contents, trivia and inner module documentation cannot supply an item's
@@ -103,7 +104,7 @@ def declarations(source):
         yield bisect(newlines, pieces[i][0]) + 1, values[name_at], documented
 
 
-def rust_sources(root=ROOT):
+def rust_sources(root: Path = ROOT) -> list[Path]:
     """Inventory project-owned Rust files with Git's checkout ignore rules.
 
     Args:
@@ -119,7 +120,7 @@ def rust_sources(root=ROOT):
     return sorted({path for path in paths if path.is_file()})
 
 
-def audit(root=ROOT):
+def audit(root: Path = ROOT) -> tuple[int, int, list[str]]:
     """Check each Rust source owned by the supplied Git checkout.
 
     Args:

@@ -25,7 +25,9 @@ CONTROL_POLL_SECONDS = 0.001
 
 
 class UpstreamOptions(unittest.TestCase):
-    def test_passive_owned_snapshot_atomic_rejection_and_independent_rust_parity(self):
+    """Inspect native upstream options and their ownership during concurrent execution."""
+    def test_passive_owned_snapshot_atomic_rejection_and_independent_rust_parity(self) -> None:
+        """Verify idle snapshot ownership and preserve accepted state after invalid edits."""
         references = json.loads(Path(os.environ['MERLIN_OPTIONS_RUST_REFERENCE_JSON']).read_text())
         self.assertEqual(str(inspect.signature(u.Simulation.options)), '(self, /)')
         for index, spacing in enumerate([50, 25]):
@@ -65,7 +67,8 @@ class UpstreamOptions(unittest.TestCase):
                 self.assertEqual(json.loads(restored.run().to_json())['options'], reference['options'])
                 self.assertIsInstance(u.Simulation(initial).options(), u.ExperimentOptions)
 
-    def test_busy_during_acknowledged_pause_and_restored_after_cancel(self):
+    def test_busy_during_acknowledged_pause_and_restored_after_cancel(self) -> None:
+        """Restore inspection after cancelling an acknowledged paused worker."""
         simulation = u.Simulation()
         simulation.configure_json((ROOT / 'examples/cli/upstream/us-50khz.json').read_bytes())
         before = simulation.document().to_json()
@@ -73,7 +76,8 @@ class UpstreamOptions(unittest.TestCase):
         control.pause()
         reports, failures = [], []
 
-        def run():
+        def run() -> None:
+            """Collect the run outcome while testing pause and cancellation from another thread."""
             try:
                 reports.append(simulation.run_with_control(control))
             except BaseException as cause:

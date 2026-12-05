@@ -14,7 +14,7 @@ BINARY_NAME = "synthetic-cmts-rxmer.bin"
 SIDECAR_NAME = "synthetic-cmts-rxmer.bin.merlin.json"
 
 
-def main():
+def main() -> None:
     """Write binary and provenance together in a new, exclusive directory.
 
     Returns:

@@ -2,6 +2,8 @@
 # Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: GPL-3.0-only
 """Exercise one full-width saved project using the native File menu, GTK pickers and Qt receiver."""
+from __future__ import annotations
+from review_types import ReviewRecord, ReviewValue
 import argparse
 import ctypes
 from ctypes.util import find_library
@@ -35,7 +37,8 @@ OPEN_LOCATION = {"_": ("Shift_L", "minus"), "-": ("minus",), ".": ("period",),
 class NativePicker:
     """Address only visible native chooser windows that descend from this Qt process on its X display."""
 
-    def __init__(self, pid):
+    def __init__(self, pid: int) -> None:
+        """Open an X11 input connection for the native picker owned by the given process."""
         self.pid = pid
         self.x = ctypes.CDLL(find_library("X11"))
         self.xtest = ctypes.CDLL(find_library("Xtst"))
@@ -52,7 +55,8 @@ class NativePicker:
         self.x.XCloseDisplay.argtypes = [ctypes.c_void_p]
         self.xtest.XTestFakeKeyEvent.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_int, ctypes.c_ulong]
 
-    def owned(self, child):
+    def owned(self, child: int) -> bool:
+        """Check whether a window process descends from the workbench under review."""
         for _ in range(MAX_PARENT_DEPTH):
             if child == self.pid:
                 return True
@@ -64,7 +68,8 @@ class NativePicker:
                 return False
         return False
 
-    def locate(self, title):
+    def locate(self, title: str) -> int | None:
+        """Find a visible picker with the requested title belonging to the workbench."""
         tree = subprocess.check_output(["xwininfo", "-root", "-tree"], text=True)
         for window in re.findall(r'(0x[0-9a-fA-F]+) "' + re.escape(title) + r'"', tree):
             owner = subprocess.run(["xprop", "-id", window, "_NET_WM_PID"], capture_output=True, text=True)
@@ -75,7 +80,8 @@ class NativePicker:
                     return int(window, 16)
         return None
 
-    def press(self, *names):
+    def press(self, *names: str) -> None:
+        """Send the requested key sequence to the native window."""
         codes = [self.x.XKeysymToKeycode(self.display, self.x.XStringToKeysym(name.encode())) for name in names]
         if not all(codes):
             raise ValueError(f"Unknown native key in {names}")
@@ -85,7 +91,8 @@ class NativePicker:
             self.xtest.XTestFakeKeyEvent(self.display, code, False, 0)
         self.x.XFlush(self.display)
 
-    def select(self, title, path):
+    def select(self, title: str, path: Path) -> str:
+        """Enter the file path in the matching picker and return its window identifier."""
         timeout = time.monotonic() + PICKER_DEADLINE_SECONDS
         while not (window := self.locate(title)):
             if time.monotonic() > timeout:
@@ -106,17 +113,19 @@ class NativePicker:
         self.press("Return")
         return hex(window)
 
-    def close(self):
+    def close(self) -> None:
+        """Release the native display connection after the review."""
         self.x.XCloseDisplay(self.display)
 
 
-def write_json(path, value):
+def write_json(path: Path, value: ReviewValue) -> None:
+    """Write the native review record as JSON at the requested output path."""
     with path.open("x", encoding="utf-8") as output:
         json.dump(value, output, indent=2, allow_nan=False)
         output.write("\n")
 
 
-def summarize(report):
+def summarize(report: ReviewRecord) -> ReviewRecord:
     """Summarize the actual dB samples in the rendered physical viewport with explicit coverage."""
     viewport = report.pop("viewport")
     values = [value for value in viewport["points"] if value is not None and math.isfinite(value)]
@@ -130,7 +139,8 @@ def summarize(report):
             "configured_reference_carriers": len(reference)}
 
 
-def run(project, case, output, binary, deadline, source_qml=False, replacement=None, capture=None):
+def run(project: Path, case: str, output: Path, binary: Path, deadline: float, source_qml: bool = False, replacement: Path | None = None, capture: Path | None = None) -> None:
+    """Drive one full-width project through the selected native review workflow."""
     if ("lifecycle" in case) != bool(replacement) or project == replacement:
         raise ValueError("Select a distinct replacement project for the lifecycle scenario")
     if ("raw-input" in case) != bool(capture):

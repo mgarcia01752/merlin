@@ -16,7 +16,7 @@ import versions
 class VersionPropagationTests(unittest.TestCase):
     """Verify all native manifest/lockfile consumers and unrelated dependency pins."""
 
-    def test_two_versions_and_dependency_preservation(self):
+    def test_two_versions_and_dependency_preservation(self) -> None:
         """Propagate two releases and reject deliberate metadata drift."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -35,7 +35,7 @@ class VersionPropagationTests(unittest.TestCase):
             manifest.write_text(manifest.read_text().replace('2.0.7', '2.0.6'))
             self.assertEqual(versions.synchronize(root, '2.0.7'), [versions.MANIFESTS[0]])
 
-    def test_missing_input_does_not_write_version(self):
+    def test_missing_input_does_not_write_version(self) -> None:
         """An incomplete checkout must fail before creating or changing VERSION."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

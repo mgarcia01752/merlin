@@ -3796,15 +3796,15 @@ validation are complete; the user guide includes the current dark capture.
   Requirements: [API-PY-01](../requirements.md#ds-api-py-01). [Original API clauses](../requirements.md#individual-api-handoff-requirements).
 
 <a id="task-py-types-01"></a>
-- [ ] **PY-TYPES-01** Type the public Python IUC performance history contract.
+- [x] **PY-TYPES-01** Type the public Python IUC performance history contract.
   Requirements: [REQ-PY-TYPES-01](../requirements.md#req-py-types-01), [REQ-PY-DOCSTRINGS-01](../requirements.md#req-py-docstrings-01). Architecture: [Python domain type ownership](../architecture.md#python-domain-types).
   Revision: 2026-12-05. Include the caller-visible documentation in the existing installed-wheel acceptance.
   Dependencies: [API-PY-01](#task-api-py-01), [IUC-PERF-COMPARE](#task-iuc-perf-compare).
-  Implementation: planned `bindings/python/python/merlin/types.py`, [upstream declarations](../../bindings/python/python/merlin/upstream.pyi), [native history adapter](../../bindings/python/src/upstream/iuc_history.rs).
-  Tests: [installed history tests](../../bindings/python/tests/test_upstream_iuc_history.py), [performance snapshot tests](../../bindings/python/tests/test_upstream_iuc_performance.py) and planned strict consumer cases.
+  Implementation: [public domain types](../../bindings/python/python/merlin/types.py), [upstream declarations](../../bindings/python/python/merlin/upstream.pyi), [native history adapter](../../bindings/python/src/upstream/iuc_history.rs).
+  Tests: [installed history tests](../../bindings/python/tests/test_upstream_iuc_history.py), [performance snapshot tests](../../bindings/python/tests/test_upstream_iuc_performance.py) and [strict consumer cases](../../bindings/python/tests/iuc_history_typing.py).
   Acceptance: Verify importable types, all history methods, count and byte limits, key order and nested records. Strict checks must reject swapped IDs and misspelled result keys. Exercise ordinary integer callers and original tuple/dictionary results through the installed wheel.
   Inspect installed help for the history class, construction, methods and property. Verify that `entry` documents the session/run order, owned result and unknown-key error, and that `retained_bytes` explains the native byte charge.
-  Evidence: pending [IUC history validation cases](features/high-level-api/design.md#python-type-adoption).
+  Evidence: [IUC history validation cases](features/high-level-api/design.md#python-type-adoption), [installed wheel, strict diagnostics and native results](features/high-level-api/validation.md#python-type-adoption).
 
 <a id="task-py-types-02"></a>
 - [ ] **PY-TYPES-02** Apply the Python typing standard across first-party source.
@@ -3815,7 +3815,11 @@ validation are complete; the user guide includes the current dark capture.
   Tests: [installed namespace tests](../../bindings/python/tests/test_namespaces.py), [native parity tests](../../bindings/python/tests/test_parity.py) and strict checks over the inventoried files.
   Acceptance: Inventory all first-party `.py` and `.pyi` files. Reconcile signatures and reusable types, document unavoidable dynamic boundaries, and verify affected consumers including both directions. Record inventory scope, static diagnostics and runtime compatibility results.
   Check implementation docstrings with `ast.get_docstring`, review their accuracy against callers, and verify public Python and native documentation in the installed wheel.
-  Evidence: pending [repository adoption and acceptance](features/high-level-api/design.md#python-type-adoption).
+  Evidence: [repository adoption and acceptance](features/high-level-api/design.md#python-type-adoption), [source inventory](../../tools/validation/python_style.py) and [current adoption results](features/high-level-api/validation.md#python-type-adoption).
+  - [x] Audit every first-party Python implementation and stub for missing signatures and implementation docstrings. Check changed declarations and new files in the same inventory.
+  - [x] Verify the public stubs and example callers in strict mode. Exercise typed results in both directions and build the native Python help reference from the installed wheel.
+  <a id="py-types-tools-and-test-harnesses"></a>
+  - [ ] Resolve remaining strict diagnostics in first-party tools and test harnesses. Preserve deliberately invalid inputs in negative compatibility tests and record their expected diagnostics.
 
 <a id="task-api-examples-01"></a>
 - [x] **API-EXAMPLES-01** Centralize runnable Rust and Python API examples

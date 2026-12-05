@@ -2,6 +2,12 @@
 # Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: Apache-2.0
 """Exercise destructive behavior only in disposable Git/cache fixtures."""
+from __future__ import annotations
+from typing import NoReturn
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from disk_cleanup import DirectoryIdentity, Processes
 from contextlib import redirect_stdout, redirect_stderr
 import importlib.util
 import io
@@ -32,7 +38,8 @@ EMPTY_PROCESSES = CLEANUP.Processes(frozenset(), frozenset())
 class CleanupTests(unittest.TestCase):
     """Prove cache removal and refusal boundaries through real temporary files."""
 
-    def setUp(self):
+    def setUp(self) -> None:
+        """Create an isolated repository and regenerable caches for each cleanup case."""
         self.area = tempfile.TemporaryDirectory()
         self.addCleanup(self.area.cleanup)
         self.base = Path(self.area.name).resolve()
@@ -49,7 +56,7 @@ class CleanupTests(unittest.TestCase):
         self.untracked.write_text('independent unfinished work\n')
         (self.repository / 'local').mkdir()
 
-    def cache(self, profile='debug', name='deps'):
+    def cache(self, profile: str = 'debug', name: str = 'deps') -> Path:
         """Create a recognized Cargo cache while keeping a real executable peer."""
         target = self.repository / 'target'
         target.mkdir(exist_ok=True)
@@ -63,13 +70,14 @@ class CleanupTests(unittest.TestCase):
         (candidate / 'compiled.o').write_bytes(b'regenerated object')
         return candidate
 
-    def invoke(self, *arguments, processes=EMPTY_PROCESSES):
+    def invoke(self, *arguments: str | Path, processes: Processes = EMPTY_PROCESSES) -> int:
         """Run the actual CLI with deterministic process visibility in unit cases."""
         with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()), \
                 patch.object(CLEANUP, '_processes', return_value=processes):
             return CLEANUP.main(['--repo', str(self.repository), *map(str, arguments)])
 
-    def test_preview_has_no_filesystem_or_index_writes(self):
+    def test_preview_has_no_filesystem_or_index_writes(self) -> None:
+        """Preserve both filesystem and Git index during a cleanup preview."""
         candidate = self.cache()
         before = {str(path.relative_to(self.repository)): (path.stat().st_mtime_ns, path.stat().st_size)
                   for path in self.repository.rglob('*') if path.is_file()}
@@ -79,7 +87,8 @@ class CleanupTests(unittest.TestCase):
         self.assertEqual(before, after)
         self.assertTrue(candidate.exists())
 
-    def test_apply_keeps_dirty_git_work_executable_and_records_removal(self):
+    def test_apply_keeps_dirty_git_work_executable_and_records_removal(self) -> None:
+        """Preserve executable source edits while recording removed generated files."""
         candidate = self.cache()
         before = CLEANUP._git_fingerprint(self.repository)
         report = self.repository / 'local/audit.json'
@@ -93,7 +102,8 @@ class CleanupTests(unittest.TestCase):
         self.assertGreater(result['retained_file_hashes_verified'], 0)
         self.assertEqual(self.invoke('--apply'), 0)
 
-    def test_release_cleanup_is_opt_in(self):
+    def test_release_cleanup_is_opt_in(self) -> None:
+        """Retain release outputs unless their cleanup was explicitly selected."""
         candidate = self.cache('release')
         self.assertEqual(self.invoke('--apply'), 0)
         self.assertTrue(candidate.exists())
@@ -101,20 +111,23 @@ class CleanupTests(unittest.TestCase):
         self.assertFalse(candidate.exists())
         self.assertTrue((candidate.parent / 'application').exists())
 
-    def test_missing_cargo_lock_refuses_removal(self):
+    def test_missing_cargo_lock_refuses_removal(self) -> None:
+        """Refuse removal without the expected Cargo lock evidence."""
         candidate = self.cache()
         (candidate.parent / '.cargo-lock').unlink()
         self.assertEqual(self.invoke('--apply'), 0)
         self.assertTrue(candidate.exists())
 
-    def test_tracked_output_is_preserved_even_when_ignored(self):
+    def test_tracked_output_is_preserved_even_when_ignored(self) -> None:
+        """Protect a tracked build artifact even when its path matches an ignore rule."""
         candidate = self.cache()
         subprocess.run(['git', '-C', str(self.repository), 'add', '-f',
                         str(candidate / 'compiled.o')], check=True)
         self.assertEqual(self.invoke('--apply'), 0)
         self.assertTrue(candidate.exists())
 
-    def test_nested_git_file_or_directory_is_preserved(self):
+    def test_nested_git_file_or_directory_is_preserved(self) -> None:
+        """Protect nested repositories represented by either a Git file or directory."""
         for is_directory in (True, False):
             with self.subTest(directory=is_directory):
                 candidate = self.cache()
@@ -130,7 +143,8 @@ class CleanupTests(unittest.TestCase):
                 else:
                     git.unlink()
 
-    def test_protected_packages_captures_and_evidence_are_preserved(self):
+    def test_protected_packages_captures_and_evidence_are_preserved(self) -> None:
+        """Keep packages, captures and validation evidence outside disposable caches."""
         candidate = self.cache()
         for name in ('release.whl', 'capture.bin', 'validation.json', 'screenshot.png', 'evidence.log'):
             with self.subTest(name=name):
@@ -140,13 +154,15 @@ class CleanupTests(unittest.TestCase):
                 self.assertEqual(artifact.read_bytes(), b'unique retained artifact')
                 artifact.unlink()
 
-    def test_fingerprint_json_is_disposable_cargo_metadata(self):
+    def test_fingerprint_json_is_disposable_cargo_metadata(self) -> None:
+        """Recognize a generated Cargo fingerprint without classifying arbitrary JSON as cache."""
         candidate = self.cache(name='.fingerprint')
         (candidate / 'lib-package.json').write_text('{"compiler":"metadata"}')
         self.assertEqual(self.invoke('--apply'), 0)
         self.assertFalse(candidate.exists())
 
-    def test_explicit_keep_and_report_overlap_protect_candidates(self):
+    def test_explicit_keep_and_report_overlap_protect_candidates(self) -> None:
+        """Protect cache entries overlapping explicit keep paths or the audit report."""
         candidate = self.cache()
         retained = candidate / 'compiled.o'
         self.assertEqual(self.invoke('--apply', '--keep', retained), 0)
@@ -155,7 +171,8 @@ class CleanupTests(unittest.TestCase):
         self.assertTrue(retained.exists())
         self.assertEqual(json.loads(report.read_text())['removed'], [])
 
-    def test_keep_alias_protects_its_real_cache_target(self):
+    def test_keep_alias_protects_its_real_cache_target(self) -> None:
+        """Resolve a keep-path alias before deciding whether to delete its target."""
         candidate = self.cache()
         alias = self.repository / 'local/retained-alias'
         alias.symlink_to(candidate / 'compiled.o')
@@ -163,7 +180,8 @@ class CleanupTests(unittest.TestCase):
         self.assertTrue(alias.exists())
         self.assertTrue(candidate.exists())
 
-    def test_symlink_candidate_or_parent_cannot_redirect_deletion(self):
+    def test_symlink_candidate_or_parent_cannot_redirect_deletion(self) -> None:
+        """Refuse redirection through a symlink at or above a cleanup candidate."""
         outside = self.base / 'outside'
         outside.mkdir()
         (outside / 'unique.txt').write_text('retain')
@@ -178,7 +196,8 @@ class CleanupTests(unittest.TestCase):
         self.assertEqual(self.invoke('--apply'), 0)
         self.assertTrue((outside / 'unique.txt').exists())
 
-    def test_internal_symlink_is_unlinked_without_following_its_target(self):
+    def test_internal_symlink_is_unlinked_without_following_its_target(self) -> None:
+        """Unlink an internal symlink without deleting its destination."""
         candidate = self.cache()
         outside = self.base / 'unique.txt'
         outside.write_text('retain')
@@ -187,7 +206,8 @@ class CleanupTests(unittest.TestCase):
         self.assertFalse(candidate.exists())
         self.assertEqual(outside.read_text(), 'retain')
 
-    def test_active_path_and_compiler_repository_are_preserved(self):
+    def test_active_path_and_compiler_repository_are_preserved(self) -> None:
+        """Preserve outputs in use by a compiler or another active process."""
         candidate = self.cache()
         snapshots = [CLEANUP.Processes(frozenset({candidate / 'compiled.o'}), frozenset()),
                      CLEANUP.Processes(frozenset(), frozenset({self.repository}))]
@@ -196,7 +216,8 @@ class CleanupTests(unittest.TestCase):
                 self.assertEqual(self.invoke('--apply', processes=processes), 0)
                 self.assertTrue(candidate.exists())
 
-    def test_real_open_file_is_detected_in_owner_processes(self):
+    def test_real_open_file_is_detected_in_owner_processes(self) -> None:
+        """Detect an open file through the owning process during preflight."""
         candidate = self.cache()
         executable = self.base / 'temporary-python'
         shutil.copy2(sys.executable, executable)
@@ -214,7 +235,8 @@ class CleanupTests(unittest.TestCase):
         finally:
             process.communicate(timeout=5)
 
-    def test_held_real_cargo_lock_stops_apply(self):
+    def test_held_real_cargo_lock_stops_apply(self) -> None:
+        """Block removal when another process holds the Cargo lock."""
         import fcntl
         candidate = self.cache()
         with (candidate.parent / '.cargo-lock').open('rb') as lock:
@@ -222,10 +244,12 @@ class CleanupTests(unittest.TestCase):
             self.assertEqual(self.invoke('--apply'), 1)
             self.assertTrue(candidate.exists())
 
-    def test_candidate_replacement_after_preflight_is_refused(self):
+    def test_candidate_replacement_after_preflight_is_refused(self) -> None:
+        """Refuse a different filesystem object substituted after preflight."""
         candidate = self.cache()
         remove = CLEANUP._remove
-        def replace(path, identity):
+        def replace(path: Path, identity: DirectoryIdentity) -> None:
+            """Substitute another directory after preflight to exercise identity rechecking."""
             path.rename(path.with_name('old-output'))
             path.mkdir()
             (path / 'new-user-work').write_text('retain')
@@ -234,10 +258,12 @@ class CleanupTests(unittest.TestCase):
             self.assertEqual(self.invoke('--apply'), 1)
         self.assertEqual((candidate / 'new-user-work').read_text(), 'retain')
 
-    def test_changed_untracked_work_reports_partial_failure(self):
+    def test_changed_untracked_work_reports_partial_failure(self) -> None:
+        """Record a partial failure if untracked work changes during cleanup."""
         candidate = self.cache()
         remove = CLEANUP._remove
-        def mutate(path, identity):
+        def mutate(path: Path, identity: DirectoryIdentity) -> None:
+            """Modify retained work after preflight to exercise fingerprint verification."""
             remove(path, identity)
             self.untracked.write_text('concurrent user change')
         report = self.repository / 'local/partial.json'
@@ -248,10 +274,12 @@ class CleanupTests(unittest.TestCase):
         self.assertEqual(result['removed'], [str(candidate)])
         self.assertIn('Git/source state changed', result['error'])
 
-    def test_partial_directory_failure_is_recorded_as_attempted_not_removed(self):
+    def test_partial_directory_failure_is_recorded_as_attempted_not_removed(self) -> None:
+        """Report a partially removed directory as attempted rather than fully removed."""
         candidate = self.cache()
         report = self.repository / 'local/partial-directory.json'
-        def partial(path, identity):
+        def partial(path: Path, identity: DirectoryIdentity) -> NoReturn:
+            """Inject an error after a directory removal has partially completed."""
             (path / 'compiled.o').unlink()
             raise OSError('simulated failure after one unlink')
         with patch.object(CLEANUP, '_remove', side_effect=partial):
@@ -262,14 +290,16 @@ class CleanupTests(unittest.TestCase):
         self.assertEqual(result['removed'], [])
         self.assertTrue(candidate.exists())
 
-    def test_audit_write_failure_prevents_deletion(self):
+    def test_audit_write_failure_prevents_deletion(self) -> None:
+        """Prevent removal when the audit record cannot be written."""
         candidate = self.cache()
         report = self.repository / 'local/failed-audit.json'
         with patch.object(CLEANUP, '_write_report', side_effect=OSError('audit storage failed')):
             self.assertEqual(self.invoke('--apply', '--report', report), 1)
         self.assertTrue((candidate / 'compiled.o').exists())
 
-    def test_interruption_retains_an_explicit_incomplete_audit(self):
+    def test_interruption_retains_an_explicit_incomplete_audit(self) -> None:
+        """Preserve an incomplete audit when cleanup is interrupted."""
         candidate = self.cache()
         report = self.repository / 'local/interrupted.json'
         with patch.object(CLEANUP, '_remove', side_effect=KeyboardInterrupt):
@@ -280,7 +310,8 @@ class CleanupTests(unittest.TestCase):
         self.assertEqual(result['removed'], [])
         self.assertTrue((candidate / 'compiled.o').exists())
 
-    def test_report_refuses_existing_files_and_source_destinations(self):
+    def test_report_refuses_existing_files_and_source_destinations(self) -> None:
+        """Refuse existing reports and paths that would overwrite source."""
         candidate = self.cache()
         report = self.base / 'existing.json'
         report.write_text('retained report')
@@ -289,12 +320,14 @@ class CleanupTests(unittest.TestCase):
         self.assertEqual(self.invoke('--apply', '--report', self.repository / 'untracked-report.json'), 1)
         self.assertTrue(candidate.exists())
 
-    def test_outside_target_scope_is_refused(self):
+    def test_outside_target_scope_is_refused(self) -> None:
+        """Reject targets outside the requested cleanup scope."""
         candidate = self.cache()
         self.assertEqual(self.invoke('--apply', '--target-dir', self.base), 1)
         self.assertTrue(candidate.exists())
 
-    def test_virtualenv_search_is_explicit_and_respects_keep(self):
+    def test_virtualenv_search_is_explicit_and_respects_keep(self) -> None:
+        """Discover virtual environments only on request and honor protected paths."""
         root = self.repository / 'local/environments'
         for name in ('old', 'current'):
             folder = root / name
@@ -306,7 +339,8 @@ class CleanupTests(unittest.TestCase):
         self.assertFalse((root / 'old').exists())
         self.assertTrue((root / 'current/pyvenv.cfg').exists())
 
-    def test_virtualenv_package_metadata_is_disposable_but_results_are_not(self):
+    def test_virtualenv_package_metadata_is_disposable_but_results_are_not(self) -> None:
+        """Distinguish regenerable environment metadata from retained results."""
         root = self.repository / 'local/environments'
         environment = root / 'old'
         package = environment / 'lib/python3.10/site-packages/fixture'
@@ -322,13 +356,15 @@ class CleanupTests(unittest.TestCase):
         self.assertEqual(self.invoke('--apply', '--venv-root', root), 0)
         self.assertFalse(environment.exists())
 
-    def test_root_apply_is_refused_before_inspection(self):
+    def test_root_apply_is_refused_before_inspection(self) -> None:
+        """Reject privileged apply mode before inspecting candidates."""
         candidate = self.cache()
         with patch.object(CLEANUP.os, 'geteuid', return_value=CLEANUP.SUPERUSER_UID):
             self.assertEqual(self.invoke('--apply'), 1)
         self.assertTrue(candidate.exists())
 
-    def test_user_cache_preset_is_opt_in_and_does_not_wipe_home(self):
+    def test_user_cache_preset_is_opt_in_and_does_not_wipe_home(self) -> None:
+        """Require explicit user-cache selection and preserve unrelated home contents."""
         home = self.base / 'home'
         cache = home / '.cache/pip'
         other = home / '.cache/unrelated'
@@ -343,7 +379,8 @@ class CleanupTests(unittest.TestCase):
         self.assertFalse(cache.exists())
         self.assertEqual((other / 'user-file').read_text(), 'retain')
 
-    def test_tree_resource_budget_refuses_incomplete_inspection(self):
+    def test_tree_resource_budget_refuses_incomplete_inspection(self) -> None:
+        """Stop when a bounded directory walk cannot inspect the entire candidate."""
         candidate = self.cache()
         (candidate / 'another.o').write_bytes(b'other object')
         with patch.object(CLEANUP, 'MAX_SCAN_ENTRIES', 1):
@@ -352,7 +389,8 @@ class CleanupTests(unittest.TestCase):
                                  candidate.parent / '.cargo-lock'), [], EMPTY_PROCESSES)
         self.assertTrue(candidate.exists())
 
-    def test_editor_keeps_active_and_newest_server(self):
+    def test_editor_keeps_active_and_newest_server(self) -> None:
+        """Preserve both the active editor server and the newest installed version."""
         root = self.base / 'editor'
         versions = []
         # Distinct, ordered artificial mtimes are independent test anchors.
@@ -368,7 +406,8 @@ class CleanupTests(unittest.TestCase):
         self.assertFalse(versions[1].exists())
         self.assertTrue(versions[2].exists())
 
-    def test_editor_option_cannot_bypass_other_repository_source_checks(self):
+    def test_editor_option_cannot_bypass_other_repository_source_checks(self) -> None:
+        """Apply source protection to other repositories during editor cleanup."""
         other = self.base / 'other-project'
         subprocess.run(['git', 'init', '-q', str(other)], check=True)
         old = other / 'bin' / ('a' * CLEANUP.GIT_COMMIT_HEX_LENGTH)
@@ -382,7 +421,8 @@ class CleanupTests(unittest.TestCase):
         self.assertEqual(self.invoke('--apply', '--editor-caches', '--editor-root', other), 0)
         self.assertTrue((old / 'node').exists())
 
-    def test_process_inspection_failure_refuses_apply(self):
+    def test_process_inspection_failure_refuses_apply(self) -> None:
+        """Refuse cleanup if active-process inspection fails."""
         candidate = self.cache()
         errors = io.StringIO()
         readlink = os.readlink
@@ -390,7 +430,8 @@ class CleanupTests(unittest.TestCase):
                               stdin=subprocess.PIPE) as child:
             executable = Path('/proc') / str(child.pid) / 'exe'
 
-            def deny_executable(path, *args, **kwargs):
+            def deny_executable(path: Path | str, *args: int, **kwargs: int | None) -> str:
+                """Deny access to the process executable to exercise conservative cleanup behavior."""
                 if path == executable:
                     raise PermissionError(str(path))
                 return readlink(path, *args, **kwargs)
@@ -404,7 +445,8 @@ class CleanupTests(unittest.TestCase):
             self.assertIn(f'Cannot inspect owner process {child.pid}', errors.getvalue())
         self.assertTrue(candidate.exists())
 
-    def test_pam_exception_requires_root_owned_metadata_and_trusted_parent(self):
+    def test_pam_exception_requires_root_owned_metadata_and_trusted_parent(self) -> None:
+        """Require trusted ownership and parentage for the PAM helper exception."""
         process = self.base / 'proc/10'
         parent = process.parent / '11'
         process.mkdir(parents=True)
@@ -417,7 +459,8 @@ class CleanupTests(unittest.TestCase):
         (parent / 'cmdline').write_bytes(b'/lib/systemd/systemd\0--user\0')
         self.assertFalse(CLEANUP._systemd_pam_helper(process))
         original = Path.lstat
-        def metadata(path):
+        def metadata(path: Path) -> os.stat_result | SimpleNamespace:
+            """Supply fixture metadata for a privileged process during process inspection."""
             if path == process / 'exe':
                 return SimpleNamespace(st_uid=0)
             return original(path)
@@ -427,7 +470,8 @@ class CleanupTests(unittest.TestCase):
             (parent / 'exe').symlink_to(sys.executable)
             self.assertFalse(CLEANUP._systemd_pam_helper(process))
 
-    def test_standalone_copy_needs_no_project_python_imports(self):
+    def test_standalone_copy_needs_no_project_python_imports(self) -> None:
+        """Exercise the standalone cleanup script without project-specific imports."""
         candidate = self.cache()
         copied = self.base / 'cleanup.py'
         shutil.copy2(SCRIPT, copied)
@@ -440,7 +484,8 @@ class CleanupTests(unittest.TestCase):
         self.assertIn(str(candidate), result.stdout)
         self.assertTrue(candidate.exists())
 
-    def test_ssh_exception_requires_a_root_owned_monitor(self):
+    def test_ssh_exception_requires_a_root_owned_monitor(self) -> None:
+        """Require a trusted privileged monitor for the SSH helper exception."""
         process = self.base / 'proc/10'
         parent = process.parent / '11'
         process.mkdir(parents=True)
@@ -452,11 +497,13 @@ class CleanupTests(unittest.TestCase):
         (parent / 'comm').write_text('sshd\n')
         self.assertFalse(CLEANUP._privileged_ssh_helper(process))
         original_lstat, original_stat = Path.lstat, Path.stat
-        def link_metadata(path):
+        def link_metadata(path: Path) -> os.stat_result | SimpleNamespace:
+            """Supply fixture link metadata when resolving the process executable."""
             if path == process / 'exe':
                 return SimpleNamespace(st_uid=0)
             return original_lstat(path)
-        def parent_metadata(path, **kwargs):
+        def parent_metadata(path: Path, **kwargs: bool) -> os.stat_result | SimpleNamespace:
+            """Simulate the parent's process metadata for the trusted-helper check."""
             if path == parent:
                 return SimpleNamespace(st_uid=0)
             return original_stat(path, **kwargs)

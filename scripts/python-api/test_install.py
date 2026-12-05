@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Offline installer contract checks; never install system packages."""
+from __future__ import annotations
 import hashlib
 import importlib.util
 import json
@@ -19,7 +20,7 @@ SPEC.loader.exec_module(installer)
 class InstallerTests(unittest.TestCase):
     """Cover mutation guards, release integrity and explicit source dispatch."""
 
-    def test_newer_python_versions(self):
+    def test_newer_python_versions(self) -> None:
         """Accept modern CPython and reject unsupported runtimes.
 
         Interpreter metadata is mocked without invoking an installation.
@@ -35,7 +36,7 @@ class InstallerTests(unittest.TestCase):
                 else:
                     self.assertEqual(installer.probe(["python"])["version"], version)
 
-    def test_ubuntu_has_no_release_allowlist(self):
+    def test_ubuntu_has_no_release_allowlist(self) -> None:
         """Allow Ubuntu release identities beyond the tested CI matrix.
 
         This is installer acceptance, not a claim of future build compatibility.
@@ -45,7 +46,7 @@ class InstallerTests(unittest.TestCase):
              patch.object(installer, "ubuntu_info", return_value={"ID": "ubuntu", "VERSION_ID": "28.04"}):
             self.assertEqual(installer.host_platform(), "linux_x86_64")
 
-    def test_tag_validation(self):
+    def test_tag_validation(self) -> None:
         """Accept stable tags and reject arbitrary paths or moving references.
 
         No subprocesses or network calls are required.
@@ -55,7 +56,7 @@ class InstallerTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 installer.release_identity(invalid)
 
-    def test_unrelated_destination(self):
+    def test_unrelated_destination(self) -> None:
         """Protect a populated non-environment folder from modification.
 
         Temporary input remains intact after rejection.
@@ -67,7 +68,7 @@ class InstallerTests(unittest.TestCase):
                 installer.check_destination(target)
             self.assertEqual((target / "keep").read_text(), "original")
 
-    def test_check_has_no_install(self):
+    def test_check_has_no_install(self) -> None:
         """Dry runs must never download or elevate, even with the apt flag.
 
         Mock compatible host prerequisites and assert mutation boundaries.
@@ -81,7 +82,7 @@ class InstallerTests(unittest.TestCase):
             download.assert_not_called()
             apt.assert_not_called()
 
-    def test_verified_and_corrupt_wheels(self):
+    def test_verified_and_corrupt_wheels(self) -> None:
         """Accept exact published checksums and reject altered wheel bytes.
 
         Downloads are replaced by deterministic temporary fixtures.
@@ -89,7 +90,7 @@ class InstallerTests(unittest.TestCase):
         original = b"test wheel bytes"
         for abi, payload in (("cp310", original), ("cp312", original), ("cp314", original), ("cp314", b"corrupt")):
             name = "merlin_ofdm-0.3.1-{}-{}-linux_x86_64.whl".format(abi, abi)
-            def download(url, destination, limit):
+            def download(url: str, destination: Path, limit: int) -> None:
                 """Write the requested fixture without network access.
 
                 The checksum always describes the original payload.

@@ -17,7 +17,9 @@ RUN_PAYLOAD_BYTES = 1_500
 
 
 class LoadedRxmerDesignTests(unittest.TestCase):
-    def test_synthetic_source_edit_preserves_other_input_missing_bins_and_playback(self):
+    """Edit a loaded upstream RxMER source while preserving its original grid."""
+    def test_synthetic_source_edit_preserves_other_input_missing_bins_and_playback(self) -> None:
+        """Edit one synthetic capture while preserving siblings, holes and playback order."""
         fixture = PROJECTS.parents[1] / "cli/upstream/us-synthetic-playback.json"
         original = fixture.read_bytes()
         document = upstream.ConfigurationDocument.from_json(original)
@@ -45,7 +47,8 @@ class LoadedRxmerDesignTests(unittest.TestCase):
         with self.assertRaises(upstream.ApiError):
             api.apply_to_configuration_source(document, first["id"], encoded)
 
-    def test_edit_preview_apply_and_restore(self):
+    def test_edit_preview_apply_and_restore(self) -> None:
+        """Restore the accepted designer changes from the saved project."""
         for spacing in ("25khz", "50khz"):
             with self.subTest(spacing=spacing):
                 path = PROJECTS / "full-width-iuc-performance" / spacing / "iuc-09.merlin.json"

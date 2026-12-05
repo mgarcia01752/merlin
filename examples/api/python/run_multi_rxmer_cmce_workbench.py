@@ -31,7 +31,7 @@ DEFAULT_WORKBENCH = (Path(__file__).resolve().parents[REPOSITORY_PARENT_INDEX]
 BER_FORMAT = ".3e"  # Four significant digits, including scientific zero.
 
 
-def main():
+def main() -> None:
     """Load a saved WB, then explicitly simulate it and print owned native results.
 
     Returns:
@@ -73,7 +73,7 @@ def main():
             print("Total:", report.fec.total_codewords.value)
             print("Corrected:", report.fec.corrected_codewords.value)
             print("Uncorrectable:", report.fec.uncorrectable_codewords.value)
-            ber = report.profile.post_fec_ber
+            ber = report.profile.post_fec_ber if report.profile is not None else None
             print("BER:", format(ber.value, BER_FORMAT) if ber is not None else "unavailable")
     print(f"Total experiment wall time: {elapsed:.3f} seconds")
 

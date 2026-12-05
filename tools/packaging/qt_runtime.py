@@ -13,7 +13,7 @@ import shutil
 import subprocess
 
 
-def deploy(payload, sdk, qml_source):
+def deploy(payload: Path, sdk: Path, qml_source: Path) -> list[Path]:
     """Copy scanned QML modules, selected plugins and their SDK ELF closure.
 
     Args:

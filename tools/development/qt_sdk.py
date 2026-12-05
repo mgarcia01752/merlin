@@ -17,7 +17,7 @@ QT_VERSION = "6.8.3"
 AQT_VERSION = "3.3.0"
 
 
-def sdk_path():
+def sdk_path() -> Path:
     """Resolve the explicit SDK override or the pinned project-local SDK.
 
     Return a Path without creating directories, downloading or changing state.
@@ -25,7 +25,7 @@ def sdk_path():
     return Path(os.environ.get("QT_SDK_DIR", ROOT / "local/qt" / QT_VERSION / ("msvc2022_64" if platform.system() == "Windows" else "gcc_64")))
 
 
-def check_sdk(path):
+def check_sdk(path: Path) -> None:
     """Validate the SDK version and UI/test modules without downloads or writes.
 
     Args:
@@ -51,7 +51,7 @@ def check_sdk(path):
         raise ValueError(f"Expected Qt {QT_VERSION}, found {version}")
 
 
-def install_sdk():
+def install_sdk() -> None:
     """Install the pinned SDK and installer into ignored project-local storage.
 
     Reuse a complete explicit SDK read-only. An incomplete external override is
@@ -84,7 +84,7 @@ def install_sdk():
     check_sdk(selected)
 
 
-def main():
+def main() -> int:
     """Run a read-only check/plan or explicit local SDK installation.
 
     Return zero on success and one on a validation/download failure. Argument

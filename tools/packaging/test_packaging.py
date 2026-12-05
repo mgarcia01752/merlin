@@ -16,7 +16,8 @@ from package import package
 
 
 class PackageTests(unittest.TestCase):
-    def test_capture_checkout_preserves_bytes_with_windows_autocrlf(self):
+    """Validate staged binaries, version identity and packaged resources."""
+    def test_capture_checkout_preserves_bytes_with_windows_autocrlf(self) -> None:
         """Keep provenance and embedded originals exact under Windows Git settings."""
         source = Path(__file__).resolve().parents[2]
         paths = (
@@ -42,7 +43,8 @@ class PackageTests(unittest.TestCase):
                                    cwd=checkout, check=True, capture_output=True)
                     self.assertEqual(staged.read_bytes(), original)
 
-    def test_existing_output_preserved(self):
+    def test_existing_output_preserved(self) -> None:
+        """Leave an existing package output intact on a repeated invocation."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             binary = root / "ofdm-fec"
@@ -55,7 +57,8 @@ class PackageTests(unittest.TestCase):
                 package(binary, output)
             self.assertEqual(sentinel.read_text(), "unchanged")
 
-    def test_symlink_resources_reject(self):
+    def test_symlink_resources_reject(self) -> None:
+        """Reject symlinked package resources before staging."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             source = root / "source"
@@ -68,7 +71,8 @@ class PackageTests(unittest.TestCase):
                 copy_tree(source, root / "destination")
             self.assertFalse((root / "destination").exists())
 
-    def test_matching_binary_resources_licenses_and_checksums(self):
+    def test_matching_binary_resources_licenses_and_checksums(self) -> None:
+        """Check the executable, shipped resources, notices and published checksums together."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             binary = root / "ofdm-fec"
@@ -144,7 +148,8 @@ class PackageTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 checksums(output)
 
-    def test_wrong_binary_version_rejects(self):
+    def test_wrong_binary_version_rejects(self) -> None:
+        """Reject a binary whose reported version differs from the checkout version."""
         with tempfile.TemporaryDirectory() as directory:
             with patch("common.subprocess.run") as run:
                 run.return_value.stdout = "ofdm-fec 999.0.0\n"
@@ -153,7 +158,9 @@ class PackageTests(unittest.TestCase):
 
 
 class ReleaseCollectionTests(unittest.TestCase):
-    def test_checksums_collection_tampering_and_existing_output(self):
+    """Verify release asset collection, checksums and exact-tag links."""
+    def test_checksums_collection_tampering_and_existing_output(self) -> None:
+        """Reject altered checksums and an existing release collection destination."""
         from collect_release import collect
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -171,7 +178,7 @@ class ReleaseCollectionTests(unittest.TestCase):
                 collect(root / "inputs", root / "bad")
             self.assertFalse((root / "bad").exists())
 
-    def test_release_requires_both_checksummed_wheel_artifacts(self):
+    def test_release_requires_both_checksummed_wheel_artifacts(self) -> None:
         """Missing platforms and modified wheel bytes prevent release collection."""
         from collect_release import collect
         with tempfile.TemporaryDirectory() as directory:
@@ -195,7 +202,8 @@ class ReleaseCollectionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 collect(root / 'inputs', root / 'tampered', expected)
 
-    def test_release_links_use_exact_tag_and_repository(self):
+    def test_release_links_use_exact_tag_and_repository(self) -> None:
+        """Render release links using the requested repository and exact tag."""
         from release_notes import render
         contents = render("example/MERLIN", f"v{version()}")
         self.assertNotIn("@VERSION@", contents)

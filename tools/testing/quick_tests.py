@@ -4,15 +4,22 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Build exact local nextest exclusions; full/hosted tests remain unchanged."""
+from collections.abc import Sequence
+from typing import TypeAlias
 import json
 from pathlib import Path
 import re
 import sys
 
+
+# An exact nextest package, binary and test name followed by the reason for local exclusion.
+ExcludedCase: TypeAlias = tuple[str, str, str, str]
+
+
 CATALOG = Path(__file__).with_name('quick-tests.json')
 
 
-def exclusions():
+def exclusions() -> list[ExcludedCase]:
     """Read the reviewed bounded manifest and validate exact test identities.
 
     Return package/binary/test/reason tuples. Reject malformed or duplicate
@@ -37,7 +44,7 @@ def exclusions():
     return result
 
 
-def filter_expression(cases):
+def filter_expression(cases: Sequence[ExcludedCase]) -> str:
     """Return a nextest filter excluding only the supplied exact identities.
 
     cases contains validated package/binary/test/reason tuples. The expression
@@ -48,7 +55,7 @@ def filter_expression(cases):
         for package, binary, name, _ in cases) + ')'
 
 
-def main():
+def main() -> None:
     """Print the selection to stdout and explicit omission report to stderr.
 
     No arguments are accepted. Invalid catalogs stop the launcher with a nonzero

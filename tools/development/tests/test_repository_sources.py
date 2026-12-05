@@ -23,14 +23,14 @@ SPEC.loader.exec_module(SOURCES)
 class RepositorySourceTests(unittest.TestCase):
     """Check real source identities and reject hidden external dependencies."""
 
-    def test_source_verification_does_not_need_a_cargo_or_git_cache(self):
+    def test_source_verification_does_not_need_a_cargo_or_git_cache(self) -> None:
         """An empty cache cannot change whether tracked decoder bytes are ready."""
         with tempfile.TemporaryDirectory() as directory:
             with patch.dict(os.environ, CARGO_HOME=directory, GIT_ALLOW_PROTOCOL="file"):
                 self.assertEqual(SOURCES.local_source(), ROOT / "third-party/pnm/crates/core")
             self.assertEqual(list(Path(directory).iterdir()), [])
 
-    def test_all_local_cargo_graphs_reject_git_repository_dependencies(self):
+    def test_all_local_cargo_graphs_reject_git_repository_dependencies(self) -> None:
         """Future changes cannot silently reintroduce private Git source access."""
         manifests = [ROOT / "Cargo.toml", ROOT / "apps/qt/Cargo.toml",
                      ROOT / "bindings/python/Cargo.toml", ROOT / "third-party/pnm/Cargo.toml"]
@@ -52,7 +52,7 @@ class RepositorySourceTests(unittest.TestCase):
             with self.subTest(lockfile=name):
                 self.assertNotIn('source = "git+', (ROOT / name).read_text())
 
-    def test_changed_or_missing_decoder_source_fails_readiness(self):
+    def test_changed_or_missing_decoder_source_fails_readiness(self) -> None:
         """A copied provenance record never legitimizes altered decoder code."""
         area = ROOT / "docs/development/local"
         area.mkdir(parents=True, exist_ok=True)

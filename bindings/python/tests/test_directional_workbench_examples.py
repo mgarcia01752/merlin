@@ -12,7 +12,8 @@ ROOT = Path(__file__).resolve().parents[3] / 'examples/workbench'
 
 
 class DirectionalWorkbenchExamplesTests(unittest.TestCase):
-    def test_saved_files_run_with_exact_originals_and_independent_rust_parity(self):
+    """Open the distributed examples through their direction-specific project loaders."""
+    def test_saved_files_run_with_exact_originals_and_independent_rust_parity(self) -> None:
         """Both numerologies and both channel sources recover actual transmitted bits."""
         reference = os.environ.get('MERLIN_WORKBENCH_EXAMPLES_RUST_REFERENCE_JSON')
         self.assertIsNotNone(reference, 'Separate Rust saved-file reference is required')

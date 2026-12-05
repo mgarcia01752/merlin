@@ -8,7 +8,9 @@ from merlin import downstream, upstream
 
 
 class DecisionGridTests(unittest.TestCase):
-    def test_directional_references(self):
+    """Check plotted reference regions against each direction's canonical constellation."""
+    def test_directional_references(self) -> None:
+        """Compare each direction's constellation boundaries against its reference geometry."""
         for direction in (upstream, downstream):
             finite = direction.qam_display_segments(16)
             self.assertEqual(len(finite), 6)

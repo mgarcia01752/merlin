@@ -5,13 +5,32 @@
 import argparse
 import json
 from pathlib import Path
+from typing import TypedDict
 import sys
 
 from merlin import common, upstream
+from merlin.types import (
+    ExecutionPlan, ExecutionProgress, IucPerformanceSnapshot, JsonValue,
+    ReceiverObservationLimits, VerificationSnapshot,
+)
 
 MEASURED_SCHEMA_VERSION = 1
 UNITY_PRE_EQ_BANK_ID = 1
 MAX_EXAMPLE_FILE_BYTES = 16 * 1024 * 1024
+
+
+class ExampleResult(TypedDict):
+    """Output of this example across saved and programmatically configured sessions."""
+
+    configuration: JsonValue
+    options: JsonValue
+    receiver_observations: ReceiverObservationLimits
+    execution_plan: ExecutionPlan
+    execution: ExecutionProgress
+    performance: IucPerformanceSnapshot | None
+    measurement_provenance: JsonValue
+    status: str
+    verification: VerificationSnapshot
 
 
 def read_input(path: Path) -> bytes:
@@ -23,7 +42,7 @@ def read_input(path: Path) -> bytes:
     return data
 
 
-def programmatic_session(basic_path: Path, measurements: Path, selected_iuc: int):
+def programmatic_session(basic_path: Path, measurements: Path, selected_iuc: int) -> upstream.Simulation:
     """Admit an independent Basic profile, synthetic CMTS measurement and run policy."""
     basic = upstream.BasicOfdmaConfiguration.from_json(read_input(basic_path))
     selected = basic.with_selected_iuc(selected_iuc)
@@ -65,7 +84,7 @@ def programmatic_session(basic_path: Path, measurements: Path, selected_iuc: int
     return session
 
 
-def execute(session, control=None):
+def execute(session: upstream.Simulation, control: upstream.RunControl | None = None) -> ExampleResult:
     """Preview, execute and return native scientific fields, including honest partial outcomes."""
     execution_plan = session.execution_plan(session.options().execution_policy)
     receiver_policy = session.receiver_observation_policy().info()
@@ -89,7 +108,7 @@ def execute(session, control=None):
     }
 
 
-def main():
+def main() -> None:
     """Write the owned receiver result as JSON; report admission and I/O errors on stderr."""
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_subparsers(dest="mode", required=True)

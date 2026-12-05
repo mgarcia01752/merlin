@@ -16,7 +16,8 @@ from native_api import DOWNSTREAM_REFERENCES, passed_cases, run
 
 
 class NativeApiRunnerTests(unittest.TestCase):
-    def test_complete_runner_supplies_every_optional_and_required_reference(self):
+    """Check the inventory of tests accepted by the native wheel runner."""
+    def test_complete_runner_supplies_every_optional_and_required_reference(self) -> None:
         """New scientific parity cases must have real Rust sources wired into the full gate."""
         root = Path(__file__).resolve().parents[2]
         required = set()
@@ -30,7 +31,7 @@ class NativeApiRunnerTests(unittest.TestCase):
                      'ofdm-fec-cli': 'cli'}.get(package, package)
             self.assertTrue((root / 'crates' / crate / 'examples' / (example + '.rs')).is_file())
 
-    def test_complete_named_passes_exclude_failed_skipped_and_duplicate_runs(self):
+    def test_complete_named_passes_exclude_failed_skipped_and_duplicate_runs(self) -> None:
         """No count-only, skipped or partial run becomes native acceptance."""
         body = ('test_actual (test_api.NativeTests)\nActual work. ... ok\n\n'
                 '----------------------------------------------------------------------\nRan 1 tests in 0.01s\n\nOK\n')
@@ -43,7 +44,7 @@ class NativeApiRunnerTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 passed_cases(changed)
 
-    def test_actual_child_failure_keeps_both_streams_and_exit_identity(self):
+    def test_actual_child_failure_keeps_both_streams_and_exit_identity(self) -> None:
         """Run an independent tiny process; never mock a native/scientific pass."""
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)

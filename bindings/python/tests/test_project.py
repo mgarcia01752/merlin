@@ -1,6 +1,10 @@
 # Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: Apache-2.0
 """Installed direction-project admission and separate Rust-process execution parity."""
+from __future__ import annotations
+from merlin.types import JsonValue
+from typing import Literal, NoReturn, TypedDict, overload
+from project_fixtures import DownstreamFixture, single_profile_fixture
 import json
 from collections.abc import Sequence
 import os
@@ -24,20 +28,62 @@ ESTIMATE_SCALAR_SLOTS = 8192
 WORD_LLR_BUDGET = 16200
 
 
-def legacy():
-    """Preserve the UI fixture's scientific settings and select its active profile."""
-    value = json.loads(DOWNSTREAM.read_bytes())
-    value['receiver']['all_profiles'] = False
-    return value
+class UpstreamContents(TypedDict):
+    """Original input text, execution options and observer settings passed to the project loader."""
+
+    input: dict[str, str]
+    options: dict[str, JsonValue]
+    receiver_observations: dict[str, JsonValue]
 
 
-def envelope(direction, contents):
-    """Build the independently specified schema-3 transport; Rust validates all settings."""
-    return {'schema_version': 3, 'application': 'MERLIN',
-            'direction': direction, 'contents': contents}
+class UpstreamFixture(TypedDict):
+    """Saved upstream envelope used for positive and malformed-input tests."""
+
+    schema_version: int
+    application: str
+    direction: str
+    contents: UpstreamContents
 
 
-def upstream_value(kind='configuration', path=UPSTREAM):
+class DownstreamReference(TypedDict):
+    """Rust results for the saved downstream project compared by this fixture."""
+
+    project: str
+    inputs: dict[str, JsonValue]
+    settings: dict[str, JsonValue]
+    observation_stats: dict[str, JsonValue]
+    plan: dict[str, JsonValue]
+    status: str
+    summary: dict[str, JsonValue]
+
+
+class UpstreamReference(TypedDict):
+    """Rust results for one saved upstream project and its observed receiver report."""
+
+    project: str
+    report: dict[str, JsonValue]
+    collection: dict[str, JsonValue]
+    receiver_observations: dict[str, JsonValue]
+
+
+class ProjectReference(TypedDict):
+    """Directional reference runs produced independently by Rust."""
+
+    downstream: DownstreamReference
+    upstream: list[UpstreamReference]
+
+
+def legacy() -> DownstreamFixture:
+    """Read the original downstream file and select only its active profile."""
+    return single_profile_fixture(DOWNSTREAM)
+
+
+def envelope(direction: str, contents: UpstreamContents) -> UpstreamFixture:
+    """Build the schema-3 test transport for admission by Rust."""
+    return {'schema_version': 3, 'application': 'MERLIN', 'direction': direction, 'contents': contents}
+
+
+def upstream_value(kind: str = 'configuration', path: Path = UPSTREAM) -> UpstreamFixture:
     """Copy existing source settings without implementing any scientific calculation."""
     original = path.read_text()
     source = json.loads(original)
@@ -51,21 +97,24 @@ def upstream_value(kind='configuration', path=UPSTREAM):
         'maximum_words': 1, 'maximum_word_llrs': WORD_LLR_BUDGET}}})
 
 
-def admit(value):
+def admit(value: UpstreamFixture) -> common.Project:
     """Send complete immutable transport bytes to the installed native Rust adapter."""
     return common.Project.from_bytes(json.dumps(value).encode())
 
 
-def reference():
+def reference() -> ProjectReference:
     """Require the acceptance runner's separately executed Rust project reference."""
     path = os.environ.get('MERLIN_UPSTREAM_RUST_PROJECT_JSON')
     if path is None:
         raise AssertionError('Installed project parity requires a separate Rust reference')
-    return json.loads(Path(path).read_text())
+    results: ProjectReference = json.loads(Path(path).read_text())
+    return results
 
 
 class ProjectTests(unittest.TestCase):
-    def test_real_common_namespace_legacy_originals_idle_ownership_and_precancel(self):
+    """Exercise native project admission, file limits and independently restored simulation state."""
+    def test_real_common_namespace_legacy_originals_idle_ownership_and_precancel(self) -> None:
+        """Restore original project inputs and keep idle and precancelled states distinct."""
         self.assertEqual(common.Project.__module__, 'merlin.common')
         self.assertIs(merlin.Simulation, downstream.Simulation)
         for version in [1, 2]:  # Both historical downstream file-format versions.
@@ -93,14 +142,17 @@ class ProjectTests(unittest.TestCase):
             control.cancel()
             self.assertEqual(request.run(control).report()['summary']['comparison']['bits_tested'], 0)
 
-    def test_saved_downstream_actual_fec_observations_and_separate_rust_parity(self):
+    def test_saved_downstream_actual_fec_observations_and_separate_rust_parity(self) -> None:
+        """Compare a saved downstream project's FEC observations with Rust."""
         expected = reference()['downstream']
         project = common.Project.from_bytes(expected['project'].encode())
         plan = project.downstream_plan()
         self.assertEqual(plan.info, expected['plan'])
         request = plan.request(0)
         self.assertEqual(request.settings, expected['settings'])
-        self.assertEqual(request.observation_policy.settings, downstream.FullLoopObservationPolicy().settings)
+        policy = request.observation_policy
+        assert policy is not None
+        self.assertEqual(policy.settings, downstream.FullLoopObservationPolicy().settings)
         del project, plan
         result = request.run()
         self.assertEqual(result.report()['status'], expected['status'])
@@ -109,7 +161,8 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(result.observation_stats(), expected['observation_stats'])
         self.assertGreater(result.report()['summary']['comparison']['bits_tested'], 0)
 
-    def test_saved_upstream_configuration_measured_sources_actual_run_and_rust_parity(self):
+    def test_saved_upstream_configuration_measured_sources_actual_run_and_rust_parity(self) -> None:
+        """Compare the restored upstream measured inputs and run results with Rust."""
         expected = reference()
         ds_project = common.Project.from_bytes(expected['downstream']['project'].encode())
         keys = ['configuration', 'options', 'planned', 'status', 'generated_source_bits',
@@ -130,16 +183,24 @@ class ProjectTests(unittest.TestCase):
             report = json.loads(result.to_json())
             for key in keys:
                 self.assertEqual(report[key], item['report'][key], key)
-            self.assertEqual([grant['words'] for grant in report['grants']],
-                             [grant['words'] for grant in item['report']['grants']])
+            grants = item['report']['grants']
+            assert isinstance(grants, list)
+            expected_words = []
+            for grant in grants:
+                assert isinstance(grant, dict)
+                expected_words.append(grant['words'])
+            self.assertEqual([grant['words'] for grant in report['grants']], expected_words)
             observations = result.receiver_observations()
-            for key in ['policy', 'completed_frames', 'retained_frames', 'dropped_frames', 'used_scalar_slots']:
-                self.assertEqual(observations[key], item['receiver_observations'][key])
+            counters: tuple[Literal['policy', 'completed_frames', 'retained_frames', 'dropped_frames', 'used_scalar_slots'], ...] = (
+                'policy', 'completed_frames', 'retained_frames', 'dropped_frames', 'used_scalar_slots')
+            for counter in counters:
+                self.assertEqual(observations[counter], item['receiver_observations'][counter])
             self.assertTrue(report['reference_recovered'])
             self.assertEqual(report['options']['chunk_samples'], CHUNK_SAMPLES)
             self.assertEqual(report['options']['retained_points'], RETAINED_IQ_POINTS)
 
-    def test_25khz_original_configuration_and_measured_lineage_survive_round_trip(self):
+    def test_25khz_original_configuration_and_measured_lineage_survive_round_trip(self) -> None:
+        """Keep 25 kHz configuration and original measurement lineage across serialization."""
         for kind, path in [('configuration', ROOT / 'examples/cli/upstream/us-25khz.json'),
                            ('measured', ROOT / 'examples/measurements/upstream/measured/capture-driven-25khz.json')]:
             project = admit(upstream_value(kind, path))
@@ -154,13 +215,14 @@ class ProjectTests(unittest.TestCase):
             else:
                 self.assertEqual(bytes(report['source_configuration_original']), path.read_bytes())
 
-    def test_invalid_envelopes_policies_duplicate_fields_and_collections_are_atomic(self):
+    def test_invalid_envelopes_policies_duplicate_fields_and_collections_are_atomic(self) -> None:
+        """Reject malformed envelopes, duplicate fields and invalid collections atomically."""
         accepted = admit(upstream_value())
         before = accepted.to_json()
         for key, value in [('direction', 'downstream'), ('schema_version', 99),
                            ('application', 'other'), ('unknown', True)]:
             candidate = upstream_value()
-            candidate[key] = value
+            candidate[key] = value  # type: ignore[literal-required]  # Inject malformed envelope fields.
             with self.assertRaises(downstream.ApiError):
                 admit(candidate)
         candidate = upstream_value()
@@ -179,23 +241,38 @@ class ProjectTests(unittest.TestCase):
         with self.assertRaises(downstream.ApiError) as caught:
             common.Project.collection_info([accepted, accepted, accepted])
         self.assertEqual(caught.exception.code, common.ErrorCode.ResourceLimit)
-        class IndexedProjectSequence(Sequence):
-            def __len__(self):
+        class IndexedProjectSequence(Sequence[common.Project]):
+            """Expose a single project through bounded indexing to detect accidental iteration."""
+            def __len__(self) -> int:
+                """Expose exactly one accepted project to bounded native sequence admission."""
                 return 1
 
-            def __getitem__(self, index):
+            @overload
+            def __getitem__(self, index: int) -> common.Project:
+                """Select one indexed project."""
+                ...
+
+            @overload
+            def __getitem__(self, index: slice) -> Sequence[common.Project]:
+                """Reject slices to detect reads outside the indexed admission contract."""
+                ...
+
+            def __getitem__(self, index: int | slice) -> common.Project | Sequence[common.Project]:
+                """Return the accepted project for its single valid index."""
                 if index != 0:
                     raise IndexError(index)
                 return accepted
 
-            def __iter__(self):
+            def __iter__(self) -> NoReturn:
+                """Fail if the native consumer attempts unbounded iteration."""
                 raise AssertionError('Native admission must use only the bounded index range')
 
         self.assertEqual(common.Project.collection_info(IndexedProjectSequence())['projects'], 1)
         self.assertEqual(common.Project.collection_info([])['projects'], 0)
         self.assertEqual(accepted.to_json(), before)
 
-    def test_readonly_file_limits_and_nonregular_inputs(self):
+    def test_readonly_file_limits_and_nonregular_inputs(self) -> None:
+        """Reject nonregular or oversized project inputs before reading them."""
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'opaque.data'
             data = json.dumps(legacy()).encode()

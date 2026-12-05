@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Installed native profile inspection retains source IDs/codes and scientific units."""
+from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
@@ -14,9 +15,11 @@ import merlin.downstream as m
 FIXTURES = Path(__file__).resolve().parents[3] / 'examples/measurements/downstream/single-channel'
 
 
-def source():
+def source() -> bytes:
+    """Build a profile capture containing multiple source IDs and distinct carrier roles."""
     record = json.loads((FIXTURES / 'modulation_profile.json').read_bytes())
-    def scheme(code, order, bits, role):
+    def scheme(code: int, order: str, bits: int | None, role: str) -> dict[str, str | int | None]:
+        """Describe one carrier range in the decoded source fixture."""
         return dict(schema_type='range', num_subcarriers=1, modulation_order_code=code,
                     modulation_order=order, bit_loading=bits, carrier_type=role)
     record['num_profiles'] = 2
@@ -30,7 +33,9 @@ def source():
 
 
 class ProfileCaptureTests(unittest.TestCase):
-    def test_source_catalog_ocd_geometry_preserves_byte_ids_and_run_id_limits(self):
+    """Verify decoded profile inventories, scheme geometry and source fingerprints."""
+    def test_source_catalog_ocd_geometry_preserves_byte_ids_and_run_id_limits(self) -> None:
+        """Preserve raw catalog IDs while enforcing executable profile-ID limits."""
         # Independent byte-ID boundary 255 and absent source 199; both spacings
         # retain four original carriers from physical carrier 356.
         for spacing in (25000, 50000):
@@ -79,7 +84,8 @@ class ProfileCaptureTests(unittest.TestCase):
         self.assertEqual(selected.exception.code, existing.exception.code)
         self.assertEqual(str(selected.exception), str(existing.exception))
 
-    def test_binary_json_inventory_schemes_science_and_original_hashes_match(self):
+    def test_binary_json_inventory_schemes_science_and_original_hashes_match(self) -> None:
+        """Compare original hashes, schemes and scientific fields across capture formats."""
         binary_bytes = (FIXTURES / 'modulation_profile.bin').read_bytes()
         json_bytes = (FIXTURES / 'modulation_profile.json').read_bytes()
         binary = m.ProfileCapture.from_bytes('wrong.json', binary_bytes)
@@ -95,7 +101,8 @@ class ProfileCaptureTests(unittest.TestCase):
         self.assertEqual(decoded.provenance['original_sha256'], hashlib.sha256(json_bytes).hexdigest())
         self.assertIs(root.ProfileCapture, m.ProfileCapture)
 
-    def test_complete_source_ids_and_literal_role_capacity_shannon_and_coordinates(self):
+    def test_complete_source_ids_and_literal_role_capacity_shannon_and_coordinates(self) -> None:
+        """Check role-specific capacity and physical coordinates across all source IDs."""
         capture = m.ProfileCapture.from_bytes('source', source())
         self.assertEqual(capture.profile_ids, (0, 200))
         self.assertEqual(capture.metadata['source_profile_order'], [200, 0])
@@ -125,7 +132,8 @@ class ProfileCaptureTests(unittest.TestCase):
         with self.assertRaises(m.ApiError):
             m.DPD.from_bytes('existing contract', source(), m.ProfileId(0))
 
-    def test_request_page_identity_and_output_bounds_reject_without_mutation(self):
+    def test_request_page_identity_and_output_bounds_reject_without_mutation(self) -> None:
+        """Reject invalid page bounds and identity without mutating the catalog."""
         capture = m.ProfileCapture.from_bytes('source', source())
         for kwargs in [dict(profiles=list(range(257))), dict(roles=['data']*8),
                        dict(roles=['unrecognized']), dict(metric='measured_mer'),
@@ -150,7 +158,8 @@ class ProfileCaptureTests(unittest.TestCase):
         del capture
         self.assertEqual(view['sources'][0]['original_name'], 'source')
 
-    def test_existing_dpd_view_and_summary_share_the_same_scientific_owner(self):
+    def test_existing_dpd_view_and_summary_share_the_same_scientific_owner(self) -> None:
+        """Compare the DPD view and summary against the shared backend projection."""
         path = FIXTURES / 'modulation_profile.json'
         capture = m.ProfileCapture.from_file(path)
         dpd = m.DPD.from_file(path, m.ProfileId(0))
@@ -165,7 +174,8 @@ class ProfileCaptureTests(unittest.TestCase):
         with self.assertRaises(m.ApiError):
             dpd.view(m.ProfileViewRequest(profiles=[1]))
 
-    def test_source_frame_is_owned_preserves_raw_identity_and_roles(self):
+    def test_source_frame_is_owned_preserves_raw_identity_and_roles(self) -> None:
+        """Return an owned frame retaining its original source ID and carrier roles."""
         original = source()
         capture = m.ProfileCapture.from_bytes('raw source', original)
         frame = capture.frame(200)

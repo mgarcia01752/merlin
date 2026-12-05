@@ -17,7 +17,8 @@ SIDECAR_NAME = "synthetic-cmts-rxmer.bin.merlin.json"
 
 
 class SyntheticRxmerTests(unittest.TestCase):
-    def test_installed_native_matches_independent_rust_outputs_and_owns_results(self):
+    """Generate synthetic upstream measurements through the accepted native operations."""
+    def test_installed_native_matches_independent_rust_outputs_and_owns_results(self) -> None:
         """Both installed constructors match the separately executed Rust example."""
         self.assertTrue(str(merlin._native.__file__).endswith((".so", ".pyd")))
         self.assertEqual(SyntheticRxmerCapture.MAX_REQUEST_BYTES, 262144)
@@ -35,7 +36,7 @@ class SyntheticRxmerTests(unittest.TestCase):
             self.assertEqual(observation["binary_sha256"], hashlib.sha256(binary).hexdigest())
             self.assertEqual(RxmerCapture.from_pnm(binary).readings_db(), observation["readings_db"])
 
-    def test_literal_scaling_missing_values_and_conversion_policy(self):
+    def test_literal_scaling_missing_values_and_conversion_policy(self) -> None:
         """Independent quarter-dB anchors and clamp summaries come from Rust."""
         request = json.loads((REQUESTS / "us-50khz.json").read_text())
         request["values"] = {"kind": "samples", "readings_db": [0, 23.75, 63.5, None]}
@@ -52,7 +53,7 @@ class SyntheticRxmerTests(unittest.TestCase):
         summary = json.loads(generated.to_json())["conversion"]
         self.assertEqual((summary["clipped"], summary["rounded"], summary["missing"]), (2, 1, 1))
 
-    def test_invalid_metadata_and_resource_errors_remain_structured(self):
+    def test_invalid_metadata_and_resource_errors_remain_structured(self) -> None:
         """Malformed requests fail through the shared API without fake byte offsets."""
         request = json.loads((REQUESTS / "us-50khz.json").read_text())
         for key, value, code in (("number_of_averages", 0, ErrorCode.InvalidInput),

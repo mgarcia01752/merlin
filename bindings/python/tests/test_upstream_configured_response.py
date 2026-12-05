@@ -3,6 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Configured C/H diagnostics and periodic impulses; no Python scientific implementation."""
+from __future__ import annotations
+from merlin.types import ComplexIq
 import inspect
 import json
 import math
@@ -39,7 +41,7 @@ CONTROL_DEADLINE_SECONDS = 10
 CONTROL_POLL_SECONDS = 0.001
 
 
-def configured(spacing=50, channel=None, corrective=False, replay=False, options=None):
+def configured(spacing: int = 50, channel: u.ChannelConfig | None = None, corrective: bool = False, replay: bool = False, options: u.ExperimentOptions | None = None) -> u.Simulation:
     """Construct labelled typed fixtures; Rust owns C normalization and every response calculation."""
     width, pattern, length = {
         50: (fixture.MINISLOT_50KHZ_CARRIERS, fixture.FIRST_50KHZ_PILOT_PATTERN, FFT_50KHZ_SAMPLES),
@@ -72,34 +74,40 @@ def configured(spacing=50, channel=None, corrective=False, replay=False, options
     return simulation
 
 
-def two_tap_channel():
+def two_tap_channel() -> u.ChannelConfig:
     """Admit the literal two-tap, two-sample-delay and quarter-turn phase fixture through Rust."""
     return u.ChannelConfig(taps=[(1.0, 0.0), (SECOND_PHYSICAL_TAP_AMPLITUDE, 0.0)],
                            delay_samples=PHYSICAL_DELAY_SAMPLES, phase_radians=PHYSICAL_PHASE_RADIANS)
 
 
 class UpstreamConfiguredResponse(unittest.TestCase):
-    def assert_iq(self, value, real, imaginary):
+    """Inspect original correction, physical channel and effective receiver planes independently."""
+    def assert_iq(self, value: ComplexIq, real: float, imaginary: float) -> None:
+        """Compare real and imaginary response coordinates with the expected complex value."""
         self.assertAlmostEqual(value['re'], real, delta=NUMERICAL_ABSOLUTE_TOLERANCE)
         self.assertAlmostEqual(value['im'], imaginary, delta=NUMERICAL_ABSOLUTE_TOLERANCE)
 
-    def assert_snapshot(self, actual, expected):
+    def assert_snapshot(self, actual: object, expected: object) -> None:
         """Compare all schema/identity/coordinate fields, with explicit tolerance only for floats."""
         if isinstance(expected, dict):
+            assert isinstance(actual, dict)
             self.assertEqual(set(actual), set(expected))
             for key in expected:
                 self.assert_snapshot(actual[key], expected[key])
         elif isinstance(expected, list):
+            assert isinstance(actual, list)
             self.assertEqual(len(actual), len(expected))
             for actual_item, expected_item in zip(actual, expected):
                 self.assert_snapshot(actual_item, expected_item)
         elif isinstance(expected, float):
+            assert isinstance(actual, (float, int))
             tolerance = max(NUMERICAL_ABSOLUTE_TOLERANCE, abs(expected) * PROCESS_RELATIVE_TOLERANCE)
             self.assertAlmostEqual(actual, expected, delta=tolerance)
         else:
             self.assertEqual(actual, expected)
 
-    def test_literal_two_tap_transfer_phase_periodic_inverse_and_installed_defaults(self):
+    def test_literal_two_tap_transfer_phase_periodic_inverse_and_installed_defaults(self) -> None:
+        """Check the complex two-tap response, periodic inverse and installed defaults."""
         for owner in [u.Simulation, u.BatchReport]:
             signature = inspect.signature(owner.configured_response)
             self.assertEqual(signature.parameters['maximum_points'].default, EXPECTED_MAXIMUM_POINTS)
@@ -120,7 +128,8 @@ class UpstreamConfiguredResponse(unittest.TestCase):
             self.assertAlmostEqual(impulse['points'][PHYSICAL_DELAY_SAMPLES + 1]['relative_power_db'],
                                    EXPECTED_SECOND_IMPULSE_RELATIVE_DB, delta=NUMERICAL_ABSOLUTE_TOLERANCE)
 
-    def test_original_c_replay_excluded_zeros_zoom_and_owned_frozen_report_data(self):
+    def test_original_c_replay_excluded_zeros_zoom_and_owned_frozen_report_data(self) -> None:
+        """Keep replayed corrections and excluded bins in an owned frozen response."""
         simulation = configured(corrective=True)
         snapshot = simulation.configured_response('cm_pre_eq', include_impulse=True)
         self.assert_iq(snapshot['points'][fixture.FIRST_ACTIVE_CARRIER]['value'], 0.0, 1.0)
@@ -151,7 +160,8 @@ class UpstreamConfiguredResponse(unittest.TestCase):
         self.assertEqual(after['pre_eq_generation'], CORRECTIVE_BANK_GENERATION)
         self.assertNotEqual(after['pre_eq_generation'], SNAPSHOT_EVENT_ID)
 
-    def test_missing_bounds_zero_transfer_cfo_and_never_started_identity_states(self):
+    def test_missing_bounds_zero_transfer_cfo_and_never_started_identity_states(self) -> None:
+        """Distinguish missing transfers, zero response and grants that never started."""
         with self.assertRaises(u.ApiError) as missing:
             u.Simulation().configured_response()
         self.assertEqual(missing.exception.code, u.ErrorCode.MissingSetting)
@@ -184,14 +194,16 @@ class UpstreamConfiguredResponse(unittest.TestCase):
             self.assertEqual(unsupported.exception.code, u.ErrorCode.UnsupportedCapability)
         self.assertTrue(time_varying.configured_response('cm_pre_eq')['points'])
 
-    def test_busy_session_guard_preserves_the_same_configured_generation_after_cancel(self):
+    def test_busy_session_guard_preserves_the_same_configured_generation_after_cancel(self) -> None:
+        """Preserve the configured generation after cancelling a busy native session."""
         simulation = configured(options=u.ExperimentOptions(grants=CONTROL_GRANTS, chunk_samples=CONTROL_CHUNK_SAMPLES))
         before = simulation.configured_response()
         control = u.RunControl()
         control.pause()
         outputs, failures = [], []
 
-        def run():
+        def run() -> None:
+            """Collect the worker outcome while the test queries a busy session."""
             try:
                 outputs.append(simulation.run_with_control(control))
             except BaseException as cause:
@@ -216,7 +228,8 @@ class UpstreamConfiguredResponse(unittest.TestCase):
         self.assertEqual(simulation.configured_response(), before)
 
     @unittest.skipUnless(os.environ.get('MERLIN_UPSTREAM_RUST_CONFIGURED_RESPONSE_JSON'), 'Direct Rust response reference required')
-    def test_separate_rust_process_planes_units_full_periodic_values_and_metadata_match(self):
+    def test_separate_rust_process_planes_units_full_periodic_values_and_metadata_match(self) -> None:
+        """Compare complex responses, units and reference planes with Rust."""
         references = iter(json.loads(Path(os.environ['MERLIN_UPSTREAM_RUST_CONFIGURED_RESPONSE_JSON']).read_text()))
         for spacing in [50, 25]:
             simulation = configured(spacing, channel=two_tap_channel(), corrective=True)

@@ -4,6 +4,11 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Discover actual installed native PHY exports without executing scientific work."""
+from __future__ import annotations
+from typing import Literal, TYPE_CHECKING, TypedDict
+
+if TYPE_CHECKING:
+    from api_reference_support import NativeInventory
 import argparse
 import hashlib
 import importlib.machinery
@@ -16,7 +21,31 @@ sys.path.insert(0, str(ROOT / 'tools/python'))
 from build_api_reference import native_inventory
 
 
-def verify_legacy(current, legacy):
+class LegacyMember(TypedDict):
+    """Constructor or member signature and property status recorded by an older release."""
+
+    signature: str | None
+    property: bool
+
+
+class LegacyClass(TypedDict):
+    """Public root alias and its complete member table in a legacy receipt."""
+
+    name: str
+    canonical_name: str
+    signature: str | None
+    constructible: bool
+    members: list[str]
+    details: dict[str, LegacyMember]
+
+
+class LegacyInventory(TypedDict):
+    """Original root classes against which additive compatibility is checked."""
+
+    classes: list[LegacyClass]
+
+
+def verify_legacy(current: NativeInventory, legacy: LegacyInventory) -> int:
     """Preserve every recorded root export, constructor default and member kind.
 
     Args:
@@ -33,7 +62,7 @@ def verify_legacy(current, legacy):
         if old['name'] not in public_names:
             raise ValueError(f"Legacy native root import disappeared: {old['name']}")
         new = classes.get(old['name'])
-        keys = ('canonical_name', 'signature', 'constructible')
+        keys: tuple[Literal['canonical_name', 'signature', 'constructible'], ...] = ('canonical_name', 'signature', 'constructible')
         if new is None or any(new[key] != old[key] for key in keys):
             raise ValueError(f"Legacy native export/constructor changed: {old['name']}")
         members = {item['name']: item for item in new['operations']}
@@ -46,7 +75,7 @@ def verify_legacy(current, legacy):
     return len(legacy['classes'])
 
 
-def main():
+def main() -> None:
     """Write real installed class, alias, descriptor and signature metadata.
 
     CLI --output selects an evidence file. The interpreter must import the

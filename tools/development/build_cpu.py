@@ -13,7 +13,8 @@ CPU_SHARE_DIVISOR = 2
 INHERITED_BUILD_CPUSET = "MERLIN_BUILD_CPUSET"
 
 
-def _cpu_budget():
+def _cpu_budget() -> tuple[int, int]:
+    """Choose the build CPU subset and return the original and effective counts."""
     if not hasattr(os, "sched_getaffinity"):
         available = getattr(os, "process_cpu_count", os.cpu_count)() or 1
         return available, max(1, available // CPU_SHARE_DIVISOR)
@@ -31,7 +32,8 @@ def _cpu_budget():
     return len(available), len(selected)
 
 
-def _cargo_jobs(setting, available, budget):
+def _cargo_jobs(setting: str | None, available: int, budget: int) -> str:
+    """Limit the Cargo job setting to the available build CPU budget."""
     if setting is None or setting == "default":
         return str(budget)
     try:

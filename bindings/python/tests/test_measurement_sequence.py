@@ -3,6 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Installed native sequence admission retains exact originals and physical power semantics."""
+from __future__ import annotations
+from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
@@ -15,24 +17,29 @@ import merlin.merlin as legacy
 FIXTURES = Path(__file__).resolve().parents[3] / 'examples/measurements/downstream/single-channel'
 
 
-def profile():
+def profile() -> m.DPD:
+    """Load the profile defining the frequency grid of the test captures."""
     return m.DPD.from_file(FIXTURES / 'modulation_profile.json', m.ProfileId(0))
 
 
-def measured(db, epoch=1466967):
+def measured(db: float, epoch: int = 1466967) -> m.RxMer:
+    """Build a capture with the requested level and observation timestamp."""
     value = json.loads((FIXTURES / 'rxmer.json').read_bytes())
     value['pnm_header']['capture_time'] = epoch
     value['values'] = [db] * 7480
     return m.RxMer.from_bytes('original', json.dumps(value).encode())
 
 
-def sequence(mode, captures):
+def sequence(mode: str, captures: list[m.RxMer]) -> m.MeasurementSequence:
+    """Create a measurement sequence from the selected mode and original captures."""
     return m.MeasurementSequence(profile(), m.TransmissionConfiguration(), captures,
                                  m.MeasurementSequenceOptions(mode, 10))
 
 
 class MeasurementSequenceTests(unittest.TestCase):
-    def test_idle_capacity_literal_clock_boundaries_need_no_admitted_sequence(self):
+    """Check source selection and measurement interpolation at playback boundaries."""
+    def test_idle_capacity_literal_clock_boundaries_need_no_admitted_sequence(self) -> None:
+        """Compute idle sequence capacity at clock boundaries before loading a sequence."""
         # Independent CP=512 anchors: 23 complete symbols at 25 kHz and
         # 44 complete symbols at 50 kHz per millisecond (42.5/22.5 us periods).
         duration = m.ObservationDuration(1)
@@ -63,7 +70,8 @@ class MeasurementSequenceTests(unittest.TestCase):
                 self.assertEqual(policy.interval_symbols, 0)
             self.assertEqual(configuration.to_json(), before)
 
-    def test_average_names_every_original_and_retains_owned_copies(self):
+    def test_average_names_every_original_and_retains_owned_copies(self) -> None:
+        """List the original contributors and return detached copies for an average."""
         originals = [measured(40), measured(20), measured(30)]
         hashes = [v.provenance['original_sha256'] for v in originals]
         accepted = sequence('average', originals)
@@ -86,7 +94,8 @@ class MeasurementSequenceTests(unittest.TestCase):
         del accepted
         self.assertEqual(len(view['contributors']), 3)
 
-    def test_temporal_clock_literal_powers_last_hold_and_parallel_queries(self):
+    def test_temporal_clock_literal_powers_last_hold_and_parallel_queries(self) -> None:
+        """Check playback boundary powers, final hold and concurrent queries."""
         captures = [measured(40), measured(20)]
         accepted = sequence('interpolate', captures)
         info = accepted.info()
@@ -105,7 +114,8 @@ class MeasurementSequenceTests(unittest.TestCase):
         self.assertAlmostEqual(held.at(10)['normalized_power'][0], 0.01, places=12)
         self.assertEqual(accepted.at(0), first)
 
-    def test_rejections_preserve_accepted_sequences_and_options(self):
+    def test_rejections_preserve_accepted_sequences_and_options(self) -> None:
+        """Reject invalid playback changes without altering the accepted sequence."""
         first, second = measured(40), measured(20)
         accepted = sequence('single', [first])
         before = accepted.at(0)
@@ -132,7 +142,8 @@ class MeasurementSequenceTests(unittest.TestCase):
             options.interval_symbols = 0
         self.assertEqual(accepted.at(0), before)
 
-    def test_response_admission_distinguishes_unity_original_h_and_epoch_window(self):
+    def test_response_admission_distinguishes_unity_original_h_and_epoch_window(self) -> None:
+        """Distinguish unity and captured responses under the association time limit."""
         geometry, dpd = m.TransmissionConfiguration(), profile()
         self.assertIsNone(geometry.check_response(dpd))
         response = m.ChannelEstimate.from_file(FIXTURES / 'channel_estimation.json')
@@ -143,7 +154,8 @@ class MeasurementSequenceTests(unittest.TestCase):
         self.assertIsNone(geometry.check_response(dpd, response, m.AssociationTolerance(90000)))
         self.assertEqual(response.provenance, before)
 
-    def test_source_catalog_admission_keeps_raw_ids_and_existing_sequence_errors(self):
+    def test_source_catalog_admission_keeps_raw_ids_and_existing_sequence_errors(self) -> None:
+        """Preserve catalog IDs and native errors when admitting a sequence."""
         document = json.loads((FIXTURES / 'modulation_profile.json').read_bytes())
         next(v for v in document['profiles'] if v['profile_id'] == 0)['profile_id'] = 255
         original = json.dumps(document).encode()
@@ -170,7 +182,8 @@ class MeasurementSequenceTests(unittest.TestCase):
         self.assertEqual(absent.exception.code, m.ErrorCode.InvalidIdentifier)
         response = m.ChannelEstimate.from_file(FIXTURES / 'channel_estimation.json')
         for tolerance in (m.AssociationTolerance(0), m.AssociationTolerance(90000)):
-            def outcome(call):
+            def outcome(call: Callable[[], None]) -> tuple[m.ErrorCode, str] | None:
+                """Return the admission outcome or its native error category and message."""
                 try:
                     return call()
                 except m.ApiError as cause:

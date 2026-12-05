@@ -17,7 +17,7 @@ import api_examples
 class ExampleTimingTests(unittest.TestCase):
     """Timing must survive failed example execution without weakening the gate."""
 
-    def test_success_and_failure_record_elapsed_time(self):
+    def test_success_and_failure_record_elapsed_time(self) -> None:
         """Persist independent status and elapsed evidence for both outcomes."""
         for fails in (False, True):
             with self.subTest(fails=fails), tempfile.TemporaryDirectory() as directory:

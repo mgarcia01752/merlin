@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Exercise local phase scheduling without Cargo, compilation or downloads."""
+from __future__ import annotations
 import os
 from pathlib import Path
 import shutil
@@ -17,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 class LocalRunnerTests(unittest.TestCase):
     """Verify bounded workers, phase ordering and propagated failures."""
 
-    def exercise(self, *arguments, workers='4', failure='0', delay='0'):
+    def exercise(self, *arguments: str, workers: str = '4', failure: str = '0', delay: str = '0') -> tuple[subprocess.CompletedProcess[str], list[str]]:
         """Run the actual launcher against isolated command doubles.
 
         Args:
@@ -47,7 +48,7 @@ class LocalRunnerTests(unittest.TestCase):
                                     env=environment, text=True, capture_output=True)
             return result, trace.read_text().splitlines() if trace.exists() else []
 
-    def test_elapsed_summary_includes_child_work_and_preserves_failure(self):
+    def test_elapsed_summary_includes_child_work_and_preserves_failure(self) -> None:
         """End-to-end timing includes actual waits and retains the child's status."""
         result, commands = self.exercise('example', delay='1.1')
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -67,7 +68,7 @@ class LocalRunnerTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertNotIn('Unit test total time', result.stderr)
 
-    def test_all_phases_keep_doctests_examples_and_analysis(self):
+    def test_all_phases_keep_doctests_examples_and_analysis(self) -> None:
         """Parallel scheduling preserves each formerly required test phase."""
         result, commands = self.exercise('all', workers='4')
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -78,7 +79,7 @@ class LocalRunnerTests(unittest.TestCase):
         self.assertIn('--no-default-features', commands[3])
         self.assertEqual(commands[4], 'test -p docsis-ofdm-fec --no-default-features --doc --locked')
 
-    def test_scoped_selection_and_failure_do_not_widen_or_hide_results(self):
+    def test_scoped_selection_and_failure_do_not_widen_or_hide_results(self) -> None:
         """Selections are forwarded, and failed workspace tests stop later phases."""
         result, commands = self.exercise('workspace', '-E', 'binary(uniform_profile_orders)', workers='2')
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -87,7 +88,7 @@ class LocalRunnerTests(unittest.TestCase):
         self.assertEqual(result.returncode, 17)
         self.assertEqual(len(commands), 1)
 
-    def test_quick_selection_reaches_all_nextest_phases_only(self):
+    def test_quick_selection_reaches_all_nextest_phases_only(self) -> None:
         """Filter sweep cases without dropping docs, examples or analysis."""
         result, commands = self.exercise('all', '--test-quick')
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -103,7 +104,7 @@ class LocalRunnerTests(unittest.TestCase):
         self.assertEqual(result.returncode, 17)
         self.assertEqual(len(commands), 1)
 
-    def test_invalid_workers_and_modes_stop_before_bootstrap(self):
+    def test_invalid_workers_and_modes_stop_before_bootstrap(self) -> None:
         """Reject accidental oversubscription and unsupported command modes."""
         for workers in ('0', '-1', '33', 'many'):
             result, commands = self.exercise('all', workers=workers)

@@ -1,6 +1,8 @@
 # Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: Apache-2.0
 """Run independent third-party clients against the upstream engineering fixtures."""
+from __future__ import annotations
+from collections.abc import Sequence, Mapping
 import argparse
 import itertools
 import subprocess
@@ -15,7 +17,7 @@ PROFILES = range(9, 14)
 MAX_WORKERS = 8
 
 
-def arguments(spacing, iuc, mode):
+def arguments(spacing: int, iuc: int, mode: str) -> list[str | Path]:
     """Select either an untouched saved project or the standalone Basic and measurement inputs."""
     raster = f"{spacing}khz"
     if mode == "saved":
@@ -25,7 +27,7 @@ def arguments(spacing, iuc, mode):
             EXAMPLES / "measurements/upstream/rxmer" / COLLECTION / raster, str(iuc)]
 
 
-def run_case(case, commands, directory):
+def run_case(case: tuple[int, int, str, str], commands: Mapping[str, Sequence[str | Path]], directory: Path) -> None:
     """Preserve stdout only after the independent process exits successfully."""
     spacing, iuc, language, mode = case
     folder = directory / f"{spacing}-{iuc:02}"
@@ -42,7 +44,8 @@ def run_case(case, commands, directory):
     print(f"Completed {spacing} kHz IUC {iuc} {language} {mode}", flush=True)
 
 
-def main():
+def main() -> None:
+    """Execute the configured third-party upstream cases and retain their results."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--rust", required=True, type=Path, help="Standalone release executable")

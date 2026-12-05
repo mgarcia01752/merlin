@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Installed static references and actual soft views remain authoritative Rust results."""
+from __future__ import annotations
 import json
 import math
 import os
@@ -14,7 +15,9 @@ from test_full_loop import request
 
 
 class SlicerViewTests(unittest.TestCase):
-    def test_static_reference_labels_scaling_region_and_finite_limits(self):
+    """Inspect native constellation references and soft decoder values at their original positions."""
+    def test_static_reference_labels_scaling_region_and_finite_limits(self) -> None:
+        """Check reference labels and decision boundaries against scaling and capacity limits."""
         reference = m.Simulation.constellation_reference(2, amplitude=2)
         self.assertEqual([point['iq'] for point in reference['points']], [[2, 0], [-2, 0]])
         self.assertEqual([point['label'] for point in reference['points']], [0, 1])
@@ -39,7 +42,8 @@ class SlicerViewTests(unittest.TestCase):
         reference['points'][0]['iq'][0] = 99
         self.assertEqual(m.Simulation.constellation_reference(2, amplitude=2)['points'][0]['iq'], [2, 0])
 
-    def test_actual_cell_and_decoder_soft_sequences_keep_distinct_original_extents(self):
+    def test_actual_cell_and_decoder_soft_sequences_keep_distinct_original_extents(self) -> None:
+        """Preserve different original extents for cell and decoder soft sequences."""
         base = request()
         with self.assertRaises(m.ApiError):
             base.run().decoder_soft_view()
@@ -73,20 +77,25 @@ class SlicerViewTests(unittest.TestCase):
         self.assertEqual(result.report()['summary']['comparison']['bit_errors'], 0)
 
     @unittest.skipUnless(os.environ.get('MERLIN_FULL_LOOP_PARITY'), 'Direct Rust process reference required')
-    def test_direct_rust_process_reference_region_and_actual_soft_views_match(self):
+    def test_direct_rust_process_reference_region_and_actual_soft_views_match(self) -> None:
+        """Compare decision regions and soft observations against the Rust process."""
         reference = json.loads(Path(os.environ['MERLIN_FULL_LOOP_PARITY']).read_text())['slicer']
         result = request().with_observations(m.FullLoopObservationPolicy()).run()
 
-        def compare(actual, expected):
+        def compare(actual: object, expected: object) -> None:
+            """Compare the decoder and slicer observations with the independent reference."""
             if isinstance(expected, dict):
+                assert isinstance(actual, dict)
                 self.assertEqual(actual.keys(), expected.keys())
                 for key in expected:
                     compare(actual[key], expected[key])
             elif isinstance(expected, list):
+                assert isinstance(actual, list)
                 self.assertEqual(len(actual), len(expected))
                 for a, b in zip(actual, expected):
                     compare(a, b)
             elif isinstance(expected, float):
+                assert isinstance(actual, (float, int))
                 self.assertTrue(math.isclose(actual, expected, rel_tol=1e-10, abs_tol=1e-10), (actual, expected))
             else:
                 self.assertEqual(actual, expected)

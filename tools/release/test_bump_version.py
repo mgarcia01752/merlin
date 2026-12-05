@@ -2,6 +2,7 @@
 # Copyright 2026 PNM Viewer contributors
 # SPDX-License-Identifier: Apache-2.0
 #
+"""Check version synchronization using disposable Cargo metadata fixtures."""
 import importlib.util
 from pathlib import Path
 import shutil
@@ -20,7 +21,8 @@ SPEC.loader.exec_module(MODULE)
 
 
 class BumpVersionTests(unittest.TestCase):
-    def test_reset_rules(self):
+    """Verify synchronized package version edits against isolated release fixtures."""
+    def test_reset_rules(self) -> None:
         """Check each bump resets only the lower components.
 
         Returns None; assertion failures report a behavior regression.
@@ -29,7 +31,7 @@ class BumpVersionTests(unittest.TestCase):
             with self.subTest(part=part):
                 self.assertEqual(MODULE.bumped("1.2.9", part), expected)
 
-    def test_invalid_versions(self):
+    def test_invalid_versions(self) -> None:
         """Check malformed versions raise ValueError.
 
         Returns None; assertion failures report a behavior regression.
@@ -38,7 +40,7 @@ class BumpVersionTests(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 MODULE.bumped(value, "patch")
 
-    def test_cli_from_other_directory(self):
+    def test_cli_from_other_directory(self) -> None:
         """Check preview, writes and failure preservation outside the repo.
 
         Returns None; assertion failures report a behavior regression.

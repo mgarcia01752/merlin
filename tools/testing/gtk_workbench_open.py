@@ -4,6 +4,9 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Exercise both Workbench Open routes on a private X11/AT-SPI desktop."""
+from __future__ import annotations
+from collections.abc import Callable, Iterator
+from typing import TypeVar
 import argparse
 import json
 import os
@@ -15,6 +18,10 @@ import time
 import pyatspi
 
 
+# The type of a successful, nonempty observation returned by the polled desktop operation.
+Observation = TypeVar("Observation")
+
+
 TIMEOUT_SECONDS = 30
 POLL_SECONDS = 0.2
 EXAMPLE = Path("downstream/single/workbench.merlin.json")
@@ -22,7 +29,7 @@ OPEN_TITLE = "Open MERLIN Workbench"
 SAVE_TITLE = "Save MERLIN Workbench"
 
 
-def _wait_for(observe, description):
+def _wait_for(observe: Callable[[], Observation | None], description: str) -> Observation:
     """Wait for a native window, accessible element or saved file to appear."""
     deadline = time.monotonic() + TIMEOUT_SECONDS
     while time.monotonic() < deadline:
@@ -36,27 +43,30 @@ def _wait_for(observe, description):
     raise TimeoutError(description)
 
 
-def _xdo(*arguments, check=True):
+def _xdo(*arguments: str, check: bool = True) -> str:
     """Send input to the private display or find a visible native window."""
     result = subprocess.run(["xdotool", *arguments], check=check,
                             capture_output=True, text=True, timeout=TIMEOUT_SECONDS)
     return result.stdout.strip()
 
 
-def _windows(title):
+def _windows(title: str) -> list[str]:
+    """Read matching native window identifiers from the X11 window list."""
     return _xdo("search", "--onlyvisible", "--name", title, check=False).splitlines()
 
 
-def _descend(node):
+def _descend(node: pyatspi.Accessible | None) -> Iterator[pyatspi.Accessible]:
+    """Traverse accessibility nodes to locate children of the native picker."""
     if node is not None:
         yield node
         for child in node:
             yield from _descend(child)
 
 
-def _click_button(name):
+def _click_button(name: str) -> None:
     """Invoke the visible QML button through Qt accessibility."""
-    def find():
+    def find() -> pyatspi.Accessible | None:
+        """Find the requested accessibility object while polling the running workbench."""
         return next((node for node in _descend(pyatspi.Registry.getDesktop(0))
                      if node.name == name and node.getRoleName() == "push button"
                      and node.getState().contains(pyatspi.STATE_SHOWING)), None)
@@ -65,7 +75,8 @@ def _click_button(name):
         raise AssertionError(f"Could not invoke {name}")
 
 
-def _direction_folders_visible(examples):
+def _direction_folders_visible(examples: Path) -> bool:
+    """Check the native picker exposes both direction-specific example folders."""
     for application in pyatspi.Registry.getDesktop(0):
         for dialog in application:
             if dialog.name == OPEN_TITLE:
@@ -78,14 +89,14 @@ def _direction_folders_visible(examples):
     return False
 
 
-def _workbench_ready():
+def _workbench_ready() -> bool:
     """Wait until the project owner has drained the last file operation."""
     return any(n.name == "Start simulation" and n.getState().contains(pyatspi.STATE_ENABLED)
                and n.getState().contains(pyatspi.STATE_SHOWING)
                for n in _descend(pyatspi.Registry.getDesktop(0)))
 
 
-def _workbench_answers_accessibility(process_id):
+def _workbench_answers_accessibility(process_id: int) -> bool:
     """Ask the Qt GUI thread for live window geometry while the helper is open."""
     for app in pyatspi.Registry.getDesktop(0):
         if app.get_process_id() == process_id:
@@ -94,7 +105,7 @@ def _workbench_answers_accessibility(process_id):
     return False
 
 
-def _picker(main, examples, *, configure=False, save=False, path=None):
+def _picker(main: str, examples: Path, *, configure: bool = False, save: bool = False, path: Path | None = None) -> None:
     """Open the real native dialog, then cancel or select a local path."""
     if configure:
         _click_button("Configure WorkBench")
@@ -121,7 +132,7 @@ def _picker(main, examples, *, configure=False, save=False, path=None):
     _wait_for(lambda: window not in _windows("^" + title), f"{title} closed")
 
 
-def exercise(executable, examples, evidence):
+def exercise(executable: Path, examples: Path, evidence: Path) -> None:
     """Verify both native Open routes and Save As on the current private X11 display.
 
     Args:

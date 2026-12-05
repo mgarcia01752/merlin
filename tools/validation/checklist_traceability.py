@@ -1,6 +1,9 @@
 # Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: Apache-2.0
 """Check structural routes between the current canonical requirements and checklist."""
+from __future__ import annotations
+from collections.abc import Callable, Iterable, Iterator, Sequence
+from audit_types import ChecklistTask, DocumentLink, JsonRecord, JsonValue
 from functools import lru_cache
 import json
 from pathlib import Path
@@ -9,7 +12,7 @@ import re
 from urllib.parse import unquote, urlsplit
 
 from feature_documentation import LINK, _slug, _visible, anchors, dependency_errors
-from integration_traceability import ARCHITECTURE, CHECKLIST, REQUIREMENTS
+from integration_traceability import ARCHITECTURE as ARCHITECTURE, CHECKLIST as CHECKLIST, REQUIREMENTS as REQUIREMENTS
 
 BACKFILL = Path("docs/development/features/downstream-requirements/traceability.json")
 REVIEW = Path("docs/development/checklist-review.md")
@@ -46,7 +49,7 @@ GAP_WORD = re.compile(
 FEATURES = Path("docs/development/features")
 
 
-def local_links(text, source):
+def local_links(text: str, source: Path) -> Iterator[DocumentLink]:
     """Yield repository-relative paths and fragments without accepting external URLs."""
     for match in LINK.finditer(text):
         if match[0].startswith("!"):
@@ -63,12 +66,12 @@ def local_links(text, source):
         yield path, unquote(url.fragment)
 
 
-def requirement_records(text, errors):
+def requirement_records(text: str, errors: list[str]) -> tuple[dict[str, str], dict[str, tuple[str, ...]]]:
     """Read definitions, grouped aliases and supplemental routing rows from canonical Markdown."""
     records, aliases, supplemental = {}, {}, []
     lines = text.splitlines()
     start = None
-    active = []
+    active: list[str] = []
     retired_group = ""
     for index, line in enumerate(lines + ["# End"]):
         markers = MARKER.findall(line)
@@ -135,9 +138,10 @@ def requirement_records(text, errors):
     return records, aliases
 
 
-def checklist_tasks(text, errors, historical_ids):
+def checklist_tasks(text: str, errors: list[str], historical_ids: dict[str, str]) -> dict[str, ChecklistTask]:
     """Separate official parent blocks and nested steps; reject dangling steps or reused identities."""
-    parents = {}
+    parents: dict[str, ChecklistTask] = {}
+    starts: dict[str, int] = {}
     displayed = {}
     owner = None
     previous_end = 0
@@ -174,28 +178,30 @@ def checklist_tasks(text, errors, historical_ids):
             errors.append(f"{anchor}: duplicate official task {identifier}")
         displayed[identifier] = anchor
         owner = anchor
+        starts[anchor] = match.start()
         parents[anchor] = {
             "complete": match["state"].lower() == "x",
-            "start": match.start(),
+            "body": "",
             "id": identifier,
             "display_id": identity[0] if identity else None,
             "open_children": [],
         }
     next_start = len(text)
-    for task in reversed(parents.values()):
+    for anchor, task in reversed(parents.items()):
+        start = starts[anchor]
 
         # Evidence and requirements under a subsequent section belong to that section.
-        heading = HEADING.search(text, task["start"], next_start)
+        heading = HEADING.search(text, start, next_start)
         end = heading.start() if heading else next_start
-        lines = text[task["start"]:end].rstrip().splitlines()
+        lines = text[start:end].rstrip().splitlines()
         while lines and (not lines[-1].strip() or MARKER.fullmatch(lines[-1].strip())):
             lines.pop()
         task["body"] = "\n".join(lines)
-        next_start = task.pop("start")
+        next_start = start
     return parents
 
 
-def current_rows(text):
+def current_rows(text: str) -> list[str]:
     """Return only current review rows; previous audits and reference lists cannot close a gap."""
 
     # Select the current H2 section; older audits use the same task links.
@@ -209,7 +215,7 @@ def current_rows(text):
     return text[current.end():end].splitlines()
 
 
-def recorded_gap(block, links, root):
+def recorded_gap(block: str, links: Iterable[DocumentLink], root: Path) -> bool:
     """Require a named gap and its resolving local record, or explicit missing evidence details."""
     if not GAP_WORD.search(block):
         return False
@@ -222,39 +228,57 @@ def recorded_gap(block, links, root):
     return bool(re.search(r"(?:evidence|coverage|traceability) gap:\s+[A-Za-z].*?\S", block, re.I))
 
 
-def historical_routes(backfill):
+def historical_routes(backfill: JsonRecord) -> tuple[dict[str, JsonRecord], dict[str, str], dict[str, set[str]]]:
     """Resolve original requirement routes and the official tasks they actually own."""
-    historic, identities, task_routes = {}, {}, {}
+    historic: dict[str, JsonRecord] = {}
+    identities: dict[str, str] = {}
+    task_routes: dict[str, set[str]] = {}
+    routes = backfill.get("routes", {})
+    if not isinstance(routes, dict):
+        raise ValueError("Historical routes must be a mapping")
     for rows in backfill.values():
         if not isinstance(rows, list):
             continue
         for row in rows:
             if not isinstance(row, dict) or "anchor" not in row or "route" not in row:
                 continue
-            historic[row["anchor"]] = backfill["routes"].get(row["route"], {})
-            for detail in row.get("tasks", []):
+            anchor, route_key = row["anchor"], row["route"]
+            if not isinstance(anchor, str) or not isinstance(route_key, str):
+                raise ValueError("Historical requirement and route identifiers must be strings")
+            route = routes.get(route_key, {})
+            if not isinstance(route, dict):
+                raise ValueError(f"Historical route {route_key} must be a mapping")
+            historic[anchor] = route
+            details = row.get("tasks", [])
+            if not isinstance(details, list):
+                raise ValueError(f"Historical tasks for {anchor} must be a list")
+            for detail in details:
                 if isinstance(detail, dict) and detail.get("path") == str(CHECKLIST):
-                    identities[detail["anchor"]] = row["id"]
-                    task_routes.setdefault(detail["anchor"], set()).add(row["anchor"])
+                    task_anchor, requirement_id = detail["anchor"], row["id"]
+                    if not isinstance(task_anchor, str) or not isinstance(requirement_id, str):
+                        raise ValueError(f"Invalid checklist identity for {anchor}")
+                    identities[task_anchor] = requirement_id
+                    task_routes.setdefault(task_anchor, set()).add(anchor)
     return historic, identities, task_routes
 
 
-def historical_evidence(route):
+def historical_evidence(route: JsonRecord) -> bool:
     """Admit an existing evidence gap or the retained owner/test/record route."""
     if route.get("gap"):
         return True
-    if not route.get("owners") or not route.get("records"):
+    owners = route.get("owners")
+    if not isinstance(owners, list) or not owners or not route.get("records"):
         return False
-    design_only = all(Path(owner).suffix == ".md" for owner in route["owners"])
+    design_only = all(isinstance(owner, str) and Path(owner).suffix == ".md" for owner in owners)
     return bool(route.get("tests")) or design_only
 
 
-def _evidence_section(text, fragment):
+def _evidence_section(text: str, fragment: str) -> str:
     """Extract an explicitly linked table row, anchor block or full heading subtree."""
     if not fragment:
         return text
     lines = text.splitlines()
-    seen = {}
+    seen: dict[str, int] = {}
     for index, line in enumerate(lines):
         heading = HEADING.fullmatch(line)
         if heading:
@@ -288,7 +312,7 @@ def _evidence_section(text, fragment):
     return "\n".join(lines[index:])
 
 
-def _observed_json(value):
+def _observed_json(value: JsonValue) -> bool:
     """Recognize recorded outcomes in structured receipts, including nested test results."""
     if isinstance(value, list):
         return any(_observed_json(item) for item in value)
@@ -305,7 +329,7 @@ def _observed_json(value):
     return False
 
 
-def task_evidence(root, task, links, read):
+def task_evidence(root: Path, task: ChecklistTask, links: Iterable[DocumentLink], read: Callable[[Path], str]) -> bool:
     """Find an observed local feature record or an inline receipt with its real artifact."""
     inline = OBSERVED.search(task["body"])
     for path, fragment in links:
@@ -328,7 +352,7 @@ def task_evidence(root, task, links, read):
     return False
 
 
-def disposition_errors(anchor, task, rows):
+def disposition_errors(anchor: str, task: ChecklistTask, rows: Sequence[tuple[str, set[DocumentLink]]]) -> list[str]:
     """Require an outstanding parent or child to have an identified current disposition."""
     dispositions = [row for row, links in rows if (CHECKLIST, anchor) in links]
     errors = []
@@ -354,7 +378,7 @@ LIFECYCLE = re.compile(r"\b(?:lifecycle|status):\**[ \t]*\**(deprecated|supersed
 RETIRED = {"deprecated", "superseded", "removed from active implementation"}
 
 
-def field(block, name):
+def field(block: str, name: str) -> str:
     """Read a field from a Markdown table cell or a single checklist line.
 
     A blank field or an unresolved placeholder yields an empty string.
@@ -365,7 +389,7 @@ def field(block, name):
     return "" if value.casefold() in ("tbd", "todo", "n/a", "none") else value
 
 
-def active_fields(body):
+def active_fields(body: str) -> str:
     """Return the fields that establish current delivery and ownership.
 
     A Historical: or Historical references: field retains its links in
@@ -374,7 +398,7 @@ def active_fields(body):
     return re.sub(r"\bHistorical(?: references?)?:\**[^|;\n]*", "", body, flags=re.I)
 
 
-def lifecycle(block):
+def lifecycle(block: str) -> str:
     """Read lifecycle metadata from a canonical Markdown record.
 
     An empty result indicates an ordinary record. The pre-existing IUC
@@ -388,7 +412,7 @@ def lifecycle(block):
     return ""
 
 
-def dependencies(block, source, destination):
+def dependencies(block: str, source: Path, destination: Path) -> Iterator[str]:
     """Yield declared prerequisites from labeled fields in a canonical record.
 
     Resolve local fragments relative to source. Expose incorrect destinations
@@ -406,7 +430,7 @@ def dependencies(block, source, destination):
         yield from IDENTIFIER.findall(LINK.sub("", clause))
 
 
-def governance_errors(records, tasks, architecture):
+def governance_errors(records: dict[str, str], tasks: dict[str, ChecklistTask], architecture: str) -> list[str]:
     """Return diagnostics for the lifecycle and dependencies of canonical records.
 
     Requirements and tasks are parsed mappings. The architecture text supplies
@@ -418,7 +442,7 @@ def governance_errors(records, tasks, architecture):
     arch_records = {}
     # An architecture disposition belongs to its own heading, never to a parent subtree.
     headings = list(HEADING.finditer(architecture))
-    slug_counts = {}
+    slug_counts: dict[str, int] = {}
     for index, heading in enumerate(headings):
         slug = _slug(heading[1])
         occurrence = slug_counts.get(slug, 0)
@@ -429,14 +453,15 @@ def governance_errors(records, tasks, architecture):
         if LIFECYCLE.search(section):
             arch_records[key] = section
             preceding = architecture[:heading.start()].rstrip().splitlines()
-            if preceding and MARKER.fullmatch(preceding[-1].strip()):
-                arch_records[MARKER.fullmatch(preceding[-1].strip())[1]] = section
+            marker = MARKER.fullmatch(preceding[-1].strip()) if preceding else None
+            if marker:
+                arch_records[marker[1]] = section
     blocks[ARCHITECTURE] = arch_records
     destinations = {CHECKLIST: tasks.keys(), REQUIREMENTS: records.keys(), ARCHITECTURE: arch_sections}
     states = {path: {k: lifecycle(body) for k, body in mapping.items()}
               for path, mapping in blocks.items()}
     for path, mapping in blocks.items():
-        successors = {key: set() for key in destinations[path]}
+        successors: dict[str, set[str]] = {key: set() for key in destinations[path]}
         for key, body in mapping.items():
             if not LIFECYCLE.search(body):
                 continue
@@ -483,7 +508,7 @@ def governance_errors(records, tasks, architecture):
     return errors
 
 
-def audit(root):
+def audit(root: Path) -> list[str]:
     """Return structural diagnostics for current delivery routes, evidence and open dispositions.
 
     Runtime and numerical results remain with the existing acceptance gates. The original
@@ -492,12 +517,14 @@ def audit(root):
     errors = []
 
     @lru_cache(maxsize=None)
-    def read(path):
+    def read(path: Path) -> str:
+        """Read the required repository document for the traceability audit."""
         file = root / path
         return _visible(file.read_text(encoding="utf-8")) if file.is_file() else ""
 
     @lru_cache(maxsize=None)
-    def fragments(path):
+    def fragments(path: Path) -> set[str]:
+        """Index the anchors exposed by the referenced document."""
         return anchors(read(path))[0]
 
     for path in (ARCHITECTURE, REQUIREMENTS, CHECKLIST):
@@ -557,9 +584,9 @@ def audit(root):
         delivered = {target for path, target in links if path == CHECKLIST and target in tasks}
         detailed = any(path == UI and target in detail_tasks for path, target in links)
         if key not in historic:
-            for task in sorted(delivered):
-                if not requirements_by_task[task].intersection(aliases.get(key, (key,))):
-                    errors.append(f"{key}: delivery task {task} lacks a reverse requirement link")
+            for task_anchor in sorted(delivered):
+                if not requirements_by_task[task_anchor].intersection(aliases.get(key, (key,))):
+                    errors.append(f"{key}: delivery task {task_anchor} lacks a reverse requirement link")
         if not delivered and not detailed and not gap:
             errors.append(f"{key}: requirement lacks a delivery task or documented disposition")
     return errors

@@ -9,6 +9,9 @@ Normal mode checks current navigation/traceability. --migration also compares th
 approved historical snapshot, exact file scope and checkbox states; use that mode
 for this reorganization's acceptance, not as a freeze on future development.
 """
+from __future__ import annotations
+from collections.abc import Iterable, Mapping
+from audit_types import DocumentLink, FeatureAudit, FeatureContract, JsonRecord
 import argparse
 import collections
 import copy
@@ -38,15 +41,18 @@ STALE_FEC_AUDIT = "crates/fec-codec/tests/upstream_source_audit.rs"
 LINK = re.compile(r'!?\[([^\]\n]*)\]\((<[^>]+>|[^\s)]+)(?:\s+"[^"]*")?\)')
 
 
-def _git(root, *args):
+def _git(root: Path, *args: str | Path) -> bytes:
+    """Read Git object or tree data as bytes from the selected checkout."""
     return subprocess.check_output(["git", "-C", str(root), *args])
 
 
-def _sha(data):
+def _sha(data: bytes) -> str:
+    """Hash the original bytes used for the documentation comparison."""
     return hashlib.sha256(data).hexdigest()
 
 
-def _visible(text):
+def _visible(text: str) -> str:
+    """Mask fenced examples while preserving Markdown source line offsets."""
 
     # Mask fenced examples: ```md\n[x](missing.md)\n``` yields spaces/newlines.
     # Group 1 pairs the opening/closing fence; MULTILINE/DOTALL span the block.
@@ -56,7 +62,8 @@ def _visible(text):
                   flags=re.MULTILINE | re.DOTALL)
 
 
-def _slug(title):
+def _slug(title: str) -> str:
+    """Convert a rendered heading into its link fragment."""
 
     # Extract link labels within a heading: [API](x.md) -> API; group 1 is the
     # possibly empty label, excluding ], and the destination is discarded.
@@ -70,7 +77,7 @@ def _slug(title):
     return re.sub(r'[^\w\- ]', '', title).replace(' ', '-')
 
 
-def anchors(text):
+def anchors(text: str) -> tuple[set[str], list[str]]:
     """Return resolvable explicit/heading anchors and duplicate explicit IDs.
 
     Heading punctuation follows the repository's GitHub-style fragment convention;
@@ -83,7 +90,7 @@ def anchors(text):
     explicit = re.findall(r'<a\s+(?:id|name)=[\'"]([^\'"]+)', text)
     result = set(explicit)
     duplicates = [key for key, count in collections.Counter(explicit).items() if count > 1]
-    seen = collections.Counter()
+    seen: collections.Counter[str] = collections.Counter()
 
     # Extract ATX titles line-by-line: ## FEC -> FEC (group 1); at most three
     # leading spaces, one to six #, and optional trailing # are permitted.
@@ -95,7 +102,7 @@ def anchors(text):
     return result, duplicates
 
 
-def markdown_audit(root, paths):
+def markdown_audit(root: Path, paths: Iterable[str | Path]) -> tuple[list[str], dict[str, set[str]], int]:
     """Check local Markdown files/fragments and return diagnostics, edges and count.
 
     Args:
@@ -135,11 +142,14 @@ def markdown_audit(root, paths):
     return errors, edges, count
 
 
-def dependency_errors(graph):
+def dependency_errors(graph: Mapping[str, Iterable[str]]) -> list[str]:
     """Reject unknown prerequisites and cycles in a declared task graph."""
-    errors, active, done = [], set(), set()
+    errors: list[str] = []
+    active: set[str] = set()
+    done: set[str] = set()
 
-    def visit(task):
+    def visit(task: str) -> None:
+        """Walk task prerequisites while detecting cycles and missing nodes."""
         if task in active:
             errors.append(f"Dependency cycle: {task}")
             return
@@ -159,9 +169,10 @@ def dependency_errors(graph):
     return errors
 
 
-def navigation_preservation_errors(root, path, before, after):
+def navigation_preservation_errors(root: Path, path: Path | str, before: str, after: str) -> list[str]:
     """Preserve the prior index's local destinations and exact fragment routes."""
-    def references(text):
+    def references(text: str) -> set[DocumentLink]:
+        """Collect navigation targets used to verify preservation of existing references."""
         result = set()
         for match in LINK.finditer(_visible(text)):
             url = urlsplit(match[2].strip('<>'))
@@ -173,7 +184,7 @@ def navigation_preservation_errors(root, path, before, after):
             for destination, fragment in sorted(references(before) - references(after))]
 
 
-def checkbox_history_errors(text, snapshot, allow_documentation_task=False):
+def checkbox_history_errors(text: str, snapshot: JsonRecord, allow_documentation_task: bool = False) -> list[str]:
     """Compare historical checkbox bytes, optionally removing only DOC-ORG-01.
 
     An ordinary accepted task becoming unchecked is an error. This does not change
@@ -190,7 +201,7 @@ def checkbox_history_errors(text, snapshot, allow_documentation_task=False):
     return []
 
 
-def owner_errors(root, owners, text):
+def owner_errors(root: Path, owners: Iterable[dict[str, str]], text: str) -> list[str]:
     """Validate current versus explicitly planned module/test ownership locators."""
     errors = []
     for owner in owners:
@@ -207,14 +218,15 @@ def owner_errors(root, owners, text):
     return errors
 
 
-def fec_owner_errors(root, record, definition):
+def fec_owner_errors(root: Path, record: JsonRecord, definition: str) -> list[str]:
     """Reject the stale current FEC locator without rewriting frozen provenance."""
     if record['test'] != FEC_AUDIT or FEC_AUDIT not in definition or STALE_FEC_AUDIT in definition or not (root / FEC_AUDIT).is_file():
         return ['REQ-COM-SYS-05: stale current source-audit owner']
     return []
 
 
-def _task_block(text, identifier):
+def _task_block(text: str, identifier: str) -> str:
+    """Extract the checkbox block belonging to the requested task ID."""
 
     # Locate a named top-level task: - [ ] **INT-X-01** matches that exact ID.
     # The escaped ID cannot supply regex syntax; MULTILINE anchors each line.
@@ -229,7 +241,8 @@ def _task_block(text, identifier):
     return text[match.start():end]
 
 
-def _requirement_block(text, identifier, fragment):
+def _requirement_block(text: str, identifier: str, fragment: str) -> str:
+    """Locate a requirement definition by its explicit marker or heading."""
     marker = f'<a id="{fragment}"></a>'
     if marker in text:
         position = text.index(marker)
@@ -237,7 +250,7 @@ def _requirement_block(text, identifier, fragment):
     return _heading_block(text, identifier.lower()) or ''
 
 
-def feature_errors(root, record, requirement_anchors):
+def feature_errors(root: Path, record: FeatureContract, requirement_anchors: Mapping[str, str]) -> list[str]:
     """Check one feature's canonical round trips, delivery gates and local owners."""
     path = Path(record['proposed_path'])
     text = (root / path).read_text(encoding='utf-8')
@@ -246,9 +259,9 @@ def feature_errors(root, record, requirement_anchors):
     checklist = (root / CHECKLIST).read_text(encoding='utf-8')
     errors = []
     for owner in record['architecture_references']:
-        _, _, fragment = owner.partition('#')
-        section = _heading_block(architecture, fragment) or ''
-        if not _has_link(text, root / path, root / ARCHITECTURE, fragment):
+        _, _, architecture_fragment = owner.partition('#')
+        section = _heading_block(architecture, architecture_fragment) or ''
+        if not _has_link(text, root / path, root / ARCHITECTURE, architecture_fragment):
             errors.append(f"{path}: missing architecture forward link")
         if not _has_link(section, root / ARCHITECTURE, root / path, ''):
             errors.append(f"{path}: missing architecture return link")
@@ -271,7 +284,7 @@ def feature_errors(root, record, requirement_anchors):
     return errors
 
 
-def audit(root, migration=False, arc_base=None):
+def audit(root: Path, migration: bool = False, arc_base: str | None = None) -> FeatureAudit:
     """Audit current functional documentation and optionally its approved migration.
 
     Args:
@@ -490,7 +503,7 @@ def audit(root, migration=False, arc_base=None):
     }
 
 
-def main():
+def main() -> int:
     """Print structural validation as JSON and fail on any unresolved diagnostic."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=ROOT)

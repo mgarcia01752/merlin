@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 class CaptureTests(unittest.TestCase):
+    """Inspect native upstream captures through their supported source representations."""
     def test_native_originals_offsets_inventory_and_rust_process_parity(self) -> None:
         """The actual wrapper preserves originals and matches a separate Rust run."""
         expected = json.loads(Path(os.environ["MERLIN_UPSTREAM_RUST_UCD_JSON"]).read_text())

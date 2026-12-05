@@ -50,7 +50,7 @@ INTERLEAVER_DEPTH = 16
 BER_FORMAT = ".3e"  # Scientific notation with four significant digits.
 
 
-def main(receiver_mode=RECEIVER_MODE):
+def main(receiver_mode: ReceiverMode = RECEIVER_MODE) -> None:
     """Run independent collection-backed profiles and display Rust outcomes.
 
     Args:
@@ -167,8 +167,8 @@ def main(receiver_mode=RECEIVER_MODE):
                 print("Total:", report.fec.total_codewords.value)
                 print("Corrected:", report.fec.corrected_codewords.value)
                 print("Uncorrectable:", report.fec.uncorrectable_codewords.value)
-                print("BER:", format(report.profile.post_fec_ber.value, BER_FORMAT)
-                      if report.profile.post_fec_ber is not None else "unavailable")
+                ber = report.profile.post_fec_ber if report.profile is not None else None
+                print("BER:", format(ber.value, BER_FORMAT) if ber is not None else "unavailable")
             else:
                 print("Observation-window FEC report unavailable.")
         print(f"Profile wall time: {elapsed:.3f} seconds")

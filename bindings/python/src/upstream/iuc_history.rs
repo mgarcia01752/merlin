@@ -7,6 +7,10 @@ use super::{api, error, reports::PyBatchReport};
 use pyo3::{prelude::*, types::PyList};
 
 /// Keeps native per-IUC performance summaries for comparing retained runs.
+///
+/// max_runs limits the number of terminal reports. max_bytes limits their total
+/// native storage, including reserved entry slots. Both default to native limits.
+/// Construction raises ApiError for an unsupported or insufficient budget.
 #[pyclass(name = "IucPerformanceHistory", module = "merlin.upstream")]
 pub(crate) struct PyHistory(api::IucPerformanceHistory);
 
@@ -47,11 +51,12 @@ impl PyHistory {
 
     /// Reads the original retained measurements, including baseband-only and decoder-only runs.
     /// # Arguments
-    /// * `session_id`, `run_token` - Original application identities from entries().
+    /// * `session_id` - Owning application session, first in each entries() key.
+    /// * `run_token` - Execution within that session, second in the key.
     /// # Returns
     /// An owned dictionary including the observed carrier indices and whole-run counters.
     /// # Errors
-    /// An unknown identity raises the same upstream domain error as an unknown comparison key.
+    /// An unknown (session_id, run_token) raises ApiError with field iuc_history.unknown_run.
     fn entry(&self, py: Python<'_>, session_id: u64, run_token: u64) -> PyResult<Py<PyAny>> {
         let text = py
             .detach(|| -> api::ApiResult<String> {
@@ -69,7 +74,7 @@ impl PyHistory {
         crate::object_from_json(py, &text)
     }
 
-    /// Returns the charged capacity of the native collection and its immutable projections.
+    /// Bytes charged for the native collection, reserved entry slots and retained observations.
     /// Python-owned query results have separate lifetimes.
     #[getter]
     fn retained_bytes(&self) -> usize {
@@ -98,7 +103,7 @@ impl PyHistory {
         self.0.remove(session_id, run_token)
     }
 
-    /// Releases all scientific history while preserving the independent active simulation.
+    /// Releases all retained reports. Reserved entry slots remain charged after clear().
     fn clear(&mut self) {
         self.0.clear();
     }

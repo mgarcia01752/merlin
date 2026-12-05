@@ -109,3 +109,18 @@ A qualified comparison lists differences such as unequal grant counts or partial
 Changing IUC or switching Workbench tabs preserves upstream history. File → Save writes the accepted configuration. Opening or creating an upstream project starts a fresh collection. Remove individual rows or clear the collection explicitly. Each collection admits at most 16 runs and 16 MiB of retained payload. A full collection rejects a new entry and keeps the active result available. [Scientific contract and validation](../../development/features/profile-performance/iuc-validation.md#compare)
 
 With the native Python API, keep a history beside the simulation and call `history.add(session_id, run_token, report)` after each independent run. Use `history.entries()` to list the keys and `history.compare(keys)` to obtain the disposition, reasons and admitted overlay series. To inspect decoder totals or a baseband-only run with no absolute RF coordinates, use `history.entry(session_id, run_token)`. Rust consumers can borrow the same individual records through `IucPerformanceHistory::entries()`.
+
+For a type-checked Python caller, identify the session and run when inserting a
+report. Keys returned by the history already carry both types. The entry contains
+ordinary Python dictionaries and lists, and the caller owns the returned copy.
+
+```python
+from merlin.types import RunToken, SessionId
+from merlin.upstream import IucPerformanceHistory
+
+history = IucPerformanceHistory()
+history.add(SessionId(1), RunToken(7), report)
+session_id, run_token = history.entries()[0]
+entry = history.entry(session_id, run_token)
+compared_bits = entry["performance"]["verification"]["compared_source_bits"]
+```

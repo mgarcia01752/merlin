@@ -3,13 +3,16 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Actual Rust-owned role normalization, labels, stage pairing and received response display."""
+from __future__ import annotations
 import inspect
 import json
 import os
 from pathlib import Path
+from typing import get_type_hints, Literal, TypedDict
 import unittest
 
 import merlin.upstream as u
+from merlin import types as contracts
 import test_upstream_recovery_views as fixture
 
 BOOSTED_50KHZ_PATTERN = 5
@@ -36,7 +39,7 @@ NUMERICAL_ABSOLUTE_TOLERANCE = 1e-10
 PROCESS_RELATIVE_TOLERANCE = 1e-12
 
 
-def configured(spacing=50, channel=None):
+def configured(spacing: int = 50, channel: u.ChannelConfig | None = None) -> u.Simulation:
     """Construct labelled synthetic input through existing validated public Rust models."""
     width, pattern = {50: (fixture.MINISLOT_50KHZ_CARRIERS, BOOSTED_50KHZ_PATTERN),
                       25: (fixture.MINISLOT_25KHZ_CARRIERS, BOOSTED_25KHZ_PATTERN)}[spacing]
@@ -57,10 +60,28 @@ def configured(spacing=50, channel=None):
     return simulation
 
 
+class ConstellationQuery(TypedDict, total=False):
+    """Arguments varied independently when checking constellation query admission."""
+
+    maximum_points: int
+    maximum_references: int
+    loading: int
+    tap_name: str
+
+
+class PairingQuery(TypedDict, total=False):
+    """Arguments varied independently when checking paired-tap query admission."""
+
+    maximum_pairs: int
+    left: str
+
+
 class UpstreamQamViews(unittest.TestCase):
-    def assert_snapshot(self, actual, expected):
+    """Compare received I/Q and retained symbol pairs with the upstream native report."""
+    def assert_snapshot(self, actual: object, expected: object) -> None:
         """Compare every field; process-local IDs differ while original physical coordinates remain exact."""
         if isinstance(expected, dict):
+            assert isinstance(actual, dict)
             self.assertEqual(set(actual), set(expected))
             for key in expected:
                 if key == 'identity':
@@ -70,16 +91,19 @@ class UpstreamQamViews(unittest.TestCase):
                 else:
                     self.assert_snapshot(actual[key], expected[key])
         elif isinstance(expected, list):
+            assert isinstance(actual, list)
             self.assertEqual(len(actual), len(expected))
             for value, reference in zip(actual, expected):
                 self.assert_snapshot(value, reference)
         elif isinstance(expected, float):
+            assert isinstance(actual, (float, int))
             self.assertAlmostEqual(actual, expected,
                 delta=max(NUMERICAL_ABSOLUTE_TOLERANCE, abs(expected) * PROCESS_RELATIVE_TOLERANCE))
         else:
             self.assertEqual(actual, expected)
 
-    def test_installed_defaults_actual_labels_recorded_gain_and_received_phase_both_modes(self):
+    def test_installed_defaults_actual_labels_recorded_gain_and_received_phase_both_modes(self) -> None:
+        """Check received phase, symbol labels and recorded gain at both spacings."""
         self.assertEqual(inspect.signature(u.BatchReport.qam_constellation).parameters['maximum_points'].default,
                          QUERY_POINT_CEILING)
         self.assertEqual(inspect.signature(u.BatchReport.qam_constellation).parameters['maximum_references'].default,
@@ -105,26 +129,32 @@ class UpstreamQamViews(unittest.TestCase):
                 self.assertAlmostEqual(point['normalization_divisor'], EXPECTED_BOOSTED_PILOT_GAIN,
                                        delta=NUMERICAL_ABSOLUTE_TOLERANCE)
             active = report.receiver_estimate(first_carrier=fixture.FIRST_ACTIVE_CARRIER, carrier_count=1)['points'][0]
+            assert active['amplitude_db'] is not None and active['phase_radians'] is not None
             self.assertAlmostEqual(active['amplitude_db'], EXPECTED_AMPLITUDE_DB, delta=NUMERICAL_ABSOLUTE_TOLERANCE)
             self.assertAlmostEqual(active['phase_radians'], EXPECTED_PHASE_RADIANS, delta=NUMERICAL_ABSOLUTE_TOLERANCE)
             missing = report.receiver_estimate(first_carrier=0, carrier_count=1)['points'][0]
             self.assertIsNone(missing['amplitude_db'])
             self.assertIsNone(missing['phase_radians'])
 
-    def test_pairing_original_coordinates_whole_counts_caps_and_owned_data(self):
+    def test_pairing_original_coordinates_whole_counts_caps_and_owned_data(self) -> None:
+        """Match retained symbol pairs by original coordinates and preserve total counts."""
         for spacing, expected in [(50, EXPECTED_50KHZ_MATCHES), (25, EXPECTED_25KHZ_MATCHES)]:
             simulation = configured(spacing)
             report = simulation.run()
             full = report.qam_pairing()
             reading = report.qam_mer("RxEqualized")
+            self.assertEqual(reading.keys(), get_type_hints(contracts.QamMerReading).keys())
+            self.assertEqual(reading["matched"].keys(), get_type_hints(contracts.MatchedMer).keys())
             sums = reading["matched"]
             self.assertAlmostEqual(reading["rms_evm_percent"],
                                    100 * (sums["error_energy"] / sums["reference_energy"]) ** 0.5)
             self.assertIsNone(report.qam_mer("TxGrid")["rms_evm_percent"])
             self.assertEqual(full['matched_total'], expected)
             self.assertEqual(full['unpaired_left'], EXPECTED_TX_PILOTS)
+            coordinates: tuple[Literal['identity', 'frame', 'symbol', 'carrier', 'loading'], ...] = (
+                'identity', 'frame', 'symbol', 'carrier', 'loading')
             for pair in full['pairs']:
-                for key in ['identity', 'frame', 'symbol', 'carrier', 'loading']:
+                for key in coordinates:
                     self.assertEqual(pair['left'][key], pair['right'][key])
             capped = report.qam_pairing(maximum_pairs=DISPLAY_PAIR_LIMIT)
             self.assertEqual(capped['pairs'], full['pairs'][:DISPLAY_PAIR_LIMIT])
@@ -139,7 +169,8 @@ class UpstreamQamViews(unittest.TestCase):
             del simulation, report
             self.assertEqual(len(capped['pairs']), DISPLAY_PAIR_LIMIT)
 
-    def test_bounds_unsupported_raw_planes_empty_failure_and_passive_noisy_outcomes(self):
+    def test_bounds_unsupported_raw_planes_empty_failure_and_passive_noisy_outcomes(self) -> None:
+        """Keep noisy receiver outcomes unchanged after invalid or empty QAM queries."""
         simulation = configured(channel=u.ChannelConfig(noise_variance=NOISE_VARIANCE))
         report = simulation.run()
         for tap in ['TxPreEq', 'RxFft']:
@@ -147,15 +178,17 @@ class UpstreamQamViews(unittest.TestCase):
             with self.assertRaises(u.ApiError) as unsupported:
                 report.qam_constellation(tap)
             self.assertEqual(unsupported.exception.code, u.ErrorCode.UnsupportedCapability)
-        for arguments in [dict(maximum_points=0), dict(maximum_points=OVER_QUERY_POINT_LIMIT),
+        constellation_queries: list[ConstellationQuery] = [dict(maximum_points=0), dict(maximum_points=OVER_QUERY_POINT_LIMIT),
                           dict(maximum_references=OVER_REFERENCE_POINT_LIMIT), dict(maximum_references=1),
-                          dict(loading=14), dict(tap_name='unknown')]:
+                          dict(loading=14), dict(tap_name='unknown')]
+        for constellation_query in constellation_queries:
             with self.assertRaises(u.ApiError):
-                report.qam_constellation(**arguments)
-        for arguments in [dict(maximum_pairs=0), dict(maximum_pairs=OVER_PAIR_POINT_LIMIT), dict(left='unknown'),
-                          dict(left='TxOutput')]:
+                report.qam_constellation(**constellation_query)
+        pairing_queries: list[PairingQuery] = [dict(maximum_pairs=0), dict(maximum_pairs=OVER_PAIR_POINT_LIMIT), dict(left='unknown'),
+                          dict(left='TxOutput')]
+        for pairing_query in pairing_queries:
             with self.assertRaises(u.ApiError):
-                report.qam_pairing(**arguments)
+                report.qam_pairing(**pairing_query)
         report.qam_constellation()
         report.qam_pairing()
         again = simulation.run()
@@ -179,7 +212,8 @@ class UpstreamQamViews(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get('MERLIN_UPSTREAM_RUST_QAM_VIEWS_JSON'),
                          'Direct Rust QAM-view reference required')
-    def test_separate_rust_process_full_observations_labels_pairs_and_received_display_match(self):
+    def test_separate_rust_process_full_observations_labels_pairs_and_received_display_match(self) -> None:
+        """Compare reference labels, pairings and received display data with Rust."""
         references = json.loads(Path(os.environ['MERLIN_UPSTREAM_RUST_QAM_VIEWS_JSON']).read_text())
         self.assertEqual(len(references), 2)
         for spacing, reference in zip([50, 25], references):

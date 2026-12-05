@@ -8,19 +8,32 @@
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
+import sys
 import tarfile
+from typing import TypedDict
 import urllib.request
 
 from common import ROOT
-import sys
+
 sys.path.insert(0, str(ROOT / "tools/development"))
-import qt_sdk as qt
+import qt_sdk as _qt_sdk
+
+qt = _qt_sdk
+
+
+class QtSource(TypedDict):
+    """Original source URL and content digest for a pinned Qt module license bundle."""
+
+    module: str
+    version: str
+    source: str
+    sha256: str
 
 QT_MODULES = ('qtbase', 'qtdeclarative', 'qtshadertools', 'qtsvg')
 MAX_SOURCE_BYTES = 150_000_000
 
 
-def download_source(module):
+def download_source(module: str) -> tuple[Path, QtSource]:
     """Cache a pinned Qt source tag archive locally with a measured SHA-256.
 
     Verify TLS normally and bound downloads. Sources remain ignored development
@@ -60,7 +73,7 @@ def download_source(module):
                   'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
 
 
-def qt_notices(destination):
+def qt_notices(destination: Path) -> None:
     """Copy Qt license/attribution files and referenced third-party notices.
 
     Read archive entries only; never extract arbitrary paths or execute source.
@@ -87,7 +100,11 @@ def qt_notices(destination):
                     selected.add(name)
                 if basename == 'qt_attribution.json':
                     # Qt attribution sources permit literal newlines inside strings.
-                    data = json.load(source.extractfile(member), strict=False)
+                    stream = source.extractfile(member)
+                    if stream is None:
+                        raise ValueError(f'Missing Qt attribution contents: {name}')
+                    with stream:
+                        data = json.load(stream, strict=False)
                     entries = data if isinstance(data, list) else [data]
                     for entry in entries:
                         files = entry.get('LicenseFile', [])
@@ -96,7 +113,7 @@ def qt_notices(destination):
                         for filename in files:
                             candidate = str(PurePosixPath(name).parent / filename)
                             # Normalize referenced ../ paths without extracting a tree.
-                            parts = []
+                            parts: list[str] = []
                             for part in PurePosixPath(candidate).parts:
                                 if part == '..':
                                     if not parts:
@@ -118,6 +135,10 @@ def qt_notices(destination):
                     raise ValueError('Qt notice file exceeds limit')
                 target = destination / 'qt' / Path(*relative.parts)
                 target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(source.extractfile(member).read())
+                stream = source.extractfile(member)
+                if stream is None:
+                    raise ValueError(f'Missing Qt notice contents: {name}')
+                with stream:
+                    target.write_bytes(stream.read())
     (destination / 'qt-source-provenance.json').write_text(json.dumps(provenance, indent=2) + '\n', encoding='utf-8')
 

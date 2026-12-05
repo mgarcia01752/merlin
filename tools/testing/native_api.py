@@ -4,6 +4,9 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Validate an installed wheel against fresh separate Rust API reference processes."""
+from __future__ import annotations
+from collections.abc import Sequence
+from typing import TypedDict
 import argparse
 import hashlib
 import json
@@ -55,7 +58,24 @@ DOWNSTREAM_REFERENCES = (
 )
 
 
-def passed_cases(log):
+class NativeCase(TypedDict):
+    """Source file and qualified test method observed passing in the installed suite."""
+
+    test_file: str
+    qualified_test_case: str
+
+
+class CommandReceipt(TypedDict):
+    """Inputs, exit status and wall time recorded for a reference or acceptance command."""
+
+    command: list[str]
+    working_directory: str
+    exit_code: int | None
+    label: str
+    elapsed_seconds: float
+
+
+def passed_cases(log: str) -> list[NativeCase]:
     """Read exact unittest identities only after a wholly successful native run.
 
     Args:
@@ -78,7 +98,7 @@ def passed_cases(log):
     return cases
 
 
-def run(command, directory, environment, label, report, cwd=ROOT):
+def run(command: Sequence[str | Path], directory: Path, environment: dict[str, str], label: str, report: list[CommandReceipt], cwd: Path = ROOT) -> Path:
     """Run one bounded reference/install/test command and retain failure evidence.
 
     Args:
@@ -94,8 +114,8 @@ def run(command, directory, environment, label, report, cwd=ROOT):
         Subprocess errors after recording the observed command exit.
     """
     started = time.perf_counter()
-    entry = {'command': [str(value) for value in command], 'working_directory': str(cwd),
-             'exit_code': None, 'label': label}
+    entry: CommandReceipt = {'command': [str(value) for value in command], 'working_directory': str(cwd),
+             'exit_code': None, 'label': label, 'elapsed_seconds': 0.0}
     output = directory / (label + '.stdout')
     try:
         with output.open('xb') as stdout, (directory / (label + '.stderr')).open('xb') as stderr:
@@ -110,7 +130,7 @@ def run(command, directory, environment, label, report, cwd=ROOT):
         print(f"Native API {label}: {entry['elapsed_seconds']:.2f}s (exit {entry['exit_code']})", flush=True)
 
 
-def main():
+def main() -> None:
     """Build fresh reference results, install one local wheel and run native cases.
 
     CLI --wheel-dir selects the already built ABI-matching native wheel;

@@ -14,7 +14,7 @@ from common import ROOT, architecture, checksums, stage, version
 from asset_names import asset_name
 
 
-def package(binary, output, native=False):
+def package(binary: Path, output: Path, native: bool = False) -> None:
     """Stage a matching-version CLI and produce canonical native-host assets.
 
     binary is the tested executable; output must be absent. native additionally
@@ -56,7 +56,8 @@ def package(binary, output, native=False):
         raise
 
 
-def main():
+def main() -> None:
+    """Parse package staging arguments and invoke the native package builder."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", type=Path, default=ROOT / "target/release/ofdm-fec")
     parser.add_argument("--output", type=Path, required=True, help="new directory; never replaced")

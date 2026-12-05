@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Installed downstream root metadata; all storage calculations remain Rust-owned."""
+from __future__ import annotations
 import gc
 import json
 import os
@@ -17,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[3]
 PROJECTS = ROOT / 'examples/workbench/downstream'
 
 
-def quantities(value):
+def quantities(value: common.RetainedFootprint) -> dict[str, int]:
     """Read the immutable native quantities without estimating Python storage.
 
     Args:
@@ -29,7 +30,7 @@ def quantities(value):
             for name in ('payload_bytes', 'ordered_entries', 'shared_roots')}
 
 
-def prepare(project='single', observed=False):
+def prepare(project: str = 'single', observed: bool = False) -> tuple[downstream.FullLoopSweepPlan, downstream.FullLoopRequest]:
     """Admit original saved bytes through the same public Rust project owner.
 
     Args:
@@ -47,7 +48,9 @@ def prepare(project='single', observed=False):
 
 
 class DownstreamRetainedFootprintTests(unittest.TestCase):
-    def test_legacy_aliases_metadata_and_detached_archive_lifetime(self):
+    """Verify native storage accounting for prepared downstream runs and detached observations."""
+    def test_legacy_aliases_metadata_and_detached_archive_lifetime(self) -> None:
+        """Keep retained archive metadata readable after dropping the original controller."""
         self.assertIs(merlin.Simulation, downstream.Simulation)
         for name in ('FullLoopRequest', 'FullLoopSweepPlan', 'FullLoopResult',
                      'FullLoopReceiverArchive'):
@@ -85,7 +88,8 @@ class DownstreamRetainedFootprintTests(unittest.TestCase):
         gc.collect()
         self.assertEqual([quantities(value) for value in metadata], snapshots)
 
-    def test_rejected_candidate_preserves_plan_and_original_request(self):
+    def test_rejected_candidate_preserves_plan_and_original_request(self) -> None:
+        """Reject an invalid candidate without modifying the prepared request."""
         plan, request = prepare('multi-rxmer')
         before = quantities(plan.retained_footprint()), quantities(request.retained_footprint())
         with self.assertRaises(downstream.ApiError):
@@ -97,7 +101,8 @@ class DownstreamRetainedFootprintTests(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get('MERLIN_DOWNSTREAM_RETAINED_REFERENCE'),
                          'Separate current Rust-process metadata reference required')
-    def test_complete_partial_private_cache_and_archive_rust_parity(self):
+    def test_complete_partial_private_cache_and_archive_rust_parity(self) -> None:
+        """Match Rust retention charges for complete and partial results and private caches."""
         reference = json.loads(Path(os.environ['MERLIN_DOWNSTREAM_RETAINED_REFERENCE']).read_text())
         cases = iter(reference['cases'])
         for project in ('single', 'multi-rxmer'):

@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Canonical component/version/platform/architecture release filenames."""
+from pathlib import Path
 import re
 import shutil
 
@@ -17,7 +18,7 @@ FORMATS = {
 }
 
 
-def asset_name(component, version, target, machine, extension):
+def asset_name(component: str, version: str, target: str, machine: str, extension: str) -> str:
     """Return a validated canonical filename without changing package identity.
 
     component is desktop/cli; version is numeric MAJOR.MINOR.PATCH; target and
@@ -33,7 +34,7 @@ def asset_name(component, version, target, machine, extension):
     return f'merlin-{component}_{version}_{target}_{arch}.{extension}'
 
 
-def legacy_desktop_name(version):
+def legacy_desktop_name(version: str) -> str:
     """Return the exact Ubuntu amd64 asset name required by old updaters.
 
     version must pass canonical identity validation. Return the compatibility
@@ -43,7 +44,7 @@ def legacy_desktop_name(version):
     return f'merlin_{version}_ubuntu22.04_amd64.deb'
 
 
-def desktop_alias(artifact, version):
+def desktop_alias(artifact: Path, version: str) -> Path:
     """Copy a canonical desktop DEB for installed legacy updater compatibility.
 
     artifact is a regular canonical file beside its new alias. version selects

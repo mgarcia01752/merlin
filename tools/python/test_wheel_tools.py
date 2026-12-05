@@ -18,14 +18,15 @@ from smoke_wheel import inspect_wheel, validate_example_output, validate_upstrea
 class WheelToolTests(unittest.TestCase):
     """Use synthetic archive headers only; engine smoke execution is separate."""
 
-    def wheel(self, root, platform='linux_x86_64', native='merlin/_native.so', notice=True):
+    def wheel(self, root: Path, platform: str = 'linux_x86_64', native: str = 'merlin/_native.so',
+              notice: bool = True) -> Path:
         """Write a small archive fixture for metadata validation, never installation."""
         path = root / f'merlin_ofdm-1.2.3-cp310-cp310-{platform}.whl'
         with zipfile.ZipFile(path, 'w') as archive:
             archive.writestr('merlin_ofdm-1.2.3.dist-info/METADATA', 'Name: merlin-ofdm\nVersion: 1.2.3\n')
             archive.writestr('merlin_ofdm-1.2.3.dist-info/WHEEL', f'Tag: cp310-cp310-{platform}\n')
             archive.writestr(native, b'archive fixture only')
-            for name in ('__init__.py', 'downstream.py', 'upstream.py', 'common.py', 'merlin.py',
+            for name in ('__init__.py', 'downstream.py', 'upstream.py', 'common.py', 'merlin.py', 'types.py',
                          '__init__.pyi', 'downstream.pyi', 'upstream.pyi', 'common.pyi', 'merlin.pyi', 'py.typed'):
                 archive.writestr('merlin/' + name, '')
             if notice:
@@ -33,7 +34,7 @@ class WheelToolTests(unittest.TestCase):
                     archive.writestr(f'target/wheel-notices/{name}', '{}')
         return path
 
-    def test_native_linux_and_windows_build_commands(self):
+    def test_native_linux_and_windows_build_commands(self) -> None:
         """Keep Linux's honest platform tag without passing it to Windows maturin."""
         linux = build_command('python', Path('Cargo.toml'), Path('out'), 'linux')
         windows = build_command('python.exe', Path('Cargo.toml'), Path('out'), 'win32')
@@ -43,7 +44,7 @@ class WheelToolTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_command('python', Path('Cargo.toml'), Path('out'), 'darwin')
 
-    def test_windows_linker_comes_from_active_compiler_not_git_bash(self):
+    def test_windows_linker_comes_from_active_compiler_not_git_bash(self) -> None:
         """Avoid Unix link.exe collisions and reject incomplete MSVC tools."""
         with tempfile.TemporaryDirectory(prefix="merlin msvc ") as directory:
             tools = Path(directory).resolve()
@@ -65,7 +66,7 @@ class WheelToolTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     windows_build_environment(original)
 
-    def test_cold_cache_fetch_precedes_offline_notices_on_each_host(self):
+    def test_cold_cache_fetch_precedes_offline_notices_on_each_host(self) -> None:
         """Download only locked native sources before collecting their licenses."""
         root = Path("checkout")
         manifest = root / "bindings/python/Cargo.toml"
@@ -94,7 +95,7 @@ class WheelToolTests(unittest.TestCase):
                     prepare_notices(root, destination, manifest)
                 collect.assert_not_called()
 
-    def test_version_abi_platform_and_notices_are_required(self):
+    def test_version_abi_platform_and_notices_are_required(self) -> None:
         """Reject mismatched consumer wheels and incomplete legal packaging."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -114,7 +115,7 @@ class WheelToolTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'notices'):
                 inspect_wheel(linux, '1.2.3', 'cp310', 'linux_x86_64')
 
-    def test_failed_partial_or_incorrect_fec_results_block_staging(self):
+    def test_failed_partial_or_incorrect_fec_results_block_staging(self) -> None:
         """Require the existing fixture's actual completion and decoder outcomes."""
         complete = 'RunStatus.Complete\nTotal: 82\nCorrected: 0\nUncorrectable: 0\nBER: 0.000e+00\n'
         validate_example_output(complete)
@@ -125,7 +126,7 @@ class WheelToolTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_example_output(incorrect)
 
-    def test_complete_notice_bytes_are_required_in_actual_archive(self):
+    def test_complete_notice_bytes_are_required_in_actual_archive(self) -> None:
         """Do not accept a nominal legal directory with missing dependency texts."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -143,14 +144,14 @@ class WheelToolTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'unchanged generated notice'):
                 validate_notices(wheel, root / 'notices')
 
-    def test_namespace_payload_and_single_binary_are_required(self):
+    def test_namespace_payload_and_single_binary_are_required(self) -> None:
         """Reject incomplete mixed wheels and an accidental second extension."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             wheel = self.wheel(root)
             with zipfile.ZipFile(wheel) as archive:
                 payload = {name: archive.read(name) for name in archive.namelist()}
-            for omitted in ('merlin/upstream.py', 'merlin/common.pyi', 'merlin/py.typed'):
+            for omitted in ('merlin/upstream.py', 'merlin/common.pyi', 'merlin/types.py', 'merlin/py.typed'):
                 with zipfile.ZipFile(wheel, 'w') as archive:
                     for name, content in payload.items():
                         if name != omitted:
@@ -163,7 +164,7 @@ class WheelToolTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'single native extension'):
                 inspect_wheel(wheel, '1.2.3', 'cp310', 'linux_x86_64')
 
-    def test_actual_upstream_inventory_and_recovery_output_are_required(self):
+    def test_actual_upstream_inventory_and_recovery_output_are_required(self) -> None:
         """Fixture-specific acceptance rejects stale namespaces and partial reports."""
         complete = ('Profiles discovered by Rust: [5, 13]\nStatus: Completed\n'
                     'Compared source bits: 1976\nBit errors: 0\n')

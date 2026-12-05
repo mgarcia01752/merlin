@@ -14,7 +14,9 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 class RustPythonParity(unittest.TestCase):
-    def test_every_static_selection_policy_matches_rust(self):
+    """Compare native Python policy results to the independently executed Rust reference."""
+    def test_every_static_selection_policy_matches_rust(self) -> None:
+        """Compare every static measurement-selection policy with its Rust reference."""
         directory = Path(os.environ["MERLIN_API_PARITY"])
         expected = json.loads((directory / "rust-results.json").read_text())
         fixture = ROOT / "examples/measurements/downstream/single-channel"

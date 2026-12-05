@@ -4,10 +4,15 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Build local Basic Rust API and Basic Python API HTML, without publication."""
+from __future__ import annotations
+from collections.abc import Iterable, Sequence
+from types import ModuleType, BuiltinFunctionType, SimpleNamespace
+from api_reference_support import NativeClass, NativeFunction, NativeInventory, ReferenceEntry
 import argparse
 import hashlib
 import html
 import importlib.machinery
+from importlib.metadata import version
 import inspect
 import json
 import os
@@ -23,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "local/api-reference"
 
 
-def native_inventory(module, expected_version):
+def native_inventory(module: ModuleType | SimpleNamespace, expected_version: str) -> NativeInventory:
     """Validate a real native extension and enumerate its exported API metadata.
 
     Args:
@@ -37,15 +42,19 @@ def native_inventory(module, expected_version):
     # Mixed wheels use one private extension; older wheels used merlin.merlin.
     # Read actual native objects rather than the import-only compatibility shim.
     native = getattr(module, "_native", getattr(module, "merlin", module))
-    artifact = Path(native.__file__).resolve()
+    artifact_name = getattr(native, "__file__", None)
+    if not isinstance(artifact_name, str):
+        raise ValueError("Documentation requires a native module with a file path")
+    artifact = Path(artifact_name).resolve()
     if not any(str(artifact).endswith(suffix)
                for suffix in importlib.machinery.EXTENSION_SUFFIXES):
         raise ValueError("Documentation requires the real native merlin extension")
     if module.__version__ != expected_version:
         raise ValueError("Installed merlin version differs from checkout VERSION; rebuild/install the wheel")
 
-    def class_records(exports):
-        records = []
+    def class_records(exports: Iterable[tuple[str, type]]) -> list[NativeClass]:
+        """Describe native class signatures and members without constructing instances."""
+        records: list[NativeClass] = []
         for name, value in exports:
             try:
                 signature = str(inspect.signature(value))
@@ -58,10 +67,11 @@ def native_inventory(module, expected_version):
         return records
 
     native_classes, native_functions = public_exports(native)
-    functions = []
+    functions: list[NativeFunction] = []
     seen = set()
 
-    def add_functions(namespace, exports):
+    def add_functions(namespace: str, exports: Iterable[tuple[str, BuiltinFunctionType]]) -> None:
+        """Collect native function signatures under their actual public namespace."""
         for name, value in exports:
             functions.append({"namespace": namespace, "name": name, "kind": "function",
                               "canonical_name": value.__name__, "module": value.__module__,
@@ -89,7 +99,7 @@ def native_inventory(module, expected_version):
             "namespaces": namespaces, "functions": functions}
 
 
-def reference_entries(inventory):
+def reference_entries(inventory: NativeInventory) -> list[ReferenceEntry]:
     """Resolve actual public class and module-function imports for searchable pages.
 
     Args:
@@ -102,12 +112,12 @@ def reference_entries(inventory):
     root_classes = inventory["classes"]
     if root_names is not None:
         root_classes = [item for item in root_classes if item["name"] in root_names]
-    groups = [("merlin", root_classes)]
+    groups: list[tuple[str, Sequence[NativeClass | NativeFunction]]] = [("merlin", root_classes)]
     groups.extend(("merlin." + name, items)
                   for name, items in inventory.get("namespaces", {}).items())
     for function in inventory.get("functions", []):
         groups.append((function["namespace"], [function]))
-    entries = {}
+    entries: dict[str, ReferenceEntry] = {}
     for module, items in groups:
         for item in items:
             name = item["name"]
@@ -117,7 +127,8 @@ def reference_entries(inventory):
             prefix = module.removeprefix("merlin").lstrip(".").replace(".", "/")
             page = (Path(prefix) / name).as_posix()
             entries[full_name] = {"full_name": full_name, "page": page,
-                                  "item": item, "module": module}
+                                  "item": item, "module": module,
+                                  "target_name": full_name, "target_page": page}
     for entry in entries.values():
         item = entry["item"]
         canonical = item.get("module", entry["module"]) + "." + item.get("canonical_name", item["name"])
@@ -127,7 +138,7 @@ def reference_entries(inventory):
     return list(entries.values())
 
 
-def generate_sources(inventory):
+def generate_sources(inventory: NativeInventory) -> Path:
     """Stage searchable root and namespace pages from installed native exports.
 
     Args:
@@ -137,7 +148,7 @@ def generate_sources(inventory):
     """
     source = OUTPUT / "python-source"
     shutil.copytree(ROOT / "docs/reference/python-api", source, dirs_exist_ok=True)
-    listings = {}
+    listings: dict[str, list[str]] = {}
     for entry in reference_entries(inventory):
         item, name = entry["item"], entry["full_name"]
         listings.setdefault(entry["module"], []).append(item["name"])
@@ -150,7 +161,7 @@ def generate_sources(inventory):
                     f"See :doc:`/{entry['target_page']}` for all methods and properties.\n")
         else:
             notice = ""
-            if not item["constructible"]:
+            if not item.get("constructible", False):
                 notice = "Use the documented factory methods or returned results; no public constructor is provided.\n\n"
             text = (heading + notice + f".. autoclass:: {name}\n   :members:\n   :undoc-members:\n"
                     "   :special-members: __iter__, __len__, __getitem__\n")
@@ -167,7 +178,7 @@ def generate_sources(inventory):
     return source
 
 
-def validate_pages(inventory):
+def validate_pages(inventory: NativeInventory) -> None:
     """Require each import anchor, canonical member and searchable index.
 
     Args:
@@ -184,7 +195,11 @@ def validate_pages(inventory):
             raise ValueError(f"Missing generated API {kind}: {name}")
         member_page = (OUTPUT / "python" / (entry["target_page"] + ".html")).read_text(encoding="utf-8")
         target_name = entry["target_name"]
-        for member in entry["item"].get("members", []):
+        item = entry["item"]
+        members = item.get("members", [])
+        if not isinstance(members, list):
+            raise ValueError(f"Invalid native member inventory for {name}")
+        for member in members:
             if f'id="{target_name}.{member}"' not in member_page:
                 raise ValueError(f"Missing generated API member: {name}.{member}")
         if "Interpreter token" in page or "* `py`" in page:
@@ -194,7 +209,7 @@ def validate_pages(inventory):
             raise ValueError(f"Missing searchable reference output: {name}")
 
 
-def main():
+def main() -> None:
     """Build strict Rust/Python references with the current interpreter and checkout.
 
     Args:
@@ -209,8 +224,7 @@ def main():
     args = parser.parse_args()
     started = time.perf_counter()
     import merlin
-    import sphinx
-    if sphinx.__version__ != "8.1.3":
+    if version("sphinx") != "8.1.3":
         raise ValueError("Install tools/python/api-docs-requirements.txt in this local environment")
     inventory = native_inventory(merlin, (ROOT / "VERSION").read_text().strip())
     inventory["native_sha256"] = hashlib.sha256(Path(inventory["native_artifact"]).read_bytes()).hexdigest()

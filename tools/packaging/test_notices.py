@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Verify reviewed notice bytes across Git line-ending policies."""
+from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
@@ -22,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 class NoticeCheckoutTests(unittest.TestCase):
     """Exercise actual Git checkout conversion and the notice collector."""
 
-    def checkout(self, root, preserve):
+    def checkout(self, root: Path, preserve: bool) -> tuple[Path, dict[str, object]]:
         """Stage original resources and materialize a Windows-style checkout.
 
         Args:
@@ -58,7 +59,7 @@ class NoticeCheckoutTests(unittest.TestCase):
         return resources, {'packages': packages,
                            'resolve': {'nodes': [{'id': item['id']} for item in packages]}}
 
-    def collect(self, root, metadata, destination):
+    def collect(self, root: Path, metadata: dict[str, object], destination: Path) -> None:
         """Run real notice validation/copying with bounded synthetic Cargo metadata.
 
         Args:
@@ -73,7 +74,7 @@ class NoticeCheckoutTests(unittest.TestCase):
         with patch('notices.subprocess.run', side_effect=responses):
             collect_notices(root, destination)
 
-    def test_windows_checkout_preserves_exact_reviewed_notices(self):
+    def test_windows_checkout_preserves_exact_reviewed_notices(self) -> None:
         """Pinned bytes survive autocrlf and full collection; unpinned bytes fail."""
         for preserve in (False, True):
             with self.subTest(preserve=preserve), tempfile.TemporaryDirectory() as area:
@@ -90,7 +91,7 @@ class NoticeCheckoutTests(unittest.TestCase):
                         copied = destination / provenance.parent.name / name
                         self.assertEqual(hashlib.sha256(copied.read_bytes()).hexdigest(), digest)
 
-    def test_changed_license_still_fails_with_path_and_hashes(self):
+    def test_changed_license_still_fails_with_path_and_hashes(self) -> None:
         """Byte preservation never permits altered reviewed license content."""
         with tempfile.TemporaryDirectory() as area:
             root = Path(area)
@@ -102,7 +103,7 @@ class NoticeCheckoutTests(unittest.TestCase):
                 self.collect(root, metadata, root / 'notices')
 
 
-    def test_local_third_party_dependency_retains_full_notices(self):
+    def test_local_third_party_dependency_retains_full_notices(self) -> None:
         """A path dependency remains third-party material in every built package."""
         with tempfile.TemporaryDirectory() as area:
             root = Path(area)

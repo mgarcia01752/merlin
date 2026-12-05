@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SIZES = (16, 20, 24, 32, 40, 48, 64, 128, 256)
 
 
-def generate(destination):
+def generate(destination: Path) -> None:
     """Write ICO/BMP assets and source provenance into a build asset directory.
 
     Args:

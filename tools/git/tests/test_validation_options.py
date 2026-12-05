@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Exercise the real local gate with isolated command doubles, without builds."""
+from __future__ import annotations
 import os
 from pathlib import Path
 import shutil
@@ -17,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[3]
 class ValidationOptionTests(unittest.TestCase):
     """Verify retained checks and omitted expensive commands independently."""
 
-    def exercise_gate(self, option):
+    def exercise_gate(self, option: str) -> None:
         """Run the real gate with a selected mode and inert command doubles."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -59,10 +60,10 @@ class ValidationOptionTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 2)
                 self.assertFalse(trace.exists())
 
-    def test_skip_test_keeps_static_tooling_and_build_checks(self):
+    def test_skip_test_keeps_static_tooling_and_build_checks(self) -> None:
         """Explicit omission preserves checks and does not run Rust or smokes."""
         self.exercise_gate('--skip-test')
 
-    def test_quick_keeps_rust_phase_release_build_and_all_smokes(self):
+    def test_quick_keeps_rust_phase_release_build_and_all_smokes(self) -> None:
         """Quick selection reaches the runner and cannot skip remaining gates."""
         self.exercise_gate('--test-quick')

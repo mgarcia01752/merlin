@@ -15,7 +15,7 @@ import merlin._native as native
 from merlin import common, downstream
 
 
-def main():
+def main() -> None:
     """Compare real installed Rust execution with separate Qt/Rust owner references.
 
     Arguments are ignored-local reference/output directories and the installed

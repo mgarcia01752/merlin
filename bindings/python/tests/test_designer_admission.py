@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Installed native Designer operations keep original baselines and exact saved bytes."""
+from __future__ import annotations
 import json
 from pathlib import Path
 import unittest
@@ -15,16 +16,20 @@ MEASUREMENTS = ROOT / 'examples/measurements/downstream/single-channel'
 SAVED = ROOT / 'crates/pnm-input/tests/fixtures/designer-flat.json'
 
 
-def profile():
+def profile() -> m.DPD:
+    """Load the fixture profile that provides the designer's physical grid."""
     return m.DPD.from_file(MEASUREMENTS / 'modulation_profile.json', m.ProfileId(0))
 
 
-def tilt(db):
+def tilt(db: float) -> bytes:
+    """Build a tilt edit using the supplied change in decibels."""
     return json.dumps({'tilt': {'scope': {'mode': 'all'}, 'tilt_db': db}}).encode()
 
 
 class DesignerAdmissionTests(unittest.TestCase):
-    def test_saved_envelope_preserves_exact_bytes_mask_epochs_and_owned_result(self):
+    """Verify design admission against original downstream captures and frozen frequencies."""
+    def test_saved_envelope_preserves_exact_bytes_mask_epochs_and_owned_result(self) -> None:
+        """Round-trip designer capture bytes, epochs and excluded carrier positions."""
         original = SAVED.read_bytes()
         design = m.RxMerDesign.from_bytes('exact original', original)
         self.assertEqual(design.original_bytes, original)
@@ -42,7 +47,8 @@ class DesignerAdmissionTests(unittest.TestCase):
         del design
         self.assertEqual(output.source_kind, 'merlin_synthetic_rxmer')
 
-    def test_typed_flat_creation_keeps_profile_identity_and_source_kinds(self):
+    def test_typed_flat_creation_keeps_profile_identity_and_source_kinds(self) -> None:
+        """Preserve source classification and profile identity on a flat design."""
         dpd = profile()
         design = m.RxMerDesign.flat(dpd, m.MerDb(48), m.CaptureTime(7))
         self.assertIsNone(design.check_profile(dpd))
@@ -63,7 +69,8 @@ class DesignerAdmissionTests(unittest.TestCase):
         self.assertEqual(channel.source_kind, 'decoded_json_channel_response')
         self.assertIs(root.RxMerDesign, m.RxMerDesign)
 
-    def test_replacement_uses_original_imported_baseline_without_compounding(self):
+    def test_replacement_uses_original_imported_baseline_without_compounding(self) -> None:
+        """Rebuild from the imported baseline when replacing a design."""
         original = json.loads((MEASUREMENTS / 'rxmer.json').read_bytes())
         original['values'] = [48] * 7480
         encoded = json.dumps(original).encode()
@@ -80,7 +87,8 @@ class DesignerAdmissionTests(unittest.TestCase):
         self.assertEqual(json.loads(replaced.original_bytes)['baseline']['original']['byte_length'], len(encoded))
         self.assertEqual(m.RxMerDesign.from_bytes('reload', replaced.original_bytes).materialize().values[-1].value, 45)
 
-    def test_rejections_preserve_original_design_and_frozen_positions(self):
+    def test_rejections_preserve_original_design_and_frozen_positions(self) -> None:
+        """Leave the last valid design intact when position validation fails."""
         for index, count in [(0, 1), (2, 1), (1, 0), (1, 257)]:
             with self.assertRaises(m.ApiError):
                 m.RxMerDesignPosition(index, count)
@@ -113,7 +121,8 @@ class DesignerAdmissionTests(unittest.TestCase):
             m.RxMerDesign.from_bytes('too many values', json.dumps(excessive).encode())
         self.assertEqual(design.original_bytes, original)
 
-    def test_source_catalog_designs_preserve_raw_ids_masks_and_original_baselines(self):
+    def test_source_catalog_designs_preserve_raw_ids_masks_and_original_baselines(self) -> None:
+        """Carry raw catalog IDs and missing-bin masks through design admission."""
         document = json.loads((MEASUREMENTS / 'modulation_profile.json').read_bytes())
         next(v for v in document['profiles'] if v['profile_id'] == 0)['profile_id'] = 255
         original = json.dumps(document).encode()

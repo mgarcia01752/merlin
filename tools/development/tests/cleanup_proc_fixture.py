@@ -1,6 +1,8 @@
 # Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: Apache-2.0
 """Isolate the process inventory for live cleanup tests on shared Linux runners."""
+from __future__ import annotations
+from collections.abc import Iterator
 from contextlib import contextmanager
 import os
 from pathlib import Path
@@ -10,12 +12,13 @@ from unittest.mock import patch
 
 
 @contextmanager
-def owner_processes(*pids):
+def owner_processes(*pids: int) -> Iterator[None]:
     """Enumerate only test-owned PIDs, retaining real fd, cwd, exe and map reads."""
     proc = Path('/proc')
     iterdir = Path.iterdir
 
-    def scoped_entries(directory):
+    def scoped_entries(directory: Path) -> Iterator[Path]:
+        """Expose only the fixture's selected processes during the procfs walk."""
         if directory == proc:
             return iter(proc / str(pid) for pid in pids)
         return iterdir(directory)

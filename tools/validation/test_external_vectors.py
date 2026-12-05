@@ -13,7 +13,9 @@ from admit_external_vectors import ROLES, admit
 
 
 class AdmissionTests(unittest.TestCase):
-    def test_bounded_manifest_checksums_paths_and_explicit_unexecuted_status(self):
+    """Check independent external vector admission before any execution claim."""
+    def test_bounded_manifest_checksums_paths_and_explicit_unexecuted_status(self) -> None:
+        """Check vector hashes and mark unexecuted external validation explicitly."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             records = []
@@ -24,7 +26,8 @@ class AdmissionTests(unittest.TestCase):
             document = {"schema_version": 1, "producer": "synthetic tool test",
                         "producer_version": "1", "reference": "not independent evidence", "files": records}
             manifest = root / "manifest.json"
-            def write():
+            def write() -> None:
+                """Write the external vector manifest and bytes used by this admission case."""
                 manifest.write_text(json.dumps(document), encoding="utf-8")
             write()
             self.assertEqual(admit(manifest)["status"], "admitted_unexecuted")

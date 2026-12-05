@@ -4,6 +4,8 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Run Rust API examples with per-example wall time and retained failure evidence."""
+from __future__ import annotations
+from typing import TypedDict
 import json
 import subprocess
 import time
@@ -29,7 +31,15 @@ EXAMPLES = (
 TIMEOUT_SECONDS = 900
 
 
-def run_example(command, log):
+class ExampleReceipt(TypedDict):
+    """Exact example arguments, completion status and elapsed time including any build."""
+
+    command: list[str]
+    status: str
+    elapsed_seconds: float
+
+
+def run_example(command: list[str], log: Path) -> ExampleReceipt:
     """Run one bounded check and persist elapsed time even when the child fails.
 
     Args:
@@ -41,7 +51,7 @@ def run_example(command, log):
         Child execution errors after writing the adjacent JSON timing record.
     """
     started = time.perf_counter()
-    record = {"command": command, "status": "failed"}
+    record: ExampleReceipt = {"command": command, "status": "failed", "elapsed_seconds": 0.0}
     log.parent.mkdir(parents=True, exist_ok=True)
     try:
         with log.open("w", encoding="utf-8") as output:
@@ -55,7 +65,7 @@ def run_example(command, log):
         print(f"API example {log.stem}: {record['elapsed_seconds']:.2f}s ({record['status']}; includes build)", flush=True)
 
 
-def main():
+def main() -> None:
     """Execute the fixture-backed Rust entry workflows and print total wall time."""
     started = time.perf_counter()
     try:

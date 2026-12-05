@@ -18,7 +18,7 @@ import nextest
 class BootstrapTests(unittest.TestCase):
     """Synthetic archives exercise integrity and redirected-path rejection."""
 
-    def setUp(self):
+    def setUp(self) -> None:
         """Prepare isolated storage and an inert archive member."""
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
@@ -38,7 +38,7 @@ class BootstrapTests(unittest.TestCase):
             context.start()
             self.addCleanup(context.stop)
 
-    def test_download_then_offline_reverification_and_repair(self):
+    def test_download_then_offline_reverification_and_repair(self) -> None:
         """Only pinned archive bytes produce the runner; cache needs no network."""
         with patch.object(nextest.urllib.request, 'urlopen', return_value=io.BytesIO(self.archive)) as network:
             executable = nextest.prepare(self.root)
@@ -51,7 +51,7 @@ class BootstrapTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'checksum'):
             nextest.prepare(self.root)
 
-    def test_corrupt_download_and_redirected_storage_are_rejected(self):
+    def test_corrupt_download_and_redirected_storage_are_rejected(self) -> None:
         """Failed downloads and symlinks cannot install or replace executables."""
         with patch.object(nextest.urllib.request, 'urlopen', return_value=io.BytesIO(b'bad')):
             with self.assertRaisesRegex(ValueError, 'checksum'):
@@ -64,14 +64,14 @@ class BootstrapTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'redirected'):
             nextest.prepare(project)
 
-    def test_unsupported_host_never_downloads(self):
+    def test_unsupported_host_never_downloads(self) -> None:
         """Host validation occurs before writes or network access."""
         with patch.object(nextest.platform, 'machine', return_value='aarch64'):
             with self.assertRaisesRegex(ValueError, 'x86_64'):
                 nextest.prepare(self.root)
         self.assertEqual(list(self.root.iterdir()), [])
 
-    def test_link_member_is_rejected_without_touching_its_target(self):
+    def test_link_member_is_rejected_without_touching_its_target(self) -> None:
         """Archive member links must never be extracted or followed."""
         victim = self.root / 'keep'
         victim.write_bytes(b'original')

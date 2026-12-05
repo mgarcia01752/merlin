@@ -1,6 +1,8 @@
 # Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: Apache-2.0
 """Exercise the installed Basic v1, inspection and schema-4 native API end to end."""
+from __future__ import annotations
+from merlin.types import JsonValue
 import hashlib
 import json
 from pathlib import Path
@@ -13,7 +15,7 @@ VECTORS = Path(__file__).resolve().parents[3] / 'docs/development/features/simpl
 ORACLES = json.loads((VECTORS / 'expectations.json').read_bytes())
 
 
-def changed(document, patch):
+def changed(document: dict[str, JsonValue], patch: list[dict[str, JsonValue]]) -> bytes:
     """Apply one recorded RFC 6902 vector to a fresh Basic JSON object."""
     for operation in patch:
         components = operation['path'].strip('/').split('/')
@@ -30,7 +32,9 @@ def changed(document, patch):
 
 
 class BasicOfdmaTests(unittest.TestCase):
-    def test_both_exact_sources_build_independent_canonical_controls_and_recover(self):
+    """Verify Basic upstream recipes preserve admitted profiles and original engineering inputs."""
+    def test_both_exact_sources_build_independent_canonical_controls_and_recover(self) -> None:
+        """Recover the payload using independent canonical sessions from both input forms."""
         # Independent M2 canonical waveform runs determine these reference bit totals.
         for spacing, recovered_bits in [('25', 46_728), ('50', 21_840)]:
             with self.subTest(spacing=spacing):
@@ -56,7 +60,8 @@ class BasicOfdmaTests(unittest.TestCase):
                 self.assertEqual(report.compared_source_bits, recovered_bits)
                 self.assertEqual(report.bit_errors, 0)
 
-    def test_each_rejection_has_the_contract_category_field_and_pointer(self):
+    def test_each_rejection_has_the_contract_category_field_and_pointer(self) -> None:
+        """Return the native category, field and input pointer for each rejection."""
         for spacing, filename in ORACLES['base_files'].items():
             source = (VECTORS / filename).read_bytes()
             cases = ORACLES['negative_cases_both_spacings'] + [ORACLES['additional_negative_by_spacing'][spacing]]
@@ -82,7 +87,8 @@ class BasicOfdmaTests(unittest.TestCase):
                     for name in ('interval', 'iuc', 'cause'):
                         self.assertTrue(hasattr(diagnostic, name))
 
-    def test_schema_four_preserves_lineage_after_advanced_edit_and_atomic_rejection(self):
+    def test_schema_four_preserves_lineage_after_advanced_edit_and_atomic_rejection(self) -> None:
+        """Preserve recipe lineage through advanced edits and rejected changes."""
         # Trailing whitespace is a deliberate original-byte preservation oracle.
         source = (VECTORS / 'mixed-50khz.json').read_bytes() + b' \n'
         basic = upstream.BasicOfdmaConfiguration.from_json(source)
@@ -126,7 +132,8 @@ class BasicOfdmaTests(unittest.TestCase):
         with self.assertRaises(upstream.ApiError):
             Project.from_upstream_basic(reopened)
 
-    def test_project_rejects_corrupt_basic_and_inequivalent_generated_document(self):
+    def test_project_rejects_corrupt_basic_and_inequivalent_generated_document(self) -> None:
+        """Reject mismatches between a stored Basic recipe and its generated configuration."""
         source = (VECTORS / 'mixed-50khz.json').read_bytes()
         simulation = upstream.Simulation()
         simulation.configure_basic(upstream.BasicOfdmaConfiguration.from_json(source))
@@ -155,7 +162,8 @@ class BasicOfdmaTests(unittest.TestCase):
         self.assertEqual(accepted.to_json(), retained)
         self.assertEqual(accepted.upstream_simulation().basic_source().original_bytes(), source)
 
-    def test_selecting_an_iuc_creates_a_recipe_and_keeps_an_explicit_assignment_binding(self):
+    def test_selecting_an_iuc_creates_a_recipe_and_keeps_an_explicit_assignment_binding(self) -> None:
+        """Bind the new recipe to the IUC selected by the caller."""
         raw = (VECTORS / 'mixed-50khz.json').read_bytes()
         basic = upstream.BasicOfdmaConfiguration.from_json(raw)
         selected = basic.with_selected_iuc(13)
@@ -170,7 +178,8 @@ class BasicOfdmaTests(unittest.TestCase):
         self.assertEqual(rejected.exception.field, 'grant.unassigned_iuc')
         self.assertEqual(json.loads(assigned.inspect_profile(13).to_json())['selected_iuc'], 5)
 
-    def test_effective_profile_uses_accepted_loading_and_marks_unknown_source_fields(self):
+    def test_effective_profile_uses_accepted_loading_and_marks_unknown_source_fields(self) -> None:
+        """Show accepted modulation loading and keep unknown source fields unavailable."""
         sim = upstream.Simulation()
         with self.assertRaises(upstream.ApiError) as missing:
             sim.inspect_profile(5)

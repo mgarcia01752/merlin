@@ -25,6 +25,7 @@ if [[ "$SKIP_TEST" == 1 ]]; then
 fi
 python3 tools/release/versions.py
 python3 tools/development/check_sources.py
+python3 tools/validation/python_style.py --summary
 python3 tools/python/update_integration_doc.py --check
 python3 -m unittest discover -s tools/release -p 'test_*.py'
 python3 -m unittest discover -s tools/python -p 'test_*.py'

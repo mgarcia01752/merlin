@@ -4,6 +4,9 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Inventory actual stable-rustdoc exports, including expanded public macros."""
+from __future__ import annotations
+from typing import TypedDict
+from audit_types import RustExport, RustInventory, RustMethod
 import argparse
 from html.parser import HTMLParser
 import json
@@ -25,6 +28,16 @@ API_NAMESPACES = {
 }
 
 
+class SymbolLink(TypedDict):
+    """A rustdoc navigation target with its item kind, title and any public alias."""
+
+    href: str
+    kind: str
+    title: str
+    export_name: str | None
+    glob: bool
+
+
 class SymbolPage(HTMLParser):
     """Read item links and public declarations from compiler-generated HTML.
 
@@ -32,22 +45,22 @@ class SymbolPage(HTMLParser):
     it. Trait implementor copies are deduplicated by the inventory consumer.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize independent parser state without reading or writing files.
 
         Returns:
             None; later HTML events populate links and declarations.
         """
         super().__init__()
-        self.links = []
-        self.headers = []
-        self.header = None
-        self.source = None
-        self.source_href = None
-        self.code = None
-        self.code_links = []
+        self.links: list[SymbolLink] = []
+        self.headers: list[tuple[str, str | None]] = []
+        self.header: list[str] | None = None
+        self.source: str | None = None
+        self.source_href: str | None = None
+        self.code: list[str] | None = None
+        self.code_links: list[SymbolLink] = []
 
-    def handle_starttag(self, tag, attrs):
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         """Collect links and begin compiler declaration captures.
 
         Args:
@@ -56,13 +69,18 @@ class SymbolPage(HTMLParser):
         Returns:
             None; only this page instance changes.
         """
-        attributes = dict(attrs)
+        attributes = {name: value for name, value in attrs if value is not None}
         if tag == "a":
             classes = attributes.get("class", "").split()
-            if set(classes) & {"struct", "enum", "mod", "fn", "trait", "type"} and attributes.get("title"):
-                self.links.append(attributes)
+            href = attributes.get("href")
+            title = attributes.get("title")
+            kind = next((name for name in classes if name in {"struct", "enum", "mod", "fn", "trait", "type"}), None)
+            if href and title and kind:
+                link: SymbolLink = {"href": href, "kind": kind, "title": title,
+                                    "export_name": None, "glob": False}
+                self.links.append(link)
                 if self.code is not None:
-                    self.code_links.append(attributes)
+                    self.code_links.append(link)
             if "src" in classes:
                 self.source_href = attributes.get("href")
         if tag == "code":
@@ -73,7 +91,7 @@ class SymbolPage(HTMLParser):
             self.header = []
             self.source = self.source_href
 
-    def handle_data(self, data):
+    def handle_data(self, data: str) -> None:
         """Preserve compiler text inside the current declaration/expression.
 
         Args:
@@ -86,7 +104,7 @@ class SymbolPage(HTMLParser):
         if self.header is not None:
             self.header.append(data)
 
-    def handle_endtag(self, tag):
+    def handle_endtag(self, tag: str) -> None:
         """Finish a declaration and classify wildcard re-export expressions.
 
         Args:
@@ -109,7 +127,7 @@ class SymbolPage(HTMLParser):
             self.header = None
 
 
-def read_page(path):
+def read_page(path: Path) -> SymbolPage:
     """Read one existing compiler-generated rustdoc page.
 
     Args:
@@ -124,7 +142,7 @@ def read_page(path):
     return page
 
 
-def source_owner(target, href):
+def source_owner(target: Path, href: str | None) -> str | None:
     """Resolve a compiler source link to its project-owned source file.
 
     Args:
@@ -145,7 +163,7 @@ def source_owner(target, href):
     return f"{owner}/src/{relative}" if owner else None
 
 
-def inventory(namespace, index, documentation_root):
+def inventory(namespace: str, index: Path, documentation_root: Path) -> list[RustExport]:
     """Follow current public item links without scanning stale rustdoc files.
 
     Args:
@@ -159,7 +177,7 @@ def inventory(namespace, index, documentation_root):
         OSError for absent required pages; malformed local links fail admission.
     """
     root = documentation_root.resolve()
-    result = []
+    result: list[RustExport] = []
     seen = set()
     queue = [(namespace, index.resolve())]
     while queue:
@@ -167,8 +185,8 @@ def inventory(namespace, index, documentation_root):
         for link in read_page(path).links:
             href = urlsplit(link["href"])
             target = (path.parent / unquote(href.path)).resolve()
-            kind = link["class"]
-            name = link.get("export_name", link["title"].split("::")[-1])
+            kind = link["kind"]
+            name = link["export_name"] or link["title"].split("::")[-1]
             export = scope + "::" + name
             if href.scheme or href.fragment or not target.is_relative_to(root) or target == path:
                 continue
@@ -178,7 +196,7 @@ def inventory(namespace, index, documentation_root):
             if kind == "mod":
                 queue.append((scope if link.get("glob") else export, target))
                 continue
-            methods = {}
+            methods: dict[str, RustMethod] = {}
             for signature, source in read_page(target).headers:
                 # Extract explicit public fn names: "pub fn new(...)" -> new.
                 # Optional const/async/unsafe qualifiers remain in the signature.
@@ -201,7 +219,7 @@ def inventory(namespace, index, documentation_root):
     return sorted(result, key=lambda item: item["export"])
 
 
-def compiler_primitive_aliases(method, documentation_root):
+def compiler_primitive_aliases(method: RustMethod, documentation_root: Path | None) -> dict[str, str]:
     """Read primitive type-alias declarations linked by the canonical compiler page.
 
     Args:
@@ -217,7 +235,7 @@ def compiler_primitive_aliases(method, documentation_root):
     page = root / method['rustdoc']
     aliases = {}
     for link in read_page(page).links:
-        if link['class'] != 'type':
+        if link['kind'] != 'type':
             continue
         href = urlsplit(link['href'])
         target = (page.parent / unquote(href.path)).resolve()
@@ -230,7 +248,7 @@ def compiler_primitive_aliases(method, documentation_root):
     return aliases
 
 
-def resolve_reexport_owners(data, root, documentation_root=None):
+def resolve_reexport_owners(data: RustInventory, root: Path, documentation_root: Path | None = None) -> None:
     """Resolve omitted rustdoc source links through explicit public Rust imports.
 
     Args:
@@ -298,10 +316,10 @@ def resolve_reexport_owners(data, root, documentation_root=None):
             namespace = origin.rsplit('::', 1)[0]
             index = Path(documentation_root).joinpath(*namespace.split('::'), 'index.html')
             if index.is_file():
-                candidates = [value for value in inventory(namespace, index, Path(documentation_root))
+                candidate_exports = [value for value in inventory(namespace, index, Path(documentation_root))
                               if value['export'] == origin]
-                if len(candidates) == 1:
-                    original = candidates[0]
+                if len(candidate_exports) == 1:
+                    original = candidate_exports[0]
         if original is None or original['kind'] != item['kind']:
             raise ValueError(f"Re-export kind/identity is not in compiler inventory: {item['export']}")
         for method in missing:
@@ -325,10 +343,10 @@ def resolve_reexport_owners(data, root, documentation_root=None):
                 # and Result<Project, E> agree for the proven Project import;
                 # Selfish and elsewhere::Project remain distinct signatures.
                 original_name = original['export'].rsplit('::', 1)[-1]
-                canonical = re.sub(r'\bSelf\b', original_name, signature)
+                canonical_signature = re.sub(r'\bSelf\b', original_name, signature)
                 exposed = re.sub(r'\bSelf\b', original_name, method['signature'])
                 exposed = re.sub(r'\b' + re.escape(parts[-1]) + r'\b', original_name, exposed)
-                if canonical == exposed:
+                if canonical_signature == exposed:
                     candidates.append((value, True))
             if len(candidates) != 1:
                 raise ValueError(f"Re-export method has no exact canonical owner: {method['operation']}")
@@ -339,7 +357,7 @@ def resolve_reexport_owners(data, root, documentation_root=None):
                 method['reexport_canonical_signature'] = canonical['signature']
 
 
-def main():
+def main() -> None:
     """Write generated export facts for freshly built root/API/adapter rustdoc.
 
     The caller builds rustdoc with the matching Cargo feature selection first.

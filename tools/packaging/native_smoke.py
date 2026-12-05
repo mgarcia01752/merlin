@@ -12,9 +12,11 @@ from pathlib import Path
 from common import ROOT, version
 
 
-def smoke(binary):
+def smoke(binary: Path) -> None:
+    """Exercise the packaged command-line executable against supported success and failure cases."""
     binary = binary.resolve(strict=True)
-    def run(*arguments, success=True):
+    def run(*arguments: str | Path, success: bool = True) -> subprocess.CompletedProcess[str]:
+        """Run the smoke-test command and check its expected exit outcome."""
         result = subprocess.run([str(binary), *map(str, arguments)], capture_output=True,
                                 text=True, timeout=120)
         if (result.returncode == 0) != success:

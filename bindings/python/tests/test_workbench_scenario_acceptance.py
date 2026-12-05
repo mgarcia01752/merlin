@@ -14,7 +14,8 @@ REFERENCE = os.environ.get('MERLIN_DOWNSTREAM_EXAMPLES_RUST_REFERENCE_JSON')
 
 @unittest.skipUnless(REFERENCE, 'Requires explicit exhaustive Rust scenario acceptance reference')
 class WorkbenchScenarioAcceptanceTests(unittest.TestCase):
-    def test_every_downstream_profile_matches_independent_rust_execution(self):
+    """Check the expected native outcome of each distributed workbench scenario."""
+    def test_every_downstream_profile_matches_independent_rust_execution(self) -> None:
         """Saved settings retain actual successful and impaired decoder outcomes."""
         cases = json.loads(Path(REFERENCE).read_bytes())['cases']
         grouped = {}

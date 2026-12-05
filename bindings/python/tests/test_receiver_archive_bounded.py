@@ -3,6 +3,9 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Pre-copy admission and exact final owners; all measurements come from Rust."""
+from __future__ import annotations
+from typing import TypedDict
+from merlin.types import FullLoopCellDecisions, FullLoopCellSoftView, FullLoopDecoderSoftView, FullLoopQamView
 import gc
 import json
 import os
@@ -22,7 +25,15 @@ STREAMS = ('payload', 'ncp', 'plc_data', 'plc_preamble',
            'continuous_pilots', 'scattered_pilots')
 
 
-def views(archive):
+class ArchiveViews(TypedDict):
+    """Native QAM, decision and soft-output pages retained for one receiver stream."""
+
+    qam: FullLoopQamView
+    decisions: FullLoopCellDecisions
+    soft: FullLoopCellSoftView
+
+
+def views(archive: downstream.FullLoopReceiverArchive) -> tuple[dict[str, ArchiveViews], FullLoopDecoderSoftView | None]:
     """Query original archived cells through Rust's unchanged scientific owners.
 
     Args:
@@ -30,7 +41,7 @@ def views(archive):
     Returns:
         All six actual role views, with explicit missing decoder coverage.
     """
-    result = {name: dict(qam=archive.qam(query(stream=name, count=QUERY_ROWS)),
+    result: dict[str, ArchiveViews] = {name: ArchiveViews(qam=archive.qam(query(stream=name, count=QUERY_ROWS)),
                         decisions=archive.cell_decisions(query(stream=name, count=QUERY_ROWS)),
                         soft=archive.cell_soft_view(query(stream=name, count=QUERY_ROWS)))
               for name in STREAMS}
@@ -44,7 +55,9 @@ def views(archive):
 
 
 class BoundedReceiverArchiveTests(unittest.TestCase):
-    def test_common_limit_literal_is_immutable_and_checks_native_integer_domain(self):
+    """Exercise byte and entry limits on retained downstream receiver observations."""
+    def test_common_limit_literal_is_immutable_and_checks_native_integer_domain(self) -> None:
+        """Validate the native unsigned domain of each immutable retention limit."""
         value = common.RetainedFootprint(payload_bytes=0)
         self.assertEqual(quantities(value), dict(payload_bytes=0, ordered_entries=0, shared_roots=0))
         explicit = dict(payload_bytes=7, ordered_entries=3, shared_roots=2)
@@ -60,7 +73,8 @@ class BoundedReceiverArchiveTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             common.RetainedFootprint()
 
-    def test_exact_bound_dimension_rejection_and_legacy_science_are_preserved(self):
+    def test_exact_bound_dimension_rejection_and_legacy_science_are_preserved(self) -> None:
+        """Reject each insufficient budget dimension while preserving legacy scientific results."""
         _, request = prepare(observed=True)
         output = request.run()
         bound = output.receiver_archive_retained_bound()
@@ -90,7 +104,8 @@ class BoundedReceiverArchiveTests(unittest.TestCase):
         self.assertEqual(views(archived), expected)
         self.assertEqual(quantities(archived.retained_footprint()), exact)
 
-    def test_legacy_policy_rejection_and_unobserved_cancelled_outputs_remain_explicit(self):
+    def test_legacy_policy_rejection_and_unobserved_cancelled_outputs_remain_explicit(self) -> None:
+        """Retain explicit rejection and unavailable outcomes for legacy and cancelled cases."""
         _, request = prepare()
         control = downstream.FullLoopControl()
         control.cancel()
@@ -108,7 +123,8 @@ class BoundedReceiverArchiveTests(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get('MERLIN_BOUNDED_ARCHIVE_REFERENCE'),
                          'Separate current Rust-process bounded archive reference required')
-    def test_installed_preflight_copies_and_six_scientific_views_match_direct_rust(self):
+    def test_installed_preflight_copies_and_six_scientific_views_match_direct_rust(self) -> None:
+        """Compare bounded preflight charges and six receiver views against Rust."""
         reference = json.loads(Path(os.environ['MERLIN_BOUNDED_ARCHIVE_REFERENCE']).read_text())
         grouped = {}
         for case in reference['cases']:

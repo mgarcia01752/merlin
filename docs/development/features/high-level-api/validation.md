@@ -715,3 +715,62 @@ Executed: `python3 -m unittest discover -s tools/python -p 'test_*.py'` — exit
 Executed: `local/release-v060/installed-051b/bin/python -I -B tools/validation/native_api_inventory.py --output local/release-v060/wheel-051b-exports.json` — exit 0 — 686 class operations and five module-function exports. All eight spectrum windows are present.
 See [API-DOC-01](../../checklist.md#task-api-doc-01) and the
 [public reference requirement](../../../requirements.md#ds-api-doc-01).
+
+## Python type adoption
+
+[PY-TYPES-01](../../checklist.md#task-py-types-01) · [PY-TYPES-02](../../checklist.md#task-py-types-02) · [Ownership](../../../architecture.md#python-domain-types).
+
+Ubuntu x64, CPython 3.10. The installed Linux wheel supplies the runtime types
+and native help. The [strict consumer](../../../../bindings/python/tests/iuc_history_typing.py)
+checks all history operations. Its three expected diagnostics cover reversed
+lookup arguments, reversed selection keys and an unknown comparison field.
+Mypy strict mode fails if any expected diagnostic disappears.
+
+Executed: `env -u PYTHONPATH local/python-type-acceptance/bin/python -Im mypy --strict --cache-dir local/python-type-mypy-cache bindings/python/tests/iuc_history_typing.py` — exit 0 — valid consumer and all three expected diagnostics passed.
+Executed: `scripts/cargo-local.sh run --locked --quiet -p docsis-ofdma --example upstream_iuc_performance` — exit 0 — generated the native 25 and 50 kHz reference consumed by the comparison suite.
+Executed: `MERLIN_UPSTREAM_RUST_IUC_PERFORMANCE_JSON="$PWD/local/python-type-iuc-reference.json" PYTHONPATH="$PWD/bindings/python/tests" local/python-type-acceptance/bin/python -m unittest test_upstream_iuc_history test_upstream_iuc_performance test_namespaces` — exit 0 — 11 tests passed, including installed signatures, native help, ordinary integer calls, owned copies, unknown keys and carrier-by-carrier Rust parity.
+
+### Public API and repository adoption
+
+The structural inventory covers project-owned implementations, stubs, scripts,
+examples and tests. It checks required annotations and implementation docstrings.
+Strict mypy checks additionally verify assignments and calls. A clean structural
+inventory alone does not establish strict type correctness.
+
+Executed: `python3 tools/validation/python_style.py --summary` — exit 0 — all 204 first-party Python files passed the declaration and docstring checks.
+Executed: `env -u PYTHONPATH local/python-type-acceptance/bin/python -Im mypy --config-file tools/python/mypy-public.ini` — exit 0 — all 18 public stub, domain type and consumer files passed strict checking.
+Executed: `env -u PYTHONPATH local/python-type-acceptance/bin/python -Im mypy --strict examples/api/python bindings/python/tests/*_typing.py` — exit 0 — the ten examples and both public contract fixtures passed against the installed package.
+Executed: `python3 -m unittest discover -s tools/validation -p 'test_*.py'` — exit 0 — 140 validator tests passed, including six tests of the source audit.
+Executed: `MYPYPATH="bindings/python/python:tools/development:tools/validation:tools/python" local/python-type-acceptance/bin/python -Im mypy --python-version 3.10 --strict --no-site-packages --follow-imports=silent tools/validation/*.py` — exit 0 — all 31 first-party validation modules passed.
+Executed: `python3 tools/validation/api_operation_matrix.py` — exit 0 — 692 Rust and 651 native Python operation rows verified.
+Executed: `local/api-docs/bin/python tools/python/build_api_reference.py --python-only` — exit 0 — Sphinx built the reference from 215 installed Python imports.
+
+On Ubuntu x64, `tools/testing/native_api.py` built fresh Rust reference results
+and passed all 274 installed-wheel cases. The cases cover both directions,
+including upstream 25/50 kHz, and verify runtime tuple and dictionary shapes.
+Three standalone wheel smoke examples also passed. The upstream example
+independently compared 1,976 bits with zero errors. PyO3 binding formatting and
+all-target Clippy with warnings denied passed. A focused rerun passed all 23
+downstream full-loop, spectrum-sequence, observation archive, configured RxMER
+and upstream pilot-pattern cases after typing the shared test fixtures.
+
+The [downstream assignment fixture](../../../../bindings/python/tests/downstream_options_typing.py)
+covers writable receiver options, run limits and OCD overrides. It also verifies
+that mypy rejects assigning a string receiver mode and replacing a capture's
+read-only profile IDs. The native [receiver](../../../../bindings/python/tests/test_receiver.py)
+and [API tests](../../../../bindings/python/tests/test_api.py) exercise these
+properties on installed objects.
+
+The original full-width evidence can be reconciled against the exact input
+files from revision `127da1dd`. Ten archived native receiver outcomes passed,
+as did the four public-client records for each of ten upstream configurations.
+Current examples have different file hashes. The replay used the matching
+historical fixtures and existing captures.
+
+The [remaining checklist item](../../checklist.md#py-types-tools-and-test-harnesses)
+tracks strict checking in test harnesses and development tools. The installed
+binding-test tree currently reports 296 diagnostics in 49 files, including
+optional native fields and deliberately invalid caller inputs. Desktop review
+scripts also require more precise types for their Qt JSON receipts. The full
+Rust workspace, live Qt rendering and hosted platform jobs were outside this
+Python-style validation.

@@ -13,7 +13,9 @@ from test_full_loop import request
 
 
 class FullLoopMessageTests(unittest.TestCase):
-    def test_actual_packet_bytes_meanings_offsets_coverage_and_owned_queries(self):
+    """Inspect decoded control messages and their original positions in the run."""
+    def test_actual_packet_bytes_meanings_offsets_coverage_and_owned_queries(self) -> None:
+        """Decode the original packet bytes with their offsets and retained coverage."""
         result = request().with_observations(m.FullLoopObservationPolicy()).run()
         report = result.plc_messages()
         self.assertEqual(report['reference_plane'], 'tx_plc_message_construction')
@@ -45,7 +47,8 @@ class FullLoopMessageTests(unittest.TestCase):
         report['messages'][0]['packet_bytes'][0] = -1
         self.assertEqual(result.plc_messages()['messages'][0]['packet_bytes'][0], 194)
 
-    def test_absent_and_truncated_messages_do_not_fabricate_packets_or_change_science(self):
+    def test_absent_and_truncated_messages_do_not_fabricate_packets_or_change_science(self) -> None:
+        """Distinguish missing or truncated messages from complete decoded packets."""
         with self.assertRaises(m.ApiError):
             request().run().plc_messages()
         result = request().with_observations(m.FullLoopObservationPolicy.from_json(
@@ -58,7 +61,8 @@ class FullLoopMessageTests(unittest.TestCase):
         self.assertEqual(result.report()['summary']['comparison']['bit_errors'], 0)
 
     @unittest.skipUnless(os.environ.get('MERLIN_FULL_LOOP_PARITY'), 'Direct Rust process reference required')
-    def test_direct_rust_process_actual_packet_bytes_and_typed_views_match(self):
+    def test_direct_rust_process_actual_packet_bytes_and_typed_views_match(self) -> None:
+        """Compare message bytes and decoded fields with an independent Rust run."""
         expected = json.loads(Path(os.environ['MERLIN_FULL_LOOP_PARITY']).read_text())['messages']
         result = request().with_observations(m.FullLoopObservationPolicy()).run()
         self.assertEqual(result.plc_messages(), expected)

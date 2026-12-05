@@ -18,7 +18,7 @@ PROFILE_TOLERANCE_SECONDS = 90_000
 MAX_RUNTIME_MS = 300_000
 
 
-def main():
+def main() -> None:
     """Run all loaded profiles and print actual per-profile FEC outcomes."""
     root = Path(__file__).resolve().parents[REPOSITORY_PARENT_INDEX] / FIXTURE_DIRECTORY
 

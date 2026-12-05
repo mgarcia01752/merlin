@@ -1,6 +1,7 @@
 # Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: GPL-3.0-only
 """Drive separate native processes through paired Open, simulations, Save and restart."""
+from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
@@ -13,7 +14,8 @@ BINARY = ROOT / "apps/qt/target/release/merlin-qt"
 SESSION_SECONDS = 35 * 60
 
 
-def run(output, case, project, destination):
+def run(output: Path, case: str, project: Path, destination: Path) -> None:
+    """Exercise a combined project in the native workbench and retain the selected review evidence."""
     directory = output / case
     directory.mkdir()
     command = [BINARY, "--iuc-performance-review", case, directory / (case + ".png")]
@@ -33,7 +35,8 @@ def run(output, case, project, destination):
             raise RuntimeError(f"{case} failed; inspect {directory / 'native.log'}")
 
 
-def main():
+def main() -> None:
+    """Run the requested combined-project review cases from the command line."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     output = parser.parse_args().output.resolve()

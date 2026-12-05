@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Installed actual Rust soft observations; no Python demapper, mask or decoder."""
+from __future__ import annotations
 import inspect
 import json
 import os
@@ -35,16 +36,18 @@ NUMERICAL_ABSOLUTE_TOLERANCE = 1e-10
 PROCESS_RELATIVE_TOLERANCE = 1e-12
 
 
-def enable(simulation, cells=RETAINED_CELL_BUDGET, words=RETAINED_WORD_BUDGET, llrs=WORD_INPUT_BUDGET):
+def enable(simulation: u.Simulation, cells: int = RETAINED_CELL_BUDGET, words: int = RETAINED_WORD_BUDGET, llrs: int = WORD_INPUT_BUDGET) -> None:
     """Compose independently validated Rust policies; no scientific state is constructed here."""
     simulation.set_receiver_observation_policy(u.ReceiverObservationPolicy().with_soft_metrics(
         u.SoftObservationPolicy(cells, words, llrs)))
 
 
 class UpstreamSoftObservations(unittest.TestCase):
-    def assert_snapshot(self, actual, expected):
+    """Verify bounded demapper and decoder likelihoods from the upstream receiver."""
+    def assert_snapshot(self, actual: object, expected: object) -> None:
         """Compare every actual field; only process-local IDs and finite float tolerance differ."""
         if isinstance(expected, dict):
+            assert isinstance(actual, dict)
             self.assertEqual(set(actual), set(expected))
             for key in expected:
                 if key == 'identity':
@@ -54,16 +57,19 @@ class UpstreamSoftObservations(unittest.TestCase):
                 else:
                     self.assert_snapshot(actual[key], expected[key])
         elif isinstance(expected, list):
+            assert isinstance(actual, list)
             self.assertEqual(len(actual), len(expected))
             for value, reference in zip(actual, expected):
                 self.assert_snapshot(value, reference)
         elif isinstance(expected, float):
+            assert isinstance(actual, (float, int))
             self.assertAlmostEqual(actual, expected,
                 delta=max(NUMERICAL_ABSOLUTE_TOLERANCE, abs(expected) * PROCESS_RELATIVE_TOLERANCE))
         else:
             self.assertEqual(actual, expected)
 
-    def test_policies_composition_installed_defaults_and_invalid_budgets(self):
+    def test_policies_composition_installed_defaults_and_invalid_budgets(self) -> None:
+        """Compose independent soft-observation budgets and reject invalid limits."""
         original = u.ReceiverObservationPolicy()
         disabled = original.info()
         soft = u.SoftObservationPolicy(RETAINED_CELL_BUDGET, RETAINED_WORD_BUDGET, WORD_INPUT_BUDGET)
@@ -85,7 +91,8 @@ class UpstreamSoftObservations(unittest.TestCase):
             with self.assertRaises((TypeError, OverflowError)):
                 u.SoftObservationPolicy(value, 0, 0)
 
-    def test_actual_cells_and_completed_word_inputs_keep_original_positions_flags_and_planes(self):
+    def test_actual_cells_and_completed_word_inputs_keep_original_positions_flags_and_planes(self) -> None:
+        """Preserve original planes and positions for cell and decoder-input likelihoods."""
         simulation = configured()
         enable(simulation)
         report = simulation.run()
@@ -111,7 +118,8 @@ class UpstreamSoftObservations(unittest.TestCase):
         self.assertEqual(word['parity_valid'], outcome['word']['decoded']['parity_valid'])
         self.assertEqual(word['word']['identity'], outcome['identity'])
 
-    def test_global_budgets_passive_noisy_outcomes_and_owned_queries(self):
+    def test_global_budgets_passive_noisy_outcomes_and_owned_queries(self) -> None:
+        """Keep the original noisy outcome while bounding the total retained observations."""
         simulation = configured(channel=u.ChannelConfig(noise_variance=NOISE_VARIANCE),
                                 options=u.ExperimentOptions(grants=MULTI_GRANT_COUNT))
         original = simulation.run()
@@ -141,7 +149,8 @@ class UpstreamSoftObservations(unittest.TestCase):
         del simulation, original, observed, limited
         self.assertEqual(len(word['input_llrs']), EXACT_FIRST_WORD_LLRS)
 
-    def test_query_limits_actual_erasure_metrics_and_never_started_words(self):
+    def test_query_limits_actual_erasure_metrics_and_never_started_words(self) -> None:
+        """Distinguish measured erasures from words that never reached the decoder."""
         simulation = configured(channel=u.ChannelConfig(taps=[(0.0, 0.0)]))
         enable(simulation)
         report = simulation.run()
@@ -170,7 +179,8 @@ class UpstreamSoftObservations(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get('MERLIN_UPSTREAM_RUST_SOFT_OBSERVATIONS_JSON'),
                          'Direct Rust soft-observation reference required')
-    def test_separate_rust_process_cells_full_word_vectors_flags_and_metadata_match(self):
+    def test_separate_rust_process_cells_full_word_vectors_flags_and_metadata_match(self) -> None:
+        """Compare soft cells, whole-word likelihood vectors and flags with Rust."""
         references = json.loads(Path(os.environ['MERLIN_UPSTREAM_RUST_SOFT_OBSERVATIONS_JSON']).read_text())
         self.assertEqual(len(references), 2)
         for spacing, reference in zip([50, 25], references):

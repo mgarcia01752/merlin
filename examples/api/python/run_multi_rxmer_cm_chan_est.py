@@ -26,7 +26,7 @@ from run_multi_rxmer_mce import main as run_collection
 RECEIVER_MODE = ReceiverMode.CM_CHANNEL_ESTIMATED
 
 
-def main():
+def main() -> None:
     """Run the shared collection workflow with the saved UI receiver mode.
 
     Returns:

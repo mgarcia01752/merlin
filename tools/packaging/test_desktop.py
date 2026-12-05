@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Desktop package identity, no-clobber and workflow delivery contracts."""
+from __future__ import annotations
 import json
 import tempfile
 from pathlib import Path
@@ -18,7 +19,7 @@ from notices import notice_files
 from desktop_payload import copy_examples
 
 
-def scratch_directory():
+def scratch_directory() -> tempfile.TemporaryDirectory[str]:
     """Create isolated test storage, including its ignored fresh-checkout parent.
 
     Returns:
@@ -32,7 +33,8 @@ def scratch_directory():
 
 
 class DesktopTests(unittest.TestCase):
-    def test_system_dependencies_use_shipped_elf_direct_requirements(self):
+    """Verify staged Ubuntu desktop resources and package naming conventions."""
+    def test_system_dependencies_use_shipped_elf_direct_requirements(self) -> None:
         """Leave system transitive dependencies to apt without hiding direct ones."""
         for direct_pcre in (False, True):
             with self.subTest(direct_pcre=direct_pcre), tempfile.TemporaryDirectory() as directory:
@@ -57,7 +59,7 @@ class DesktopTests(unittest.TestCase):
                     expected.append(Path('/lib/libpcre.so.3'))
                 self.assertEqual(actual, expected)
 
-    def test_desktop_examples_exclude_cli_and_keep_runnable_workbenches(self):
+    def test_desktop_examples_exclude_cli_and_keep_runnable_workbenches(self) -> None:
         """Desktop and CLI payloads must expose the correct example inventory."""
         with scratch_directory() as directory:
             destination = Path(directory) / 'examples'
@@ -85,7 +87,8 @@ class DesktopTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 copy_examples(destination)
 
-    def test_existing_output_is_never_replaced(self):
+    def test_existing_output_is_never_replaced(self) -> None:
+        """Preserve an existing destination when producing a package asset."""
         with scratch_directory() as directory:
             output = Path(directory)
             sentinel = output / 'keep'
@@ -94,7 +97,8 @@ class DesktopTests(unittest.TestCase):
                 package(Path('missing'), Path('missing'), output)
             self.assertEqual(sentinel.read_text(), 'keep')
 
-    def test_workflow_and_update_metadata_share_baseline_asset_name(self):
+    def test_workflow_and_update_metadata_share_baseline_asset_name(self) -> None:
+        """Match the baseline asset name used by the updater and release workflow."""
         workflow = (ROOT / '.github/workflows/ci.yml').read_text()
         self.assertIn('runs-on: ubuntu-22.04', workflow)
         self.assertIn('desktop_smoke.py --installed', workflow)
@@ -115,7 +119,7 @@ class DesktopTests(unittest.TestCase):
         self.assertIn('desktop:', workflow)
         self.assertIn('merlin-assets-desktop-ubuntu22-amd64', release)
 
-    def test_install_guide_uses_generic_local_apt_path(self):
+    def test_install_guide_uses_generic_local_apt_path(self) -> None:
         """Avoid stale fixed versions and repository-style package lookups."""
         guide = (ROOT / 'docs/user/install/ubuntu-desktop.md').read_text()
         self.assertIn('sudo apt install ./PACKAGE.deb', guide)
@@ -126,7 +130,9 @@ class DesktopTests(unittest.TestCase):
 
 
 class LicenseTests(unittest.TestCase):
-    def test_reuse_license_directory_keeps_text_and_attribution(self):
+    """Check distribution of dependency licenses and required original notices."""
+    def test_reuse_license_directory_keeps_text_and_attribution(self) -> None:
+        """Preserve license texts and source attribution from REUSE-layout dependencies."""
         with scratch_directory() as directory:
             root = Path(directory)
             (root / 'LICENSES').mkdir()

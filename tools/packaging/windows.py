@@ -16,7 +16,7 @@ NS = "http://schemas.microsoft.com/wix/2006/wi"
 UPGRADE_CODE = "590DB065-595A-4E02-8F9A-83C9525B50D1"
 
 
-def build(payload, output, scratch):
+def build(payload: Path, output: Path, scratch: Path) -> None:
     """Build a canonically named x64 CLI MSI with stable upgrade identity.
 
     payload is the staged CLI tree; output is an owned artifact directory;
@@ -30,7 +30,8 @@ def build(payload, output, scratch):
     if major > 255 or minor > 255 or patch > 65535:
         raise ValueError("VERSION exceeds MSI three-component limits")
     ET.register_namespace("", NS)
-    def element(parent, tag, **attributes):
+    def element(parent: ET.Element, tag: str, **attributes: str) -> ET.Element:
+        """Append an element in the installer's WiX namespace to the given parent."""
         return ET.SubElement(parent, f"{{{NS}}}{tag}", attributes)
     root = ET.Element(f"{{{NS}}}Wix")
     product = element(root, "Product", Id="*", Name="MERLIN OFDM CLI",

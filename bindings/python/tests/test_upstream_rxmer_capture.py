@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 class RxmerCaptureTests(unittest.TestCase):
+    """Decode upstream RxMER captures while retaining their original bytes and missing samples."""
     def test_native_actual_rust_process_parity_metadata_readings_and_lifetimes(self) -> None:
         """Both authored files preserve originals and match a separate Rust process."""
         expected = json.loads(Path(os.environ["MERLIN_UPSTREAM_RUST_RXMER_JSON"]).read_text())

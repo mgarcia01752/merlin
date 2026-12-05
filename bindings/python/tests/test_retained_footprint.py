@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Installed native metadata and direct Rust parity; Python performs no sizing."""
+from __future__ import annotations
 import gc
 import json
 import os
@@ -27,7 +28,7 @@ CONTROL_DEADLINE_SECONDS = 10
 CONTROL_POLL_SECONDS = 0.001
 
 
-def quantities(value):
+def quantities(value: common.RetainedFootprint) -> dict[str, int]:
     """Read the native immutable result without estimating any storage in Python.
 
     Args:
@@ -39,7 +40,7 @@ def quantities(value):
             for name in ('payload_bytes', 'ordered_entries', 'shared_roots')}
 
 
-def configured(spacing=50, observed=False):
+def configured(spacing: int = 50, observed: bool = False) -> upstream.Simulation:
     """Admit the same original document and observation policy as the Rust example.
 
     Args:
@@ -59,7 +60,9 @@ def configured(spacing=50, observed=False):
 
 
 class RetainedFootprintTests(unittest.TestCase):
-    def test_common_model_is_native_immutable_and_preserves_downstream_alias(self):
+    """Compare native ownership charges across idle, active and terminal states."""
+    def test_common_model_is_native_immutable_and_preserves_downstream_alias(self) -> None:
+        """Preserve native footprint identity through the legacy downstream import."""
         self.assertIs(merlin.Simulation, downstream.Simulation)
         value = upstream.Simulation().retained_footprint()
         self.assertIs(type(value), common.RetainedFootprint)
@@ -70,7 +73,8 @@ class RetainedFootprintTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             common.RetainedFootprint()
 
-    def test_queries_preserve_science_provenance_and_detached_metadata_lifetime(self):
+    def test_queries_preserve_science_provenance_and_detached_metadata_lifetime(self) -> None:
+        """Read detached ownership metadata without changing scientific or provenance fields."""
         simulation = configured(observed=True)
         source = simulation.document().original_bytes()
         before = quantities(simulation.retained_footprint())
@@ -91,21 +95,24 @@ class RetainedFootprintTests(unittest.TestCase):
         gc.collect()
         self.assertEqual(quantities(value), metadata)
 
-    def test_rejected_configuration_preserves_accepted_footprint(self):
+    def test_rejected_configuration_preserves_accepted_footprint(self) -> None:
+        """Keep the accepted storage footprint after rejecting a configuration."""
         simulation = configured()
         before = quantities(simulation.retained_footprint())
         with self.assertRaises(upstream.ApiError):
             simulation.configure_json(b'{}')
         self.assertEqual(quantities(simulation.retained_footprint()), before)
 
-    def test_paused_running_session_returns_busy_and_cancel_restores_metadata(self):
+    def test_paused_running_session_returns_busy_and_cancel_restores_metadata(self) -> None:
+        """Restore readable metadata after cancelling an acknowledged busy session."""
         simulation = configured(observed=True)
         before = quantities(simulation.retained_footprint())
         control = upstream.RunControl()
         control.pause()
         reports, failures = [], []
 
-        def run():
+        def run() -> None:
+            """Run the native worker while the test inspects retained storage."""
             try:
                 reports.append(simulation.run_with_control(control))
             except BaseException as failure:
@@ -134,7 +141,8 @@ class RetainedFootprintTests(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get('MERLIN_RETAINED_FOOTPRINT_REFERENCE'),
                          'Separate current Rust-process metadata reference required')
-    def test_installed_native_complete_partial_and_private_store_parity(self):
+    def test_installed_native_complete_partial_and_private_store_parity(self) -> None:
+        """Compare whole and partial storage measurements with the native Rust oracle."""
         reference = json.loads(Path(os.environ['MERLIN_RETAINED_FOOTPRINT_REFERENCE']).read_text())
         self.assertEqual(quantities(upstream.Simulation().retained_footprint()), reference['idle'])
         cases = iter(reference['cases'])

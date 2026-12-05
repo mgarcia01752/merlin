@@ -3,6 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """WB import, exact saved settings, native parity and shared cancellation."""
+from __future__ import annotations
+from merlin.types import JsonValue
 import gc
 import json
 import os
@@ -19,7 +21,7 @@ WB = ROOT / "examples/workbench/downstream/multi-rxmer-2/workbench.merlin.json"
 UI_FEC = [(83, 0, 0), (114, 5, 0), (124, 19, 0)]
 
 
-def controller_relative_sources(sources):
+def controller_relative_sources(sources: JsonValue) -> JsonValue:
     """Compare opaque controller identities by relationships across processes.
 
     Scope numbers come from each process's controller counter. Preserve slots,
@@ -27,7 +29,8 @@ def controller_relative_sources(sources):
     """
     scopes = {}
 
-    def relative(value):
+    def relative(value: JsonValue) -> JsonValue:
+        """Map controller-local identities to stable relative positions for comparison."""
         if isinstance(value, list):
             return [relative(item) for item in value]
         if isinstance(value, dict):
@@ -41,7 +44,8 @@ def controller_relative_sources(sources):
 
 
 class WorkbenchTests(unittest.TestCase):
-    def test_self_contained_file_bytes_and_copied_settings(self):
+    """Restore saved downstream measurement, source and execution configurations."""
+    def test_self_contained_file_bytes_and_copied_settings(self) -> None:
         """Load away from fixture paths without running or reading sidecar captures."""
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "isolated.json"
@@ -62,7 +66,7 @@ class WorkbenchTests(unittest.TestCase):
         for batch in wb.run_with_control(control):
             self.assertTrue(all(entry.report is None for entry in batch))
 
-    def test_saved_mode_mce_tuning_selection_and_structured_failures(self):
+    def test_saved_mode_mce_tuning_selection_and_structured_failures(self) -> None:
         """Settings come from WB bytes; unsupported/corrupt data never silently defaults."""
         document = json.loads(WB.read_bytes())
         document["schema_version"] = 2
@@ -82,7 +86,7 @@ class WorkbenchTests(unittest.TestCase):
             m.Workbench.from_bytes(json.dumps(document).encode())
         self.assertEqual(caught.exception.code, m.ErrorCode.InvalidInput)
 
-    def test_actual_saved_run_owned_results_and_rust_ui_parity(self):
+    def test_actual_saved_run_owned_results_and_rust_ui_parity(self) -> None:
         """Compare simulated results to native UI anchors and optional fresh Rust JSON."""
         wb = m.Workbench.from_file(WB)
         batches = wb.run()
@@ -112,7 +116,7 @@ class WorkbenchTests(unittest.TestCase):
                     self.assertEqual(controller_relative_sources(got["report"]["sources"]),
                                      controller_relative_sources(want["report"]["sources"]))
 
-    def test_other_python_thread_can_cancel_and_later_profiles_are_not_started(self):
+    def test_other_python_thread_can_cancel_and_later_profiles_are_not_started(self) -> None:
         """GIL release lets a caller cancel native work and retain all profile entries."""
         # The bundled 1 ms experiment may finish before the 50 ms
         # cancellation request. Keep real work pending, with a 1 s safety
@@ -122,7 +126,8 @@ class WorkbenchTests(unittest.TestCase):
         document["receiver"]["max_runtime_ms"] = 1000
         wb = m.Workbench.from_bytes(json.dumps(document).encode())
         control = m.RunControl()
-        def stop():
+        def stop() -> None:
+            """Request cancellation while the native workbench run is in progress."""
             time.sleep(0.05)
             control.cancel()
         worker = threading.Thread(target=stop)

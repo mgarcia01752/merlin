@@ -13,7 +13,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 
-def main():
+def main() -> None:
+    """Render the requested constellation view from its source data."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("result", type=Path, help="Channel JSON containing constellation pairs")
     parser.add_argument("output", type=Path, help="New PNG destination; never replaced")

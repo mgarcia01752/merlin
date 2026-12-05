@@ -2,6 +2,7 @@
 # Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: Apache-2.0
 """Exercise launcher display admission without compiling or starting Qt."""
+from __future__ import annotations
 import json
 import os
 from pathlib import Path
@@ -14,7 +15,8 @@ COMMAND_TIMEOUT_SECONDS = 10
 
 
 class QtDisplayTests(unittest.TestCase):
-    def setUp(self):
+    """Verify discovery of the GUI session used to launch Qt from the VM."""
+    def setUp(self) -> None:
         """Prepare fake host tools; none can install, build or open a display."""
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
@@ -50,18 +52,18 @@ print(json.dumps({"arguments": built["args"], "build_cpus": built["cpus"],
             QT_SDK_DIR=str(sdk), CARGO_HOME=str(self.directory / 'cargo'),
             TEST_DESKTOP_ENVIRONMENT='DISPLAY=:99\nXAUTHORITY=/test/desktop-auth')
 
-    def _executable(self, path, content):
+    def _executable(self, path: Path, content: str) -> None:
         """Write an isolated executable stub for the launcher under test."""
         path.write_text(content)
         path.chmod(0o755)
 
-    def _run(self):
+    def _run(self) -> subprocess.CompletedProcess[str]:
         """Run the actual helper with isolated tools and a finite time budget."""
         return subprocess.run(['bash', str(ROOT / 'scripts/qt-desktop.sh'), 'run'],
             cwd=ROOT, env=self.environment, text=True, capture_output=True,
             timeout=COMMAND_TIMEOUT_SECONDS)
 
-    def test_xcb_discovers_display_even_when_wayland_is_present(self):
+    def test_xcb_discovers_display_even_when_wayland_is_present(self) -> None:
         """WAYLAND_DISPLAY alone does not satisfy the XCB display requirement."""
         self.environment['WAYLAND_DISPLAY'] = 'wayland-test'
         result = self._run()
@@ -73,7 +75,7 @@ print(json.dumps({"arguments": built["args"], "build_cpus": built["cpus"],
         self.assertEqual(observed['runtime_cpus'], sorted(os.sched_getaffinity(0)))
         self.assertEqual(len(observed['build_cpus']), max(1, len(observed['runtime_cpus']) // 2))
 
-    def test_explicit_forwarded_display_and_authorization_are_preserved(self):
+    def test_explicit_forwarded_display_and_authorization_are_preserved(self) -> None:
         """Desktop discovery must not replace an explicitly forwarded X server."""
         self.environment.update(DISPLAY='localhost:10.0', XAUTHORITY='/test/forwarded-auth')
         result = self._run()
@@ -82,7 +84,7 @@ print(json.dumps({"arguments": built["args"], "build_cpus": built["cpus"],
         self.assertEqual(observed['DISPLAY'], 'localhost:10.0')
         self.assertEqual(observed['XAUTHORITY'], '/test/forwarded-auth')
 
-    def test_unavailable_xcb_display_rejects_before_cargo(self):
+    def test_unavailable_xcb_display_rejects_before_cargo(self) -> None:
         """A Wayland environment cannot bypass missing XCB display admission."""
         self.environment.update(WAYLAND_DISPLAY='wayland-test', TEST_DESKTOP_ENVIRONMENT='')
         result = self._run()
@@ -90,7 +92,7 @@ print(json.dumps({"arguments": built["args"], "build_cpus": built["cpus"],
         self.assertIn('Run from the VM desktop terminal', result.stderr)
         self.assertEqual(result.stdout, '')
 
-    def test_explicit_offscreen_execution_needs_no_display(self):
+    def test_explicit_offscreen_execution_needs_no_display(self) -> None:
         """Existing headless test execution stays available without a desktop."""
         self.environment.update(QT_QPA_PLATFORM='offscreen', TEST_DESKTOP_ENVIRONMENT='')
         result = self._run()

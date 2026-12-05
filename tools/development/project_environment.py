@@ -6,6 +6,7 @@
 """Register one development checkout for future Bash sessions; no dependencies."""
 from __future__ import annotations
 
+from collections.abc import Iterator
 import argparse
 from contextlib import contextmanager
 import os
@@ -44,6 +45,7 @@ def _safe(path: Path) -> None:
 
 
 def _read(path: Path) -> bytes | None:
+    """Read bounded configuration bytes from a verified path if the file exists."""
     _safe(path)
     if path.exists():
         if path.stat().st_size > MAX_CONFIG_BYTES:
@@ -72,6 +74,7 @@ def _hook(previous: bytes | None, project: str, destination: Path) -> bytes:
 
 
 def _environment(root: Path, project: str, variable: str) -> bytes:
+    """Encode the managed shell export using the quoted physical checkout path."""
     return os.fsencode(f'# Managed project environment: {project}\nexport {variable}={shlex.quote(str(root))}\n')
 
 
@@ -151,7 +154,7 @@ def _write(path: Path, before: bytes | None, after: bytes, directory: Path) -> N
 
 
 @contextmanager
-def _registration_lock(directory: Path):
+def _registration_lock(directory: Path) -> Iterator[None]:
     """Serialize projects sharing user startup files without an unbounded wait."""
     import fcntl
     path = directory / '.registration.lock'

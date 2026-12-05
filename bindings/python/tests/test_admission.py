@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 class NativeAdmissionTests(unittest.TestCase):
-    def test_source_file_info_limits_partial_targets_and_owned_snapshots(self):
+    """Exercise admission limits on original downstream transmission, spectrum and source settings."""
+    def test_source_file_info_limits_partial_targets_and_owned_snapshots(self) -> None:
         """Independent original/work ceilings and partial-byte accounting remain Rust-owned."""
         limits = m.SourceInput.file_limits()
         self.assertEqual(limits, {'max_original_bytes': 16777216, 'max_total_bits': 134217728})
@@ -46,7 +47,7 @@ class NativeAdmissionTests(unittest.TestCase):
         self.assertIsNone(m.SourceInput.from_unnamed_bytes(b'\x80').file_info()['fill'])
 
     @unittest.skipUnless(os.environ.get('MERLIN_SOURCE_FILE_INFO_REFERENCE'), 'Direct Rust reference required')
-    def test_source_file_info_matches_the_direct_rust_process(self):
+    def test_source_file_info_matches_the_direct_rust_process(self) -> None:
         """The current installed native artifact matches a bounded independent Rust process."""
         reference = json.loads(Path(os.environ['MERLIN_SOURCE_FILE_INFO_REFERENCE']).read_text())
         sources = [m.SourceInput.prbs15(m.PrbsSeed(1)),
@@ -60,7 +61,7 @@ class NativeAdmissionTests(unittest.TestCase):
         reset = extended.with_fill()
         self.assertEqual([extended.file_info(), reset.file_info()], reference['edits'])
 
-    def test_source_fill_replacement_preserves_original_and_rejects_atomic_changes(self):
+    def test_source_fill_replacement_preserves_original_and_rejects_atomic_changes(self) -> None:
         """Immutable append editing preserves original bytes/hash and independent source lifetimes."""
         original = m.SourceInput.from_unnamed_bytes(b'\x80')
         extended = original.with_fill(m.FileFillPolicy(11, m.PrbsSeed(7)))
@@ -81,7 +82,8 @@ class NativeAdmissionTests(unittest.TestCase):
         del original
         self.assertEqual(extended.original_bytes, b'\x80')
 
-    def test_spectrum_average_capacity_is_bounded_idle_and_immutable(self):
+    def test_spectrum_average_capacity_is_bounded_idle_and_immutable(self) -> None:
+        """Check idle averaging limits without changing accepted options."""
         # Independent N/hop and 32768-sample retained-prefix anchors for both spacings.
         for spacing, cases, below in [
             ('25000', [(8192, 1), (12287, 1), (12288, 2), (32768, 7), (135168, 32)], 8191),
@@ -106,7 +108,8 @@ class NativeAdmissionTests(unittest.TestCase):
             self.assertEqual(configuration.to_json(), before)
 
     @unittest.skipUnless(os.environ.get('MERLIN_SPECTRUM_BUDGET_REFERENCE'), 'Direct Rust process reference required')
-    def test_spectrum_average_capacity_matches_the_direct_rust_process(self):
+    def test_spectrum_average_capacity_matches_the_direct_rust_process(self) -> None:
+        """Compare the reported spectrum budget with the separate Rust calculation."""
         records = json.loads(Path(os.environ['MERLIN_SPECTRUM_BUDGET_REFERENCE']).read_text())
         self.assertEqual([record['spacing'] for record in records], ['25000', '50000'])
         for record in records:
@@ -123,7 +126,8 @@ class NativeAdmissionTests(unittest.TestCase):
                     self.assertEqual(failure.exception.code, m.ErrorCode.InvalidInput)
                     self.assertEqual(failure.exception.engine_code, case['engine_code'])
 
-    def test_engine_code_is_structured_optional_and_preserves_existing_error_fields(self):
+    def test_engine_code_is_structured_optional_and_preserves_existing_error_fields(self) -> None:
+        """Keep native error categories and existing optional error fields accessible."""
         # Zero is the existing rejected active-runtime boundary; its original code is stable.
         with self.assertRaises(m.ApiError) as failure:
             m.FullLoopOptions.from_json(b'{"max_runtime_ms":0}')
@@ -141,7 +145,8 @@ class NativeAdmissionTests(unittest.TestCase):
         self.assertIsNone(adapter.exception.engine_code)
         self.assertIsNone(m.ApiError('InvalidLabInput is only display text here.').engine_code)
 
-    def test_unnamed_file_preserves_original_bytes_fill_and_named_rejection(self):
+    def test_unnamed_file_preserves_original_bytes_fill_and_named_rejection(self) -> None:
+        """Preserve unnamed source bytes and distinguish fill from named-file rejection."""
         # Independent eight-byte/64-bit original and finite80-bit fill target.
         original = b'\0exact\r\n'
         source = m.SourceInput.from_unnamed_bytes(original)
@@ -166,7 +171,8 @@ class NativeAdmissionTests(unittest.TestCase):
         self.assertEqual((empty.name, empty.original_bytes, empty.target_bits), ('', b'', 0))
         self.assertEqual(source.original_bytes, original)
 
-    def test_minimum_observation_has_exact_period_rounding_and_wide_thresholds(self):
+    def test_minimum_observation_has_exact_period_rounding_and_wide_thresholds(self) -> None:
+        """Check rounding at observation-period boundaries and wide integer limits."""
         # Independent periods: CP=512 gives 17/400 ms at 25 kHz and 9/400 ms
         # at 50 kHz. The 1024-sample CP gives 45 us at 25 kHz. Index 399
         # completes exactly 400 periods at 17/9 ms, without an extra millisecond.
@@ -202,7 +208,8 @@ class NativeAdmissionTests(unittest.TestCase):
             with self.assertRaises(OverflowError):
                 configuration.minimum_observation_milliseconds_after(invalid)
 
-    def test_transmission_literal_timing_and_owned_settings(self):
+    def test_transmission_literal_timing_and_owned_settings(self) -> None:
+        """Check the requested timing and independence of the returned settings."""
         accepted = m.TransmissionConfiguration()
         before = accepted.to_json()
         self.assertEqual(accepted.timing(m.ObservationDuration(1)), {
@@ -219,7 +226,8 @@ class NativeAdmissionTests(unittest.TestCase):
         with self.assertRaises(AttributeError):
             accepted.settings = changed
 
-    def test_transmission_rejection_and_original_profile_compatibility(self):
+    def test_transmission_rejection_and_original_profile_compatibility(self) -> None:
+        """Reject invalid transmission geometry before changing the admitted profile."""
         accepted = m.TransmissionConfiguration()
         for data, code in ((b'{bad', m.ErrorCode.InvalidInput),
                            (b'{}', m.ErrorCode.InvalidInput),
@@ -237,7 +245,8 @@ class NativeAdmissionTests(unittest.TestCase):
         self.assertEqual(context.exception.code, m.ErrorCode.IncompatibleGrid)
         self.assertIsNone(accepted.check_profile(profile))
 
-    def test_exact_byte_file_source_fill_bounds_and_lifetime(self):
+    def test_exact_byte_file_source_fill_bounds_and_lifetime(self) -> None:
+        """Preserve exact file bytes and enforce the requested fill and ownership rules."""
         original = bytes([0xef, 0xbb, 0xbf, 0, 13, 10, 0xff, 1])
         fill = m.FileFillPolicy(80, m.PrbsSeed(7))
         accepted = m.SourceInput.from_bytes('unaltered.dat', original, fill)
@@ -257,7 +266,8 @@ class NativeAdmissionTests(unittest.TestCase):
         self.assertEqual(accepted.original_bytes, original)
         self.assertEqual(accepted.target_bits, 80)
 
-    def test_empty_eof_and_continuous_seed_remain_distinct(self):
+    def test_empty_eof_and_continuous_seed_remain_distinct(self) -> None:
+        """Distinguish an empty source at EOF from continuous seeded generation."""
         empty = m.SourceInput.from_bytes('empty', b'')
         self.assertEqual(empty.original_bytes, b'')
         self.assertEqual(empty.target_bits, 0)

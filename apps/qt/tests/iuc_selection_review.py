@@ -2,6 +2,9 @@
 # Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: GPL-3.0-only
 """Open one native master, run each transmitting IUC and independently rerun the saved IUC."""
+from __future__ import annotations
+from collections.abc import Sequence
+from review_types import ReviewRecord
 import argparse
 import hashlib
 import json
@@ -22,27 +25,31 @@ FLOAT_COMPARISON_TOLERANCE = 1e-10
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 
-def require(condition, message):
+def require(condition: bool, message: str) -> None:
+    """Fail the review with the supplied explanation when an invariant is violated."""
     if not condition:
         raise ValueError(message)
 
 
-def read(path):
+def read(path: Path) -> ReviewRecord:
+    """Decode the JSON review record at the supplied path."""
     return json.loads(path.read_bytes())
 
 
-def digest(path):
+def digest(path: Path) -> str:
+    """Fingerprint the file bytes for comparison with the captured measurement."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def decoded_project(path):
+def decoded_project(path: Path) -> ReviewRecord:
+    """Decode the embedded upstream project for provenance checks."""
     document = read(path)
     input_record = document["contents"]["input"]
     input_record["document"] = json.loads(input_record["document"])
     return document
 
 
-def verify_run(report, identity, original, reference):
+def verify_run(report: ReviewRecord, identity: ReviewRecord, original: ReviewRecord, reference: list[float | None]) -> ReviewRecord:
     """Compare native planning and measured receiver observations with the original standalone IUC fixture."""
     actual = {key: int(value) for key, value in report["execution"].items()}
     require(actual == original["actual"], f"changed execution counter(s) for IUC {report['iuc']}: {actual}")
@@ -74,7 +81,7 @@ def verify_run(report, identity, original, reference):
     return {**row, "native_identity": identity, "reference_db": original["configured_reference_db"]}
 
 
-def verify_history(output, spacing, rows):
+def verify_history(output: Path, spacing: int, rows: Sequence[ReviewRecord]) -> None:
     """Cross-check chart RF points, source counts and decoder rows against each original run."""
     require(len(rows) == len(IUC_SERIES) - 1, "Missing retained history entries")
     for index, row in enumerate(rows):
@@ -97,7 +104,7 @@ def verify_history(output, spacing, rows):
         write_json(output / f"history-iuc-{row['iuc']}.json", row)
 
 
-def run(spacing, output, binary, history=False):
+def run(spacing: int, output: Path, binary: Path, history: bool = False) -> None:
     """Exercise the actual Qt desktop and preserve per-run receiver reports and screenshot receipts."""
     profiles = {row["iuc"]: row for row in read(FIXTURE_RESULTS) if row["spacing_khz"] == spacing}
     reference = read(MEASUREMENTS / f"{spacing}khz/provenance.json")["readings_db"]

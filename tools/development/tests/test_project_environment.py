@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Exercise real environment registration only inside disposable user homes."""
+from __future__ import annotations
 import os
 from pathlib import Path
 import shutil
@@ -20,7 +21,7 @@ SCRIPT = Path(__file__).resolve().parents[1] / 'project_environment.py'
 class ProjectEnvironmentTests(unittest.TestCase):
     """Cover actual startup loading, preservation and rejected registration."""
 
-    def setUp(self):
+    def setUp(self) -> None:
         """Isolate all exports, startup files, backups and side-effect probes."""
         self.area = tempfile.TemporaryDirectory()
         self.addCleanup(self.area.cleanup)
@@ -36,19 +37,19 @@ class ProjectEnvironmentTests(unittest.TestCase):
         self.env.pop('WIDGET_PROJECT_ROOT', None)
         self.destination = self.home / '.config/project-env/widget.sh'
 
-    def invoke(self, *arguments, project=None):
+    def invoke(self, *arguments: str | Path, project: Path | None = None) -> subprocess.CompletedProcess[str]:
         """Run the standalone CLI from outside its configured checkout."""
         return subprocess.run([sys.executable, '-B', str(SCRIPT), '--project-id', 'widget',
                                '--variable', 'WIDGET_PROJECT_ROOT', '--root', str(project or self.project),
                                *arguments], cwd=self.base, env=self.env, capture_output=True, text=True, encoding='utf-8')
 
-    def snapshot(self):
+    def snapshot(self) -> dict[str, tuple[int, bytes | None]]:
         """Include hidden files and metadata so inspection cannot create artifacts."""
         return {str(path.relative_to(self.home)): (path.stat().st_mtime_ns,
                 path.read_bytes() if path.is_file() else None)
                 for path in self.home.rglob('*')}
 
-    def test_public_installer_registration_needs_no_toolchains(self):
+    def test_public_installer_registration_needs_no_toolchains(self) -> None:
         """The actual dispatcher registers from another cwd without setup work."""
         repository = SCRIPT.parents[2]
         shutil.copy2(repository / 'install.sh', self.project / 'install.sh')
@@ -74,7 +75,7 @@ class ProjectEnvironmentTests(unittest.TestCase):
             self.assertEqual(rejected.returncode, 2)
             self.assertEqual(self.snapshot(), before)
 
-    def test_preview_check_and_bad_arguments_do_not_write(self):
+    def test_preview_check_and_bad_arguments_do_not_write(self) -> None:
         """Inspection and rejected arguments leave the complete home unchanged."""
         before = self.snapshot()
         self.assertEqual(self.invoke('--dry-run').returncode, 0)
@@ -83,7 +84,7 @@ class ProjectEnvironmentTests(unittest.TestCase):
         self.assertEqual(self.invoke('--unknown').returncode, 2)
         self.assertEqual(before, self.snapshot())
 
-    def test_registration_is_idempotent_and_preserves_original_bytes(self):
+    def test_registration_is_idempotent_and_preserves_original_bytes(self) -> None:
         """Keep original text and permissions; retries create no duplicate backups."""
         original = b'# Personal settings\r\nexport PERSONAL_TEST=yes\n'
         startup = self.home / '.bashrc'
@@ -101,7 +102,7 @@ class ProjectEnvironmentTests(unittest.TestCase):
         self.assertEqual(self.invoke('--check').returncode, 0)
         self.assertEqual(self.snapshot(), before)
 
-    def test_login_and_interactive_bash_load_the_root(self):
+    def test_login_and_interactive_bash_load_the_root(self) -> None:
         """Both startup entry points expose the export in new real Bash processes."""
         self.assertEqual(self.invoke().returncode, 0)
         for arguments in (['--noprofile', '-ic'], ['-lc']):
@@ -110,7 +111,7 @@ class ProjectEnvironmentTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(result.stdout.splitlines()[-1], 'ROOT_TEST=' + str(self.project))
 
-    def test_first_login_file_and_multiple_projects_are_independent(self):
+    def test_first_login_file_and_multiple_projects_are_independent(self) -> None:
         """Respect Bash login precedence and retain the other project's hook."""
         preferred = self.home / '.bash_profile'
         preferred.write_text('# Preferred login startup\n', encoding='utf-8')
@@ -127,7 +128,7 @@ class ProjectEnvironmentTests(unittest.TestCase):
         self.assertEqual(text.count('# >>> project-env:widget >>>'), 1)
         self.assertEqual(text.count('# >>> project-env:gadget >>>'), 1)
 
-    def test_concurrent_registration_refuses_to_overwrite_startup(self):
+    def test_concurrent_registration_refuses_to_overwrite_startup(self) -> None:
         """A real shared user lock prevents competing project updates."""
         import fcntl
         self.assertEqual(self.invoke().returncode, 0)
@@ -137,7 +138,7 @@ class ProjectEnvironmentTests(unittest.TestCase):
             self.assertEqual(self.invoke().returncode, 2)
             self.assertEqual(self.snapshot(), before)
 
-    def test_conflicting_checkout_requires_explicit_replacement(self):
+    def test_conflicting_checkout_requires_explicit_replacement(self) -> None:
         """A second checkout never silently captures an existing variable."""
         self.assertEqual(self.invoke().returncode, 0)
         other = self.base / 'other checkout'
@@ -149,7 +150,7 @@ class ProjectEnvironmentTests(unittest.TestCase):
         self.assertEqual(self.invoke('--replace', project=other).returncode, 0)
         self.assertIn(str(other), self.destination.read_text(encoding='utf-8'))
 
-    def test_shell_metacharacters_are_quoted_without_execution(self):
+    def test_shell_metacharacters_are_quoted_without_execution(self) -> None:
         """A valid checkout spelling cannot turn a generated export into commands."""
         special = self.base / "widget's $(touch PWNED) `id`; export INJECTED=yes"
         special.mkdir()
@@ -163,7 +164,7 @@ class ProjectEnvironmentTests(unittest.TestCase):
         self.assertEqual(result.stdout, str(special))
         self.assertFalse((self.base / 'PWNED').exists())
 
-    def test_redirected_startup_and_modified_exports_are_refused(self):
+    def test_redirected_startup_and_modified_exports_are_refused(self) -> None:
         """Preflight completes before writes and never replaces user-owned edits."""
         outside = self.base / 'personal-settings'
         outside.write_text('# Retain\n', encoding='utf-8')
@@ -179,7 +180,7 @@ class ProjectEnvironmentTests(unittest.TestCase):
         self.assertEqual(self.invoke('--replace').returncode, 2)
         self.assertEqual(before, self.snapshot())
 
-    def test_ambiguous_blocks_and_invalid_identifiers_are_refused(self):
+    def test_ambiguous_blocks_and_invalid_identifiers_are_refused(self) -> None:
         """Malformed markers or shell identifiers cannot produce a partial setup."""
         (self.home / '.profile').write_text('# >>> project-env:widget >>>\n', encoding='utf-8')
         before = self.snapshot()

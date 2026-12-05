@@ -3,6 +3,7 @@
 """Native capture-source JSON parity over existing literal upstream vectors."""
 from __future__ import annotations
 
+from merlin.types import JsonValue
 import hashlib
 import importlib
 import json
@@ -42,7 +43,7 @@ def literal_source(case: tuple[str, str, str, str]) -> bytes:
     return bytes.fromhex((FIXTURE_ROOT / case[3]).read_text())
 
 
-def envelope(kind: str, source: bytes) -> dict:
+def envelope(kind: str, source: bytes) -> dict[str, JsonValue]:
     """Construct an independent transport expectation; no capture decoding occurs."""
     return {
         "format": SOURCE_FORMAT,
@@ -54,13 +55,14 @@ def envelope(kind: str, source: bytes) -> dict:
     }
 
 
-def encode(value: dict) -> bytes:
+def encode(value: dict[str, JsonValue]) -> bytes:
     """Encode test transport without relying on the production source exporter."""
     return json.dumps(value, separators=(",", ":")).encode("utf-8")
 
 
 class CaptureSourceJsonTests(unittest.TestCase):
-    def assert_source_error(self, capture_type, document, code, field) -> None:
+    """Round-trip source JSON while preserving native capture errors and original bytes."""
+    def assert_source_error(self, capture_type: type[upstream.UcdCapture | upstream.RxmerCapture | upstream.PreEqCapture], document: bytes, code: str, field: str) -> None:
         """Check shared categories and root envelope offsets, never message text."""
         with self.assertRaises(upstream.ApiError) as rejected:
             capture_type.from_source_json(document)

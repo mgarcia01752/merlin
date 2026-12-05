@@ -10,7 +10,7 @@ from pathlib import Path
 from common import ROOT, version
 
 
-def render(repository, tag):
+def render(repository: str, tag: str) -> str:
     """Render desktop/CLI instructions against the exact repository/version tag.
 
     Args:

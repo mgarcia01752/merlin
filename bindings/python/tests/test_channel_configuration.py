@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Installed native configured-channel previews retain authoritative transfer and input H."""
+from __future__ import annotations
 import json
 from pathlib import Path
 import unittest
@@ -13,12 +14,15 @@ import merlin.downstream as m
 FIXTURES = Path(__file__).resolve().parents[3] / 'examples/measurements/downstream/single-channel'
 
 
-def profile():
+def profile() -> m.DPD:
+    """Load the downstream profile used to admit the channel under test."""
     return m.DPD.from_file(FIXTURES / 'modulation_profile.json', m.ProfileId(0))
 
 
 class ChannelConfigurationTests(unittest.TestCase):
-    def test_default_unity_is_bounded_original_grid_and_before_receiver(self):
+    """Verify channel settings against known gains, reference planes and original capture identity."""
+    def test_default_unity_is_bounded_original_grid_and_before_receiver(self) -> None:
+        """Project the unity response on the original grid at the configured channel plane."""
         geometry, dpd, channel = m.TransmissionConfiguration(), profile(), m.ChannelConfiguration()
         preview = channel.preview(geometry, dpd)
         self.assertEqual(preview['reference_plane'], 'configured_transfer_before_receiver')
@@ -37,7 +41,8 @@ class ChannelConfigurationTests(unittest.TestCase):
         del channel, dpd
         self.assertEqual(preview['profile_id'], 0)
 
-    def test_literal_tilt_conditioning_endpoint_gains_and_electrical_reference(self):
+    def test_literal_tilt_conditioning_endpoint_gains_and_electrical_reference(self) -> None:
+        """Verify endpoint gains and electrical reference for a known tilt."""
         channel = m.ChannelConfiguration.from_json(json.dumps({
             'additional_loss': {'mode': 'manual', 'tilt_db': -6},
             'power': {'amplifier_gain_db': 6, 'attenuation_db': 2},
@@ -52,7 +57,8 @@ class ChannelConfigurationTests(unittest.TestCase):
         self.assertAlmostEqual(calibrated.power_reference['millivolts_squared_per_unit'], 34.13333333333333, places=9)
         self.assertAlmostEqual(calibrated.power_reference['receiver_noise_power'], 0.0006, places=9)
 
-    def test_raw_source_id_and_actual_echo_coefficients_preserve_inputs(self):
+    def test_raw_source_id_and_actual_echo_coefficients_preserve_inputs(self) -> None:
+        """Preserve capture identity and original coefficients through echo inspection."""
         original = json.loads((FIXTURES / 'modulation_profile.json').read_bytes())
         original['profiles'][0]['profile_id'] = 200
         capture = m.ProfileCapture.from_bytes('original', json.dumps(original).encode())
@@ -72,7 +78,8 @@ class ChannelConfigurationTests(unittest.TestCase):
             echo.preview(geometry, profile(), response, m.AssociationTolerance(90000))
         self.assertEqual(response.provenance, before)
 
-    def test_bad_fields_parameters_epoch_identity_and_limits_leave_state_unchanged(self):
+    def test_bad_fields_parameters_epoch_identity_and_limits_leave_state_unchanged(self) -> None:
+        """Leave accepted channel settings intact after failed validation."""
         for data in [b'{bad', b'{"unknown":1}', b' ' * 65537,
                      b'{"power":{"amplifier_gain_db":61}}', b'{"filter":{"mode":"echoes","paths":[]}}']:
             with self.assertRaises(m.ApiError):

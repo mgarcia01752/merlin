@@ -13,7 +13,9 @@ from test_profile_capture import source
 
 
 class MeasuredInputViewTests(unittest.TestCase):
-    def test_unity_keeps_raw_source_ids_projection_values_and_independent_owned_views(self):
+    """Inspect measured inputs through the installed downstream projection API."""
+    def test_unity_keeps_raw_source_ids_projection_values_and_independent_owned_views(self) -> None:
+        """Keep original source IDs and independent projection copies for unity response."""
         original = source()
         capture = m.ProfileCapture.from_bytes('original-source', original)
         before = capture.metadata
@@ -38,7 +40,8 @@ class MeasuredInputViewTests(unittest.TestCase):
         del capture
         self.assertEqual(retained['grid']['sample_count'], 4)
 
-    def test_unity_rejects_invalid_conversions_identity_and_viewports(self):
+    def test_unity_rejects_invalid_conversions_identity_and_viewports(self) -> None:
+        """Reject mismatched identities, unsupported conversions and invalid viewports."""
         capture = m.ProfileCapture.from_bytes('source', source())
         for value in [-1, 256]:
             with self.assertRaises(OverflowError):
@@ -57,7 +60,8 @@ class MeasuredInputViewTests(unittest.TestCase):
         self.assertEqual((zoom['start'], zoom['count'], zoom['total']), (1, 2, 4))
         self.assertEqual(capture.unity_response_preview(200, start=1000)['view']['start'], 0)
 
-    def test_limits_preserve_all_existing_domains_and_return_independent_dictionaries(self):
+    def test_limits_preserve_all_existing_domains_and_return_independent_dictionaries(self) -> None:
+        """Return independently owned dictionaries with the original engineering limits."""
         expected = dict(minimum_mer_db=-30.0, maximum_mer_db=120.0, maximum_captures=256,
                         maximum_values=4000000, maximum_value_edits=32,
                         maximum_random_standard_deviation_db=20.0,
@@ -70,7 +74,8 @@ class MeasuredInputViewTests(unittest.TestCase):
         self.assertEqual(m.RxMerDesign.limits(), expected)
 
     @unittest.skipUnless(os.environ.get('MERLIN_MEASURED_INPUT_VIEW_REFERENCE'), 'Direct Rust process reference required')
-    def test_all_unity_fields_and_limits_match_separate_public_rust_process(self):
+    def test_all_unity_fields_and_limits_match_separate_public_rust_process(self) -> None:
+        """Compare unity response fields and reported limits with the public Rust API."""
         root = Path(__file__).resolve().parents[3]
         capture = m.ProfileCapture.from_bytes('source', (root / 'examples/measurements/downstream/single-channel/modulation_profile.json').read_bytes())
         actual = dict(unity={metric: capture.unity_response_preview(0, metric)

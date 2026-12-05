@@ -3,6 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Complete raw catalogs and atomic bounded admission before independently controlled runs."""
+from __future__ import annotations
+from collections.abc import Iterable
 import copy
 import hashlib
 import json
@@ -30,7 +32,7 @@ PARITY_RELATIVE_TOLERANCE = 1e-10
 PARITY_ABSOLUTE_TOLERANCE = 1e-10
 
 
-def catalog(ids):
+def catalog(ids: Iterable[int]) -> tuple[m.ProfileCapture, bytes]:
     """Clone one original supported loading with explicit source IDs and unchanged physical roles."""
     document = json.loads((FIXTURES / 'modulation_profile.json').read_bytes())
     template = next(profile for profile in document['profiles'] if profile['profile_id'] == 0)
@@ -45,13 +47,15 @@ def catalog(ids):
     return m.ProfileCapture.from_bytes('sweep-catalog', data), data
 
 
-def prepared():
+def prepared() -> m.FullLoopRequest:
     """Return an accepted request with the same explicit retained-stage policy as Rust."""
     return m.Simulation.prepare_full_loop(*inputs(), options=options()).with_observations(m.FullLoopObservationPolicy())
 
 
 class FullLoopSweepTests(unittest.TestCase):
-    def test_mixed_catalog_preserves_raw_ids_exact_originals_and_checked_run_loading(self):
+    """Prepare and execute profile sweeps over mixed downstream catalog entries."""
+    def test_mixed_catalog_preserves_raw_ids_exact_originals_and_checked_run_loading(self) -> None:
+        """Preserve raw profile IDs and original inputs throughout catalog selection."""
         capture, original = catalog([INSPECTION_ONLY_SOURCE_ID, SELECTED_SOURCE_ID, 0, OTHER_CAPTURED_SOURCE_ID])
         profile = capture.simulation_profile(m.ProfileId(SELECTED_SOURCE_ID))
         self.assertEqual(capture.profile_ids, (0, OTHER_CAPTURED_SOURCE_ID, SELECTED_SOURCE_ID, INSPECTION_ONLY_SOURCE_ID))
@@ -67,7 +71,8 @@ class FullLoopSweepTests(unittest.TestCase):
         with self.assertRaises(m.ApiError):
             m.DPD.from_bytes('legacy', original, m.ProfileId(0))
 
-    def test_selection_preflight_bounds_owned_info_and_independent_complete_cancelled_runs(self):
+    def test_selection_preflight_bounds_owned_info_and_independent_complete_cancelled_runs(self) -> None:
+        """Bound the sweep before execution and retain independent outcomes for each run."""
         capture, _ = catalog([SELECTED_SOURCE_ID, OTHER_CAPTURED_SOURCE_ID, 0])
         base = prepared()
         plan = m.FullLoopSweepPlan(base, capture, 'selected', [SELECTED_SOURCE_ID, 0])
@@ -111,7 +116,8 @@ class FullLoopSweepTests(unittest.TestCase):
                          [0, OTHER_CAPTURED_SOURCE_ID, SELECTED_SOURCE_ID])
 
     @unittest.skipUnless(os.environ.get('MERLIN_FULL_LOOP_PARITY'), 'Direct Rust process reference required')
-    def test_separate_rust_process_sweep_info_original_profile_ids_and_actual_science_match(self):
+    def test_separate_rust_process_sweep_info_original_profile_ids_and_actual_science_match(self) -> None:
+        """Compare sweep metadata, source IDs and scientific results with Rust."""
         capture, _ = catalog([SELECTED_SOURCE_ID, OTHER_CAPTURED_SOURCE_ID, 0])
         plan = m.FullLoopSweepPlan(prepared(), capture, 'selected', [SELECTED_SOURCE_ID, 0])
         reference = json.loads(Path(os.environ['MERLIN_FULL_LOOP_PARITY']).read_text())['sweep']
@@ -122,16 +128,20 @@ class FullLoopSweepTests(unittest.TestCase):
             actual['results'].append({'profile_id': output.input_summary()['profile_id'],
                                       'status': report['status'], 'summary': report['summary']})
 
-        def compare(actual_value, expected_value):
+        def compare(actual_value: object, expected_value: object) -> None:
+            """Check nested profile sweep values against the Rust reference."""
             if isinstance(expected_value, dict):
+                assert isinstance(actual_value, dict)
                 self.assertEqual(actual_value.keys(), expected_value.keys())
                 for key in expected_value:
                     compare(actual_value[key], expected_value[key])
             elif isinstance(expected_value, list):
+                assert isinstance(actual_value, list)
                 self.assertEqual(len(actual_value), len(expected_value))
                 for actual_item, expected_item in zip(actual_value, expected_value):
                     compare(actual_item, expected_item)
             elif isinstance(expected_value, float):
+                assert isinstance(actual_value, (float, int))
                 self.assertTrue(math.isclose(actual_value, expected_value,
                                             rel_tol=PARITY_RELATIVE_TOLERANCE,
                                             abs_tol=PARITY_ABSOLUTE_TOLERANCE), (actual_value, expected_value))

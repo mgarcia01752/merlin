@@ -724,11 +724,11 @@ workbench compatibility remain unchanged.
 [Docstrings](../../../requirements.md#req-py-docstrings-01) ·
 [IUC history task](../../checklist.md#task-py-types-01) · [Repository adoption task](../../checklist.md#task-py-types-02).
 
-The [current stub](../../../../bindings/python/python/merlin/upstream.pyi) gives
-`IucPerformanceHistory` plain integer parameters, anonymous pair keys and bare
-dictionary results. The [binding](../../../../bindings/python/src/upstream/iuc_history.rs)
+The [directional stub](../../../../bindings/python/python/merlin/upstream.pyi) describes
+`IucPerformanceHistory` using distinct session and execution identities, ordered
+pair keys and typed records. The [binding](../../../../bindings/python/src/upstream/iuc_history.rs)
 returns a list of tuples from `entries()` and owned dictionaries from `entry()`
-and `compare()`. The following types are planned for the importable `merlin.types` module.
+and `compare()`. The [merlin.types module](../../../../bindings/python/python/merlin/types.py) owns these definitions.
 
 | Python operation | Contract to verify |
 | --- | --- |
@@ -742,10 +742,26 @@ unknown result field in strict checker fixtures. Compare installed-wheel records
 with native results, including nullable fields, nested carriers and independent
 copies. For PY-TYPES-02, inventory the remaining first-party package, tool, test
 and example declarations, then record the static and runtime checks for each
-affected consumer. Both implementation gates are open.
+affected consumer. The [execution record](validation.md#python-type-adoption) tracks coverage.
 
 For docstring acceptance, verify the history entry lookup and retained-byte
 property on the installed native class against the [binding](../../../../bindings/python/src/upstream/iuc_history.rs).
 Include a private helper, an async function, a property and a test case in the
 source-audit fixtures. A fixture with only a leading comment or an empty string
 must fail. A documented implementation with a signature-only stub must pass.
+
+Use the same [domain type module](../../../../bindings/python/python/merlin/types.py)
+for named records returned by the downstream, upstream and shared stubs. A
+physical layout retains its resource roles and optional fields. A received QAM
+sample retains its I/Q reference plane and native match information. JSON accepted
+from external callers remains an input boundary. Tool-only receipt and discovery
+types live with their validators so development scripts run without the wheel.
+
+The [source audit](../../../../tools/validation/python_style.py) checks declarations
+in first-party implementations and stubs, including new files. The
+[pinned strict checker](../../../../tools/python/typing-requirements.txt) also
+checks [public declarations, examples and deliberate consumer errors](../../../../tools/python/mypy-public.ini).
+Request properties follow the PyO3 setter declarations. Check valid downstream
+option writes and invalid assignments with the [strict assignment fixture](../../../../bindings/python/tests/downstream_options_typing.py).
+Installed tests reconcile field names and values with real direction-specific
+records. These checks measure different parts of the adoption task.

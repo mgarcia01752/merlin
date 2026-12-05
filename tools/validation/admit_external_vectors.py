@@ -4,6 +4,8 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Admit independent vector provenance/hashes; this does not execute a PHY comparison."""
+from __future__ import annotations
+from audit_types import JsonRecord
 import argparse
 import hashlib
 import json
@@ -15,7 +17,8 @@ MAX_MANIFEST_BYTES = 1024 * 1024
 MAX_VECTOR_FILE_BYTES = 64 * 1024 * 1024
 
 
-def admit(path):
+def admit(path: Path) -> JsonRecord:
+    """Validate manifest identities and hashes before admitting independent vector files."""
     path = path.resolve(strict=True)
     if path.stat().st_size > MAX_MANIFEST_BYTES:
         raise ValueError("External vector manifest exceeds1MiB")

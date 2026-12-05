@@ -50,7 +50,8 @@ CONTROL_DEADLINE_SECONDS = 10
 CONTROL_POLL_SECONDS = 0.001
 
 
-def configured(spacing=50, options=None, channel=None):
+def configured(spacing: int = 50, options: u.ExperimentOptions | None = None,
+               channel: u.ChannelConfig | None = None) -> u.Simulation:
     """Admit labelled original fixture settings; Rust owns every scientific operation."""
     width, pattern = {
         50: (MINISLOT_50KHZ_CARRIERS, FIRST_50KHZ_PILOT_PATTERN),
@@ -70,7 +71,9 @@ def configured(spacing=50, options=None, channel=None):
 
 
 class UpstreamRecoveryViews(unittest.TestCase):
-    def test_actual_original_shortening_source_offsets_owned_decisions_and_exact_defaults(self):
+    """Check upstream verification, completed codeword pages and partial recovery."""
+    def test_actual_original_shortening_source_offsets_owned_decisions_and_exact_defaults(self) -> None:
+        """Preserve shortened-word positions and source offsets in owned decision pages."""
         signature = inspect.signature(u.BatchReport.fec_words)
         self.assertEqual(signature.parameters['maximum_words'].default, EXPECTED_FIRST_PAGE_WORDS)
         self.assertEqual(signature.parameters['max_decision_bits'].default, EXPECTED_MAX_DECISION_BITS)
@@ -106,7 +109,8 @@ class UpstreamRecoveryViews(unittest.TestCase):
         self.assertEqual(page['words'][0]['source_start_bit'], EXPECTED_NEXT_GRANT_SOURCE_START)
         self.assertEqual(page['copied_decision_bits'], EXPECTED_FIRST_WORD_COPY_BITS)
 
-    def test_bounds_continuations_end_positions_and_scalar_totals_are_independent_of_pages(self):
+    def test_bounds_continuations_end_positions_and_scalar_totals_are_independent_of_pages(self) -> None:
+        """Keep aggregate word totals independent of pagination and continuation cursors."""
         for spacing in [50, 25]:
             report = configured(spacing).run()
             summary, verification = report.fec_summary(), report.verification()
@@ -129,7 +133,8 @@ class UpstreamRecoveryViews(unittest.TestCase):
             self.assertEqual(report.fec_summary(), summary)
             self.assertEqual(report.verification(), verification)
 
-    def test_precancel_and_actual_destructive_channel_preserve_unavailable_and_failed_outcomes(self):
+    def test_precancel_and_actual_destructive_channel_preserve_unavailable_and_failed_outcomes(self) -> None:
+        """Distinguish a precancelled run from completed decoding on a destructive channel."""
         simulation = configured()
         control = u.RunControl()
         control.cancel()
@@ -153,13 +158,15 @@ class UpstreamRecoveryViews(unittest.TestCase):
         self.assertEqual(report.fec_words()['words'][0]['word'],
                          json.loads(report.to_json())['grants'][0]['words'][0])
 
-    def test_actual_cancellation_retains_completed_words_and_source_coverage(self):
+    def test_actual_cancellation_retains_completed_words_and_source_coverage(self) -> None:
+        """Keep completed words and compared-bit coverage after in-flight cancellation."""
         simulation = configured(options=u.ExperimentOptions(grants=CONTROL_GRANTS,
                                                             chunk_samples=CONTROL_CHUNK_SAMPLES))
         control = u.RunControl()
         outputs, failures = [], []
 
-        def run():
+        def run() -> None:
+            """Retain the partial report or exception after in-flight cancellation."""
             try:
                 outputs.append(simulation.run_with_control(control))
             except BaseException as cause:
@@ -188,7 +195,8 @@ class UpstreamRecoveryViews(unittest.TestCase):
         self.assertTrue(report.fec_words()['words'])
 
     @unittest.skipUnless(os.environ.get('MERLIN_UPSTREAM_RUST_RECOVERY_JSON'), 'Direct Rust recovery reference required')
-    def test_separate_rust_process_actual_views_match_both_numerologies(self):
+    def test_separate_rust_process_actual_views_match_both_numerologies(self) -> None:
+        """Compare verification and paginated decoder results at both spacings with Rust."""
         references = json.loads(Path(os.environ['MERLIN_UPSTREAM_RUST_RECOVERY_JSON']).read_text())
         for spacing, expected in zip([50, 25], references):
             report = configured(spacing).run()

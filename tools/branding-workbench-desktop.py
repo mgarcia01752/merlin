@@ -9,7 +9,7 @@ from pathlib import Path
 import shlex
 
 
-def main():
+def main() -> None:
     """Write a launcher and desktop entry under local/workbench for this checkout.
 
     Uses QT_SDK_DIR or the project-local Qt SDK. No system files are changed.

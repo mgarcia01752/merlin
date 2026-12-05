@@ -4,6 +4,8 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Desktop MSI identity, safety, shortcuts and native runtime staging contracts."""
+from __future__ import annotations
+from collections.abc import Sequence
 import hashlib
 import json
 import os
@@ -25,7 +27,8 @@ NAMESPACE = {'w': NS}
 
 
 class WindowsDesktopTests(unittest.TestCase):
-    def test_installer_job_reuses_the_checksummed_release_artifact(self):
+    """Check Windows desktop installer authoring and staged payload behavior."""
+    def test_installer_job_reuses_the_checksummed_release_artifact(self) -> None:
         """Exercise the workflow handoff and reject changed MSI bytes before installation."""
         workflow = (ROOT / '.github/workflows/ci.yml').read_text()
         sections = re.split(r'^  ([\w-]+):\s*$', workflow.split('\njobs:\n', 1)[1], flags=re.M)
@@ -68,7 +71,7 @@ class WindowsDesktopTests(unittest.TestCase):
             subprocess.run(verify, cwd=root, check=True)
             self.assertEqual((destination / name).read_bytes(), contents)
 
-    def test_stable_components_upgrade_icon_and_unchecked_shortcut(self):
+    def test_stable_components_upgrade_icon_and_unchecked_shortcut(self) -> None:
         """Adding a file must not change identities for existing installed paths."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -103,7 +106,7 @@ class WindowsDesktopTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 author(payload, first, '0.2.0')
 
-    def test_invalid_msi_versions_case_collisions_and_existing_output_reject(self):
+    def test_invalid_msi_versions_case_collisions_and_existing_output_reject(self) -> None:
         """Unsafe versions/Windows filename aliases cannot become an MSI payload."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -121,7 +124,7 @@ class WindowsDesktopTests(unittest.TestCase):
                 package(root / 'missing', root / 'sdk', root / 'crt', root)
             self.assertEqual(sentinel.read_bytes(), b'keep')
 
-    def test_native_payload_deploys_qml_crt_notices_and_only_desktop_asset(self):
+    def test_native_payload_deploys_qml_crt_notices_and_only_desktop_asset(self) -> None:
         """Mock only native tools; execute the real authoring/staging pipeline."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -133,7 +136,8 @@ class WindowsDesktopTests(unittest.TestCase):
                 (crt / name).write_bytes(b'CRT fixture')
             output = root / 'assets'
             calls = []
-            def run(arguments, **kwargs):
+            def run(arguments: Sequence[str | Path], **kwargs: object) -> None:
+                """Record the simulated packaging command used by the Windows desktop test."""
                 calls.append(arguments)
                 if str(arguments[0]).endswith('windeployqt.exe'):
                     stage = Path(arguments[-1]).parent
@@ -143,9 +147,11 @@ class WindowsDesktopTests(unittest.TestCase):
                         path.write_bytes(b'Qt fixture')
                 if str(arguments[0]).endswith('light.exe'):
                     Path(arguments[arguments.index('-out') + 1]).write_bytes(b'MSI fixture')
-            def populate(stage):
+            def populate(stage: Path) -> None:
+                """Populate the mock desktop staging directory for installer verification."""
                 (stage / 'notices').mkdir()
-            def check_output(arguments, **kwargs):
+            def check_output(arguments: Sequence[str | Path], **kwargs: object) -> str:
+                """Return the fixture tool output requested by the Windows packaging helper."""
                 return '6.8.3\n' if '-query' in arguments else f'MERLIN {__import__("common").version()}\n'
             with patch('windows_desktop.platform.system', return_value='Windows'), \
                     patch('windows_desktop.platform.machine', return_value='AMD64'), \
@@ -162,7 +168,7 @@ class WindowsDesktopTests(unittest.TestCase):
             smoke.assert_called_once()
             self.assertIn(hashlib.sha256(artifact.read_bytes()).hexdigest(), (output / 'SHA256SUMS').read_text())
 
-    def test_smoke_uses_windows_environment_keys_and_rejects_qml_errors(self):
+    def test_smoke_uses_windows_environment_keys_and_rejects_qml_errors(self) -> None:
         """Windows environment copies uppercase keys; SDK paths cannot leak in."""
         with tempfile.TemporaryDirectory() as directory:
             payload = Path(directory)
@@ -198,7 +204,7 @@ class WindowsDesktopTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     smoke(payload)
 
-    def test_branding_formats_sizes_and_source_provenance(self):
+    def test_branding_formats_sizes_and_source_provenance(self) -> None:
         """Installer assets have the exact native dimensions and verified origin."""
         data = (ARTWORK / 'merlin.ico').read_bytes()
         reserved, kind, count = struct.unpack_from('<HHH', data)

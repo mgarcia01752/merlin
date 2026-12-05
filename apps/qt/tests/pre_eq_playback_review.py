@@ -1,6 +1,7 @@
 # Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: GPL-3.0-only
 """Use a new private output directory inside the repository for this native review."""
+from __future__ import annotations
 import argparse
 import json
 import os
@@ -12,7 +13,8 @@ UPSTREAM = ROOT / "examples/workbench/upstream"
 BINARY = ROOT / "apps/qt/target/release/merlin-qt"
 
 
-def run(output, case, project, mismatch, saved):
+def run(output: Path, case: str, project: Path, mismatch: Path, saved: Path) -> None:
+    """Exercise the selected Pre-Eq playback case and retain the native evidence."""
     directory = output / case
     directory.mkdir()
     command = [BINARY, "--execution-review", case, directory / "correction.png"]
@@ -33,7 +35,8 @@ def run(output, case, project, mismatch, saved):
             raise RuntimeError(f"Native review failed. See {directory / 'native.log'}")
 
 
-def main():
+def main() -> None:
+    """Select a playback scenario and output directory from the command line."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     output = parser.parse_args().output.resolve()

@@ -8,6 +8,8 @@ processes and symlink-resistant removal. No installation, network or elevation.
 """
 from __future__ import annotations
 
+from collections.abc import Iterable, Iterator, Sequence
+from typing import Literal, NoReturn, TextIO, TypeAlias, TypedDict
 import argparse
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -20,6 +22,60 @@ import stat
 import subprocess
 import sys
 import time
+
+
+# Linux device and inode captured before removal to detect a replaced directory.
+DirectoryIdentity: TypeAlias = tuple[int, int]
+
+
+class FilesystemUsage(TypedDict):
+    """Byte counts returned by disk_usage for a single filesystem."""
+
+    total: int
+    used: int
+    free: int
+
+
+class CleanupCandidate(TypedDict):
+    """An admitted cache and the allocated bytes reclaimable from it."""
+
+    path: str
+    kind: str
+    allocated_bytes: int
+
+
+class SkippedCache(TypedDict):
+    """Cache path and the safety check that excluded it."""
+
+    path: str
+    reason: str
+
+
+class _CleanupRecord(TypedDict):
+    """Fields present even if inspection fails before cache discovery."""
+
+    schema_version: int
+    mode: Literal["apply", "preview"]
+    status: Literal["starting", "applying", "completed", "interrupted", "failed"]
+    attempted: list[str]
+    removed: list[str]
+    candidates: list[CleanupCandidate]
+    skipped: list[SkippedCache]
+
+
+class CleanupReport(_CleanupRecord, total=False):
+    """Optional measurements and verification evidence collected as cleanup proceeds."""
+
+    protected_session_helpers_excluded: list[int]
+    planned_allocated_bytes: int
+    disk_before: dict[int, FilesystemUsage]
+    disk_after: dict[int, FilesystemUsage]
+    free_space_change_bytes_by_device: dict[int, int]
+    repository_fingerprints: dict[str, str]
+    retained_file_hashes_verified: int
+    finished_utc: str
+    error: str
+
 
 REPORT_SCHEMA_VERSION = 1
 INTERRUPTED_EXIT_STATUS = 130  # Conventional shell status for an interrupted command.
@@ -68,12 +124,12 @@ class Processes:
     system_helpers: tuple[int, ...] = ()
 
 
-def _absolute(value):
+def _absolute(value: str | Path) -> Path:
     """Normalize relative spelling without following symlinks."""
     return Path(os.path.abspath(os.path.expanduser(str(value))))
 
 
-def _ordinary_directory(path):
+def _ordinary_directory(path: Path) -> None:
     """Reject redirected, mounted-through-symlink and foreign-owned roots."""
     if path.is_symlink() or path.resolve() != path or not path.is_dir():
         raise CleanupError(f'Not an ordinary directory: {path}')
@@ -81,7 +137,7 @@ def _ordinary_directory(path):
         raise CleanupError(f'Directory is not owned by this user: {path}')
 
 
-def _git(repository, *arguments, allow_failure=False):
+def _git(repository: Path, *arguments: str, allow_failure: bool = False) -> subprocess.CompletedProcess[bytes]:
     """Read Git without optional index writes, external diffs or fsmonitor hooks."""
     environment = dict(os.environ, GIT_OPTIONAL_LOCKS='0')
     command = ['git', '-C', str(repository), '-c', 'core.fsmonitor=false',
@@ -93,12 +149,13 @@ def _git(repository, *arguments, allow_failure=False):
     return result
 
 
-def _ignored(repository, path):
+def _ignored(repository: Path, path: Path) -> bool:
+    """Ask Git whether this candidate is ignored by its owning repository."""
     return _git(repository, 'check-ignore', '-q', '--', str(path.relative_to(repository)),
                 allow_failure=True).returncode == 0
 
 
-def _hash_file(path):
+def _hash_file(path: Path) -> str:
     """Hash regular bytes or a link's spelling; never follow source symlinks."""
     value = hashlib.sha256()
     if path.is_symlink():
@@ -112,7 +169,7 @@ def _hash_file(path):
     return value.hexdigest()
 
 
-def _git_fingerprint(repository):
+def _git_fingerprint(repository: Path) -> str:
     """Include dirty/index state and all ordinary untracked working content."""
     value = hashlib.sha256()
     commands = [('rev-parse', '--verify', 'HEAD'),
@@ -133,7 +190,7 @@ def _git_fingerprint(repository):
     return value.hexdigest()
 
 
-def _systemd_pam_helper(process):
+def _systemd_pam_helper(process: Path) -> bool:
     """Recognize only the protected PAM child of a trusted systemd user manager.
 
     systemd v249 src/core/execute.c setup_pam forks this wait/close-session
@@ -162,7 +219,7 @@ def _systemd_pam_helper(process):
         return False
 
 
-def _privileged_ssh_helper(process):
+def _privileged_ssh_helper(process: Path) -> bool:
     """Recognize a protected sshd transport child of a root-owned sshd monitor.
 
     User commands run as separate processes and remain subject to inspection.
@@ -183,11 +240,13 @@ def _privileged_ssh_helper(process):
         return False
 
 
-def _processes():
+def _processes() -> Processes:
     """Inspect owner processes; disappearing processes are benign, denied ones are not."""
     if sys.platform != 'linux' or not Path('/proc').is_dir():
         raise CleanupError('Active-use checks require Linux /proc')
-    paths, builders, system_helpers = set(), set(), []
+    paths: set[Path] = set()
+    builders: set[Path] = set()
+    system_helpers: list[int] = []
     for process in Path('/proc').iterdir():
         if not process.name.isdigit() or int(process.name) == os.getpid():
             continue
@@ -225,13 +284,14 @@ def _processes():
     return Processes(frozenset(paths), frozenset(builders), tuple(sorted(system_helpers)))
 
 
-def _overlap(first, second):
+def _overlap(first: Path, second: Path) -> bool:
+    """Check whether either path contains the other."""
     return first.is_relative_to(second) or second.is_relative_to(first)
 
 
-def _keep_paths(values):
+def _keep_paths(values: Iterable[str | Path]) -> list[Path]:
     """Protect both an explicitly kept alias and its actual destination."""
-    result = set()
+    result: set[Path] = set()
     for value in values:
         path = _absolute(value)
         try:
@@ -241,12 +301,12 @@ def _keep_paths(values):
     return sorted(result)
 
 
-def _walk_failure(error):
+def _walk_failure(error: OSError) -> NoReturn:
     """Reject an incomplete traversal instead of silently missing retained files."""
     raise error
 
 
-def _walk(path):
+def _walk(path: Path) -> Iterator[tuple[Path, os.stat_result]]:
     """Bound traversal, reject nested Git/mounts and never follow directory links."""
     device = path.stat().st_dev
     count = 0
@@ -264,7 +324,7 @@ def _walk(path):
             yield entry, metadata
 
 
-def _installed_payload(candidate, entry):
+def _installed_payload(candidate: Candidate, entry: Path) -> bool:
     """Identify regenerable package payload only inside an explicit virtualenv."""
     if candidate.kind != 'virtualenv':
         return False
@@ -272,7 +332,7 @@ def _installed_payload(candidate, entry):
     return bool(parts and parts[0] in ('lib', 'lib64', 'Lib') and 'site-packages' in parts)
 
 
-def _inspect(candidate, keep, processes):
+def _inspect(candidate: Candidate, keep: Sequence[Path], processes: Processes) -> tuple[int, DirectoryIdentity]:
     """Validate one complete candidate; return allocation estimate and inode identity."""
     path = candidate.path
     _ordinary_directory(path)
@@ -299,7 +359,10 @@ def _inspect(candidate, keep, processes):
                   and marker.read_bytes().startswith(CARGO_CACHE_SIGNATURE))
         if not marked and not (target.parent / 'Cargo.toml').is_file():
             raise CleanupError('Cargo target has no cache marker or adjacent manifest')
-        if any(working.is_relative_to(candidate.repository) for working in processes.builders):
+        repository = candidate.repository
+        if repository is None:
+            raise CleanupError('Cargo profile is missing its repository root')
+        if any(working.is_relative_to(repository) for working in processes.builders):
             raise CleanupError('Compiler/build activity in this repository')
     if any(live.is_relative_to(path) for live in processes.paths):
         raise CleanupError('Candidate is used by an active process')
@@ -320,7 +383,8 @@ def _inspect(candidate, keep, processes):
     return allocated, (metadata.st_dev, metadata.st_ino)
 
 
-def _repository(value):
+def _repository(value: str | Path) -> Path:
+    """Resolve and verify a checkout root before discovering its caches."""
     path = _absolute(value)
     _ordinary_directory(path)
     actual = Path(os.fsdecode(_git(path, 'rev-parse', '--show-toplevel').stdout).strip())
@@ -329,20 +393,22 @@ def _repository(value):
     return path
 
 
-def _owner(path, repositories):
+def _owner(path: Path, repositories: Sequence[Path]) -> Path:
+    """Find the most specific requested repository containing the path."""
     owners = [root for root in repositories if path.is_relative_to(root) and path != root]
     if not owners:
         raise CleanupError(f'Path must be inside a named repository: {path}')
     return max(owners, key=lambda root: len(root.parts))
 
 
-def _server_version(path, prefix):
+def _server_version(path: Path, prefix: str) -> bool:
+    """Recognize an installed server directory by its prefix and hexadecimal revision."""
     suffix = path.name.removeprefix(prefix)
     return (path.name == prefix + suffix and len(suffix) == GIT_COMMIT_HEX_LENGTH
             and all(character in '0123456789abcdef' for character in suffix))
 
 
-def _discover(options, repositories, processes):
+def _discover(options: argparse.Namespace, repositories: Sequence[Path], processes: Processes) -> list[Candidate]:
     """Discover only declared cache families; no arbitrary home or temporary wipe."""
     candidates = []
     targets = set()
@@ -350,8 +416,8 @@ def _discover(options, repositories, processes):
         names = list(filter(None, _git(repository, 'ls-files', '-z').stdout.split(b'\0')))
         if len(names) > MAX_SCAN_ENTRIES:
             raise CleanupError('Tracked-file discovery budget exceeded')
-        for name in names:
-            manifest = repository / os.fsdecode(name)
+        for raw_name in names:
+            manifest = repository / os.fsdecode(raw_name)
             if manifest.name == 'Cargo.toml':
                 targets.add((manifest.parent / 'target', repository))
     for value in options.target_dir:
@@ -402,7 +468,7 @@ def _discover(options, repositories, processes):
             if path.exists():
                 candidates.append(Candidate(path, 'user-cache'))
     # Nested declarations must not remove a directory twice.
-    result = []
+    result: list[Candidate] = []
     for candidate in sorted(candidates, key=lambda entry: (len(entry.path.parts), str(entry.path))):
         if not any(candidate.path.is_relative_to(previous.path) for previous in result):
             result.append(candidate)
@@ -410,7 +476,7 @@ def _discover(options, repositories, processes):
 
 
 @contextmanager
-def _cargo_lock(path):
+def _cargo_lock(path: Path | None) -> Iterator[None]:
     """Hold the existing Cargo flock without creating or changing lock-file bytes."""
     if path is None:
         yield
@@ -429,7 +495,7 @@ def _cargo_lock(path):
         os.close(descriptor)
 
 
-def _remove(path, identity):
+def _remove(path: Path, identity: DirectoryIdentity) -> None:
     """Anchor removal to no-follow parent descriptors and the preflight inode."""
     if not shutil.rmtree.avoids_symlink_attacks:
         raise CleanupError('Symlink-resistant directory removal is unavailable')
@@ -448,7 +514,7 @@ def _remove(path, identity):
         os.close(descriptor)
 
 
-def _retained_files(candidates, keep):
+def _retained_files(candidates: Sequence[Candidate], keep: Sequence[Path]) -> dict[str, str]:
     """Fingerprint kept files and ordinary files at Cargo profile roots."""
     paths = {path for path in keep if path.is_file() or path.is_symlink()}
     for parent in {candidate.lock.parent for candidate in candidates if candidate.lock}:
@@ -456,7 +522,8 @@ def _retained_files(candidates, keep):
     return {str(path): _hash_file(path) for path in sorted(paths)}
 
 
-def _verify(repositories, retained):
+def _verify(repositories: dict[str, str], retained: dict[str, str]) -> None:
+    """Compare retained file and repository fingerprints after removal."""
     for repository, expected in repositories.items():
         if _git_fingerprint(Path(repository)) != expected:
             raise CleanupError(f'Git/source state changed: {repository}')
@@ -465,16 +532,19 @@ def _verify(repositories, retained):
             raise CleanupError(f'Retained file changed: {path}')
 
 
-def _disk(paths):
+def _disk(paths: Iterable[Path]) -> dict[int, FilesystemUsage]:
+    """Collect filesystem usage figures for the requested paths."""
     result = {}
     for path in paths:
         device = path.stat().st_dev
         if device not in result:
-            result[device] = dict(zip(('total', 'used', 'free'), shutil.disk_usage(path)))
+            usage = shutil.disk_usage(path)
+            result[device] = FilesystemUsage(total=usage.total, used=usage.used, free=usage.free)
     return result
 
 
-def _parser():
+def _parser() -> argparse.ArgumentParser:
+    """Construct the command-line interface for the guarded cache cleanup."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--repo', action='append', default=[], help='Git root; repeat to opt into more repositories')
     parser.add_argument('--target-dir', action='append', default=[], help='Additional Cargo target inside a named repository')
@@ -489,7 +559,7 @@ def _parser():
     return parser
 
 
-def _write_report(output, report):
+def _write_report(output: TextIO, report: CleanupReport) -> None:
     """Flush the current audit to the file created exclusively by this invocation."""
     output.seek(0)
     json.dump(report, output, indent=2)
@@ -499,7 +569,7 @@ def _write_report(output, report):
     os.fsync(output.fileno())
 
 
-def main(arguments=None):
+def main(arguments: Sequence[str] | None = None) -> int:
     """Run the standalone preview/apply CLI within explicit scopes.
 
     Args:
@@ -512,7 +582,7 @@ def main(arguments=None):
         report/directory is created. No Git mutation, downloads or elevation.
     """
     options = _parser().parse_args(arguments)
-    report = {'schema_version': REPORT_SCHEMA_VERSION, 'mode': 'apply' if options.apply else 'preview',
+    report: CleanupReport = {'schema_version': REPORT_SCHEMA_VERSION, 'mode': 'apply' if options.apply else 'preview',
               'status': 'starting', 'attempted': [], 'removed': [], 'candidates': [], 'skipped': []}
     output = None
     repositories, retained, disk_paths = {}, {}, []

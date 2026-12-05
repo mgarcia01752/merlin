@@ -4,13 +4,14 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Native Debian CLI package; build on the oldest supported Linux baseline."""
+from pathlib import Path
 import shutil
 import subprocess
 from common import architecture, version
 from asset_names import asset_name
 
 
-def build(payload, output, scratch):
+def build(payload: Path, output: Path, scratch: Path) -> None:
     """Build a canonical Ubuntu CLI DEB while preserving merlin-ofdm identity.
 
     payload is the staged CLI tree; output is an owned artifact directory;
