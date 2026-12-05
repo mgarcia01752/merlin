@@ -18,52 +18,34 @@
 [![Ubuntu 22.04+ targets: 22.04, 24.04, 26.04 x64](https://img.shields.io/badge/Ubuntu_LTS-22.04%20%7C%2024.04%20%7C%2026.04-E95420?logo=ubuntu&logoColor=white)](docs/development/native-delivery.md)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-MERLIN is a Rust toolkit for **DOCSIS downstream OFDM and upstream OFDMA PHY
-simulation**. Two independent engines share DSP and FEC infrastructure, with one
-public Rust facade, one native Python distribution and one command-line executable.
-The native Qt workbench opens each direction in its own tab. Each project keeps
-its own inputs, execution settings and results. One simulation runs at a time.
+MERLIN lets DOCSIS engineers test a deployed modulation profile against measured channel conditions and compare it with a candidate from a profile management application (PMA) before changing a live network.
 
-Application source, including the licensed PNM decoder and its tests, lives in
-this checkout. Builds do not require another project repository or private source
-credentials; normal locked registry dependencies and toolchain downloads remain.
-
-Run a synthetic reference or an admitted measurement-driven experiment, then
-compare recovered data with the original source. Inspect actual bit errors,
-decoder decisions, corrections and iteration counts. All signal processing,
-FEC and simulation orchestration run in Rust.
+Two independent Rust engines simulate the physical layer. **Downstream OFDM** sends a waveform from the CMTS through the channel to the cable modem (CM). **Upstream OFDMA** sends a burst from the CM through the channel to the CMTS. Each receiver decodes forward error correction (FEC). An independent comparison with the original payload gives the post-FEC bit error rate (BER) over the bits actually compared.
 
 ## Supported scope
 
-| Direction | Configuration and observations |
-| --- | --- |
-| [Downstream OFDM](docs/user/channel-runner/README.md) | BCH/LDPC, profile-based QAM, interleaving, PLC/NCP and pilots; ideal references or captured RxMER/channel estimates with an applied modulation profile. |
-| [Upstream OFDMA](docs/user/upstream/README.md) | Typed channel, burst-profile and grant configuration; synthetic runs or explicitly associated UCD, RxMER and CM Pre-Eq captures. Normal receiver processing uses received observations. |
+| Single-channel PHY | [Downstream OFDM](docs/user/channel-runner/README.md) | [Upstream OFDMA](docs/user/upstream/README.md) |
+| --- | --- | --- |
+| Configuration and control | Per-subcarrier modulation profile. The CM decodes Physical Link Channel (PLC) messages to acquire configuration and Next Codeword Pointers (NCP) to locate payload words. | The upstream channel descriptor (UCD) defines the channel. A MAP grant selects a burst profile by interval usage code (IUC) and allocates minislots. |
+| Payload coding | BCH and LDPC. Continuous file/PRBS jobs use full words. An [explicit shortened-word waveform experiment](docs/user/qam-processing/waveform.md) exercises shortening at both ends. | Scheduled data uses LDPC with long, medium and short code families. Grant capacity determines full and shortened words. |
+| Interleaving and pilots | Separate time and frequency cell interleavers. Pilot-based receiver modes use received pilots to estimate the channel for equalization. | Joint time-frequency interleaving across allocated resources. The CMTS uses received pilots to estimate and equalize the effective channel. |
+| Verification | Post-decode source comparison, BER, clean/corrected/uncorrectable codewords and LDPC iterations by tested profile. | Independent source comparison, BER over compared meaningful bits, codeword outcomes and LDPC iterations for the transmitted IUC. |
 
-The unified backend has passed its
-[local integration acceptance](docs/development/features/unified-backend/validation.md#int-accept-01-final-backend-acceptance).
-Direction-specific configurations, limits and reports remain distinct. See the
-[downstream support matrix](docs/reference/ofdm-support.md) and
-[upstream measurement contracts](docs/user/upstream/measurements.md) before
-selecting operating modes or combining captures.
+**Downstream measurement inputs.** Profile evaluation needs just two compatible CM Proactive Network Maintenance (PNM) files, **Modulation Profile** and **RxMER** (receive modulation error ratio). An optional **CM Channel Estimation** file supplies the complex response that introduces linear distortion into the waveform. With a flat channel, RxMER still sets the noise. The default receiver equalizes using the supplied response or unity. A second mode estimates the channel from received pilots with simulator-calibrated decoder noise. A third, MERLIN Channel Estimation (MCE), estimates both channel and noise from pilots. [Receiver modes](docs/user/receiver-estimation/modes.md) · [Applied profile transport](docs/user/payload-transport/applied-profiles.md)
 
-Full CMTS MAC services, channel bonding, multi-channel simulation and wider
-upstream acquisition/ranging are outside the accepted scope. Closed-loop results
-describe MERLIN's modeled experiment; they do not establish external modem
-interoperability.
+**Upstream measurement inputs.** Associate the UCD and **CMTS RxMER** with the scheduled modem, carrier grid and capture interval. The measured-RxMER noise model requires unity transmit correction (*C*) and physical channel response (*H*) throughout the run. To study transmit correction, replay **CM Pre-Eq** coefficients at the CM before propagation through *H*. Incremental updates require a known starting bank and a record of when the CM applied them. [Measurement combinations](docs/user/upstream/measurements.md) · [CMTS receiver](docs/user/upstream/receiver.md)
+
+**What a result represents.** Each run models one transmitter and one receiver on one channel, a 1:1 PHY experiment. Compare field observations at the channel and FEC decoder level. Complete CM/CMTS state machines, concurrent channels, bonding, partial service and vendor-specific behavior are outside scope. Quantitative agreement with commercial hardware remains unverified. [Backend validation](docs/development/features/unified-backend/validation.md#int-accept-01-final-backend-acceptance)
 
 <a id="rust-and-python-apis"></a>
 
 ## Get started
 
-**Desktop:** follow the [Ubuntu DEB](docs/user/install/ubuntu-desktop.md) or
-[Windows MSI](docs/user/install/windows.md) guide and choose the matching
-[release assets](https://github.com/mgarcia01752/merlin/releases).
+Install the desktop workbench with the [Ubuntu DEB](docs/user/install/ubuntu-desktop.md) or [Windows MSI](docs/user/install/windows.md) from the [release assets](https://github.com/mgarcia01752/merlin/releases). For the CLI or library, see [Getting started](docs/user/getting-started.md) and the [CLI examples](examples/cli/README.md).
 
-**CLI, Rust and Python:** the [getting-started guide](docs/user/getting-started.md)
-contains runnable commands, namespace imports and links to the detailed API guides.
-Browse the [CLI examples](examples/cli/README.md) and
-[paired Rust/Python examples](examples/api/README.md) for complete workflows.
+Embed the same engines in PMA, PNM or engineering tools through the Rust facade or native Python distribution. Both expose separate downstream and upstream namespaces. [Rust API](docs/reference/public-api.md) · [Python API](docs/user/python/README.md) · [Paired examples](examples/api/README.md) · [Standalone upstream client](docs/user/api/third-party-upstream.md)
+
+RAVEN’s **OFDM Profile Performance** workspace takes downstream modulation-profile and RxMER captures plus optional channel estimation. It runs each selected profile through MERLIN’s Rust engine and reports FEC outcomes, BER and LDPC iterations. [RAVEN](https://github.com/PyPNMApps/raven) · [Profile Performance guide](https://github.com/PyPNMApps/raven/blob/master/docs/ui/measurements/ofdm-profile-performance/README.md)
 
 <a id="workbench-overview"></a>
 <a id="downstream-workbench"></a>
@@ -74,20 +56,13 @@ Browse the [CLI examples](examples/cli/README.md) and
 | :---: | :---: |
 | [<img src="docs/images/workbench/unified-downstream-dark.png" alt="Downstream workspace" width="430">](docs/images/workbench/unified-downstream-dark.png) | [<img src="docs/images/workbench/unified-upstream-dark.png" alt="Upstream workspace" width="430">](docs/images/workbench/unified-upstream-dark.png) |
 
-**Open a saved workbench.** Choose **File → Open** from either tab. On an empty
-tab, **Configure WorkBench → Open Existing…** opens the same file chooser.
-Select a `.merlin.json` project. MERLIN opens it in the matching direction.
+Choose **File → Open** on either tab, or **Configure WorkBench → Open Existing…** on an empty tab. These self-contained projects are ready to run.
 
-| Try a project | Set the run and inspect the result |
+| Downstream example | Upstream examples |
 | --- | --- |
-| [Downstream, single capture](examples/workbench/downstream/single/workbench.merlin.json) | Open **Simulation Setup** beside **Start** to run the configured allocation or request a payload in bits, bytes, KiB or MiB. |
-| Upstream full-width master · [25 kHz](examples/workbench/upstream/full-width-iuc-performance/25khz/master.merlin.json) · [50 kHz](examples/workbench/upstream/full-width-iuc-performance/50khz/master.merlin.json) | Open **Simulation Setup** beside **Start**. The master opens on IUC 9. Select the transmitting IUC and payload together, then **Preview** or **Apply**. |
+| [Single capture](examples/workbench/downstream/single/workbench.merlin.json) includes the modulation profile, RxMER and channel estimate. | [25 kHz](examples/workbench/upstream/full-width-iuc-performance/25khz/master.merlin.json) and [50 kHz](examples/workbench/upstream/full-width-iuc-performance/50khz/master.merlin.json) full-width projects open on IUC 9. Select another transmit IUC in **Simulation Setup**. |
 
-Select **Start**. Open **Plan / Progress** for execution counters and **PRBS-RX**
-for the independent bit comparison. After running several upstream IUCs in the
-same project, open **CMTS Receiver → IUC Performance → Compare IUCs** to inspect
-their receiver MER, FEC and BER. [Historical comparison guide](docs/user/upstream/recovery.md#compare-independently-transmitted-iucs)
-See the [workbench guide](docs/user/workbench.md) and [saved examples](examples/workbench/README.md).
+Each direction keeps its own settings and results. One simulation runs at a time. Use **Simulation Setup** to select the allocation or payload, then **Start**. **PRBS-RX** shows the independent bit comparison. After running several upstream profiles, open **CMTS Receiver → IUC Performance → Compare IUCs**. [Workbench guide](docs/user/workbench.md) · [All saved examples](examples/workbench/README.md)
 
 | CMTS Transmitter · downstream | CM Transmitter · upstream |
 | :---: | :---: |
@@ -109,7 +84,7 @@ Both Spectrum analyzers open in **dBmV/Hz**. Select **Linear** to inspect the sa
 
 ### RxMER inputs and Designers
 
-Open **RxMER** on either workbench to inspect the project’s configured input before Start. The upstream example shows the CMTS reference embedded in the 50 kHz workbench. Select an individual capture or the effective playback curve. The downstream chart also marks the PLC region.
+Start with a measured capture or choose a flat RxMER level. Vary the average level and seeded per-carrier spread on a new flat baseline. Upstream also allows seeded variation on loaded readings. Apply tilt, an LTE-style ingress notch or echo-spaced ripple to shape the per-carrier noise target. To simulate a physical echo, change the complex channel response. Run the edited case to inspect PLC, NCP and data-profile decoding downstream, or IUC performance upstream.
 
 | Downstream RxMER input | Upstream RxMER input |
 | :---: | :---: |
@@ -117,33 +92,21 @@ Open **RxMER** on either workbench to inspect the project’s configured input b
 | **Downstream RxMER Designer** | **Upstream RxMER Designer** |
 | [<img src="docs/images/workbench/rxmer-designer-dark.png" alt="Downstream Designer with effect value fields, step arrows and frequency preview" width="430">](docs/user/measurement-inputs/rxmer-designer.md) | [<img src="docs/images/workbench/upstream-rxmer-designer-loaded-dark.png" alt="Random variation applied to the loaded 25 kHz CMTS RxMER across 3,792 carrier positions" width="430">](docs/user/upstream/synthetic-rxmer.md#upstream-rxmer-designer) |
 
-The upstream Designer shown here uses the loaded 25 kHz capture from 85.600 to 180.375 MHz. **Random variation** applies the chosen deviation and seed to the loaded readings. Typing a value, stepping an arrow or enabling an effect updates the curve live. Choose **Apply** to use the edited curve. A project without RxMER starts with a flat curve across its configured CMTS channel. The upstream viewer can also [export the configured CMTS RxMER as binary PNM](docs/user/upstream/synthetic-rxmer.md#export-the-configured-measurement-from-a-workbench).
-
 ## Measurements and demos
 
-- [File payloads](docs/user/simulation/file-source/README.md): send exact text/binary bytes, optionally append finite PRBS15 fill, and export recovered bytes.
-- [Measurement examples](examples/measurements/README.md) by direction: [downstream OFDM](examples/measurements/downstream/README.md) and [upstream OFDMA](examples/measurements/upstream/README.md).
-- [PNM input guide](docs/user/measurement-inputs/README.md): supported capture types, decoded JSON and file limits.
-- [Impairment experiments](docs/user/impairments/experiments.md): reproduce the RxMER sweeps and inspect FEC outcomes.
-- [Paired constellations](docs/user/impairments/paired-constellation.md): export matched payload I/Q before and after equalization; includes an actual measured-response plot.
-- [Receiver Channel Estimation](docs/user/receiver-estimation/README.md): independent pilot estimation, protected analyzers and bounded timing search.
-- [Temporal measurements](docs/user/impairments/measurement-timeline.md) and [mixed profiles](docs/user/payload-transport/applied-profiles.md): explicit playback and variable-width coding.
-- [Binary RxMER demos](examples/measurements/downstream/rxmer/fec-stress/README.md): baseline plus 12, 11, 10 and 9 dB stress cases for external viewing.
+| Reproducible experiment | Recorded receiver outcome |
+| --- | --- |
+| [Downstream 4096-QAM notch](examples/workbench/downstream/cl-192mhz-8mhz-notch/README.md) | Adding an 8 MHz notch raised corrected codewords from 1,057 to 1,273 out of 1,273 in 10 ms. Both runs had zero post-FEC bit errors. [Recorded comparison](docs/development/features/cl-notch-workbench/design.md) |
+| [Downstream 256-QAM stress sweep](docs/user/impairments/experiments.md#finding-the-post-fec-error-boundary) | Lowering RxMER in a 27 MHz band from 12 to 11 dB changed the outcome from zero errors to 483 errors in 3,614,928 compared bits. At 9 dB all 254 words failed BCH. |
+| [Upstream IUC comparison](docs/development/features/profile-performance/full-width-validation.md#sequential-native-runs) | On the same 50 kHz grid and synthetic RxMER input (about 32 dB mean), IUC 13 (16-QAM) had 916 clean words. IUC 9 (2048-QAM) had 648 uncorrectable words. Each run compared 1 MiB of payload. |
+
+These are finite runs with specific loading, impairment and decoder settings. The linked experiments include the inputs and conditions for reproducing them. [Downstream measurements](examples/measurements/downstream/README.md) · [Upstream measurements](examples/measurements/upstream/README.md) · [Binary RxMER stress fixtures](examples/measurements/downstream/rxmer/fec-stress/README.md)
 
 ## Documentation
 
-- [Getting Started](docs/user/getting-started.md): installation, CLI commands and Rust/Python imports.
-- [UI Guide](docs/user/workbench.md): configure and run the Qt workbench.
-- [Upstream OFDMA Guide](docs/user/upstream/README.md): configuration, stages, captures, sessions and CLI.
-- [Rust API Guide](docs/reference/public-api.md): use both simulation engines directly.
-- [Python Guide](docs/user/python/README.md): native bindings, local wheel setup and examples.
-- [Run upstream from another application](docs/user/api/third-party-upstream.md). Standalone Rust and Python clients run a saved workbench or build the same experiment from inputs.
-- [Architecture](docs/architecture.md), [requirements](docs/requirements.md) and [checklist](docs/development/checklist.md): canonical ownership, contracts and acceptance evidence.
+Use your own AI coding tool with MERLIN’s [Agent Skills](skills/README.md). For example, ask it to adapt a [paired Rust/Python example](examples/api/README.md) to your captures and trace the BER denominator to its implementation and test. The [DOCSIS PHY topic map](skills/docsis-phy-3-1-i20/references/topic-map.md), [architecture](docs/architecture.md), [requirements](docs/requirements.md) and [acceptance checklist](docs/development/checklist.md) give it project-specific sources to check.
 
-See the [documentation index](docs/README.md) for CLI usage, simulation models,
-reference material and development guides. The [examples index](examples/README.md)
-separates CLI requests, saved workbenches and measurement fixtures. The checkout's
-canonical version is [VERSION](VERSION).
+The [documentation index](docs/README.md) and [examples index](examples/README.md) cover both directions. The checkout includes the licensed PNM decoder and its tests. Builds use locked dependencies and can run independently of other project checkouts. The canonical version is in [VERSION](VERSION).
 
 Apache-2.0 signal-processing libraries and tooling; the Qt application is
 [GPL-3.0-only](apps/qt/LICENSE). With MIT/Apache dependencies and a Rust-adapted MIT BCH
