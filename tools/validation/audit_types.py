@@ -463,11 +463,15 @@ class ReviewPlan(TypedDict):
     policy: ReviewPolicy
 
 
+# Two Qt JSON values in order: the decimal source ID and its playback weight.
+ReviewPlaybackContribution: TypeAlias = list[str | float]
+
+
 class ReviewReference(TypedDict):
     """Configured receiver inputs with decimal source identities in the Qt receipt."""
 
     source_ids: list[str]
-    contributors: list[list[str | float]]
+    contributors: list[ReviewPlaybackContribution]
     policy: str
     provenance: str
     playback_symbol: int

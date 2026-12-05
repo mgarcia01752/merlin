@@ -19,7 +19,9 @@ from .types import (
     ChannelSpectrum,
     ConfiguredPhysicalLayout,
     ConfiguredResponsePreview,
-    DecisionBoundary,
+    ConstellationOrder,
+    QamDecisionBoundaries,
+    QamDisplaySegments,
     DecisionRegion,
     DownstreamBatchRecord,
     DownstreamDiagnostics,
@@ -88,8 +90,8 @@ from .types import (
 
 __version__: str
 
-def qam_display_segments(order: int) -> list[list[list[float]]] | None: ...
-def qam_decision_boundaries(order: int) -> list[DecisionBoundary] | None: ...
+def qam_display_segments(order: ConstellationOrder) -> QamDisplaySegments | None: ...
+def qam_decision_boundaries(order: ConstellationOrder) -> QamDecisionBoundaries | None: ...
 
 class ApiError(Exception):
     code: ErrorCode
@@ -524,9 +526,13 @@ class SampleCount:
 
 class Simulation:
     @staticmethod
-    def constellation_reference(order: int, amplitude: float = 1.0, start: int = 0, count: int = 0) -> ReferenceView: ...
+    def constellation_reference(
+        order: ConstellationOrder, amplitude: float = 1.0, start: int = 0, count: int = 0,
+    ) -> ReferenceView: ...
     @staticmethod
-    def decision_region(order: int, label: int, amplitude: float = 1.0) -> DecisionRegion: ...
+    def decision_region(
+        order: ConstellationOrder, label: int, amplitude: float = 1.0,
+    ) -> DecisionRegion: ...
     @staticmethod
     def prepare_full_loop(transmission: TransmissionConfiguration, profile: DPD, source: SourceInput, measurements: MeasurementSequence, channel: ChannelConfiguration, response: ChannelEstimate | None = None, options: FullLoopOptions | None = None) -> FullLoopRequest: ...
     @staticmethod

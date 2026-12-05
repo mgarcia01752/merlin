@@ -789,6 +789,14 @@ The typed FFT window input is [`merlin.common.SpectrumWindow`](../bindings/pytho
 Rust owns its members and wire strings. Saved JSON contains wire strings and
 acquisition reports carry the native display labels.
 
+The Python QAM lookups take `ConstellationOrder`, the number of symbol points.
+`merlin.types` describes a clipped display grid as a list of segments, each
+with two endpoints, each endpoint ordered I then Q. The mathematical lookup
+returns edge records with an origin, direction and optional bounds along that
+direction. Both lookups return `None` for orders absent from the selected
+mapper. Root and legacy downstream names share the downstream lookup.
+[Rust quantities](../crates/dsp/src/types/qam.rs) · [Python delivery](development/checklist.md#task-py-types-02).
+
 Upstream CLI dispatch now lives in `crates/cli/src/commands/upstream.rs` with
 `crates/cli/tests/upstream.rs` acceptance. The existing executable accepts upstream
 run/preview, measured plans and raw UCD/RxMER/Pre-Eq inspection through the facade

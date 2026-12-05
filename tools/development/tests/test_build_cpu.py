@@ -8,10 +8,15 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+from typing import TypeAlias
 import unittest
 
 
 LAUNCH = [sys.executable, str(Path(__file__).resolve().parents[1] / "build_cpu.py")]
+# Logical processor IDs in the affinity mask reported by the child process.
+CpuAffinity: TypeAlias = list[int]
+# The child's affinity followed by its Cargo job-limit environment string.
+BuildProbeResult: TypeAlias = list[CpuAffinity | str]
 PROBE = [sys.executable, "-c", """
 import json, os
 print(json.dumps([sorted(os.sched_getaffinity(0)), os.environ["CARGO_BUILD_JOBS"]]))
@@ -21,7 +26,9 @@ print(json.dumps([sorted(os.sched_getaffinity(0)), os.environ["CARGO_BUILD_JOBS"
 @unittest.skipUnless(hasattr(os, 'sched_getaffinity'), 'requires Linux process affinity')
 class BuildCpuTests(unittest.TestCase):
     """Measure effective child affinity and Cargo concurrency under the VM build budget."""
-    def _observe(self, available: list[int], jobs: str | None = None, nested: bool = False) -> list[list[int] | str]:
+    def _observe(
+        self, available: CpuAffinity, jobs: str | None = None, nested: bool = False,
+    ) -> BuildProbeResult:
         """Observe the effective CPU affinity and Cargo job limit in a child process."""
         env = os.environ.copy()
         env.pop("MERLIN_BUILD_CPUSET", None)
@@ -53,5 +60,7 @@ class BuildCpuTests(unittest.TestCase):
 
     def test_nonzero_child_status_propagates(self) -> None:
         """Return the original child build failure to the shell."""
-        result = subprocess.run(LAUNCH + [sys.executable, "-c", "raise SystemExit(17)"], timeout=10)
+        result = subprocess.run(
+            LAUNCH + [sys.executable, "-c", "raise SystemExit(17)"], timeout=10, check=False,
+        )
         self.assertEqual(result.returncode, 17)

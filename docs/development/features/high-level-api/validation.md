@@ -799,3 +799,31 @@ Executed: `python3 tools/validation/api_operation_matrix.py` — exit 0 — 692 
 
 Full PHY, Qt and hosted tests were outside this Python typing and documentation
 change. The existing repository-wide strict-typing task remains open.
+
+### Named Python QAM geometry collections
+
+[Requirement](../../../requirements.md#req-py-types-01) ·
+[Ownership](../../../architecture.md#python-domain-types) ·
+[Delivery](../../checklist.md#task-py-types-02) ·
+[Types](../../../../bindings/python/python/merlin/types.py) ·
+[Consumer fixture](../../../../bindings/python/tests/qam_geometry_typing.py) ·
+[Native grid tests](../../../../bindings/python/tests/test_qam_decision_grid.py).
+
+Executed: `python3 tools/validation/python_style.py --summary` — exit 0 — 206 first-party files and zero findings. Eight source-audit tests and three CPU probe tests passed. The audit rejects anonymous lists of lists in signatures, fields and explicit aliases, including nullable and quoted annotations.
+Executed: `python -m mypy --config-file tools/python/mypy-public.ini` — exit 0 — 20 files. Strict checking also passed for 14 consumers against the installed wheel and for 31 validation modules. The negative fixture checks that loading in bits per cell cannot stand in for constellation order and that a boundary record cannot stand in for a segment.
+Executed: `python3 tools/validation/api_operation_matrix.py` — exit 0 — 692 Rust and 651 native Python operation rows verified.
+
+On Ubuntu x64, rebuilt and installed the CPython 3.10 wheel. All 27 tests
+across decision grids, slicer views, upstream operations, measured pre-equalization,
+transmitter previews, upstream captures, full-loop observations and upstream QAM
+views passed. Coverage includes list shape and endpoint arity through all four
+import paths, I/Q orientation on asymmetric upstream geometry, and unsupported
+orders. Rust simulation and Qt sources were unchanged.
+
+Full Pylint 3.3.9 ran separately on all nine changed Python files against
+their versions at `591bf194`. The seven implementation and test files had
+39 diagnostics (previously 44), including 37 line-length findings. With
+`--prefer-stubs=y` the two declaration files had 1,411 diagnostics (previously
+1,416), chiefly unused parameters and missing docstrings on signature-only
+declarations. The comparison found no additional diagnostics by declaration,
+category and message. The implementation-only missing-docstring check passed.

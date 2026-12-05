@@ -266,6 +266,15 @@ the value before it reaches a typed caller.
   (for example `SpectrumWindow.HANN`). Preserve the existing serialized
   strings. A local loop index, ordinary free text or a true/false predicate
   can keep its primitive type when it fully describes the value.
+- Apply the same rule inside collections. Name the smallest meaningful item,
+  then compose named groups from it. For example, a QAM grid contains decision
+  segments, each segment has two endpoints, and each endpoint carries I then Q.
+  Record element order, fixed length, units or reference plane at the owning
+  definition. Preserve the concrete list, tuple or dictionary the caller receives.
+  A single alias around an anonymous three-level list still hides what its
+  inner levels mean. The source audit checks directly nested lists, including
+  a list of lists whose innermost element already has a name. Review
+  heterogeneous records and other containers for the same issue.
 - **Name the meaning.** Give each domain declaration a one-line definition in
   plain language. Use a comment immediately above a type assignment or a docstring
   on a class. Include units, ownership, population or the contribution of one

@@ -2021,6 +2021,12 @@ Throughout first-party Python, domain units, identifiers, population counts and
 finite choices shall use named types wherever the built-in type would erase
 their meaning. The typed FFT window selector shall use the public string-backed
 enum. Existing runtime string inputs and saved JSON spellings shall stay compatible.
+The primitive-type rule also applies inside containers. A nested domain
+collection shall name the item and each meaningful grouping, documenting
+element order, units or reference plane, and any fixed arity. Public QAM
+lookups shall distinguish physical constellation order, clipped endpoint
+segments and mathematical decision boundaries. Python lists, dictionaries,
+unsupported-order behavior and existing import paths shall stay compatible.
 
 <a id="req-py-docstrings-01"></a>
 **REQ-PY-DOCSTRINGS-01** Every first-party Python implementation module, class,

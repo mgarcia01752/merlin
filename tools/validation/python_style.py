@@ -19,7 +19,10 @@ COLLECTIONS = frozenset({"dict", "list", "tuple", "set", "Dict", "List", "Tuple"
 # Supported declarations with signatures, including async coroutines and async generators.
 Function: TypeAlias = ast.FunctionDef | ast.AsyncFunctionDef
 # Categories emitted by the inventory for subsequent semantic review.
-FindingKind: TypeAlias = Literal["docstring", "type definition", "parameter", "return", "bare collection", "Any"]
+FindingKind: TypeAlias = Literal[
+    "docstring", "type definition", "parameter", "return",
+    "bare collection", "anonymous nested list", "Any",
+]
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -41,21 +44,27 @@ def spelling(node: ast.expr) -> str | None:
     return None
 
 
-def annotation_gaps(annotation: ast.expr, name: str) -> Iterator[Finding]:
-    """Locate bare collection and Any uses inside a declared annotation."""
+def annotation_gaps(annotation: ast.expr, name: str, *, list_depth: int = 0) -> Iterator[Finding]:
+    """Find imprecise annotations, keeping list depth through unions and quoted types."""
     if isinstance(annotation, ast.Subscript):
         base = spelling(annotation.value)
         if base == "Literal":
             return
         if base == "Annotated" and isinstance(annotation.slice, ast.Tuple):
-            yield from annotation_gaps(annotation.slice.elts[0], name)
+            yield from annotation_gaps(annotation.slice.elts[0], name, list_depth=list_depth)
             return
-        yield from annotation_gaps(annotation.slice, name)
+        if base in {"list", "List"}:
+            if list_depth == 1:
+                yield Finding(annotation.lineno, name, "anonymous nested list")
+            list_depth += 1
+        elif base not in {"Optional", "Union"}:
+            list_depth = 0
+        yield from annotation_gaps(annotation.slice, name, list_depth=list_depth)
         return
     if isinstance(annotation, ast.Constant) and isinstance(annotation.value, str):
         forward = ast.parse(annotation.value, mode="eval").body
         ast.increment_lineno(forward, annotation.lineno - 1)
-        yield from annotation_gaps(forward, name)
+        yield from annotation_gaps(forward, name, list_depth=list_depth)
         return
     if isinstance(annotation, (ast.Name, ast.Attribute)):
         identifier = spelling(annotation)
@@ -66,7 +75,7 @@ def annotation_gaps(annotation: ast.expr, name: str) -> Iterator[Finding]:
         return
     for child in ast.iter_child_nodes(annotation):
         if isinstance(child, ast.expr):
-            yield from annotation_gaps(child, name)
+            yield from annotation_gaps(child, name, list_depth=list_depth)
 
 
 def inspect_function(node: Function, name: str, receiver: ast.arg | None) -> Iterator[Finding]:

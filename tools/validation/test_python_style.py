@@ -62,6 +62,26 @@ class PythonStyleTests(unittest.TestCase):
         self.assertEqual([(item.name, item.kind) for item in inspect_source(source, stub=True)],
                          [("Missing", "type definition"), ("Unexplained", "type definition")])
 
+    def test_nested_primitive_lists_require_named_items(self) -> None:
+        """Catch anonymous list axes through aliases, quoted types and optional elements."""
+        source = dedent('''
+            #: A documented outer name cannot explain anonymous inner dimensions.
+            Grid: TypeAlias = list[list[list[float]]]
+            def samples() -> "typing.List[Optional[list[int]]]": ...
+            class Snapshot:
+                cells: list[list[str] | None]
+                rows: list[list[Point]]
+            #: Real and imaginary coordinates in serialization order.
+            Point: TypeAlias = list[float]
+            #: Endpoints of one line.
+            Segment: TypeAlias = list[Point]
+            def segments() -> list[Segment] | None: ...
+        ''')
+        self.assertEqual({(f.name, f.kind) for f in inspect_source(source, stub=True)},
+                         {("Grid", "anonymous nested list"), ("samples", "anonymous nested list"),
+                          ("Snapshot.cells", "anonymous nested list"),
+                          ("Snapshot.rows", "anonymous nested list")})
+
     def test_regressions_belong_to_their_original_declarations(self) -> None:
         """An annotation fixed on one class cannot hide a new gap on another."""
         original = "class A:\n def size(self): ...\nclass B:\n def size(self) -> int: ..."

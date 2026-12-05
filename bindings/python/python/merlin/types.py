@@ -398,11 +398,27 @@ class GrantIdentity(TypedDict):
 CellRole: TypeAlias = Literal["Data", "Complementary", "KnownPilot"]
 
 
+#: Number of possible symbol labels in the selected physical constellation (16 for 16-QAM).
+ConstellationOrder = NewType("ConstellationOrder", int)
+
+#: One real or imaginary component in the complex value's reference plane.
+IqAmplitude = NewType("IqAmplitude", float)
+
+#: Two components in a native serialized list, in-phase first and quadrature second.
+IqCoordinates: TypeAlias = list[IqAmplitude]
+
+#: Native real/imaginary tuple returned by upstream instruments and accepted for complex inputs.
+IqPair: TypeAlias = tuple[IqAmplitude, IqAmplitude]
+
+#: Physical carrier index followed by its complex CM pre-equalization update.
+PreEqCoefficientUpdate: TypeAlias = tuple[PhysicalCarrierIndex, IqPair]
+
+
 class ComplexIq(TypedDict):
     """Real and imaginary components of a complex amplitude at the selected signal tap."""
 
-    re: float
-    im: float
+    re: IqAmplitude
+    im: IqAmplitude
 
 
 class QamPoint(TypedDict):
@@ -822,8 +838,14 @@ class SpectrumSettings(_SpectrumWindowSelection, total=False):
     rbw_hz: ResolutionBandwidthHz
     window_parameters: KaiserParameters
 
-# Serialized real and imaginary coordinates in native component order.
-IqCoordinates: TypeAlias = list[float]
+#: Two endpoints in start/end order, each an I/Q pair in the mapper's unit-reference plane.
+DecisionSegment: TypeAlias = list[IqCoordinates]
+
+#: Finite decision lines clipped to the selected constellation's occupied footprint.
+QamDisplaySegments: TypeAlias = list[DecisionSegment]
+
+#: Multiplier along a boundary direction, measured from its origin in the mapper plane.
+BoundaryParameter = NewType("BoundaryParameter", float)
 
 
 class DecisionBoundary(TypedDict):
@@ -831,8 +853,12 @@ class DecisionBoundary(TypedDict):
 
     origin: IqCoordinates
     direction: IqCoordinates
-    minimum: float | None
-    maximum: float | None
+    minimum: BoundaryParameter | None
+    maximum: BoundaryParameter | None
+
+
+#: Nearest-symbol edges in the full mapper plane; an edge may extend to infinity.
+QamDecisionBoundaries: TypeAlias = list[DecisionBoundary]
 
 
 class MeasurementPoint(TypedDict):
@@ -908,7 +934,7 @@ class ReferencePoint(TypedDict):
 class ReferenceView(TypedDict):
     """Bounded page of original label-ordered coordinates."""
 
-    order: int
+    order: ConstellationOrder
     bits_per_symbol: int
     normalization_scale_factor: float
     reference_amplitude: float
@@ -927,7 +953,7 @@ class RelativeReference(TypedDict):
 class DecisionRegion(TypedDict):
     """Closed geometric nearest-reference region intersected with an explicit finite viewport."""
 
-    order: int
+    order: ConstellationOrder
     selected_label: int
     reference_amplitude: float
     center_iq: IqCoordinates
@@ -1087,7 +1113,7 @@ class ChannelPreview(TypedDict):
     profile_id: int
     key: ScenarioKey
     sources: list[CaptureProvenance]
-    effective_response: list[list[float] | None]
+    effective_response: list[IqCoordinates | None]
     active_start_offset: int
     active_count: int
     active_low_frequency_hz: CarrierFrequencyHz
@@ -1097,7 +1123,7 @@ class ChannelPreview(TypedDict):
     additional_low_gain_db: float
     additional_high_gain_db: float
     power: ChannelPowerReference
-    filter_coefficients: list[list[float]]
+    filter_coefficients: list[IqCoordinates]
     filter_diagnostics: FilterDiagnostics | None
 
 
@@ -1124,7 +1150,7 @@ class TransmitterSampleView(TypedDict):
     """Contiguous actual post-overlap I/Q with absolute sample origin; no downsampling."""
 
     first_sample: int
-    samples: list[list[float]]
+    samples: list[IqCoordinates]
 
 
 # Actual controlled-job lifecycle; a pause request is acknowledged only at a safe boundary.
@@ -1256,7 +1282,7 @@ class CellQuerySettings(TypedDict):
 
     stream: FullLoopCellStream
     profile_id: int | None
-    modulation_order: int | None
+    modulation_order: ConstellationOrder | None
     first_bin: PhysicalCarrierIndex | None
     last_bin: PhysicalCarrierIndex | None
     first_symbol: int | None
@@ -1281,8 +1307,8 @@ class FullLoopCellSelection(TypedDict):
     retained_cells: int
     selected_cells: int
     available_profiles: list[int]
-    available_orders: list[int]
-    selected_order: int | None
+    available_orders: list[ConstellationOrder]
+    selected_order: ConstellationOrder | None
     bounds: FullLoopCellBounds | None
     display_start: int
     displayed_cells: int
@@ -1304,7 +1330,7 @@ class FullLoopCell(TypedDict):
     channel_symbol_index: int
     source_symbol_index: int | None
     profile_id: int | None
-    modulation_order: int
+    modulation_order: ConstellationOrder
     reference_amplitude: float
     before_equalization: IqCoordinates
     after_equalization: IqCoordinates
@@ -2657,7 +2683,7 @@ class DescriptorMeaningProfileAssignment(TypedDict):
     kind: Literal["profile_assignment"]
     default: bool
     bits_per_carrier: int
-    modulation_order: int | None
+    modulation_order: ConstellationOrder | None
     first: int
     last: int
 
@@ -2845,14 +2871,14 @@ class FullLoopStageDataIq(TypedDict):
     """In-phase and quadrature samples in stage order."""
 
     kind: Literal["iq"]
-    values: list[list[float]]
+    values: list[IqCoordinates]
 
 
 class FullLoopStageDataOptionalIq(TypedDict):
     """Complex samples in stage order with missing samples represented by None."""
 
     kind: Literal["optional_iq"]
-    values: list[list[float] | None]
+    values: list[IqCoordinates | None]
 
 
 class FullLoopStageDataQamLabels(TypedDict):
@@ -3244,7 +3270,7 @@ class _ConstellationPairFields(TypedDict):
     frequency_hz: CarrierFrequencyHz
     data_position: int
     profile_id: int
-    modulation_order: int
+    modulation_order: ConstellationOrder
     before_equalization: IqCoordinates
     after_equalization: IqCoordinates
     llrs: list[float]
@@ -3264,7 +3290,7 @@ class _NcpConstellationPairFields(TypedDict):
     physical_bin: PhysicalCarrierIndex
     frequency_hz: CarrierFrequencyHz
     data_position: int
-    modulation_order: int
+    modulation_order: ConstellationOrder
     before_equalization: IqCoordinates
     after_equalization: IqCoordinates
     llrs: list[float]

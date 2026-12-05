@@ -772,3 +772,10 @@ stand in for that clock. An omitted bandwidth selects the native default.
 Typed callers select `SpectrumWindow` members. Verify all members against the
 native calibration, preserve the string-based JSON settings and check the
 distinct operator-facing labels in acquired reports.
+
+Adopt the layered collection pattern used in PyPNM's `pypnm/lib/types.py`
+(`Complex` → `ComplexArray` → `ComplexMatrix`, reviewed at `82bbf79`).
+For MERLIN, confirm the Python list and tuple shapes against the installed
+module. Reuse the shared I/Q representation for serialized endpoints and name
+the finite segment grid separately from the list of parametric edge records.
+Check both lookups from the root, downstream, legacy and upstream namespaces.
