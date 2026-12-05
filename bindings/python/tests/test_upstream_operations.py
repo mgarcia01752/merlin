@@ -4,9 +4,12 @@
 #
 """Targeted native conversions absent from the retained upstream source tests."""
 import json
+from typing import get_args, get_type_hints
 import unittest
 
-from merlin.common import SpectrumCalibration
+from merlin.common import SpectrumCalibration, SpectrumWindow
+from merlin import types as records
+from merlin.types import ResolutionBandwidthHz, SampleRateHz, SpectrumWindowLabel, SpectrumWindowName
 import merlin.upstream as upstream
 from test_upstream_experiment import configuration, us_configuration
 
@@ -40,16 +43,25 @@ class OperationConversions(unittest.TestCase):
             acquired = json.loads(report.windowed_spectrum("TxOutput", 60_000, window).to_json())
             self.assertEqual(acquired["analysis_window"], window)
             self.assertAlmostEqual(acquired["acquisition"]["achieved_rbw_hz"], 60_000, delta=30)
-        for name in ("hann","hamming","blackman","rectangular","blackman_harris","flat_top","nuttall","kaiser"):
-            beta = 12 if name == "kaiser" else None
-            acquired = json.loads(report.windowed_spectrum("TxOutput", 120_000, name, beta).to_json())
-            self.assertEqual(acquired["acquisition"]["settings"]["window"], name)
+        bandwidth = ResolutionBandwidthHz(120_000)
+        self.assertEqual({window.value for window in SpectrumWindow}, set(get_args(SpectrumWindowName)))
+        reported_labels = set()
+        for window in SpectrumWindow:
+            beta = 12 if window is SpectrumWindow.KAISER else None
+            acquired = json.loads(report.windowed_spectrum("TxOutput", bandwidth, window, beta).to_json())
+            reported_labels.add(acquired["analysis_window"])
+            self.assertEqual(acquired["acquisition"]["settings"]["window"], window.value)
             if beta is not None:
                 self.assertEqual(acquired["acquisition"]["settings"]["window_parameters"]["beta"], beta)
-            native_cal = SpectrumCalibration(acquired["sample_rate_hz"],rbw_hz=120_000,window=name,beta=beta)
+            native_cal = SpectrumCalibration(SampleRateHz(acquired["sample_rate_hz"]),
+                                             rbw_hz=bandwidth, window=window, beta=beta)
             self.assertEqual(native_cal.properties, acquired["acquisition"]["calibration"])
             unit = native_cal.levels(1 / native_cal.properties["effective_noise_bandwidth_hz"])
             self.assertAlmostEqual(unit["tone_amplitude"],1)
+            legacy = SpectrumCalibration(acquired["sample_rate_hz"], rbw_hz=120_000,
+                                         window=window.value, beta=beta)
+            self.assertEqual(legacy.properties, native_cal.properties)
+        self.assertEqual(reported_labels, set(get_args(SpectrumWindowLabel)))
         with self.assertRaises(ValueError):
             report.windowed_spectrum("TxOutput",30_000,"hann",8.6)
         self.assertEqual(snapshot["analysis_window"], "rectangular")
@@ -57,6 +69,25 @@ class OperationConversions(unittest.TestCase):
         another = upstream.Simulation()
         another.configure(accepted)
         self.assertEqual(another.preview().source_bits, preview.source_bits)
+
+    def test_calibration_help_defaults_and_required_clock(self) -> None:
+        """Verify installed help, native defaults and the required sample clock."""
+        clock = SampleRateHz(102_400_000)
+        self.assertIn("samples per second", SpectrumCalibration.__doc__ or "")
+        explicit = SpectrumCalibration(clock, rbw_hz=ResolutionBandwidthHz(30_000),
+                                       window=SpectrumWindow.HANN)
+        self.assertEqual(SpectrumCalibration(clock, rbw_hz=None).properties, explicit.properties)
+        with self.assertRaises(TypeError):
+            SpectrumCalibration(None)  # type: ignore[arg-type]
+
+    def test_installed_directional_records_share_sample_clock_type(self) -> None:
+        """Preserve the sample clock's identity in every native report that publishes it."""
+        for record in (records.ReceiverEstimateSnapshot, records.PeriodicImpulse,
+                       records.ConfiguredResponseSnapshot, records.DurationTiming,
+                       records.SymbolWindow, records.TransmitterSpectrum,
+                       records.ChannelSpectrum, records.WaveformProbeGrid):
+            with self.subTest(record=record.__name__):
+                self.assertIs(get_type_hints(record)["sample_rate_hz"], SampleRateHz)
 
     def test_normalized_bank_generation_and_initialize_event_through_rust(self) -> None:
         """Retain phase-only normalization and distinguish initialization from multiplication."""

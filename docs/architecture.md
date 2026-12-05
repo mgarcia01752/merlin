@@ -773,6 +773,22 @@ covers authored Python across the checkout. A separate strict checker resolves
 types across the public declarations and their example consumers.
 [Source audit](../tools/validation/python_style.py) · [Public checker configuration](../tools/python/mypy-public.ini).
 
+The shared Python types `SampleRateHz` (complex time samples per second) and
+`ResolutionBandwidthHz` (requested analyzer bandwidth in hertz) mirror the
+[Rust RF types](../crates/dsp/src/types/rf.rs). Report records and analyzer
+signatures import these identities from `merlin.types`. Each acquired waveform
+has a sample rate. An API that selects a default bandwidth when the caller
+omits it accepts `None` for that argument. Each other nullable value needs its
+own meaning in the native or wire contract. Untrusted dynamic values enter as
+`object` and are narrowed at their boundary. The strict public checker rejects
+explicit `Any`. [Delivery](development/checklist.md#task-py-types-02).
+
+Use the existing native `merlin.FrequencyHz` for APIs that consume the wrapper
+and the named integer `merlin.types.CarrierFrequencyHz` for raw carrier centers.
+The typed FFT window input is [`merlin.common.SpectrumWindow`](../bindings/python/python/merlin/common.py).
+Rust owns its members and wire strings. Saved JSON contains wire strings and
+acquisition reports carry the native display labels.
+
 Upstream CLI dispatch now lives in `crates/cli/src/commands/upstream.rs` with
 `crates/cli/tests/upstream.rs` acceptance. The existing executable accepts upstream
 run/preview, measured plans and raw UCD/RxMER/Pre-Eq inspection through the facade

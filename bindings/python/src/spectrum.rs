@@ -7,6 +7,12 @@ use merlin::common::WindowCalibration;
 use pyo3::{exceptions::PyValueError, prelude::*};
 
 /// Exposes gain, bin spacing and noise bandwidth computed from the actual FFT window.
+///
+/// Supply the waveform sample clock in complex samples per second. The requested
+/// resolution bandwidth (`rbw_hz`) is in hertz and defaults to 30,000 when omitted.
+/// Select the window with merlin.common.SpectrumWindow (default Hann). Only Kaiser
+/// accepts `beta`, which defaults to 8.6 for that window. Invalid acquisition
+/// settings raise ValueError.
 #[pyclass(frozen, module = "merlin.common", name = "SpectrumCalibration")]
 pub(crate) struct PySpectrumCalibration(WindowCalibration);
 

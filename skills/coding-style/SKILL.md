@@ -242,14 +242,39 @@ and `T | None` unions that work on the supported Python floor. Isolate unavoidab
 `Any` at the specific dynamic boundary, explain why it is necessary, and narrow
 the value before it reaches a typed caller.
 
+- Use `T` when the value is always present. Use `T | None` only when the
+  implementation accepts or produces a distinct state. Name that state in the
+  owning docstring or field documentation, for example “omitting the requested
+  bandwidth selects the analyzer default.” Keep `-> None` on commands and
+  constructors that return no value. Model an omitted record key separately
+  from a key whose value can be null.
+- Keep public signatures, nested records and reusable aliases free of `Any`.
+  Accept unknown input as `object` and validate it, or describe the known
+  shape with a typed record or protocol. If a dependency forces a dynamic
+  value, document the reason at the adapter and narrow it before returning.
+- For example, annotate a complex sample clock as `sample_rate_hz: SampleRateHz`.
+  Define its unit once in `merlin.types`. A carrier center and a requested
+  analyzer bandwidth each have their own type even though all three use integers.
+
+- **Limit primitive annotations throughout first-party Python.** Before using
+  `int`, `float`, `str` or `bool`, check whether the value carries a unit,
+  identity, count of a specific population, finite choice or distinct state.
+  Reuse its named type on parameters, returns and stored fields. For example,
+  use the native `FrequencyHz` where an API accepts a frequency object and
+  `CarrierFrequencyHz` for a carrier center delivered as an integer.
+  Use a string-backed enum for a finite selection with string wire values
+  (for example `SpectrumWindow.HANN`). Preserve the existing serialized
+  strings. A local loop index, ordinary free text or a true/false predicate
+  can keep its primitive type when it fully describes the value.
 - **Name the meaning.** Give each domain declaration a one-line definition in
   plain language. Use a comment immediately above a type assignment or a docstring
   on a class. Include units, ownership, population or the contribution of one
   observation when these determine how the value can be used.
 - **Choose the type by what callers can exchange.** Use `NewType` for distinct
   identities or quantities with the same runtime representation. Use `TypeAlias`
-  for reusable container shapes and `Literal` for an existing finite string
-  vocabulary. Use ordinary primitives where the built-in meaning is sufficient.
+  for reusable container shapes. Use an enum for finite API selections and
+  `Literal` for the finite raw values delivered in dictionaries or on the wire.
+  Use ordinary primitives where the built-in meaning is sufficient.
   Native constructors and Rust admission checks still enforce runtime bounds.
 - **Reuse one owner.** Follow the [Python type ownership map](../../docs/architecture.md#python-domain-types)
   for shared package contracts. Check existing native wrappers before creating a
@@ -308,6 +333,11 @@ where Python exposes constructor help. Keep signature-only stubs aligned with
 that owner. A re-export uses the original object's docstring. An assignment
 such as `HistoryKey: TypeAlias = tuple[SessionId, RunToken]` has no declaration
 body. Give it the one-line source comment specified in [strict Python domain types](#strict-python-domain-types).
+
+Check implementation owners with Pylint's `missing-module-docstring`,
+`missing-class-docstring` and `missing-function-docstring` messages. These
+checks apply to declarations with bodies. Review a named quantity's definition
+and check public native help separately so callers can discover its units.
 
 Run `python3 tools/validation/python_style.py --since HEAD` before saving a focused change. For a branch use the pre-change revision. The [source audit](../../tools/validation/python_style.py) compares findings by declaration, including untracked first-party files. Use `--inventory --summary` to report outstanding repository-wide work. Pre-push validation and CI check all first-party annotations and docstrings with `python3 tools/validation/python_style.py --summary`. This structural check complements strict consumer type checking and installed-wheel tests.
 

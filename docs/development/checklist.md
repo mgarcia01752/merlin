@@ -3818,6 +3818,7 @@ validation are complete; the user guide includes the current dark capture.
   Evidence: [repository adoption and acceptance](features/high-level-api/design.md#python-type-adoption), [source inventory](../../tools/validation/python_style.py) and [current adoption results](features/high-level-api/validation.md#python-type-adoption).
   - [x] Audit every first-party Python implementation and stub for missing signatures and implementation docstrings. Check changed declarations and new files in the same inventory.
   - [x] Verify the public stubs and example callers in strict mode. Exercise typed results in both directions and build the native Python help reference from the installed wheel.
+  - [x] Verify sample clocks, requested bandwidths and the shared FFT window enum in both directions. Check swapped units, missing required values, public `Any`, documented defaults, Python docstrings and runtime integer/string compatibility. [Requirement](../requirements.md#req-py-types-01) · [Documentation](../requirements.md#req-py-docstrings-01) · [Architecture](../architecture.md#python-domain-types) · [Validation](features/high-level-api/validation.md#python-rf-quantities-and-fft-window-selection).
   <a id="py-types-tools-and-test-harnesses"></a>
   - [ ] Resolve remaining strict diagnostics in first-party tools and test harnesses. Preserve deliberately invalid inputs in negative compatibility tests and record their expected diagnostics.
 

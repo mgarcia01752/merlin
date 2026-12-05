@@ -765,3 +765,10 @@ Request properties follow the PyO3 setter declarations. Check valid downstream
 option writes and invalid assignments with the [strict assignment fixture](../../../../bindings/python/tests/downstream_options_typing.py).
 Installed tests reconcile field names and values with real direction-specific
 records. These checks measure different parts of the adoption task.
+
+For the shared analyzer, type-check that a reported sample clock can calibrate
+another spectrum and that a carrier frequency or a requested bandwidth cannot
+stand in for that clock. An omitted bandwidth selects the native default.
+Typed callers select `SpectrumWindow` members. Verify all members against the
+native calibration, preserve the string-based JSON settings and check the
+distinct operator-facing labels in acquired reports.

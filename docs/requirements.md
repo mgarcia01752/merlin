@@ -2010,6 +2010,18 @@ Acceptance also covers downstream physical-layout records, upstream QAM records,
 the documented example callers and imports from the installed native distribution.
 [Public checker scope](../tools/python/mypy-public.ini) · [Validation evidence](development/features/high-level-api/validation.md#python-type-adoption).
 
+Sample clocks and requested analyzer bandwidths shall use distinct documented
+types in public inputs and report fields. Ordinary integers shall retain their
+native runtime behavior. An optional parameter or nullable result shall identify
+the default, missing observation or other state it represents. Actions with no
+return value shall use `-> None`. Public annotations shall exclude explicit
+`Any`, including nested containers. First-party adapters shall narrow unknown
+input and document any unavoidable dynamic dependency at its boundary.
+Throughout first-party Python, domain units, identifiers, population counts and
+finite choices shall use named types wherever the built-in type would erase
+their meaning. The typed FFT window selector shall use the public string-backed
+enum. Existing runtime string inputs and saved JSON spellings shall stay compatible.
+
 <a id="req-py-docstrings-01"></a>
 **REQ-PY-DOCSTRINGS-01** Every first-party Python implementation module, class,
 function and method shall have a meaningful, nonempty docstring, including
@@ -2025,6 +2037,11 @@ Revision: 2026-12-05. The source audit covers implementation declarations and in
 The [source audit](../tools/validation/python_style.py) includes first-party test
 helpers, desktop review tooling, examples and repository scripts. CI and local
 pre-push checks enforce this scope.
+
+Public quantity definitions shall explain the physical meaning and unit in one
+line. Native constructor help shall describe the required units and optional
+defaults. Verify implementation docstrings with the relevant Pylint missing-
+docstring checks and verify quantity definitions separately in source.
 
 <a id="req-qam-types-01"></a>
 **REQ-QAM-TYPES-01** extends [REQ-011](#req-011) and [REQ-012](#req-012) to private and public scientific declarations in the QAM review. Reuse a single definition per meaning. Every domain alias, newtype, struct and enum shall have a one-line Rustdoc summary explaining what it represents, with units, reference plane or per-observation contribution where applicable. The scientific calculation shall distinguish reference-symbol and error-vector sums at compile time. Retain existing Rust call sites, Python values, project schemas, count populations and exceptional statuses. [Architecture](architecture.md#qam-domain-types) · [Delivery and evidence](development/checklist.md#task-qam-types-01).

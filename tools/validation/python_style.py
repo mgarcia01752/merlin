@@ -19,7 +19,7 @@ COLLECTIONS = frozenset({"dict", "list", "tuple", "set", "Dict", "List", "Tuple"
 # Supported declarations with signatures, including async coroutines and async generators.
 Function: TypeAlias = ast.FunctionDef | ast.AsyncFunctionDef
 # Categories emitted by the inventory for subsequent semantic review.
-FindingKind: TypeAlias = Literal["docstring", "parameter", "return", "bare collection", "Any"]
+FindingKind: TypeAlias = Literal["docstring", "type definition", "parameter", "return", "bare collection", "Any"]
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -88,6 +88,7 @@ def inspect_function(node: Function, name: str, receiver: ast.arg | None) -> Ite
 def inspect_source(source: str, *, stub: bool) -> Iterator[Finding]:
     """Inspect source without importing it. Stubs share runtime documentation with their owner."""
     tree = ast.parse(source)
+    lines = source.splitlines()
     parents = {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
     def qualified(node: ast.AST) -> str:
         """Identify a declaration by its enclosing functions and classes."""
@@ -100,6 +101,14 @@ def inspect_source(source: str, *, stub: bool) -> Iterator[Finding]:
         return ".".join(reversed(names)) or "<module>"
 
     for node in ast.walk(tree):
+        if isinstance(node, (ast.Assign, ast.AnnAssign)):
+            named_type = isinstance(node.value, ast.Call) and spelling(node.value.func) == "NewType"
+            alias = isinstance(node, ast.AnnAssign) and spelling(node.annotation) == "TypeAlias"
+            if named_type or alias:
+                preceding = lines[node.lineno - 2].strip() if node.lineno > 1 else ""
+                if not preceding.startswith("#") or not preceding.lstrip("#: ").strip():
+                    target_node = node.target if isinstance(node, ast.AnnAssign) else node.targets[0]
+                    yield Finding(node.lineno, ast.unparse(target_node), "type definition")
         if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
             if not stub and not (ast.get_docstring(node) or "").strip():
                 yield Finding(getattr(node, "lineno", 1), qualified(node), "docstring")

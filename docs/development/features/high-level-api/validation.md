@@ -774,3 +774,28 @@ optional native fields and deliberately invalid caller inputs. Desktop review
 scripts also require more precise types for their Qt JSON receipts. The full
 Rust workspace, live Qt rendering and hosted platform jobs were outside this
 Python-style validation.
+
+### Python RF quantities and FFT window selection
+
+[Requirements](../../../requirements.md#req-py-types-01) ·
+[Docstrings](../../../requirements.md#req-py-docstrings-01) ·
+[Architecture](../../../architecture.md#python-domain-types) ·
+[Delivery](../../checklist.md#task-py-types-02) ·
+[Static consumer cases](../../../../bindings/python/tests/spectrum_units_typing.py).
+
+On Ubuntu x64 with CPython 3.10, rebuilt and installed the local native wheel.
+The sample clock in all eight public report shapes resolves to `SampleRateHz`.
+All eight enum members produced the native report's calibration and saved wire
+name. The legacy string calls produced identical calibration. The independent
+DS/US project round trip retained the original settings. Omitting the bandwidth
+used the native default, and passing a null sample clock raised `TypeError`.
+
+Executed: `python3 tools/validation/python_style.py --summary` — exit 0 — 205 first-party files, zero findings. All seven source-audit unit tests passed, including missing type definitions.
+Executed: `python -m pylint --disable=all --enable=C0114,C0115,C0116 bindings/python/python/merlin/*.py` — exit 0 — all six package implementation modules passed Pylint 3.3.9's missing-docstring checks.
+Executed: `python -m mypy --config-file tools/python/mypy-public.ini` — exit 0 — 19 public contract and consumer files. Running the consumer fixture without its expected-error annotations produced five argument errors. A separate fixture exposing an aliased `Any` inside a dictionary produced the expected explicit-Any error.
+Executed: `python -m mypy --strict --disallow-any-explicit examples/api/python bindings/python/tests/*_typing.py` — exit 0 — 13 consumers passed against the installed wheel. Strict checking of the 31 validator modules passed.
+Executed: `unittest.TestLoader.loadTestsFromNames(["test_transmitter_preview", "test_upstream_operations", "test_combined_project", "test_channel_spectrum", "test_spectrum_sequence"])` — exit 0 — 20 tests passed against the installed wheel, using existing native reference outputs. After adding the eight-report annotation check, all four cases in `test_upstream_operations.py` passed (21 distinct cases overall).
+Executed: `python3 tools/validation/api_operation_matrix.py` — exit 0 — 692 Rust and 651 native Python operation rows. Binding rustfmt and all-target Clippy with warnings denied passed.
+
+Full PHY, Qt and hosted tests were outside this Python typing and documentation
+change. The existing repository-wide strict-typing task remains open.

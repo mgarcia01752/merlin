@@ -10,5 +10,6 @@ from ._native import SpectrumCalibration, _spectrum_window_keys, payload_policy,
 
 SpectrumWindow = Enum("SpectrumWindow", {key.upper(): key for key in _spectrum_window_keys},
                       type=str, module=__name__)
+SpectrumWindow.__doc__ = "Periodic FFT window for spectrum acquisition. Member values are the saved JSON strings."
 
 __all__ = ["SpectrumWindow", "SpectrumCalibration", "ErrorCode", "RunControl", "Project", "CombinedProject", "RetainedFootprint", "payload_policy", "validate_execution_policy"]

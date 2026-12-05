@@ -5,8 +5,10 @@
 from typing import Optional
 from . import ApiError as ApiError
 from .common import ErrorCode as ErrorCode, RunControl as CommonRunControl
-from .common import RetainedFootprint
+from .common import RetainedFootprint, SpectrumWindow
 from .types import (
+    BasebandFrequencyHz,
+    ChannelBandwidthHz,
     ConfiguredResponseSnapshot,
     ConfiguredRxmerSnapshot,
     DecisionBoundary,
@@ -14,12 +16,14 @@ from .types import (
     ExecutionPolicy,
     FecSummary,
     FecWordPage,
+    FrequencyOffsetHz,
     HistoryByteLimit,
     HistoryKey,
     HistoryRunLimit,
     IucHistoryComparison,
     IucHistoryEntry,
     IucPerformanceSnapshot,
+    OfdmaSpacingKhz,
     PreEqOrigin,
     PreEqResponse,
     QamConstellationSnapshot,
@@ -27,6 +31,7 @@ from .types import (
     QamPairSnapshot,
     ReceiverEstimateSnapshot,
     ReceiverObservationLimits,
+    ResolutionBandwidthHz,
     ReceiverObservationSummary,
     RetainedBytes,
     RunToken,
@@ -75,7 +80,7 @@ class UcdCapture:
     def to_json(self) -> str: ...
 
 class Waveform:
-    def __init__(self, spacing_khz: int, prefix: int, rolloff: int, frame_symbols: int, bandwidth_hz: int) -> None: ...
+    def __init__(self, spacing_khz: OfdmaSpacingKhz, prefix: int, rolloff: int, frame_symbols: int, bandwidth_hz: ChannelBandwidthHz) -> None: ...
 
 class PreEqCapture:
     @staticmethod
@@ -136,7 +141,7 @@ class SoftObservationPolicy:
     def info(self) -> SoftObservationLimits: ...
 
 class ChannelConfig:
-    def __init__(self, taps: Optional[list[tuple[float, float]]] = None, noise_variance: float = 0.0, noise_seed: Optional[bytes] = None, delay_samples: int = 0, phase_radians: float = 0.0, frequency_offset_hz: float = 0.0) -> None: ...
+    def __init__(self, taps: Optional[list[tuple[float, float]]] = None, noise_variance: float = 0.0, noise_seed: Optional[bytes] = None, delay_samples: int = 0, phase_radians: float = 0.0, frequency_offset_hz: FrequencyOffsetHz = ...) -> None: ...
 
 class ExperimentConfig:
     def __init__(self, us_configuration: UsConfiguration, source_seed: int, receiver: Optional[ReceiverConfig] = None, pre_eq: Optional[PreEqBank] = None, channel: Optional[ChannelConfig] = None, rxmer: Optional[RxmerPlayback] = None, pre_eq_updates: Optional[PreEqPlayback] = None, leading_guard_samples: int = 0, trailing_guard_samples: int = 0) -> None: ...
@@ -170,7 +175,7 @@ class QamSnapshot:
 class SpectrumSnapshot:
     def to_json(self) -> str: ...
     @property
-    def frequency_hz(self) -> list[float]: ...
+    def frequency_hz(self) -> list[BasebandFrequencyHz]: ...
     @property
     def power_per_hz(self) -> list[float]: ...
     @property
@@ -218,8 +223,8 @@ class BatchReport:
     def generated_source_bits(self) -> int: ...
     def to_json(self) -> str: ...
     def qam(self, tap_name: str, loading: Optional[int] = None, maximum: int = 4096) -> QamSnapshot: ...
-    def spectrum(self, tap_name: str, spacing_khz: int) -> SpectrumSnapshot: ...
-    def windowed_spectrum(self, tap_name: str, rbw_hz: int, window: str = "Hann", beta: float | None = None) -> SpectrumSnapshot: ...
+    def spectrum(self, tap_name: str, spacing_khz: OfdmaSpacingKhz) -> SpectrumSnapshot: ...
+    def windowed_spectrum(self, tap_name: str, rbw_hz: ResolutionBandwidthHz, window: SpectrumWindow = SpectrumWindow.HANN, beta: float | None = None) -> SpectrumSnapshot: ...
 
 class Simulation:
     def pre_eq_response(self, symbol: int = 0, plane: str = "applied", metric: str = "magnitude") -> PreEqResponse: ...

@@ -57,6 +57,7 @@ jobs:
         run: |
           python tools/validation/python_style.py --summary
           python -m pip install -r tools/python/typing-requirements.txt
+          python -m pylint --disable=all --enable=C0114,C0115,C0116 bindings/python/python/merlin/*.py
           python -m mypy --config-file tools/python/mypy-public.ini
           MYPYPATH="bindings/python/python:tools/development:tools/validation:tools/python" \
             python -m mypy --python-version 3.10 --strict --no-site-packages --follow-imports=silent tools/validation/*.py

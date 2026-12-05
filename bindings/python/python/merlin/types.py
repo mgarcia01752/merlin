@@ -58,6 +58,39 @@ CarrierFrequencyHz = NewType("CarrierFrequencyHz", int)
 # Separation of adjacent carrier centers in hertz.
 CarrierSpacingHz = NewType("CarrierSpacingHz", int)
 
+#: Admitted OFDMA subcarrier spacing in kilohertz.
+OfdmaSpacingKhz: TypeAlias = Literal[25, 50]
+
+#: Frequency separation in whole hertz between adjacent crests of a modeled ripple.
+RippleSpacingHz = NewType("RippleSpacingHz", int)
+
+#: Signed frequency shift in hertz applied by the modeled channel.
+FrequencyOffsetHz = NewType("FrequencyOffsetHz", float)
+
+#: Width in hertz over which the analyzer integrates spectral power.
+IntegrationBandwidthHz = NewType("IntegrationBandwidthHz", float)
+
+#: Width of a channel or configured frequency band in whole hertz.
+ChannelBandwidthHz = NewType("ChannelBandwidthHz", int)
+
+#: Signed frequency of a complex-baseband bin relative to the waveform center, in hertz.
+BasebandFrequencyHz = NewType("BasebandFrequencyHz", float)
+
+#: Whole-hertz distance between neighboring bins on the reported analysis FFT grid.
+FftBinSpacingHz = NewType("FftBinSpacingHz", int)
+
+#: Fractional spacing in hertz derived from the sample clock and analysis length.
+CalibratedBinSpacingHz = NewType("CalibratedBinSpacingHz", float)
+
+#: Effective noise bandwidth in hertz derived from the actual analyzer window coefficients.
+NoiseBandwidthHz = NewType("NoiseBandwidthHz", float)
+
+#: Number of complex time-domain samples per second on the waveform's sample clock.
+SampleRateHz = NewType("SampleRateHz", int)
+
+#: Requested spectrum analyzer resolution bandwidth in hertz.
+ResolutionBandwidthHz = NewType("ResolutionBandwidthHz", int)
+
 # Grant usage code identifying the scheduled upstream burst profile.
 IntervalUsageCode = NewType("IntervalUsageCode", int)
 
@@ -541,7 +574,7 @@ class ReceiverEstimatePoint(TypedDict):
     """One actual received-pilot estimate at an original physical carrier."""
 
     physical_carrier: PhysicalCarrierIndex
-    frequency_hz: float
+    frequency_hz: BasebandFrequencyHz
     value: ComplexIq | None
     amplitude_db: float | None
     phase_radians: float | None
@@ -555,7 +588,7 @@ class ReceiverEstimateSnapshot(TypedDict):
     units: str
     estimator: Estimator
     fft_samples: int
-    sample_rate_hz: int
+    sample_rate_hz: SampleRateHz
     spacing_hz: CarrierSpacingHz
     first_carrier: PhysicalCarrierIndex
     carrier_count: int
@@ -570,7 +603,7 @@ class ConfiguredResponsePoint(TypedDict):
     """One original physical-frequency transfer point, with explicit zero logarithmic readings."""
 
     physical_carrier: PhysicalCarrierIndex
-    frequency_hz: float
+    frequency_hz: BasebandFrequencyHz
     excluded: bool
     value: ComplexIq
     amplitude_db: float | None
@@ -590,7 +623,7 @@ class PeriodicImpulse(TypedDict):
     """Complete periodic response, independent of the selected frequency viewport."""
 
     period_samples: int
-    sample_rate_hz: int
+    sample_rate_hz: SampleRateHz
     normalization: str
     peak_amplitude: float
     points: list[PeriodicImpulsePoint]
@@ -610,13 +643,13 @@ class ConfiguredResponseSnapshot(TypedDict):
     grant_symbol: int
     pre_eq_generation: int | None
     fft_samples: int
-    sample_rate_hz: int
+    sample_rate_hz: SampleRateHz
     spacing_hz: CarrierSpacingHz
     first_carrier: PhysicalCarrierIndex
     carrier_count: int
     physical_delay_samples: int
     physical_phase_radians: float
-    physical_frequency_offset_hz: float
+    physical_frequency_offset_hz: FrequencyOffsetHz
     configured_sample_noise_variance: float
     rxmer_residual_configured: bool
     points: list[ConfiguredResponsePoint]
@@ -731,11 +764,11 @@ class WindowCalibration(TypedDict):
     coherent_gain: float
     window_power_gain: float
     enbw_bins: float
-    effective_noise_bandwidth_hz: float
+    effective_noise_bandwidth_hz: NoiseBandwidthHz
     amplitude_correction_factor: float
     power_normalization_factor: float
-    fft_bin_spacing_hz: float
-    unpadded_bin_spacing_hz: float
+    fft_bin_spacing_hz: CalibratedBinSpacingHz
+    unpadded_bin_spacing_hz: CalibratedBinSpacingHz
 
 
 class SpectralLevels(TypedDict):
@@ -765,6 +798,12 @@ SpectrumWindowName: TypeAlias = Literal[
 ]
 
 
+#: Operator-facing window label returned in acquisition reports by Rust.
+SpectrumWindowLabel: TypeAlias = Literal[
+    "Hann", "Hamming", "Blackman", "Rectangular", "Blackman-Harris", "Flat Top", "Nuttall", "Kaiser",
+]
+
+
 class KaiserParameters(TypedDict):
     """Shape parameter of the selected periodic Kaiser window."""
 
@@ -780,7 +819,7 @@ class _SpectrumWindowSelection(TypedDict):
 class SpectrumSettings(_SpectrumWindowSelection, total=False):
     """Directional acquisition settings with default RBW omitted from native serialization."""
 
-    rbw_hz: int
+    rbw_hz: ResolutionBandwidthHz
     window_parameters: KaiserParameters
 
 # Serialized real and imaginary coordinates in native component order.
@@ -901,7 +940,7 @@ class DecisionRegion(TypedDict):
 class DurationTiming(TypedDict):
     """Acquisition, queue completion, cell drain and window tails are separate."""
 
-    sample_rate_hz: int
+    sample_rate_hz: SampleRateHz
     fft_samples: int
     symbol_period_samples: int
     windowed_symbol_samples: int
@@ -939,7 +978,7 @@ class SymbolTiming(TypedDict):
 class SymbolWindow(TypedDict):
     """Complete finite window coefficient snapshot on the existing transmitter sample clock."""
 
-    sample_rate_hz: int
+    sample_rate_hz: SampleRateHz
     fft_samples: int
     prefix_samples: int
     roll_off_samples: int
@@ -1051,8 +1090,8 @@ class ChannelPreview(TypedDict):
     effective_response: list[list[float] | None]
     active_start_offset: int
     active_count: int
-    active_low_frequency_hz: int
-    active_high_frequency_hz: int
+    active_low_frequency_hz: CarrierFrequencyHz
+    active_high_frequency_hz: CarrierFrequencyHz
     gain: MeasurementView
     additional_points: list[ChannelResponsePoint]
     additional_low_gain_db: float
@@ -1473,7 +1512,7 @@ SubcarrierSpacing: TypeAlias = Literal[
 class TransmissionSettings(TypedDict):
     """Pilot/control roles are separate."""
 
-    occupied_bandwidth_hz: int
+    occupied_bandwidth_hz: ChannelBandwidthHz
     subcarrier_spacing: SubcarrierSpacing
     cyclic_prefix_samples: int
     roll_off_samples: int
@@ -1627,12 +1666,12 @@ class TransmitterSpectrum(TypedDict):
 
     reference_plane: str
     density_units: str
-    sample_rate_hz: int
+    sample_rate_hz: SampleRateHz
     zero_frequency_hz: CarrierFrequencyHz
-    spacing_hz: int
+    spacing_hz: FftBinSpacingHz
     fft_samples: int
     averages: int
-    equivalent_noise_bandwidth_hz: float
+    equivalent_noise_bandwidth_hz: NoiseBandwidthHz
     buckets: list[TransmitterSpectrumBucket]
 
 
@@ -1641,9 +1680,9 @@ class WindowAcquisition(TypedDict):
 
     settings: SpectrumSettings
     calibration: WindowCalibration
-    window: str
+    window: SpectrumWindowLabel
     window_samples: int
-    requested_rbw_hz: int
+    requested_rbw_hz: ResolutionBandwidthHz
 
 
 class ChannelPower(TypedDict):
@@ -1652,7 +1691,7 @@ class ChannelPower(TypedDict):
     normalized_power: float
     dbmv: float | None
     equivalent_dbmv_per_6mhz: float | None
-    bandwidth_hz: float
+    bandwidth_hz: IntegrationBandwidthHz
     first_bin: int
     last_bin: int
 
@@ -1673,12 +1712,12 @@ class _ChannelSpectrumFields(TypedDict):
     density_units: str
     bucket_units: str
     millivolts_squared_per_unit: float | None
-    sample_rate_hz: int
+    sample_rate_hz: SampleRateHz
     zero_frequency_hz: CarrierFrequencyHz
-    spacing_hz: int
+    spacing_hz: FftBinSpacingHz
     fft_samples: int
     averages: int
-    equivalent_noise_bandwidth_hz: float
+    equivalent_noise_bandwidth_hz: NoiseBandwidthHz
     channel_power: ChannelPower
     normalized_power_db: float | None
     buckets: list[ChannelSpectrumBucket]
@@ -1976,7 +2015,7 @@ class WaveformProbeGrid(TypedDict):
     """Full waveform numerology retained even when only a few samples/bins are selected."""
 
     geometry: WaveformGeometry
-    sample_rate_hz: int
+    sample_rate_hz: SampleRateHz
 
 
 class InterleaverSettings(TypedDict):
@@ -2277,7 +2316,7 @@ class RippleSpacingFrequency(TypedDict):
     """Set the separation between successive ripple peaks in hertz."""
 
     mode: Literal["frequency"]
-    spacing_hz: CarrierFrequencyHz
+    spacing_hz: RippleSpacingHz
 
 
 class RippleSpacingEchoDistance(TypedDict):
@@ -2308,9 +2347,9 @@ class Notch(TypedDict):
 
     scope: CaptureScope
     center_hz: CarrierFrequencyHz
-    bandwidth_hz: CarrierFrequencyHz
+    bandwidth_hz: ChannelBandwidthHz
     depth_db: float
-    edge_hz: CarrierFrequencyHz
+    edge_hz: ChannelBandwidthHz
 
 
 class ValueEdit(TypedDict):
@@ -3022,7 +3061,7 @@ class DpdRecord(TypedDict):
     carriers: list[CarrierAssignment]
     origin: ProfileOrigin
     sources: list[CaptureProvenance]
-    established_bandwidth_hz: int | None
+    established_bandwidth_hz: ChannelBandwidthHz | None
 
 
 class RunLimits(TypedDict):

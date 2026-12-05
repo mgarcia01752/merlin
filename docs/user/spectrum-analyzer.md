@@ -68,12 +68,29 @@ The analysis window is separate from the transmitter's roll-off window.
 
 For API access, upstream Rust and Python reports expose `windowed_spectrum(tap, rbw_hz)`.
 Downstream Rust exposes `windowed_spectrum` on a full-loop result and on a transmitter
-preview. Downstream Python accepts the keyword `rbw_hz` and optional `window="Hamming"` in `calibrated_spectrum`
+preview. Downstream Python accepts the keyword `rbw_hz` and optional `window=SpectrumWindow.HAMMING` in `calibrated_spectrum`
 and the full-loop `channel_spectrum` operation. Omitting the keyword keeps the
 original PHY-grid acquisition. Upstream `spectrum(tap, spacing_khz)` retains its
 original rectangular-window contract.
 
-Both Rust directions accept `SpectrumSettings` and the shared `SpectrumWindow` enum. Their windowed results expose the calibration that produced the trace. In Python, pass a `merlin.common.SpectrumWindow` member (for example `SpectrumWindow.KAISER`) or its JSON string, and optional Kaiser beta, to the directional spectrum method. For example, `report.windowed_spectrum("RxInput", 60_000, "kaiser", beta=12)` reads the retained upstream receiver input. `merlin.common.SpectrumCalibration(sample_rate_hz, rbw_hz=60_000, window="kaiser", beta=12)` exposes the same `properties` and a native `levels(linear_density)` conversion. The tone result refers to a bin-centered complex sinusoid.
+Both Rust directions accept `SpectrumSettings` and the shared `SpectrumWindow` enum.
+Typed Python callers use the string-backed enum and the unit types in
+`merlin.types`. For example, given an upstream report with retained receiver samples:
+
+```python
+from merlin.common import SpectrumWindow
+from merlin.types import ResolutionBandwidthHz
+
+rbw = ResolutionBandwidthHz(60_000)
+trace = report.windowed_spectrum("RxInput", rbw, SpectrumWindow.KAISER, beta=12)
+```
+
+For calibration alone, pass the waveform's `SampleRateHz` to
+`merlin.common.SpectrumCalibration`. Omitting the window and bandwidth selects
+Hann and 30 kHz. Its `properties` describe the acquisition and its
+`levels(linear_density)` returns tone levels for a bin-centered complex sinusoid.
+Existing calls using ordinary integers and supported window strings still work.
+Saved projects use lower-case wire values such as `"blackman_harris"`.
 
 Scroll the mouse wheel over the trace to zoom in/out around the pointer. Drag
 left or right with the left mouse button to select a frequency range; the shaded

@@ -46,9 +46,21 @@ class PythonStyleTests(unittest.TestCase):
 
     def test_declared_forward_references_and_literal_values(self) -> None:
         """Check quoted annotations and type aliases, treating literal strings as data."""
-        source = 'TMP: TypeAlias = list["dict"]\ndef read(a: "tuple[int, Any]") -> Annotated[Literal["dict"], "Any"]: ...'
+        source = '# Nested test containers.\nTMP: TypeAlias = list["dict"]\ndef read(a: "tuple[int, Any]") -> Annotated[Literal["dict"], "Any"]: ...'
         findings = {(item.name, item.kind) for item in inspect_source(source, stub=True)}
         self.assertEqual(findings, {("TMP", "bare collection"), ("read.a", "Any")})
+
+    def test_named_quantities_and_aliases_require_a_definition(self) -> None:
+        """Check one-line definitions separately from class and callable docstrings."""
+        source = dedent('''
+            #: Number of samples acquired in one second.
+            SampleRateHz = NewType("SampleRateHz", int)
+            Missing = typing.NewType("Missing", int)
+            #:
+            Unexplained: TypeAlias = tuple[int, int]
+        ''')
+        self.assertEqual([(item.name, item.kind) for item in inspect_source(source, stub=True)],
+                         [("Missing", "type definition"), ("Unexplained", "type definition")])
 
     def test_regressions_belong_to_their_original_declarations(self) -> None:
         """An annotation fixed on one class cannot hide a new gap on another."""

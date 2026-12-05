@@ -2,6 +2,7 @@
 # Copyright 2026 DOCSIS OFDM Channel Sim contributors
 # SPDX-License-Identifier: Apache-2.0
 #
+"""Public shared control, project and spectrum calibration contracts."""
 from . import ErrorCode as ErrorCode
 from . import RunControl as RunControl
 from .types import (
@@ -9,6 +10,8 @@ from .types import (
     PayloadPolicy,
     PayloadUnit,
     ProjectCollectionInfo,
+    ResolutionBandwidthHz,
+    SampleRateHz,
     SpectralLevels,
     SpectrumSettings,
     WindowCalibration,
@@ -47,7 +50,7 @@ class CombinedProject:
 class Project:
     @property
     def spectrum_analyzer(self) -> SpectrumSettings: ...
-    def with_spectrum_analyzer(self, window: str, *, rbw_hz: int | None = None, beta: float | None = None) -> Project: ...
+    def with_spectrum_analyzer(self, window: SpectrumWindow, *, rbw_hz: ResolutionBandwidthHz | None = None, beta: float | None = None) -> Project: ...
     @staticmethod
     def from_upstream_basic(simulation: UpstreamSimulation) -> Project: ...
     @staticmethod
@@ -71,6 +74,7 @@ def validate_execution_policy(mapping: ExecutionPolicy) -> ExecutionPolicy: ...
 from enum import Enum
 
 class SpectrumWindow(str, Enum):
+    """Periodic FFT window shared by downstream and upstream spectrum acquisition."""
     HANN = "hann"
     HAMMING = "hamming"
     BLACKMAN = "blackman"
@@ -81,7 +85,8 @@ class SpectrumWindow(str, Enum):
     KAISER = "kaiser"
 
 class SpectrumCalibration:
-    def __init__(self, sample_rate_hz: int, *, rbw_hz: int | None = None, window: str = "hann", beta: float | None = None) -> None: ...
+    """Calibrate the analyzer window for a waveform sample clock and requested bandwidth."""
+    def __init__(self, sample_rate_hz: SampleRateHz, *, rbw_hz: ResolutionBandwidthHz | None = None, window: SpectrumWindow = SpectrumWindow.HANN, beta: float | None = None) -> None: ...
     @property
     def properties(self) -> WindowCalibration: ...
     def levels(self, density: float) -> SpectralLevels: ...
