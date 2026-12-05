@@ -717,3 +717,28 @@ The [active paired Rust/Python design](upstream.md) owns upstream convergence
 while this record preserves the implemented downstream API decisions and historical
 validation. Upstream runtime gates stay open; current public imports and saved
 workbench compatibility remain unchanged.
+
+## Python type adoption
+
+[Requirement](../../../requirements.md#req-py-types-01) · [Architecture](../../../architecture.md#python-domain-types) ·
+[IUC history task](../../checklist.md#task-py-types-01) · [Repository adoption task](../../checklist.md#task-py-types-02).
+
+The [current stub](../../../../bindings/python/python/merlin/upstream.pyi) gives
+`IucPerformanceHistory` plain integer parameters, anonymous pair keys and bare
+dictionary results. The [binding](../../../../bindings/python/src/upstream/iuc_history.rs)
+returns a list of tuples from `entries()` and owned dictionaries from `entry()`
+and `compare()`. The following types are planned for the importable `merlin.types` module.
+
+| Python operation | Contract to verify |
+| --- | --- |
+| Constructor and `retained_bytes` | Distinguish the count limit (`HistoryRunLimit`), byte budget (`HistoryByteLimit`) and actual charge (`RetainedBytes`). The charge includes reserved entry slots after clear. |
+| `add`, `entries`, `remove`, `clear` | Use `SessionId` and `RunToken` throughout. `HistoryKey` names their ordered tuple. Keep admission order, the existing batch argument and the existing boolean or `None` returns. |
+| `entry` | Type all fields in the [Rust record](../../../../crates/ofdma/src/instruments/iuc_performance/history.rs), including execution counters and all three digests. Digests arrive as lists of 32 octets. The source and measurement keys can hold `None`. Reuse the performance snapshot type for `BatchReport.iuc_performance()`. |
+| `compare` | Accept the native list of history keys. Describe the [Rust comparison](../../../../crates/ofdma/src/instruments/iuc_performance/history/compatibility.rs) with typed `classification`, `reasons` and `runs` fields. Preserve the three serialized classifications and the empty run list for an incompatible selection. |
+
+For PY-TYPES-01, exercise lookup with an inferred key, swapped identities and an
+unknown result field in strict checker fixtures. Compare installed-wheel records
+with native results, including nullable fields, nested carriers and independent
+copies. For PY-TYPES-02, inventory the remaining first-party package, tool, test
+and example declarations, then record the static and runtime checks for each
+affected consumer. Both implementation gates are open.

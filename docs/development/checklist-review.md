@@ -127,6 +127,8 @@ These dispositions describe the audit snapshot. Subsequent [directional science 
 
 | Tasks | Disposition and next acceptance criterion |
 | --- | --- |
+| [PY-TYPES-01](checklist.md#task-py-types-01) | Planned. Verify strict history-key diagnostics and typed report fields against installed native results. [IUC history contract](features/high-level-api/design.md#python-type-adoption). |
+| [PY-TYPES-02](checklist.md#task-py-types-02) | Pending the first history implementation. Complete the first-party Python inventory and verify each affected consumer under the [repository typing standard](../../skills/coding-style/SKILL.md#strict-python-domain-types). |
 | [WB-TX-RX-ACTIVITY-01](checklist.md#task-wb-tx-rx-activity-01) | Planned. Review the [proposed separate TX/RX indicators](features/unified-qt-workbench/design.md#tx-and-rx-activity-indicators), counter semantics and placement before implementation. |
 | [US-CHANNEL-WB-01](checklist.md#task-us-channel-wb-01) | Pending user implementation review of the [channel workbench](features/unified-qt-workbench/validation.md#upstream-channel-workbench-validation). |
 | [QAM-TYPES-01](checklist.md#task-qam-types-01) | Accepted locally. Both PHYs use shared reference and error types. The [verification record](features/qam-mer/design.md#scientific-type-ownership) includes compile-time operand protection, numerical tests, installed Python parity and native Qt readouts. |

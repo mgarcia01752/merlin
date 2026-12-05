@@ -1993,6 +1993,19 @@ Integration revalidation remains INT-RUST-01, INT-PY-01 and INT-REG-01.
 <a id="req-rust-types-01"></a>
 **REQ-RUST-TYPES-01** Every project-owned Rust domain alias, struct, newtype and enum, including private and test types, shall carry a one-line definition in Rustdoc. Document units, coordinate plane, input population and per-observation meaning where applicable. Shared callers shall import the canonical type when the meaning matches. Pinned dependencies retain their upstream sources. [Architecture](architecture.md#repository-domain-types) · [Delivery](development/checklist.md#task-rust-types-01).
 
+<a id="req-py-types-01"></a>
+**REQ-PY-TYPES-01** First-party Python code and stubs shall explicitly type
+parameters and returns and use documented domain types for meaningful identifiers,
+units, limits and structured results. Shared public Python types shall be importable
+from the installed distribution and reused by all applicable consumers. Fixed-key
+dictionary results shall describe their keys, nested values, nullability and
+finite choices as delivered by Rust. Existing runtime inputs, results, exception
+behavior and public import paths shall remain compatible. A strict checker shall
+accept valid usage and reject swapped identities and unknown result keys. Native
+wheel tests shall verify the declared shapes against actual returned values.
+[Architecture](architecture.md#python-domain-types) · [Coding standard](../skills/coding-style/SKILL.md#strict-python-domain-types) ·
+[IUC history](development/checklist.md#task-py-types-01) · [Repository-wide adoption](development/checklist.md#task-py-types-02).
+
 <a id="req-qam-types-01"></a>
 **REQ-QAM-TYPES-01** extends [REQ-011](#req-011) and [REQ-012](#req-012) to private and public scientific declarations in the QAM review. Reuse a single definition per meaning. Every domain alias, newtype, struct and enum shall have a one-line Rustdoc summary explaining what it represents, with units, reference plane or per-observation contribution where applicable. The scientific calculation shall distinguish reference-symbol and error-vector sums at compile time. Retain existing Rust call sites, Python values, project schemas, count populations and exceptional statuses. [Architecture](architecture.md#qam-domain-types) · [Delivery and evidence](development/checklist.md#task-qam-types-01).
 

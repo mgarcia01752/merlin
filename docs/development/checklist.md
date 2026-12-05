@@ -3795,6 +3795,23 @@ validation are complete; the user guide includes the current dark capture.
 
   Requirements: [API-PY-01](../requirements.md#ds-api-py-01). [Original API clauses](../requirements.md#individual-api-handoff-requirements).
 
+<a id="task-py-types-01"></a>
+- [ ] **PY-TYPES-01** Type the public Python IUC performance history contract.
+  Requirements: [REQ-PY-TYPES-01](../requirements.md#req-py-types-01). Architecture: [Python domain type ownership](../architecture.md#python-domain-types).
+  Dependencies: [API-PY-01](#task-api-py-01), [IUC-PERF-COMPARE](#task-iuc-perf-compare).
+  Implementation: planned `bindings/python/python/merlin/types.py`, [upstream declarations](../../bindings/python/python/merlin/upstream.pyi), [native history adapter](../../bindings/python/src/upstream/iuc_history.rs).
+  Tests: [installed history tests](../../bindings/python/tests/test_upstream_iuc_history.py), [performance snapshot tests](../../bindings/python/tests/test_upstream_iuc_performance.py) and planned strict consumer cases.
+  Acceptance: Verify importable types, all history methods, count and byte limits, key order and nested records. Strict checks must reject swapped IDs and misspelled result keys. Exercise ordinary integer callers and original tuple/dictionary results through the installed wheel.
+  Evidence: pending [IUC history validation cases](features/high-level-api/design.md#python-type-adoption).
+
+<a id="task-py-types-02"></a>
+- [ ] **PY-TYPES-02** Apply the Python typing standard across first-party source.
+  Requirements: [REQ-PY-TYPES-01](../requirements.md#req-py-types-01). Architecture: [Python domain type ownership](../architecture.md#python-domain-types).
+  Dependencies: [PY-TYPES-01](#task-py-types-01).
+  Implementation: [coding standard](../../skills/coding-style/SKILL.md#strict-python-domain-types), [Python package](../../bindings/python/python/merlin), and first-party Python tools, scripts, examples and tests.
+  Tests: [installed namespace tests](../../bindings/python/tests/test_namespaces.py), [native parity tests](../../bindings/python/tests/test_parity.py) and strict checks over the inventoried files.
+  Acceptance: Inventory all first-party `.py` and `.pyi` files. Reconcile signatures and reusable types, document unavoidable dynamic boundaries, and verify affected consumers including both directions. Record inventory scope, static diagnostics and runtime compatibility results.
+  Evidence: pending [repository adoption and acceptance](features/high-level-api/design.md#python-type-adoption).
 
 <a id="task-api-examples-01"></a>
 - [x] **API-EXAMPLES-01** Centralize runnable Rust and Python API examples

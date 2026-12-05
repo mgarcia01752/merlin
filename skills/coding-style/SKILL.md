@@ -1,6 +1,6 @@
 ---
 name: coding-style
-description: Apply DOCSIS OFDM Channel Sim coding conventions when writing, modifying, or reviewing project-owned code, including SPDX headers, full public-function documentation banners, multiline branches and focused Rust simulation modules.
+description: Apply MERLIN coding conventions when writing or reviewing project-owned code, including strict Python typing, Rust domain types, public-function documentation, multiline branches and SPDX headers.
 ---
 
 # DOCSIS OFDM Channel Sim coding style
@@ -232,6 +232,56 @@ It checks the presence of a definition on declared types and macro templates.
 Reviewers check the meaning, unit, population, owner and actual reuse. Apply this
 rule to public, internal, test, tool, example and binding code. Use the existing
 external ABI for foreign types and preserve pinned source provenance.
+
+## Strict Python domain types
+
+Apply this rule to first-party Python packages, stubs, scripts, tools, examples,
+tests and authored generators. Annotate parameters and return values, including
+`__init__` and properties. Python infers `self` and `cls`. Use built-in generics
+and `T | None` unions that work on the supported Python floor. Isolate unavoidable
+`Any` at the specific dynamic boundary, explain why it is necessary, and narrow
+the value before it reaches a typed caller.
+
+- **Name the meaning.** Give each domain declaration a one-line definition in
+  plain language. Use a comment immediately above a type assignment or a docstring
+  on a class. Include units, ownership, population or the contribution of one
+  observation when these determine how the value can be used.
+- **Choose the type by what callers can exchange.** Use `NewType` for distinct
+  identities or quantities with the same runtime representation. Use `TypeAlias`
+  for reusable container shapes and `Literal` for an existing finite string
+  vocabulary. Use ordinary primitives where the built-in meaning is sufficient.
+  Native constructors and Rust admission checks still enforce runtime bounds.
+- **Reuse one owner.** Follow the [Python type ownership map](../../docs/architecture.md#python-domain-types)
+  for shared package contracts. Check existing native wrappers before creating a
+  type. Keep private or tool-specific definitions with their owning module.
+  Re-export an existing definition when a compatibility path is needed.
+- **Describe what the caller receives.** For an existing fixed-key dictionary,
+  use `TypedDict` with the actual keys and nested types. Distinguish a required
+  key whose value may be `None` from a key that may be absent. A genuinely
+  variable-key mapping can use `dict[K, V]`. Keep tuple order, concrete accepted
+  containers, mutability and available result states faithful to the native API.
+- **Verify both interfaces.** Type-check a valid consumer and a negative example
+  with the expected diagnostic. For public bindings also import the advertised
+  names from the installed wheel and exercise the native operation. Verify any
+  existing unannotated caller that relies on ordinary integers, tuples or dicts.
+
+For example, an IUC history key has two integer components with different owners:
+
+```python
+from typing import NewType, TypeAlias
+
+# Identifies the application session that owns a simulation run.
+SessionId = NewType("SessionId", int)
+# Identifies one execution within its owning application session.
+RunToken = NewType("RunToken", int)
+# Selects one retained report by session first and execution second.
+HistoryKey: TypeAlias = tuple[SessionId, RunToken]
+```
+
+Use the inferred pair from `history.entries()` in the positive test. Swap its
+two components in the negative test. This checks a distinction that ordinary
+`int` annotations cannot express. The [IUC adoption task](../../docs/development/checklist.md#task-py-types-01)
+tracks its implementation.
 
 ## Descriptive identifiers and lifetime names
 
