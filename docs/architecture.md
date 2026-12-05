@@ -797,6 +797,26 @@ direction. Both lookups return `None` for orders absent from the selected
 mapper. Root and legacy downstream names share the downstream lookup.
 [Rust quantities](../crates/dsp/src/types/qam.rs) · [Python delivery](development/checklist.md#task-py-types-02).
 
+<a id="python-software-qa"></a>
+**Python software quality assurance.** The public package owns its export
+lists and compatibility aliases. Rust owns PyO3 behavior, help, scientific
+validation and serialized enum values. Keep reusable annotations in
+`merlin.types`. Splitting the type inventory would introduce import edges
+without changing ownership. Pydantic v2 could validate a future independent
+external schema. Today's configurations already have Rust validation and typed
+Python views, so adding a runtime validator would duplicate that contract.
+
+The [development setup helper](../tools/development/python_qa_env.py) owns the private QA environment and reads the same pins as CI.
+The [QA driver](../tools/validation/sw_qa.py) selects local checks from the
+whole candidate commit. CI checks every first-party Python directory.
+Each selected check contributes its exit status. The existing native-wheel,
+scientific, desktop and security jobs retain their platform-specific gates;
+the release workflow consumes the same CI workflow. The driver also validates
+ARC links and delegates to the established Rust commands for Rust changes.
+[Requirements](requirements.md#req-py-swqa-01) ·
+[Delivery](development/checklist.md#task-py-swqa-01) ·
+[Execution and evidence](development/features/high-level-api/validation.md#python-software-qa).
+
 Upstream CLI dispatch now lives in `crates/cli/src/commands/upstream.rs` with
 `crates/cli/tests/upstream.rs` acceptance. The existing executable accepts upstream
 run/preview, measured plans and raw UCD/RxMER/Pre-Eq inspection through the facade

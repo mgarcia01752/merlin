@@ -53,30 +53,18 @@ jobs:
             target
           key: core-${{ runner.os }}-${{ runner.arch }}-1.85.1-${{ hashFiles('Cargo.lock') }}
           restore-keys: core-${{ runner.os }}-${{ runner.arch }}-1.85.1-
-      - name: Verify Python annotations, documentation and public contracts
+      - name: Run shared software QA preflight
         run: |
-          python tools/validation/python_style.py --summary
-          python -m pip install -r tools/python/typing-requirements.txt
-          python -m pylint --disable=all --enable=C0114,C0115,C0116 bindings/python/python/merlin/*.py
-          python -m mypy --config-file tools/python/mypy-public.ini
-          MYPYPATH="bindings/python/python:tools/development:tools/validation:tools/python" \
-            python -m mypy --python-version 3.10 --strict --no-site-packages --follow-imports=silent tools/validation/*.py
+          python -IB tools/development/python_qa_env.py install
+          local/qa/bin/python tools/validation/sw_qa.py ci
       - name: Versions, helpers and style
         run: |
           python tools/release/versions.py
           python tools/development/check_sources.py
           scripts/cargo-local.sh test --manifest-path third-party/pnm/Cargo.toml --workspace --locked
-          python -m unittest discover -s tools/release -p 'test_*.py'
-          python -m unittest discover -s tools/python -p 'test_*.py'
-          python -m unittest discover -s tools/git/tests -p 'test_*.py'
-          python -m unittest discover -s tools/packaging -p 'test_*.py'
-          python -m unittest discover -s tools/validation -p 'test_*.py'
           python tools/validation/qt_api_boundary.py
-          python -m unittest discover -s tools/development/tests -p 'test_*.py'
           bash -n scripts/check-before-push.sh
           shellcheck scripts/*.sh tools/git/*.sh tools/bump-version.sh
-          cargo fmt --all -- --check
-          scripts/cargo-local.sh clippy --workspace --all-targets --locked -- -D warnings
   native:
     needs: preflight
     strategy:

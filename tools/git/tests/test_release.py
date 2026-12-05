@@ -41,6 +41,12 @@ class ReleaseTests(unittest.TestCase):
             target = self.root / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / name, target)
+
+        # The release fixture isolates the commit boundary from project-wide QA.
+        qa = self.root / 'tools/validation/sw_qa.py'
+        qa.parent.mkdir(parents=True)
+        qa.write_text("import os, sys\nsys.exit(int(os.environ.get('QA_TEST_STATUS', '0')))\n",
+                      encoding='utf-8')
         self.prepare_candidate('0.1.0')
         (self.root / 'skills').mkdir()
         (self.root / '.gitignore').write_text('__pycache__/\n*.pyc\n')
@@ -580,10 +586,15 @@ esac
     def test_save_helper_refreshes_guide_in_the_saved_commit(self) -> None:
         """A normal explicit save includes guide refresh without pushing."""
         synchronize(self.root, '0.1.1', write=True)
+        command = ['bash', str(self.root / 'tools/git/git-save.sh'), '--commit-msg',
+                   'Feature: Save synthetic version change']
+        rejected = subprocess.run(command, cwd=self.base, check=False,
+                                  env=dict(self.environment, QA_TEST_STATUS='7'))
+        self.assertEqual(rejected.returncode, 7)
+        self.assertEqual(self.git('rev-parse', 'HEAD').stdout.strip(), self.start)
+        self.assertEqual(self.git('diff', '--cached', '--name-only').stdout, '')
         result = subprocess.run(
-            ['bash', str(self.root / 'tools/git/git-save.sh'), '--commit-msg',
-             'Feature: Save synthetic version change'],
-            cwd=self.base, env=self.environment, text=True, capture_output=True)
+            command, cwd=self.base, env=self.environment, text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse(update(self.root))
         self.assertEqual(self.git('show', f'HEAD:{DOCUMENT}').stdout,

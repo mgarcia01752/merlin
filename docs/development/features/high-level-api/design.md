@@ -779,3 +779,21 @@ For MERLIN, confirm the Python list and tuple shapes against the installed
 module. Reuse the shared I/Q representation for serialized endpoints and name
 the finite segment grid separately from the list of parametric edge records.
 Check both lookups from the root, downstream, legacy and upstream namespaces.
+
+### Python QA enforcement
+
+[PY-SWQA-01](../../checklist.md#task-py-swqa-01) applies the
+[canonical contract](../../../requirements.md#req-py-swqa-01) to authored
+implementations, stubs, development scripts, tests and examples. Review used
+PyPNM's QA checker, agent guidance and tool configuration at revision
+`82bbf79`. MERLIN keeps its own checkout-local tools, Rust-owned validation,
+standard-library unittest suites and installed-wheel gates.
+
+Lint entire affected directories together so import cycles and duplicate blocks
+remain visible. For a policy change or CI preflight, lint all authored directories.
+The historical diagnostic key includes path, owner, rule and message. For
+duplicate code the tool fingerprints both source ranges. Only exact matches
+consume a historical allowance. The public namespaces share ordered export
+groups and keep independent public lists. Native `help()`, callable defaults
+and serialized values remain owned by PyO3.
+[Command scopes and evidence](validation.md#python-software-qa).

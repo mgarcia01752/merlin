@@ -1993,6 +1993,33 @@ Integration revalidation remains INT-RUST-01, INT-PY-01 and INT-REG-01.
 <a id="req-rust-types-01"></a>
 **REQ-RUST-TYPES-01** Every project-owned Rust domain alias, struct, newtype and enum, including private and test types, shall carry a one-line definition in Rustdoc. Document units, coordinate plane, input population and per-observation meaning where applicable. Shared callers shall import the canonical type when the meaning matches. Pinned dependencies retain their upstream sources. [Architecture](architecture.md#repository-domain-types) · [Delivery](development/checklist.md#task-rust-types-01).
 
+<a id="req-py-swqa-01"></a>
+**REQ-PY-SWQA-01** Python standards and QA. These obligations extend REQ-PY-TYPES-01 and
+REQ-PY-DOCSTRINGS-01. All rows share the [architecture](architecture.md#python-software-qa),
+[implementation and checklist](development/checklist.md#task-py-swqa-01),
+[coding standard](../skills/coding-style/SKILL.md#python-software-qa) and
+[acceptance evidence](development/features/high-level-api/validation.md#python-software-qa).
+
+| ID | Obligation |
+| --- | --- |
+| PY-STYLE-01 | Keep long public export lists readable with at most two names per line and preserve names and order. |
+| PY-STYLE-02 | Document every authored implementation declaration, including private methods, constructors and tests. Document relevant units, parameters, ranges, errors and results at the implementation owner, including PyO3. |
+| PY-STYLE-03 | Review public names, imports and aliases against callers and legacy compatibility before removal. |
+| PY-STYLE-04 | Explicitly type signatures and structured results and strictly check the public stubs and their consumers. |
+| PY-STYLE-05 | Declare the types and initialization of attributes, including optional fields, and compare installed native attributes and signatures with their declarations. |
+| PY-STYLE-06 | Name quantities and identities by domain meaning and units. Keep ordinary implementation values simple. |
+| PY-STYLE-07 | Limit absence to legitimate states. Narrow external values and document any exceptional dynamic boundary. Reject explicit public Any. |
+| PY-STYLE-08 | Reuse authoritative types in merlin.types and preserve native identities. Keep private tool-specific types with their sole owner. |
+| PY-STYLE-09 | Represent finite string choices with string-backed enums where appropriate. Obtain native values from Rust and preserve saved wire names. |
+| PY-STYLE-10 | Evaluate Pydantic v2 at new external schema boundaries and justify adoption with round-trip compatibility evidence. |
+| PY-STYLE-11 | Name declarations by their operation, physical quantity, reference plane or lifecycle. Review comments for meaningful assumptions. |
+| PY-STYLE-12 | Review runtime growth, peak allocations and how retained samples, captures and results are released. Verify scientific equivalence for algorithm changes. |
+| PY-STYLE-13 | Search existing owners and extend reusable operations before introducing abstractions. |
+| SW-QA-01 | Execute every applicable enabled check, report versions, commands, scope, results and existing debt, and fail on missing tools or new diagnostics. |
+| SW-QA-02 | Provide one focused and comprehensive QA policy that composes existing static, test, scientific, security and documentation gates. |
+| SW-QA-03 | Apply a documented broader Pylint policy and reject new findings against a reviewed historical inventory. |
+| SW-QA-04 | Use the same QA entry point for agents, local saves and CI, including release CI. Preserve existing push and release gates. Development setup shall delegate installation and verification of the pinned QA tools to a separate checkout-local helper. |
+
 <a id="req-py-types-01"></a>
 **REQ-PY-TYPES-01** First-party Python code and stubs shall explicitly type
 parameters and returns and use documented domain types for meaningful identifiers,

@@ -1,0 +1,25 @@
+# Copyright 2026 MERLIN contributors
+# SPDX-License-Identifier: Apache-2.0
+[MAIN]
+py-version=3.10
+init-hook=import sys; sys.path.extend(("bindings/python/python", "tools/development", "tools/validation", "tools/python", "tools/release", "tools/packaging"))
+persistent=no
+jobs=1
+
+[MESSAGES CONTROL]
+# Long reference vectors, diagnostic text and generated-facing contracts are
+# intentional. The AST check separately enforces public export formatting.
+# Import ordering in scripts also reflects native setup and standalone entry
+# points. Review layout in context; keep unused/reimported/cyclic imports on.
+# Dict constructor vs literal, f-string vs formatting and qualified import
+# spelling carry no general domain or compatibility requirement here.
+disable=line-too-long,wrong-import-order,wrong-import-position,use-dict-literal,consider-using-from-import,consider-using-f-string
+
+[TYPECHECK]
+# A source checkout has no in-package shared library. Installed-wheel parity
+# runs inspect the actual native exports on each supported platform.
+ignored-modules=merlin._native,_native
+
+[REPORTS]
+reports=no
+score=no

@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -37,7 +38,7 @@ class SetupTests(unittest.TestCase):
         self.bin.mkdir()
         self.command("uname", 'case "$1" in -s) echo Linux;; -m) echo x86_64;; esac')
         self.command("dpkg-query", "printf 'install ok installed'")
-        self.command("python3", "exit 1")
+        self.command("python3", 'if [[ "$*" == *"python_qa_env.py plan" ]]; then echo "Python QA plan"; exit 0; fi; exit 1')
         for command in ("sudo", "curl"):
             self.command(command, f'touch "{self.root}/forbidden"; exit 99')
         self.environment = dict(os.environ, PATH=f"{self.bin}:{os.environ['PATH']}", HOME=str(self.root / "home"), XDG_CONFIG_HOME=str(self.root / "home/.config"))
@@ -64,9 +65,24 @@ class SetupTests(unittest.TestCase):
         plan = self.run_setup("--development", "--dry-run")
         self.assertEqual(plan.returncode, 0, plan.stderr)
         self.assertIn("cargo fetch --locked", plan.stdout)
+        self.assertIn("Python QA plan", plan.stdout)
         self.assertEqual(self.run_setup("--development", "--check").returncode, 1)
         self.assertFalse((self.root / "local").exists())
         self.assertFalse((self.root / "forbidden").exists())
+
+    def test_python_qa_uses_local_versions_without_installing_in_check_mode(self) -> None:
+        """The standalone setup plan and status use the shared pins and reject a missing venv."""
+        for name in ("tools/development/python_qa_env.py", "tools/python/typing-requirements.txt"):
+            destination = self.root / name
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / name, destination)
+        helper = [sys.executable, "-IB", str(self.root / "tools/development/python_qa_env.py")]
+        plan = subprocess.run([*helper, "plan"], capture_output=True, text=True, check=True)
+        for pin in (self.root / "tools/python/typing-requirements.txt").read_text(encoding="utf-8").splitlines():
+            if pin and not pin.startswith("#"):
+                self.assertIn(pin, plan.stdout)
+        self.assertNotEqual(subprocess.run([*helper, "check"], check=False).returncode, 0)
+        self.assertFalse((self.root / "local").exists())
 
     def test_unsupported_platform_is_rejected_before_installation(self) -> None:
         """An unsupported CPU cannot reach package installation."""

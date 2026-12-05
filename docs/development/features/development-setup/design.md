@@ -12,6 +12,10 @@ Reject redirected project-local tool roots before installation writes.
 `--check` reports readiness and returns nonzero if incomplete. `--dry-run` prints
 the plan. Both are read-only: no downloads, elevation or directory creation.
 Qt SDK checks include the version, QML controls/dialogs and QML test tools.
+The [Python QA provisioner](../../../../tools/development/python_qa_env.py)
+installs and verifies the development tool pins in `local/qa`. Its read-only
+plan and check are also used by the parent installer.
+[Python QA ownership](../../../architecture.md#python-software-qa).
 An explicit complete QT_SDK_DIR is reusable read-only; an incomplete external
 SDK override is rejected rather than installed into another checkout.
 

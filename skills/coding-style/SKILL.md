@@ -920,3 +920,33 @@ remain pending; do not claim blanket legal compliance or change existing license
 terms as part of a reuse audit. Generic engineering ideas expressed in new prose
 do not need historical product branding; actual reused material retains its
 required attribution.
+
+## Python software QA
+
+Before completing a change, run `local/qa/bin/python tools/validation/sw_qa.py focused`.
+Development setup installs the pinned Pylint and mypy into that interpreter.
+CI runs `python tools/validation/sw_qa.py ci` with the same pins. Record commands,
+versions, selected scope, findings and outstanding platform gates. A missing tool
+or a new diagnostic fails the gate. Fix the cause. Historical diagnostic entries
+may be reduced after verification. Adding an allowance requires an explicit review
+of the original source and its reason. Use MERLIN's configured unittest suites.
+
+Apply [PY-STYLE-01 through PY-STYLE-13](../../docs/requirements.md#req-py-swqa-01):
+
+- Put at most two names on a line of a public export list. Check public and
+  legacy consumers before retiring a symbol. Re-export the original object.
+- Document private and public implementation declarations, including tests.
+  Give each persistent attribute a declared meaning, type and initialization
+  path. Verify optional and read-only attributes against installed objects.
+- Reuse centrally owned domain types. Distinguish units, reference planes,
+  source identities, missing observations and real zeros. Use precise
+  containers and native-backed string enums with stable wire values.
+- Name variables for the quantities or roles they carry. Review algorithmic
+  growth, temporary allocations, retained references and the release path for
+  captures, spectra, QAM observations and FEC reports.
+- Search existing Rust and Python owners before adding a model or parser.
+  Evaluate Pydantic v2 only for a distinct external validation boundary with
+  round-trip evidence. Scientific validation stays with its Rust owner.
+
+The [QA evidence and adoption scope](../../docs/development/features/high-level-api/validation.md#python-software-qa)
+distinguish automated diagnostics from design decisions requiring reviewer judgment.

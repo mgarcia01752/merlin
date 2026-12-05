@@ -20,13 +20,18 @@ Cargo dependencies. It does not compile, test, install the application or start
 services. Successful setup also [registers the checkout root](project-environment.md)
 in managed user Bash blocks, with backups. Check and dry-run never install,
 download or change shell files.
+The development installer delegates Python QA setup to
+[`python_qa_env.py`](../../tools/development/python_qa_env.py), which uses the
+[same pins as CI](../../tools/python/typing-requirements.txt). The commit helper
+uses this interpreter automatically. To repair only those tools, run
+`python3 -IB tools/development/python_qa_env.py install`.
 The exact package list lives in scripts/install-development.sh.
 
 | Development area | Included prerequisites |
 | --- | --- |
 | Builds and Qt bridge | GCC/C++, CMake, Ninja, pkg-config, Clang, linker tools |
 | Qt rendering/dialogs | OpenGL/EGL, XCB/XKB, GTK/GLib, fonts and related headers |
-| Local tooling | Python, virtual environments, PIL/GTK screenshot support, shellcheck |
+| Local tooling | Pinned Pylint, mypy and maturin in `local/qa`, Python virtual environments, PIL/GTK screenshot support, shellcheck |
 | GUI tests and packaging | Xvfb, Xauth, X11 utilities, desktop-file validation, dpkg tools |
 | Downloads/source | CA certificates, curl, Git and archive tools |
 

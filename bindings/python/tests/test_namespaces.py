@@ -17,15 +17,23 @@ import unittest
 
 import merlin
 from merlin import common, downstream, upstream
+from merlin import types as domain_types
 
 ROOT = Path(__file__).resolve().parents[3]
+
+
+def stub_default(expression: ast.expr) -> object:
+    """Resolve a literal default or the string enum member declared in the native stub."""
+    if isinstance(expression, ast.Attribute) and ast.unparse(expression.value) == "SpectrumWindow":
+        return common.SpectrumWindow[expression.attr].value
+    return ast.literal_eval(expression)
 
 
 class NamespaceImports(unittest.TestCase):
     """Exercise installed namespace discovery, legacy imports and common cancellation."""
     def test_installed_imports_and_legacy_identity(self) -> None:
         """Real files load outside the checkout and old classes retain identity."""
-        native = merlin._native
+        native = importlib.import_module("merlin._native")
         self.assertTrue(Path(native.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()))
         self.assertTrue(str(native.__file__).endswith(('.so', '.pyd')))
         legacy = importlib.import_module('merlin.merlin')
@@ -46,6 +54,20 @@ class NamespaceImports(unittest.TestCase):
         self.assertEqual(missing.exception.engine_code, 'MissingSetting')
         self.assertIsNone(missing.exception.field)
         self.assertIsNone(missing.exception.offset)
+
+    def test_public_exports_and_domain_owners(self) -> None:
+        """Verify every advertised name and the native origin of the window wire values."""
+        for namespace in (merlin, downstream, upstream, common, merlin.merlin):
+            self.assertEqual(len(namespace.__all__), len(set(namespace.__all__)))
+            for export in namespace.__all__:
+                self.assertTrue(hasattr(namespace, export), (namespace.__name__, export))
+        self.assertEqual(domain_types.SampleRateHz.__module__, 'merlin.types')
+        self.assertEqual(domain_types.SampleRateHz(1024), 1024)
+        window_default = inspect.signature(upstream.BatchReport.windowed_spectrum).parameters["window"].default
+        self.assertEqual(window_default, "Hann")
+        self.assertIs(common.SpectrumWindow(window_default.lower()), common.SpectrumWindow.HANN)
+        self.assertEqual([member.value for member in common.SpectrumWindow],
+                         list(vars(importlib.import_module("merlin._native"))["_spectrum_window_keys"]))
 
     def test_discovery_and_typing_payload(self) -> None:
         """Installed files expose real import specs, discovery and PEP561 metadata."""
@@ -104,11 +126,13 @@ class NamespaceImports(unittest.TestCase):
 
     def test_stub_signatures_and_root_alias(self) -> None:
         """Declarations preserve every parameter/default of callable native exports."""
-        for module, name in [(merlin, '__init__.pyi'), (upstream, 'upstream.pyi')]:
-            tree = ast.parse(Path(merlin.__file__).with_name(name).read_text())
+        for module, name in [(merlin, '__init__.pyi'), (upstream, 'upstream.pyi'), (common, 'common.pyi')]:
+            tree = ast.parse(Path(merlin.__file__).with_name(name).read_text(encoding="utf-8"))
             for cls in (item for item in tree.body if isinstance(item, ast.ClassDef)):
                 value = getattr(module, cls.name)
                 for item in cls.body:
+                    if isinstance(item, ast.AnnAssign) and ast.unparse(item.annotation).startswith("ClassVar["):
+                        self.assertTrue(hasattr(value, ast.unparse(item.target)), (cls.name, ast.unparse(item.target)))
                     if not isinstance(item, ast.FunctionDef):
                         continue
                     if any(isinstance(d, ast.Name) and d.id == 'property' for d in item.decorator_list):
@@ -122,9 +146,14 @@ class NamespaceImports(unittest.TestCase):
                     expected += item.args.kwonlyargs
                     self.assertEqual(list(actual.parameters), [a.arg for a in expected], (cls.name, item.name))
                     defaults = [inspect.Parameter.empty] * (len(item.args.posonlyargs) + len(item.args.args) - len(item.args.defaults))
-                    defaults += [ast.literal_eval(v) for v in item.args.defaults]
+                    defaults += [stub_default(v) for v in item.args.defaults]
                     if item.name == '__init__':
                         defaults = defaults[1:]
-                    defaults += [inspect.Parameter.empty if v is None else ast.literal_eval(v) for v in item.args.kw_defaults]
-                    self.assertEqual([p.default for p in actual.parameters.values()], defaults, (cls.name, item.name))
+                    defaults += [inspect.Parameter.empty if v is None else stub_default(v) for v in item.args.kw_defaults]
+                    for parameter, declared in zip(actual.parameters.values(), defaults, strict=True):
+                        if declared is Ellipsis:
+                            self.assertIsNot(parameter.default, inspect.Parameter.empty,
+                                             (cls.name, item.name, parameter.name))
+                        else:
+                            self.assertEqual(parameter.default, declared, (cls.name, item.name, parameter.name))
         self.assertIs(merlin.Merlin, merlin.Simulation)

@@ -130,6 +130,72 @@ def validate_upstream_output(output: str) -> None:
         raise ValueError(f'Installed upstream result differs from fixture: {output}')
 
 
+def verify_installed_namespaces(executable: Path, isolated: Path, environment: dict[str, str],
+                                version: str) -> str:
+    """Verify the installed extension, public aliases and stub signatures outside the checkout."""
+    # Verify import resolves inside the fresh environment and has the source version.
+    probe = ("import merlin,sys; from pathlib import Path; "
+             "import merlin.downstream as d, merlin.upstream as u, merlin.common as c; "
+             "assert d.Simulation is merlin.Simulation; "
+             "assert u.Simulation is not d.Simulation; "
+             "assert c.RunControl is merlin.RunControl; "
+             "assert u.ErrorCode is c.ErrorCode; "
+             f"assert merlin.__version__ == {version!r}; "
+             "native=getattr(merlin,'_native',getattr(merlin,'merlin',merlin)); "
+             "assert Path(native.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()); "
+             "print(native.__file__)")
+    imported = subprocess.run([str(executable), '-I', '-c', probe], cwd=isolated,
+                              env=environment, check=True, text=True, capture_output=True)
+    subprocess.run([str(executable), '-I', '-m', 'unittest', 'discover',
+                    '-s', str(ROOT / 'bindings/python/tests'), '-p', 'test_namespaces.py'],
+                   cwd=isolated, env=environment, check=True)
+    return imported.stdout.strip()
+
+
+def run_installed_examples(executable: Path, isolated: Path, environment: dict[str, str],
+                           report: WheelRunReport) -> None:
+    """Record actual example outcomes and elapsed times against the isolated wheel."""
+    report['example_elapsed_seconds'] = 0.0
+    report['examples'] = []
+    examples = [(EXAMPLE, validate_example_output),
+                (EXAMPLE.with_name('run_single_capture_cm_chan_est.py'), validate_example_output),
+                (EXAMPLE.with_name('run_upstream.py'), validate_upstream_output)]
+    for example, validate in examples:
+        example_started = time.perf_counter()
+        try:
+            result = subprocess.run([str(executable), '-I', str(example)], cwd=isolated,
+                                    env=environment, check=True, text=True, capture_output=True,
+                                    timeout=EXAMPLE_TIMEOUT_SECONDS)
+        finally:
+            elapsed = time.perf_counter() - example_started
+            report['example_elapsed_seconds'] += elapsed
+            report['examples'].append({'name': example.name, 'elapsed_seconds': elapsed})
+            print(f"Python API example {example.name}: {elapsed:.2f}s", flush=True)
+        report['stdout'] = result.stdout
+        report['stderr'] = result.stderr
+        print(result.stdout, end='')
+        validate(result.stdout)
+
+
+def test_installed_wheel(wheel: Path, version: str, report: WheelRunReport) -> None:
+    """Install this candidate in a clean environment and exercise its imports, stubs and examples."""
+    environment = os.environ.copy()
+    environment.pop('PYTHONPATH', None)
+    environment.pop('PYTHONHOME', None)
+    environment['PYTHONNOUSERSITE'] = '1'
+    with tempfile.TemporaryDirectory(prefix='merlin-wheel-test-') as temporary:
+        isolated = Path(temporary)
+        venv.EnvBuilder(with_pip=True).create(isolated / 'venv')
+        executable = isolated / 'venv/bin/python'
+        if sys.platform == 'win32':
+            executable = isolated / 'venv/Scripts/python.exe'
+        subprocess.run([str(executable), '-I', '-m', 'pip', 'install', '--no-index',
+                        '--no-deps', str(wheel)], cwd=isolated, env=environment, check=True)
+        report['imported_native'] = verify_installed_namespaces(executable, isolated, environment, version)
+        run_installed_examples(executable, isolated, environment, report)
+
+
+
 def main() -> None:
     """Install into a fresh temporary venv, run the API example, then stage checksums.
 
@@ -161,52 +227,7 @@ def main() -> None:
         python_tag = f'cp{sys.version_info.major}{sys.version_info.minor}'
         report['extension'] = inspect_wheel(wheel, version, python_tag, platform_tag)
         report['wheel'] = wheel.name
-        environment = os.environ.copy()
-        environment.pop('PYTHONPATH', None)
-        environment.pop('PYTHONHOME', None)
-        environment['PYTHONNOUSERSITE'] = '1'
-        with tempfile.TemporaryDirectory(prefix='merlin-wheel-test-') as temporary:
-            isolated = Path(temporary)
-            venv.EnvBuilder(with_pip=True).create(isolated / 'venv')
-            executable = isolated / 'venv/bin/python'
-            if sys.platform == 'win32':
-                executable = isolated / 'venv/Scripts/python.exe'
-            subprocess.run([str(executable), '-I', '-m', 'pip', 'install', '--no-index',
-                            '--no-deps', str(wheel)], cwd=isolated, env=environment, check=True)
-            # Verify import resolves inside the fresh environment and has the source version.
-            probe = ("import merlin,sys; from pathlib import Path; "
-                     "import merlin.downstream as d, merlin.upstream as u, merlin.common as c; "
-                     "assert d.Simulation is merlin.Simulation; "
-                     "assert u.Simulation is not d.Simulation; "
-                     "assert c.RunControl is merlin.RunControl; "
-                     "assert u.ErrorCode is c.ErrorCode; "
-                     f"assert merlin.__version__ == {version!r}; "
-                     "native=getattr(merlin,'_native',getattr(merlin,'merlin',merlin)); "
-                     "assert Path(native.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()); "
-                     "print(native.__file__)")
-            imported = subprocess.run([str(executable), '-I', '-c', probe], cwd=isolated,
-                                      env=environment, check=True, text=True, capture_output=True)
-            report['imported_native'] = imported.stdout.strip()
-            report['example_elapsed_seconds'] = 0.0
-            report['examples'] = []
-            examples = [(EXAMPLE, validate_example_output),
-                        (EXAMPLE.with_name('run_single_capture_cm_chan_est.py'), validate_example_output),
-                        (EXAMPLE.with_name('run_upstream.py'), validate_upstream_output)]
-            for example, validate in examples:
-                example_started = time.perf_counter()
-                try:
-                    result = subprocess.run([str(executable), '-I', str(example)], cwd=isolated,
-                                            env=environment, check=True, text=True, capture_output=True,
-                                            timeout=EXAMPLE_TIMEOUT_SECONDS)
-                finally:
-                    elapsed = time.perf_counter() - example_started
-                    report['example_elapsed_seconds'] += elapsed
-                    report['examples'].append({'name': example.name, 'elapsed_seconds': elapsed})
-                    print(f"Python API example {example.name}: {elapsed:.2f}s", flush=True)
-                report['stdout'] = result.stdout
-                report['stderr'] = result.stderr
-                print(result.stdout, end='')
-                validate(result.stdout)
+        test_installed_wheel(wheel, version, report)
 
         args.output.mkdir(parents=True, exist_ok=False)
         shutil.copy2(wheel, args.output / wheel.name)

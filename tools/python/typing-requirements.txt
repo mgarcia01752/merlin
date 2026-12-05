@@ -1,3 +1,5 @@
-# Development-only static checker for the oldest supported Python API.
+# Development-only QA gates for the oldest supported Python API.
 mypy==1.18.2
 pylint==3.3.9
+# Match the backend in bindings/python/pyproject.toml for installed-wheel QA.
+maturin==1.8.3

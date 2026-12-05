@@ -21,7 +21,7 @@ Function: TypeAlias = ast.FunctionDef | ast.AsyncFunctionDef
 # Categories emitted by the inventory for subsequent semantic review.
 FindingKind: TypeAlias = Literal[
     "docstring", "type definition", "parameter", "return",
-    "bare collection", "anonymous nested list", "Any",
+    "bare collection", "anonymous nested list", "Any", "export layout",
 ]
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -94,9 +94,21 @@ def inspect_function(node: Function, name: str, receiver: ast.arg | None) -> Ite
         yield from annotation_gaps(node.returns, name)
 
 
+def export_layout(module: ast.Module) -> Iterator[Finding]:
+    """Identify crowded literal export lists without importing a native extension."""
+    for node in module.body:
+        if (isinstance(node, ast.Assign) and isinstance(node.value, (ast.List, ast.Tuple))
+                and any(isinstance(target, ast.Name) and target.id == "__all__" for target in node.targets)):
+            literal_lines = (element.lineno for element in node.value.elts if isinstance(element, ast.Constant))
+            for line, count in Counter(literal_lines).items():
+                if count > 2:
+                    yield Finding(line, "__all__", "export layout")
+
+
 def inspect_source(source: str, *, stub: bool) -> Iterator[Finding]:
     """Inspect source without importing it. Stubs share runtime documentation with their owner."""
     tree = ast.parse(source)
+    yield from export_layout(tree)
     lines = source.splitlines()
     parents = {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
     def qualified(node: ast.AST) -> str:

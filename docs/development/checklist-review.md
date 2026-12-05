@@ -128,6 +128,7 @@ These dispositions describe the audit snapshot. Subsequent [directional science 
 | Tasks | Disposition and next acceptance criterion |
 | --- | --- |
 | [PY-TYPES-01](checklist.md#task-py-types-01) | Accepted on Ubuntu CPython 3.10. [Strict diagnostics and installed native results](features/high-level-api/validation.md#python-type-adoption). [IUC history contract](features/high-level-api/design.md#python-type-adoption). |
+| [PY-SWQA-01](checklist.md#task-py-swqa-01) | Accepted locally. Python QA enforcement and checkout-local installation were verified. [Validation scope and results](features/high-level-api/validation.md#python-software-qa). |
 | [PY-TYPES-02](checklist.md#task-py-types-02) | The [source inventory](../../tools/validation/python_style.py), strict public declarations and installed native suite pass locally. [Strict adoption in development tools and test harnesses](checklist.md#py-types-tools-and-test-harnesses) remains open. [Scope and evidence](features/high-level-api/validation.md#python-type-adoption). |
 | [WB-TX-RX-ACTIVITY-01](checklist.md#task-wb-tx-rx-activity-01) | Planned. Review the [proposed separate TX/RX indicators](features/unified-qt-workbench/design.md#tx-and-rx-activity-indicators), counter semantics and placement before implementation. |
 | [WB-PNM-DROP-01](checklist.md#task-wb-pnm-drop-01) | Pending native Windows Explorer drag-and-drop and user implementation review. [Linux and automated evidence](features/pnm-drop/validation.md). |

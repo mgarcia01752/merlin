@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+# Copyright 2026 MERLIN contributors
+# SPDX-License-Identifier: Apache-2.0
+"""Select and execute mandatory MERLIN development and CI preflight checks."""
+from __future__ import annotations
+
+import argparse
+from collections.abc import Iterable
+import os
+from pathlib import Path
+import shlex
+import subprocess
+import sys
+from typing import TypeAlias
+
+from python_style import ROOT, python_sources
+
+# Each command is an argument vector executed directly in the checkout.
+Command: TypeAlias = list[str]
+PYTHON = sys.executable
+QA_POLICIES = {"tools/python/pylintrc", "tools/python/pylint-baseline.json",
+               "tools/python/typing-requirements.txt", "tools/python/mypy-public.ini",
+               "tools/validation/pylint_gate.py", "tools/validation/sw_qa.py",
+               "tools/development/python_qa_env.py", "scripts/install-development.sh",
+               ".github/workflows/ci.yml", "tools/git/git-save.sh"}
+TEST_DIRS = ("tools/release", "tools/python", "tools/git/tests", "tools/packaging",
+             "tools/validation", "tools/development/tests", "tools/testing")
+
+
+def changed_paths() -> set[Path]:
+    """Include staged, unstaged, removed, renamed and untracked inputs to git-save."""
+    paths: set[Path] = set()
+    for arguments in (["diff", "--name-only", "--no-renames", "-z", "HEAD", "--"],
+                      ["ls-files", "-z", "--others", "--exclude-standard"]):
+        output = subprocess.check_output(["git", *arguments], cwd=ROOT)
+        paths.update(Path(os.fsdecode(name)) for name in output.split(b"\0") if name)
+    return paths
+
+
+def compile_sources() -> None:
+    """Compile authored Python and stub syntax without generating or importing artifacts."""
+    sources = python_sources(ROOT)
+    for source in sources:
+        compile(source.read_bytes(), str(source), "exec", dont_inherit=True)
+    print(f"Compiled {len(sources)} Python source and stub files")
+
+
+def python_checks(changed: set[Path], comprehensive: bool) -> Iterable[Command]:
+    """Select Pylint import groups, both mypy contracts and affected unittest owners."""
+    sources = [path for path in changed if path.suffix in {".py", ".pyi"}
+               and not path.is_relative_to("third-party")]
+    all_groups = comprehensive or bool(QA_POLICIES.intersection(map(str, changed)))
+    binding_change = any(
+        (path.is_relative_to("bindings/python") or path.is_relative_to("examples/api/python"))
+        and path.suffix in {".rs", ".py", ".pyi", ".toml", ".lock"} for path in changed)
+    binding_change |= bool({"tools/python/check_binding.py", "tools/python/smoke_wheel.py"}
+                           .intersection(map(str, changed)))
+    if not sources and not all_groups and not binding_change:
+        return
+    yield [PYTHON, "-IB", "tools/development/python_qa_env.py", "verify"]
+    yield [PYTHON, __file__, "compile"]
+    yield [PYTHON, "tools/validation/python_style.py", "--summary"]
+    directories = [] if all_groups else sorted({str(path.parent) for path in sources} or
+                                                 {"bindings/python/python/merlin"})
+    yield [PYTHON, "tools/validation/pylint_gate.py", *directories]
+    yield [PYTHON, "-I", "-m", "mypy", "--config-file", "tools/python/mypy-public.ini"]
+    yield [PYTHON, "-I", "-m", "mypy", "--python-version", "3.10", "--strict",
+           "--no-site-packages", "--follow-imports=silent",
+           *map(str, sorted((ROOT / "tools/validation").glob("*.py")))]
+    if not comprehensive and binding_change:
+        yield [PYTHON, "tools/python/check_binding.py"]
+    for directory in TEST_DIRS:
+        owner = Path(directory.removesuffix("/tests"))
+        if all_groups or any(path.is_relative_to(owner) for path in changed):
+            yield [PYTHON, "-m", "unittest", "discover", "-s", directory, "-p", "test_*.py"]
+
+
+def rust_checks(changed: set[Path], comprehensive: bool) -> Iterable[Command]:
+    """Route Rust checks to the owning Cargo workspace, including independent manifests."""
+    rust = {path for path in changed if path.suffix == ".rs" or path.name in {"Cargo.toml", "Cargo.lock"}}
+    separate = (Path("bindings/python"), Path("third-party/pnm"))
+    core = {path for path in rust if not path.is_relative_to("apps/qt") and
+            not any(path.is_relative_to(owner) for owner in separate)}
+    cargo = "scripts/cargo-local.sh"
+    if comprehensive or core:
+        yield [cargo, "fmt", "--all", "--", "--check"]
+        yield [cargo, "clippy", "--workspace", "--all-targets", "--locked", "--", "-D", "warnings"]
+    if not comprehensive and core:
+        yield ["scripts/test-local.sh", "all"]
+    for owner in separate:
+        if any(path.is_relative_to(owner) for path in rust):
+            manifest = ["--manifest-path", str(owner / "Cargo.toml")]
+            yield [cargo, "fmt", *manifest, "--all", "--", "--check"]
+            yield [cargo, "clippy", *manifest, "--all-targets", "--locked", "--", "-D", "warnings"]
+            if owner == Path("third-party/pnm"):
+                yield [cargo, "test", *manifest, "--workspace", "--locked"]
+    if any(path.is_relative_to("apps/qt") and
+           (path in rust or path.suffix == ".qml") for path in changed):
+        yield ["scripts/qt-desktop.sh", "check"]
+    if any(path.name == "Cargo.lock" for path in rust):
+        yield ["scripts/security-audit.sh"]
+
+
+def checks(changed: set[Path], comprehensive: bool) -> Iterable[Command]:
+    """Compose source and governance checks with existing domain-specific entry points."""
+    yield from python_checks(changed, comprehensive)
+    if comprehensive or any(path.suffix == ".md" for path in changed):
+        yield [PYTHON, "tools/validation/integration_traceability.py"]
+        yield [PYTHON, "tools/validation/feature_documentation.py"]
+    shell_files = sorted(str(path) for path in changed
+                         if path.suffix == ".sh" and (ROOT / path).is_file())
+    if shell_files and not comprehensive:
+        yield ["shellcheck", "--version"]
+        yield ["shellcheck", "-x", *shell_files]
+    yield from rust_checks(changed, comprehensive)
+
+
+def execute(commands: Iterable[Command]) -> int:
+    """Execute every selected check, report its status and return an aggregate failure."""
+    failures = 0
+    executed = 0
+    for command in commands:
+        executed += 1
+        print(f"RUN {shlex.join(command)}", flush=True)
+        environment = os.environ.copy()
+        if "--follow-imports=silent" in command:
+            environment["MYPYPATH"] = os.pathsep.join(
+                ("bindings/python/python", "tools/development", "tools/validation", "tools/python"))
+        try:
+            status = subprocess.run(command, cwd=ROOT, env=environment, check=False).returncode
+        except OSError as error:
+            print(error, file=sys.stderr)
+            status = 1
+        print(f"{'FAIL' if status else 'PASS'} ({status}) {shlex.join(command[:4])}", flush=True)
+        failures += int(status != 0)
+    print(f"{executed} checks executed; {failures} failed", flush=True)
+    return int(failures > 0)
+
+
+def main() -> int:
+    """Run focused commit QA or the shared portion of the complete CI/release matrix."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=("focused", "ci", "compile"))
+    mode = parser.parse_args().mode
+    if mode == "compile":
+        compile_sources()
+        return 0
+    comprehensive = mode == "ci"
+    changed = set() if comprehensive else changed_paths()
+    print(f"MERLIN {mode} QA · Python {sys.version.split()[0]}", flush=True)
+    if comprehensive:
+        print("CI preflight; native science, installed wheels, desktop, security and packaging "
+              "also require their platform jobs.", flush=True)
+    else:
+        print("Candidate paths:", *sorted(map(str, changed)), sep="\n", flush=True)
+    return execute(checks(changed, comprehensive))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

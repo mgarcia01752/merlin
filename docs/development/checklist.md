@@ -3806,6 +3806,16 @@ validation are complete; the user guide includes the current dark capture.
   Inspect installed help for the history class, construction, methods and property. Verify that `entry` documents the session/run order, owned result and unknown-key error, and that `retained_bytes` explains the native byte charge.
   Evidence: [IUC history validation cases](features/high-level-api/design.md#python-type-adoption), [installed wheel, strict diagnostics and native results](features/high-level-api/validation.md#python-type-adoption).
 
+<a id="task-py-swqa-01"></a>
+- [x] **PY-SWQA-01** Enforce Python coding standards and mandatory software QA.
+  Requirements: [REQ-PY-SWQA-01, including PY-STYLE-01 through PY-STYLE-13 and SW-QA-01 through SW-QA-04](../requirements.md#req-py-swqa-01).
+  Architecture: [Python software QA](../architecture.md#python-software-qa).
+  Dependencies: [PY-TYPES-01](#task-py-types-01).
+  Implementation: [QA driver](../../tools/validation/sw_qa.py), [coding standard](../../skills/coding-style/SKILL.md#python-software-qa), [public namespaces](../../bindings/python/python/merlin).
+  Tests: [QA orchestration](../../tools/validation/test_sw_qa.py), [installer](../../tools/development/tests/test_setup.py) and [installed namespaces](../../bindings/python/tests/test_namespaces.py).
+  Acceptance: Verify check selection, fail-closed tool and lint handling, public exports, native stub compatibility, installed examples and ARC. Record historical diagnostics separately from new ones.
+  Evidence: [Python software QA](features/high-level-api/validation.md#python-software-qa).
+
 <a id="task-py-types-02"></a>
 - [ ] **PY-TYPES-02** Apply the Python typing standard across first-party source.
   Requirements: [REQ-PY-TYPES-01](../requirements.md#req-py-types-01), [REQ-PY-DOCSTRINGS-01](../requirements.md#req-py-docstrings-01). Architecture: [Python domain type ownership](../architecture.md#python-domain-types).

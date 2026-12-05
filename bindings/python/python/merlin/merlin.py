@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Compatibility import path for the former generated native module."""
+from . import downstream as _downstream
 from ._native import (
     ApiError,
     AssociationTolerance,
@@ -75,9 +76,11 @@ from ._native import (
     Workbench,
 )
 from ._native import __version__, qam_decision_boundaries, qam_display_segments
+from ._native import TransmitterPreviewRequest, TransmitterPreviewControl, TransmitterPreview
+from ._native import (
+    FullLoopSweepPlan, FullLoopOptions, FullLoopControl, FullLoopRequest,
+    FullLoopResult, FullLoopObservationPolicy, FullLoopCellQuery,
+    FullLoopReceiverArchivePolicy, FullLoopReceiverArchive,
+)
 
-__all__ = ['qam_decision_boundaries', 'qam_display_segments', '__version__', 'ErrorCode', 'ApiError', 'ProfileId', 'CaptureTime', 'AssociationTolerance', 'ObservationDuration', 'RuntimeLimit', 'NoiseSeed', 'PrbsSeed', 'IterationLimit', 'RetainedWordLimit', 'FrequencyHz', 'BandwidthHz', 'CyclicPrefixSamples', 'RollOffSamples', 'InterleaverDepth', 'SubcarrierIndex', 'CarrierCount', 'MerDb', 'Weight', 'OcdConfiguration', 'ComplexResponse', 'ProtocolScope', 'DataModulation', 'DPD', 'RxMer', 'ChannelEstimate', 'OcdOverrides', 'OCD', 'CarrierRange', 'ReceiverMode', 'RxMerId', 'ChannelEstimateId', 'RxMerSelection', 'ChannelSelection', 'RunLimits', 'EvaluationOptions', 'ResponseReal', 'ResponseImaginary', 'ExperimentId', 'BatchStatus', 'RunStatus', 'BatchReport', 'ExperimentEntry', 'PerformanceReport', 'FecReport', 'ProfilePerformance', 'CarrierMer', 'CodewordCount', 'BitCount', 'SampleCount', 'ElapsedTime', 'BitErrorRatio', 'PayloadRate', 'LinearPower', 'RunControl', 'Simulation', 'Merlin', 'Workbench', 'FileFillPolicy', 'SourceInput', 'TransmissionConfiguration', 'MeasurementSequence', 'MeasurementSequenceOptions', 'RxMerDesign', 'RxMerDesignPosition', 'ProfileCapture', 'ProfileViewRequest', 'ChannelConfiguration', 'TransmitterPreviewRequest', 'TransmitterPreviewControl', 'TransmitterPreview', 'FullLoopSweepPlan', 'FullLoopOptions', 'FullLoopControl', 'FullLoopRequest', 'FullLoopResult', 'FullLoopObservationPolicy', 'FullLoopCellQuery', 'FullLoopReceiverArchivePolicy', 'FullLoopReceiverArchive']
-
-from . import TransmitterPreviewRequest, TransmitterPreviewControl, TransmitterPreview
-
-from ._native import FullLoopSweepPlan, FullLoopOptions, FullLoopControl, FullLoopRequest, FullLoopResult, FullLoopObservationPolicy, FullLoopCellQuery, FullLoopReceiverArchivePolicy, FullLoopReceiverArchive
+__all__ = _downstream.__all__.copy()

@@ -99,6 +99,10 @@ QT_READY=0
 if command -v python3 >/dev/null 2>&1 && python3 "${PROJECT_DIR}/tools/development/qt_sdk.py" check >/dev/null 2>&1; then
   QT_READY=1
 fi
+QA_READY=0
+if python3 -IB "${PROJECT_DIR}/tools/development/python_qa_env.py" check; then
+  QA_READY=1
+fi
 SOURCE_READY=0
 if command -v python3 >/dev/null 2>&1 && python3 "${PROJECT_DIR}/tools/development/check_sources.py" >/dev/null 2>&1; then
   SOURCE_READY=1
@@ -107,10 +111,11 @@ printf 'Host: %s (x86_64)\n' "$PRETTY_NAME"
 printf 'Missing apt packages: %s\n' "${MISSING_PACKAGES[*]:-none}"
 printf 'Local Rust %s ready: %s\nQt SDK ready: %s\nPinned PNM source ready: %s\n' "$RUST_VERSION" "$RUST_READY" "$QT_READY" "$SOURCE_READY"
 if [[ "$MODE" == check ]]; then
-  [[ ${#MISSING_PACKAGES[@]} == 0 && "$RUST_READY" == 1 && "$QT_READY" == 1 && "$SOURCE_READY" == 1 ]]
+  [[ ${#MISSING_PACKAGES[@]} == 0 && "$RUST_READY" == 1 && "$QT_READY" == 1 && "$SOURCE_READY" == 1 && "$QA_READY" == 1 ]]
   exit $?
 fi
 if [[ "$MODE" == dry-run ]]; then
+  python3 -IB "${PROJECT_DIR}/tools/development/python_qa_env.py" plan
   printf 'Would register the project-root export in managed Bash startup blocks.\n'
   printf 'Would install missing apt packages and project-local Rust/Qt, then cargo fetch --locked for CLI and Qt.\n'
   printf 'No dependency source is copied into tracked MERLIN directories. No compilation or tests.\n'
@@ -144,6 +149,7 @@ if [[ "$RUST_READY" != 1 ]]; then
   fi
   "${CARGO_HOME}/bin/rustup" toolchain install "$RUST_VERSION" --profile minimal --component rustfmt --component clippy
 fi
+python3 -IB "${PROJECT_DIR}/tools/development/python_qa_env.py" install
 python3 "${PROJECT_DIR}/tools/development/qt_sdk.py" install
 "${SCRIPT_DIR}/cargo-local.sh" fetch --manifest-path "${PROJECT_DIR}/Cargo.toml" --locked
 CARGO_HOME="${PROJECT_DIR}/local/merlin-cargo" "${SCRIPT_DIR}/cargo-local.sh" fetch --manifest-path "${PROJECT_DIR}/apps/qt/Cargo.toml" --locked

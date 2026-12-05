@@ -86,6 +86,11 @@ fi
 
 reject_nested_skill_checkouts
 python3 "${PROJECT_DIR}/tools/python/update_integration_doc.py" --write
+QA_PYTHON="${PROJECT_DIR}/local/qa/bin/python"
+if [[ ! -x "${QA_PYTHON}" ]]; then
+  QA_PYTHON=python3
+fi
+"${QA_PYTHON}" "${PROJECT_DIR}/tools/validation/sw_qa.py" focused
 git -C "${PROJECT_DIR}" add --all
 
 if git -C "${PROJECT_DIR}" ls-files --stage -- \

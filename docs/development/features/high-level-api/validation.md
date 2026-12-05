@@ -827,3 +827,67 @@ their versions at `591bf194`. The seven implementation and test files had
 1,416), chiefly unused parameters and missing docstrings on signature-only
 declarations. The comparison found no additional diagnostics by declaration,
 category and message. The implementation-only missing-docstring check passed.
+
+## Python software QA
+
+PY-SWQA-01 implements the [Python QA requirements](../../../requirements.md#req-py-swqa-01)
+and the [development architecture](../../../architecture.md#python-software-qa).
+The [checklist](../../checklist.md#task-py-swqa-01) owns acceptance.
+
+**Scope.** The `focused` driver reads the staged, unstaged and untracked
+candidate relative to HEAD. Python changes run syntax, the whole-source AST
+audit, Pylint on the affected import groups, strict public/tool mypy and the
+owning helper suites. Native-binding and Python API example changes exercise
+an isolated candidate wheel. Changing the lint policy selects every group.
+Documentation changes select the documentation and traceability audits.
+Rust, Qt and Cargo lock changes select the appropriate existing workspace,
+desktop or dependency checks. The `ci` driver selects all Python groups, helper
+suites, ARC, workspace formatting and Clippy. The CI workflow separately
+requires its native, dependency security, CodeQL, desktop and installed package
+jobs. Release calls that same workflow. Use `unittest` for MERLIN's current
+test suites. Ruff and pytest have no configured gate here.
+
+**Diagnostic inventory.** At `3cf144a1` the AST audit covered 206 authored
+files. The former CI Pylint command selected just missing module, class and
+function docstrings in six runtime modules. Unrestricted Pylint 3.3.9 reported
+2,177 messages across 19 import groups (1,270 line-length messages). The
+reviewed [configuration](../../../../tools/python/pylintrc) keeps Pylint's
+enabled correctness, naming, duplicate-code, unused-symbol, documentation and
+maintainability rules. Six formatting or spelling preferences are excluded;
+the compiled extension is checked in the installed interpreter. Applying that
+policy to the pre-change sources produced 427 historical diagnostics.
+The [inventory](../../../../tools/python/pylint-baseline.json) records
+419 existing allowances by owner and message. Eight previously observed diagnostics
+were removed from the allowance file, including both public namespace import
+cycles. Pylint can report either five or six cycles in the historical validator
+graph depending on traversal order. The exact paths it reported on the original
+sources remain individually bounded. Any excess fails. Semantic naming, real
+physical units, lifetime, complexity and reuse still require owner review.
+
+Executed: `local/qa/bin/python tools/python/check_binding.py` — exit 0 — five native namespace and stub tests passed, both downstream examples reported 82 codewords and zero uncorrectable words, and the upstream fixture compared 1,976 bits with zero errors.
+Executed: `python3 -IB tools/development/python_qa_env.py install` — exit 0 — verified Pylint 3.3.9, mypy 1.18.2 and maturin 1.8.3 in the checkout-local environment.
+Executed: `python3 -m unittest discover -s tools/development/tests -p test_setup.py` — exit 0 — five installer tests passed, including read-only QA discovery.
+Executed: `local/qa/bin/python -m unittest discover -s tools/validation -p test_sw_qa.py` — exit 0 — seven QA policy regressions passed, including multi-tool failure propagation and staged rename/untracked paths.
+
+The real configured linter returned exit 6 for an injected undefined reference
+and an unused import in a disposable file. Required-tool failures, multiplicity,
+untracked files, and the Git helper's refusal to stage on QA failure have
+separate automated cases. On this VM, additional OS and packaging jobs remain
+hosted gates; the local runs below cover the candidate's Ubuntu behavior.
+
+The upstream spectrum stub now leaves its native default unspecified in the
+signature. The installed test verifies PyO3's exact `Hann` spelling and its
+mapping to the existing `hann` string enum. The test checks literal defaults
+exactly and requires every stub ellipsis to correspond to a real native default.
+The simulated engines, exception classes, saved JSON, public import names and
+runtime defaults retain their prior owners. The separate PY-TYPES-02 adoption
+task remains open. The local installer check verified the QA pins and returned
+nonzero for pre-existing host packages and the expected Rustup location.
+
+The five ordered export lists compared equal to their pre-change declarations
+in a fresh installed interpreter (root 77, downstream 84, legacy 84,
+upstream 41, common 9). Pylint checks all 19 first-party import groups;
+pinned third-party sources retain their original policy and notices.
+
+Executed: `local/qa/bin/python tools/validation/sw_qa.py ci` — exit 0 — the Ubuntu 22.04 CPython 3.10.12 preflight passed all 17 checks, including strict mypy on 20 public/consumer and 34 validation sources, 338 tooling tests, ARC, workspace formatting and Clippy. Rust 1.85.1 and its compiled cache were reused.
+Executed: `python3 tools/validation/feature_documentation.py --arc-base 3cf144a1` — exit 0 — the canonical records and links passed the functional range gate.

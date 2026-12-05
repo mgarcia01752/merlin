@@ -310,3 +310,8 @@ Use `MERLIN_PROJECT_ROOT` in user-facing cd commands, for example
 dependency setup. Successful development setup does the same. Preserve unrelated
 Bash startup content and distinguish registration from loading the current shell.
 See [docs/development/project-environment.md](docs/development/project-environment.md); helper scripts still derive their own roots.
+
+For Python changes, run the [coding-style QA gate](skills/coding-style/SKILL.md#python-software-qa)
+before reporting completion. Development setup supplies the private interpreter.
+The local save helper runs the same focused policy. Release CI inherits the
+comprehensive preflight and platform jobs from the Master workflow.
