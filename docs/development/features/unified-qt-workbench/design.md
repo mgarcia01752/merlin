@@ -5470,6 +5470,10 @@ overlapping compiler or GUI work under the existing testing strategy.
 
 ### UIU-FILE-01 direction projects and guarded native file operations
 
+The off-GUI project-source serializer waits for an idle inspection to finish.
+Synchronous controller inspection still returns Busy immediately on contention.
+Both paths use the same encoder and preserve the original configuration bytes.
+
 REQ-UIU-22/24 follows accepted API-05, SHELL-01 and US-03. The canonical
 session/file architecture and existing three-level validation remain unchanged.
 The audit finds sufficient public scientific project APIs; the missing owners

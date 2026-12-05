@@ -6,7 +6,7 @@
 use super::{
     project::{self, Input},
     AdmissionError, ControllerError, MeasuredExperiment, Retained, RetainedResources,
-    RetentionBudget, TryLockError, UpstreamController,
+    RetentionBudget, UpstreamController,
 };
 
 /// Retains exact measured-plan input after public preflight, before final adoption.
@@ -72,7 +72,10 @@ impl UpstreamController {
     /// source for unsupported typed-only construction, invalid public project or
     /// serialization/byte limits. Existing results and original inputs survive.
     pub fn project_document(&self) -> Result<Vec<u8>, String> {
-        self.project_source()?.document()
+        self.inspect_with_source(|simulation, measured| {
+            encode_scientific(simulation, measured, self.spectrum_analyzer)
+        })
+        .map_err(|error| format!("{error:?}"))?
     }
 
     /// Shares the accepted source for off-GUI project serialization.
@@ -99,7 +102,7 @@ impl ProjectSource {
     /// # Returns
     /// Exact validated project bytes; caller runs off-GUI and admits retained output.
     /// # Errors
-    /// Busy scientific storage, missing original source or public serialization error.
+    /// An active simulation owns the source, original data is missing, or serialization fails.
     pub(crate) fn document(&self) -> Result<Vec<u8>, String> {
         let base = self
             .scientific
@@ -143,63 +146,74 @@ impl super::PreparedSession {
 
 impl ScientificSource {
     fn document(&self) -> Result<Vec<u8>, String> {
-        let storage = match self.session.value().try_lock() {
-            Ok(storage) => storage,
-            Err(TryLockError::Poisoned(cause)) => cause.into_inner(),
-            Err(TryLockError::WouldBlock) => {
-                return Err(format!("{:?}", ControllerError::Busy));
-            }
-        };
+        // Only file/preparation workers use this path. UI readers retain try_lock.
+        let storage = super::lock(self.session.value());
         let simulation = storage
             .simulation
             .as_ref()
             .ok_or("Upstream scientific session is busy.")?;
-        if simulation.basic_source().is_some() {
-            let project = merlin::common::Project::from_upstream_basic(simulation)
-                .map_err(|error| error.to_string())?;
-            let project = if self.spectrum_analyzer.is_default() {
-                project
-            } else {
-                project
-                    .with_spectrum_analyzer(self.spectrum_analyzer)
-                    .map_err(|error| error.to_string())?
-            };
-            return Ok(project.original_document().to_vec());
-        }
-        let current;
-        let input = match &storage.measured_source {
-            Some(source) => Input::Measured(source.value()),
-            None => {
-                let document = simulation
-                    .document()
-                    .ok_or("Upstream project has no retained configuration document.")?;
-                current = document.to_json().map_err(|error| error.to_string())?;
-                match document.original_bytes() {
-                    Some(bytes) => {
-                        let original = merlin::upstream::ConfigurationDocument::from_json(bytes)
-                            .map_err(|error| error.to_string())?;
-                        let canonical = original.to_json().map_err(|error| error.to_string())?;
-                        if canonical == current {
-                            Input::Configuration(bytes)
-                        } else {
-                            Input::EditedConfiguration {
-                                document: current.as_bytes(),
-                                original_document: bytes,
-                            }
-                        }
-                    }
-                    None => Input::Configuration(current.as_bytes()),
-                }
-            }
-        };
-        project::encode_with_limit(
-            input,
-            simulation.options(),
-            simulation.receiver_observation_policy(),
+        encode_scientific(
+            simulation,
+            storage
+                .measured_source
+                .as_ref()
+                .map(|source| source.value().as_ref()),
             self.spectrum_analyzer,
-            crate::shared::project_file::MAX_PROJECT_BYTES,
         )
     }
+}
+
+/// Encodes the admitted simulation and its exact measured or configuration source.
+fn encode_scientific(
+    simulation: &merlin::upstream::Simulation,
+    measured: Option<&[u8]>,
+    spectrum_analyzer: merlin::upstream::SpectrumSettings,
+) -> Result<Vec<u8>, String> {
+    if simulation.basic_source().is_some() {
+        let project = merlin::common::Project::from_upstream_basic(simulation)
+            .map_err(|error| error.to_string())?;
+        let project = if spectrum_analyzer.is_default() {
+            project
+        } else {
+            project
+                .with_spectrum_analyzer(spectrum_analyzer)
+                .map_err(|error| error.to_string())?
+        };
+        return Ok(project.original_document().to_vec());
+    }
+    let current;
+    let input = match measured {
+        Some(source) => Input::Measured(source),
+        None => {
+            let document = simulation
+                .document()
+                .ok_or("Upstream project has no retained configuration document.")?;
+            current = document.to_json().map_err(|error| error.to_string())?;
+            match document.original_bytes() {
+                Some(bytes) => {
+                    let original = merlin::upstream::ConfigurationDocument::from_json(bytes)
+                        .map_err(|error| error.to_string())?;
+                    let canonical = original.to_json().map_err(|error| error.to_string())?;
+                    if canonical == current {
+                        Input::Configuration(bytes)
+                    } else {
+                        Input::EditedConfiguration {
+                            document: current.as_bytes(),
+                            original_document: bytes,
+                        }
+                    }
+                }
+                None => Input::Configuration(current.as_bytes()),
+            }
+        }
+    };
+    project::encode_with_limit(
+        input,
+        simulation.options(),
+        simulation.receiver_observation_policy(),
+        spectrum_analyzer,
+        crate::shared::project_file::MAX_PROJECT_BYTES,
+    )
 }
 
 #[cfg(test)]

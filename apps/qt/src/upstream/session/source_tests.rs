@@ -293,6 +293,43 @@ fn competing_inspection_rejects_project_export_without_changing_source_or_charge
 }
 
 #[test]
+fn file_worker_waits_for_inspection_and_saves_the_accepted_document() {
+    use std::{sync::mpsc, time::Duration};
+
+    // A contended writer must stay pending across a normal UI polling interval.
+    const INSPECTION_INTERVAL: Duration = Duration::from_millis(100);
+    const SAVE_WATCHDOG: Duration = Duration::from_secs(10);
+    let application = ApplicationSessions::desktop().unwrap();
+    let prepared = PreparedSession::from_document(
+        ConfigurationDocument::from_json(CONFIGURATION_50).unwrap(),
+        Default::default(),
+        application.budget(),
+    )
+    .unwrap();
+    let controller = controller(&application, prepared);
+    let expected = controller.project_document().unwrap();
+    let source = controller.project_source().unwrap();
+    let inspection = controller.session.value().lock().unwrap();
+    let (started, ready) = mpsc::sync_channel(0);
+    let (finished, result) = mpsc::sync_channel(1);
+    let worker = std::thread::spawn(move || {
+        started.send(()).unwrap();
+        finished.send(source.document()).unwrap();
+    });
+    ready.recv_timeout(SAVE_WATCHDOG).unwrap();
+    assert_eq!(
+        result.recv_timeout(INSPECTION_INTERVAL),
+        Err(mpsc::RecvTimeoutError::Timeout)
+    );
+    drop(inspection);
+    assert_eq!(
+        result.recv_timeout(SAVE_WATCHDOG).unwrap().unwrap(),
+        expected
+    );
+    worker.join().unwrap();
+}
+
+#[test]
 fn canonical_export_keeps_accepted_signed_zero_edit_distinct_from_original() {
     let mut original = ConfigurationDocument::from_json(CONFIGURATION_50).unwrap();
     original.simulation.channel = Some(Default::default());

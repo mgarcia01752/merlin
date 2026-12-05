@@ -5742,3 +5742,17 @@ Executed: `scripts/cargo-local.sh test --locked --manifest-path apps/qt/Cargo.to
 The Windows runner owns native Windows confirmation. See
 [UIU-RECOVERY-01](../../checklist.md#task-uiu-recovery-01) and
 [REQ-UIU-23](../../../requirements.md#req-uiu-23).
+
+### Upstream Save during status polling
+
+[UIU-FILE-01](../../checklist.md#task-uiu-file-01) · [REQ-UIU-22](../../../requirements.md#req-uiu-22).
+Windows Master run 47575624717 recorded six rejected upstream saves during GUI
+polling, including history and restart recovery. The project source and its
+[contention regression](../../../../apps/qt/src/upstream/session/source_tests.rs)
+distinguish a busy running simulation from a finite idle reader.
+
+Executed: `scripts/cargo-local.sh test --manifest-path apps/qt/Cargo.toml --locked upstream::session::source::tests` — exit 0 — six tests passed on Linux, including off-GUI Save while the source is locked and nonblocking inspection.
+Executed: `scripts/cargo-local.sh test --manifest-path apps/qt/Cargo.toml --locked upstream::workbench::project::tests` — exit 0 — eleven Qt project tests passed, including curated saved-project round trips and preservation on rejection.
+Executed: `scripts/cargo-local.sh test --manifest-path apps/qt/Cargo.toml --locked saved_configuration_bytes_ignore_history` — exit 0 — the saved history case passed.
+Executed: `scripts/cargo-local.sh test --manifest-path apps/qt/Cargo.toml --locked real_worker_restart_restores_both` — exit 0 — the dual-project restart case passed.
+Executed: `scripts/qt-desktop.sh build` — exit 0 — the optimized Linux Qt executable built successfully.

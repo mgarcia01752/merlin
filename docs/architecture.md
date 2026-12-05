@@ -1676,6 +1676,11 @@ Delivery: [UIU-ORG-01](development/checklist.md#task-uiu-org-01), [UIU-DS-01](de
 
 ### Unified Qt session and file lifecycle
 
+Upstream Save and recovery capture the idle session before dispatch. The file
+worker can wait for a finite read-only inspector to release the session mutex.
+GUI inspection remains nonblocking and active runs retain exclusive ownership.
+[UIU-FILE-01 regression](development/features/unified-qt-workbench/validation.md#upstream-save-during-status-polling).
+
 Desktop file and recovery checks use native local-file URLs and host-absolute paths. Original capture protection is checked through the same canonical-path lookup used by Save.
 
 **Current status:** [SESSION integrated acceptance](development/features/unified-qt-workbench/validation.md#uiu-session-01-integrated-acceptance)
