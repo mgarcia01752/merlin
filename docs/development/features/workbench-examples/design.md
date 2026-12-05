@@ -450,5 +450,13 @@ confirm it. Save now activates its native filename edit, verifies keyboard
 focus, pastes the new path and verifies the text before sending Enter. The
 existing saved-content comparison and original hash check remain required.
 
+The [0bb52b15 Windows run](https://github.com/mgarcia01752/merlin/actions/runs/47450465070/job/145451436808)
+confirmed native keyboard focus. A desktop-wide paste left the default filename
+in place and the driver stopped before submitting it. Save now sends UTF-16
+characters directly to the focused edit and reads back its text, including any
+unexpected suffix, before submitting Enter to that window. Focus and the
+actual saved file and source contents are independently checked. Local driver
+checks cover Unicode, key delivery, exact readback and loss of focus.
+
 **USER WINDOWS IMPLEMENTATION REVIEW REQUIRED.** Native Microsoft Windows
 execution for this correction and interactive Windows 11 review remain open.

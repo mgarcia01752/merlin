@@ -12,7 +12,6 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
-Add-Type -AssemblyName System.Windows.Forms
 Add-Type -Path "$PSScriptRoot/PickerControls.cs"
 $Descendants = [Windows.Automation.TreeScope]::Descendants
 $Shell = New-Object -ComObject WScript.Shell
@@ -110,25 +109,17 @@ function Select-File($Dialog, [string]$Path, [switch]$Save) {
     }
     if ($Save) {
         # Updating the caption alone can leave the Shell's selected source
-        # filename active. Paste into the focused edit and submit with Enter.
+        # filename active. Dispatch character input to the focused edit itself.
         $EditHandle = if ($Editor -is [IntPtr]) { $Editor } else { [IntPtr]$Editor.Current.NativeWindowHandle }
         if (!$Shell.AppActivate($Dialog.Current.ProcessId)) { throw 'Cannot activate the owned Save dialog' }
         [PickerControls]::FocusFileName($Handle, $EditHandle)
         $null = Wait-For 'focus on the native Save filename' {
             [PickerControls]::HasKeyboardFocus($EditHandle)
         }
-        [Windows.Forms.Clipboard]::SetText($Path)
-        $Shell.SendKeys('^a')
-        $Shell.SendKeys('^v')
-        $null = Wait-For 'pasted Save destination' {
-            $Field = [Windows.Automation.AutomationElement]::FromHandle($EditHandle)
-            if ($Field.Current.Name -eq $Path) { return $true }
-            $Value = $null
-            $Field.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern, [ref]$Value) -and
-                $Value.Current.Value -eq $Path
-        }
-        if (![PickerControls]::HasKeyboardFocus($EditHandle)) { throw 'Save filename lost keyboard focus' }
-        $Shell.SendKeys('{ENTER}')
+        [PickerControls]::TypeFileName($EditHandle, $Path)
+        $Actual = [PickerControls]::ReadFileName($EditHandle, $Path.Length)
+        if ($Actual -cne $Path) { throw "Save filename reads [$Actual]; expected [$Path]" }
+        [PickerControls]::SubmitFileName($EditHandle)
         return
     }
     if ($Editor -is [IntPtr]) {
