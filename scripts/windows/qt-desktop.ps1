@@ -67,7 +67,7 @@ if ($Action -eq 'check') {
     try {
         Copy-Item -LiteralPath "$Root/apps/qt/target/debug/merlin-qt.exe" -Destination $Portable
         Copy-Item -LiteralPath "$Root/examples/workbench" -Destination "$Portable/files/examples" -Recurse
-        & powershell.exe -NoProfile -STA -File "$PSScriptRoot/test-open-picker.ps1" `
+        & powershell.exe -NoProfile -MTA -File "$PSScriptRoot/test-open-picker.ps1" `
             -Launcher "$Portable/merlin-qt.exe" -Examples "$Portable/files/examples/workbench" -Evidence $QmlLogs
         if ($LASTEXITCODE -ne 0) { throw 'Relocated Workbench picker failed' }
     } finally {

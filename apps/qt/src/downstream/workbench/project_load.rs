@@ -607,10 +607,7 @@ impl Loader {
                             else {
                                 return Ok(None);
                             };
-                            let path = cxx_qt_lib::QUrl::from(&cxx_qt_lib::QString::from(uri))
-                                .to_local_file()
-                                .map(|path| PathBuf::from(path.to_string()))
-                                .ok_or("Choose a local project path.")?;
+                            let path = project_path::from_local_uri(&uri)?;
                             (project_path::admit(path, application.budget())?, true)
                         };
                         if cancelled.load(Ordering::Relaxed) {

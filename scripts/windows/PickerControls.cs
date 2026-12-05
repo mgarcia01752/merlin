@@ -13,6 +13,7 @@ public static class PickerControls
     // Observed Save filename HWND on the Windows Server 2022 Shell provider.
     private const int ShellSaveFileName = 1001;
     private const int AcceptId = 1; // IDOK in winuser.h
+    private const uint ProbeWindow = 0x0000; // WM_NULL, dispatched by the window thread
     private const uint SetText = 0x000c; // WM_SETTEXT
     private const uint GetText = 0x000d; // WM_GETTEXT
     private const uint Command = 0x0111; // WM_COMMAND
@@ -34,6 +35,14 @@ public static class PickerControls
     [DllImport("user32.dll")]
     private static extern bool GetGUIThreadInfo(uint thread, ref GuiThreadInfo state);
     [DllImport("user32.dll")]
+    private static extern bool EnumWindows(VisitWindow visit, IntPtr state);
+    [DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetWindowText(IntPtr window, StringBuilder caption, int capacity);
+    [DllImport("user32.dll")]
+    private static extern bool IsWindowEnabled(IntPtr window);
+    [DllImport("user32.dll")]
     private static extern bool EnumChildWindows(IntPtr parent, VisitWindow visit, IntPtr state);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern int GetClassName(IntPtr window, StringBuilder name, int capacity);
@@ -54,6 +63,33 @@ public static class PickerControls
         IntPtr capacity, StringBuilder value, uint flags, uint timeout, out IntPtr result);
     [DllImport("user32.dll", EntryPoint = "PostMessageW", SetLastError = true)]
     private static extern bool PostMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
+
+    // Sending WM_NULL confirms that the GUI thread is processing messages.
+    public static bool Responds(IntPtr handle)
+    {
+        IntPtr ignored;
+        return handle != IntPtr.Zero && SendControlMessage(handle, ProbeWindow, IntPtr.Zero, IntPtr.Zero,
+            AbortIfHung, ControlTimeoutMs, out ignored) != IntPtr.Zero;
+    }
+
+    // Native captions remain available when a process cannot serve UI Automation.
+    public static string VisibleWindows(uint process)
+    {
+        var windows = new StringBuilder();
+        EnumWindows(delegate(IntPtr window, IntPtr state) {
+            uint owner;
+            GetWindowThreadProcessId(window, out owner);
+            if (owner == process && IsWindowVisible(window))
+            {
+                var caption = new StringBuilder(256);
+                GetWindowText(window, caption, caption.Capacity);
+                windows.AppendLine(String.Format("HWND {0} enabled={1} title=[{2}]",
+                    window, IsWindowEnabled(window), caption));
+            }
+            return true;
+        }, IntPtr.Zero);
+        return windows.ToString();
+    }
 
     // The address bar and search edit can coexist with the filename edit.
     // Only accept an Edit within the standard filename control hierarchy.

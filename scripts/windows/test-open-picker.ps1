@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Drive the real Qt window and its isolated Common Item Dialog on a disposable desktop.
-# Run with desktop Windows PowerShell, which supplies the UI Automation assemblies.
+# Run the UI Automation client in desktop Windows PowerShell with -MTA.
 param(
     [Parameter(Mandatory)][string]$Launcher,
     [Parameter(Mandatory)][string]$Examples,
@@ -175,7 +175,18 @@ function Open-FileMenuDialog([string]$Action, [string]$Shortcut, [string]$Title)
     return Open-Dialog $Title
 }
 
-function Cancel-Open($Dialog) {
+# Draining the picker process and adopting its result are separate events.
+function Wait-Ready([string]$Description) {
+    $null = Wait-For $Description {
+        $Named = [Windows.Automation.PropertyCondition]::new(
+            [Windows.Automation.AutomationElement]::NameProperty, 'Start simulation')
+        foreach ($Start in $Window.FindAll($Descendants, $Named)) {
+            if ($Start.Current.IsEnabled -and !$Start.Current.IsOffscreen) { return $Start }
+        }
+    }
+}
+
+function Cancel-Dialog($Dialog) {
     $PickerId = $Dialog.Current.ProcessId
     # WM_CLOSE on the owned Open dialog invokes the Shell's Cancel action.
     $Picker = Get-Process -Id $PickerId
@@ -202,24 +213,23 @@ try {
             return [Windows.Automation.AutomationElement]::FromHandle($App.MainWindowHandle)
         }
     }
+    $WorkbenchHandle = $App.MainWindowHandle
     Invoke-Button $Window 'Configure WorkBench'
     Invoke-Button $Window ('Open Existing' + [char]0x2026)
     $Dialog = Open-Dialog 'Open MERLIN Workbench'
     Check-Examples $Dialog 'Configure / Open Existing'
-    Cancel-Open $Dialog
+    Cancel-Dialog $Dialog
 
     $Dialog = Open-FileMenuDialog 'Open' '^o' 'Open MERLIN Workbench'
     Check-Examples $Dialog 'File / Open'
     Select-File $Dialog $Relative
-    $null = Wait-For 'accepted project with enabled Start' {
-        $Named = [Windows.Automation.PropertyCondition]::new(
-            [Windows.Automation.AutomationElement]::NameProperty, 'Start simulation')
-        foreach ($Start in $Window.FindAll($Descendants, $Named)) {
-            if ($Start.Current.IsEnabled -and !$Start.Current.IsOffscreen) { return $Start }
-        }
-    }
-    Cancel-Open (Open-FileMenuDialog 'Open' '^o' 'Open MERLIN Workbench')
+    Wait-Ready 'accepted project with enabled Start'
+    Cancel-Dialog (Open-FileMenuDialog 'Open' '^o' 'Open MERLIN Workbench')
+    Wait-Ready 'ready after cancelling Open'
     $Dialog = Open-FileMenuDialog 'Save As' '^+s' 'Save MERLIN Workbench'
+    if (![PickerControls]::Responds($WorkbenchHandle)) {
+        throw 'Workbench GUI thread stopped dispatching messages during native Save As'
+    }
     $SaveResult = Join-Path $Scratch.FullName "picker-save-$($Dialog.Current.ProcessId).txt"
     Select-File $Dialog $Saved -Save
     $Selection = Wait-For 'native Save result' {
@@ -263,6 +273,8 @@ assert restored["transmission"] == original["transmission"]
         Out-File -Append -Encoding utf8 $FailureLog
     foreach ($Process in @($App) + @(Get-CimInstance Win32_Process -Filter "ParentProcessId = $($App.Id)" |
             ForEach-Object { Get-Process -Id $_.ProcessId -ErrorAction SilentlyContinue })) {
+        [PickerControls]::VisibleWindows([uint32]$Process.Id) |
+            Out-File -Append -Encoding utf8 $FailureLog
         try {
             $Owned = [Windows.Automation.PropertyCondition]::new(
                 [Windows.Automation.AutomationElement]::ProcessIdProperty, $Process.Id)
@@ -276,7 +288,7 @@ assert restored["transmission"] == original["transmission"]
                     $Node = $_.Current
                     "$($Node.ControlType.ProgrammaticName) id=[$($Node.AutomationId)] name=[$($Node.Name)] class=[$($Node.ClassName)]"
                 } | Out-File -Encoding utf8 (Join-Path $Scratch.FullName "controls-$($Process.Id).txt")
-        } catch { Write-Warning "Could not inspect controls for $($Process.Id)" }
+        } catch { Write-Warning "Could not inspect controls for $($Process.Id): $_" }
     }
     throw $Failure
 } finally {

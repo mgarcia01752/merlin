@@ -78,6 +78,22 @@ def _direction_folders_visible(examples):
     return False
 
 
+def _workbench_ready():
+    """Wait until the project owner has drained the last file operation."""
+    return any(n.name == "Start simulation" and n.getState().contains(pyatspi.STATE_ENABLED)
+               and n.getState().contains(pyatspi.STATE_SHOWING)
+               for n in _descend(pyatspi.Registry.getDesktop(0)))
+
+
+def _workbench_answers_accessibility(process_id):
+    """Ask the Qt GUI thread for live window geometry while the helper is open."""
+    for app in pyatspi.Registry.getDesktop(0):
+        if app.get_process_id() == process_id:
+            return any(window.queryComponent().getExtents(pyatspi.DESKTOP_COORDS).width > 0
+                       for window in app)
+    return False
+
+
 def _picker(main, examples, *, configure=False, save=False, path=None):
     """Open the real native dialog, then cancel or select a local path."""
     if configure:
@@ -89,7 +105,10 @@ def _picker(main, examples, *, configure=False, save=False, path=None):
     title = SAVE_TITLE if save else OPEN_TITLE
     window = _wait_for(lambda: _windows("^" + title), title)[-1]
     _xdo("windowfocus", "--sync", window)
-    if not save:
+    if save:
+        process_id = int(_xdo("getwindowpid", main))
+        _wait_for(lambda: _workbench_answers_accessibility(process_id), "responsive workbench during Save As")
+    else:
         _wait_for(lambda: _direction_folders_visible(examples), f"Both direction folders in {title}")
     if path is None:
         _xdo("key", "Escape")
@@ -130,10 +149,11 @@ def exercise(executable, examples, evidence):
             _picker(main, examples, path=EXAMPLE)
 
             # Enabled Start confirms that the real project loader finished.
-            _wait_for(lambda: any(n.name == "Start simulation" and n.getState().contains(pyatspi.STATE_ENABLED)
-                                 and n.getState().contains(pyatspi.STATE_SHOWING)
-                                 for n in _descend(pyatspi.Registry.getDesktop(0))), "accepted project")
+            _wait_for(_workbench_ready, "accepted project")
             _picker(main, examples)
+            _wait_for(_workbench_ready, "ready after Open cancellation")
+            _picker(main, examples, save=True)
+            _wait_for(_workbench_ready, "ready after Save As cancellation")
             saved = scratch / "copy.merlin.json"
             _picker(main, examples, save=True, path=saved)
             _wait_for(saved.is_file, "saved Workbench")

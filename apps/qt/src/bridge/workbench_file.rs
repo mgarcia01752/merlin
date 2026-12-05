@@ -15,11 +15,13 @@ use crate::downstream::{
 #[cfg(test)]
 use crate::shared::project_path::{append_destination_suffix, WORKBENCH_FILE_SUFFIX};
 use crate::{
-    shared::project_path::{self, normalize_destination, ProjectPath},
+    shared::project_path::{self, from_local_uri as path, normalize_destination, ProjectPath},
     shell::Retained,
 };
 use cxx_qt::CxxQtType;
-use cxx_qt_lib::{QString, QUrl};
+use cxx_qt_lib::QString;
+#[cfg(test)]
+use cxx_qt_lib::QUrl;
 use merlin::downstream::MAX_TRANSMISSION_DOCUMENT_BYTES;
 use serde_json::json;
 use std::path::PathBuf;
@@ -274,12 +276,6 @@ mod path_tests;
 #[cfg(test)]
 #[path = "workbench_file/project_consumer_tests.rs"]
 mod project_consumer_tests;
-fn path(url: &str) -> Result<PathBuf, String> {
-    QUrl::from(&QString::from(url))
-        .to_local_file()
-        .map(|p| PathBuf::from(p.to_string()))
-        .ok_or("Choose a local project path.".into())
-}
 #[cfg(target_os = "linux")]
 fn recovery_path() -> Result<PathBuf, String> {
     use crate::platform::constants::{NON_OWNER_PERMISSION_BITS, PRIVATE_DIRECTORY_MODE};
@@ -557,20 +553,10 @@ impl bridge::WorkbenchFile {
             );
         }
         let options = options.to_string().into_bytes();
-        if let Err(error) = intent::validate_save_packet(&options) {
-            return QString::from(json!({"error":error}).to_string());
-        }
-        let destination = if save_as || self.rust().path.is_none() {
-            match crate::platform::native_file_picker::save("Save MERLIN Workbench") {
-                Ok(Some(uri)) => match path(&uri) {
-                    Ok(path) => Some(path),
-                    Err(error) => return QString::from(json!({"error":error}).to_string()),
-                },
-                Ok(None) => return QString::from("{\"cancelled\":true}"),
-                Err(error) => return QString::from(json!({"error":error}).to_string()),
-            }
-        } else {
+        let destination = if save_as {
             None
+        } else {
+            self.rust().path.as_ref().map(|path| path.value().clone())
         };
         let result = self
             .as_mut()

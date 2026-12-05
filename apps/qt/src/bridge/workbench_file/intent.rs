@@ -25,12 +25,12 @@ impl Intent {
 impl WorkbenchFileRust {
     /// Queues the exact accepted sections and revision on the existing file worker.
     /// # Arguments
-    /// * `destination` - Explicit Save As target, or the current direction's path.
+    /// * `destination` - Known local target, or None to open the native Save picker on the worker.
     /// * `options` - Bounded actual accepted editor and observation settings.
     /// # Returns
     /// Loading metadata; the current destination and dirty state stay unchanged.
     /// # Errors
-    /// Busy, invalid options, missing path or retention admission before dispatch.
+    /// Busy, invalid options, invalid known path or retention admission before dispatch.
     pub(super) fn queue_save(
         &mut self,
         destination: Option<PathBuf>,
@@ -40,13 +40,14 @@ impl WorkbenchFileRust {
             return Err("Wait for the workbench file action to finish.".into());
         }
         validate_save_packet(&options)?;
-        let destination = destination
-            .or_else(|| self.path.as_ref().map(|owner| owner.value().clone()))
-            .ok_or("Choose a project destination.")?;
-        let path = project_path::admit(
-            normalize_destination(destination)?,
-            self.context.application.budget(),
-        )?;
+        let path = destination
+            .map(|path| {
+                project_path::admit(
+                    normalize_destination(path)?,
+                    self.context.application.budget(),
+                )
+            })
+            .transpose()?;
         let reservation = self
             .context
             .application

@@ -4,6 +4,7 @@
  */
 //! Actual project-path ownership shared by startup, the loader and Save.
 use crate::shell::{Retained, RetainedResources, RetentionBudget};
+use cxx_qt_lib::{QString, QUrl};
 use std::{mem::size_of, path::PathBuf};
 
 /// Exclusive original path and its exact retained wrapper/capacity reservation.
@@ -11,6 +12,20 @@ pub(crate) type ProjectPath = Box<Retained<PathBuf>>;
 
 /// Shared native project filename contract, independent of schema versions.
 pub(crate) const WORKBENCH_FILE_SUFFIX: &str = ".merlin.json";
+
+/// Converts the native chooser's file URI to a local project path.
+/// # Arguments
+/// * `url` - URI returned by the isolated picker.
+/// # Returns
+/// The decoded local filesystem path.
+/// # Errors
+/// A non-file URI cannot identify a local workbench.
+pub(crate) fn from_local_uri(url: &str) -> Result<PathBuf, String> {
+    QUrl::from(&QString::from(url))
+        .to_local_file()
+        .map(|path| PathBuf::from(path.to_string()))
+        .ok_or("Choose a local project path.".into())
+}
 
 /// Normalizes a native Save destination without confirming implicit replacement.
 /// # Arguments

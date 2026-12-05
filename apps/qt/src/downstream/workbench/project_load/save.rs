@@ -24,7 +24,7 @@ pub(crate) struct SaveOptions {
 pub(crate) struct SaveRequest {
     pub(crate) options: Box<Retained<Vec<u8>>>,
     pub(crate) sections: super::super::session::SectionSnapshot,
-    pub(crate) path: ProjectPath,
+    pub(crate) path: Option<ProjectPath>,
     pub(crate) expected: ProjectSnapshot,
     pub(crate) application: ApplicationSessions,
 }
@@ -87,7 +87,7 @@ impl SaveOptions {
 impl Loader {
     /// Queues one exact revision's validation, serialization and atomic write.
     /// # Arguments
-    /// * `request` - Admitted options/path and immutable actual accepted sections.
+    /// * `request` - Immutable accepted sections, options and an optional existing target.
     /// # Returns
     /// Existing file-worker progress; only later GUI acknowledgement marks clean.
     /// Dispatched atomic Save is not cancelled by the Open cancellation control.
@@ -97,14 +97,28 @@ impl Loader {
     pub(crate) fn start_save(&mut self, request: SaveRequest) -> Value {
         let budget = request.application.budget().clone();
         let status = self.start_candidate(&budget, move |_, _| {
+            let path = match request.path {
+                Some(path) => path,
+                None => {
+                    let Some(uri) =
+                        crate::platform::native_file_picker::save("Save MERLIN Workbench")?
+                    else {
+                        return Ok(None);
+                    };
+                    let local = project_path::from_local_uri(&uri)?;
+                    project_path::admit(
+                        project_path::normalize_destination(local)?,
+                        request.application.budget(),
+                    )?
+                }
+            };
             let options: SaveOptions = serde_json::from_slice(request.options.value())
                 .map_err(|error| error.to_string())?;
             let bytes = options.encode(request.sections)?;
             if request.application.snapshot(Direction::Downstream) != request.expected {
                 return Err("The downstream project changed before writing.".into());
             }
-            if crate::platform::input_file::is_original(&request.application, request.path.value())
-            {
+            if crate::platform::input_file::is_original(&request.application, path.value()) {
                 return Err("Project Save cannot overwrite an imported original input.".into());
             }
             let reservation = request
@@ -115,10 +129,10 @@ impl Loader {
                     ..Default::default()
                 })
                 .map_err(|_| "The session retained-data limit would be exceeded.".to_owned())?;
-            crate::shared::project_file::write_bytes(request.path.value(), &bytes)?;
+            crate::shared::project_file::write_bytes(path.value(), &bytes)?;
             Ok(Some(LoadCandidate::Saved(Box::new(reservation.retain(
                 Saved {
-                    path: request.path,
+                    path,
                     expected: request.expected,
                 },
             )))))

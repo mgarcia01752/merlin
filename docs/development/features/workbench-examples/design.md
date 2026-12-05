@@ -471,5 +471,22 @@ destination during character-by-character entry. The driver now replaces the
 entire selected filename in one Unicode edit operation before checking the
 full value and pressing the native Save button.
 
+[Windows on aca04a4a](https://github.com/mgarcia01752/merlin/actions/runs/47457668915/job/145476115236)
+confirmed the complete Save filename. The helper did not return its URI within
+the deadline and neither window responded to the subsequent accessibility
+inspection. Downstream Save As waited synchronously on Qt's GUI thread. Its
+existing project worker now owns destination selection as well as writing,
+including the first Save. Native acceptance checks that the workbench pumps
+messages while the Shell dialog is still visible. The Windows automation client
+runs separately in a multithreaded COM apartment. See [Microsoft UI Automation threading](https://learn.microsoft.com/en-us/windows/win32/winauto/uiauto-threading).
+
+Executed on Ubuntu: the preceding optimized executable timed out querying the
+Qt window's live geometry during native Save As. The rebuilt debug executable
+passed the same query, both native Open routes, cancellation of Open and Save
+As, copy contents and original hash using `tools/testing/gtk_workbench_open.py`.
+The Qt Rust `bridge::workbench_file` filter passed 23 tests; one existing
+native-artifact-dependent case was ignored. The Windows test driver compiled,
+its PowerShell entry points parsed, and seven folder-observation cases passed.
+
 **USER WINDOWS IMPLEMENTATION REVIEW REQUIRED.** Native Microsoft Windows
 execution for this correction and interactive Windows 11 review remain open.

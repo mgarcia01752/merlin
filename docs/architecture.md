@@ -2862,6 +2862,9 @@ with the expected directory, alongside the visible downstream and upstream folde
 The Windows test opts in to one initial-folder observation per workbench Open
 helper and one returned URI or cancellation per workbench Save helper. The
 driver verifies the selected native destination before checking the saved file.
+Downstream first Save and Save As run the isolated native chooser on the existing
+project file worker. Qt continues dispatching window messages while the chooser
+is open. The captured revision still guards publication and path adoption.
 Linux shared-resource, portable and macOS resource layouts are recognized.
 The Ubuntu DEB and Windows MSI ship the example inventory. Native Windows
 chooser acceptance for this correction remains open.
