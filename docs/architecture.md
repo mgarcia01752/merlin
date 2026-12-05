@@ -2866,8 +2866,8 @@ Downstream first Save and Save As run the isolated native chooser on the existin
 project file worker. Qt continues dispatching window messages while the chooser
 is open. The captured revision still guards publication and path adoption.
 Linux shared-resource, portable and macOS resource layouts are recognized.
-The Ubuntu DEB and Windows MSI ship the example inventory. Native Windows
-chooser acceptance for this correction remains open.
+The Ubuntu DEB and Windows MSI ship the example inventory. The portable and
+installed Windows chooser paths passed [native acceptance](development/features/workbench-examples/design.md#native-windows-picker-acceptance-on-master).
 
 [INSTALL-EXAMPLES-01](requirements.md#ds-install-examples-01) requires desktop installers to include the runnable
 manifest/bundles and verify hashes, offline restore and default Open from an

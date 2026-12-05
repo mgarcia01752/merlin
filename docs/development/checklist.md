@@ -2503,7 +2503,7 @@ and the
   verify both direction folders are visible and retain the per-picker observation.
   Verify that the workbench responds to a native window message during Save As,
   then verify the native Save selection, restored copy contents and unchanged original.
-  Evidence: [Native picker evidence and outstanding review](features/workbench-examples/design.md#windows-native-open-regression).
+  Evidence: [Accepted portable, installed shortcut and direct-launch picker checks](features/workbench-examples/design.md#native-windows-picker-acceptance-on-master) and [regression history](features/workbench-examples/design.md#windows-native-open-regression).
 
 <a id="task-ch-est-playback-01"></a>
 - [ ] **CH-EST-PLAYBACK-01** Define and validate varying channel-estimate

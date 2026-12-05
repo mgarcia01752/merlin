@@ -488,5 +488,25 @@ The Qt Rust `bridge::workbench_file` filter passed 23 tests; one existing
 native-artifact-dependent case was ignored. The Windows test driver compiled,
 its PowerShell entry points parsed, and seven folder-observation cases passed.
 
-**USER WINDOWS IMPLEMENTATION REVIEW REQUIRED.** Native Microsoft Windows
-execution for this correction and interactive Windows 11 review remain open.
+### Native Windows picker acceptance on master
+
+The [Master workflow](https://github.com/mgarcia01752/merlin/actions/runs/47461055562)
+passed on `495c36f625d64a656df4d362882ea4a2ecc89b8c`. Its
+[Windows Server 2022 desktop job](https://github.com/mgarcia01752/merlin/actions/runs/47461055562/job/145487341406)
+passed 706 Qt Rust tests (two existing ignores), all 610 QML tests, native
+picker validation, MSI installation, repair, shortcut checks and uninstall.
+
+The relocated executable, installed Start menu shortcut and installed executable
+each opened from a separate working directory. File → Open and Configure →
+Open Existing displayed each installation's examples directory, including both
+direction folders. The relative downstream project loaded. Cancelling Open
+preserved it. During Save As, the main window answered a native message, the
+Shell returned the exact requested local file URI, the saved copy retained the
+accepted sections and transmission settings, and the source hash matched.
+The workflow artifacts `merlin-windows-qml-evidence` and
+`merlin-windows-installer-evidence` contain the per-launch records.
+
+The rebuilt optimized Ubuntu desktop also passed both Open routes, the live
+window query during Save As, cancellation and the saved-content comparison.
+This closes automated acceptance for the native picker correction.
+Interactive Windows 11 user review remains separate.
