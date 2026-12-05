@@ -3816,6 +3816,16 @@ validation are complete; the user guide includes the current dark capture.
   Acceptance: Verify check selection, fail-closed tool and lint handling, public exports, native stub compatibility, installed examples and ARC. Record historical diagnostics separately from new ones.
   Evidence: [Python software QA](features/high-level-api/validation.md#python-software-qa).
 
+<a id="task-py-swqa-02"></a>
+- [x] **PY-SWQA-02** Enforce selective Python lint, report tooling coverage and verify installed typing.
+  Requirements: [REQ-PY-SWQA-01, SW-QA-05 through SW-QA-07](../requirements.md#req-py-swqa-01).
+  Architecture: [Python software QA](../architecture.md#python-software-qa).
+  Dependencies: [PY-SWQA-01](#task-py-swqa-01).
+  Implementation: [QA driver](../../tools/validation/sw_qa.py), [wheel verifier](../../tools/python/smoke_wheel.py), [development pins](../../tools/python/typing-requirements.txt).
+  Tests: [selection and enforcement](../../tools/validation/test_sw_qa.py), [wheel packaging](../../tools/python/test_wheel_tools.py), [public consumer fixtures](../../bindings/python/tests).
+  Acceptance: Reject new selected lint findings and missing tools, preserve existing gates, report measured tooling line coverage and verify strict consumers and native aliases against a fresh wheel.
+  Evidence: [Scope, inventory and execution](features/high-level-api/validation.md#python-lint-coverage-and-installed-typing).
+
 <a id="task-py-types-02"></a>
 - [ ] **PY-TYPES-02** Apply the Python typing standard across first-party source.
   Requirements: [REQ-PY-TYPES-01](../requirements.md#req-py-types-01), [REQ-PY-DOCSTRINGS-01](../requirements.md#req-py-docstrings-01). Architecture: [Python domain type ownership](../architecture.md#python-domain-types).

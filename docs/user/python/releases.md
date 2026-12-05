@@ -12,8 +12,8 @@ The configured release matrix builds **CPython 3.10, x64** wheels:
 
 | Native runner | Release wheel pattern | Library inside |
 | --- | --- | --- |
-| Ubuntu 22.04 x86_64 | `merlin_ofdm-<version>-cp310-cp310-linux_x86_64.whl` | `merlin/merlin.cpython-310-x86_64-linux-gnu.so` |
-| Windows 2022 x64, MSVC | `merlin_ofdm-<version>-cp310-cp310-win_amd64.whl` | `merlin/merlin.cp310-win_amd64.pyd` |
+| Ubuntu 22.04 x86_64 | `merlin_ofdm-<version>-cp310-cp310-linux_x86_64.whl` | `merlin/_native.cpython-310-x86_64-linux-gnu.so` |
+| Windows 2022 x64, MSVC | `merlin_ofdm-<version>-cp310-cp310-win_amd64.whl` | `merlin/_native.cp310-win_amd64.pyd` |
 
 Install the wheel, not the raw `.so` or `.pyd`. Each wheel includes the Rust
 engine, native Python bindings and complete dependency notices. The consumer
@@ -26,7 +26,7 @@ other Linux distributions/Python versions and macOS are outside this release mat
 Only a version-tag Release run enables the shared workflow's `python-wheels`
 job. Ordinary master/PR validation skips this matrix. Ubuntu and Windows each:
 
-1. Install CPython 3.10 x64, Rust 1.85.1 and maturin 1.8.3. Windows selects MSVC
+1. Install CPython 3.10 x64, Rust 1.85.1 and the [pinned wheel and QA tools](../../../tools/python/typing-requirements.txt). Windows selects MSVC
    and uses PowerShell; Ubuntu uses Bash. Git Bash must not precede MSVC with its
    unrelated `link.exe` utility. Both Windows jobs use the shared native
    `scripts/windows/setup-msvc-ci.ps1` helper; no Node-based MSVC action is needed.
@@ -35,7 +35,8 @@ job. Ordinary master/PR validation skips this matrix. Ubuntu and Windows each:
 3. Verify filename, distribution/version, CPython ABI/platform tags, native
    extension type and required legal files.
 4. Create a fresh temporary venv, install that wheel with no dependencies/network,
-   and verify the imported native module resides inside that environment.
+   and verify the imported native module resides inside that environment. Run strict
+   mypy consumers with that interpreter as the package-discovery target.
 5. Run the actual single-capture and explicit CM channel-estimate examples using isolated
    Python from outside the checkout. It must complete with this fixture's
    82 total codewords, zero corrected/uncorrectable words and BER `0.000e+00`.
@@ -79,7 +80,9 @@ these measurement examples are not embedded in the wheel.
 
 ## Local validation helper
 
-After building a fresh wheel directory with the matching Python interpreter:
+After building a fresh wheel directory, run this with the matching development
+interpreter that has the pinned mypy installed. The helper creates an independent
+consumer environment for the wheel.
 
 ```text
 python tools/python/smoke_wheel.py --wheel-dir <new-wheel-directory> --output <new-asset-directory> --report <report.json>

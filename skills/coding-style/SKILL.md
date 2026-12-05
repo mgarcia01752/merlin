@@ -924,12 +924,20 @@ required attribution.
 ## Python software QA
 
 Before completing a change, run `local/qa/bin/python tools/validation/sw_qa.py focused`.
-Development setup installs the pinned Pylint and mypy into that interpreter.
+Development setup installs pinned Pylint, mypy, Ruff, coverage.py and maturin into that interpreter.
 CI runs `python tools/validation/sw_qa.py ci` with the same pins. Record commands,
 versions, selected scope, findings and outstanding platform gates. A missing tool
 or a new diagnostic fails the gate. Fix the cause. Historical diagnostic entries
 may be reduced after verification. Adding an allowance requires an explicit review
 of the original source and its reason. Use MERLIN's configured unittest suites.
+
+Use the [reviewed Ruff rules](../../tools/python/ruff.toml) on changed Python
+sources and stubs. QA policy changes and CI check the full first-party inventory.
+Preserve explicit re-exports and the two-column export layout. Review a proposed
+rule against the historical inventory before widening the gate. Full policy runs
+collect [tooling line coverage](../../tools/python/coverage.ini) during unittest
+discovery. Report the measured scope and the CI JSON artifact. Wheel changes
+require strict consumers in a fresh installation with source overrides cleared.
 
 Apply [PY-STYLE-01 through PY-STYLE-13](../../docs/requirements.md#req-py-swqa-01):
 

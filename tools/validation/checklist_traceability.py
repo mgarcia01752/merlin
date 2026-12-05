@@ -4,7 +4,7 @@
 from __future__ import annotations
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from audit_types import ChecklistTask, DocumentLink, JsonRecord, JsonValue
-from functools import lru_cache
+from functools import cache
 import json
 from pathlib import Path
 import posixpath
@@ -516,13 +516,13 @@ def audit(root: Path) -> list[str]:
     """
     errors = []
 
-    @lru_cache(maxsize=None)
+    @cache
     def read(path: Path) -> str:
         """Read the required repository document for the traceability audit."""
         file = root / path
         return _visible(file.read_text(encoding="utf-8")) if file.is_file() else ""
 
-    @lru_cache(maxsize=None)
+    @cache
     def fragments(path: Path) -> set[str]:
         """Index the anchors exposed by the referenced document."""
         return anchors(read(path))[0]

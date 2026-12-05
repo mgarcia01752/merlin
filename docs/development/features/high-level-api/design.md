@@ -797,3 +797,31 @@ consume a historical allowance. The public namespaces share ordered export
 groups and keep independent public lists. Native `help()`, callable defaults
 and serialized values remain owned by PyO3.
 [Command scopes and evidence](validation.md#python-software-qa).
+
+## Python lint, coverage and installed typing
+
+[PY-SWQA-02](../../checklist.md#task-py-swqa-02) extends the [QA architecture](../../../architecture.md#python-software-qa).
+The shared planner selects Ruff input from the existing first-party inventory.
+Policy and CI runs instrument the existing unittest suites and report executable
+tooling lines. Each wheel test checks real imports and strict consumers from an
+isolated directory using only the installed distribution for type discovery.
+[Inventory and validation](validation.md#python-lint-coverage-and-installed-typing).
+
+Ruff owns seven selected checks. B006 also diagnoses mutable defaults already
+caught by Pylint and serves as an early focused-file check. B008 covers calls
+evaluated at function definition, B019 cached instance methods retaining their
+instances, B032 accidental annotations in place of assignments, and B039 mutable
+defaults on ContextVar. PERF102 selects dictionary iteration and UP033 the
+standard cache decorator. Pylint remains authoritative for broader unused-name,
+cycle, duplicate and maintainability diagnostics. The AST audit owns export layout.
+
+Coverage measures executable Python lines in the tooling suites' own processes.
+The scope includes QA orchestration, validators, build and maintenance tools,
+packaging, Git, release and test helpers. Unimported implementation files count
+as missed. Test fixtures, the declaration-only validator type inventory, public
+stubs, examples, generated API references, third-party code and binaries are
+outside the denominator. The public adapters primarily re-export PyO3 identities
+and construct an enum from native keys. Installed consumer and namespace tests
+exercise those contracts directly. Child-process execution, GUI screenshot tools
+and Rust science have separate validation. Full policy runs print the terminal
+summary and write a fresh `local/qa-coverage/<mode>-<run>/coverage.json`.

@@ -51,12 +51,19 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             target
-          key: core-${{ runner.os }}-${{ runner.arch }}-1.85.1-${{ hashFiles('Cargo.lock') }}
+            bindings/python/target
+          key: core-${{ runner.os }}-${{ runner.arch }}-1.85.1-${{ hashFiles('Cargo.lock', 'bindings/python/Cargo.lock') }}
           restore-keys: core-${{ runner.os }}-${{ runner.arch }}-1.85.1-
       - name: Run shared software QA preflight
         run: |
           python -IB tools/development/python_qa_env.py install
           local/qa/bin/python tools/validation/sw_qa.py ci
+      - name: Retain Python tooling line coverage
+        uses: actions/upload-artifact@v6
+        with:
+          name: python-tooling-coverage
+          path: local/qa-coverage/ci-*/coverage.json
+          if-no-files-found: error
       - name: Versions, helpers and style
         run: |
           python tools/release/versions.py
@@ -424,7 +431,7 @@ jobs:
       - name: Install pinned Rust and wheel builder
         run: |
           rustup toolchain install 1.85.1 --profile minimal
-          python -m pip install --only-binary=:all: maturin==1.8.3
+          python -m pip install --only-binary=:all: -r tools/python/typing-requirements.txt
       - uses: actions/cache@v5
         with:
           path: |
@@ -488,6 +495,8 @@ jobs:
         run: |
           (cd local/compatibility-wheel && sha256sum --check SHA256SUMS)
           (cd local/compatibility-desktop && sha256sum --check SHA256SUMS)
+      - name: Install pinned wheel validation tools
+        run: python -m pip install --only-binary=:all: -r tools/python/typing-requirements.txt
       - name: Install baseline wheel and run actual Python example
         run: >-
           python tools/python/smoke_wheel.py --wheel-dir local/compatibility-wheel

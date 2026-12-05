@@ -817,6 +817,13 @@ ARC links and delegates to the established Rust commands for Rust changes.
 [Delivery](development/checklist.md#task-py-swqa-01) ·
 [Execution and evidence](development/features/high-level-api/validation.md#python-software-qa).
 
+The driver applies selected Ruff rules to the Git-owned Python inventory and
+collects executable-line coverage during the existing tooling unittest suites.
+Public compatibility adapters are verified through strict consumer discovery
+and runtime identity checks in a clean maturin wheel installation. QA tools
+are development dependencies. [Delivery](development/checklist.md#task-py-swqa-02) ·
+[Scope and evidence](development/features/high-level-api/validation.md#python-lint-coverage-and-installed-typing).
+
 Upstream CLI dispatch now lives in `crates/cli/src/commands/upstream.rs` with
 `crates/cli/tests/upstream.rs` acceptance. The existing executable accepts upstream
 run/preview, measured plans and raw UCD/RxMER/Pre-Eq inspection through the facade

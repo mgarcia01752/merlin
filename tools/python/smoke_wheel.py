@@ -152,6 +152,18 @@ def verify_installed_namespaces(executable: Path, isolated: Path, environment: d
     return imported.stdout.strip()
 
 
+def verify_installed_typing(executable: Path, isolated: Path, environment: dict[str, str]) -> None:
+    """Check independent consumers using only the fresh wheel for package type discovery."""
+    consumers = isolated / 'consumers'
+    consumers.mkdir()
+    for fixture in sorted((ROOT / 'bindings/python/tests').glob('*_typing.py')):
+        shutil.copyfile(fixture, consumers / fixture.name)
+    subprocess.run([sys.executable, '-I', '-m', 'mypy', '--config-file=', '--strict',
+                    '--disallow-any-explicit', '--python-executable', str(executable),
+                    '--cache-dir', str(isolated / 'mypy-cache'), str(consumers)],
+                   cwd=isolated, env=environment, check=True)
+
+
 def run_installed_examples(executable: Path, isolated: Path, environment: dict[str, str],
                            report: WheelRunReport) -> None:
     """Record actual example outcomes and elapsed times against the isolated wheel."""
@@ -182,6 +194,7 @@ def test_installed_wheel(wheel: Path, version: str, report: WheelRunReport) -> N
     environment = os.environ.copy()
     environment.pop('PYTHONPATH', None)
     environment.pop('PYTHONHOME', None)
+    environment.pop('MYPYPATH', None)
     environment['PYTHONNOUSERSITE'] = '1'
     with tempfile.TemporaryDirectory(prefix='merlin-wheel-test-') as temporary:
         isolated = Path(temporary)
@@ -192,6 +205,7 @@ def test_installed_wheel(wheel: Path, version: str, report: WheelRunReport) -> N
         subprocess.run([str(executable), '-I', '-m', 'pip', 'install', '--no-index',
                         '--no-deps', str(wheel)], cwd=isolated, env=environment, check=True)
         report['imported_native'] = verify_installed_namespaces(executable, isolated, environment, version)
+        verify_installed_typing(executable, isolated, environment)
         run_installed_examples(executable, isolated, environment, report)
 
 

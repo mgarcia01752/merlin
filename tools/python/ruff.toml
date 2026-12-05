@@ -1,0 +1,8 @@
+# Copyright 2026 MERLIN contributors
+# SPDX-License-Identifier: Apache-2.0
+target-version = "py310"
+
+[lint]
+# Shared defaults, cached-method ownership, mistaken assignment, mutable
+# context defaults, unused dictionary values and unconditional memoization.
+select = ["B006", "B008", "B019", "B032", "B039", "PERF102", "UP033"]

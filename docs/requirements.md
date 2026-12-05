@@ -2019,6 +2019,11 @@ REQ-PY-DOCSTRINGS-01. All rows share the [architecture](architecture.md#python-s
 | SW-QA-02 | Provide one focused and comprehensive QA policy that composes existing static, test, scientific, security and documentation gates. |
 | SW-QA-03 | Apply a documented broader Pylint policy and reject new findings against a reviewed historical inventory. |
 | SW-QA-04 | Use the same QA entry point for agents, local saves and CI, including release CI. Preserve existing push and release gates. Development setup shall delegate installation and verification of the pinned QA tools to a separate checkout-local helper. |
+| SW-QA-05 | Enforce the selected, pinned Ruff rules on changed first-party Python files and the complete inventory on policy changes and CI. Preserve the Pylint baseline and strict mypy. |
+| SW-QA-06 | Measure executable Python tooling lines in the existing unittest runs. Report terminal and machine-readable results under ignored local storage, with explicit exclusions and a measured baseline before adopting a threshold. |
+| SW-QA-07 | Check strict consumers against an isolated installed wheel, including public and legacy imports, semantic units, enums, native identities and errors. Preserve the maturin package and its runtime dependencies. |
+
+Revision: 2026-12-05. [PY-SWQA-02](development/checklist.md#task-py-swqa-02) extends [Python software QA](architecture.md#python-software-qa) with SW-QA-05 through SW-QA-07.
 
 <a id="req-py-types-01"></a>
 **REQ-PY-TYPES-01** First-party Python code and stubs shall explicitly type

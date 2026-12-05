@@ -845,7 +845,7 @@ desktop or dependency checks. The `ci` driver selects all Python groups, helper
 suites, ARC, workspace formatting and Clippy. The CI workflow separately
 requires its native, dependency security, CodeQL, desktop and installed package
 jobs. Release calls that same workflow. Use `unittest` for MERLIN's current
-test suites. Ruff and pytest have no configured gate here.
+test suites. At PY-SWQA-01 acceptance Ruff and pytest had no configured gate.
 
 **Diagnostic inventory.** At `3cf144a1` the AST audit covered 206 authored
 files. The former CI Pylint command selected just missing module, class and
@@ -891,3 +891,49 @@ pinned third-party sources retain their original policy and notices.
 
 Executed: `local/qa/bin/python tools/validation/sw_qa.py ci` — exit 0 — the Ubuntu 22.04 CPython 3.10.12 preflight passed all 17 checks, including strict mypy on 20 public/consumer and 34 validation sources, 338 tooling tests, ARC, workspace formatting and Clippy. Rust 1.85.1 and its compiled cache were reused.
 Executed: `python3 tools/validation/feature_documentation.py --arc-base 3cf144a1` — exit 0 — the canonical records and links passed the functional range gate.
+
+## Python lint, coverage and installed typing
+
+[PY-SWQA-02](../../checklist.md#task-py-swqa-02) implements
+[SW-QA-05 through SW-QA-07](../../../requirements.md#req-py-swqa-01).
+The initial diagnostic scan at `12ba294f` used Ruff 0.14.10, Python 3.10 syntax,
+a 100-column review width and 212 first-party Python source and stub files.
+
+| Family | Historical diagnostics | Disposition |
+| --- | ---: | --- |
+| E / W | 1,351 / 0 | Mostly line length (1,333). Preserve the current layout and two-column export audit. |
+| F | 261 | 258 unused imports include public re-exports. Pylint remains responsible for unused names. The lifetime test captures a local before its explicit deletion. |
+| I | 214 | Preserve established imports, including development bootstrap order. |
+| B | 54 | 47 implicit zip strictness choices require semantic review. Loop captures overlap Pylint. Property access can deliberately exercise an exception. |
+| UP | 43 | Two unlimited LRU caches can use the equivalent Python 3.10 cache decorator. Other modernization requires individual review. |
+| SIM / PERF | 16 / 27 | Several suggestions are stylistic. One iteration explicitly snapshots a set before mutation. |
+| N / ANN | 0 / 0 | Existing naming, source audits and strict mypy own these checks. |
+
+Reproduce the original inventory by running `ruff check --isolated --no-cache --target-version py310 --line-length 100 --select F,E,W,I,B,UP,N,SIM,PERF,ANN` on the original revision's Git-owned first-party Python files. Of 1,966 findings, two are addressed under UP033 and the other 1,964 remain outside the selected policy. No Ruff debt allowance is introduced. The existing Pylint inventory remains independently enforced.
+
+Executed: `python3 -IB tools/development/python_qa_env.py check` — exit 0 — the checkout-local interpreter verified Pylint 3.3.9, mypy 1.18.2, maturin 1.8.3, Ruff 0.14.10 and coverage.py 7.13.1.
+Executed: `local/qa/bin/python tools/python/check_binding.py` — exit 0 — a newly built CPython 3.10 Linux wheel passed all five native namespace tests and five strict consumer fixtures, including intentional invalid calls. Both downstream examples completed with 82 codewords each, zero corrections and zero BER. The upstream example compared 1,976 bits with zero errors.
+Executed: `local/qa/bin/python -m unittest discover -s tools/validation -p test_sw_qa.py` — exit 0 — nine selection, failure, baseline and Git/CI policy tests passed.
+Executed: `local/qa/bin/python -m unittest discover -s tools/validation -p qa_tool_contracts.py` — exit 0 — three real tool regressions verified mutable-default rejection, missing Ruff and coverage failures, and inclusion of unexecuted tooling lines while omitting tests and declaration-only sources. The same three passed with the pinned QA tools under CPython 3.12.
+
+Release hosts run installed discovery with the checker in the build environment.
+The isolated wheel gets no QA dependencies. Hosted Linux/Windows release and
+publication jobs were outside this local change.
+
+The seven existing unittest suites measure in-process Python tooling lines.
+A subprocess-only invocation may exercise a helper whose lines are recorded
+as missed. The independent wheel checks cover native class identity, errors,
+enum wire names and source-unit typing. For future thresholds, first compare
+repeated clean CI runs on the same Python version and source scope. A sensible
+first gate is a per-owner floor at the lowest reproducible baseline for directly
+tested validators. Review subprocess coverage separately before setting a
+repository percentage.
+
+Executed: `docs/development/local/python-sw-qa/qa312/bin/python tools/python/check_binding.py` — exit 0 — a separate CPython 3.12 Linux wheel passed the five installed namespace tests, five strict consumers, and all three examples with the same outcomes as CPython 3.10.
+
+Executed: `local/qa/bin/python tools/validation/sw_qa.py ci` — exit 0 — all 22 checks passed locally. The source audit and Ruff covered 214 files. Pylint found 419 historical and zero new diagnostics in 19 import groups. Strict mypy passed 21 public/consumer and 35 validator files. The seven tooling suites passed 340 tests plus three installed-tool regressions. The installed wheel, both ARC audits, workspace rustfmt and Clippy passed.
+Coverage.py reported 3,970 of 6,219 executable lines across 56 modules (63.8%).
+The QA driver measured 77.9% and the Python source auditor 81.0%.
+CI retains the JSON report as `python-tooling-coverage`. Full Rust science and
+Qt suites were outside the scope of this QA-only change.
+Executed: `python3 tools/validation/feature_documentation.py --arc-base 12ba294f` — exit 0 — the accepted checklist item, canonical references and protected history passed the functional change range audit.

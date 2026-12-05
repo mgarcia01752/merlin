@@ -31,7 +31,7 @@ The exact package list lives in scripts/install-development.sh.
 | --- | --- |
 | Builds and Qt bridge | GCC/C++, CMake, Ninja, pkg-config, Clang, linker tools |
 | Qt rendering/dialogs | OpenGL/EGL, XCB/XKB, GTK/GLib, fonts and related headers |
-| Local tooling | Pinned Pylint, mypy and maturin in `local/qa`, Python virtual environments, PIL/GTK screenshot support, shellcheck |
+| Local tooling | Pinned Pylint, mypy, Ruff, coverage.py and maturin in `local/qa`, Python virtual environments, PIL/GTK screenshot support, shellcheck |
 | GUI tests and packaging | Xvfb, Xauth, X11 utilities, desktop-file validation, dpkg tools |
 | Downloads/source | CA certificates, curl, Git and archive tools |
 

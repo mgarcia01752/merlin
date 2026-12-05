@@ -11,8 +11,8 @@ import unittest
 from unittest.mock import patch
 
 from pylint_gate import Diagnostic, check_directory, identity
-from python_style import inspect_source
-from sw_qa import changed_paths, checks, execute
+from python_style import ROOT, inspect_source
+from sw_qa import COVERAGE_POLICY, RUFF_POLICY, changed_paths, checks, execute
 
 
 class QaGateTests(unittest.TestCase):
@@ -24,7 +24,7 @@ class QaGateTests(unittest.TestCase):
             commands = list(checks({Path("tools/validation/python_style.py")}, comprehensive))
             for mandatory in ("verify", "compile", "tools/validation/python_style.py",
                               "tools/validation/pylint_gate.py", "tools/python/mypy-public.ini",
-                              "--strict", "unittest"):
+                              "--strict", "unittest", "ruff"):
                 self.assertTrue(any(mandatory in command for command in commands), mandatory)
 
     def test_scope_changes_select_full_lint_and_docs_avoid_compilation(self) -> None:
@@ -34,6 +34,26 @@ class QaGateTests(unittest.TestCase):
         docs = list(checks({Path("docs/architecture.md")}, False))
         self.assertEqual([command[1] for command in docs], [
             "tools/validation/integration_traceability.py", "tools/validation/feature_documentation.py"])
+
+    def test_changed_files_and_policy_select_ruff_inputs(self) -> None:
+        """Focused lint ignores a deletion and a vendored file, while either policy selects all."""
+        source = Path("tools/validation/python_style.py")
+        changed = {source, Path("removed.py"), Path("third-party/example.py")}
+        selected = next(command for command in checks(changed, False) if "ruff" in command)
+        self.assertEqual(selected[selected.index(RUFF_POLICY) + 1:], [str(source)])
+        for policy in (RUFF_POLICY, COVERAGE_POLICY):
+            commands = list(checks({Path(policy)}, False))
+            full = next(command for command in commands if "ruff" in command)
+            self.assertIn("bindings/python/python/merlin/upstream.pyi", full)
+            self.assertTrue(any("coverage" in command and "json" in command for command in commands))
+
+    def test_ci_and_save_share_policy(self) -> None:
+        """CI and the guarded local save must keep invoking the same checked-in driver."""
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        self.assertIn("local/qa/bin/python tools/validation/sw_qa.py ci", workflow)
+        self.assertIn("local/qa-coverage/ci-*/coverage.json", workflow)
+        helper = (ROOT / "tools/git/git-save.sh").read_text(encoding="utf-8")
+        self.assertLess(helper.index('sw_qa.py" focused'), helper.index("add --all"))
 
     def test_missing_and_failed_checks_do_not_short_circuit(self) -> None:
         """Both missing tools and tool findings fail the aggregate while later checks still execute."""
