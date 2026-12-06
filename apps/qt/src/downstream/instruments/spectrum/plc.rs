@@ -2,32 +2,52 @@
  * Copyright 2026 MERLIN contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
-//! PLC bounds from the frozen physical layout, projected onto the PSD viewport.
-use merlin::downstream::PhysicalLayoutView;
+//! PLC bounds from the frozen physical layout, projected onto the displayed frequency grid.
+use crate::shared::presentation::constants::NORMALIZED_AXIS_CENTER;
+use merlin::{common::rf::FftBinSpacingHz, downstream::PhysicalLayoutView};
 use serde_json::{json, Value};
 
 /// Annotates a validated spectrum viewport with one first-to-last PLC region.
 ///
 /// # Arguments
-/// * `view` - Spectrum JSON with validated physical-bin start/count coordinates.
-/// * `layout` - Frozen carrier roles used to generate the displayed samples.
+/// * `view` - Presentation JSON that receives the band and its summary.
+/// * `layout` - Frozen physical carrier roles for the displayed observation.
+/// * `start`, `count` - Absolute first bin and count on the displayed grid.
+/// * `bin_spacing_hz` - Displayed grid spacing relative to the common frequency origin.
 ///
 /// # Returns
-/// Unit; bands remain empty when no PLC or no intersection is present. Axis
-/// label selection never shifts the region because both axes share bin order.
-pub(crate) fn annotate(view: &mut Value, layout: &PhysicalLayoutView) {
+/// An empty overlay for an empty PLC range or disjoint viewport. A one-bin
+/// viewport places its carrier at the same midpoint as the raw FFT sample.
+pub(crate) fn annotate(
+    view: &mut Value,
+    layout: &PhysicalLayoutView,
+    start: usize,
+    count: usize,
+    bin_spacing_hz: FftBinSpacingHz,
+) {
     view["bands"] = json!([]);
     view["plc_summary"] = json!("");
-    let first = usize::from(layout.plc_first_bin);
-    let last = usize::from(layout.plc_end_exclusive) - 1;
-    let start = view["start"].as_u64().unwrap_or(0) as f64;
-    let count = view["count"].as_u64().unwrap_or(0);
-    if count < 2 || (last as f64) < start || first as f64 > start + (count - 1) as f64 {
+    if count == 0 || layout.plc_first_bin >= layout.plc_end_exclusive {
         return;
     }
-    let denominator = (count - 1) as f64;
-    let left = ((first as f64 - start) / denominator).clamp(0.0, 1.0);
-    let right = ((last as f64 - start) / denominator).clamp(0.0, 1.0);
+    let first = layout.plc_first_bin;
+    let last = layout.plc_end_exclusive - 1;
+    let analysis_bins_per_carrier = f64::from(layout.spacing_hz) / f64::from(bin_spacing_hz);
+    let first_visible = start as f64;
+    let span = (count - 1) as f64;
+    let left_bin = (f64::from(first) * analysis_bins_per_carrier).max(first_visible);
+    let right_bin = (f64::from(last) * analysis_bins_per_carrier).min(first_visible + span);
+    if left_bin > right_bin {
+        return;
+    }
+    let (left, right) = if count == 1 {
+        (NORMALIZED_AXIS_CENTER, NORMALIZED_AXIS_CENTER)
+    } else {
+        (
+            (left_bin - first_visible) / span,
+            (right_bin - first_visible) / span,
+        )
+    };
     view["bands"] = json!([{"first":left,"last":right,"label":"PLC"}]);
     view["plc_summary"] = json!(format!("PLC shaded · first–last bins {first}–{last}"));
 }
@@ -106,8 +126,8 @@ mod tests {
                 let layout = layout(spacing, divisor, first);
                 let last = first + 16 / divisor - 1;
                 let count = layout.fft_bins;
-                let mut full = json!({"start":0,"count":count});
-                annotate(&mut full, &layout);
+                let mut full = json!({});
+                annotate(&mut full, &layout, 0, count, layout.spacing_hz);
                 assert_eq!(
                     full["bands"][0]["first"],
                     json!(f64::from(first) / (count - 1) as f64)
@@ -116,15 +136,42 @@ mod tests {
                     full["bands"][0]["last"],
                     json!(f64::from(last) / (count - 1) as f64)
                 );
-                let mut partial = json!({"start":first+2,"count":32});
-                annotate(&mut partial, &layout);
+                // Independent 30 kHz RBW analyzer uses 6.25 kHz FFT bins at either PHY spacing.
+                let analysis_spacing_hz = 6250;
+                let analysis_bins_per_carrier = 4 * usize::from(divisor);
+                let mut psd = json!({});
+                annotate(
+                    &mut psd,
+                    &layout,
+                    (usize::from(first) - 1) * analysis_bins_per_carrier,
+                    2 * analysis_bins_per_carrier + 1,
+                    analysis_spacing_hz,
+                );
+                assert_eq!(
+                    psd["bands"],
+                    json!([{"first":0.5,"last":1.0,"label":"PLC"}])
+                );
+                let mut partial = json!({});
+                annotate(
+                    &mut partial,
+                    &layout,
+                    usize::from(first + 2),
+                    32,
+                    layout.spacing_hz,
+                );
                 assert_eq!(partial["bands"][0]["first"], 0.0);
                 assert_eq!(
                     partial["bands"][0]["last"],
                     json!(f64::from(last - first - 2) / 31.0)
                 );
-                let mut outside = json!({"start":last+1,"count":32});
-                annotate(&mut outside, &layout);
+                let mut outside = json!({});
+                annotate(
+                    &mut outside,
+                    &layout,
+                    usize::from(last + 1),
+                    32,
+                    layout.spacing_hz,
+                );
                 assert_eq!(outside["bands"], json!([]));
             }
         }

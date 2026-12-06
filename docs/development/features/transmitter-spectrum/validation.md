@@ -115,3 +115,17 @@ Executed: `python3 apps/qt/tests/cmts_receiver_review.py 50k-13 docs/development
 All 92 affected QML cases passed across the shared plot, upstream instruments and shell. The Qt Rust checks passed 30 upstream instrument cases, nine downstream project-file cases, 17 upstream project transport cases and the native save/new/open regression. The upstream transport suite retains one opt-in reference generator. The native desktop review also captured downstream baseband, mapped, zoom and Details views. The downstream and upstream Details captures show Kaiser with β = 12, 6.25 kHz FFT bin spacing and approximately 60 kHz effective noise bandwidth.
 
 The Linux scopes include root/Qt formatting, formatting of changed native Python sources, Clippy and the Qt dependency audit. The audit found zero direct scientific-engine dependencies. Package publication, hosted platforms and unrelated FEC development are outside this local instrument change.
+
+## RX FFT Bin Power PLC band
+
+[SA-PLC-01](../../checklist.md#task-sa-plc-01) · [Requirement](../../../requirements.md#ds-sa-plc-01).
+
+Executed: `scripts/cargo-local.sh test --manifest-path apps/qt/Cargo.toml --locked accepted_measurements_run_real_closed_loop_and_invalidate_views` — exit 0 — the retained RX result matched the independently selected PLC carrier roles at full span, a clipped edge, a singleton, outside PLC and with a nonzero observation origin. Original per-bin power and frequency readouts passed.
+
+Executed: `scripts/cargo-local.sh test --manifest-path apps/qt/Cargo.toml --locked plc_bounds_follow_spacing_layout_and_clipped_viewports` — exit 0 — both PHY spacings and two PLC placements passed on the carrier grid and the finer PSD grid.
+
+Executed: `scripts/cargo-local.sh test --manifest-path apps/qt/Cargo.toml --locked both_numerologies_use_actual_linear_psd_and_original_frequency_bins_without_plc_overlay` — exit 0 — both upstream numerologies retained their original, PLC-free spectrum.
+
+Executed: `QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software "$QT_SDK_DIR/bin/qmltestrunner" -input apps/qt/tests/tst_control_palette.qml` — exit 0 — all five Qt Test checks passed, including sampled PLC shading in dark and light themes. The separate shared SpectrumPlot suite passed all seven checks.
+
+Native Ubuntu review opened the [single downstream Workbench](../../../../examples/workbench/downstream/single/workbench.merlin.json), ran it to completion, and selected **CM Receiver → FFT Bins**. Full span showed the PLC label and edges at physical bins 788–803. Wheel zoom widened the same band behind the trace. The 1600 × 900 native captures are under `docs/development/local/ui-review/rx-fft-plc/` as `full-span.png` and `zoom.png`.

@@ -73,7 +73,7 @@ pub(crate) fn viewport(
         };
         let x = if count == 1 {
             // A single original carrier occupies the drawing midpoint.
-            0.5
+            NORMALIZED_AXIS_CENTER
         } else {
             ((first + last) as f64 / 2.0 - start as f64) / (count - 1) as f64
         };
@@ -98,9 +98,15 @@ pub(crate) fn viewport(
             json!({"y":y,"label":format!("{:.1}",top-y*(top-bottom))})
         })
         .collect::<Vec<_>>();
-    Ok(
-        json!({"points":points,"x_ticks":x_ticks,"y_ticks":y_ticks,"start":start,"count":count,"total":bins.len(),
+    let mut view = json!({"points":points,"x_ticks":x_ticks,"y_ticks":y_ticks,"start":start,"count":count,"total":bins.len(),
         "axis_label":units,"frequency_label":"Frequency (MHz)","summary":format!("{} source carriers · {} Hz spacing · {} unavailable",
-            bins.len(),observation.context.physical_grid.as_ref().map_or(0,|grid|grid.spacing.frequency_hz()),bins.iter().filter(|bin|bin.power_db.is_none()).count())}),
-    )
+            bins.len(),observation.context.physical_grid.as_ref().map_or(0,|grid|grid.spacing.frequency_hz()),bins.iter().filter(|bin|bin.power_db.is_none()).count())});
+    crate::spectrum_view::plc::annotate(
+        &mut view,
+        &observation.layout,
+        usize::from(bins[start].physical_bin),
+        count,
+        observation.layout.spacing_hz,
+    );
+    Ok(view)
 }

@@ -231,7 +231,13 @@ pub(crate) fn response(context: &Context, document: &str) -> Result<Value, Strin
     if query.view < RESPONSE_IMPULSE_VIEW {
         state["start"] = json!(0);
         state["count"] = json!(layout.fft_bins);
-        crate::spectrum_view::plc::annotate(&mut state, &layout);
+        crate::spectrum_view::plc::annotate(
+            &mut state,
+            &layout,
+            0,
+            layout.fft_bins,
+            layout.spacing_hz,
+        );
     }
     state["snapshots"] = json!(snapshots);
     state["summary"] = json!(format!(

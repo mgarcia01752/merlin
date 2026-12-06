@@ -77,8 +77,13 @@ Pane {
             }
             theme.dark=true
         }
-        function test_plc_band_is_visible_and_below_spectrum_trace() {
-            theme.dark=true;wait(100)
+        function test_plc_band_is_visible_and_below_spectrum_trace_data() {
+            return [{tag: "dark", dark: true}, {tag: "light", dark: false}]
+        }
+        function test_plc_band_is_visible_and_below_spectrum_trace(data) {
+            theme.dark = data.dark
+            const paintSettleMs = 100
+            wait(paintSettleMs)
             const canvas=findChild(spectrum,"saCanvas")
             verify(canvas !== null)
             const plotWidth=canvas.width-canvas.leftMargin-canvas.rightMargin
@@ -87,7 +92,7 @@ Pane {
             const image=grabImage(canvas)
             const inside=image.pixel(Math.round(canvas.leftMargin+plotWidth*(112+127)/2/999),Math.round(y))
             const outside=image.pixel(Math.round(canvas.leftMargin+plotWidth*0.3),Math.round(y))
-            verify(inside.r>outside.r && inside.g>outside.g)
+            verify(inside.r > inside.b && (data.dark ? inside.r > outside.r : inside.b < outside.b))
         }
     }
 }

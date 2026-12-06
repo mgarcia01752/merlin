@@ -3748,6 +3748,12 @@ validation are complete; the user guide includes the current dark capture.
 <a id="task-sa-plc-01"></a>
 - [x] **SA-PLC-01** Shade the first–last PLC carrier region from the frozen
   waveform layout across shared TX/channel/RX PSD views, clipped to zoom.
+  Dependencies: [UI-SA-06](#task-ui-sa-06).
+  Architecture: [shared Spectrum Analyzer](../architecture.md#shared-spectrum-analyzer-sa-and-transmitter-readiness).
+  Implementation: [PLC band projection](../../apps/qt/src/downstream/instruments/spectrum/plc.rs), [raw FFT viewport](../../apps/qt/src/shared/presentation/frequency_power.rs).
+  Tests: [retained receiver observations](../../apps/qt/src/downstream/simulation/closed_loop/tests.rs), [rendered band](../../apps/qt/tests/tst_control_palette.qml).
+  Acceptance: The raw RX FFT band follows the original physical bins through zoom and pan, including singleton and disjoint views. Verify the band in dark and light themes.
+  Evidence: [RX FFT Bin Power PLC band](features/transmitter-spectrum/validation.md#rx-fft-bin-power-plc-band).
   [Design](features/transmitter-spectrum/design.md#sa-plc-01-shade-the-frozen-plc-carrier-region).
 
   Requirements: [SA-PLC-01](../requirements.md#ds-sa-plc-01).

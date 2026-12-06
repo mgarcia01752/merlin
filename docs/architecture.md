@@ -3017,6 +3017,11 @@ and window coefficients; Qt owns layout/drawing. See the
 
 ### Shared Spectrum Analyzer (SA) and transmitter readiness
 
+The downstream adapter projects the frozen PLC carrier bounds onto each spectrum
+viewport. PSD uses the analysis-bin spacing. **RX FFT Bin Power** uses the
+retained observation’s original physical bins and origin. Both use the shared
+plot’s labeled band behind the trace. [SA-PLC-01](requirements.md#ds-sa-plc-01).
+
 UI-SA-06 uses mutually exclusive Complex baseband / Capture frequency mapping
 radio buttons in the shared TX/RX SA. The Frequency axis caption and raw Tap ID
 line are removed; named test-point selection stays. Fixed FFT-bin grids hide the

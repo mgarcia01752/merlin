@@ -33,7 +33,9 @@ The shaded **PLC** region spans the first through last PLC carrier in the frozen
 layout used for the displayed waveform. It follows zoom/pan and remains aligned
 when switching between baseband and capture-frequency labels. The surrounding
 PLC neighborhood is not shaded. On a full-span plot the band can be narrow; zoom
-over it for detail. No waveform/profile is changed by this annotation.
+over it for detail. In **Receiver → Spectrum Analyzer → RX FFT Bin Power**, the
+same band identifies the PLC carriers on the receiver’s physical FFT grid. The
+trace and cursor still report power per bin.
 
 The signal is **complex baseband**, centered at DC. There is no RF upconversion.
 Baseband describes the frequency range around zero; complex describes its I/Q

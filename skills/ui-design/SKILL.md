@@ -225,6 +225,12 @@ the existing Rust calculation. Appearance and theme changes must preserve accept
 values, stored precision, RNG state and results. Preserve range across metric
 changes on the same grid when meaningful, and reset stale ranges on source changes.
 
+Downstream Spectrum Analyzer views, including RX FFT Bin Power, use the shared
+PLC band whenever the frozen observation supplies a PLC location. Project the
+first and last PLC carrier centers onto the current trace grid and clip to the
+viewport. Leave the band absent on upstream and when PLC is unavailable or
+outside the view. [Spectrum Analyzer contract](../../docs/requirements.md#ds-sa-plc-01).
+
 Frequency plots retain pointer zoom, drag range selection and Full Span under the
 existing navigation contract. I/Q views need equal axis scale and a density legend
 when showing density; histograms label bins/counts and tables label units/scope.

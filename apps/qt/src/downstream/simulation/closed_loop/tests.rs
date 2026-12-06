@@ -604,6 +604,48 @@ fn accepted_measurements_run_real_closed_loop_and_invalidate_views() {
         .backend()
         .physical_bins(merlin::downstream::FullLoopStage::RxFft, 0, 0, 0)
         .unwrap();
+    let plc_range = fft
+        .layout
+        .carriers
+        .iter()
+        .filter(|carrier| carrier.role == merlin::downstream::PhysicalCarrierRole::Plc);
+    let mut plc_bins = plc_range.map(|carrier| usize::from(carrier.physical_bin));
+    let first_plc = plc_bins.next().unwrap();
+    let last_plc = plc_bins.next_back().unwrap();
+    let display = |start, count| {
+        crate::downstream::instruments::receiver::views::spectrum(context, 3, start, count, true)
+            .unwrap()
+    };
+    let full = display(0, 0);
+    let full_span = (fft.bins.len() - 1) as f64;
+    assert_eq!(
+        full["bands"],
+        json!([{"first":first_plc as f64 / full_span,"last":last_plc as f64 / full_span,"label":"PLC"}])
+    );
+    assert_eq!(
+        display(last_plc as i32, 2)["bands"],
+        json!([{"first":0.0,"last":0.0,"label":"PLC"}])
+    );
+    assert_eq!(
+        display(first_plc as i32, 1)["bands"],
+        json!([{"first":0.5,"last":0.5,"label":"PLC"}])
+    );
+    assert_eq!(display(last_plc as i32 + 1, 1)["bands"], json!([]));
+    // A sliced backend observation retains its physical origin even if its local offsets start at zero.
+    let slice = result
+        .backend()
+        .physical_bins(
+            merlin::downstream::FullLoopStage::RxFft,
+            0,
+            first_plc - 1,
+            3,
+        )
+        .unwrap();
+    let view = crate::shared::presentation::frequency_power::viewport(&slice, 0, 0).unwrap();
+    assert_eq!(
+        view["bands"],
+        json!([{"first":0.5,"last":1.0,"label":"PLC"}])
+    );
     for index in [0, 356, 8191] {
         let point = &fft.bins[index];
         let view = crate::downstream::instruments::receiver::views::spectrum(

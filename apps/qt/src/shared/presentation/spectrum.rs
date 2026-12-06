@@ -112,22 +112,11 @@ pub(crate) fn viewport(
             spectrum.fft_samples,spectrum.averages,f64::from(spectrum.spacing_hz)/HERTZ_PER_KILOHERTZ,
             spectrum.equivalent_noise_bandwidth_hz/HERTZ_PER_KILOHERTZ),
         "detail":detail,"trace_label":"Peak trace and min/max envelope within each displayed bin group",
-        "channel_power":reading,"channel_power_text":format!("{power_text}{equivalent} · {:.3} MHz band",reading.bandwidth_hz/HERTZ_PER_MEGAHERTZ),
-        "bands":[],"plc_summary":""});
+        "channel_power":reading,"channel_power_text":format!("{power_text}{equivalent} · {:.3} MHz band",reading.bandwidth_hz/HERTZ_PER_MEGAHERTZ)});
     if let Some(acquisition) = &spectrum.acquisition {
         view["window_calibration"] = json!(acquisition.calibration);
     }
     axes.annotate(&mut view, spectrum.millivolts_squared_per_unit);
-    let first = usize::from(layout.plc_first_bin);
-    let last = usize::from(layout.plc_end_exclusive) - 1;
-    let ratio = f64::from(layout.spacing_hz) / f64::from(spectrum.spacing_hz);
-    let first_analysis = first as f64 * ratio;
-    let last_analysis = last as f64 * ratio;
-    if last_analysis >= start as f64 && first_analysis < (start + count) as f64 {
-        let denominator = (count - 1) as f64;
-        view["bands"] = json!([{"first":((first_analysis-start as f64)/denominator).clamp(0.0,1.0),
-            "last":((last_analysis-start as f64)/denominator).clamp(0.0,1.0),"label":"PLC"}]);
-        view["plc_summary"] = json!(format!("PLC shaded · first–last bins {first}–{last}"));
-    }
+    crate::spectrum_view::plc::annotate(&mut view, layout, start, count, spectrum.spacing_hz);
     view
 }

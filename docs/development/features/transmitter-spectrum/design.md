@@ -203,6 +203,10 @@ region, not individual carrier stripes or the surrounding PLC neighborhood.
 QML draws a translucent region below the trace with visible edge/PLC labeling,
 leaving PSD/power unchanged. Coordinates remain aligned under baseband/capture
 axis selection, zoom and pan. No profile/layout means no inferred shading.
+RX FFT Bin Power supplies the same band from the frozen layout delivered by
+`physical_bins(RxFft)`. Convert retained offsets to absolute bin positions before
+clipping. A single visible PLC carrier projects to its plotted midpoint in a
+one-bin view. FFT-bin power retains its own units and original frequency ticks.
 Verify full/partial/outside windows, both spacings, changed PLC placement and
 both themes through targeted Rust/QML checks.
 
