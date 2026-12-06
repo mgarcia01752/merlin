@@ -3632,6 +3632,16 @@ validation are complete; the user guide includes the current dark capture.
   Acceptance: Native installer validation consumes the producer's verified MSI for a tag or explicit review. A retry reuses the package with no recompile. All checks still gate publication.
   Evidence: [Local checks and pending hosted acceptance](features/windows-desktop/validation.md#retrying-windows-installer-validation).
 
+<a id="task-ui-msi-11"></a>
+- [ ] **UI-MSI-11** Start Windows Qt validation alongside preflight and reuse compatible build dependencies.
+  Requirements: [UI-MSI-11](../requirements.md#ds-ui-msi-11).
+  Architecture: [Windows desktop delivery](../architecture.md#ui-msi-01-windows-desktop-delivery).
+  Dependencies: [Native Windows validation](#task-ui-msi-02).
+  Implementation: [Shared CI workflow](../../.github/workflows/ci.yml).
+  Tests: [Windows workflow contracts](../../tools/packaging/test_windows_desktop.py).
+  Acceptance: Verify independent scheduling, a cold and a warm Windows build with all checks, and the unchanged installer and publication dependencies. Record cache hits and actual hosted timings.
+  Evidence: [Windows validation scheduling and caches](features/windows-desktop/validation.md#windows-validation-scheduling-and-caches).
+
 <a id="task-ui-msi-09"></a>
 - [ ] **UI-MSI-09** Interactively verify icons, wizard, native pickers and
   normal security prompts on Windows 11; verify upgrade/downgrade with user

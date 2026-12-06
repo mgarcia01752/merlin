@@ -28,6 +28,21 @@ NAMESPACE = {'w': NS}
 
 class WindowsDesktopTests(unittest.TestCase):
     """Check Windows desktop installer authoring and staged payload behavior."""
+
+    def test_windows_validation_starts_independently_and_runs_on_cache_hits(self) -> None:
+        """Keep preflight and native checks mandatory while allowing parallel execution."""
+        workflow = (ROOT / '.github/workflows/ci.yml').read_text()
+        build = workflow.split('\n  windows-desktop:\n', 1)[1].split('\n  windows-installer:\n', 1)[0]
+        self.assertNotRegex(build, r'(?m)^    (needs|if):')
+        self.assertIn('\n  preflight:\n', workflow)
+        self.assertIn("path: local/qt\n          key: qt-sdk-windows-", build)
+        self.assertIn("path: local/release-sources\n          key: qt-notices-windows-", build)
+        self.assertIn('workspaces: apps/qt', build)
+        self.assertNotIn('apps/qt/target', build)
+        self.assertNotIn('cache-hit', build)
+        self.assertIn('Validate adapter, QML and native UI build\n'
+                      '        run: ./scripts/windows/qt-desktop.ps1 check', build)
+
     def test_installer_job_reuses_the_checksummed_release_artifact(self) -> None:
         """Exercise the workflow handoff and reject changed MSI bytes before installation."""
         workflow = (ROOT / '.github/workflows/ci.yml').read_text()

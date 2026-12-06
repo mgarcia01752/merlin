@@ -4850,6 +4850,14 @@ the same run's package, verifies the manifest, and exercises the installed UI
 and MSI lifecycle. A failed installer job can be retried using the successful
 build's artifact. Publication still requires the entire reusable validation
 workflow to succeed. [Requirement](requirements.md#ds-ui-msi-10) · [Delivery](development/checklist.md#task-ui-msi-10).
+
+The Windows producer starts independently of Linux preflight. The Qt SDK, Cargo
+dependencies and MSI license-source archives have separate caches. Cargo
+rebuilds the application from the checked-out revision on every run. A branch
+build can seed dependencies for the debug build and optimized tests on a tag.
+Cache hits never satisfy a validation or publication gate.
+[Requirement](requirements.md#ds-ui-msi-11) · [Delivery](development/checklist.md#task-ui-msi-11).
+
 No Windows CLI package is part of the release inventory; macOS remains deferred.
 `tools/packaging/desktop_payload.py` shares the existing public examples/docs
 and full Cargo/Qt notices between native desktop builders. Windows staging

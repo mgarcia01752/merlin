@@ -228,3 +228,18 @@ Workflow lint passed with only the existing Ubuntu 26.04 runner-label exception.
 Local verification did not install the MSI. Hosted acceptance remains open
 until the split jobs run on Windows and an installer-only retry reuses the
 same build artifact. The earlier v0.6.3 release used the former combined job.
+
+## Windows validation scheduling and caches
+
+[UI-MSI-11](../../checklist.md#task-ui-msi-11) · [Requirement](../../../requirements.md#ds-ui-msi-11).
+The [v0.6.5 release](https://github.com/mgarcia01752/merlin/actions/runs/47618149323)
+took 58m 11s. Preflight ran for 9m 12s before Windows could start. The
+[Windows producer](https://github.com/mgarcia01752/merlin/actions/runs/47618149323/job/145985389554)
+missed its combined cache, spent 30m 03s validating and 13m 53s building and
+packaging the MSI. Compare job overlap, cache hits and Windows validation
+durations separately. Branch validation omits optimized MSI packaging.
+
+Local checks: all 28 packaging tests passed, including the scheduling contract
+and checksum handoff. Both workflows passed actionlint 1.7.12 with the existing
+Ubuntu 26.04 runner-label exception. Native cold and warm timings require
+hosted execution.

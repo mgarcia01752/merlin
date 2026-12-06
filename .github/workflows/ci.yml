@@ -243,7 +243,6 @@ jobs:
         if: inputs.release && github.ref_type == 'tag'
   windows-desktop:
     name: Windows x64 desktop UI
-    needs: preflight
     runs-on: windows-2022
     timeout-minutes: 90
     defaults:
@@ -252,6 +251,7 @@ jobs:
     env:
       QT_SDK_DIR: ${{ github.workspace }}/local/qt/6.8.3/msvc2022_64
       CARGO_HOME: ${{ github.workspace }}/local/merlin-cargo
+      RUSTUP_TOOLCHAIN: 1.85.1
       TEST_WINDOWS_MSI: ${{ (inputs.release && github.ref_type == 'tag') || (github.event_name == 'workflow_dispatch' && inputs.windows_msi_review) }}
     steps:
       - uses: actions/checkout@v5
@@ -260,21 +260,23 @@ jobs:
           python-version: '3.12'
       - name: Configure native MSVC x64 environment
         run: ./scripts/windows/setup-msvc-ci.ps1
-      - uses: actions/cache@v5
+      - name: Cache Windows Qt SDK
+        uses: actions/cache@v5
         with:
-          path: |
-            local/qt
-            local/qt-tools
-            local/merlin-cargo
-            local/release-sources
-            apps/qt/target
-          key: desktop-windows-x64-qt6.8.3-rust1.85.1-${{ hashFiles('apps/qt/Cargo.lock', 'Cargo.lock', 'tools/development/qt_sdk.py') }}
-          restore-keys: desktop-windows-x64-qt6.8.3-rust1.85.1-
+          path: local/qt
+          key: qt-sdk-windows-2022-x64-${{ hashFiles('tools/development/qt_sdk.py') }}
       - name: Prepare pinned Rust and Qt tools
         run: |
           rustup toolchain install 1.85.1 --profile minimal --component rustfmt --component clippy
           if ($LASTEXITCODE -ne 0) { throw 'Rust setup failed' }
           ./scripts/windows/qt-desktop.ps1 setup
+      - name: Cache compiled Windows Qt dependencies
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: apps/qt
+          shared-key: windows-2022-qt-${{ hashFiles('tools/development/qt_sdk.py') }}
+          env-vars: VCToolsVersion WindowsSDKVersion
+          cache-bin: 'false'
       - name: Validate adapter, QML and native UI build
         run: ./scripts/windows/qt-desktop.ps1 check
       - name: Retain Windows QML diagnostics
@@ -299,6 +301,12 @@ jobs:
             throw "Expected WiX 3.14.1, found $WixVersion"
           }
           "WIX_BIN=$WixBin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Cache Qt license sources for the Windows MSI
+        if: env.TEST_WINDOWS_MSI == 'true'
+        uses: actions/cache@v5
+        with:
+          path: local/release-sources
+          key: qt-notices-windows-${{ hashFiles('tools/development/qt_sdk.py', 'tools/packaging/qt_notices.py') }}
       - name: Build and package Windows desktop MSI
         if: env.TEST_WINDOWS_MSI == 'true'
         run: ./scripts/windows/qt-desktop.ps1 package
