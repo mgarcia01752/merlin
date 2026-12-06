@@ -46,6 +46,17 @@ Item {
             }
             return null
         }
+        function test_drop_hint_switches_with_direction() {
+            page.Window.window.width = 960 // Workbench minimum width.
+            area.direction = "upstream"
+            const upstreamHint = findText(area, "UCD, CMTS RxMER or CM Pre-Equalization / Update")
+            verify(upstreamHint)
+            tryCompare(upstreamHint, "truncated", false)
+            area.direction = "downstream"
+            const downstreamHint = findText(area, "Modulation Profile, CM RxMER or DS Channel Estimation")
+            verify(downstreamHint)
+            tryCompare(downstreamHint, "truncated", false)
+        }
         function test_batch_data() {
             return [{tag: "dark-wide", width: 840, dark: true}, {tag: "light-narrow", width: 365, dark: false}]
         }

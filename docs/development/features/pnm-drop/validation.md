@@ -20,6 +20,11 @@ the intended field. The tests check the diagnostic and the accepted original byt
 
 ## Execution evidence
 
+The direction-switch test checks the idle drop hint on both tabs and verifies that
+each list fits at the 960-pixel Workbench minimum width.
+
+Executed: `QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software "$QT_SDK_DIR/bin/qmltestrunner" -input apps/qt/tests/shell/tst_measurement_import.qml` — exit 0 — five Qt Test checks passed, including the direction switch and both rejection-dialog layouts.
+
 Local Linux validation used Qt 6.8.3 and the repository's locked Rust toolchain.
 All 174 input-crate unit and integration cases executed across the split runs
 passed, including the 11 Rust admission cases. The separately gated exhaustive

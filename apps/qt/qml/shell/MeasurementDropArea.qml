@@ -103,8 +103,8 @@ Item {
                 color: root.theme.text
                 text: root.working ? qsTr("Validating measurements")
                     : hint.hasReceipt ? receipt.value.file + " · " + receipt.value.kind
-                    : root.direction === "upstream" ? qsTr("UCD, CMTS RxMER or CM Pre-Eq")
-                    : qsTr("RxMER, channel estimate or modulation profile")
+                    : root.direction === "upstream" ? qsTr("UCD, CMTS RxMER or CM Pre-Equalization / Update")
+                    : qsTr("Modulation Profile, CM RxMER or DS Channel Estimation")
             }
             WorkbenchActionButton {
                 theme: root.theme

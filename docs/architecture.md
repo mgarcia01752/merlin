@@ -5139,6 +5139,9 @@ Qt configuration windows share scalar Parameter, Value and Unit columns. Repeate
 
 ### Incremental PNM file admission
 
+The shared canvas hint names the selected direction’s input families, including
+upstream pre-equalization updates. The native adapter owns file classification.
+
 The native input adapter classifies bounded file contents through the direction's
 existing decoders. The desktop file coordinator captures the selected session
 revision and prepares candidates away from the GUI thread. Only admitted

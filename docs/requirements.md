@@ -2748,6 +2748,8 @@ grid, time, identity, probe, bank and multipart rules. Each rejection shall
 identify the file and field and offer removal, confirmed direction-local restart
 and dismissal. Both directions shall show a compact, themed rejection grid with the filename,
 recognized measurement type, exact field and side-by-side values when available.
+The downstream drop hint shall list “Modulation Profile, CM RxMER or DS Channel Estimation”.
+The upstream hint shall list “UCD, CMTS RxMER or CM Pre-Equalization / Update”.
 A mixed-batch result identifies how many files were accepted and which rejection is open. Existing project, recovery, API and save semantics shall survive.
 [Architecture](architecture.md#incremental-pnm-file-admission) ·
 [WB-PNM-DROP-01](development/checklist.md#task-wb-pnm-drop-01) ·

@@ -90,8 +90,11 @@ See [QAM processing](qam-processing/README.md) and [receiver instruments](receiv
 | Term | Meaning |
 | --- | --- |
 | Channel estimate H | Complex frequency response across subcarriers. Flat/unity H = 1 + 0i means no gain/phase change; H = 0 + 0i would suppress the signal. |
+| CM Pre-Equalization / Update | An upstream capture of the cable modem’s transmit correction coefficients or an update to those coefficients. Applying an update requires its compatible base and measured plan. [Drop measurement files](workbench.md#drop-measurement-files). |
+| CM RxMER | The cable modem’s downstream receive modulation error ratio for each reported subcarrier. [Downstream measurement inputs](measurement-inputs/README.md). |
 | Combined Channel Response | Predicted gain from accepted channel settings before receiver correction. Tilt/cable loss and echo responses compose as complex products, not by adding I/Q gains. This preview is separate from received measurements and the MCE estimate. See [channel models](impairments/waveform-filter.md#combining-loss-and-echoes). |
 | DPD | Downstream Profile Descriptor: profile-specific modulation assignments. The DPD input editor imports modulation-profile PNM data; the TX message inspector shows actual generated DPD signaling packets. They are different file/message representations. |
+| DS Channel Estimation | A cable modem capture of the downstream channel’s complex frequency response across subcarriers. [Downstream measurement inputs](measurement-inputs/README.md). |
 | Echo | A delayed copy of the signal. An impulse-response peak is not automatically a uniquely identified physical reflector. |
 | Equalization | Applies a correction based on channel response to reduce its effect on received constellation points. |
 | FIR | Finite impulse response: a filter formed from a finite set of delayed, weighted samples. MERLIN's [waveform channel](impairments/waveform-filter.md) retains those delays between OFDM symbols. |

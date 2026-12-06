@@ -333,8 +333,8 @@ Select **Downstream** or **Upstream**, then drag local files from your file mana
 
 | Tab | Files you can drop | Where to inspect them |
 | --- | --- | --- |
-| Downstream | OFDM RxMER, channel estimate, modulation profile | **RxMER**, **DS Channel Est.**, or **Downstream Profile Descriptor (DPD)** |
-| Upstream | CMTS RxMER, UCD, CM Pre-Eq bank, or a supported update with its measured plan | **RxMER**, **UCD / OFDMA Configuration**, or **CM Pre-Eq**. The capture viewer lists the admitted originals for that family. |
+| Downstream | Modulation Profile, CM RxMER or DS Channel Estimation | **Downstream Profile Descriptor (DPD)**, **RxMER**, or **DS Channel Est.** |
+| Upstream | UCD, CMTS RxMER or CM Pre-Equalization / Update | **UCD / OFDMA Configuration**, **RxMER**, or **CM Pre-Eq**. The capture viewer lists the admitted originals for that family. Applying a captured Pre-Eq update requires its compatible base and measured plan. |
 
 To try downstream, drop the three binary files in the [single-capture example](../../examples/workbench/downstream/single/). A second RxMER can add an observation from another capture time on the same grid. Open the measurement blocks to inspect their values. The normal source, profile and receiver readiness checks determine when Start becomes available.
 

@@ -1,6 +1,6 @@
 # PNM measurement inputs
 
-Drop a downstream RxMER, channel estimate or modulation profile onto the Downstream canvas to build a project from captures. MERLIN checks the modem, channel, frequency grid, coverage and applicable time tolerances before adding each file. [Drop measurement files](../workbench.md#drop-measurement-files).
+Drop a **Modulation Profile**, **CM RxMER** or **DS Channel Estimation** file onto the Downstream canvas. MERLIN checks the modem, channel, frequency grid, coverage and applicable time tolerances before adding each file. [Drop measurement files](../workbench.md#drop-measurement-files).
 
 Browse the [downstream OFDM fixtures](../../../examples/measurements/downstream/README.md) for CM RxMER, channel estimates and profiles. For CMTS RxMER and CM Pre-Eq, see the [upstream OFDMA collection](../../../examples/measurements/upstream/README.md).
 

@@ -4547,6 +4547,7 @@ The reviewed source/API plan does not establish implementation acceptance.
   Dependencies: [WB-COMBINED-01](#task-wb-combined-01), [UIU-QA-01](#task-uiu-qa-01).
   Implementation: [owner and transaction design](features/pnm-drop/design.md).
   Tests: [validation matrix](features/pnm-drop/design.md#verification).
+  Check both **Drop files** labels when switching tabs. [Qt presentation test](../../apps/qt/tests/shell/tst_measurement_import.qml).
   Acceptance: Native incremental construction, lossless reopen, guarded errors,
   direction isolation and actual desktop review of the rejection grid in both themes.
   Evidence: [execution record](features/pnm-drop/validation.md).
