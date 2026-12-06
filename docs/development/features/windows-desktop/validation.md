@@ -239,7 +239,22 @@ missed its combined cache, spent 30m 03s validating and 13m 53s building and
 packaging the MSI. Compare job overlap, cache hits and Windows validation
 durations separately. Branch validation omits optimized MSI packaging.
 
-Local checks: all 28 packaging tests passed, including the scheduling contract
-and checksum handoff. Both workflows passed actionlint 1.7.12 with the existing
-Ubuntu 26.04 runner-label exception. Native cold and warm timings require
-hosted execution.
+Executed: `python3 -m unittest discover -s tools/packaging -p 'test_*.py'` — exit 0 — all 28 local packaging tests passed, including the scheduling contract and checksum handoff.
+
+Both workflows passed actionlint 1.7.12 with the existing
+Ubuntu 26.04 runner-label exception. The guarded branch push used `--skip-test`
+for local Rust tests and simulation smokes. The hosted simulation suites ran.
+
+On December 6, 2026, at revision `d53cf377`, Windows and preflight started at
+08:52:38 UTC. Preflight finished 8m 40s later. The full Master run passed in
+41m 43s, with Ubuntu 22.04 simulation finishing last.
+[Master run, attempt 1](https://github.com/mgarcia01752/merlin/actions/runs/47630132022/attempts/1).
+
+| Windows Qt job at the same revision | SDK and compiled dependencies | Job time | Rust tests | QML checks |
+| --- | --- | ---: | --- | --- |
+| [Initial push](https://github.com/mgarcia01752/merlin/actions/runs/47630132022/job/146020528757) | Both missed and saved | 29m 34s | 711 passed, 2 ignored | 621 passed |
+| [Windows-only repeat](https://github.com/mgarcia01752/merlin/actions/runs/47630132022/job/146032401406) | Both restored by exact key | 22m 03s | 711 passed, 2 ignored | 621 passed |
+
+The warm job took 7m 31s less. These branch runs exercised the native build,
+picker, Clippy, Rust and QML checks. MSI packaging and publication retain their
+existing tag gates. Timing a complete release requires a new release tag.

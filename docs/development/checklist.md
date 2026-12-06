@@ -3633,7 +3633,7 @@ validation are complete; the user guide includes the current dark capture.
   Evidence: [Local checks and pending hosted acceptance](features/windows-desktop/validation.md#retrying-windows-installer-validation).
 
 <a id="task-ui-msi-11"></a>
-- [ ] **UI-MSI-11** Start Windows Qt validation alongside preflight and reuse compatible build dependencies.
+- [x] **UI-MSI-11** Start Windows Qt validation alongside preflight and reuse compatible build dependencies.
   Requirements: [UI-MSI-11](../requirements.md#ds-ui-msi-11).
   Architecture: [Windows desktop delivery](../architecture.md#ui-msi-01-windows-desktop-delivery).
   Dependencies: [Native Windows validation](#task-ui-msi-02).
