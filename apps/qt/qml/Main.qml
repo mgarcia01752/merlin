@@ -987,9 +987,9 @@ ApplicationWindow {
                 && !currentState.diagnostic && !currentState.run_error
             readonly property bool liveUpstream: !downstream && !!currentState.progress && !!currentState.execution_view
                 && (currentState.progress.status === "Running" || currentState.progress.status === "Paused")
-            liveProgress: liveDownstream ? window.workbench.progressText
-                : liveUpstream ? currentState.execution_view.activity : ""
-            elapsed: liveDownstream ? window.workbench.elapsedText
+            liveProgress: liveDownstream ? qsTr("Symbols: %1").arg(currentState.completed_symbols_text)
+                : liveUpstream ? qsTr("Grants: %1").arg(currentState.progress.completed_grants_text) : ""
+            elapsed: liveDownstream && currentState.timing ? qsTr("Elapsed %1").arg(currentState.timing.elapsed_text)
                 : liveUpstream ? currentState.execution_view.elapsed : ""
             activityTooltip: liveDownstream ? window.workbench.activityText : ""
             diagnostic: downstream && window.workbench ? window.workbench.runState.diagnostic : null

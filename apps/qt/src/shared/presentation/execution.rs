@@ -4,9 +4,40 @@
  */
 //! Exact textual entry and scalar presentation at the shared workbench boundary.
 use super::constants::{MINUTES_PER_HOUR, SECONDS_PER_HOUR, SECONDS_PER_MINUTE};
-use merlin::common::{ExecutionPlan, ExecutionPolicy, PayloadAmount, PayloadUnit};
+use crate::shell::{ActiveRun, DispatchPhase, RunToken};
+use merlin::common::{
+    ExecutionPlan, ExecutionPolicy, ExecutionProgress, PayloadAmount, PayloadUnit,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+
+/// Projects the current worker's meaningful payload counters for the two activity lights.
+/// # Arguments
+/// * `active`, `token` - Canonical dispatch slot and exact observed worker identity.
+/// * `profile` - Downstream profile for counters that restart between profiles.
+/// * `running` - Whether the direction worker permits live indication at this checkpoint.
+/// * `counts` - Public execution observation at the same profile or grant.
+/// # Returns
+/// Lossless decimal counts with their scope, or null for retired or cancelling runs.
+pub(crate) fn payload_activity(
+    active: Option<ActiveRun>,
+    token: RunToken,
+    profile: Option<merlin::downstream::EncodedProfileId>,
+    running: bool,
+    counts: ExecutionProgress,
+) -> Value {
+    let Some(slot) =
+        active.filter(|slot| slot.token == token && slot.phase != DispatchPhase::Cancelling)
+    else {
+        return Value::Null;
+    };
+    serde_json::json!({
+        "session":token.key.session.to_string(), "generation":token.key.generation.to_string(),
+        "run":token.run.to_string(), "profile":profile, "running":running && slot.phase == DispatchPhase::Running,
+        "tx":counts.transmitted_bits.map(|bits| bits.to_string()),
+        "rx":counts.recovered_bits.map(|bits| bits.to_string())
+    })
+}
 
 /// Formats the active run's native millisecond counter for the desktop clock.
 /// # Arguments
@@ -119,6 +150,59 @@ pub(crate) fn plan_display(plan: &ExecutionPlan) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn lights_follow_exact_payload_counters_independently_of_comparison_and_dispatch() {
+        use crate::downstream::workbench::session::Context;
+        use crate::shell::{Direction, RunId};
+        let context = Context::isolated();
+        let token = RunToken {
+            key: context.application.snapshot(Direction::Downstream).key,
+            run: RunId::default(),
+        };
+        let active = ActiveRun {
+            token,
+            phase: DispatchPhase::Running,
+        };
+        let counts = ExecutionProgress {
+            transmitted_bits: Some(u64::MAX),
+            recovered_bits: Some(17),
+            compared_bits: Some(0),
+            ..Default::default()
+        };
+        let observed = payload_activity(Some(active), token, Some(0), true, counts);
+        assert_eq!(observed["tx"], u64::MAX.to_string());
+        assert_eq!(observed["rx"], "17");
+        assert_eq!(observed["running"], true);
+        let foreign = RunToken {
+            key: context.application.snapshot(Direction::Upstream).key,
+            ..token
+        };
+        assert!(payload_activity(Some(active), foreign, None, true, counts).is_null());
+        assert!(payload_activity(None, token, None, true, counts).is_null());
+        assert!(payload_activity(
+            Some(ActiveRun {
+                phase: DispatchPhase::Cancelling,
+                ..active
+            }),
+            token,
+            None,
+            true,
+            counts
+        )
+        .is_null());
+        let paused = payload_activity(
+            Some(ActiveRun {
+                phase: DispatchPhase::Paused,
+                ..active
+            }),
+            token,
+            None,
+            true,
+            ExecutionProgress::default(),
+        );
+        assert_eq!(paused["running"], false);
+        assert!(paused["rx"].is_null() && paused["tx"].is_null());
+    }
     #[test]
     fn entry_units_and_wide_decimal_text_are_exact() {
         for (entry, expected) in [

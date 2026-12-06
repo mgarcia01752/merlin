@@ -23,19 +23,28 @@ Button {
     property string pnmFileType: ""
     property string indicatorText: ""
     property string indicatorDescription: ""
+    property string activityRole: ""
+    readonly property bool activityLit: !!activityLoader.item && activityLoader.item.lit
+    readonly property string activityDescription: activityRole === "TX" ? qsTr("TX light pulses for transmitted payload.")
+        : activityRole === "RX" ? qsTr("RX light pulses for recovered payload.") : ""
+    /** Forward consecutive native observations only to a block that displays payload activity. */
+    function observeActivity(previous, current) {
+        if (activityLoader.item) activityLoader.item.observe(previous, current)
+    }
     Accessible.name: heading
     property PresentationOwner presentationCoverage: PresentationOwner {id:presentation;theme:block.theme}
     /** Admit independently concatenated block descriptions before native copying. */
     function refreshPresentation() {
         return presentation.replace({
-            description:statusLabel+": "+statusReason+(pnmFileType ? ". CM PNM File: "+pnmFileType : "")+(indicatorText ? ". "+indicatorDescription : ""),
-            tooltip:statusLabel+": "+statusReason+(indicatorText ? "\n"+indicatorDescription : ""),
+            description:statusLabel+": "+statusReason+(pnmFileType ? ". CM PNM File: "+pnmFileType : "")+(indicatorText ? ". "+indicatorDescription : "")+(activityRole ? ". "+activityDescription : ""),
+            tooltip:statusLabel+": "+statusReason+(indicatorText ? "\n"+indicatorDescription : "")+(activityRole ? "\n"+activityDescription : ""),
             footnote:pnmFileType ? "CM PNM File:\n"+pnmFileType : ""
         })
     }
     onStatusLabelChanged: refreshPresentation()
     onStatusReasonChanged: refreshPresentation()
     onPnmFileTypeChanged: refreshPresentation()
+    onActivityDescriptionChanged: refreshPresentation()
     onIndicatorTextChanged: refreshPresentation()
     onIndicatorDescriptionChanged: refreshPresentation()
     Component.onCompleted: refreshPresentation()
@@ -56,6 +65,13 @@ Button {
             text: block.indicatorText; color: block.theme.accent
             font.pixelSize: 10; font.weight: Font.DemiBold
         }
+    }
+    Loader {
+        id: activityLoader
+        anchors.top: parent.top; anchors.right: parent.right
+        anchors.topMargin: 6; anchors.rightMargin: 7
+        active: block.activityRole.length > 0
+        sourceComponent: PayloadActivityLight { theme: block.theme; roleLabel: block.activityRole }
     }
     background: Rectangle {
         radius: 12

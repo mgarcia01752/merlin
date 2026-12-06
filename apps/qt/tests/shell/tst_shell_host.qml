@@ -329,27 +329,40 @@ Item {
             downstreamFixture.progressText = ""
         }
 
-        function test_run_footer_updates_live_counters_and_releases_them_at_terminal() {
-            const controls = createTemporaryObject(controlsFactory, window, {direction:"upstream", identity:"generation-1", width:960})
+        function test_run_footer_updates_live_counters_and_releases_them_at_terminal_data() {
+            return [{tag:"narrow DS", direction:"downstream", width:960, metric:"Symbols"},
+                    {tag:"wide US", direction:"upstream", width:1600, metric:"Grants"}]
+        }
+        function test_run_footer_updates_live_counters_and_releases_them_at_terminal(data) {
+            const controls = createTemporaryObject(controlsFactory, window, {direction:data.direction, identity:"generation-1", width:data.width})
             verify(controls)
             const label = findChild(controls,"directionRunProgress")
             const clock = findChild(controls,"directionRunElapsed")
+            const start = findChild(controls,"directionStart")
+            controls.status = "Ready"
+            tryCompare(label,"text","Ready")
+            waitForRendering(controls)
+            const idleHeight = controls.implicitHeight
+            const startPosition = start.mapToItem(controls,0,0)
             controls.busy = true
-            controls.status = "Upstream running"
-            controls.liveProgress = "Grants:\u00a016\nEmitted\u00a0samples:\u00a0437597 ·\u00a0Compared\u00a0bits:\u00a03456000"
+            controls.status = data.direction + " running"
+            controls.liveProgress = data.metric + ": 16"
             controls.elapsed = "Elapsed 00:00:01"
             tryCompare(label,"text",controls.status+" · "+controls.liveProgress)
             tryCompare(clock,"text",controls.elapsed)
-            tryCompare(label,"lineCount",2)
-            tryVerify(() => clock.y >= label.y + label.height)
-            compare(clock.x, label.x)
-            controls.liveProgress = "Grants:\u00a017\nEmitted\u00a0samples:\u00a0464947 ·\u00a0Compared\u00a0bits:\u00a03672000"
-            tryCompare(label,"text",controls.status+" · "+controls.liveProgress)
-            controls.status = "Upstream paused"
-            tryCompare(label,"text",controls.status+" · "+controls.liveProgress)
+            tryCompare(label,"lineCount",1)
+            verify(clock.mapToItem(label,0,0).y >= label.height)
+            compare(clock.mapToItem(label,0,0).x,0)
+            controls.liveProgress = data.metric + ": 18446744073709551615"
+            tryVerify(() => label.splitFields ? label.text === controls.status && findChild(controls,"directionRunContinuation").text === controls.liveProgress : label.text === controls.status+" · "+controls.liveProgress)
+            waitForRendering(controls)
+            compare(controls.implicitHeight,idleHeight)
+            compare(start.mapToItem(controls,0,0),startPosition)
+            controls.status = data.direction + " paused"
+            tryVerify(() => label.splitFields ? label.text === controls.status && findChild(controls,"directionRunContinuation").text === controls.liveProgress : label.text === controls.status+" · "+controls.liveProgress)
             budget.maximumBytes = budget.bytes
             controls.busy = false
-            controls.status = "Upstream completed"
+            controls.status = data.direction + " completed"
             tryCompare(controls.presentationCoverage,"rejected",true)
             compare(label.text,"")
             compare(clock.visible,false)
@@ -357,6 +370,36 @@ Item {
             controls.retryRejectedText()
             tryCompare(label,"text",controls.status)
             tryCompare(clock,"visible",false)
+        }
+
+        function test_footer_wraps_only_between_fields_at_the_width_boundary() {
+            const controls = createTemporaryObject(controlsFactory,window,{busy:false,width:1240})
+            const label = findChild(controls,"directionRunProgress")
+            controls.status = "Downstream running"
+            tryCompare(label,"text",controls.status)
+            // Reserve a status cell just narrower than a maximum-count string.
+            controls.availableFooterWidth = 1600
+            const full = "Downstream running · Symbols: 18446744073709551615"
+            const metrics = Qt.createQmlObject('import QtQuick; FontMetrics {}',window)
+            metrics.font = label.font
+            const target = Math.floor(metrics.advanceWidth(full)) - 1
+            controls.width += target - label.width
+            tryVerify(() => label.width <= target + 1 && label.width > metrics.advanceWidth("Symbols: 18446744073709551615"))
+            const baseline = controls.implicitHeight
+            const button = findChild(controls,"directionStart")
+            const position = button.mapToItem(controls,0,0)
+            controls.busy = true
+            controls.liveProgress = "Symbols: 1"
+            tryCompare(label,"text","Downstream running · Symbols: 1")
+            controls.liveProgress = "Symbols: 18446744073709551615"
+            tryCompare(label,"text","Downstream running")
+            const continuation = findChild(controls,"directionRunContinuation")
+            tryCompare(continuation,"text",controls.liveProgress)
+            verify(continuation.visible && !continuation.truncated)
+            verify(continuation.mapToItem(label,0,0).y >= label.height)
+            compare(controls.implicitHeight,baseline)
+            compare(button.mapToItem(controls,0,0),position)
+            metrics.destroy()
         }
 
         function test_upstream_error_reports_once_and_preserves_run_status() {

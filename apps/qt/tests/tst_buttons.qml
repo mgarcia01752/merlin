@@ -49,9 +49,61 @@ Pane {
             onClicked: clickCount++
         }
     }
+    Component {
+        id: payloadBlock
+        WorkbenchBlock { theme: testTheme; heading: "PRBS"; blockStatus: "complete"; statusReason: "Ready" }
+    }
     TestCase {
         name: "SharedButtons"
         when: windowShown
+        function test_payload_lights_data() { return [{tag:"dark",dark:true},{tag:"light",dark:false}] }
+        function test_payload_lights(data) {
+            testTheme.dark = data.dark
+            const tx = createTemporaryObject(payloadBlock,window.contentItem,{activityRole:"TX"})
+            const rx = createTemporaryObject(payloadBlock,window.contentItem,{activityRole:"RX"})
+            const zero = {session:"1",generation:"2",run:"3",profile:0,running:true,tx:"0",rx:"0"}
+            function send(previous, current) {
+                tx.observeActivity(previous,current)
+                rx.observeActivity(previous,current)
+            }
+            send(null,zero)
+            const transmitted = Object.assign({},zero,{tx:"9007199254740992"})
+            send(zero,transmitted)
+            verify(tx.activityLit)
+            verify(!rx.activityLit)
+            const recovered = Object.assign({},transmitted,{rx:"123",compared_bits:"0"})
+            send(transmitted,recovered)
+            verify(rx.activityLit)
+            verify(rx.Accessible.description.includes("recovered payload"))
+            verify(tx.Accessible.description.includes("transmitted payload"))
+            compare(tx.blockStatus,"complete")
+            send(recovered,recovered)
+            tryCompare(tx,"activityLit",false)
+            tryCompare(rx,"activityLit",false)
+            send(recovered,recovered)
+            verify(!tx.activityLit && !rx.activityLit)
+            const paused = Object.assign({},recovered,{running:false})
+            send(recovered,paused)
+            send(paused,recovered)
+            verify(!tx.activityLit && !rx.activityLit)
+            const next = Object.assign({},recovered,{tx:"9007199254740993"})
+            send(recovered,next)
+            verify(tx.activityLit && !rx.activityLit)
+            const profile = Object.assign({},zero,{profile:1,rx:"1"})
+            send(next,profile)
+            verify(!tx.activityLit && rx.activityLit)
+            rx.visible = false
+            verify(!rx.activityLit)
+            rx.visible = true
+            send(profile,Object.assign({},profile,{rx:"200"}))
+            verify(!rx.activityLit)
+            send(profile,null)
+            verify(!tx.activityLit && !rx.activityLit)
+            const newRun = Object.assign({},zero,{run:"4",rx:null})
+            send(profile,newRun)
+            verify(!tx.activityLit && !rx.activityLit)
+            testTheme.dark = true
+        }
         function test_keyboard_disabled_and_theme_states() {
             const action = createTemporaryObject(actionComponent, window.contentItem)
             verify(action !== null)

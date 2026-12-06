@@ -477,6 +477,20 @@ impl Model {
         let active = self.context.application.active();
         let current =
             self.generation == Some(self.context.application.snapshot(Direction::Downstream).key);
+        let activity = self
+            .worker
+            .as_ref()
+            .filter(|worker| current && !worker.stale)
+            .and_then(|worker| {
+                let (profile, counts) = worker.execution_progress()?;
+                Some(crate::shared::presentation::execution::payload_activity(
+                    active,
+                    worker.token(),
+                    Some(profile),
+                    progress.is_some_and(|value| !value.0),
+                    counts,
+                ))
+            });
         let result = latest(&self.context);
         let summary=result.as_ref().map(|r|json!({"profile_id":r.job.settings.playback.as_ref().map(|p|p.profile.profile_id),"fec":r.job.summary.window.as_ref().map(|w|w.fec.snapshot()),"status":r.job.status,"elapsed_ms":r.job.elapsed_ms,
             "bits_tested":r.job.summary.comparison.bits_tested,"bit_errors":r.job.summary.comparison.bit_errors,
@@ -492,7 +506,8 @@ impl Model {
             "profile_index":progress.map_or(0, |value| value.1 + 1),
             "profile_id":progress.map(|value| value.2),
             "profile_count":self.worker.as_ref().map_or(0,|w|w.profile_count),
-            "completed_symbols":progress.map_or(0, |value| value.3),
+            "payload_activity":activity, "completed_symbols":progress.map_or(0, |value| value.3),
+            "completed_symbols_text":progress.map(|value|value.3.to_string()),
             "can_start":ready&&self.verify&&self.worker.is_none()&&active.is_none()&&current,"has_result":result.is_some(),"result_token":self.token.to_string(),"result":summary,
             "application_busy":active.is_some(),"active_direction":active.map(|run| match run.token.key.direction {Direction::Downstream=>"downstream",Direction::Upstream=>"upstream"}),
             "available_profile_ids":profile_ids,"applied_profile_id":applied_profile_id,"options":self.options.clone().unwrap_or_default(),"accepted_options":self.options,"verified":self.verify,

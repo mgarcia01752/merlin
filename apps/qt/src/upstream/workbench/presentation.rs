@@ -28,6 +28,21 @@ impl Model {
                 "iuc_performance_available":self.current_performance_run(),
                 "unverified_source_bits":report.unverified_source_bits})
         });
+        let activity = progress
+            .as_ref()
+            .filter(|(token, _)| Some(token.key) == self.key)
+            .and_then(|(token, snapshot)| {
+                use merlin::upstream::RunStatus;
+                matches!(snapshot.status, RunStatus::Running | RunStatus::Paused).then(|| {
+                    crate::shared::presentation::execution::payload_activity(
+                        active,
+                        *token,
+                        None,
+                        snapshot.status == RunStatus::Running,
+                        snapshot.execution,
+                    )
+                })
+            });
         let execution = self.execution_presentation(progress.as_ref());
         let mut configuration = self.configuration_presentation();
         configuration["details"]["verification"] = execution["verification"].clone();
@@ -38,8 +53,8 @@ impl Model {
             "can_start":self.current()&&self.pending.is_none()&&!self.is_running()&&active.is_none(),
             "session":self.key.map(|key|key.session.to_string()),
             "generation":self.key.map(|key|key.generation.to_string()),
-            "progress":progress.map(|(token,snapshot)|json!({"run":token.run.to_string(),"status":snapshot.status,
-                "completed_grants":snapshot.completed_grants,"emitted_samples":snapshot.emitted_samples,
+            "payload_activity":activity, "progress":progress.map(|(token,snapshot)|json!({"run":token.run.to_string(),"status":snapshot.status,
+                "completed_grants":snapshot.completed_grants,"completed_grants_text":snapshot.completed_grants.to_string(),"emitted_samples":snapshot.emitted_samples,
                 "compared_bits":snapshot.compared_bits,"elapsed_ms":snapshot.elapsed_ms})),
             "history_count":self.history_count(),
             "has_result":self.report.is_some(),"result":result,"error":self.error.message(),

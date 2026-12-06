@@ -105,9 +105,14 @@ Item {
      * No result, options, token, status text or scientific value is overwritten.
      */
     function adoptRunState(value) {
+        const previous = runState.payload_activity
         if (adoptState({run:value})) {
+            sourceBlock.observeActivity(previous, value.payload_activity)
+            verificationBlock.observeActivity(previous, value.payload_activity)
             return true
         }
+        sourceBlock.observeActivity(null, null)
+        verificationBlock.observeActivity(null, null)
         for (const key of ["busy","paused","can_start","verified"]) {
             if (Object.prototype.hasOwnProperty.call(runState,key) && typeof value[key] === "boolean") {
                 runState[key] = value[key]
@@ -497,6 +502,7 @@ Item {
                 WorkbenchBlock {
                     id: sourceBlock; objectName: "sourceBlock"; x: transmitterBlock.x; y: theme.workbenchInputRowTop; width: theme.workbenchBlockWidth; height: theme.workbenchBlockHeight
                     theme: workbench.theme; heading: "PRBS-TX"
+                    activityRole: "TX"
                     blockStatus: workbench.sourceState.status
                     statusReason: workbench.sourceState.reason
                     onClicked: sourceDialog.openChecked()
@@ -527,6 +533,7 @@ Item {
                 WorkbenchBlock {
                     id: verificationBlock; objectName: "verificationBlock"; x: receiverBlock.x; y: theme.workbenchInputRowTop; width: theme.workbenchBlockWidth; height: theme.workbenchBlockHeight
                     theme: workbench.theme; heading: "PRBS-RX"
+                    activityRole: "RX"
                     blockStatus: workbench.runState.verify_status
                     statusReason: workbench.runState.verified ? "Independent recovered-source comparison enabled." : "Enable independent source comparison in PRBS-RX."
                     onClicked: verificationDialog.openChecked()

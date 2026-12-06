@@ -36,6 +36,11 @@ Item {
         theme: workbench.theme
     }
     property bool presentationReady: false
+    /** Publish actual payload progress to the two independent PRBS block lights. */
+    function observePayloadActivity(previous, current) {
+        sourceBlock.observeActivity(previous, current)
+        verificationBlock.observeActivity(previous, current)
+    }
     function adoptPresentation() {
         return presentationReady && presentationOwner.replace(incomingPresentation)
     }
@@ -540,6 +545,7 @@ Item {
                 objectName: "upstreamSourceBlock"
                 theme: workbench.theme
                 heading: "PRBS-TX"
+                activityRole: "TX"
                 blockStatus: workbench.blockPresentation("source").status || "attention"
                 statusReason: workbench.blockPresentation("source").reason || "Accepted upstream state is unavailable."
                 x: transmitterBlock.x
@@ -582,6 +588,7 @@ Item {
                 objectName: "upstreamVerificationBlock"
                 theme: workbench.theme
                 heading: "PRBS-RX"
+                activityRole: "RX"
                 blockStatus: workbench.blockPresentation("verification").status || "attention"
                 statusReason: workbench.blockPresentation("verification").reason || "Accepted upstream state is unavailable."
                 x: receiverBlock.x

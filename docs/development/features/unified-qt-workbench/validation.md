@@ -5756,3 +5756,35 @@ Executed: `scripts/cargo-local.sh test --manifest-path apps/qt/Cargo.toml --lock
 Executed: `scripts/cargo-local.sh test --manifest-path apps/qt/Cargo.toml --locked saved_configuration_bytes_ignore_history` — exit 0 — the saved history case passed.
 Executed: `scripts/cargo-local.sh test --manifest-path apps/qt/Cargo.toml --locked real_worker_restart_restores_both` — exit 0 — the dual-project restart case passed.
 Executed: `scripts/qt-desktop.sh build` — exit 0 — the optimized Linux Qt executable built successfully.
+
+## PRBS payload activity and stable run footer
+
+[WB-TX-RX-ACTIVITY-01](../../checklist.md#task-wb-tx-rx-activity-01) · [US-RUN-INDICATORS-01](../../checklist.md#task-us-run-indicators-01) · [Architecture](../../../architecture.md#workbench-tx-rx-activity) · [Activity requirement](../../../requirements.md#req-wb-tx-rx-activity-01) · [Footer requirement](../../../requirements.md#req-us-run-indicators-01). Ubuntu Qt 6.8.3, change based on `d23014ed`.
+
+Executed: `qmltestrunner -input apps/qt/tests/shell/tst_shell_host.qml` — exit 0 — 22 checks passed. At the measured width boundary the 20-digit symbols field moved intact below the lifecycle. The footer height and Start position remained identical. Desktop and narrow window cases exercised short and maximum counters, pause, terminal status and elapsed visibility.
+
+Executed: `qmltestrunner -input apps/qt/tests/tst_buttons.qml` — exit 0 — 7 checks passed. TX and RX pulsed independently in both themes, including RX when compared bits were zero. Above JavaScript's safe integer range a one-bit increment still pulsed. Equal counts, missing counts, pause, cancellation, replacement profiles and hidden views cleared or suppressed activity. The readiness stripe and the accessible descriptions remained available.
+
+Executed: `qmltestrunner -input apps/qt/tests/tst_workbench.qml` — exit 0 — 62 downstream workbench checks passed.
+
+Executed: `qmltestrunner -input apps/qt/tests/upstream/tst_upstream_workbench.qml` — exit 0 — 18 upstream workbench checks passed.
+
+Executed: `QT_SCALE_FACTOR=1.5 qmltestrunner -input apps/qt/tests/shell/tst_shell_host.qml DirectionShellHost::test_footer_wraps_only_between_fields_at_the_width_boundary DirectionShellHost::test_run_footer_updates_live_counters_and_releases_them_at_terminal` — exit 0 — 5 checks passed at 150% scale, including the entire maximum-width counter on its continuation line.
+
+The maximum English live line is 50 characters (`Downstream running · Symbols: 18446744073709551615`). Width decisions use the current Qt font metrics and translated labels.
+
+Executed: `scripts/qt-desktop.sh build` — exit 0 — rebuilt the optimized Ubuntu desktop with embedded QML and both native adapters.
+
+Executed: `merlin-qt --workbench local/run-activity/ds-file.merlin.json --execution-review downstream-1-mib-live-footer-dark-narrow <fresh-png>` — exit 0 — the real downstream single example with a 28-byte file and finite PRBS fill transmitted a prefix of the 1 MiB request. Both PRBS lights pulsed before the probe paused and stopped. The 960 × 640 dark capture shows RX active, TX idle, and a single-line symbol count with the clock underneath.
+
+Executed: `merlin-qt --workbench examples/workbench/upstream/ideal-50khz/workbench.merlin.json --execution-review upstream-1-mib-live-footer-light <fresh-png>` — exit 0 — both lights pulsed in the 1600 × 900 light workbench. Pause and cancellation cleared both. The 25 kHz ideal example also passed the same checks using `upstream-1-mib-live-footer-dark-narrow` at 960 × 640. Inspected native PNGs are under `docs/development/local/ui-review/payload-lights/`, named after each scenario. At minimum width, the upstream canvas retains its existing horizontal pan to the transmitter. The footer stays visible.
+
+Executed: `scripts/cargo-local.sh test --release --locked -p docsis-ofdm-fec --test file_source_channel both_spacings_recover_original_and_fill_through_real_waveform_with_eof_idle` — exit 0 — exact original bytes and finite PRBS fill recovered in both spacings.
+
+Executed: `scripts/cargo-local.sh test --release --locked -p docsis-ofdma --lib fixed_payload_cancelled_after_one_grant_preserves_native_prefix_and_remainder` — exit 0 — the cancelled native run retained meaningful progress for the transmitted grant and separately counted the untransmitted suffix.
+
+The downstream workbench's existing [Start guard](../../../../apps/qt/src/downstream/simulation/closed_loop.rs) requires **Enable Comparison**. The independent metric is exercised with zero compared bits in the adapter/control tests. A live downstream UI run with comparison switched off remains unavailable, so the original checklist acceptance case stays open. Both directions' scientific execution, save formats and public APIs are unchanged. Python wheels and full non-Qt workspace regressions fall outside this display change.
+
+Executed: `scripts/cargo-local.sh test --manifest-path apps/qt/Cargo.toml --locked lights_follow_exact_payload` — exit 0 — the native adapter preserved a maximum-width TX count and independent recovered count when zero bits were compared. It rejected wrong-direction, absent and cancelling runs and exposed paused or missing counters as inactive.
+
+Executed: `python3 tools/validation/qt_api_boundary.py --final` — exit 0 — zero direct Qt scientific dependencies and zero frozen legacy files.

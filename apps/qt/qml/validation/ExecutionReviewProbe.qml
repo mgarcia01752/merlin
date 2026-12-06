@@ -45,6 +45,18 @@ Timer {
     readonly property bool liveFooter: scenario.includes("live-footer")
     property string firstLiveCounter: ""
     property bool liveImageSaved: false
+    property var txBlock: null
+    property var rxBlock: null
+    property bool sawTx: false
+    property bool sawRx: false
+    property Connections txObserver: Connections {
+        target: probe.txBlock
+        function onActivityLitChanged() { if (probe.txBlock.activityLit) probe.sawTx = true }
+    }
+    property Connections rxObserver: Connections {
+        target: probe.rxBlock
+        function onActivityLitChanged() { if (probe.rxBlock.activityLit) probe.sawRx = true }
+    }
     onStageChanged: console.info("Execution review stage", scenario, stage)
     interval: reviewPollMs
     repeat: true
@@ -63,13 +75,13 @@ Timer {
         const held = controls.presentationCoverage.value
         if (!controls.busy || !held || !held.display.live || !held.display.elapsed) return
         const state = controls.currentState
-        const counter = downstream ? state.completed_symbols : state.progress && state.progress.emitted_samples
-        const expected = downstream ? "Symbols: " + counter : "\nEmitted\u00a0samples:\u00a0" + counter
+        const counter = downstream ? state.completed_symbols : state.progress && state.progress.completed_grants
+        const expected = downstream ? "Symbols: " + counter : "Grants: " + counter
         if (!counter || held.identity !== controls.identity || !held.display.status.includes(expected)
                 || held.display.elapsed !== controls.elapsed) return
         if (!firstLiveCounter) {
             firstLiveCounter = String(counter)
-        } else if (firstLiveCounter !== String(counter)) {
+        } else if (firstLiveCounter !== String(counter) && sawTx && sawRx) {
             console.info("Execution live footer", JSON.stringify(held.display))
             stage = "capture-footer"
         }
@@ -206,6 +218,13 @@ Timer {
                     Actions.openProgress(controls, !downstream)
                     return
                 }
+                if (liveFooter) {
+                    const page = downstream ? mainWindow.tabs.downstreamItem : mainWindow.tabs.upstreamItem
+                    txBlock = Actions.item(page, downstream ? "sourceBlock" : "upstreamSourceBlock")
+                    rxBlock = Actions.item(page, downstream ? "verificationBlock" : "upstreamVerificationBlock")
+                    if (!txBlock || !rxBlock || txBlock.activityLit || rxBlock.activityLit)
+                        throw new Error("PRBS activity lights must be present and idle before Start")
+                }
                 controls.actionRequested("start", direction, controls.identity)
                 if (host.presentation.feedbackIsError) throw new Error(host.presentation.feedbackMessage)
                 stage = "run"
@@ -259,12 +278,15 @@ Timer {
             } else if (stage === "pause-footer" && controls.paused) {
                 const paused = controls.presentationCoverage.value.display
                 if (!paused.status.includes("paused") || !paused.elapsed.length || !controls.liveProgress.length) return
+                if (txBlock.activityLit || rxBlock.activityLit) throw new Error("Paused PRBS light remained active")
+                console.info("Observed independent TX and RX activity before pause", sawTx, sawRx)
                 console.info("Execution paused footer", JSON.stringify(paused))
                 controls.actionRequested("stop", direction, controls.identity)
                 stage = "terminal-footer"
             } else if (stage === "terminal-footer" && !controls.busy) {
                 const terminal = controls.presentationCoverage.value.display
                 if (terminal.status !== controls.status || terminal.elapsed.length || controls.liveProgress.length) return
+                if (txBlock.activityLit || rxBlock.activityLit) throw new Error("Terminal PRBS light remained active")
                 console.info("Execution terminal footer", JSON.stringify(terminal))
                 stop()
                 Qt.exit(0)

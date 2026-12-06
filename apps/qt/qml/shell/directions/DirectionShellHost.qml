@@ -189,9 +189,12 @@ QtObject {
                 popup.receiveControl(upstream.draft)
             }
         }
+        const previousActivity = upstreamState.payload_activity
         const changedError = upstream.error && upstream.error !== upstreamState.error
         const accepted = adopt(candidate(JSON.parse(backend.state()), upstream,
             presentation.feedbackMessage || "", !!presentation.feedbackIsError))
+        if (upstreamView && typeof upstreamView.observePayloadActivity === "function")
+            upstreamView.observePayloadActivity(previousActivity, accepted ? upstream.payload_activity : null)
         // Automatic Designer validation belongs to the editor that submitted it.
         const designerFinished = liveDesignerCalculationPending && !upstream.preparing
         if (accepted && changedError && !upstreamExecutionPending && !designerFinished)

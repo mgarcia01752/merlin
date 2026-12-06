@@ -1367,17 +1367,17 @@ implementation. None earned graphical acceptance.
   Dependencies: [UIU-US-02](#task-uiu-us-02).
   Implementation: [configuration presentation](../../apps/qt/src/upstream/workbench/configuration_view.rs), [execution presentation](../../apps/qt/src/upstream/workbench/execution_view.rs).
   Tests: [real worker lifecycle](../../apps/qt/src/upstream/workbench/execution_view/tests.rs), [curated project lifecycle](../../apps/qt/src/upstream/workbench/project_tests.rs), [startup canvas](../../apps/qt/tests/upstream/tst_upstream_workbench.qml), [shared footer](../../apps/qt/tests/shell/tst_shell_host.qml), [native footer capture](../../apps/qt/qml/validation/ExecutionReviewProbe.qml).
-  Acceptance: Check accepted and blank projects, optional RxMER, automatic comparison, pause, resume, stop, completion, direction isolation and the native Qt controls. Verify the main footer updates actual active-run counters in both directions, hides terminal totals and formats both clocks consistently. Verify the upstream sample counter starts a second line and sample and comparison values wrap with their labels at compact widths.
-  Evidence: [run indicator checks](features/unified-qt-workbench/validation.md#upstream-run-indicator-checks).
+  Acceptance: Check accepted and blank projects, optional RxMER, automatic comparison, pause, resume, stop, completion, direction isolation and the native Qt controls. Verify the main footer updates actual active-run counters in both directions, hides terminal totals and formats both clocks consistently. Revision: 2026-12-05. Verify fixed footer geometry during real activity, a single live symbol or grant count, a separate run clock and full detail through Plan / Progress.
+  Evidence: [run indicator checks](features/unified-qt-workbench/validation.md#upstream-run-indicator-checks), [revised footer and PRBS checks](features/unified-qt-workbench/validation.md#prbs-payload-activity-and-stable-run-footer).
 
 <a id="task-wb-tx-rx-activity-01"></a>
-- [ ] **WB-TX-RX-ACTIVITY-01** Plan and review distinct TX/RX activity LEDs in both workbenches.
+- [ ] **WB-TX-RX-ACTIVITY-01** Show distinct TX/RX payload activity on the PRBS blocks in both workbenches.
   Requirements: [REQ-WB-TX-RX-ACTIVITY-01](../requirements.md#req-wb-tx-rx-activity-01). Architecture: [TX/RX activity](../architecture.md#workbench-tx-rx-activity).
   Dependencies: [US-RUN-INDICATORS-01](#task-us-run-indicators-01).
-  Implementation: Proposed reuse of [WorkbenchBlock](../../apps/qt/qml/shared/components/WorkbenchBlock.qml), [DS live progress](../../apps/qt/src/downstream/simulation/run_timing.rs) and [US live progress](../../apps/qt/src/upstream/workbench/presentation.rs). Audit public progress semantics before selecting either counter.
+  Implementation: [WorkbenchBlock](../../apps/qt/qml/shared/components/WorkbenchBlock.qml), [DS worker progress](../../apps/qt/src/downstream/simulation/closed_loop.rs) and [US worker progress](../../apps/qt/src/upstream/workbench/presentation.rs) project native transmitted and recovered bits.
   Tests: Extend [shared shell tests](../../apps/qt/tests/shell/tst_shell_host.qml) and [native run probe](../../apps/qt/qml/validation/ExecutionReviewProbe.qml) with real DS/US runs, downstream comparison off and file input, stale polling, direction switch, pause/resume, cancellation and both themes.
   Acceptance: Review placement and signal ownership before implementing. Verify independent TX/RX activity on actual progress, idle appearance after pause/stop, accessible labels and unchanged block readiness.
-  Evidence: Pending design review and native execution. [Plan](features/unified-qt-workbench/design.md#tx-and-rx-activity-indicators).
+  Evidence: [PRBS activity validation](features/unified-qt-workbench/validation.md#prbs-payload-activity-and-stable-run-footer). Both native directions and the zero-comparison display path exercised. The real downstream run with comparison off remains blocked by the existing Start guard. [Plan](features/unified-qt-workbench/design.md#tx-and-rx-activity-indicators).
 
 <a id="task-ui-tabs-01"></a>
 - [x] **UI-TABS-01** Present direction pages as connected folder-style tabs.

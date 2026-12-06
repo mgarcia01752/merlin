@@ -102,7 +102,12 @@ retrying the same input and applying a corrected value.
 ## Simulation results belong in drill-in windows
 
 Keep the primary workbench for configuration, run actions and current activity.
-During a run, update its actual progress and elapsed clock on the regular poll.
+During a run, update the compact status and elapsed clock on the regular poll.
+Budget whole fields at the actual font and maximum counter width before Start.
+Use a middle dot between fields and reserve a continuation line at narrow widths.
+Keep the action buttons and canvas steady as counts grow. Put detailed counters in Plan / Progress.
+Use separate labelled lights on the PRBS blocks for transmitted and recovered meaningful bits.
+Derive each pulse from a fresh worker counter increase and clear it on pause or stop.
 Preserve the active counters during pause and clear them on terminal or tab change.
 Keep accepted block LEDs stable while a worker holds the simulation. Show independent
 verification outcomes, terminal counters, charts and calculated allocation in drill-ins. A details button opens a separate, dismissible popup. Preview opens

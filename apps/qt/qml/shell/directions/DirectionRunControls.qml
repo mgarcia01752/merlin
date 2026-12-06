@@ -28,11 +28,26 @@ GridLayout {
     readonly property int actionWidth: 104
     readonly property int controlGap: 10
     readonly property int statusGap: 4
+    // Native meaningful progress and symbol/grant counts are bounded by u64 (20 decimal digits).
+    readonly property int maximumCounterDigits: 20
+    readonly property string fieldSeparator: " · "
+    FontMetrics { id: statusMetrics; font: progress.font }
+    readonly property real maximumLiveWidth: {
+        let digitWidth = 0
+        for (const digit of "0123456789")
+            digitWidth = Math.max(digitWidth, statusMetrics.advanceWidth(digit))
+        const statuses = [qsTr("Downstream running"), qsTr("Downstream paused"),
+                          qsTr("Upstream running"), qsTr("Upstream paused"), qsTr("Stopping upstream")]
+        return Math.ceil(Math.max(...statuses.map(status => statusMetrics.advanceWidth(status)))
+            + statusMetrics.advanceWidth(fieldSeparator)
+            + Math.max(statusMetrics.advanceWidth(qsTr("Symbols: ")), statusMetrics.advanceWidth(qsTr("Grants: ")))
+            + maximumCounterDigits * digitWidth)
+    }
     signal actionRequested(string action, string direction, var identity)
     signal helpRequested(string code, string direction, var identity)
     signal setupRequested()
     signal planRequested()
-    // Reserve enough horizontal space for the live grant and sample counters.
+    // Reserve room for the lifecycle and its single live counter.
     // If the actions would squeeze that text, place status and Plan on their own row.
     readonly property int readableStatusWidth: 310
     // The compact grid's intrinsic maximum width can be less than its parent's.
@@ -60,7 +75,7 @@ GridLayout {
         const live = busy && liveProgress.length > 0
         return {direction: direction, identity: identity ?? null, status: status,
             diagnostic: diagnostic ?? null, activity: activityTooltip,
-            display: {live: live, status: live ? status + " · " + liveProgress : status, elapsed: live ? elapsed : ""}}
+            display: {live: live, lifecycle: status, counter: live ? liveProgress : "", status: live ? status + fieldSeparator + liveProgress : status, elapsed: live ? elapsed : ""}}
     }
     /** Admit independent native text copies before their visible replacement. */
     function refreshText() {
@@ -96,8 +111,11 @@ GridLayout {
             id: progress
             objectName: "directionRunProgress"
             theme: controls.theme
-            text: controls.contextCurrent && (controls.busy || !coverage.value.display.live)
-                ? coverage.value.display.status : ""
+            readonly property bool reserveContinuation: width < controls.maximumLiveWidth
+            readonly property bool showStatus: controls.contextCurrent && (controls.busy || !coverage.value.display.live)
+            readonly property bool splitFields: showStatus && coverage.value.display.live
+                && statusMetrics.advanceWidth(coverage.value.display.status) > width
+            text: showStatus ? (splitFields ? coverage.value.display.lifecycle : coverage.value.display.status) : ""
             diagnostic: controls.contextCurrent && !coverage.rejected && coverage.value
                 ? coverage.value.diagnostic : null
             activityTooltip: controls.contextCurrent && !coverage.rejected && coverage.value
@@ -108,13 +126,37 @@ GridLayout {
                 }
             }
             Layout.fillWidth: true
+            Layout.minimumWidth: 0
+            Layout.preferredWidth: controls.readableStatusWidth
+            Layout.preferredHeight: statusMetrics.height
+            verticalAlignment: Text.AlignTop
+            wrapMode: Text.NoWrap
+            elide: Text.ElideRight
         }
         Label {
-            objectName: "directionRunElapsed"
+            objectName: "directionRunContinuation"
+            visible: progress.reserveContinuation
             Layout.fillWidth: true
-            text: controls.contextCurrent && controls.busy ? coverage.value.display.elapsed : ""
-            visible: text.length > 0
+            Layout.minimumWidth: 0
+            Layout.preferredWidth: controls.readableStatusWidth
+            Layout.preferredHeight: statusMetrics.height
+            text: progress.splitFields ? coverage.value.display.counter : ""
             color: controls.theme.muted
+            elide: Text.ElideRight
+        }
+        Item {
+            Layout.fillWidth: true
+            Layout.preferredHeight: clockMetrics.height
+            FontMetrics { id: clockMetrics; font: clock.font }
+            Label {
+                id: clock
+                objectName: "directionRunElapsed"
+                anchors.fill: parent
+                text: controls.contextCurrent && controls.busy ? coverage.value.display.elapsed : ""
+                visible: text.length > 0
+                elide: Text.ElideRight
+                color: controls.theme.muted
+            }
         }
         Label {
             objectName: "shellPresentationAdmissionNotice"

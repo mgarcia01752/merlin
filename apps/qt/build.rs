@@ -228,6 +228,7 @@ fn main() {
                     "qml/downstream/instruments/profile_performance/ProfilePerformanceDialog.qml",
                     "qml/downstream/configuration/SectionPreviewDialog.qml",
                     "qml/shared/components/WorkbenchBlock.qml",
+                    "qml/shared/components/PayloadActivityLight.qml",
                     "qml/shared/components/Connection.qml",
                     "qml/shared/theme/Theme.qml",
                     "qml/shared/theme/ThemePalette.qml",

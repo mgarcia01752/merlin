@@ -259,7 +259,7 @@ QtObject {
         const live = current.progress && (current.progress.status === "Paused" || current.progress.status === "Running");
         if (!view || !cursorCurrent(upstream) || controls.status !== view.status
                 || controls.elapsed !== (live ? view.elapsed : "")
-                || controls.liveProgress !== (live ? view.activity : "")) {
+                || controls.liveProgress !== (live ? "Grants: " + current.progress.completed_grants : "")) {
             return false;
         }
         if (!admitted) {
@@ -267,7 +267,7 @@ QtObject {
         }
         const held = controls.presentationCoverage.value;
         const progress = findItem(controls, "directionRunProgress");
-        const expected = live ? view.status + " · " + view.activity : view.status;
+        const expected = live ? view.status + " · " + controls.liveProgress : view.status;
         return !controls.presentationCoverage.rejected && held && held.display.status === expected
                 && held.display.elapsed === controls.elapsed && progress && progress.text === expected;
     }
