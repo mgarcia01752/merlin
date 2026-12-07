@@ -67,9 +67,9 @@ documentation uses the same instrument state.
 | [dpd-profile-overlays-dark.png](../../../images/workbench/dpd-profile-overlays-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
 | [dpd-profile-plot-dark.png](../../../images/workbench/dpd-profile-plot-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
 | [mce-receiver-configuration-dark.png](../../../images/workbench/mce-receiver-configuration-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
-| [mce-response-comparison-dark.png](../../../images/workbench/mce-response-comparison-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
+| [mce-response-comparison-dark.png](https://github.com/mgarcia01752/merlin/blob/fefcb434fbc76ca049b675231b35aee209056b42/docs/images/workbench/mce-response-comparison-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
 | [mce-waveform-channel-dark.png](../../../images/workbench/mce-waveform-channel-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
-| [mce-workbench-dark.png](../../../images/workbench/mce-workbench-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
+| [mce-workbench-dark.png](https://github.com/mgarcia01752/merlin/blob/fefcb434fbc76ca049b675231b35aee209056b42/docs/images/workbench/mce-workbench-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
 | [measurement-mouse-zoom-dark.png](../../../images/workbench/measurement-mouse-zoom-dark.png) | Refreshed | RxMER zoom focused on PLC; caption reconciled. |
 | [ofdm-settings-dark.png](../../../images/workbench/ofdm-settings-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |
 | [open-examples-native-dark.png](../../../images/workbench/open-examples-native-dark.png) | Retained current | Current controls and layout; no stale feature state identified. |

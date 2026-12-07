@@ -18,8 +18,6 @@ With MCE enabled, the direct DS Channel Est. connection into Receiver is hidden.
 The connection to Channel Simulator remains: supplied H still impairs the signal.
 The signal connection from Channel Simulator to Receiver stays visible.
 
-![Main workbench with the MCE chip and centered Receiver heading](../../images/workbench/mce-workbench-dark.png)
-
 ![Actual Receiver Configuration with MCE enabled](../../images/workbench/mce-receiver-configuration-dark.png)
 
 The [receiver-mode comparison](modes.md) describes all three choices together.
@@ -82,6 +80,29 @@ fail explicitly. The receiver never silently switches to supplied H.
 
 ## Inspecting results
 
+### Payload QAM before and after MCE
+
+Open **CM Receiver → Data Profile QAM**, select **Paired** under **QAM View**,
+and choose the run profile and modulation order. Each dot on the left is an
+impaired payload cell at the receiver FFT output. The right panel shows the
+same physical carrier and OFDM symbol after correction with the pilot-derived
+channel estimate, before the receiver makes a symbol decision.
+
+![Paired downstream 256-QAM observations on identical axes. The impaired FFT samples on the left spread around the symbol positions. After MCE the same samples cluster on the constellation grid.](../../images/mce-payload-qam.png)
+
+The plot uses 512 matched Profile 0 cells from OFDM symbols 128–136 of the
+[downstream MCE example](../../../examples/cli/channel-mce.json). At 50 kHz
+spacing, the channel adds an eight-sample echo and seeded white noise. Both
+panels use the same normalized I/Q scale. The sample occupies 223 of the 256
+possible symbol positions. The complete run independently compared 1,110,096
+payload bits and found zero bit errors. To reproduce the observations, run the
+[CLI example](../channel-runner/cli.md) and inspect
+`before_equalization` and `after_equalization` in `constellation.pairs`.
+The [receiver workbench guide](../receiver-workbench.md) shows the paired
+view in the desktop analyzer.
+
+### Applied and estimated channel response
+
 Run the workbench, then open **Receiver → Channel Response / Echo**. Select
 **Display → Compare Channel / MCE** for applied and estimated responses side by side. Choose
 Gain, Wrapped Phase or Impulse / Echo; each panel labels its own vertical scale.
@@ -94,8 +115,6 @@ Labels follow the retained run even when next-run settings change.
 The scalar MCE status reports its received-pilot raw noise proxy. QAM shows actual
 TX-reference MER; FEC Monitor shows TotalCW, CCW and UFEC. High MER alone is not
 proof of successful payload recovery.
-
-![Actual applied H and receiver H-hat comparison](../../images/workbench/mce-response-comparison-dark.png)
 
 [Echo / Delay](../impairments/waveform-filter.md) independently chooses the
 existing per-subcarrier response or a continuous filter. MCE does not change the
