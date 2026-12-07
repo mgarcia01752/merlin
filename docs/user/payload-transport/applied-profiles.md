@@ -27,9 +27,9 @@ flowchart LR
 PHY I20 section7.5.5.5.1, PDF125–127 defines the transmitted profile and requires
 inverse frequency mapping before loading:
 
-\[
+$$
 C_i=P^{-1}(B_i).
-\]
+$$
 
 Time interleaving changes delay, not the frequency assignment. Scattered-pilot
 placeholders remain independently phased through the existing reference pattern.

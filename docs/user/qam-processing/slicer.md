@@ -15,10 +15,10 @@ flowchart LR
 
 For received $r$ and label-ordered ideal points $s_m$:
 
-$$
-\hat m=\operatorname*{arg\,min}_m |r-s_m|^2,\qquad
+```math
+\hat m=\mathop{\mathrm{arg\,min}}_m |r-s_m|^2,\qquad
 e=r-s_{\hat m},\qquad d^2=e_I^2+e_Q^2.
-$$
+```
 
 Exactly equal computed distances choose the lowest label. Near-ties are ordinary
 floating-point comparisons; no hidden epsilon changes the boundary. The output

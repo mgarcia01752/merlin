@@ -26,16 +26,16 @@ flowchart LR
 | Payload iteration histogram |101 bins indexed by actual iteration count0..100; sum equals recovered word count. |
 | PLC/NCP iterations | Scalar sum of actual control decoder iteration counts, distinct from payload iterations. |
 
-For cadence \(L\), additive interval symbol counts \(A,O,C,D\), and final
-tail length \(W\), the physical sample count is
+For cadence $L$, additive interval symbol counts $A,O,C,D$, and final
+tail length $W$, the physical sample count is
 
-\[
+$$
 S_{physical}=(A+O+C+D)L+W.
-\]
+$$
 
 RX warm-up is excluded from this sum because it already overlaps those intervals.
 Payload BER is null until at least one recovered bit has been compared. After
-that it is \(E/N\), using actual payload bit errors and tested bits. A zero
+that it is $E/N$, using actual payload bit errors and tested bits. A zero
 error count before any comparisons is not a measured zero BER.
 
 A Finished session requires all generated payloads recovered, zero pending

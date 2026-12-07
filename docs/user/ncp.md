@@ -93,9 +93,9 @@ The NCP code is independent of the payload BCH/LDPC chain. Its mother code is th
 rate-1/2 (160,80) binary LDPC from PHY Table 19, with 16×16 right-shifted identity
 blocks. Its systematic codeword satisfies
 
-$$
+```math
 H\begin{bmatrix}a\\b\end{bmatrix}=0\quad\text{over GF}(2).
-$$
+```
 
 Place the 24 message bits at $a_0,\ldots,a_{23}$ and set
 $a_{24},\ldots,a_{79}=0$. Here $a_0$ is byte 0's MSB, following the diagram's
@@ -116,9 +116,9 @@ iterations and success; a convergence failure rejects the field.
 NCP grouping differs from ordinary MSB-first grouping. For $w=\log_2 M$, label $j$
 uses retained-coordinate bits in reverse order within each group:
 
-$$
+```math
 \ell_j=\sum_{k=0}^{w-1} c_{jw+k}\,2^k.
-$$
+```
 
 Thus the first QPSK label is $(a_1,a_0)$, the first 16-QAM label is
 $(a_3,a_2,a_1,a_0)$, and the first 64-QAM label is $(a_5,\ldots,a_0)$.

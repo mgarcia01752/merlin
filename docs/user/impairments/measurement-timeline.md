@@ -34,9 +34,9 @@ silent substitution of a missing response is performed.
 The baseline starts at physical payload-observation offset0. A later capture at
 integer epoch difference delta seconds is applied at:
 
-\[
+```math
 q=\left\lceil\frac{\Delta t\,f_s}{N+N_{CP}}\right\rceil.
-\]
+```
 
 Thus it never takes effect before its recorded time. Acquisition precedes the
 observation clock; the final plan is held through completion/drain. Transitions
@@ -54,11 +54,11 @@ checks apply to every epoch before simulation work starts.
 
 Within an epoch, the residual is independent circular complex Gaussian noise:
 
-\[
+$$
 E_{k,t}\sim\mathcal{CN}(0,v_{k,q}),\quad
 v_{k,q}=10^{-\mathrm{RxMER}_{k,q}/10},\quad
 Y_{k,t}=H_{k,q}(X_{k,t}+E_{k,t}).
-\]
+$$
 
 The conditional mean is zero; independent distinct draws have zero expected
 cross-correlation. Variance can jump at an explicitly selected epoch. This does

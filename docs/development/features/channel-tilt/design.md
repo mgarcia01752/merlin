@@ -21,16 +21,16 @@ flowchart LR
 Manual mode sets signed high-edge minus low-edge gain T, in dB, at the lowest
 and highest active physical carrier centers. It anchors low-edge gain at zero:
 
-\[
+$$
 G(f)=T\frac{f-f_L}{f_H-f_L},\qquad H_\text{additional}(f)=10^{G(f)/20}.
-\]
+$$
 
 Cable-distance mode implements the accepted **full additional cable loss** decision:
 
-\[
+$$
 A(f)=a(f)L/(100\text{ ft}),\quad G(f)=-A(f),\quad
 H_\text{additional}(f)=10^{-A(f)/20}.
-\]
+$$
 
 Length units are explicit feet or metres (1 ft = 0.3048 m). Low-edge insertion
 loss is included; it is not normalized away. The pinned `belden1694a_v1` preset

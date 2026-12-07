@@ -24,8 +24,8 @@ finite implementation policy is:
 
 $$
 L_{\mathrm{mother}}=
-\operatorname{clip}(L_{0:Q},-C,C)\Vert(+C)^S\Vert
-\operatorname{clip}(L_{Q:Q+1800},-C,C).
+\mathrm{clip}(L_{0:Q},-C,C)\Vert(+C)^S\Vert
+\mathrm{clip}(L_{Q:Q+1800},-C,C).
 $$
 
 PHY I20 §7.5.4.4, PDF119 requires restoring evidence for zero-valued bits and

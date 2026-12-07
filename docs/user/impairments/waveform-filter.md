@@ -23,7 +23,7 @@ flowchart LR
     TAIL["Finite zero-input filter tail"] --> FIR
 ```
 
-The filter computes \(y[n]=\sum_\ell h[\ell]x[n-\ell]\) and retains history
+The filter computes $y[n]=\sum_\ell h[\ell]x[n-\ell]$ and retains history
 across sample blocks, OFDM symbols, codewords and PLC frames. Delays are integer
 sample ticks at 204.8 Msamples/s. No fractional-delay or physical-distance estimate
 is implied. Rust accepts up to 32 distinct paths with a direct path at delay zero;
@@ -49,7 +49,7 @@ for measured RxMER, received I/Q or an MCE estimate. Missing DPD or unsupported
 combinations show a diagnostic instead of a made-up trace.
 
 With synthetic echoes, the shared Rust planner composes
-\(H_{total}(k)=H_{loss}(k)H_{echo}(k)\), including scalar conditioning once.
+$H_{total}(k)=H_{loss}(k)H_{echo}(k)$, including scalar conditioning once.
 Magnitude-only loss is applied on the existing diagonal OFDM grid, then samples
 pass through the stateful echo filter. Loss adds no physical propagation delay;
 only the configured echo paths add memory. Imported H and synthetic echoes remain

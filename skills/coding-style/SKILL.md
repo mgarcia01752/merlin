@@ -74,6 +74,25 @@ API catalogs or duplicate method signatures/parameter lists. Source rustdoc and
 examples rather than copying them. Update the relevant page/index alongside model
 changes and verify links/diagrams against the actual code and architecture.
 
+### Equations in GitHub Markdown
+
+Use `$...$` for inline math. For a displayed equation, put `$$` on its own
+line before and after the expression, or use a fenced `math` block. GitHub
+can display `\[...\]` as literal text even when an editor typesets it.
+Prefer a fenced `math` block when Markdown consumes TeX backslashes, such
+as a matrix row separator or the braces around a set.
+Use supported notation that preserves the calculation. For example, GitHub
+rejects `\operatorname{mean}`. Write the arithmetic mean as a sum divided by
+the observation count and define which observations are included.
+[Worked example](../../docs/user/receiver-estimation/mce.md#decoder-reliability) ·
+[GitHub math syntax](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/writing-mathematical-expressions).
+
+Check each changed expression in the intended renderer. Inspect the typeset
+output for the expected indices, grouping and fractions, raw LaTeX or an error
+banner. GitHub can emit a math element before it checks the macros inside it.
+Record which renderer you checked. If only a local preview was available,
+leave GitHub rendering unverified until the published page can be checked.
+
 ## Workbench user documentation and dark visuals
 
 Every workbench (WB) UI or graphic change must include a new or updated user

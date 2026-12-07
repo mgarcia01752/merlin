@@ -30,9 +30,9 @@ assignments even when the original catalog itself was decoded successfully.
 
 Actual bin power is the squared complex magnitude:
 
-\[
+$$
 P_k = I_k^2 + Q_k^2, \qquad P_{k,\mathrm{dB}}=10\log_{10}(P_k).
-\]
+$$
 
 This is instantaneous normalized bin power. It is not Welch spectral density,
 has no per-Hz normalization and does not perform another FFT. Known zero I/Q has

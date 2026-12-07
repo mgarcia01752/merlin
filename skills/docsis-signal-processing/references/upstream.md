@@ -58,8 +58,8 @@ support are distinct states; unsupported cases return explicit typed errors.
 
 Keep transmitter Pre-Eq C, physical channel H and received observation Y distinct:
 
-```text
-Y[k] = X[k] C[k] H[k] + N[k]
+```math
+Y[k] = X[k]\,C[k]\,H[k] + N[k].
 ```
 
 Normal receiver inputs contain received samples and declared configuration, not

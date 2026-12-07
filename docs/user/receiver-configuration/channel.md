@@ -26,12 +26,12 @@ map; unspecified nonprotected carriers are data carriers within that map.
 OCD does not transmit the source program's occupied-bandwidth setting. For the
 existing layout validator, reconstruction infers the smallest allowed envelope:
 
-$$
+```math
 B_{min}=\max\left(24\,\mathrm{MHz},
 6\,\mathrm{MHz}\left\lceil
 \frac{(k_{end}-k_{first})\Delta f}{6\,\mathrm{MHz}}
 \right\rceil\right).
-$$
+```
 
 This is an explicit engineering inference, not a recovered wire field. A
 transmitter configured with a 192 MHz cap can describe a smaller active envelope;

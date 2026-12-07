@@ -49,10 +49,10 @@ derived from the (480,288) mother code; payload and NCP encoders are different c
 10.24 MHz, five sample-phase bits counting **0 through 19**, and four fractional
 phase bits. For coarse count $C$, sample phase $S$ and fractional phase $F$:
 
-$$
+```math
 W=(C\ll9)\;|\;(S\ll4)\;|\;F,
 \qquad T_{\mathrm{samples}}=20C+S.
-$$
+```
 
 The eight-byte wire value $W$ is network byte order. `advance_samples` adds integer
 204.8 MHz sample ticks with modulo-20 carry, retaining fractional phase and
@@ -97,9 +97,9 @@ unknown intervening message blocks are rejected as unsupported in this subset.
 36-byte inputs. Message-block boundaries do not reset the FEC block: TS and the
 beginning of MC share the first information block. For byte $B_j$:
 
-$$
+```math
 a_{8j+r}=(B_j\gg(7-r))\mathbin{\&}1,\quad r=0,\ldots,7.
-$$
+```
 
 The byte order and bit order follow PHY Figure63. The puncturing stage that
 follows must not reverse this input based on the direction of the time arrow in

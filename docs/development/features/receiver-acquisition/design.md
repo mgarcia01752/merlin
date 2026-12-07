@@ -30,15 +30,15 @@ flowchart LR
 For FFT length N and sample rate Fs, CP correlation estimates the fractional
 frequency offset modulo Fs/N:
 
-\[
+$$
 \widehat{\Delta f}_{frac}=\frac{F_s}{2\pi N}\arg\sum_n y_n^*y_{n+N}.
-\]
+$$
 
 For integer hypothesis m, align physical bins as
-\(Z_k=Y_{(k+m)\bmod N}\), then score pilots independently of data decisions.
+$Z_k=Y_{(k+m)\bmod N}$, then score pilots independently of data decisions.
 The selected total offset is
-\(\widehat{\Delta f}=\widehat{\Delta f}_{frac}+mF_s/N\).
-Apply \(y'_n=y_n e^{-j2\pi\widehat{\Delta f}(n-n_0)/F_s}\)
+$\widehat{\Delta f}=\widehat{\Delta f}_{frac}+mF_s/N$.
+Apply $y'_n=y_n e^{-j2\pi\widehat{\Delta f}(n-n_0)/F_s}$
 with one sample origin across all later blocks.
 
 ## Validation plan

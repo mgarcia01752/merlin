@@ -9,10 +9,10 @@ their existing owners. No MAC address is needed to generate or compare this sour
 
 The experiment selects PRBS15 with the sequence polynomial
 
-\[
+$$
 P(x)=x^{15}+x^{14}+1,
 \qquad s_{n+15}=s_{n+14}\oplus s_n.
-\]
+$$
 
 Here the polynomial defines that **sequence recurrence**. Hardware drawings may
 use reciprocal-polynomial or opposite shift conventions; the recurrence and bit
@@ -27,7 +27,7 @@ For seed `0x7fff`, the first 32 bits are:
 11111111111111101010101010101001
 ```
 
-Every nonzero state has period \(2^{15}-1=32767\) bits. The absolute bit counter
+Every nonzero state has period $2^{15}-1=32767$ bits. The absolute bit counter
 continues past that period; repetition is a sequence property, not a request to
 reset counters. A payload consumes the next14232 bits for the current short-code
 BCH input. Codeword boundaries, empty calls,128-symbol PHY randomizer resets,
@@ -56,10 +56,10 @@ ordered source bits and advances even when there are errors. It retains tested
 bit count, error count and the absolute first error position, both for each call
 and cumulatively. It does not trust LDPC/BCH success flags or change their output.
 
-\[
+```math
 E=\sum_{n=0}^{N-1}\mathbf{1}\{\widehat{s}_n\ne s_n\},
 \qquad \mathrm{BER}=E/N\quad(N>0).
-\]
+```
 
 An empty comparison is valid and adds no observations. With no bits tested there
 is no BER estimate. A null first-error position means no mismatch has been seen,

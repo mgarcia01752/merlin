@@ -16,10 +16,10 @@ flowchart LR
 
 For original byte count B, the file has F=8B bits. Its bit at index n is:
 
-\[
+```math
 x_n=(b_{\lfloor n/8\rfloor}\gg(7-(n\bmod8)))\mathbin{\&}1,
 \qquad0\le n<F.
-\]
+```
 
 Without fill, meaningful length T=F. With explicit append-to-fill, T is the
 validated target and original bits always come first. The first appended bit
@@ -31,9 +31,9 @@ byte MSB-first ordering.
 
 With K=14232 information bits per supported BCH payload:
 
-\[
+$$
 N=\lceil T/K\rceil,\qquad P=NK-T.
-\]
+$$
 
 For T=0, N=P=0. Otherwise only the final payload has P zero padding bits; complete
 payloads have no extra padding. This is application information padding before

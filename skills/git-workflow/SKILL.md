@@ -5,8 +5,8 @@ description: Prepare commits and guarded pushes for DOCSIS OFDM Channel Sim usin
 
 # Git workflow
 
-After each completed refactor, automatically include a concrete local
-`tools/git/git-save.sh --commit-msg` command in the handoff. Review the complete
+End each handoff that has changes to save, including documentation and skill
+edits, with a ready-to-run `tools/git/git-save.sh --commit-msg` command. Review the complete
 pending scope first and keep every message line within 60 characters. This is
 command preparation only; do not execute a commit or push unless explicitly asked.
 

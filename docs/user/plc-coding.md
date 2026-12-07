@@ -33,14 +33,14 @@ flowchart LR
 
 ## Matrix and puncturing
 
-The mother code is a systematic $(480,288)$ rate-$3/5$ binary LDPC code. The
+The mother code is a systematic $(480,288)$ binary LDPC code with rate $3/5$. The
 parity-check matrix $H$ has 192 rows and 480 columns, built from the $4\times10$
 compact matrix in PHY3.1 I20 Table21 (PDF96), lifted by $L=48$. For nonnegative
 shift $s$ in block $(i,j)$:
 
-$$
+```math
 H_{48i+r,\,48j+(r+s)\bmod48}=1,\qquad r=0,\ldots,47.
-$$
+```
 
 A dash denotes an all-zero block. Encoding solves for parity $p$ such that
 
@@ -50,15 +50,15 @@ $$
 
 PLC performs **no shortening**. It deletes these mother-coordinate ranges:
 
-$$
+```math
 \mathcal P=\{48,\ldots,95\}\cup\{384,\ldots,431\}.
-$$
+```
 
 The retained ascending sequence is
 
-$$
+```math
 \mathcal R=(0,\ldots,47,\;96,\ldots,383,\;432,\ldots,479).
-$$
+```
 
 Output is $c_i=x_{\mathcal R_i}$, containing 240 directly transmitted information
 bits and 144 parity bits. All 288 input bits still belong to the code; the decoder
@@ -79,7 +79,7 @@ LLRs use natural-log $P(0)/P(1)$, so positive values favor zero:
 
 $$
 \lambda_j=\begin{cases}
-\operatorname{clip}(\ell_i,-100,100),&j=\mathcal R_i,\\
+\mathrm{clip}(\ell_i,-100,100),&j=\mathcal R_i,\\
 0,&j\in\mathcal P.
 \end{cases}
 $$

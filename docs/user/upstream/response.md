@@ -33,9 +33,9 @@ rather than an inferred inverse of a measured H.
 H comes from the configured causal FIR taps, integer delay and constant phase.
 The calculation uses the shared centered unitary transform:
 
-\[
+```math
 H[k]=e^{j\phi}e^{-j2\pi f_k d/f_s}\sqrt{N}\,\mathrm{FFT}_{u}(h)[k].
-\]
+```
 
 The phase follows the actual channel owner's initial modulo-one-turn convention.
 The composite multiplies the selected C by this deterministic H. Sample noise
@@ -65,9 +65,9 @@ with_impulse = simulation.configured_response("composite", include_impulse=True)
 The optional impulse uses the complete original transfer before viewport
 selection:
 
-\[
+$$
 h_{\mathrm{periodic}}=\mathrm{IFFT}_{u}(G)/\sqrt{N}.
-\]
+$$
 
 It contains the whole N-sample period, bounded separately to 4096 samples.
 Frequency and impulse budgets serve different purposes even though their current

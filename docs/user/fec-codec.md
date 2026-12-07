@@ -95,9 +95,9 @@ $$
 Encoding produces a systematic BCH word followed by a systematic LDPC word:
 
 $$
-\mathbf{u}=\operatorname{BCHenc}(\mathbf{b})
+\mathbf{u}=\mathrm{BCHenc}(\mathbf{b})
 \in\mathbb{F}_2^{14400},\qquad
-\mathbf{c}=\operatorname{LDPCenc}(\mathbf{u})
+\mathbf{c}=\mathrm{LDPCenc}(\mathbf{u})
 \in\mathbb{F}_2^{16200}.
 $$
 
@@ -122,11 +122,11 @@ $$
 With the specified BCH generator polynomial of degree 168, append a remainder
 so that the complete word is divisible by that generator:
 
-$$
-r(x)=\operatorname{rem}_{g(x)}\!\left(x^{168}m(x)\right),
+```math
+r(x)=\mathrm{rem}_{g(x)}\!\left(x^{168}m(x)\right),
 \qquad U(x)=x^{168}m(x)+r(x),
 \qquad U(x)\bmod g(x)=0.
-$$
+```
 
 All polynomial coefficients are binary. The plus sign is XOR, so adding the
 remainder cancels the remainder from division. The first 14,232 bits remain
@@ -150,10 +150,10 @@ essential in a simulation.
 The parity-check matrix has 1,800 rows and 16,200 columns. A valid codeword
 satisfies the following equation over the binary field:
 
-$$
+```math
 H\mathbf{c}^{T}=\mathbf{0},\qquad
 H=[H_u\;H_p],\qquad \mathbf{c}=[\mathbf{u}\;\mathbf{p}].
-$$
+```
 
 The encoder computes the 1,800 parity bits so that
 
@@ -189,10 +189,10 @@ become the BCH decoder input.
 Let $\hat{\mathbf{b}}$ be the first 14,232 bits after BCH decoding. The comparison
 counts actual differences from the saved source:
 
-$$
+```math
 E=\sum_{i=0}^{14231}\mathbf{1}\{b_i\ne\hat b_i\},
 \qquad \mathrm{BER}_{\mathrm{payload}}=\frac{E}{14232}.
-$$
+```
 
 Here the indicator is one for a mismatch and zero otherwise. `compare_payload`
 returns the mismatch count and tested-bit count; the BER above is their ratio.

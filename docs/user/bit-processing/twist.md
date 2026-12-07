@@ -11,8 +11,8 @@ flowchart LR
     RX["Twisted soft values"] --> UNSHIFT["Inverse column rotations"]
 ```
 
-With2025 rows and twist \(t_c\), input \((c,r)\) moves to
-\((c,(r+t_c)\bmod2025)\). Column3 has a one-row shift, so its output row0
+With2025 rows and twist $t_c$, input $(c,r)$ moves to
+$(c,(r+t_c)\bmod2025)$. Column3 has a one-row shift, so its output row0
 comes from input row2024. The public permutation reports output-to-input indices.
 
 Uniform16/256-QAM share the eight-column twist table above. Other downstream

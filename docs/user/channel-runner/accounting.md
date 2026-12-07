@@ -19,12 +19,12 @@ flowchart LR
     RX --> GLOBAL["Continuous global PRBS comparison"]
 ```
 
-For source window \([a,b)\) and a recovered word occupying inclusive source
-symbols \([u,v]\), a word is contained exactly when
+For source window $[a,b)$ and a recovered word occupying inclusive source
+symbols $[u,v]$, a word is contained exactly when
 
-\[
+$$
 a\le u\le v<b.
-\]
+$$
 
 Other overlapping spans are classified as crossing the start, end, or both.
 Disjoint spans are outside. This is a conservative **whole-codeword** policy;
@@ -32,20 +32,20 @@ we do not apportion BCH information bits according to the fraction of coded cell
 inside a boundary. A short observation can contain zero complete words even
 though some coded cells were transmitted.
 
-The first sample is \(aL\), and each word's sample span is
-\([uL,(v+1)L)\), where \(L=N+N_{CP}\). These are source-symbol bounding
+The first sample is $aL$, and each word's sample span is
+$[uL,(v+1)L)$, where $L=N+N_{CP}$. These are source-symbol bounding
 coordinates, not precise bit-level MAC delivery timestamps. Requested unused
 trailing ticks remain in the observation-time denominator.
 
-For contained recovered words \(\mathcal C\), compared information bits \(N\),
-errors \(E\), sample budget \(S_T\), and sample clock \(F_s\):
+For contained recovered words $\mathcal C$, compared information bits $N$,
+errors $E$, sample budget $S_T$, and sample clock $F_s$:
 
-\[
+$$
 N=\sum_{w\in\mathcal C}N_w,\qquad
 E=\sum_{w\in\mathcal C}E_w,\qquad
 \mathrm{BER}=E/N\ (N>0),\qquad
 R_{payload}=\frac{NF_s}{S_T}\ \mathrm{bit/s}.
-\]
+$$
 
 BER is null before any contained comparison. Rate is published only after a
 successfully completed duration run, including required drain; partial jobs keep

@@ -35,9 +35,9 @@ The standard DS channel-estimation PNM supplies response H, while its complex
 reciprocal is the receiver correction. With ideal cell X and post-equalization
 residual E:
 
-\[
+$$
  Y=H(X+E),\qquad Z=Y/H=X+E.
-\]
+$$
 
 The [response guide](channel-response.md) records the reference plane and pinned
 specification evidence. The correction removes modeled H, not the RxMER residual.

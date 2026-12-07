@@ -34,24 +34,24 @@ filtering. Fixed10MHz support does not establish general LTE waveform conformanc
 
 ## Power combination and noise policy
 
-For original MER \(M_k\), carrier frequency \(f_k\), LTE center \(f_c\) and core
-interference/signal ratio \(A\) in dB, normalize each desired carrier to unit power:
+For original MER $M_k$, carrier frequency $f_k$, LTE center $f_c$ and core
+interference/signal ratio $A$ in dB, normalize each desired carrier to unit power:
 
-\[
+$$
 n_k=10^{-M_k/10},\quad i_k=10^{A/10}w(|f_k-f_c|),\quad
 M'_k=-10\log_{10}(n_k+i_k).
-\]
+$$
 
 The power envelope is
 
-\[
+$$
 w(d)=\begin{cases}
 1,&d\le4.5\times10^6\ \mathrm{Hz},\\
 \tfrac12[1+\cos(\pi(d-4.5\times10^6)/(0.5\times10^6))],
 &4.5\times10^6<d<5\times10^6\ \mathrm{Hz},\\
 0,&d\ge5\times10^6\ \mathrm{Hz}.
 \end{cases}
-\]
+$$
 
 This samples the envelope at carrier centers; it does not integrate calibrated
 RF PSD through a receiver filter. An original30dB MER with−30dB core I/S gives
@@ -68,7 +68,7 @@ would be an additional modeling assumption, not reconstruction of an LTE signal.
 ## Alignment, ownership and outputs
 
 Carrier frequencies follow
-\(f_k=f_{\mathrm{zero}}+(i_{\mathrm{first}}+k)\Delta f\).
+$f_k=f_{\mathrm{zero}}+(i_{\mathrm{first}}+k)\Delta f$.
 Before writing variants, the fixture generator checks equal MAC, channel, zero
 frequency, first index, spacing, I/Q count and each profile's run-length coverage.
 It rejects mismatches without rewriting headers or interpolating. Run-length

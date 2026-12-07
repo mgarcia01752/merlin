@@ -1348,10 +1348,10 @@ explicit metadata. Existing measured-composition restrictions remain unchanged.
 
 For N original centered bins, deterministic transfer is
 
-\[
+```math
 H[k]=e^{j\phi}e^{-j2\pi f_k d/f_s}\sqrt{N}\,\mathrm{FFT}_{u}(h)[k],
 \qquad G[k]=C[k]H[k].
-\]
+```
 
 The optional impulse is the complete periodic diagnostic
 `IFFT_u(G)/sqrt(N)` (or selected C/H), computed before frequency viewport

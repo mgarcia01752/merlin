@@ -17,9 +17,9 @@ flowchart LR
 
 The model is explicitly symbol-diagonal and synchronized:
 
-\[
+$$
  Y_k=H_k(X_k+E_k),\qquad R_k=Y_k/H_k=X_k+E_k.
-\]
+$$
 
 This puts an imported **post-equalization** RxMER budget at its stated reference
 plane. Adding equal-strength receiver noise independently and then dividing by H
@@ -60,9 +60,9 @@ H from pilots or changing the channel/decoder computations.
 If coefficients explicitly represented correction C instead of response H,
 channel reconstruction would use1/C and RX would use C. For C=I+jQ:
 
-\[
+$$
  C^{-1}=\frac{I-jQ}{I^2+Q^2}.
-\]
+$$
 
 The current standard PNM input represents H. Its meaning is not inferred from
 a filename or changed to match a diagram. The generated constellation is

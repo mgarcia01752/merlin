@@ -11,14 +11,14 @@ flowchart LR
     CHECK --> ADD --> OUTPUT["RX sample block"]
 ```
 
-For complex noise power \(P_n\), each real component has variance \(P_n/2\):
+For complex noise power $P_n$, each real component has variance $P_n/2$:
 
-\[
- y[m]=x[m]+\sqrt{P_n/2}\,(a_m+j b_m),\qquad a_m,b_m\sim\mathcal N(0,1).
-\]
+```math
+y[m]=x[m]+\sqrt{P_n/2}\,(a_m+j b_m),\qquad a_m,b_m\sim\mathcal N(0,1).
+```
 
 FFT/IFFT normalization is unitary. Consequently independent time-sample noise
-of complex variance \(P_n\) produces the same variance per FFT bin. Noise power
+of complex variance $P_n$ produces the same variance per FFT bin. Noise power
 is relative to the unit-average data-constellation reference, not measured RF
 dBm, dBmV or thermal noise calculated from temperature and impedance. Active-bin
 count must not be used to rescale this parameter implicitly.

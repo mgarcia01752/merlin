@@ -49,15 +49,22 @@ https://www.etsi.org/deliver/etsi_en/302700_302799/302769/01.02.01_60/en_302769v
 
 ## Noise, energy and soft bits
 
-All16-QAM reference coordinates are divided by sqrt(10), giving E[|s|²]=1.
-For residual equalized MER M in dB:
+The 16-QAM reference coordinates are divided by $\sqrt{10}$ so that
+$\mathbb{E}[|s|^2]=1$. For residual equalized MER $M$ in dB, the complex noise
+power and the variances of its real and imaginary components are
 
-```text
-N0 = E[|n|²] = 10^(-M/10)
-Var(nI) = Var(nQ) = N0/2
-received = symbol + nI + j*nQ
-LLR(bit) ≈ [min distance²(bit=1) - min distance²(bit=0)] / N0
-```
+$$
+N_0 = \mathbb{E}[|n|^2] = 10^{-M/10}, \qquad
+\mathrm{Var}(n_I) = \mathrm{Var}(n_Q) = N_0/2.
+$$
+
+For received point $r=s+n_I+j n_Q$, let $S_0$ and $S_1$ be the constellation
+points whose label has a zero or one at the bit position being tested. The
+max-log approximation uses the nearest squared distance in each set:
+
+$$
+L \approx \frac{\min_{z\in S_1}|r-z|^2 - \min_{z\in S_0}|r-z|^2}{N_0}.
+$$
 
 LLRs use natural-log likelihood ratios; positive favors0 and magnitude is clipped
 to100. The LDPC decoder uses horizontal layered sum-product updates and a user
@@ -65,12 +72,13 @@ iteration cap. Noise is independent Gaussian by assumption, not inferred impulse
 noise or temporal correlation. No channel-estimate gain is applied again to
 capture-derived residual MER.
 
-To combine same-reference MER observations as a noise model, average error
-power before converting back:
+To combine $n$ same-reference MER observations $M_i$ as a noise model,
+average their linear error powers before converting back to dB:
 
-```text
-M_equivalent = -10 log10(mean(10^(-Mi/10)))
-```
+$$
+M_{\mathrm{equivalent}} =
+-10\log_{10}\left(\frac{1}{n}\sum_{i=1}^{n}10^{-M_i/10}\right).
+$$
 
 An arithmetic mean in dB is not an average noise-power model. Temporal profile
 screening instead retains individual frames and lower-tail carrier observations.

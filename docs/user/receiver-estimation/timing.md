@@ -17,11 +17,11 @@ flowchart LR
 For candidate boundary d, FFT size N, prefix C and taper R, compare the prefix
 outside the leading overlap region with its repeated useful-symbol tail:
 
-\[
+$$
 \rho(d)=\frac{\left|\sum_{n=R}^{C-1}r[d+n]^*r[d+n+N]\right|^2}
 {\left(\sum_{n=R}^{C-1}|r[d+n]|^2\right)
  \left(\sum_{n=R}^{C-1}|r[d+n+N]|^2\right)}.
-\]
+$$
 
 Search at most one symbol period and require the complete input window before
 processing. Reject silence, nonfinite correlation, a peak below the explicit

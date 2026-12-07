@@ -14,7 +14,9 @@ Use the actual lowest/highest active carrier frequencies. Merge the spectrum aft
 removing exclusions, the PLC6MHz neighborhood and caller-specified poor/interfered
 bins. In that merged domain, select nearest bins to
 
-$$F_i=\frac{(2i+1)F_{merged,max}}{2N_{CP}},\quad i=0,\ldots,N_{CP}-1.$$
+$$
+F_i=\frac{(2i+1)F_{merged,max}}{2N_{CP}},\quad i=0,\ldots,N_{CP}-1.
+$$
 
 ```mermaid
 flowchart LR

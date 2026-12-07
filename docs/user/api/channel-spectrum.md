@@ -68,11 +68,11 @@ backend value directly without recreating the logarithmic conversion.
 
 The existing complex-envelope normalization is preserved:
 
-\[
+```math
 P_{\mathrm{band}}=\sum_{k=k_\mathrm{first}}^{k_\mathrm{last}} S_k\,\Delta f,
 \qquad
 K=10^{L_\mathrm{input}/10}\frac{F_s}{6\,\mathrm{MHz}}.
-\]
+```
 
 Here S is normalized complex-sample PSD, K converts sample power to rms millivolts
 squared, and the explicit input level is in dBmV per 6 MHz. There is no additional

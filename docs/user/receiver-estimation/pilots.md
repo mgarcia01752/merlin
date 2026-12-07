@@ -9,9 +9,9 @@ owns PHY I20 section7.5.15 sequence/boost evidence.
 For known pilot sign s and other-carrier RMS A, the reference is P=2As. With
 received FFT sample Y, the least-squares pilot response is:
 
-\[
+```math
 \widehat H_{k,t}=Y_{k,t}/P_k,\qquad P_k\in\{-2A,+2A\}.
-\]
+```
 
 ```mermaid
 flowchart LR

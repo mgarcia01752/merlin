@@ -4,9 +4,9 @@ RxMER is the sole total residual-error budget in this mode. The waveform starts
 noiseless; no extra AWGN, system or thermal floor is added. For data-constellation
 reference power one, complex post-equalization residual power is
 
-\[
+$$
  P_{e,k}=10^{-M_k/10}.
-\]
+$$
 
 PHY3.1 I20 section9.3.6, PDF187, defines the numerator using ideal **data** QAM
 power, excluding pilot boost. Therefore boosted pilots do not receive an extra

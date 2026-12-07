@@ -20,10 +20,10 @@ flowchart LR
 
 For each meaningful segment s:
 
-\[
+$$
 E_s=\sum_{n\in s}\mathbf{1}(\hat x_n\ne x_n),\qquad
 \mathrm{BER}_s=E_s/N_s\quad(N_s>0).
-\]
+$$
 
 No compared bits means unavailable BER, not zero. Generic channel comparison
 fields sum meaningful file and fill bits; `summary.file_source.file` and `.fill`

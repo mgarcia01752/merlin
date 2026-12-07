@@ -86,9 +86,9 @@ structured unsupported/insufficient-data diagnostics before wiring a new mode.
 
 Implement a stateful complex FIR on actual TX sample blocks:
 
-\[
+$$
 y[n]=\sum_{\ell=0}^{L-1}h[\ell]x[n-\ell]+w[n].
-\]
+$$
 
 Start with direct path plus integer-sample echoes specified by relative level
 and phase. Retain history across block, symbol, PLC-frame and payload boundaries;

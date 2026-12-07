@@ -10,16 +10,16 @@ observed responses. Adjacent bins avoid the ambiguity introduced by the much
 wider same-symbol pilot comb. Remove this phase slope before interpolating
 complex I/Q, then restore it:
 
-\[
+```math
 \omega=\arg\!\sum_{k:\,k,k+1\,\mathrm{observed}}
  \frac{\widehat H_{k+1}\widehat H_k^*}{|\widehat H_{k+1}\widehat H_k^*|},
 \quad R_k=\widehat H_ke^{-j\omega k},
-\]
+```
 
-\[
+$$
 R(k)=(1-a)R_l+aR_r,\quad a=\frac{k-l}{r-l},\qquad
 \widehat H(k)=R(k)e^{j\omega k}.
-\]
+$$
 
 Before adjacent observations exist, the phase-slope estimate is zero and results
 are provisional. At active edges the nearest residual is held constant; internal
@@ -41,9 +41,9 @@ The inverse rejects nonfinite values or estimated gain power below1e−12 rather
 than emitting unbounded corrections. This floor is an application numerical
 policy, not a CableLabs RF threshold. With configured reference RMS A:
 
-\[
+$$
 Z_k=Y_k/(A\widehat H_k).
-\]
+$$
 
 In pilot mode, initial raw PLC samples are retained for one bounded128-symbol
 frame. At frame end they are corrected with the completed pilot estimate before

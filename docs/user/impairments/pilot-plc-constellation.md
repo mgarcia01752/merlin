@@ -37,21 +37,21 @@ flowchart LR
 
 For transmitted reference X at physical carrier k and symbol t:
 
-\[
+$$
 Y_{k,t}=H_kX_{k,t},\qquad Z_{k,t}=Y_{k,t}/H_k=X_{k,t}.
-\]
+$$
 
 The independently checked corrected constellations are:
 
-\[
+```math
 X_{\mathrm{pilot}}\in\{-2,+2\}+j0,\qquad
 X_{\mathrm{preamble}}\in\{-1,+1\}+j0,
-\]
+```
 
-\[
+```math
 X_{\mathrm{PLC\ data}}=(I+jQ)/\sqrt{10},\qquad
 I,Q\in\{-3,-1,+1,+3\}.
-\]
+```
 
 This is the supplied-H validation baseline, with known timing and PLC phase.
 The receiver does not yet estimate H from the pilots. The

@@ -110,11 +110,11 @@ Write input cells along rows addressed by seven-bit reversal. Rows below C have
 K cells; the remaining rows have K-1. All columns except the last rotate toward
 increasing row indices. Column zero rotates by 17. Subsequent rotations use
 
-$$
+```math
 s_0=17,\qquad
 s_{j+1}=(s_j\gg1)\oplus((s_j\mathbin{\&}1)\ll5)
 \oplus((s_j\mathbin{\&}1)\ll4).
-$$
+```
 
 This follows the bit orientation of Figure 57's GF(64) register. The initial
 rotations are 17, 56 and 28. A cell at row r moves to (r+s_j) mod 128. The last

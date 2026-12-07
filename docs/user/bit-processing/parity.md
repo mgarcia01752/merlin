@@ -10,8 +10,8 @@ flowchart LR
     RX["Parity-order LLRs"] --> INVERSE["Scatter soft values to original positions"]
 ```
 
-For group \(g\in[0,5)\) and offset \(r\in[0,360)\), the output-to-input
-mapping is \(14400+360g+r\mapsto14400+5r+g\). For example, the first parity
+For group $g\in[0,5)$ and offset $r\in[0,360)$, the output-to-input
+mapping is $14400+360g+r\mapsto14400+5r+g$. For example, the first parity
 output positions map to14400,14405,14410,14415; the next group's first output maps
 to14401. Systematic positions are identity.
 

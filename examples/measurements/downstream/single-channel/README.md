@@ -57,7 +57,7 @@ scripts/cargo-local.sh run -p docsis-ofdm-fec --example prepare_rxmer_variants -
 ```
 
 Compare regenerated files with the linked snapshots. The original reduction
-fixtures use \(M'_k=M_k-\Delta_k\) in dB. The new
+fixtures use $M'_k=M_k-\Delta_k$ in dB. The new
 [LTE approximation](../../../../docs/user/measurement-inputs/lte-ingress.md) combines
 existing residual power and added interference before converting back to MER.
 It uses a10MHz envelope,9MHz flat core and−30dB core interference/signal power.

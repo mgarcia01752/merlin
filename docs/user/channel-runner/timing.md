@@ -15,15 +15,15 @@ flowchart LR
     DIVIDE --> PLAN["Source symbols and unused trailing ticks"]
 ```
 
-For a requested duration \(T\), sample clock \(F_s=204800000\), FFT size
-\(N\), prefix length \(N_{CP}\), and overlap length \(N_{RP}\):
+For a requested duration $T$, sample clock $F_s=204800000$, FFT size
+$N$, prefix length $N_{CP}$, and overlap length $N_{RP}$:
 
-\[
+$$
 S_T=\lfloor F_sT\rfloor,\qquad
 L=N+N_{CP},\qquad
 K=\left\lfloor\frac{S_T}{L}\right\rfloor,\qquad
 R=S_T-KL.
-\]
+$$
 
 The duration conversion uses integer nanoseconds, checked128-bit intermediate
 multiplication and checked conversion to a64-bit sample budget. The public
@@ -33,9 +33,9 @@ The timing primitive rejects unrepresentable counts; the actual channel-session
 policy additionally bounds observation duration to one hour. This is an application
 work limit, not a PHY duration restriction.
 
-Windowed symbol length is \(L+N_{RP}\), but adjacent windows overlap by
-\(N_{RP}\), so roll-off does not extend the cadence. For the25kHz baseline,
-\(N=8192\), \(N_{CP}=512\), one second gives23529 whole source symbols and
+Windowed symbol length is $L+N_{RP}$, but adjacent windows overlap by
+$N_{RP}$, so roll-off does not extend the cadence. For the25kHz baseline,
+$N=8192$, $N_{CP}=512$, one second gives23529 whole source symbols and
 3584 unused ticks. For50kHz with the same prefix, one second gives44444 whole
 source symbols and2048 unused ticks.
 

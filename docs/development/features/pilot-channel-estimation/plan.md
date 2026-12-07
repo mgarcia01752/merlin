@@ -53,10 +53,10 @@ Standard DS CE PNM continues to supply H for the simulated physical channel.
 The receiver-estimated H-hat is separate. The reference supplied-H equalizer
 remains selectable as a validation baseline. For known pilot reference P:
 
-\[
+$$
  \widehat H_{k,t}=Y_{k,t}/P_{k,t},\qquad
  Z_{k,t}=Y_{k,t}/\widehat H_{k,t}.
-\]
+$$
 
 Generate P independently from receiver-known pilot sequence/phase and boost,
 not from transmitted sample arrays or payload truth. Reuse pinned sequence/math

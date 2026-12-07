@@ -31,9 +31,9 @@ pinned references already documented in the [channel-response guide](../../../us
 
 For a complex correction C = I + jQ, its reciprocal is
 
-\[
+$$
  C^{-1}=\frac{I-jQ}{I^2+Q^2}.
-\]
+$$
 
 Do not invert I and Q separately, use only the conjugate, or silently reinterpret
 an H input as C. If correction-coefficient input is added later, require explicit
@@ -43,10 +43,10 @@ rejection behavior rather than receiving an invented gain.
 
 With X the ideal transmitted cell and E the synthetic post-equalization residual:
 
-\[
+$$
  Y_{k,t}=H_k(X_{k,t}+E_{k,t}),\qquad
  Z_{k,t}=H_k^{-1}Y_{k,t}=X_{k,t}+E_{k,t}.
-\]
+$$
 
 RxMER supplies the per-carrier residual-power budget at the equalized reference
 plane. Keep the existing Gaussian residual model and apply it once; no extra

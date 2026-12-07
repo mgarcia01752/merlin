@@ -43,9 +43,9 @@ $$
 The implementation follows the diagram's Galois register orientation. Bit0 is
 the rightmost/output stage, initialized with all13 bits set:
 
-$$
+```math
 s_0=2^{13}-1,\qquad w_k=s_k\mathbin{\&}1,
-$$
+```
 
 $$
 s_{k+1}=(s_k\gg1)\oplus
@@ -80,10 +80,10 @@ $$
 
 The relative boost is
 
-$$
+```math
 10\log_{10}\!\left(\frac{P_{\mathrm{pilot}}}{P_{\mathrm{ref}}}\right)
 =20\log_{10}(2)\approx6.0206\ \mathrm{dB}.
-$$
+```
 
 `PilotPower` validates positive finite RMS and representable power, then exposes
 reference RMS, pilot amplitude, both powers and boost in the same normalized I/Q

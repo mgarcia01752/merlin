@@ -63,10 +63,10 @@ It does not infer an absolute RF frequency origin from the physical carrier inde
 Relative frame indices and absolute frame identities remain distinct. Timing uses
 the admitted sample-clock origin:
 
-\[
+$$
 t_\mathrm{prefix}=t_\mathrm{grant}+
 (i_\mathrm{frame}K+i_\mathrm{symbol})(N+C).
-\]
+$$
 
 The useful window starts C sample ticks later. An arbitrary absolute first-frame
 ID is not multiplied by stride to invent a sample origin. Final roll-off support
