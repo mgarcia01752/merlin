@@ -64,12 +64,15 @@ bounded timing/CFO search APIs are separate from the production run's known timi
 ## Decoder reliability
 
 The receiver compares each continuous pilot with its previous-symbol observation.
-For known pilot reference P and independently received pilot estimates:
+For a known pilot reference $P$, it estimates noise power from the change in the
+channel estimate on carrier $k$ between symbols $t-1$ and $t$.
 
-\[
-\widehat\sigma^2=\operatorname{mean}\left(
-\tfrac12 |P|^2 |\widehat H_{k,t}-\widehat H_{k,t-1}|^2\right).
-\]
+$$
+\widehat{\sigma}^{2} = \operatorname{mean}\left(
+\frac{1}{2} \lvert P \rvert^{2}
+\left\lvert \widehat{H}_{k,t} - \widehat{H}_{k,t-1} \right\rvert^{2}
+\right).
+$$
 
 For a static channel and independent white noise this estimates raw complex-bin
 noise power. Channel motion and other residuals also contribute; it is a noise
