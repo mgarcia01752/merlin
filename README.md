@@ -47,6 +47,8 @@ Embed the same engines in PMA, PNM or engineering tools through the Rust facade 
 
 RAVEN’s **OFDM Profile Performance** workspace takes downstream modulation-profile and RxMER captures plus optional channel estimation. It runs each selected profile through MERLIN’s Rust engine and reports FEC outcomes, BER and LDPC iterations. [RAVEN](https://github.com/PyPNMApps/raven) · [Profile Performance guide](https://github.com/PyPNMApps/raven/blob/master/docs/ui/measurements/ofdm-profile-performance/README.md)
 
+For upstream OFDMA, RAVEN’s **Upstream IUC Performance** workspace runs selected burst profiles through MERLIN using an upstream setup file, a CMTS RxMER capture and optional CM pre-equalization. Use the configured grants or send the same payload size per IUC to compare BER, corrected and uncorrectable codewords, and LDPC iterations. [Upstream IUC Performance guide](https://github.com/PyPNMApps/raven/blob/master/docs/ui/measurements/upstream-iuc-performance/README.md)
+
 <a id="workbench-overview"></a>
 <a id="downstream-workbench"></a>
 
