@@ -6,19 +6,24 @@ MCE lets the receiver estimate its own channel correction and decoder reliabilit
 from received pilots. It receives neither the imported CM channel coefficients
 nor the simulator's exact noise powers. All estimation and decoding run in Rust.
 
-Open **Receiver → Configure Receiver** and select **Pilot-based channel and
+The downstream workbench shows an **MCE** chip on **CM Receiver** when MCE is
+enabled. Follow the arrows from **DS Channel Est.** through **Channel Simulator**
+to **CM Receiver**. The simulator still applies the supplied channel response
+H. The receiver derives its own estimate from the pilots.
+
+![Downstream workbench with the MCE chip on CM Receiver and DS Channel Est. connected to Channel Simulator](../../images/workbench/mce-workbench-dark.png)
+
+Open **CM Receiver → Configure Receiver**, choose **Pilot-based channel and
 noise estimation (MCE)** under **Receiver mode**, then select **Apply**. MCE is
-**Off by default**. The small **MCE** chip appears on the
-main Receiver block when enabled; the block and centered heading keep their
-existing layout. Cancel and the title X discard draft changes. Settings persist
-with the workbench and take effect on the next run; Apply is disabled while a
-simulation is active. Stop the current run before changing accepted settings.
+off by default. Apply saves the settings for the next run. Cancel or the title
+X discards draft changes. Stop an active simulation before changing its settings.
 
-With MCE enabled, the direct DS Channel Est. connection into Receiver is hidden.
-The connection to Channel Simulator remains: supplied H still impairs the signal.
-The signal connection from Channel Simulator to Receiver stays visible.
+![Receiver Configuration with MCE selected and MCE averaging set to 16 symbols](../../images/workbench/mce-receiver-configuration-dark.png)
 
-![Actual Receiver Configuration with MCE enabled](../../images/workbench/mce-receiver-configuration-dark.png)
+To reproduce the figures, open the [single-capture downstream workbench](../../../examples/workbench/downstream/single/workbench.merlin.json).
+Under **Configure WorkBench → Profiles**, select only **Profile 0**. Apply MCE
+as shown above, keep the example’s 1 ms duration and noise seed 41, then select
+**Start**. Both result windows below show this completed run.
 
 The [receiver-mode comparison](modes.md) describes all three choices together.
 Both pilot-based modes estimate channel correction from received pilots. The
@@ -80,30 +85,9 @@ fail explicitly. The receiver never silently switches to supplied H.
 
 ## Inspecting results
 
-### Payload QAM before and after MCE
-
-Open **CM Receiver → Data Profile QAM**, select **Paired** under **QAM View**,
-and choose the run profile and modulation order. Each dot on the left is an
-impaired payload cell at the receiver FFT output. The right panel shows the
-same physical carrier and OFDM symbol after correction with the pilot-derived
-channel estimate, before the receiver makes a symbol decision.
-
-![Paired downstream 256-QAM observations on identical axes. The impaired FFT samples on the left spread around the symbol positions. After MCE the same samples cluster on the constellation grid.](../../images/mce-payload-qam.png)
-
-The plot uses 512 matched Profile 0 cells from OFDM symbols 128–136 of the
-[downstream MCE example](../../../examples/cli/channel-mce.json). At 50 kHz
-spacing, the channel adds an eight-sample echo and seeded white noise. Both
-panels use the same normalized I/Q scale. The sample occupies 223 of the 256
-possible symbol positions. The complete run independently compared 1,110,096
-payload bits and found zero bit errors. To reproduce the observations, run the
-[CLI example](../channel-runner/cli.md) and inspect
-`before_equalization` and `after_equalization` in `constellation.pairs`.
-The [receiver workbench guide](../receiver-workbench.md) shows the paired
-view in the desktop analyzer.
-
 ### Applied and estimated channel response
 
-Run the workbench, then open **Receiver → Channel Response / Echo**. Select
+After the run, open **CM Receiver → Channel Response / Echo**. Select
 **Display → Compare Channel / MCE** for applied and estimated responses side by side. Choose
 Gain, Wrapped Phase or Impulse / Echo; each panel labels its own vertical scale.
 Impulse plots are band-limited and peak-normalized, not physical echo guarantees.
@@ -111,6 +95,11 @@ The **Display** selector offers **Applied Channel (H)** and **MCE Estimate (Ĥ)*
 It selects a graph; enable MCE in Receiver Configuration. Retained legacy
 pilot-estimated runs show **Pilot Estimate (Ĥ)** and **Compare Channel / Pilots**.
 Labels follow the retained run even when next-run settings change.
+
+![Applied channel gain on the left and the MCE estimate on the right at RX symbol 128](../../images/workbench/mce-response-comparison-dark.png)
+
+At **RX Symbol 128**, the two gain traces follow the same peaks and dips across
+the measured band. Read the dB ticks on each panel separately.
 
 The scalar MCE status reports its received-pilot raw noise proxy. QAM shows actual
 TX-reference MER; FEC Monitor shows TotalCW, CCW and UFEC. High MER alone is not
@@ -155,3 +144,18 @@ choices. DOCSIS does not prescribe this particular complete receiver algorithm.
 No paper or external receiver implementation is claimed as the source of these
 new policies. Their evidence is analytic tests and actual waveform/FEC tests;
 closed-loop success alone is not external interoperability validation.
+
+## Payload QAM before and after MCE
+
+Return to **CM Receiver → Data Profile QAM**. Select **Paired** under
+**QAM View** and choose **Profile 0**, **256 QAM**. The left panel shows the
+impaired payload cells at the FFT output. The right panel shows those same
+carrier and symbol observations after pilot-based correction, before slicing.
+
+![Native QAM Analyzer showing the spread of impaired Profile 0 FFT samples on the left and the corrected 256-QAM constellation on the right](../../images/workbench/receiver-qam-mce-dark.png)
+
+The analyzer displays **2,048 of 65,536 retained cells** from RX symbols 128–144.
+For this selection, the TX-reference **average MER** rose from **−3.37 dB** to
+**39.34 dB**, and **RMS EVM** fell from **147.46%** to **1.08%**. The tighter
+clusters show how closely the received samples align with the transmitted
+constellation after MCE.

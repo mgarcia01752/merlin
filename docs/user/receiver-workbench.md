@@ -64,7 +64,8 @@ estimation → equalization → soft-bit calculation → FEC decoding**. The raw
 is before correction; the equalized panel is **before slicing**, not reconstructed
 from decoded bits. Hover over the recorded-mode label for the explanation.
 
-The screenshot below uses retained samples from a stopped MCE review run.
+The screenshot below shows retained Profile 0 payload cells from the completed
+[single-capture MCE walkthrough](receiver-estimation/mce.md#payload-qam-before-and-after-mce).
 
 ![Recorded MCE correction before slicing](../images/workbench/receiver-qam-mce-dark.png)
 
