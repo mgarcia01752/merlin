@@ -20,6 +20,16 @@ Preserve private inputs under ignored docs/development/local/ and never stage
 Cargo caches. Track reviewed feature plans and validation summaries under
 docs/development/features/ and link them from its index.
 
+When a tool creates a project-local cache, build output or temporary workspace,
+check whether a tracked `.gitignore` already covers it. Add a narrowly scoped
+directory rule if needed, even when the tool writes its own ignore file or the
+developer has a global exclusion. Use a leading slash for root-only outputs
+and a trailing slash for directories. For example, `.ruff_cache/` covers Ruff
+caches at any depth. Verify the rule with `git check-ignore -v -- <path>` and
+check for tracked contents with `git ls-files -- <directory>`. Preserve source,
+fixtures and required artifacts. Review any tracked matches separately before
+changing their tracking status.
+
 At feature completion and whenever the user asks for commit-msg, review
 `docs/architecture.md` and `docs/development/checklist.md` against the complete
 pending change scope. Update affected ownership, contracts, status and next steps

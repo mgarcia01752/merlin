@@ -62,6 +62,7 @@ ui_*.h
 *.pdf
 __pycache__/
 .mypy_cache/
+.ruff_cache/
 *.pyc
 
 # Keep Cargo.lock, source resources and intentional PNM .bin fixtures tracked.
