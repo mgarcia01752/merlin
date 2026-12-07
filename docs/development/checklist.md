@@ -3047,10 +3047,15 @@ See [setup](setup.md) and [design](features/development-setup/design.md).
 
 <a id="task-ui-dpd-view-01"></a>
 - [x] **UI-DPD-VIEW-01** Add a read-only profile plot from DPD using the shared
-  PNM Viewer-derived chart; hide filenames and document viewing/zoom behavior.
+  RAVEN-derived chart; hide filenames and document viewing/zoom behavior.
   [Design](features/pnm-measurement-inputs/profile-view.md).
 
   Requirements: [UI-DPD-VIEW-01](../requirements.md#ds-ui-dpd-view-01).
+  Dependencies: none.
+  Implementation: [profile dialog](../../apps/qt/qml/downstream/configuration/profile_input/ProfilePlotDialog.qml).
+  Tests: [desktop regression](../../apps/qt/tests/tst_workbench.qml).
+  Acceptance: Preserve the read-only profile plot and its RAVEN attribution.
+  Evidence: [attribution audit](features/security-checks/design.md#raven-contributor-attribution).
 
 
 ## Ubuntu 22.04 desktop delivery
@@ -3105,11 +3110,16 @@ See [setup](setup.md) and [design](features/development-setup/design.md).
 
 
 <a id="task-ui-dpd-view-02"></a>
-- [x] **UI-DPD-VIEW-02** Adapt the full PNM Viewer modulation view with
+- [x] **UI-DPD-VIEW-02** Adapt the full RAVEN modulation view with
   profile overlays, dB/bit loading, carrier filters/lanes and gross Profile BW.
-  [Design](features/pnm-measurement-inputs/profile-view.md#ui-dpd-view-02-full-pnm-viewer-profile-inspection).
+  [Design](features/pnm-measurement-inputs/profile-view.md#ui-dpd-view-02-full-raven-profile-inspection).
 
   Requirements: [UI-DPD-VIEW-02](../requirements.md#ds-ui-dpd-view-02).
+  Dependencies: [initial chart](#task-ui-dpd-view-01).
+  Implementation: [profile chart](../../apps/qt/qml/downstream/configuration/profile_input/ProfileChart.qml).
+  Tests: [desktop regression](../../apps/qt/tests/tst_workbench.qml).
+  Acceptance: Preserve profile overlays, filters, units and RAVEN attribution.
+  Evidence: [attribution audit](features/security-checks/design.md#raven-contributor-attribution).
 
 
 ## Receiver profile performance
@@ -3207,6 +3217,9 @@ validation are complete; the user guide includes the current dark capture.
   Accepted on `v0.5.1`: extracted-source checks, original decoder tests,
   all four hosted installers, both native wheels and publication pass;
   [hosted evidence](features/security-checks/design.md#patch-051-hosted-acceptance).
+  Implementation: [source inventory](../../third-party/pnm/provenance.json).
+  Tests: [source integrity](../../tools/development/tests/test_repository_sources.py), [package notices](../../tools/packaging/test_notices.py).
+  Evidence: [RAVEN attribution and distributed hashes](features/security-checks/design.md#raven-contributor-attribution).
 
 
 [Design](features/workbench-configuration/design.md).
@@ -3371,11 +3384,16 @@ validation are complete; the user guide includes the current dark capture.
   Requirements: [UI-RXMER-SELECT-01](../requirements.md#ds-ui-rxmer-select-01).
 
 <a id="task-ui-rxmer-anim-01"></a>
-- [x] **UI-RXMER-ANIM-01** PNM Viewer-style selected-capture animation,
+- [x] **UI-RXMER-ANIM-01** RAVEN-style selected-capture animation,
   Play/Pause/step/slider/speed, bounded original viewports and lifecycle cleanup.
   [Design](features/rxmer-selection/design.md#ui-rxmer-anim-01--animated-capture-preview).
 
   Requirements: [UI-RXMER-ANIM-01](../requirements.md#ds-ui-rxmer-anim-01).
+  Dependencies: [capture selection](#task-ui-rxmer-select-01).
+  Implementation: [measurement dialog](../../apps/qt/qml/downstream/measurements/MeasurementInputDialog.qml).
+  Tests: [desktop regression](../../apps/qt/tests/tst_workbench.qml).
+  Acceptance: Preserve capture playback, cleanup and RAVEN attribution.
+  Evidence: [attribution audit](features/security-checks/design.md#raven-contributor-attribution).
 
 
 <a id="task-ui-tx-graph-01"></a>
@@ -3438,7 +3456,7 @@ validation are complete; the user guide includes the current dark capture.
 
 
 <a id="task-ui-qam-mer-01"></a>
-- [x] **UI-QAM-MER-01** Reuse PNM Viewer's MER in a typed core calculator,
+- [x] **UI-QAM-MER-01** Reuse RAVEN's MER in a typed core calculator,
   show separate raw/equalized estimates over every selected retained cell,
   and reduce channel/receiver QAM marker size. Numeric/reference tests, 62
   adapter tests, 54 QML checks, core/Qt Clippy and the native build pass.
@@ -3446,6 +3464,11 @@ validation are complete; the user guide includes the current dark capture.
   [Design](features/qam-mer/design.md).
 
   Requirements: [UI-QAM-MER-01](../requirements.md#ds-ui-qam-mer-01).
+  Dependencies: [shared QAM instrument](#task-ui-instr-01).
+  Implementation: [MER calculator](../../crates/ofdm/src/signal_processing/modulation/mer.rs).
+  Tests: [reference vectors](../../crates/ofdm/tests/constellation_mer.rs).
+  Acceptance: Preserve raw and equalized metrics and RAVEN attribution.
+  Evidence: [attribution audit](features/security-checks/design.md#raven-contributor-attribution).
 
 
 <a id="task-ui-input-restore-01"></a>

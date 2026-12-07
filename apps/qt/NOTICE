@@ -8,7 +8,7 @@ https://github.com/PyPNMApps/raven
 Reference checkout HEAD: 5fbd5561f3e06b73486546b5ffa520279080a5eb.
 Source was the local working tree; file hashes and adaptations are recorded in
 docs/development/features/visual-workspace/design.md, not assumed to match HEAD.
-Copyright 2026 PNM Viewer contributors. Original notices are retained.
+Copyright 2026 RAVEN contributors.
 Copyright 2026 MERLIN contributors for local adaptations and workbench components.
 
 The build/run helper is adapted from the reference's Apache-2.0 development
@@ -18,7 +18,7 @@ is not a redistributable Qt SDK bundle or an installed release package.
 
 The DPD input adapter uses RAVEN's Apache-2.0 Rust decoder, pnm 0.3.6.
 MERLIN includes the decoder under third-party/pnm at revision
-5fbd5561f3e06b73486546b5ffa520279080a5eb. Its original component license,
+5fbd5561f3e06b73486546b5ffa520279080a5eb. Its component license guide,
 NOTICE, and per-file provenance accompany the source in that directory.
 The sanitized modulation-profile demo is derived from PyPNM fixtures; see
 examples/measurements/downstream/single-channel/provenance.json and the applicable LICENSE/NOTICE files beside it.
@@ -38,7 +38,7 @@ own bounded adapter and uses shared Rust Shannon math on validated profiles.
 The Ubuntu automatic updater adapts the staging, hash verification and privilege
 boundaries of RAVEN apps/viewer/src/updates/ubuntu/{download,install}.rs
 (GPL-3.0-only), inspected from the local reference tree on 2026-11-11.
-Copyright 2026 PNM Viewer contributors; original notices are retained.
+Copyright 2026 RAVEN contributors.
 The Update chip visually follows OSCAR-UI UpgradeChip.java (Apache-2.0);
 MERLIN implements the QML presentation independently.
 

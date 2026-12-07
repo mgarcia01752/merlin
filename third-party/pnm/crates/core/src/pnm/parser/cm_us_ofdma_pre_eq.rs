@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 PNM Viewer contributors
+ * Copyright 2026 RAVEN contributors
  * SPDX-License-Identifier: Apache-2.0
  */
 //! Upstream coefficients: I27 Tables 77/78 / I13 Tables 110/111.

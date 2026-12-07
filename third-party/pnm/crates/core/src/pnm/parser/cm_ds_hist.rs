@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 PNM Viewer contributors
+ * Copyright 2026 RAVEN contributors
  * SPDX-License-Identifier: Apache-2.0
  */
 //! Histogram: I27 Table 74 / I13 Table 107; lengths are bytes.

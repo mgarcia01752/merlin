@@ -146,7 +146,7 @@ See the [task design](features/visual-workspace/design.md). The initial shell is
 Develop the workbench left to right; OFDM Channel Descriptor (OCD) is the first functional dialog.
 
 <a id="task-ui-01"></a>
-- [x] Inspect PNM Viewer Qt infrastructure read-only; select reusable components
+- [x] Inspect RAVEN Qt infrastructure read-only; select reusable components
   and record source revisions, adaptations, licenses and notices in the design.
 
   Requirements: [UI-01](../requirements.md#ds-ui-01).
@@ -796,9 +796,9 @@ Closed-loop execution/persistence: [design](features/qt-closed-loop/design.md) Â
 
 
 <a id="task-ui-dpd-view-02"></a>
-- [x] **UI-DPD-VIEW-02** Adapt the full PNM Viewer modulation view with
+- [x] **UI-DPD-VIEW-02** Adapt the full RAVEN modulation view with
   profile overlays, dB/bit loading, carrier filters/lanes and gross Profile BW.
-  [Design](features/pnm-measurement-inputs/profile-view.md#ui-dpd-view-02-full-pnm-viewer-profile-inspection).
+  [Design](features/pnm-measurement-inputs/profile-view.md#ui-dpd-view-02-full-raven-profile-inspection).
 
   Requirements: [UI-DPD-VIEW-02](../requirements.md#ds-ui-dpd-view-02).
 
@@ -947,7 +947,7 @@ Closed-loop execution/persistence: [design](features/qt-closed-loop/design.md) Â
   Requirements: [UI-RXMER-SELECT-01](../requirements.md#ds-ui-rxmer-select-01).
 
 <a id="task-ui-rxmer-anim-01"></a>
-- [x] **UI-RXMER-ANIM-01** PNM Viewer-style selected-capture animation,
+- [x] **UI-RXMER-ANIM-01** RAVEN-style selected-capture animation,
   Play/Pause/step/slider/speed, bounded original viewports and lifecycle cleanup.
   [Design](features/rxmer-selection/design.md#ui-rxmer-anim-01--animated-capture-preview).
 
@@ -1014,7 +1014,7 @@ Closed-loop execution/persistence: [design](features/qt-closed-loop/design.md) Â
 
 
 <a id="task-ui-qam-mer-01"></a>
-- [x] **UI-QAM-MER-01** Reuse PNM Viewer's MER in a typed core calculator,
+- [x] **UI-QAM-MER-01** Reuse RAVEN's MER in a typed core calculator,
   show separate raw/equalized estimates over every selected retained cell,
   and reduce channel/receiver QAM marker size. Numeric/reference tests, 62
   adapter tests, 54 QML checks, core/Qt Clippy and the native build pass.

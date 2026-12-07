@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 PNM Viewer contributors
+ * Copyright 2026 RAVEN contributors
  * SPDX-License-Identifier: Apache-2.0
  */
 //! Signed fixed-point conversion, corresponding to PyPNM pnm/lib/fixed_point_decoder.py.

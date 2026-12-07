@@ -12,8 +12,9 @@ This record accepts planning coverage only. It does not implement the new prompt
 
 The [new master prompt](../../backend-integration-master-guide.md) is preserved
 byte-for-byte, SHA-256 `3ccc608d2de2f8dc1221276ba25209e6664fd1d53cc8d7e9fbca8ffb9a778af5` (24,216 bytes), from the user attachment received
-2026-11-20. The [earlier guide](../../ofdm-ofdma-integration-guide.md) remains
-unchanged, including its pinned source revision and scientific constraints.
+2026-11-20. The [earlier guide](../../ofdm-ofdma-integration-guide.md) retains
+its pinned source revision and scientific constraints. Its upstream project
+name was updated after this review. [Original guide at the reviewed revision](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/ofdm-ofdma-integration-guide.md).
 The new guide refines API direction separation, matrix and evidence obligations;
 it does not erase established acceptance or authorize Qt/backend code in this
 preflight. Both guide texts are instruction sources; canonical docs own the

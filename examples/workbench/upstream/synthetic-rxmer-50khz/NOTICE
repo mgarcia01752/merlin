@@ -2,8 +2,8 @@ DOCSIS OFDM Channel Sim
 
 Scientific profile models, policies and initial codec adapter were extracted from
 uncommitted RAVEN work based on commit
-5fbd5561f3e06b73486546b5ffa520279080a5eb. Copied Apache-2.0 source retains its
-original PNM Viewer contributor copyright notices.
+5fbd5561f3e06b73486546b5ffa520279080a5eb. Copied Apache-2.0 source credits
+the RAVEN contributors.
 
 fec-codec uses ldpc-toolbox 0.10.1 (MIT OR Apache-2.0), corresponding to upstream
 release commit 62b02cef2df8c6a3b74843d5b4d1947715fbf78d.
@@ -118,11 +118,12 @@ source-files.json inventory. Original physical input bytes are not rewritten.
 The reusable PNM decoder and its original test/example closure are retained
 under third-party/pnm from RAVEN revision
 5fbd5561f3e06b73486546b5ffa520279080a5eb, package pnm 0.3.6, Apache-2.0.
-Copyright 2026 PNM Viewer contributors.
-Original PNM Viewer contributor copyrights and PyPNM copyrights, full license
+Copyright 2026 RAVEN contributors.
+RAVEN and PyPNM contributor copyrights, full license
 texts, NOTICE acknowledgments, source/resource provenance and MAC-sanitized test
 fixtures are preserved. The local test workspace and source/dependency ownership
-are adapted for self-contained MERLIN builds; decoder source bytes are unchanged.
+are adapted for self-contained MERLIN builds. The local copy uses the current
+RAVEN contributor name in source headers and the component license guide.
 No viewer desktop code is included. See third-party/pnm/provenance.json.
 
 Native upstream Python adapters/stubs/tests and reference examples adapt the

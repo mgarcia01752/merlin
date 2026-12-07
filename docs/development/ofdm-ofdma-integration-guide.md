@@ -359,7 +359,7 @@ Retain MERLIN's existing `pnm-input` crate.
 
 Expand it to provide appropriate downstream and upstream capture admission.
 
-Reuse the already pinned PNM Viewer Toolkit dependency where suitable.
+Reuse the already pinned RAVEN dependency where suitable.
 
 Avoid implementing a second parser for a format already correctly supported by the existing dependency.
 

@@ -739,7 +739,7 @@
       "gap": null
     },
     "qt-organization": {
-      "architecture": "docs/architecture.md#reuse-of-the-pnm-viewer-qt-framework",
+      "architecture": "docs/architecture.md#reuse-of-the-raven-qt-framework",
       "owners": [
         "apps/qt/src/main.rs",
         "apps/qt/qml/Main.qml"

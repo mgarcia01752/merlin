@@ -24,7 +24,7 @@ to this preparation:
 The existing Viewer and CaptureTree preparation at `f341906` is unchanged.
 The helper at `15d80e59a00e6fd830d4e9ae7a07cdef291dd4ee` and upstream
 branches `4f350a2`, `6b9519d` and `7a0cd0c` remain frozen. Existing Qt GPL
-notices, including the PlaybackControls PNM Viewer attribution, are preserved.
+notices, including the PlaybackControls RAVEN attribution, are preserved.
 No source is imported from another project in this unit.
 
 ## Lead-owned integration seam

@@ -9,7 +9,7 @@
     "current_pnm": {
       "version": "0.3.6",
       "revision": "5fbd5561f3e06b73486546b5ffa520279080a5eb",
-      "repository": "https://github.com/PyPNMApps/PNM-Viewer-Toolkit"
+      "repository": "https://github.com/PyPNMApps/raven"
     }
   },
   "raven": {

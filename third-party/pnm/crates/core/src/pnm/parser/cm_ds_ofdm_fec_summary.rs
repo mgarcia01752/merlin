@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 PNM Viewer contributors
+ * Copyright 2026 RAVEN contributors
  * SPDX-License-Identifier: Apache-2.0
  */
 //! FEC summary: I27 Table 71 and D.2.1.6 / I13 Table 104; no capture timestamp.

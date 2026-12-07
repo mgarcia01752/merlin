@@ -498,6 +498,8 @@ semantics explicitly rather than silently changing an opened WB's run selection.
 ## Reusing the RAVEN Qt framework
 
 Use **RAVEN** for the project name and `PyPNMApps/raven` for repository links.
+Use **RAVEN contributors** for that group's attribution in maintained headers
+and package notices. MERLIN and PyPNM keep their own names and credits.
 Preserve upstream copyright holders, license texts and literal source identifiers
 in historical evidence.
 

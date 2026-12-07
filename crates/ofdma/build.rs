@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 PNM Viewer contributors
+ * Copyright 2026 RAVEN contributors
  * Copyright 2026 DOCSIS OFDM Channel Sim contributors
  * Copyright 2026 MORGANA contributors
  * SPDX-License-Identifier: Apache-2.0

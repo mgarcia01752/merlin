@@ -97,6 +97,24 @@ and build the actual native wheel, then test its installation. All hosted
 installer variants, wheel builds and publication remain required. Fixes use a new authorized patch tag,
 preserving existing tags and the separate unmerged Qt branch.
 
+### RAVEN contributor attribution
+
+MERLIN credits the upstream contributors as RAVEN in distributed source headers,
+notices and the decoder component license guide. The contributor group, dates,
+SPDX license identifiers and PyPNM acknowledgments are preserved. The pinned
+decoder revision is still `5fbd5561f3e06b73486546b5ffa520279080a5eb`.
+For each renamed file the [source inventory](../../../../third-party/pnm/provenance.json)
+records the original SHA-256 and Git blob alongside the distributed SHA-256.
+RAVEN uses this attribution in its own [component license guide](https://github.com/PyPNMApps/raven/blob/d4b81a3b3fa5c3fd22ede83ae6d39bce8df8acc1/LICENSE).
+
+Attribution coverage for [CI-SOURCE-01](../../checklist.md#task-ci-source-01), [UI-DPD-VIEW-01](../../checklist.md#task-ui-dpd-view-01), [UI-DPD-VIEW-02](../../checklist.md#task-ui-dpd-view-02), [UI-RXMER-ANIM-01](../../checklist.md#task-ui-rxmer-anim-01), [UI-QAM-MER-01](../../checklist.md#task-ui-qam-mer-01). Earlier feature acceptance remains recorded in each task’s design.
+
+Executed: `python3 tools/development/check_sources.py` — exit 0 — verified distributed decoder hashes. All 101 renamed decoder files also matched their original pinned Git blobs after reversing the contributor rename.
+
+Executed: `git diff --exit-code -I "Copyright.*contributors" 926f62d8 -- "*.rs" "*.qml" "*.py" "*.sh" "*.h"` — exit 0 — verified that all 167 changed source files differ only in copyright headers.
+
+The CLI, desktop and Python notice collectors each packaged the component license, Apache-2.0 terms, notice and provenance inventory byte-for-byte. All five updated workbench NOTICE files matched the lengths and digests in their example inventories.
+
 ## Local validation before the patch release
 
 - All 138 selected original files are inventoried. Executable Rust, numerical

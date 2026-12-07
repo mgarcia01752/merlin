@@ -1,6 +1,6 @@
-PNM Viewer Toolkit - Component Licensing
+RAVEN - Component Licensing
 
-PNM Viewer Toolkit uses different licenses for different components. This is not a
+RAVEN uses different licenses for different components. This is not a
 choice of either license for every file.
 
 Apache License, Version 2.0 (SPDX: Apache-2.0)
@@ -27,5 +27,5 @@ Third-party dependencies, copied fixtures, reference documents and specification
 extracts retain their own licensing and terms; this notice does not relicense
 them. See NOTICE and tests/fixtures/pypnm/LICENSE and NOTICE for PyPNM material.
 
-This component split follows the original PNM Viewer bootstrap requirements,
-preserved in skills/pnm-viewer-development/references/bootstrap-guide.md.
+This component split follows the original RAVEN bootstrap requirements,
+preserved in skills/raven-development/references/bootstrap-guide.md.

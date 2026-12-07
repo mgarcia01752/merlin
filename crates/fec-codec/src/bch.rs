@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2017-2026 aff3ct
- * Copyright 2026 PNM Viewer contributors
+ * Copyright 2026 RAVEN contributors
  * Copyright 2026 DOCSIS OFDM FEC Toolkit contributors
  * SPDX-License-Identifier: Apache-2.0 AND MIT
  *

@@ -2980,6 +2980,8 @@ See the [design](development/features/workbench-examples/design.md) and
 
 ### RxMER capture actions (UI-RXMER-04)
 
+Selected-capture playback adopts RAVEN’s controls under [UI-RXMER-ANIM-01](requirements.md#ds-ui-rxmer-anim-01).
+
 The RxMER capture toolbar uses native Open file(s) and collection controls;
 demo/notch actions are removed (UI-RXMER-04). The shared Channel Estimate dialog
 retains its own demo action. Existing Rust fixture/import APIs and WB restores
@@ -3261,6 +3263,8 @@ revalidating a policy, avoiding payload copies during edits. See the
 and [source UI guide](user/source-input.md).
 
 ### Downstream profile input dialog
+
+The DPD chart and its profile overlays reuse the RAVEN presentation under [UI-DPD-VIEW-01](requirements.md#ds-ui-dpd-view-01) and [UI-DPD-VIEW-02](requirements.md#ds-ui-dpd-view-02).
 
 File and folder selection must use the operating system's native picker, without
 a Qt-rendered fallback or custom file explorer. Qt platform integration may invoke
@@ -4551,12 +4555,14 @@ native validation, installed lifecycle and publication across the configured
 targets; see the
 [hosted evidence](development/features/security-checks/design.md#patch-051-hosted-acceptance).
 
-[CI-SOURCE-01](development/checklist.md#task-ci-source-01) supplies the unchanged
+[CI-SOURCE-01](development/checklist.md#task-ci-source-01) supplies the pinned RAVEN
 PNM decoder and its licensed test closure under `third-party/pnm` for
 [REQ-CI-PNM-01](requirements.md#req-ci-pnm-01), which requires repository-owned
 application source dependencies. Consumers use local Cargo paths; source hashes and full
 licenses/notices preserve provenance. `tools/development/check_sources.py`
-verifies that closure without source caches or network access. Third-party path
+verifies that closure without source caches or network access. For files using
+RAVEN's current contributor name, the inventory distinguishes the distributed
+SHA-256 from the pinned upstream SHA-256 and Git blob. Third-party path
 dependencies remain in packaged notice inventories. Setup/build/runtime cannot
 require other project repositories, checkout paths or repository credentials.
 Normal locked registry packages and pinned local toolchains remain supported.
@@ -4749,6 +4755,8 @@ affects only distance estimates. Core windowing, simulation results and WB JSON
 are unchanged. See the [design](development/features/symbol-timing-popup/design.md).
 
 ### Nearest-point MER estimator (UI-QAM-MER-01)
+
+MERLIN’s integration of the RAVEN estimator is specified in [UI-QAM-MER-01](requirements.md#ds-ui-qam-mer-01).
 
 The Apache core `signal_processing::modulation::mer` adapts RAVEN's power
 accumulator and nearest-reference row search. Its typed `MerCalculator` and
