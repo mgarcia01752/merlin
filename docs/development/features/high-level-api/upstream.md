@@ -180,7 +180,7 @@ The upstream control constructor optionally accepts the common native token.
 | Existing/source owner | Decision / concrete destination |
 | --- | --- |
 | `bindings/python/src/{lib,controller,...}.rs` | REUSE downstream objects, conversion and engine; edit entry point/import only and add read-only cancellation query. |
-| `morgana/bindings/python/src/{capture,configuration,document,measurements,reports,simulation}.rs` | ADAPT into `bindings/python/src/upstream/`; local sibling imports and facade/input owners; no copied algorithms. |
+| [`bindings/python/src/{capture,configuration,document,measurements,reports,simulation}.rs`](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/high-level-api/upstream.md#L183) | ADAPT into `bindings/python/src/upstream/`; local sibling imports and facade/input owners; no copied algorithms. |
 | Source native error conversion | ADAPT to the existing root ApiError and shared ErrorCode; preserve upstream field/offset/legacy code as typed optional metadata. Existing downstream messages/code behavior stays the same. |
 | Source `configure_measured_json` | ADAPT: pnm-input admits/prepares the plan, then calls the accepted typed core handoff. No core capture parser is added. |
 | Source four native test files / six upstream Rust examples | ADAPT into local upstream tests and pnm-input Rust examples, with exact public imports/fixtures/schema names. Preserve assertions and independently executed Rust comparisons. |

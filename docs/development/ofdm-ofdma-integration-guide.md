@@ -2,7 +2,7 @@
 > The full user-supplied prompt is preserved below. Its phases and final
 > acceptance criteria describe intended work, not current MERLIN capability.
 > Source-backend completeness and the pinned source revision still require
-> baseline verification. The `merge-merlin-morgana` branch is already prepared;
+> baseline verification. The [integration branch](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/ofdm-ofdma-integration-guide.md#L5) branch is already prepared;
 > inspect and reuse it rather than recreating it. Saving this guide does not
 > start implementation. The current architecture and official checklist remain
 > the implementation/status owners until reviewed integration plans update them.
@@ -42,7 +42,7 @@ MERLIN is the authoritative target repository.
 
 Upstream OFDMA implementation:
 
-https://github.com/PyPNMApps/morgana
+https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/ofdm-ofdma-integration-guide.md#L45
 
 Use source commit:
 
@@ -79,19 +79,11 @@ All integration work must occur in a dedicated MERLIN branch.
 
 **Required branch name:**
 
-`merge-merlin-morgana`
+[Original integration branch](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/ofdm-ofdma-integration-guide.md#L82)
 
 Follow this sequence:
 
-```bash
-git status --short
-git fetch origin
-git switch master
-git pull --ff-only origin master
-git switch -c merge-merlin-morgana
-git branch --show-current
-git status --short
-```
+[Original command sequence](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/ofdm-ofdma-integration-guide.md#L86)
 
 These are illustrative commands; first inspect the environment and adapt safely.
 
@@ -121,10 +113,7 @@ The final MERLIN implementation must not retain that former project as a distinc
 
 The final codebase must not contain:
 
-- A `morgana` Cargo crate.
-- A `morgana-phy` Cargo crate.
-- A `morgana-ldpc` Cargo crate.
-- A `Morgana` public Rust controller.
+- Separately branded upstream controller, PHY or LDPC crates, or a separately branded public Rust controller. [Original identifiers](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/ofdm-ofdma-integration-guide.md#L124-L127).
 - A separate upstream Python distribution.
 - Python imports under the former project's name.
 - Separate upstream CLI executables retaining that name.
@@ -811,7 +800,7 @@ Do not begin source migration until the architecture is reviewed.
 
 ## Phase 1 — Branch preparation
 
-Create `merge-merlin-morgana` from MERLIN `master`.
+Create [integration branch](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/ofdm-ofdma-integration-guide.md#L814) from MERLIN `master`.
 
 Verify branch isolation.
 
@@ -933,7 +922,7 @@ The integration is complete when:
 - Required source notices remain legally compliant.
 - No Qt implementation was introduced.
 - No scientific crate depends on Qt or Python.
-- All changes remain isolated in `merge-merlin-morgana`.
+- All changes remain isolated in [integration branch](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/ofdm-ofdma-integration-guide.md#L936).
 - No changes have been merged into `master`.
 
 ---
@@ -961,7 +950,7 @@ Provide:
 
 Maintain shared numerical infrastructure, distinct PHY processing pipelines, one coherent public API family, and one MERLIN product identity.
 
-Create and use `merge-merlin-morgana` for all integration changes.
+Create and use [integration branch](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/ofdm-ofdma-integration-guide.md#L964) for all integration changes.
 
 Do not begin Qt UI implementation.
 

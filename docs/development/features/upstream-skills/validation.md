@@ -1,6 +1,6 @@
 # Upstream skill migration validation
 
-Candidate: `merge-merlin-morgana`, MERLIN baseline
+Candidate: [integration branch](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/upstream-skills/validation.md#L3), MERLIN baseline
 `c9a143465aa3302da824b404f3ae7679fd7e9eda`, reviewed 2026-11-20.
 Source: `69b38071cd3ebebc4eb96849f82b7871ab8da5ec`, identified by the
 [source inventory](source-inventory.json).
@@ -22,8 +22,8 @@ Passed on 2026-11-20 using read-only Git/file inspection and one-off Python chec
 | Pinned PHY navigation/metadata comparison | Both editions' metadata, topic map and section index match the source; no corpus/path replacement needed. |
 | Existing checklist IDs/statuses | All 275 pre-existing identified task statuses preserved; SKILL-US-01 is the only added task. |
 | Prior work | Saved prompt hash unchanged; all pre-existing development-index lines preserved. |
-| Git scope | Target HEAD/index unchanged; active branch is merge-merlin-morgana; only documentation/guidance/NOTICE/provenance paths changed. |
-| Attribution and branding | Applicable source PDE notice qualification retained exactly; new canonical references contain no source product names, workstation paths or unavailable source commands. |
+| Git scope | Target HEAD/index unchanged; active branch is the integration branch; only documentation/guidance/NOTICE/provenance paths changed. |
+| Attribution and branding | Applicable source foundation notice qualification retained exactly; new canonical references contain no source product names, workstation paths or unavailable source commands. |
 | `git diff --check` and changed-Markdown whitespace | Passed. The saved prompt is preserved byte-for-byte rather than normalized. |
 | User-requested refactor handoff rule | Added to the local Git skill; message line limits checked and Python integration guide check passed as current. No commit was executed. |
 
@@ -35,7 +35,7 @@ validation runner. These checks do not execute any illustrative science/API test
 ## Semantic review
 
 - SKILL-US-R1: reviewed all source skill entrypoints and their local ownership;
-  redundant generic skills retain MERLIN's current PDE-derived procedures, paths
+  redundant generic skills retain MERLIN's current inherited procedures, paths
   and tools rather than importing a broken sibling/template dependency chain.
 - SKILL-US-R2: a matching-dimensions LDPC candidate cannot inherit downstream
   matrices/BCH; the upstream references require independent family/source tests.
@@ -65,7 +65,7 @@ No runtime tests/builds, source-backend acceptance reruns, native platform check
 hosted CI or external interoperability are claimed. Existing downstream support
 and all unrelated checklist statuses remain unchanged.
 
-Morgana is inspected at the specified local revision without fetch or writes.
+The upstream source was inspected at the specified revision without fetch or writes.
 Source PDFs, corpora, source-private captures and rendered pages are not imported.
 Existing MERLIN reference files and caches remain in place. The prior saved master
 prompt remains intact. No commit, push, publication or source repository edit is

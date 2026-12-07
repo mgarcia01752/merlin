@@ -8,7 +8,7 @@ the [master integration guide](../../ofdm-ofdma-integration-guide.md).
 ## Baseline and permission scope
 
 MERLIN baseline: `c9a143465aa3302da824b404f3ae7679fd7e9eda` on
-`merge-merlin-morgana`, reviewed 2026-11-20. The previously saved integration
+[integration branch](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/upstream-skills/design.md#L11), reviewed 2026-11-20. The previously saved integration
 guide and its development-index link were already uncommitted and are preserved.
 No staged changes were present.
 
@@ -17,7 +17,7 @@ each completed refactor. Record that local handoff rule in the Git workflow skil
 it does not authorize executing commits or adopt the source's broader automatic
 command-after-every-section convention.
 
-Source repository: `https://github.com/PyPNMApps/morgana`, exact commit
+Source repository: [original source record](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/upstream-skills/design.md#L20), exact commit
 `69b38071cd3ebebc4eb96849f82b7871ab8da5ec`. The local source checkout was clean
 at this commit. Reads use that revision; no later commits, source checkout writes,
 fetch, build or source test execution are part of this migration.
@@ -25,17 +25,16 @@ The [source inventory](source-inventory.json) fingerprints all inspected tracked
 skill files and applicable root instructions/license/notices.
 
 The user explicitly authorized skill migration into MERLIN. Source LICENSE is
-Apache-2.0, with NOTICE identifying exceptions for PDE-derived instructional
+Apache-2.0, with NOTICE identifying exceptions for inherited instructional
 material and CableLabs specifications. This task does not assign new terms to that
-material or authorize publication. Applicable source attribution and the PDE
-caveat are retained in the root NOTICE. Source-private corpora, PDFs, captured
+material or authorize publication. The root NOTICE records MERLIN contributor attribution and applicable rights for independently sourced material. Source-private corpora, PDFs, captured
 data and rendered pages are excluded. Source-backend completion and external
 interoperability claims are not adopted as MERLIN acceptance evidence.
 
 ## Architecture and destination files
 
 Extend the existing skill owners instead of importing parallel catalogs. Generic
-PDE practices already have local owners from DEV-GUIDE-01. New detailed references
+foundation practices already have local owners from DEV-GUIDE-01. New detailed references
 hold upstream science, test and API procedures; canonical entrypoints route there
 only for applicable work. No new skill identity or discovery link is needed.
 

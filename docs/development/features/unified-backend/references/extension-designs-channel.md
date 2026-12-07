@@ -1,5 +1,5 @@
 > **Historical source reference; not MERLIN acceptance.** Preserved from
-> [the exact source document](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/extension-designs/channel.md) at `69b38071cd3ebebc4eb96849f82b7871ab8da5ec`.
+> [Original citation: the exact source document](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/extension-designs-channel.md#L2) at `69b38071cd3ebebc4eb96849f82b7871ab8da5ec`.
 > Original commands, paths, statuses and artifact names describe that source only.
 > [MERLIN architecture](../../../../architecture.md#unified-backend-integration),
 > [requirements](../../../../requirements.md) and the

@@ -1,5 +1,5 @@
 > **Historical source reference; not MERLIN acceptance.** Preserved from
-> [the exact source document](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/capture-formats/validation.md) at `69b38071cd3ebebc4eb96849f82b7871ab8da5ec`.
+> [Original citation: the exact source document](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/capture-formats-validation.md#L2) at `69b38071cd3ebebc4eb96849f82b7871ab8da5ec`.
 > Original commands, paths, statuses and artifact names describe that source only.
 > [MERLIN architecture](../../../../architecture.md#unified-backend-integration),
 > [requirements](../../../../requirements.md) and the
@@ -8,10 +8,10 @@
 
 # UCD capture format and inspection validation — 2026-11-20
 
-[Source/independent cases](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/capture-formats/design.md) ·
-[Architecture](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#upstream-configuration-capture-inspection) ·
-[Official checklist](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/checklist.md#7-complete-configuration-json-and-pnm-admission) ·
-[User guide](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/user/capture-inspection.md)
+[Original citation: Source/independent cases](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/capture-formats-validation.md#L11) ·
+[Original citation: Architecture](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/capture-formats-validation.md#L12) ·
+[Original citation: Official checklist](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/capture-formats-validation.md#L13) ·
+[Original citation: User guide](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/capture-formats-validation.md#L14)
 
 US-CONFIG-FORMAT-01 and US-CONFIG-INSPECT-01 cover the exact unfragmented
 Type51/version5 DA-through-payload envelope. Full semantic projection,
@@ -49,8 +49,8 @@ The existing optional adapter remains independent of core-only builds.
 
 | Command | Outcome |
 | --- | --- |
-| `scripts/cargo-local.sh test -p morgana --test ucd_capture --locked` | Pass, five independent source/structure/resource/lifetime cases. |
-| `scripts/cargo-local.sh run -p morgana --example inspect_ucd --locked` | Pass, actual standalone Rust consumer of both frozen byte fixtures. |
+| [original command](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/capture-formats-validation.md#L52) | Pass, five independent source/structure/resource/lifetime cases. |
+| [original command](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/capture-formats-validation.md#L53) | Pass, actual standalone Rust consumer of both frozen byte fixtures. |
 | `scripts/validate.sh` | Pass, 93 Rust tests, 5 Git-helper tests, 19 setup tests, formatting, examples/doctest targets and workspace Clippy; 24.86s. |
 | `python3 -B tools/python/check_native.py` | Pass, 11 actual native runtime tests; 45.21s including cold native rebuild. Includes paired independent Rust capture-process output, structured categories/fields/offsets and original/export lifetimes. Existing simulation/parity/control cases remain passing. |
 | `CARGO_TARGET_DIR=target/python scripts/cargo-local.sh clippy --manifest-path bindings/python/Cargo.toml --all-targets --locked -- -D warnings` | Pass, 19.90s; separate native formatting also passes. |
@@ -62,7 +62,7 @@ the admitted simulation configuration, job state, RNG or source position.
 No commit, push, publication or installer lifecycle is executed.
 
 The wheel remains a local host artifact at ignored
-`target/python-wheels/morgana_ofdma-0.1.0-cp310-cp310-linux_x86_64.whl`.
+[original wheel](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/capture-formats-validation.md#L65).
 It was rebuilt with the current inspector and tested through the actual native
 exports, rather than inferred from the earlier synthetic-backend wheel. Other
 Python/platform/source-distribution and installed behavior remain unverified.

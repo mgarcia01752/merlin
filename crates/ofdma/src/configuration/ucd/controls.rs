@@ -1,5 +1,4 @@
 /*
- * Copyright 2026 MORGANA contributors
  * Copyright 2026 MERLIN contributors
  * SPDX-License-Identifier: Apache-2.0
  * Adapted for MERLIN from revision

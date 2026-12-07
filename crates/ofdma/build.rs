@@ -1,7 +1,7 @@
 /*
  * Copyright 2026 RAVEN contributors
  * Copyright 2026 DOCSIS OFDM Channel Sim contributors
- * Copyright 2026 MORGANA contributors
+ * Copyright 2026 MERLIN contributors
  * SPDX-License-Identifier: Apache-2.0
  * Adapted for MERLIN from revision
  * 69b38071cd3ebebc4eb96849f82b7871ab8da5ec.

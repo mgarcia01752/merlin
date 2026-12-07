@@ -226,7 +226,7 @@ Received-only checkpoint `e9112eb` supplies the nine-stage RX. Adapt source
 actual source/TX/channel/RX/verifier through the typed public session now; final
 facade/common-contract convergence stays INT-RUST-01.
 
-Adapt source `crates/morgana/src/api/{error,reports,session}.rs` into OFDMA `api/`;
+Adapt source [`src/api/{error,reports,session}.rs`](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/ofdma/design.md#L229) into OFDMA `api/`;
 retain typed options/configuration, atomic configure/preview, owned complete and
 partial reports, progress/control and bounded Rust serialization. Capture-backed
 configuration methods stay absent until INT-PNM-02 supplies an adapter-safe input

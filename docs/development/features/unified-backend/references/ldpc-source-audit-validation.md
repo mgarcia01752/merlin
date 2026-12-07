@@ -1,5 +1,5 @@
 > **Historical source reference; not MERLIN acceptance.** Preserved from
-> [the exact source document](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/ldpc-source-audit/validation.md) at `69b38071cd3ebebc4eb96849f82b7871ab8da5ec`.
+> [Original citation: the exact source document](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/ldpc-source-audit-validation.md#L2) at `69b38071cd3ebebc4eb96849f82b7871ab8da5ec`.
 > Original commands, paths, statuses and artifact names describe that source only.
 > [MERLIN architecture](../../../../architecture.md#unified-backend-integration),
 > [requirements](../../../../requirements.md) and the
@@ -9,7 +9,7 @@
 # LDPC source audit and codec acceptance
 
 Date: 2026-11-20. LDPC-01 and LDPC-02 are complete in the
-[official checklist](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/checklist.md). The [design](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/ldpc-source-audit/design.md) owns the reuse
+[Original citation: official checklist](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/ldpc-source-audit-validation.md#L12). The [Original citation: design](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/ldpc-source-audit-validation.md#L12) owns the reuse
 map, independent expectations and requirement links. Baseline: `04875ac`.
 Execution: Linux x86_64, kernel 6.8.0-149-generic, Rust/Cargo 1.85.1, existing warm
 Cargo caches and unchanged dev/test profiles. No dependency or lockfile changed.
@@ -50,7 +50,7 @@ three full lifted-edge fingerprints and twenty frozen impulse parity supports.
 The standalone Rust source-reference example derives these from the independent
 transcription using inverse column displacement and polynomial rotation/XOR,
 without importing production constants, matrix construction or encoder helpers.
-The fingerprint encoding is specified in [design](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/ldpc-source-audit/design.md). It guards accidental
+The fingerprint encoding is specified in [Original citation: design](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/ldpc-source-audit-validation.md#L53). It guards accidental
 changes; it is not a cryptographic proof or an external vector set.
 
 Before correction, the long/medium source-fingerprint and frozen-impulse tests
@@ -99,14 +99,7 @@ Git/setup cases. Build caches were warm; these are local observations.
 
 Additional executed checks:
 
-```bash
-scripts/cargo-local.sh build --workspace --examples --locked
-scripts/cargo-local.sh build -p morgana-cli --locked
-scripts/cargo-local.sh run -p morgana-ldpc --locked \
-  --example ldpc-source-reference -- \
-  docs/development/local/ldpc-source-audit/source-rows.txt
-git diff --check
-```
+[Original command sequence](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/ldpc-source-audit-validation.md#L102)
 
 Regenerating from the private independent transcription and formatting with the
 pinned rustfmt reproduced the checked-in fixture byte for byte. Twelve bounded

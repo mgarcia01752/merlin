@@ -1,5 +1,5 @@
 > **Historical source reference; not MERLIN acceptance.** Preserved from
-> [the exact source document](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/us-configuration-json/coverage.md) at `69b38071cd3ebebc4eb96849f82b7871ab8da5ec`.
+> [Original citation: the exact source document](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/us-configuration-json-coverage.md#L2) at `69b38071cd3ebebc4eb96849f82b7871ab8da5ec`.
 > Original commands, paths, statuses and artifact names describe that source only.
 > [MERLIN architecture](../../../../architecture.md#unified-backend-integration),
 > [requirements](../../../../requirements.md) and the
@@ -13,7 +13,7 @@ Pinned source: **CM-SP-MULPIv3.1-I25-230419**; dependent waveform source:
 were rendered/visually inspected; the complete table prose and referenced
 §6.4.3.3–4, §10.5.1, Annex C.1.5.1.11/12 and C.1.3.1.16 were reviewed.
 The original PHY rendering and independent numerical cases are recorded in the
-[backend validation](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/backend-stages/validation.md). Private corpora are not shipped.
+[Original citation: backend validation](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/us-configuration-json-coverage.md#L16). Private corpora are not shipped.
 
 This matrix has **108 atomic field/row dispositions**, covering every Table28
 and Table29 row, applicable fixed fields, MAP/P-MAP and declared assignment scope.
@@ -25,7 +25,7 @@ No unresolved row is hidden in an extension blob. Reserved values reject.
 
 All pointers are JSON pointers with `*` for array items. Rust owner paths are
 relative to `crates/phy/src/configuration/`; fixture functions are in
-`crates/morgana/tests/configuration_json.rs` unless a JSON example is named.
+[`tests/configuration_json.rs`](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/us-configuration-json-coverage.md#L28) unless a JSON example is named.
 Required source fields have no guessed defaults. Optional controls retain
 omission/null as None; ranging-required absence means source value0. Source
 control metadata stays in the complete generic document, including unused presets;
@@ -144,7 +144,7 @@ it is never reinterpreted as TX truth or silently executed as a MAC procedure.
 
 ## Additional model and execution boundaries
 
-- Schema/header: `morgana.us-configuration`, version1, named preset inventory and
+- Schema/header: [original schema identifier](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/us-configuration-json-coverage.md#L147), version1, named preset inventory and
   explicit selection. Vendor template IDs (including224) are optional provenance.
 - PHY bandwidth is an explicit geometry input, not an invented MULPI TLV.
   Encompassed span, all CP/RP enums, numerology-dependent frame limits and
@@ -167,12 +167,12 @@ it is never reinterpreted as TX truth or silently executed as a MAC procedure.
 
 ## Structural schema and runtime acceptance
 
-The [schema](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/schemas/us-configuration-v1.schema.json) rejects unknown
+The [Original citation: schema](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/us-configuration-json-coverage.md#L170) rejects unknown
 structural fields and records types/enums/counts. Source conditional rules,
 reserved masks, band mapping, assignment, budgets and executable support remain
 authoritative in Rust. Fixtures exercise every represented control in a roundtrip,
 with independent boundary/enum mutations and real Rust/native load/run parity.
-See [examples](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/examples/configuration/README.md).
+See [Original citation: examples](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/us-configuration-json-coverage.md#L175).
 
 The generic source configuration is distinct from binary UCD/MAP capture support,
 PNM observations and result schemas. Capture-format tasks remain separately pending.

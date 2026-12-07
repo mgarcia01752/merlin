@@ -9,7 +9,7 @@ create a second architecture, requirements baseline or completion checklist.
 
 ## Baseline and scope
 
-Reviewed branch `merge-merlin-morgana`, clean commit `343b07d9209dc10f3c21d80ae2222a60432f684a`.
+Reviewed branch [integration branch](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/feature-documentation-plan.md#L12), clean commit `343b07d9209dc10f3c21d80ae2222a60432f684a`.
 The baseline has **170 feature files: 164 Markdown and six JSON**, including the
 feature index. The full [machine-readable inventory](feature-documentation-inventory.json) records each exact existing/proposed path,
 disposition, SHA-256, owner, requirement/task/architecture references, evidence,

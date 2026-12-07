@@ -10,8 +10,7 @@ This record accepts planning coverage only. It does not implement the new prompt
 
 ## Instruction source and current baseline
 
-The [new master prompt](../../backend-integration-master-guide.md) is preserved
-byte-for-byte, SHA-256 `3ccc608d2de2f8dc1221276ba25209e6664fd1d53cc8d7e9fbca8ffb9a778af5` (24,216 bytes), from the user attachment received
+The [original master prompt](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/backend-integration-master-guide.md) is preserved at its reviewed revision. The [current copy](../../backend-integration-master-guide.md) links to the original branch instruction. Original SHA-256 `3ccc608d2de2f8dc1221276ba25209e6664fd1d53cc8d7e9fbca8ffb9a778af5` (24,216 bytes), from the user attachment received
 2026-11-20. The [earlier guide](../../ofdm-ofdma-integration-guide.md) retains
 its pinned source revision and scientific constraints. Its upstream project
 name was updated after this review. [Original guide at the reviewed revision](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/ofdm-ofdma-integration-guide.md).
@@ -20,7 +19,7 @@ it does not erase established acceptance or authorize Qt/backend code in this
 preflight. Both guide texts are instruction sources; canonical docs own the
 reconciled design, obligations and status.
 
-Inspected branch: `merge-merlin-morgana`, initially clean worktree/index at
+Inspected branch: [integration branch](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/master-prompt-review.md#L22), initially clean worktree/index at
 `402106f0b85605e38dbc1aa755b3799e6939b024`. No reset/rebase/branch recreation,
 commit/push/release, dependency fetch or source-repository modification is part
 of this review. Historical source revision remains

@@ -1877,8 +1877,7 @@ sibling checkout, source-access credential or warm Git dependency cache.
 The imported PNM source/tests/resources MUST preserve original bytes, copyrights,
 licenses, notices and source provenance, subject to the recorded README adaptations
 and the approved RAVEN name update in source headers and the component license guide.
-Revision: The contributor rename requires retaining both original and distributed hashes. Scientific behavior
-and public contracts MUST remain unchanged. Ordinary locked registry dependencies
+Revision: Retain original and distributed hashes for the RAVEN contributor rename. Packaged upstream and downstream MERLIN code credits the same MERLIN contributors. Scientific behavior and public contracts MUST remain unchanged. Ordinary locked registry dependencies
 and pinned local toolchains remain supported.
 Owner: [shared CI architecture](architecture.md#shared-master-and-release-validation-ci-consolidate-01).
 Delivery: [CI-SOURCE-01](development/checklist.md#task-ci-source-01). Decoder refresh and consumer acceptance also apply this requirement under [RAVEN-RXMER-02](development/checklist.md#task-raven-rxmer-02) and [RAVEN-RXMER-04](development/checklist.md#task-raven-rxmer-04).
@@ -2707,7 +2706,7 @@ and opt-in known cache/environment scopes, refuse tracked/source/Git metadata,
 protected artifacts, redirected paths and active targets, preserve Cargo profile
 executable files and accepted work, and verify state after apply. It MUST record removals,
 skips and partial failures honestly; report paths MUST never overwrite existing
-files. It MUST work without MERLIN/PDE imports or privilege escalation and state
+files. It MUST work without importing MERLIN or any other project or privilege escalation and state
 its Linux/process-visibility and concurrent-writer limitations explicitly.
 Architecture: [cleanup owner](architecture.md#guarded-development-disk-cleanup).
 Tasks: [MAINT-CLEAN-01](development/checklist.md#task-maint-clean-01),

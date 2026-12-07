@@ -1,5 +1,5 @@
 > **Historical source reference; not MERLIN acceptance.** Preserved from
-> [the exact source document](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/foundation/validation.md) at `69b38071cd3ebebc4eb96849f82b7871ab8da5ec`.
+> [Original citation: the exact source document](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/foundation-validation.md#L2) at `69b38071cd3ebebc4eb96849f82b7871ab8da5ec`.
 > Original commands, paths, statuses and artifact names describe that source only.
 > [MERLIN architecture](../../../../architecture.md#unified-backend-integration),
 > [requirements](../../../../requirements.md) and the
@@ -9,7 +9,7 @@
 # Foundation checkpoint validation
 
 Historical checkpoint record. The 2026-11-20
-[all-family audit and codec acceptance](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/ldpc-source-audit/validation.md)
+[Original citation: all-family audit and codec acceptance](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/foundation-validation.md#L12)
 supersedes the source-table gap and paused-implementation status below.
 
 Date: 2026-11-19. Scope: preserve existing code, adopt skills/instructions and
@@ -40,11 +40,11 @@ independent source transcription check. The complete LDPC milestone is unfinishe
 Pinned PHY3.1 pp56–57 were inspected visually. PHY4.0 FEC delegation was checked
 in extracted text only. No externally produced reference vectors, full OFDMA
 waveform, native Python, hosted CI, cross-platform execution, installed lifecycle
-or published package validation is claimed. PDE instructional redistribution
+or published package validation is claimed. foundation instructional redistribution
 terms and complete dependency/package notice inventories remain publication gaps.
 
-MERLIN's source checkout remains clean. PDE contains pre-existing unrelated
+MERLIN's source checkout remains clean. The source checkout contains pre-existing unrelated
 working-tree edits; the selected Git-workflow source instructions are working-tree
 material above the recorded base revision. File hashes in the adoption manifest
 identify the exact inspected inputs; uncommitted authorship is not inferred.
-No PDE source files or index entries were changed by this task.
+No foundation source files or index entries were changed by this task.

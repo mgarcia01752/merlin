@@ -9,7 +9,7 @@ may already satisfy it; report that rather than inventing an API or refactor.
 
 Work in RAVEN only. Read its AGENTS.md and applicable parser/API/scientific
 testing/Git skills. Preserve staged, unstaged and untracked work. Do not edit
-MERLIN, PDE or another repository, and do not reset branches or move tags.
+MERLIN or any other repository, and do not reset branches or move tags.
 
 The consumer is MERLIN's existing Rust/Python/Qt application. MERLIN will adopt
 RAVEN's upstream PNM decoder as authoritative. It will retain its own wrappers,

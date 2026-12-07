@@ -1,4 +1,5 @@
 {
+  "archived_record_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/high-level-api/operation-matrix.json",
   "schema_version": 1,
   "authority": "This is the complete per-operation row data for compatibility-matrix.md; docs/development/checklist.md alone owns delivery completion.",
   "scope": "Complete per-operation Rust and installed native Python rows, including aliases, macro-expanded methods, language-specific constructors, fields and constants. Named regressions establish their declared owner scope; metadata alone is not scientific execution.",
@@ -81701,9 +81702,9 @@
     ]
   },
   "source_native_declaration_origin": {
-    "repository": "https://github.com/PyPNMApps/morgana",
+    "original_repository_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/high-level-api/operation-matrix.json#L81704",
     "revision": "69b38071cd3ebebc4eb96849f82b7871ab8da5ec",
-    "path": "bindings/python/python/morgana/__init__.pyi",
+    "original_path_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/high-level-api/operation-matrix.json#L81706",
     "sha256": "e8bad9f2ed62f7bbe06b2658ad6fd28fafcf63a1c373fe371516c8c236646265",
     "scope": "Retained exact source stub provenance; actual native signatures above supersede planning declarations."
   },

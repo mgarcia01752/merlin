@@ -2,7 +2,7 @@
 
 The user requests a generic reusable version of the successful manual cleanup.
 The implementation is a standalone Python 3.10+ standard-library tool for Linux Git checkouts;
-no hardcoded project roots, workstation paths, PDE dependency, installation or privilege
+no hardcoded project roots, workstation paths, sibling-checkout dependency, installation or privilege
 escalation. Unrelated existing planning and implementation work remains preserved.
 
 ## Architecture and reuse
@@ -133,3 +133,5 @@ The production tool continues to check the host process inventory before deletio
 Executed: `python3 -m unittest discover -s tools/development/tests -p 'test_*.py'` — exit 0 — 57 tests passed.
 See [REQ-MAINT-CLEAN-01](../../../requirements.md#req-maint-clean-01) and
 [MAINT-CLEAN-01](../../checklist.md#task-maint-clean-01).
+
+Executed: `python3 tools/maintenance/disk_cleanup.py --help` — exit 0 — verified that the standalone command loads and displays its options.

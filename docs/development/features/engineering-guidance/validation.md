@@ -1,8 +1,8 @@
 # Engineering guidance validation
 
 Scope: [DEV-GUIDE-01 design and requirements](design.md), MERLIN branch
-`merge-merlin-morgana`, baseline `096d5a476194d4f2e016863d723b225257bb6037`.
-Source: the [fingerprinted PDE working-tree candidate](source-inventory.json),
+[integration branch](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/engineering-guidance/validation.md#L4), baseline `096d5a476194d4f2e016863d723b225257bb6037`.
+Source: the [fingerprinted foundation working-tree candidate](source-inventory.json),
 reviewed 2026-11-20. This record covers documentation and discovery only.
 
 ## Checks
@@ -17,12 +17,12 @@ Passed on 2026-11-20:
 | One-off added-link validation, checking destination files and Markdown heading fragments | All 72 added local file/fragment links resolved across 15 affected Markdown files. Existing unrelated links were outside this check. |
 | Relative discovery-link checks against canonical skill folders | All 24 links resolved correctly, including the 4 new links. |
 | Skill creator `scripts/quick_validate.py` against each canonical `skills/*` folder | All 12 skills passed metadata validation. This is structural validation, not runtime behavior evidence. |
-| Source inventory SHA-256 and Git state comparison | All 29 selected PDE file hashes, source HEAD and status fingerprint matched the reviewed candidate. |
+| Source inventory SHA-256 and Git state comparison | All 29 selected foundation file hashes, source HEAD and status fingerprint matched the reviewed candidate. |
 | Candidate scope and Git-state checks | Documentation/skill Markdown, source-identity JSON and relative discovery links only; index empty, baseline HEAD/master unchanged, active branch correct. |
 
 The one-off checks ran with `python3` from the MERLIN root, using read-only Git,
 filesystem, link and hash inspection. No validator, installer or test suite from
-PDE was executed. No new executable tooling was added to MERLIN.
+foundation was executed. No new executable tooling was added to MERLIN.
 
 ## Semantic review
 
@@ -37,7 +37,7 @@ PDE was executed. No new executable tooling was added to MERLIN.
   reset or inferred authorship. The evidence reference preserves unknown/offline
   source status and distinguishes local, native and hosted claims.
 - GUIDE-R4: checked the new skills' local resource links and canonical catalog;
-  no required PDE helper/template path or absolute discovery link was introduced.
+  no required foundation helper/template path or absolute discovery link was introduced.
 - GUIDE-R5: retained the dirty-candidate label and explicit lack of remote freshness
   verification; selected contents/state were rechecked before handoff.
 
@@ -51,7 +51,7 @@ tasks retain their prior status.
 No Rust or Qt implementation, dependency, schema, helper, package or workflow
 changed. Simulation tests, Qt builds, installation, native platform behavior,
 hosted CI and hardware interoperability were not exercised by this task.
-The PDE checkout was read locally; latest remote/publication status was not
+The foundation checkout was read locally; latest remote/publication status was not
 checked. No commit, push or merge is part of this adoption.
 
 ## December 1 checklist reconciliation

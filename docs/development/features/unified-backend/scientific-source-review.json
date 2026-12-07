@@ -1,7 +1,8 @@
 {
+  "archived_record_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/scientific-source-review.json",
   "source_revision": "69b38071cd3ebebc4eb96849f82b7871ab8da5ec",
   "merlin_baseline": "9007feaf231f8f1b331baf6f7559efce89516f54",
-  "scope": "Scientific Rust code, existing attributed QAM resources and authored test fixtures only. Exclude engineering/PDE material, specification corpora, real captures, source Cargo locks, obsolete product wrappers and installers.",
+  "scope": "Scientific Rust code, existing attributed QAM resources and authored test fixtures only. Exclude engineering guidance, specification corpora, real captures, source Cargo locks, obsolete product wrappers and installers.",
   "files": [
     {
       "source": "crates/ldpc/Cargo.toml",
@@ -1201,7 +1202,7 @@
       "notice": "Preserve original copyright/SPDX and root/scoped QAM notices; record modifications."
     },
     {
-      "source": "crates/morgana/Cargo.toml",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/scientific-source-review.json#L1204",
       "sha256": "1c87ac87d20e69e11505cbc0fe8c512d128d986877992849236433d9fb65a732",
       "license": "Apache-2.0",
       "decision": "ADAPT",
@@ -1212,7 +1213,7 @@
       "notice": "Preserve original copyright/SPDX and root/scoped QAM notices; record modifications."
     },
     {
-      "source": "crates/morgana/examples/inspect_rxmer.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/scientific-source-review.json#L1215",
       "sha256": "3d5b6a75d95cff94ce96b477889300806b94549d939002cb4ec84ee0e03be795",
       "license": "Apache-2.0",
       "decision": "ADAPT",
@@ -1223,7 +1224,7 @@
       "notice": "Preserve original copyright/SPDX and root/scoped QAM notices; record modifications."
     },
     {
-      "source": "crates/morgana/examples/inspect_ucd.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/scientific-source-review.json#L1226",
       "sha256": "1a5ad8eb7ac03f31cca7b5815c428b2b5647bd203367f9d284cdf4ccc734e64e",
       "license": "Apache-2.0",
       "decision": "ADAPT",
@@ -1234,7 +1235,7 @@
       "notice": "Preserve original copyright/SPDX and root/scoped QAM notices; record modifications."
     },
     {
-      "source": "crates/morgana/examples/ldpc_loop.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/scientific-source-review.json#L1237",
       "sha256": "8877036fcd317eef28b34643c88d175ff821d82d0f697faa30b7c0e9d5f64dee",
       "license": "Apache-2.0",
       "decision": "ADAPT",
@@ -1245,7 +1246,7 @@
       "notice": "Preserve original copyright/SPDX and root/scoped QAM notices; record modifications."
     },
     {
-      "source": "crates/morgana/examples/upstream_captures.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/scientific-source-review.json#L1248",
       "sha256": "7463d86c3b8770bcc39c07d0bb3ced6be766cf471f2f08fc86ffa9af7748b169",
       "license": "Apache-2.0",
       "decision": "ADAPT",
@@ -1256,7 +1257,7 @@
       "notice": "Preserve original copyright/SPDX and root/scoped QAM notices; record modifications."
     },
     {
-      "source": "crates/morgana/examples/upstream_document.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/scientific-source-review.json#L1259",
       "sha256": "7312bf6e0823f97382d64adb29d27cdbabd82a19c09cd1a420d0ad6a1f619da6",
       "license": "Apache-2.0",
       "decision": "ADAPT",
@@ -1267,7 +1268,7 @@
       "notice": "Preserve original copyright/SPDX and root/scoped QAM notices; record modifications."
     },
     {
-      "source": "crates/morgana/examples/upstream_loop.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/scientific-source-review.json#L1270",
       "sha256": "0ce97739858a70f9848b26d835de754fd5a40284cfcc478f578d9f972689bc48",
       "license": "Apache-2.0",
       "decision": "ADAPT",
@@ -1278,7 +1279,7 @@
       "notice": "Preserve original copyright/SPDX and root/scoped QAM notices; record modifications."
     },
     {
-      "source": "crates/morgana/examples/upstream_measurements.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/scientific-source-review.json#L1281",
       "sha256": "d5bfbfd6e9706730529722c3a7cae6bc4b0720243684b785d2fb484874463605",
       "license": "Apache-2.0",
       "decision": "ADAPT",
@@ -1289,7 +1290,7 @@
       "notice": "Preserve original copyright/SPDX and root/scoped QAM notices; record modifications."
     },
     {
-      "source": "crates/morgana/src/api/error.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/scientific-source-review.json#L1292",
       "sha256": "ab13b68c431a8fdf94354dec9e1e65efe98576f35a284b151ba7651a815a8e71",
       "license": "Apache-2.0",
       "decision": "ADAPT",
@@ -1300,7 +1301,7 @@
       "notice": "Preserve original copyright/SPDX and root/scoped QAM notices; record modifications."
     },
     {
-      "source": "crates/morgana/src/api/mod.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/scientific-source-review.json#L1303",
       "sha256": "e7a0af5bf46f597b9b66dd8cdbe139915778cce7f6f4240f9bd55192750a06e5",
       "license": "Apache-2.0",
       "decision": "ADAPT",
@@ -1311,7 +1312,7 @@
       "notice": "Preserve original copyright/SPDX and root/scoped QAM notices; record modifications."
     },
     {
-      "source": "crates/morgana/src/api/reports.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/scientific-source-review.json#L1314",
       "sha256": "49ceb68dd7acc9441c66d29e234e652233cb5ac0b095049c54748527eff1920a",
       "license": "Apache-2.0",
       "decision": "ADAPT",
@@ -1322,7 +1323,7 @@
       "notice": "Preserve original copyright/SPDX and root/scoped QAM notices; record modifications."
     },
     {
-      "source": "crates/morgana/src/api/session.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/scientific-source-review.json#L1325",
       "sha256": "724f5bb53989a7ffd0abb7d6ad8b7721aaebebfd5cc3d668fd8d6d8d55842aa7",
       "license": "Apache-2.0",
       "decision": "ADAPT",
@@ -1333,7 +1334,7 @@
       "notice": "Preserve original copyright/SPDX and root/scoped QAM notices; record modifications."
     },
     {
-      "source": "crates/morgana/src/inputs/measured.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/scientific-source-review.json#L1336",
       "sha256": "48c9aa526bef37f726ca054f665dcfcdc92a3cddb6e5f171f300e6399a2be583",
       "license": "Apache-2.0",
       "decision": "ADAPT",
@@ -1344,7 +1345,7 @@
       "notice": "Preserve original copyright/SPDX and root/scoped QAM notices; record modifications."
     },
     {
-      "source": "crates/morgana/src/inputs/mod.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/scientific-source-review.json#L1347",
       "sha256": "ff54ce334702fc79094acf5bf51086757bff6b26b2d629298417d3d275320e1e",
       "license": "Apache-2.0",
       "decision": "ADAPT",
@@ -1355,7 +1356,7 @@
       "notice": "Preserve original copyright/SPDX and root/scoped QAM notices; record modifications."
     },
     {
-      "source": "crates/morgana/src/inputs/pre_eq.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/scientific-source-review.json#L1358",
       "sha256": "a7e9bcdb7b5edf97d8b527d7579dc7150df4918f76e25da8c18c4176e5833b46",
       "license": "Apache-2.0",
       "decision": "ADAPT",
@@ -1366,7 +1367,7 @@
       "notice": "Preserve original copyright/SPDX and root/scoped QAM notices; record modifications."
     },
     {
-      "source": "crates/morgana/src/inputs/rxmer.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/scientific-source-review.json#L1369",
       "sha256": "ddb782a537fa1ae73638dd6407ca24742c1d6d16f0965f9dcc8f44a6cb1ad1e4",
       "license": "Apache-2.0",
       "decision": "ADAPT",
@@ -1377,7 +1378,7 @@
       "notice": "Preserve original copyright/SPDX and root/scoped QAM notices; record modifications."
     },
     {
-      "source": "crates/morgana/src/inputs/synthetic.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/scientific-source-review.json#L1380",
       "sha256": "f24050ec7ad918f83f829a66f24b4ecdb0f552165dd15fa46b726af8b691b958",
       "license": "Apache-2.0",
       "decision": "ADAPT",
@@ -1388,7 +1389,7 @@
       "notice": "Preserve original copyright/SPDX and root/scoped QAM notices; record modifications."
     },
     {
-      "source": "crates/morgana/src/inputs/ucd.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/scientific-source-review.json#L1391",
       "sha256": "2c4cd05d12ed96c3f22fa8b74446903084cbce37f14df46ab9f95149a7b1e1e1",
       "license": "Apache-2.0",
       "decision": "ADAPT",
@@ -1399,7 +1400,7 @@
       "notice": "Preserve original copyright/SPDX and root/scoped QAM notices; record modifications."
     },
     {
-      "source": "crates/morgana/src/inputs/ucd_projection.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/scientific-source-review.json#L1402",
       "sha256": "9f1b485223e1947fe349867379d73f525a79fbcb81d07162043fd3dfc6a99083",
       "license": "Apache-2.0",
       "decision": "ADAPT",
@@ -1410,7 +1411,7 @@
       "notice": "Preserve original copyright/SPDX and root/scoped QAM notices; record modifications."
     },
     {
-      "source": "crates/morgana/src/inputs/us_configuration.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/scientific-source-review.json#L1413",
       "sha256": "551e249883f595c64e3f3fa85b98f8cdc49d8dc731c48127e78b121aac0f4171",
       "license": "Apache-2.0",
       "decision": "ADAPT",
@@ -1421,7 +1422,7 @@
       "notice": "Preserve original copyright/SPDX and root/scoped QAM notices; record modifications."
     },
     {
-      "source": "crates/morgana/src/lib.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/scientific-source-review.json#L1424",
       "sha256": "c9f57a72a68bfe3ac411b682f2b7e6b2f785ab75e00bd39b8ebdab7615b0ea18",
       "license": "Apache-2.0",
       "decision": "REUSE",
@@ -1432,7 +1433,7 @@
       "notice": "Preserve original copyright/SPDX and root/scoped QAM notices; record modifications."
     },
     {
-      "source": "crates/morgana/src/report.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/scientific-source-review.json#L1435",
       "sha256": "5b270d67a61186d875c63a071375e4321412d5911aca61e8e2729e4138f04745",
       "license": "Apache-2.0",
       "decision": "ADAPT",
@@ -1443,7 +1444,7 @@
       "notice": "Preserve original copyright/SPDX and root/scoped QAM notices; record modifications."
     },
     {
-      "source": "crates/morgana/tests/configuration_json.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/scientific-source-review.json#L1446",
       "sha256": "1e4ea0b6038ae4b9eb3ddee411f8a797c44dd036545adeb7edc2b137451d6328",
       "license": "Apache-2.0",
       "decision": "ADAPT",
@@ -1454,7 +1455,7 @@
       "notice": "Preserve original copyright/SPDX and root/scoped QAM notices; record modifications."
     },
     {
-      "source": "crates/morgana/tests/experiment.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/scientific-source-review.json#L1457",
       "sha256": "ed073bc07b9731e0e4c6acb74aea6271e7555e2d96ed0ff9dbdcb67b10bd69c5",
       "license": "Apache-2.0",
       "decision": "ADAPT",
@@ -1465,7 +1466,7 @@
       "notice": "Preserve original copyright/SPDX and root/scoped QAM notices; record modifications."
     },
     {
-      "source": "crates/morgana/tests/measured_experiment.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/scientific-source-review.json#L1468",
       "sha256": "7f7355a43410b4385705ce371bf4817a247d0d04984c56e6a9a6da818509b8e2",
       "license": "Apache-2.0",
       "decision": "ADAPT",
@@ -1476,7 +1477,7 @@
       "notice": "Preserve original copyright/SPDX and root/scoped QAM notices; record modifications."
     },
     {
-      "source": "crates/morgana/tests/pre_eq_capture.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/scientific-source-review.json#L1479",
       "sha256": "69a24102dde88e8ae30eba52e6afaa9d6048a482c564e5cea88d2de21a634478",
       "license": "Apache-2.0",
       "decision": "ADAPT",
@@ -1487,7 +1488,7 @@
       "notice": "Preserve original copyright/SPDX and root/scoped QAM notices; record modifications."
     },
     {
-      "source": "crates/morgana/tests/rxmer_capture.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/scientific-source-review.json#L1490",
       "sha256": "21a42536e663c92b57d3451e7981ea5808e819aa68de231c20081f4a460cb880",
       "license": "Apache-2.0",
       "decision": "ADAPT",
@@ -1498,7 +1499,7 @@
       "notice": "Preserve original copyright/SPDX and root/scoped QAM notices; record modifications."
     },
     {
-      "source": "crates/morgana/tests/ucd_capture.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/scientific-source-review.json#L1501",
       "sha256": "3506336ebc4db1894265f3efc28428edc4537bfb56db555ef58147c54e4b9beb",
       "license": "Apache-2.0",
       "decision": "ADAPT",
@@ -1728,25 +1729,25 @@
         "source": "registry+https://github.com/rust-lang/crates.io-index"
       },
       {
-        "name": "morgana",
+        "name": "upstream OFDMA",
         "version": "0.1.0",
         "license": "Apache-2.0",
         "source": null
       },
       {
-        "name": "morgana-cli",
+        "name": "upstream OFDMA-cli",
         "version": "0.1.0",
         "license": "Apache-2.0",
         "source": null
       },
       {
-        "name": "morgana-ldpc",
+        "name": "upstream OFDMA-ldpc",
         "version": "0.1.0",
         "license": "Apache-2.0",
         "source": null
       },
       {
-        "name": "morgana-phy",
+        "name": "upstream OFDMA-phy",
         "version": "0.1.0",
         "license": "Apache-2.0",
         "source": null

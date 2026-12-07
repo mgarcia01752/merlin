@@ -1,4 +1,5 @@
 {
+  "archived_record_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json",
   "source_revision": "69b38071cd3ebebc4eb96849f82b7871ab8da5ec",
   "merlin_baseline": "fa26de619b5d28a442c42e46ad1ed19262a9d08a",
   "source_checkout": "read-only; clean at exact pinned source revision",
@@ -1561,7 +1562,7 @@
     {
       "source_id": "FOUNDATION-01",
       "source_checked": true,
-      "summary": "Inspect PDE and record selective adoption decisions.<br>",
+      "summary": "Inspect foundation and record selective adoption decisions.<br>",
       "destination": "INT-TOOLS-01",
       "status_transfer": false
     },
@@ -1825,9 +1826,9 @@
       "classification": "Adapt",
       "destination": "docs/architecture.md#unified-backend-integration",
       "rationale": "Adapt technical ownership and scope into canonical MERLIN integration records.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L1828",
       "headings": [
-        "MORGANA architecture",
+        "upstream OFDMA architecture",
         "Checkpoint and target overview",
         "Measured capture admission",
         "Accepted backend delivery decisions",
@@ -1891,7 +1892,7 @@
       "classification": "Adapt",
       "destination": "docs/architecture.md#unified-backend-integration",
       "rationale": "Adapt technical ownership and scope into canonical MERLIN integration records.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/README.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L1894",
       "headings": [
         "Development"
       ]
@@ -1901,8 +1902,8 @@
       "sha256": "12f3e7cc62ddf24be78d452b15657568168f45ac66ad1991ac37ea2bb33050c2",
       "classification": "Exclude",
       "destination": "skills/development-workflow/SKILL.md",
-      "rationale": "Redundant source repository workflow/paths/status; retain MERLIN-specific PDE, setup, Git, cache and delivery policy. Original remains pinned and is not deleted.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/build.md",
+      "rationale": "Redundant source repository workflow/paths/status; retain MERLIN-specific foundation, setup, Git, cache and delivery policy. Original remains pinned and is not deleted.",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L1905",
       "headings": [
         "Build and validation"
       ]
@@ -1913,7 +1914,7 @@
       "classification": "Adapt",
       "destination": "docs/development/checklist.md#unified-backend-integration",
       "rationale": "Every source task maps to a local gate/deferred decision; source checkmarks do not transfer.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/checklist.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L1916",
       "headings": [
         "Official software development checklist",
         "How to use this checklist",
@@ -1937,7 +1938,7 @@
       "classification": "Adapt",
       "destination": "docs/architecture.md#unified-backend-integration",
       "rationale": "Adapt technical ownership and scope into canonical MERLIN integration records.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/backend-delivery/design.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L1940",
       "headings": [
         "Accepted backend delivery plan",
         "Accepted decisions and traceability",
@@ -1953,7 +1954,7 @@
       "classification": "Adapt",
       "destination": "docs/architecture.md#unified-backend-integration",
       "rationale": "Adapt technical ownership and scope into canonical MERLIN integration records.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/backend-stages/design.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L1956",
       "headings": [
         "Backend stage implementation",
         "First shared contracts and independent cases",
@@ -1972,7 +1973,7 @@
       "classification": "Retain",
       "destination": "docs/development/features/unified-backend/references/backend-stages-validation.md",
       "rationale": "Preserve full historical source evidence, field coverage or deferred design, explicitly without MERLIN runtime acceptance.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/backend-stages/validation.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L1975",
       "headings": [
         "Backend stage validation \u2014 2026-11-20",
         "Actual implementation and independent evidence",
@@ -1986,7 +1987,7 @@
       "classification": "Adapt",
       "destination": "docs/architecture.md#unified-pnm-and-capture-admission",
       "rationale": "Adapt technical ownership and scope into canonical MERLIN integration records.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/capture-formats/design.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L1989",
       "headings": [
         "Upstream capture format verification and UCD inspection",
         "Source and envelope decision",
@@ -2000,7 +2001,7 @@
       "classification": "Retain",
       "destination": "docs/development/features/unified-backend/references/capture-formats-validation.md",
       "rationale": "Preserve full historical source evidence, field coverage or deferred design, explicitly without MERLIN runtime acceptance.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/capture-formats/validation.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2003",
       "headings": [
         "UCD capture format and inspection validation \u2014 2026-11-20",
         "Source and independent acceptance",
@@ -2013,7 +2014,7 @@
       "classification": "Adapt",
       "destination": "docs/architecture.md#unified-backend-integration",
       "rationale": "Adapt technical ownership and scope into canonical MERLIN integration records.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/channel-simulator/design.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2016",
       "headings": [
         "Channel Simulator stages and RxMER input",
         "Requirements",
@@ -2029,7 +2030,7 @@
       "classification": "Adapt",
       "destination": "docs/architecture.md#unified-backend-integration",
       "rationale": "Adapt technical ownership and scope into canonical MERLIN integration records.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/cm-us-tx/design.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2032",
       "headings": [
         "CM-US-TX block and stage design",
         "Requirements and ownership",
@@ -2044,7 +2045,7 @@
       "classification": "Adapt",
       "destination": "docs/architecture.md#unified-backend-integration",
       "rationale": "Adapt technical ownership and scope into canonical MERLIN integration records.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/cmts-us-rx/design.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2047",
       "headings": [
         "CMTS-US-RX block and stage design",
         "Requirements",
@@ -2062,8 +2063,8 @@
       "sha256": "0b5e7b7a4dddccb7eb241c804bf7a8eb5a1b07b691ee93d00c187bdfae3e0aa2",
       "classification": "Exclude",
       "destination": "skills/development-workflow/SKILL.md",
-      "rationale": "Redundant source repository workflow/paths/status; retain MERLIN-specific PDE, setup, Git, cache and delivery policy. Original remains pinned and is not deleted.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/code-layout/design.md",
+      "rationale": "Redundant source repository workflow/paths/status; retain MERLIN-specific foundation, setup, Git, cache and delivery policy. Original remains pinned and is not deleted.",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2066",
       "headings": [
         "Planned code layout per architecture section",
         "Requirements and design",
@@ -2076,7 +2077,7 @@
       "classification": "Adapt",
       "destination": "docs/architecture.md#unified-backend-integration",
       "rationale": "Adapt technical ownership and scope into canonical MERLIN integration records.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/development-setup/design.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2079",
       "headings": [
         "Development setup",
         "SETUP-01: Requirements",
@@ -2092,7 +2093,7 @@
       "classification": "Retain",
       "destination": "docs/development/features/unified-backend/references/extension-designs-channel.md",
       "rationale": "Preserve full historical source evidence, field coverage or deferred design, explicitly without MERLIN runtime acceptance.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/extension-designs/channel.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2095",
       "headings": [
         "Wider channel and composition design",
         "Owners and source decisions",
@@ -2108,7 +2109,7 @@
       "classification": "Retain",
       "destination": "docs/development/features/unified-backend/references/extension-designs-ranging.md",
       "rationale": "Preserve full historical source evidence, field coverage or deferred design, explicitly without MERLIN runtime acceptance.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/extension-designs/ranging.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2111",
       "headings": [
         "Ranging, preamble and probe design",
         "Pinned source applicability",
@@ -2123,7 +2124,7 @@
       "classification": "Retain",
       "destination": "docs/development/features/unified-backend/references/extension-designs-receiver.md",
       "rationale": "Preserve full historical source evidence, field coverage or deferred design, explicitly without MERLIN runtime acceptance.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/extension-designs/receiver.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2126",
       "headings": [
         "Wider receiver design",
         "Contracts and ownership",
@@ -2137,7 +2138,7 @@
       "classification": "Retain",
       "destination": "docs/development/features/unified-backend/references/extension-designs-ui.md",
       "rationale": "Preserve full historical source evidence, field coverage or deferred design, explicitly without MERLIN runtime acceptance.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/extension-designs/ui.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2140",
       "headings": [
         "Presentation implementation design",
         "Owners and planned files",
@@ -2151,10 +2152,10 @@
       "classification": "Adapt",
       "destination": "docs/architecture.md#unified-backend-integration",
       "rationale": "Adapt technical ownership and scope into canonical MERLIN integration records.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/foundation/design.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2154",
       "headings": [
-        "MORGANA foundation and upstream FEC design",
-        "FOUNDATION-01: Requirements and PDE assessment",
+        "upstream OFDMA foundation and upstream FEC design",
+        "FOUNDATION-01: Requirements and foundation assessment",
         "FOUNDATION-02: MERLIN reuse assessment",
         "LDPC-01: Normative evidence and engine feasibility",
         "LDPC-02: Acceptance and evidence limits",
@@ -2171,7 +2172,7 @@
       "classification": "Retain",
       "destination": "docs/development/features/unified-backend/references/foundation-validation.md",
       "rationale": "Preserve full historical source evidence, field coverage or deferred design, explicitly without MERLIN runtime acceptance.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/foundation/validation.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2174",
       "headings": [
         "Foundation checkpoint validation"
       ]
@@ -2182,7 +2183,7 @@
       "classification": "Merge",
       "destination": "docs/architecture.md#unified-shared-dsp-and-fec",
       "rationale": "Preserve independent audit/parity/shortening decisions and existing full validation reference; acceptance must be rerun in fec-codec.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/ldpc-source-audit/design.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2185",
       "headings": [
         "All-family LDPC source audit",
         "Evidence and independent expectations",
@@ -2195,7 +2196,7 @@
       "classification": "Retain",
       "destination": "docs/development/features/unified-backend/references/ldpc-source-audit-validation.md",
       "rationale": "Preserve full historical source evidence, field coverage or deferred design, explicitly without MERLIN runtime acceptance.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/ldpc-source-audit/validation.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2198",
       "headings": [
         "LDPC source audit and codec acceptance",
         "Original-source review and corrections",
@@ -2210,7 +2211,7 @@
       "classification": "Adapt",
       "destination": "docs/architecture.md#unified-backend-integration",
       "rationale": "Adapt technical ownership and scope into canonical MERLIN integration records.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/prbs-source/design.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2213",
       "headings": [
         "PRBS block design",
         "Requirements",
@@ -2225,7 +2226,7 @@
       "classification": "Adapt",
       "destination": "docs/architecture.md#unified-rust-python-and-cli-apis",
       "rationale": "Adapt technical ownership and scope into canonical MERLIN integration records.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/public-api/design.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2228",
       "headings": [
         "High-level Rust API and native Python wrapper",
         "Requirements and acceptance",
@@ -2241,7 +2242,7 @@
       "classification": "Adapt",
       "destination": "docs/architecture.md#unified-rust-python-and-cli-apis",
       "rationale": "Adapt technical ownership and scope into canonical MERLIN integration records.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/remaining-delivery/design.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2244",
       "headings": [
         "Remaining delivery gates",
         "Architecture and reuse",
@@ -2255,7 +2256,7 @@
       "classification": "Retain",
       "destination": "docs/development/features/unified-backend/references/remaining-delivery-validation.md",
       "rationale": "Preserve full historical source evidence, field coverage or deferred design, explicitly without MERLIN runtime acceptance.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/remaining-delivery/validation.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2258",
       "headings": [
         "Remaining delivery evidence",
         "PREEQ-FORMAT-01",
@@ -2272,8 +2273,8 @@
       "sha256": "3681d139b6b1cf06c0f886fd8b7cf898dc1cd48d4384e6c5d6a2627fbb503ae0",
       "classification": "Exclude",
       "destination": "skills/development-workflow/SKILL.md",
-      "rationale": "Redundant source repository workflow/paths/status; retain MERLIN-specific PDE, setup, Git, cache and delivery policy. Original remains pinned and is not deleted.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/requirements/design.md",
+      "rationale": "Redundant source repository workflow/paths/status; retain MERLIN-specific foundation, setup, Git, cache and delivery policy. Original remains pinned and is not deleted.",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2276",
       "headings": [
         "Architecture-derived requirements baseline",
         "Request and procedure",
@@ -2289,7 +2290,7 @@
       "classification": "Adapt",
       "destination": "docs/architecture.md#unified-pnm-and-capture-admission",
       "rationale": "Adapt technical ownership and scope into canonical MERLIN integration records.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/rxmer-capture/design.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2292",
       "headings": [
         "Upstream RxMER file verification and lossless decoding",
         "Pinned evidence and decisions",
@@ -2304,7 +2305,7 @@
       "classification": "Retain",
       "destination": "docs/development/features/unified-backend/references/rxmer-capture-validation.md",
       "rationale": "Preserve full historical source evidence, field coverage or deferred design, explicitly without MERLIN runtime acceptance.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/rxmer-capture/validation.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2307",
       "headings": [
         "Upstream RxMER decoder validation \u2014 2026-11-20",
         "Actual source and independent evidence",
@@ -2316,8 +2317,8 @@
       "sha256": "a6187a95da75fed1654ae2417906c6db64af66acc80560e97ccc9ea67f631a8c",
       "classification": "Exclude",
       "destination": "skills/development-workflow/SKILL.md",
-      "rationale": "Redundant source repository workflow/paths/status; retain MERLIN-specific PDE, setup, Git, cache and delivery policy. Original remains pinned and is not deleted.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/software-development-checklist/design.md",
+      "rationale": "Redundant source repository workflow/paths/status; retain MERLIN-specific foundation, setup, Git, cache and delivery policy. Original remains pinned and is not deleted.",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2320",
       "headings": [
         "Software development checklist and traceability",
         "Requirements",
@@ -2333,7 +2334,7 @@
       "classification": "Adapt",
       "destination": "docs/architecture.md#unified-pnm-and-capture-admission",
       "rationale": "Adapt technical ownership and scope into canonical MERLIN integration records.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/upstream-inputs/design.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2336",
       "headings": [
         "US Configuration and PNM Files",
         "Requirements and ownership",
@@ -2349,7 +2350,7 @@
       "classification": "Adapt",
       "destination": "docs/architecture.md#unified-backend-integration",
       "rationale": "Adapt technical ownership and scope into canonical MERLIN integration records.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/upstream-signal-path/design.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2352",
       "headings": [
         "Upstream signal path and shared instruments",
         "Requirements",
@@ -2363,7 +2364,7 @@
       "classification": "Retain",
       "destination": "docs/development/features/unified-backend/references/us-configuration-json-coverage.md",
       "rationale": "Preserve full historical source evidence, field coverage or deferred design, explicitly without MERLIN runtime acceptance.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/us-configuration-json/coverage.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2366",
       "headings": [
         "OFDMA configuration field coverage",
         "Additional model and execution boundaries",
@@ -2376,7 +2377,7 @@
       "classification": "Adapt",
       "destination": "docs/architecture.md#unified-pnm-and-capture-admission",
       "rationale": "Adapt technical ownership and scope into canonical MERLIN integration records.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/us-configuration-json/design.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2379",
       "headings": [
         "Generic OFDMA JSON and CMTS configuration",
         "Requirements",
@@ -2391,8 +2392,8 @@
       "sha256": "af045795fa61a9748311d8c890b0dee8b7de22f819ef5c154752ac33ed63b0ce",
       "classification": "Exclude",
       "destination": "skills/development-workflow/SKILL.md",
-      "rationale": "Redundant source repository workflow/paths/status; retain MERLIN-specific PDE, setup, Git, cache and delivery policy. Original remains pinned and is not deleted.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/foundation-adoption.md",
+      "rationale": "Redundant source repository workflow/paths/status; retain MERLIN-specific foundation, setup, Git, cache and delivery policy. Original remains pinned and is not deleted.",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2395",
       "headings": [
         "Foundation adoption"
       ]
@@ -2402,8 +2403,8 @@
       "sha256": "74abcb3dc8942683e1cf29217bed1b0c49e5017240f03c43c7dbc5ba1549d2f2",
       "classification": "Exclude",
       "destination": "skills/development-workflow/SKILL.md",
-      "rationale": "Redundant source repository workflow/paths/status; retain MERLIN-specific PDE, setup, Git, cache and delivery policy. Original remains pinned and is not deleted.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/setup.md",
+      "rationale": "Redundant source repository workflow/paths/status; retain MERLIN-specific foundation, setup, Git, cache and delivery policy. Original remains pinned and is not deleted.",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2406",
       "headings": [
         "Development installer"
       ]
@@ -2413,8 +2414,8 @@
       "sha256": "470357f7c1e1ceb173d37d96e277776201fae56e8a1a5e2d4f4f30751119a964",
       "classification": "Exclude",
       "destination": "skills/development-workflow/SKILL.md",
-      "rationale": "Redundant source repository workflow/paths/status; retain MERLIN-specific PDE, setup, Git, cache and delivery policy. Original remains pinned and is not deleted.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/git.md",
+      "rationale": "Redundant source repository workflow/paths/status; retain MERLIN-specific foundation, setup, Git, cache and delivery policy. Original remains pinned and is not deleted.",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2417",
       "headings": [
         "Local save workflow"
       ]
@@ -2425,7 +2426,7 @@
       "classification": "Adapt",
       "destination": "docs/architecture.md#unified-backend-integration",
       "rationale": "Adapt technical ownership and scope into canonical MERLIN integration records.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/reference/distribution.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2428",
       "headings": [
         "Scientific distribution inventory"
       ]
@@ -2436,7 +2437,7 @@
       "classification": "Merge",
       "destination": "docs/development/features/unified-backend/source-review.md#normative-provenance",
       "rationale": "Preserve edition/hash/page claims with evidence level; no private corpus or unperformed PDF verification.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/reference/specifications.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2439",
       "headings": [
         "Pinned local specification evidence"
       ]
@@ -2447,9 +2448,9 @@
       "classification": "Merge",
       "destination": "docs/requirements.md",
       "rationale": "All 59 behavior/acceptance contracts mapped uniquely; source aliases preserved; explicit local policy adaptations recorded.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/requirements.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2450",
       "headings": [
-        "MORGANA requirements",
+        "upstream OFDMA requirements",
         "Purpose and scope",
         "Interpretation, status and traceability",
         "System and scientific boundaries",
@@ -2472,8 +2473,8 @@
       "sha256": "c46bbddf7acfb75aa645f0ffd48f7df173f997dd33f97136e015235f837d7921",
       "classification": "Exclude",
       "destination": "skills/development-workflow/SKILL.md",
-      "rationale": "Redundant source repository workflow/paths/status; retain MERLIN-specific PDE, setup, Git, cache and delivery policy. Original remains pinned and is not deleted.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/sw-facts/README.md",
+      "rationale": "Redundant source repository workflow/paths/status; retain MERLIN-specific foundation, setup, Git, cache and delivery policy. Original remains pinned and is not deleted.",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2476",
       "headings": [
         "Software facts"
       ]
@@ -2484,9 +2485,9 @@
       "classification": "Adapt",
       "destination": "docs/architecture.md#unified-rust-python-and-cli-apis",
       "rationale": "Adapt technical ownership and scope into canonical MERLIN integration records.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/user/README.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2487",
       "headings": [
-        "MORGANA user guides"
+        "upstream OFDMA user guides"
       ]
     },
     {
@@ -2495,7 +2496,7 @@
       "classification": "Adapt",
       "destination": "docs/architecture.md#unified-pnm-and-capture-admission",
       "rationale": "Adapt technical ownership and scope into canonical MERLIN integration records.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/user/capture-inspection.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2498",
       "headings": [
         "Offline UCD inspection",
         "Rust",
@@ -2508,7 +2509,7 @@
       "classification": "Adapt",
       "destination": "docs/architecture.md#unified-pnm-and-capture-admission",
       "rationale": "Adapt technical ownership and scope into canonical MERLIN integration records.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/user/measured-experiments.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2511",
       "headings": [
         "Capture-driven experiments",
         "fn main() -> Result<(), Box<dyn std::error::Error>> {",
@@ -2523,7 +2524,7 @@
       "classification": "Adapt",
       "destination": "docs/architecture.md#unified-pnm-and-capture-admission",
       "rationale": "Adapt technical ownership and scope into canonical MERLIN integration records.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/user/rxmer-captures.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2526",
       "headings": [
         "Inspect upstream RxMER captures",
         "Rust",
@@ -2537,7 +2538,7 @@
       "classification": "Adapt",
       "destination": "docs/architecture.md#unified-rust-python-and-cli-apis",
       "rationale": "Adapt technical ownership and scope into canonical MERLIN integration records.",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/user/upstream-experiments.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2540",
       "headings": [
         "Upstream experiments",
         "Supported scope",
@@ -2553,313 +2554,313 @@
     {
       "path": "bindings/python/tests/test_capture.py",
       "sha256": "b5b96912439add26f35db24168135901fb2c3d92c2cd0368e33d31abae115066",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/bindings/python/tests/test_capture.py",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2556",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "bindings/python/tests/test_experiment.py",
       "sha256": "bd0e747b1626f9d19f3755648d868adf2c84b07e87d2e6eafb19e2e8ecabf038",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/bindings/python/tests/test_experiment.py",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2562",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "bindings/python/tests/test_measured.py",
       "sha256": "b69d29f4e79ec8af2dccc07a93f2f4cc872d8c45ce155116cc2031f49b220d07",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/bindings/python/tests/test_measured.py",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2568",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "bindings/python/tests/test_rxmer_capture.py",
       "sha256": "adce0e60b9fe9c7db252ff8ed21edb820ef0ba05c24d5ae4c60334fc378f1b5b",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/bindings/python/tests/test_rxmer_capture.py",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2574",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "crates/ldpc/src/tests/oracle.rs",
       "sha256": "4ab8de4e4e2d737733dfefa298611799ef133005340a519ccf6e55d984e36c38",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/crates/ldpc/src/tests/oracle.rs",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2580",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "crates/ldpc/src/tests/source_audit.rs",
       "sha256": "7250bed0faba265f19bf391a78beed01bd125e0093fb8dad232e2247cbda4886",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/crates/ldpc/src/tests/source_audit.rs",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2586",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "crates/ldpc/src/tests/source_fixtures.rs",
       "sha256": "58e21ff4ef8f450f4867f2d18569732ed848f1b9a90f410ea4d832b7aba86a77",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/crates/ldpc/src/tests/source_fixtures.rs",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2592",
       "status": "source reference only; migration and local execution pending"
     },
     {
-      "path": "crates/morgana/tests/configuration_json.rs",
+      "path": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2596",
       "sha256": "1e4ea0b6038ae4b9eb3ddee411f8a797c44dd036545adeb7edc2b137451d6328",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/crates/morgana/tests/configuration_json.rs",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2598",
       "status": "source reference only; migration and local execution pending"
     },
     {
-      "path": "crates/morgana/tests/experiment.rs",
+      "path": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2602",
       "sha256": "ed073bc07b9731e0e4c6acb74aea6271e7555e2d96ed0ff9dbdcb67b10bd69c5",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/crates/morgana/tests/experiment.rs",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2604",
       "status": "source reference only; migration and local execution pending"
     },
     {
-      "path": "crates/morgana/tests/measured_experiment.rs",
+      "path": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2608",
       "sha256": "7f7355a43410b4385705ce371bf4817a247d0d04984c56e6a9a6da818509b8e2",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/crates/morgana/tests/measured_experiment.rs",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2610",
       "status": "source reference only; migration and local execution pending"
     },
     {
-      "path": "crates/morgana/tests/pre_eq_capture.rs",
+      "path": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2614",
       "sha256": "69a24102dde88e8ae30eba52e6afaa9d6048a482c564e5cea88d2de21a634478",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/crates/morgana/tests/pre_eq_capture.rs",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2616",
       "status": "source reference only; migration and local execution pending"
     },
     {
-      "path": "crates/morgana/tests/rxmer_capture.rs",
+      "path": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2620",
       "sha256": "21a42536e663c92b57d3451e7981ea5808e819aa68de231c20081f4a460cb880",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/crates/morgana/tests/rxmer_capture.rs",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2622",
       "status": "source reference only; migration and local execution pending"
     },
     {
-      "path": "crates/morgana/tests/ucd_capture.rs",
+      "path": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2626",
       "sha256": "3506336ebc4db1894265f3efc28428edc4537bfb56db555ef58147c54e4b9beb",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/crates/morgana/tests/ucd_capture.rs",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2628",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "crates/phy/tests/channel_models.rs",
       "sha256": "3b39d8361d8453c3c81adedae9666dd28857ad2baa8ae9d3632aeadfab8f1f03",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/crates/phy/tests/channel_models.rs",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2634",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "crates/phy/tests/common/mod.rs",
       "sha256": "9be12cc53188d90d302bc0c0a0f465f0c0b27cc177e25c948aa00bba0bc0608b",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/crates/phy/tests/common/mod.rs",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2640",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "crates/phy/tests/configuration.rs",
       "sha256": "609b0eaa8f600368605cc5478d3f3b320891322fd2b501900e6d3b267478d721",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/crates/phy/tests/configuration.rs",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2646",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "crates/phy/tests/grant_plan.rs",
       "sha256": "29d7f55143d9183450c4d0da18b5f072dd5dccba9d17c24659a9f586fd01b112",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/crates/phy/tests/grant_plan.rs",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2652",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "crates/phy/tests/matched_metrics.rs",
       "sha256": "fd2babcfc8ee581932571c1d9df1f09001e2cb5dcacd7ad5adefda5ef0d9bb97",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/crates/phy/tests/matched_metrics.rs",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2658",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "crates/phy/tests/measurement_playback.rs",
       "sha256": "95bba23c92970fc1e0206c42dfcba76327056af4f9915419779b69c23f3957f3",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/crates/phy/tests/measurement_playback.rs",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2664",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "crates/phy/tests/prbs.rs",
       "sha256": "6c1687031b28f9bdaa3ffdf3f11a529c4ab6bdd59fdfd7b0267a453990d359b0",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/crates/phy/tests/prbs.rs",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2670",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "crates/phy/tests/pre_eq.rs",
       "sha256": "b105be83e22dac4444b3797f0b1c61c035da4469712bdbff33ed4017207ec370",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/crates/phy/tests/pre_eq.rs",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2676",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "crates/phy/tests/qam_mapping.rs",
       "sha256": "c76888c955435eea48aece518955af187e75398d6e0e05a130de9d7732e66ed4",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/crates/phy/tests/qam_mapping.rs",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2682",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "crates/phy/tests/randomization.rs",
       "sha256": "2aec91fa6fe96f31fe1f0202a16418901b8e5274c9dcc3eb6d38f48c3ca94e87",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/crates/phy/tests/randomization.rs",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2688",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "crates/phy/tests/rx_estimation.rs",
       "sha256": "e5b721af1efd08e255cbbcaffc112149e3547a8b7f89a0b5d768f903712bc62e",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/crates/phy/tests/rx_estimation.rs",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2694",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "crates/phy/tests/rx_framing.rs",
       "sha256": "dd9ff9be5fd3e2f8a7667cef1266af8075c4728a92b82442e02aee8c21d5f94c",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/crates/phy/tests/rx_framing.rs",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2700",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "crates/phy/tests/rxmer_channel.rs",
       "sha256": "eb350a489fd357d5001b751640f11e8f2ac96ff818e48ba8debbd40542c61b93",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/crates/phy/tests/rxmer_channel.rs",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2706",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "crates/phy/tests/transforms.rs",
       "sha256": "540b6490625a449e214de9e4206a037925a91102e817028e417c0cda4a091028",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/crates/phy/tests/transforms.rs",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2712",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "crates/phy/tests/transmit_window.rs",
       "sha256": "9c9802fb870db96ebad6a2ce7584c2e6f77bf5f9994c60640ebfa3a40b5de858",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/crates/phy/tests/transmit_window.rs",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2718",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "crates/phy/tests/upstream_interleaving.rs",
       "sha256": "1944459b290f6b955181391b0359cf3cae9e9d2925fd8799f9395edf8d1887b6",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/crates/phy/tests/upstream_interleaving.rs",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2724",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "crates/phy/tests/upstream_pilots.rs",
       "sha256": "720ce3665ecd4099e420d1d346431ed4e22446f81cb75e78ad5fd77b00a625e5",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/crates/phy/tests/upstream_pilots.rs",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2730",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "crates/phy/tests/waveform_loop.rs",
       "sha256": "4d9bc9fa9549070976afe2e9fffa5b675528a75479d2c8a23d149328b664d9a6",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/crates/phy/tests/waveform_loop.rs",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2736",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "examples/measurements/measured/README.md",
       "sha256": "234a3bfb9eb8bdb17d662e459c0c809f00fa82f9e8f8525756e5bb9e529b6708",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/examples/measurements/measured/README.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2742",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "examples/measurements/measured/applied-unity.hex",
       "sha256": "a01e2078b947b78eb5b39e59f94d06bca194b6274834d10b4d2189c82cd6064a",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/examples/measurements/measured/applied-unity.hex",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2748",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "examples/measurements/measured/capture-driven-25khz.json",
       "sha256": "29a0b85c24ec4fa2fb32eabc249dc4c9fc2ccb56f5a29c0d9137ed383eea1288",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/examples/measurements/measured/capture-driven-25khz.json",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2754",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "examples/measurements/measured/capture-driven.json",
       "sha256": "3bb8a58271007a84a8ef4c31e57576489a60054e97395c8d02bcc0c3d13f75ec",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/examples/measurements/measured/capture-driven.json",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2760",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "examples/measurements/measured/rxmer-40db.hex",
       "sha256": "c9d5383d423b8107fd4b8bd4c48853850cff8a5dd11a458824e392db0b506596",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/examples/measurements/measured/rxmer-40db.hex",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2766",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "examples/measurements/measured/ucd-25khz.hex",
       "sha256": "ddc9afe91ff2c3fd89e5b854c9d0da055ca6b4d9a03f294471ee8f8c2e4d84de",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/examples/measurements/measured/ucd-25khz.hex",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2772",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "examples/measurements/measured/update-unity.hex",
       "sha256": "e7cea5fd00699177034ebe5785a3c05a4ca2f81051f17e7e11c4d57567c5585a",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/examples/measurements/measured/update-unity.hex",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2778",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "examples/measurements/pre-eq/README.md",
       "sha256": "b3f72d65ab306308d31d5ced4f1d3a68ec9f3c26e58deb32beac7f0cc2e498cb",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/examples/measurements/pre-eq/README.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2784",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "examples/measurements/pre-eq/applied.hex",
       "sha256": "5498edac63d465425ea9b85536920022473931dda21c43205f2518b0f4acb75f",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/examples/measurements/pre-eq/applied.hex",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2790",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "examples/measurements/pre-eq/last-update.hex",
       "sha256": "98fcf28edfec97a0360d1c248a521330673ee27d0ff487f1691e5e536065f3a2",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/examples/measurements/pre-eq/last-update.hex",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2796",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "examples/measurements/rxmer/README.md",
       "sha256": "00bdb27ff3d2a296610ebc639efbf5ab40f61eab022714675e6b863a61da84d9",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/examples/measurements/rxmer/README.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2802",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "examples/measurements/rxmer/ccap-25khz.hex",
       "sha256": "db79db5edf913bf6ff4e53fd2755c47ebd5da497ae074a2d6ad979b114eba0ba",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/examples/measurements/rxmer/ccap-25khz.hex",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2808",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "examples/measurements/rxmer/ccap-50khz.hex",
       "sha256": "de2554483568392b9c2bec00e89a09d2a0b77e92a10f6b2a0b56d2051028b2b9",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/examples/measurements/rxmer/ccap-50khz.hex",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2814",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "examples/measurements/ucd/README.md",
       "sha256": "99ea2acb67b5e18743e5b779f13a1d23078a8772aa0a4d81f304c9d0670e9864",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/examples/measurements/ucd/README.md",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2820",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "examples/measurements/ucd/minimal.hex",
       "sha256": "e6084dac3707177becfb1877126ba96c7afc2e7a7c75edf61f0ded490bdd2f57",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/examples/measurements/ucd/minimal.hex",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2826",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "examples/measurements/ucd/scheduled-50khz.hex",
       "sha256": "e5377b7870ce5582ec595045ec5a921472d54052b666759fe042ea95e994d346",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/examples/measurements/ucd/scheduled-50khz.hex",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2832",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "tools/development/tests/test_setup.py",
       "sha256": "4298277dff6a8366b4c07f5436c2f37c8e6f92c54b9b13d631fc8840fb5f4e28",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/tools/development/tests/test_setup.py",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2838",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "tools/git/tests/test_git_save.py",
       "sha256": "673bf07da51806d8add02b6e34a925fbeb7179031147734f51a5d9ecb6df917e",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/tools/git/tests/test_git_save.py",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2844",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "tools/packaging/tests/test_license_selection.py",
       "sha256": "918e68c5f63d07e28f51a3b93cd4b2ca501e1f2d9538605e240945643f78dc8c",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/tools/packaging/tests/test_license_selection.py",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2850",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "tools/packaging/tests/test_source_bundle.py",
       "sha256": "10acefa7f46c8264114e225d62da5a5686d0f9fabf86e8694f18b5a29f3ad387",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/tools/packaging/tests/test_source_bundle.py",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2856",
       "status": "source reference only; migration and local execution pending"
     },
     {
       "path": "tools/validation/ldpc_source_reference.rs",
       "sha256": "bb896779649084edc518b8bb645ff3790d25160df1b52bd221282eb520805c45",
-      "source_url": "https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/tools/validation/ldpc_source_reference.rs",
+      "source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/source-inventory.json#L2862",
       "status": "source reference only; migration and local execution pending"
     }
   ],
@@ -6000,7 +6001,9 @@
   },
   "master_prompt_review": {
     "source": "docs/development/backend-integration-master-guide.md",
-    "sha256": "3ccc608d2de2f8dc1221276ba25209e6664fd1d53cc8d7e9fbca8ffb9a778af5",
+    "original_sha256": "3ccc608d2de2f8dc1221276ba25209e6664fd1d53cc8d7e9fbca8ffb9a778af5",
+    "original_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/backend-integration-master-guide.md",
+    "sha256": "c993b65f05c93af61d3c3ddd2246bf3eb56c31fba952f553082631959b703067",
     "review_baseline": "402106f0b85605e38dbc1aa755b3799e6939b024",
     "review": "docs/development/features/unified-backend/master-prompt-review.md",
     "api_matrix": "docs/development/features/high-level-api/compatibility-matrix.md",
@@ -6088,7 +6091,7 @@
         "id": "MASTER-1",
         "heading": "1. Repository and Git requirements",
         "line": 26,
-        "sha256": "c1572af2d16858bed4aa537406cc9372f0e59f1b7868259e9bc0b9ba8a050573",
+        "sha256": "9bf672c0a32ffaafc2b8163a84e862a2f09b809171ae329fa63a3f1e7600d8c5",
         "requirements": [
           "REQ-COM-TRACE-01",
           "REQ-COM-DOC-01",

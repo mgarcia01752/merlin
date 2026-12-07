@@ -11,7 +11,7 @@ Source remains read-only; do not copy its workspace, product wrappers or locks.
 
 All 117 Rust files in the reviewed scientific scope retain Apache-2.0 banners.
 The source root LICENSE/NOTICE explicitly covers owned scientific code/tooling;
-its PDE instructional exception remains excluded from this import scope. Retain
+its foundation instructional exception remains excluded from this import scope. Retain
 original holders, source revision and actual modifications in MERLIN NOTICE.
 Existing Rust BCH MIT obligations and GPL Qt separation remain unchanged.
 
@@ -68,3 +68,5 @@ retain every independent test and run actual MERLIN/downstream regressions.
 
 That first step now has [MERLIN acceptance](fec-validation.md). The remaining
 DSP and PHY decisions retain the separate gates above.
+
+[Original record](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/reuse-review.md).

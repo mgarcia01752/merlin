@@ -1,4 +1,4 @@
-# Copyright 2026 MORGANA contributors
+# Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: Apache-2.0
 # Adapted for MERLIN from 69b38071cd3ebebc4eb96849f82b7871ab8da5ec.
 # Changes: namespaces, fixture owners and shared typed error categories.

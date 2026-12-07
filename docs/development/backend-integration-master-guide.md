@@ -31,7 +31,7 @@ https://github.com/mgarcia01752/merlin
 
 Required working branch:
 
-`merge-merlin-morgana`
+[Original integration branch](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/backend-integration-master-guide.md#L34)
 
 Continue the existing branch. Do not recreate, reset, rename, or rebase it without approval.
 

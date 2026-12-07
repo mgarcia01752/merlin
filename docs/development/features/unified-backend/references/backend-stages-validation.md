@@ -1,5 +1,5 @@
 > **Historical source reference; not MERLIN acceptance.** Preserved from
-> [the exact source document](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/backend-stages/validation.md) at `69b38071cd3ebebc4eb96849f82b7871ab8da5ec`.
+> [Original citation: the exact source document](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/backend-stages-validation.md#L2) at `69b38071cd3ebebc4eb96849f82b7871ab8da5ec`.
 > Original commands, paths, statuses and artifact names describe that source only.
 > [MERLIN architecture](../../../../architecture.md#unified-backend-integration),
 > [requirements](../../../../requirements.md) and the
@@ -8,13 +8,13 @@
 
 # Backend stage validation — 2026-11-20
 
-[Design and independent cases](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/backend-stages/design.md) ·
-[Architecture](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md) · [Official checklist](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/checklist.md)
+[Original citation: Design and independent cases](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/backend-stages-validation.md#L11) ·
+[Original citation: Architecture](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/backend-stages-validation.md#L12) · [Original citation: Official checklist](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/backend-stages-validation.md#L12)
 
 This record covers the implemented bounded **synthetic scheduled-data backend**.
 It is internal source/algorithm/closed-loop evidence, not external interoperability,
 RF calibration, modem certification, live MAC behavior or captured-PNM decoding.
-The earlier [LDPC source audit](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/ldpc-source-audit/validation.md) remains valid.
+The earlier [Original citation: LDPC source audit](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/backend-stages-validation.md#L17) remains valid.
 The user's index was preserved throughout implementation. The user separately
 saved the preceding LDPC audit as `eaa011d`; this backend remains uncommitted.
 
@@ -45,7 +45,7 @@ Source control: PHY I20 SHA-256
 Original pages48,62–63,103–105,197–203,206 were inspected during this stage work,
 with earlier reviewed source pages retained for LDPC, IFFT, assembly and Pre-EQ.
 MULPI I25 source boundaries/original rendered pages and every applicable/reserved/
-inapplicable field are in the [field audit](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/us-configuration-json/coverage.md).
+inapplicable field are in the [Original citation: field audit](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/backend-stages-validation.md#L48).
 A misread512-QAM test label was corrected by re-reading original Fig109:
 label0x70 is (15,1). Production reference data was unchanged by that correction.
 MULPI review also established the zero-loading/pilot-pattern0 admission rule.
@@ -70,7 +70,7 @@ The native binding is a separate optional workspace with its own checked lock.
 | `CARGO_TARGET_DIR=target/python scripts/cargo-local.sh clippy --manifest-path bindings/python/Cargo.toml --all-targets --locked -- -D warnings` | Pass; the named native constructor has a narrowly documented argument-count style exception. |
 | Draft2020-12 structural schema validation using isolated jsonschema4.25.1 | Schema and all four producer fixtures pass; Rust additionally checks source/cross-field rules. |
 | `PYTHONPATH=target/python-tools python3 -B tools/python/build_wheel.py` with existing maturin1.8.3 | Pass: optimized CPython3.10 Linux x86_64 wheel, 170 package entries, 79 attributed dependencies, packaged source-notice hashes checked, all nine actual wheel runtime tests pass. No installation/publication or portability claim. |
-| `scripts/cargo-local.sh run -p morgana-cli --locked -- upstream examples/configuration/<fixture>.json` | Pass: 50kHz, 25kHz and synthetic-playback fixtures recover 1976, 4216 and 1976 source bits respectively, with zero errors. Controls-inspection fixture rejects execution with `UnsupportedCapability` as designed. |
+| [original command](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/backend-stages-validation.md#L73) | Pass: 50kHz, 25kHz and synthetic-playback fixtures recover 1976, 4216 and 1976 source bits respectively, with zero errors. Controls-inspection fixture rejects execution with `UnsupportedCapability` as designed. |
 
 The core gate includes guidance/resource closure, version identity, Git/setup
 unit checks, formatting, all workspace tests/doctests/examples and Clippy.
@@ -124,7 +124,7 @@ their synthetic originals, rather than claiming measured CM/channel/time provena
 Binary PNM/configuration capture import and measured association, broad C/H/RxMER
 composition, ranging/probing/profile-testing waveforms, blind acquisition/fast
 tracking, finite-file/MAC payloads, GUI, fresh-machine setup, hosted CI and other
-native platforms remain unchecked. The repository's imported PDE guidance still
+native platforms remain unchecked. The repository's imported foundation guidance still
 has unresolved public redistribution terms; no publication is performed or claimed.
 Scientific wheel scope excludes that guidance and private evidence. Source
 package/release/installer delivery requires its own reviewed acceptance.

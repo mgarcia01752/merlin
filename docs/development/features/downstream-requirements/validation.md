@@ -7,7 +7,7 @@ checkpoint and its then-open states remain below; final backend acceptance is se
 
 Reviewed on 2026-11-20 against MERLIN commit
 `c91e2c86845c192aa5a6550fb77bbd232c5780e7`, branch
-`merge-merlin-morgana`. This records documentation checks executed during backfill,
+[integration branch](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/downstream-requirements/validation.md#L10). This records documentation checks executed during backfill,
 not a fresh run of historical scientific tests or final backend acceptance.
 
 ## Executed structural checks

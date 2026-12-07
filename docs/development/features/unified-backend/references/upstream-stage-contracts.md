@@ -2,7 +2,7 @@
 
 > **Historical source detail, not a second MERLIN architecture.** All source
 > implementation/status claims, original module paths and commands below describe
-> [the pinned source architecture](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md) at `69b38071cd3ebebc4eb96849f82b7871ab8da5ec`.
+> [Original citation: the pinned source architecture](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L5) at `69b38071cd3ebebc4eb96849f82b7871ab8da5ec`.
 > MERLIN's [canonical integration design](../../../../architecture.md#unified-backend-integration)
 > controls local paths, adaptations and supported status. **All corresponding
 > upstream runtime tasks remain pending in MERLIN.** No original PDF/corpus is copied.
@@ -26,7 +26,7 @@ are plain path references rather than broken local links.
 | `crates/phy/tests/grant_plan.rs` | Add (implemented) | Literal thresholds and capacity conservation sweep. |
 
 
-[Return to TX stage overview](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#internal-stage-sequence).
+[Original citation: Return to TX stage overview](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L1496).
 
 **Purpose:** build a complete, deterministic upstream grant plan before consuming
 source bits. This is a PHY convergence/planning boundary, not a MAC scheduler.
@@ -184,7 +184,7 @@ separate applicability review; this section does not claim full FDD/FDX support.
 | `crates/phy/tests/waveform_loop.rs` | Add (implemented) | Integrated ordered source/codec/recovery cases. |
 
 
-[Return to TX stage overview](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#internal-stage-sequence).
+[Original citation: Return to TX stage overview](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L1496).
 
 Status: **implemented; all-family source audit and transmitter integration accepted**.
 ARCH-TX-02 uses the existing standalone codec as the numerical owner.
@@ -232,7 +232,7 @@ The 2026-11-20 source audit checked every cell of all three original tables and
 corrected long row 5 and medium rows 4/5, including the long column-20 value 12.
 Independent row/expanded-edge fingerprints and 20 frozen impulse vectors now
 pass alongside Gaussian parity, shortening, noise and failed-decision checks.
-See the [audit evidence](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/ldpc-source-audit/validation.md).
+See the [Original citation: audit evidence](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L235).
 Grant integration remains a separate acceptance gate; codec acceptance is not a
 complete upstream waveform claim.
 
@@ -366,7 +366,7 @@ contracts around the normative CM encoding/shortening behavior.
 | `crates/phy/tests/randomization.rs` | Add (implemented) | Literal first mask, chunk/reset and soft-inverse cases. |
 
 
-[Return to TX stage overview](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#internal-stage-sequence).
+[Original citation: Return to TX stage overview](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L1496).
 
 Status: **implemented for bounded scheduled data; independent stage cases pass**. ARCH-TX-03
 defines the upstream data randomizer and its matching receiver inverse. It is
@@ -542,14 +542,14 @@ upstream algorithms. No reference implementation is copied or linked here.
 
 #### TX-04: Cell-word construction and QAM mapping
 
-[Return to TX stage overview](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#internal-stage-sequence).
+[Original citation: Return to TX stage overview](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L1496).
 
 Status: **implemented for bounded scheduled data; independent stage cases pass**. ARCH-TX-04
 converts TX-03's ordered randomized bits into normalized, labeled complex cells.
 It does not complete the shared resource permutation, receiver or waveform.
 
 **Implemented code paths (repository-relative).** The actual module registration uses the roots in the
-[planned code layout](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#planned-code-layout). The implemented local resources preserve their original attribution and hashes.
+[Original citation: planned code layout](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L552). The implemented local resources preserve their original attribution and hashes.
 
 | Path | Disposition | Responsibility |
 | --- | --- | --- |
@@ -598,7 +598,7 @@ constellation or a request to emit label zero. Annex A excludes 8192-QAM and
 PHY3.1 §7.4.7.1 requires the CM modulator to support the listed upstream formats.
 The CMTS demodulator MUST support the listed formats through 1024-QAM and SHOULD
 support 2048-QAM and 4096-QAM. Preserve those endpoint distinctions in capability
-metadata. MORGANA's actual mapping, demapping and grant-integrated coding support
+metadata. The upstream implementation's actual mapping, demapping and grant-integrated coding support
 are separate implementation states; mapping/demapping through 4096-QAM and
 their scheduled-grant integration are implemented and independently tested.
 An accepted run requires all of its data/complementary orders to be implemented
@@ -760,7 +760,7 @@ copied, and no external source checkout is linked or required by this design.
 
 #### TX-05: Pilots, OFDMA framing and interleaving
 
-[Return to TX stage overview](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#internal-stage-sequence).
+[Original citation: Return to TX stage overview](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L1496).
 
 Status: **implemented for bounded scheduled data; independent stage cases pass**. ARCH-TX-05
 owns the shared resource/visit plan and assembles TX-04 cells plus known pilots
@@ -768,7 +768,7 @@ into complete physical frequency grids for TX-06. The pure planning operation
 runs before source consumption; waveform assembly uses that accepted plan.
 
 **Implemented code paths (repository-relative).** The leaves are registered
-through the [module roots](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#planned-code-layout).
+through the [Original citation: module roots](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L771).
 
 | Path | Disposition | Responsibility |
 | --- | --- | --- |
@@ -826,7 +826,7 @@ even after the participating minislots become adjacent compact rows.
 | 16 carriers | 12–14 | MUST support | SHOULD support; separate boosted family. |
 
 Patterns may vary per minislot within the permitted channel family. Keep required
-endpoint support separate from which exact pattern/length cases MORGANA actually
+endpoint support separate from which exact pattern/length cases the upstream implementation actually
 implements. Figures 39–42 control cell coordinates; every admitted mask requires
 an independently reviewed transcription of both edge/body cases, local carrier
 orientation and time indexing. No pattern is enabled by recognizing its ID alone.
@@ -1032,7 +1032,7 @@ and no other checkout is linked or required by the design.
 
 #### TX-06: CM Pre-Eq
 
-[Return to TX stage overview](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#internal-stage-sequence).
+[Original citation: Return to TX stage overview](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L1496).
 
 Status: **implemented for bounded scheduled data; independent stage cases pass**. ARCH-TX-06
 applies an accepted corrective frequency response to TX-05's complete physical
@@ -1041,7 +1041,7 @@ non-excluded carriers and zero coefficients on excluded carriers. A configured
 correction is not an injected physical-channel response or a receiver estimate.
 
 **Implemented code paths (repository-relative).** Numerical ownership and
-module registration follow the [code layout](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#planned-code-layout).
+module registration follow the [Original citation: code layout](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L1044).
 
 | Path | Disposition | Responsibility |
 | --- | --- | --- |
@@ -1155,7 +1155,7 @@ boundary without introducing a MAC exchange or adaptive equalization loop.
 | New calculated/initialized/adjusted candidate | Validate and normalize transactionally, then publish a new generation when allowed by the mode's configuration timing. |
 
 Static mode freezes one bank and exclusion mask for the accepted run, including
-pause/resume. The implemented synthetic [US-Pre-EQ replay](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#us-pre-eq-input) freezes
+pause/resume. The implemented synthetic [Original citation: US-Pre-EQ replay](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L1158) freezes
 an entire bank/update schedule before Start and activates banks at declared
 complete-symbol boundaries. Its synthetic event timing is an engineering policy,
 not an RNG-RSP timing claim. Both modes exclude live exclusion transitions,
@@ -1177,7 +1177,7 @@ The stage's baseline call handles at most one complete physical symbol with
 `N <= 4096`; output queues and retained snapshots have separate configured bounds.
 Each coefficient transaction handles one N-element candidate. Static mode retains
 only its bounded accepted/base/candidate generations; replay uses the explicit
-bank/event budgets in the [input contract](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#us-pre-eq-input). Do not
+bank/event budgets in the [Original citation: input contract](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L1180). Do not
 retain every update, symbol or captured bank in an unbounded cache. Check byte
 counts, counters and generated results before publication, including finite-input
 multiplications whose outputs would overflow.
@@ -1230,7 +1230,7 @@ values; any derived normalization or channel hypothesis has separate provenance.
 Unknown grid coverage, coefficient direction or normalization is an admission gap,
 not permission to interpolate, conjugate, invert or fill missing values with one.
 
-The [US-Pre-EQ side input](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#us-pre-eq-input) defines capture/update admission and
+The [Original citation: US-Pre-EQ side input](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L1233) defines capture/update admission and
 scheduled replay; typed synthetic and measured binary replay are implemented. No inferred-channel
 mode is introduced. A later
 channel hypothesis from `1/C` needs an explicit gain/delay reference, treatment of
@@ -1286,14 +1286,14 @@ or linked into this transmitter design.
 
 #### TX-07: IFFT
 
-[Return to TX stage overview](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#internal-stage-sequence).
+[Original citation: Return to TX stage overview](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L1496).
 
 Status: **implemented for bounded scheduled data; independent stage cases pass**. ARCH-TX-07
 converts each complete corrected frequency grid from
-[TX-06](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#tx-06-cm-pre-eq) into one useful complex time symbol. It fixes physical
+[Original citation: TX-06](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L1293) into one useful complex time symbol. It fixes physical
 bin order, transform sign, normalization and upstream sample geometry. It leaves
 cyclic extension, roll-off/windowing, overlap, guards and final stream timing to
-[TX-08](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#tx-08-sample-assembly).
+[Original citation: TX-08](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L1296).
 
 **Implemented code paths (repository-relative).**
 
@@ -1493,11 +1493,11 @@ resolve the earlier LDPC/source acceptance gaps.
 
 #### TX-08: Sample assembly
 
-[Return to TX stage overview](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#internal-stage-sequence).
+[Original citation: Return to TX stage overview](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L1496).
 
 Status: **implemented for bounded scheduled data; independent stage cases pass**. ARCH-TX-08
-turns the useful complex symbols from [TX-07](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#tx-07-ifft) into the actual
-indexed stream delivered to the [Channel Simulator](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#channel-simulator-unity-stub-first).
+turns the useful complex symbols from [Original citation: TX-07](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L1499) into the actual
+indexed stream delivered to the [Original citation: Channel Simulator](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L1500).
 It owns cyclic extension, the transmit taper, overlap history, isolated burst
 edges and output cursors. The initial mode remains scheduled data; ranging,
 probing and their different extension/preamble rules remain explicitly deferred.
@@ -1512,7 +1512,7 @@ probing and their different extension/preamble rules remain explicitly deferred.
 | `crates/phy/src/configuration/guards.rs` | Add (implemented) | Explicit bounded observation silence outside complete burst. |
 | `crates/phy/src/transmitter/framer.rs` | Add (implemented) | Finite frame buffering, guard emission and actual useful origin. |
 | `crates/phy/tests/transmit_window.rs` | Add (implemented) | Independent labeled extensions, coefficients, overlaps and tail lifecycle. |
-| `crates/morgana/tests/experiment.rs` | Add (implemented) | Actual guard/timing, chunks, pause and partial-result acceptance. |
+| [`tests/experiment.rs`](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L1515) | Add (implemented) | Actual guard/timing, chunks, pause and partial-result acceptance. |
 
 The focused numerical owners are composed by the transmitter; no empty leaf
 adapters duplicate their behavior.
@@ -1742,7 +1742,7 @@ coverage; see the backend validation record for actual supported scope.
 
 #### CH-01: Input admission
 
-[Return to channel stages](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#channel-stage-sequence).
+[Original citation: Return to channel stages](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L3129).
 
 Status: **implemented for the declared bounded synthetic mode; independent acceptance passes**.
 
@@ -1778,7 +1778,7 @@ the accepted configuration when a proposed replacement fails.
 
 #### CH-02: Unity transport
 
-[Return to channel stages](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#channel-stage-sequence).
+[Original citation: Return to channel stages](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L3129).
 
 Status: **implemented for the declared bounded synthetic mode; independent acceptance passes**.
 
@@ -1808,7 +1808,7 @@ one-sample versus maximum-size chunks and paused/disabled/full observers.
 
 #### CH-03: Channel response
 
-[Return to channel stages](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#channel-stage-sequence).
+[Original citation: Return to channel stages](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L3129).
 
 Status: **implemented for the declared bounded synthetic mode; independent acceptance passes**.
 
@@ -1877,7 +1877,7 @@ unity bypass. Statistical source recovery is a later integration assertion.
 
 #### CH-04: Residual error
 
-[Return to channel stages](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#channel-stage-sequence).
+[Original citation: Return to channel stages](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L3129).
 
 Status: **implemented for the declared bounded synthetic mode; independent acceptance passes**.
 
@@ -1907,7 +1907,7 @@ output-referred and is not multiplied by H again. Select `0 <= p <= 1,000,000`
 as a proposed application ceiling, with finite per-run/total-energy/work checks.
 Do not infer Eb/N0, RF dBmV or post-EQ RxMER from p without a separate reference.
 
-RxmerResidual consumes the immutable [RxMER power playback](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#rxmer-input).
+RxmerResidual consumes the immutable [Original citation: RxMER power playback](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L1910).
 The initial design requires identity CH-03, unity accepted TX Pre-Eq C throughout
 the entire static/update plan and Off
 CH-05. The unit BPSK-probe reference is explicitly mapped to unit-average-power
@@ -1988,7 +1988,7 @@ standalone codec tests alone were never channel evidence.
 
 #### CH-05: Timing and phase
 
-[Return to channel stages](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#channel-stage-sequence).
+[Original citation: Return to channel stages](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L3129).
 
 Status: **implemented for the declared bounded synthetic mode; independent acceptance passes**.
 
@@ -1996,7 +1996,7 @@ Status: **implemented for the declared bounded synthetic mode; independent accep
 | --- | --- | --- |
 | `crates/phy/src/channel/stream.rs` | Add (implemented) | Integer FIFO delay and continuous positive phase/CFO; exact drain. |
 | `crates/phy/tests/channel_models.rs` | Add (implemented) | Literal impulse/delay/rotation/tone and zero bypass. |
-| `crates/morgana/tests/experiment.rs` | Add (implemented) | Noisy FIR pause/resume preserves actual decisions and support. |
+| [`tests/experiment.rs`](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L1999) | Add (implemented) | Noisy FIR pause/resume preserves actual decisions and support. |
 
 Select Off or integer delay D plus constant initial phase phi0 and carrier
 frequency offset delta_f. Proposed bounds are D=0..4096 samples,
@@ -2051,7 +2051,7 @@ these tests as fractional-clock/phase-noise support or RF acquisition validation
 
 #### CH-06: Output and observations
 
-[Return to channel stages](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#channel-stage-sequence).
+[Original citation: Return to channel stages](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L3129).
 
 Status: **implemented for the declared bounded synthetic mode; independent acceptance passes**.
 
@@ -2059,7 +2059,7 @@ Status: **implemented for the declared bounded synthetic mode; independent accep
 | --- | --- | --- |
 | `crates/phy/src/simulation/run.rs` | Add (implemented) | Deliver actual indexed outputs and complete/partial support accounting. |
 | `crates/phy/src/instruments/observer.rs` | Add (implemented) | Bounded passive actual sample/cell history, no science side effects. |
-| `crates/morgana/tests/experiment.rs` | Add (implemented) | Tap equality, disabled/full history and partial/lifetime cases. |
+| [`tests/experiment.rs`](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L2062) | Add (implemented) | Tap equality, disabled/full history and partial/lifetime cases. |
 
 Commit only complete valid blocks to the output queue, with at most one bounded
 ready block and delivery cursor. Return owned immutable snapshots or explicit
@@ -2112,7 +2112,7 @@ are shared by native Python; future UI remains a separate adapter.
 
 #### RX-01: Burst framing and timing
 
-[Return to RX stage index](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#receiver-stage-sequence).
+[Original citation: Return to RX stage index](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L2720).
 
 Status: **implemented for the declared bounded synthetic mode; independent acceptance passes**.
 
@@ -2122,7 +2122,7 @@ Status: **implemented for the declared bounded synthetic mode; independent accep
 | `crates/phy/tests/rx_framing.rs` | Add (implemented) | Independent CP-versus-useful gap and cancellation prefix cases. |
 
 **Scope and input.** ConfiguredTiming is the initial scheduled-data mode. The
-receiver's accepted [US Configuration](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#us-configuration) supplies its frame
+receiver's accepted [Original citation: US Configuration](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L2125) supplies its frame
 origin B, symbol count J, N, CP C, RP R, sample rate and grant/profile identity.
 Use B as the first prefix sample and stride `S=N+C`. Derive symbol j's prefix
 origin `B+j*S` and useful start `B+j*S+C` with checked integer arithmetic. Keep
@@ -2181,7 +2181,7 @@ and budgets are engineering policies. Blind acquisition/ranging remain deferred.
 
 #### RX-02: Useful-symbol extraction
 
-[Return to RX stage index](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#receiver-stage-sequence).
+[Original citation: Return to RX stage index](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L2720).
 
 Status: **implemented for the declared bounded synthetic mode; independent acceptance passes**.
 
@@ -2244,7 +2244,7 @@ and missing-window policies are receiver engineering choices.
 
 #### RX-03: FFT
 
-[Return to RX stage index](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#receiver-stage-sequence).
+[Original citation: Return to RX stage index](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L2720).
 
 Status: **implemented for the declared bounded synthetic mode; independent acceptance passes**.
 
@@ -2256,7 +2256,7 @@ Status: **implemented for the declared bounded synthetic mode; independent accep
 
 **Forward operation.** Admit only a complete finite RX-02 N-sample useful
 window, with N=2048/4096, the corresponding 50/25 kHz geometry and
-fs=102.4 Msamples/s. Reuse [TX-07's shared transform](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#tx-07-ifft), with separate
+fs=102.4 Msamples/s. Reuse [Original citation: TX-07's shared transform](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L2259), with separate
 receiver scratch and admission; do not introduce another FFT convention.
 For physical bin k in ascending frequency and local time i:
 
@@ -2302,7 +2302,7 @@ with TX-07; these tests do not establish a complete DOCSIS receiver.
 
 #### RX-04: Channel estimation and equalization
 
-[Return to RX stage index](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#receiver-stage-sequence).
+[Original citation: Return to RX stage index](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L2720).
 
 Status: **implemented for the declared bounded synthetic mode; independent acceptance passes**.
 
@@ -2396,7 +2396,7 @@ tracking or measured-noise capability is claimed implemented.
 
 #### RX-05: Resource extraction and inverse interleaving
 
-[Return to RX stage index](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#receiver-stage-sequence).
+[Original citation: Return to RX stage index](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L2720).
 
 Status: **implemented for the declared bounded synthetic mode; independent acceptance passes**.
 
@@ -2473,7 +2473,7 @@ implementation-time prerequisites, not completed normative transcriptions.
 
 #### RX-06: Soft QAM demapping
 
-[Return to RX stage index](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#receiver-stage-sequence).
+[Original citation: Return to RX stage index](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L2720).
 
 Status: **implemented for the declared bounded synthetic mode; independent acceptance passes**.
 
@@ -2553,7 +2553,7 @@ runtime acceptance pass within the declared supported scope.
 
 #### RX-07: PHY soft derandomization
 
-[Return to RX stage index](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#receiver-stage-sequence).
+[Original citation: Return to RX stage index](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L2720).
 
 Status: **implemented for the declared bounded synthetic mode; independent acceptance passes**.
 
@@ -2628,7 +2628,7 @@ reversal, erasure metadata and bounded word assembly are engineering inverses.
 
 #### RX-08: Shortening restoration and LDPC decoding
 
-[Return to RX stage index](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#receiver-stage-sequence).
+[Original citation: Return to RX stage index](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L2720).
 
 Status: **source-audited codec integration implemented; bounded RX acceptance passes**.
 
@@ -2709,7 +2709,7 @@ survive the next decode. Existing codec unit tests are reuse evidence only.
 PHY I20 §7.4.3–7.4.3.3, PDF pp52–58, Table 8 and the source matrices control
 the code/shortening boundary. LDPC-01/02 source and isolated-codec acceptance
 passed on 2026-11-20, including corrected long/medium tables and independent
-regression fixtures. See the [audit record](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/ldpc-source-audit/validation.md).
+regression fixtures. See the [Original citation: audit record](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L2712).
 Receiver integration and waveform acceptance have their own current passing
 cases; isolated codec acceptance alone did not close those tasks.
 
@@ -2717,7 +2717,7 @@ cases; isolated codec acceptance alone did not close those tasks.
 
 #### RX-09: Information deframing
 
-[Return to RX stage index](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#receiver-stage-sequence).
+[Original citation: Return to RX stage index](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L2720).
 
 Status: **implemented for the declared bounded synthetic mode; independent acceptance passes**.
 
@@ -2725,7 +2725,7 @@ Status: **implemented for the declared bounded synthetic mode; independent accep
 | --- | --- | --- |
 | `crates/phy/src/receiver/framing.rs` | Add (implemented) | Meaningful decisions/fill checks and actual word/payload coordinates. |
 | `crates/phy/src/source/verifier.rs` | Add (implemented) | Separate independent chronological source comparison after RX. |
-| `crates/morgana/tests/experiment.rs` | Add (implemented) | Complete/cancelled/destructive/empty recovery criteria and bit accounting. |
+| [`tests/experiment.rs`](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L2728) | Add (implemented) | Complete/cancelled/destructive/empty recovery criteria and bit accounting. |
 
 **Information coordinates and known fill.** Admit RX-08 actual I-bit information
 decisions/outcomes or an explicit not-decoded descriptor in the shared ordered
@@ -2806,7 +2806,7 @@ engineering contracts, not an implemented MAC deframer or interoperability claim
 | `crates/phy/src/types/bits.rs` | Add (implemented) | Shared SourceChunk and meaningful source-range representation. |
 | `crates/phy/src/simulation/run.rs` | Add (implemented) | Bounded grant/source association and independent comparison outside receiver recovery. |
 | `crates/phy/tests/prbs.rs` | Add (implemented) | Independent sequence/period, continuity, bounds and verifier cases. |
-| `crates/morgana/tests/experiment.rs` | Add (implemented) | Complete/partial/cancelled source comparison coverage and owned reports. |
+| [`tests/experiment.rs`](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L2809) | Add (implemented) | Complete/partial/cancelled source comparison coverage and owned reports. |
 
 
 Status: **implemented and source-independently verified**. ARCH-PRBS-01 owns
@@ -2983,17 +2983,17 @@ error counts across boundaries, empty/no-observation behavior, rejected-call
 invariance, checked counter limits, source-gap detection, pause/resume/restart,
 observer neutrality and Rust/future Python contract parity. The feature record
 maps these requirements to owners and planned checks:
-[PRBS block design](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/prbs-source/design.md).
+[Original citation: PRBS block design](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L2986).
 
 
 
 ### US-Pre-EQ input
 
-[Return to CM-US-TX](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#cm-us-tx-block-architecture) ·
-[TX-06 application](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#tx-06-cm-pre-eq) · [RxMER side input](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#rxmer-input).
+[Original citation: Return to CM-US-TX](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L2992) ·
+[Original citation: TX-06 application](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L2993) · [Original citation: RxMER side input](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L2993).
 
 Status: **typed and measured single-shot/multi-bank/update replay implemented**.
-The [measured adapter](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#measured-capture-admission) owns source formats/associations. This side input supplies corrective coefficients
+The [Original citation: measured adapter](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L2996) owns source formats/associations. This side input supplies corrective coefficients
 C to TX-06. It supplies neither a physical channel H to CH-SIM nor a known
 correction to normal CMTS-US-RX. The initial reference experiment still uses
 the explicit unity default and needs no capture.
@@ -3005,11 +3005,11 @@ the explicit unity default and needs no capture.
 | `crates/phy/src/measurements/pre_eq.rs` | Add (implemented) | Explicit synthetic immutable bank/probe/base/event lineage and pure playback. |
 | `crates/phy/src/signal_processing/pre_eq.rs` | Add (implemented) | Single whole-bank normalization/application owner. |
 | `crates/phy/src/transmitter/framer.rs` | Add (implemented) | Atomic per-symbol bank selection before IFFT, no clock reset. |
-| `crates/morgana/src/inputs/synthetic.rs` | Add (implemented) | Explicit synthetic JSON values and lineage materialization. |
+| [`src/inputs/synthetic.rs`](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L3008) | Add (implemented) | Explicit synthetic JSON values and lineage materialization. |
 | `crates/phy/tests/measurement_playback.rs` | Add (implemented) | Older probe bases, complete replacements, updates and boundaries. |
-| `crates/morgana/tests/experiment.rs` | Add (implemented) | Actual changed waveform/received-pilot recovery and joint preflight. |
-| `crates/morgana/src/inputs/pre_eq.rs` | Add (implemented) | Original-preserving major1 bank/update observation decoding. |
-| `crates/morgana/src/inputs/measured.rs` | Add (implemented) | Source/control association and existing whole-bank playback admission. |
+| [`tests/experiment.rs`](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L3010) | Add (implemented) | Actual changed waveform/received-pilot recovery and joint preflight. |
+| [`src/inputs/pre_eq.rs`](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L3011) | Add (implemented) | Original-preserving major1 bank/update observation decoding. |
+| [`src/inputs/measured.rs`](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L3012) | Add (implemented) | Source/control association and existing whole-bank playback admission. |
 
 Register these leaves under the existing planned measurement/configuration/
 transmitter/facade module roots. No empty source placeholders represent readiness; actual synthetic operations
@@ -3126,10 +3126,10 @@ Synthetic replay is implemented; no binary parser or hardware/control behavior i
 
 #### RxMER input
 
-[Return to channel stages](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#channel-stage-sequence).
+[Original citation: Return to channel stages](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L3129).
 
 Status: **typed/major2 capture decoding, measured association and bounded playback are implemented; UI remains pending**.
-See the [measured adapter](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#measured-capture-admission) for its exact source profile.
+See the [Original citation: measured adapter](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L3132) for its exact source profile.
 Use the reference workbench's separate RxMER input concept: select one or more
 local inputs, inspect original/combined values, choose policy, then Apply an
 accepted immutable draft. A future focused editor/viewer opens from this input;
@@ -3149,7 +3149,7 @@ or reordering captures never alters originals. Reject duplicate source selection
 instead of counting one capture twice in an average. A batch is for one accepted
 CM/user, channel and compatible grid/reference cohort, not multiple simultaneous
 users. Rust owns batch admission and policy validation; future Python/UI adapters
-expose the same collection and failures. [US-Pre-EQ](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#us-pre-eq-input) is an
+expose the same collection and failures. [Original citation: US-Pre-EQ](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L3152) is an
 independent collection, with optional explicit capture/probe association only;
 file order or similar timestamps never pair the two inputs automatically.
 
@@ -3158,7 +3158,7 @@ file order or similar timestamps never pair the two inputs automatically.
 major2, with the 297-byte header defined by CCAP-OSSI I18 §7.3.5.5.7 Table410.
 Its raw vendor minor byte is retained. PNN versioned headers are distinct from
 legacy PNM headers; no downstream decoder or layout guessing is used. The
-[source/fixture plan](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/rxmer-capture/design.md) owns the byte
+[Original citation: source/fixture plan](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L3161) owns the byte
 offset audit and independent acceptance recorded before implementation.
 
 The decoder SHALL retain original bytes/hash, all256 CCAP-ID bytes, raw PreEq
@@ -3188,12 +3188,12 @@ to ideal BPSK (PHY I20 §9.4.8), separate from injected channel/noise truth.
 
 | Capture path | Disposition | Responsibility |
 | --- | --- | --- |
-| `crates/morgana/src/inputs/rxmer.rs` | Add (implemented) | Immutable bounded major2 decoder and provenance/views. |
-| `crates/morgana/src/inputs/mod.rs`, `crates/morgana/src/api/mod.rs` | Edit (existing) | Preserve existing exports; expose RxmerCapture/RxmerHeader. |
-| `crates/morgana/tests/rxmer_capture.rs` | Add (implemented) | Frozen source-derived metadata/dB/nulls and invalid/boundary fixtures. |
+| [`src/inputs/rxmer.rs`](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L3191) | Add (implemented) | Immutable bounded major2 decoder and provenance/views. |
+| [`src/inputs/mod.rs`](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L3192), [`src/api/mod.rs`](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L3192) | Edit (existing) | Preserve existing exports; expose RxmerCapture/RxmerHeader. |
+| [`tests/rxmer_capture.rs`](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L3193) | Add (implemented) | Frozen source-derived metadata/dB/nulls and invalid/boundary fixtures. |
 | `examples/measurements/rxmer/` | Add (implemented) | Authored hex fixtures, hashes and exact source offsets. |
-| `crates/morgana/examples/inspect_rxmer.rs` | Add (implemented) | Independent Rust consumer of both fixtures. |
-| `bindings/python/src/capture.rs`, `bindings/python/src/lib.rs`, `bindings/python/python/morgana/__init__.py`, `bindings/python/python/morgana/__init__.pyi` | Edit (existing) | Native conversion/exports and exact runtime declarations. |
+| [`examples/inspect_rxmer.rs`](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L3195) | Add (implemented) | Independent Rust consumer of both fixtures. |
+| `bindings/python/src/capture.rs`, `bindings/python/src/lib.rs`, [`bindings/python/python/…/__init__.py`](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L3196), [`bindings/python/python/…/__init__.pyi`](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L3196) | Edit (existing) | Native conversion/exports and exact runtime declarations. |
 | `bindings/python/tests/test_rxmer_capture.py` | Add (implemented) | Actual native consumer, errors, ownership and Rust-process parity. |
 | `tools/python/check_native.py`, `tools/python/build_wheel.py` | Edit (existing) | Reuse actual native/artifact gates and add independent RxMER reference. |
 | `docs/user/rxmer-captures.md` | Add (implemented) | Paired API usage, provenance, limits and separate model association. |
@@ -3204,14 +3204,14 @@ to ideal BPSK (PHY I20 §9.4.8), separate from injected channel/noise truth.
 | --- | --- | --- |
 | `crates/phy/src/measurements/rxmer.rs` | Add (implemented) | Explicit synthetic original dB, nulls, exact grid and power playback. |
 | `crates/phy/src/channel/residual.rs` | Add (implemented) | One independent actual residual stream; no target truth to RX. |
-| `crates/morgana/src/inputs/synthetic.rs` | Add (implemented) | Versioned synthetic target JSON materialization. |
+| [`src/inputs/synthetic.rs`](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L3207) | Add (implemented) | Versioned synthetic target JSON materialization. |
 | `crates/phy/tests/measurement_playback.rs` | Add (implemented) | Independent power/weights/offsets/null/duplicate/budget cases. |
 | `crates/phy/tests/rxmer_channel.rs` | Add (implemented) | Physical-bin draw-order, actual useful outputs and chunk invariance. |
-| `crates/morgana/src/inputs/rxmer.rs` | Add (implemented) | Original-preserving major2 decoding; measured.rs owns explicit association. |
+| [`src/inputs/rxmer.rs`](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L3210) | Add (implemented) | Original-preserving major2 decoding; measured.rs owns explicit association. |
 
 The existing planned measurement/configuration/signal-processing/channel roots
 register the PHY leaves. Future facade registration extends
-`crates/morgana/src/lib.rs` (existing) only after shared Rust operations exist.
+[`src/lib.rs`](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/upstream-stage-contracts.md#L3214) (existing) only after shared Rust operations exist.
 There is no new capture dependency or GUI implementation now. Original bytes
 belong to the application/import adapter; numerical owners receive typed data,
 not file paths. Any later source adaptation retains licenses and attribution.

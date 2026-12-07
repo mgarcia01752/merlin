@@ -115,6 +115,18 @@ Executed: `git diff --exit-code -I "Copyright.*contributors" 926f62d8 -- "*.rs" 
 
 The CLI, desktop and Python notice collectors each packaged the component license, Apache-2.0 terms, notice and provenance inventory byte-for-byte. All five updated workbench NOTICE files matched the lengths and digests in their example inventories.
 
+### MERLIN upstream contributor attribution
+
+The same MERLIN contributor group developed both PHY directions. The OFDMA
+engine, LDPC, fixtures and native bindings carry the MERLIN credit. RAVEN,
+PyPNM, CableLabs and other third-party credits keep their original ownership.
+The root and example notices retain the scientific source revision and hashes.
+Original names, commands, paths and license qualifications remain accessible
+in the [archived source and notice record](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/NOTICE).
+Revised historical records link to their exact originals in that Git tree. [CI-SOURCE-01](../../checklist.md#task-ci-source-01) covers the package notices.
+
+Executed: `git diff --check bbe35a52` — exit 0 — verified the attribution edit. All 123 affected Rust and Python files also matched their previous contents after applying only the approved comment and copyright-line edits. The five shipped example notices matched their inventories.
+
 ## Local validation before the patch release
 
 - All 138 selected original files are inventoried. Executable Rust, numerical

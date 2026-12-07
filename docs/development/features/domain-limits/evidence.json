@@ -1,4 +1,5 @@
 {
+  "archived_record_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/domain-limits/evidence.json",
   "schema_version": 1,
   "task": "STYLE-DOMAIN-01",
   "base_commit": "bbaed98b2ddb0cb37da33191b0c931ece064ac68",
@@ -115,11 +116,11 @@
       "sha256": "fb38bfd0924edace0d50465e8239a4ee1eb51d773c22c3c6e32ef9b321fa1a4a"
     },
     {
-      "path": "docs/development/local/unified-qt-workbench/pde-domain-limits-validation.log",
+      "original_path_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/domain-limits/evidence.json#L118",
       "sha256": "970a22acc1b6bbb498fdc1170e4dbf8664766ae49d170b3495c48facc3270a5b"
     },
     {
-      "path": "docs/development/local/unified-qt-workbench/pde-domain-limits-tests.log",
+      "original_path_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/domain-limits/evidence.json#L122",
       "sha256": "b10abb342421963caa1fb29182ecbc1a6de59e9b9e4ef3ddb1a8acce16cf3174"
     },
     {

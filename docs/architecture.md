@@ -4565,6 +4565,7 @@ RAVEN's current contributor name, the inventory distinguishes the distributed
 SHA-256 from the pinned upstream SHA-256 and Git blob. Third-party path
 dependencies remain in packaged notice inventories. Setup/build/runtime cannot
 require other project repositories, checkout paths or repository credentials.
+Both PHY directions use MERLIN contributor credits. Package notices distinguish externally owned components from MERLIN’s scientific code.
 Normal locked registry packages and pinned local toolchains remain supported.
 See the [owner and acceptance design](development/features/security-checks/design.md#ci-source-01-repository-owned-pnm-source-closure).
 
@@ -5134,8 +5135,7 @@ The Linux test fixture isolates process enumeration on shared runners while exer
 
 The standalone Linux development tool `tools/maintenance/disk_cleanup.py` owns
 explicit-scope cache discovery, read-only previews, opt-in deletion and audit
-reports. It is independent of simulation, Qt, Python bindings and sibling
-repositories. Cargo profile-root executables, Git/source work, deliverables,
+reports. It needs only the standard library and Git. It runs independently of simulation, Qt, Python bindings and sibling repositories. Cargo profile-root executables, Git/source work, deliverables,
 SDKs and source caches remain outside removal. Active-use, Git/ignore,
 marker/lock, symlink, keep-path and artifact checks precede deletion; state and
 preserved-file fingerprints are verified afterwards. Reports distinguish skipped

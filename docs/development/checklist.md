@@ -3219,7 +3219,7 @@ validation are complete; the user guide includes the current dark capture.
   [hosted evidence](features/security-checks/design.md#patch-051-hosted-acceptance).
   Implementation: [source inventory](../../third-party/pnm/provenance.json).
   Tests: [source integrity](../../tools/development/tests/test_repository_sources.py), [package notices](../../tools/packaging/test_notices.py).
-  Evidence: [RAVEN attribution and distributed hashes](features/security-checks/design.md#raven-contributor-attribution).
+  Evidence: [MERLIN upstream contributor attribution](features/security-checks/design.md#merlin-upstream-contributor-attribution), [RAVEN attribution and distributed hashes](features/security-checks/design.md#raven-contributor-attribution).
 
 
 [Design](features/workbench-configuration/design.md).
@@ -4550,6 +4550,7 @@ The reviewed source/API plan does not establish implementation acceptance.
   protected data/Git preservation, standalone operation, syntax/style and links.
   Implementation: [portable cleanup script](../../tools/maintenance/disk_cleanup.py).
   Tests: [live file and isolated preview cases](../../tools/development/tests/test_disk_cleanup.py).
+  The standalone tool and guide must be usable from a single checkout.
   Evidence: [shared-runner process visibility](features/disk-cleanup/design.md#shared-runner-process-visibility), [33 passing isolated cases and real preview](features/disk-cleanup/validation.json),
   syntax/standalone checks, whitespace, feature links and traceability pass. Real
   preview removed nothing; no scientific rebuild was required.

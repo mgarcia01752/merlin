@@ -1,4 +1,5 @@
 {
+  "archived_record_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/ofdma/source-files.json",
   "source_revision": "69b38071cd3ebebc4eb96849f82b7871ab8da5ec",
   "files": [
     {
@@ -392,37 +393,37 @@
       "source_sha256": "fd2babcfc8ee581932571c1d9df1f09001e2cb5dcacd7ad5adefda5ef0d9bb97"
     },
     {
-      "source": "crates/morgana/src/api/error.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/ofdma/source-files.json#L395",
       "destination": "crates/ofdma/src/api/error.rs",
       "source_sha256": "ab13b68c431a8fdf94354dec9e1e65efe98576f35a284b151ba7651a815a8e71"
     },
     {
-      "source": "crates/morgana/src/api/reports.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/ofdma/source-files.json#L400",
       "destination": "crates/ofdma/src/api/reports.rs",
       "source_sha256": "49ceb68dd7acc9441c66d29e234e652233cb5ac0b095049c54748527eff1920a"
     },
     {
-      "source": "crates/morgana/src/api/session.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/ofdma/source-files.json#L405",
       "destination": "crates/ofdma/src/api/session.rs",
       "source_sha256": "724f5bb53989a7ffd0abb7d6ad8b7721aaebebfd5cc3d668fd8d6d8d55842aa7"
     },
     {
-      "source": "crates/morgana/src/inputs/us_configuration.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/ofdma/source-files.json#L410",
       "destination": "crates/ofdma/src/configuration/document.rs",
       "source_sha256": "551e249883f595c64e3f3fa85b98f8cdc49d8dc731c48127e78b121aac0f4171"
     },
     {
-      "source": "crates/morgana/src/inputs/synthetic.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/ofdma/source-files.json#L415",
       "destination": "crates/ofdma/src/configuration/synthetic.rs",
       "source_sha256": "f24050ec7ad918f83f829a66f24b4ecdb0f552165dd15fa46b726af8b691b958"
     },
     {
-      "source": "crates/morgana/tests/configuration_json.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/ofdma/source-files.json#L420",
       "destination": "crates/ofdma/tests/configuration_json.rs",
       "source_sha256": "1e4ea0b6038ae4b9eb3ddee411f8a797c44dd036545adeb7edc2b137451d6328"
     },
     {
-      "source": "crates/morgana/tests/experiment.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/ofdma/source-files.json#L425",
       "destination": "crates/ofdma/tests/experiment.rs",
       "source_sha256": "ed073bc07b9731e0e4c6acb74aea6271e7555e2d96ed0ff9dbdcb67b10bd69c5"
     },
@@ -452,32 +453,32 @@
       "source_sha256": "fa01e76601f09048b8bf3323c3a82963fda0e51f9c029705c804e3645d8d0b4d"
     },
     {
-      "source": "crates/morgana/src/inputs/ucd.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/ofdma/source-files.json#L455",
       "destination": "crates/pnm-input/src/upstream/ucd.rs",
       "source_sha256": "2c4cd05d12ed96c3f22fa8b74446903084cbce37f14df46ab9f95149a7b1e1e1"
     },
     {
-      "source": "crates/morgana/src/inputs/rxmer.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/ofdma/source-files.json#L460",
       "destination": "crates/pnm-input/src/upstream/rxmer.rs",
       "source_sha256": "ddb782a537fa1ae73638dd6407ca24742c1d6d16f0965f9dcc8f44a6cb1ad1e4"
     },
     {
-      "source": "crates/morgana/src/inputs/pre_eq.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/ofdma/source-files.json#L465",
       "destination": "crates/pnm-input/src/upstream/pre_eq.rs",
       "source_sha256": "a7e9bcdb7b5edf97d8b527d7579dc7150df4918f76e25da8c18c4176e5833b46"
     },
     {
-      "source": "crates/morgana/tests/ucd_capture.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/ofdma/source-files.json#L470",
       "destination": "crates/pnm-input/tests/upstream_ucd.rs",
       "source_sha256": "3506336ebc4db1894265f3efc28428edc4537bfb56db555ef58147c54e4b9beb"
     },
     {
-      "source": "crates/morgana/tests/rxmer_capture.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/ofdma/source-files.json#L475",
       "destination": "crates/pnm-input/tests/upstream_rxmer.rs",
       "source_sha256": "21a42536e663c92b57d3451e7981ea5808e819aa68de231c20081f4a460cb880"
     },
     {
-      "source": "crates/morgana/tests/pre_eq_capture.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/ofdma/source-files.json#L480",
       "destination": "crates/pnm-input/tests/upstream_pre_eq.rs",
       "source_sha256": "69a24102dde88e8ae30eba52e6afaa9d6048a482c564e5cea88d2de21a634478"
     },
@@ -512,7 +513,7 @@
       "source_sha256": "5498edac63d465425ea9b85536920022473931dda21c43205f2518b0f4acb75f"
     },
     {
-      "source": "crates/morgana/src/inputs/ucd_projection.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/ofdma/source-files.json#L515",
       "destination": "crates/pnm-input/src/upstream/ucd_projection.rs",
       "source_sha256": "9f1b485223e1947fe349867379d73f525a79fbcb81d07162043fd3dfc6a99083"
     },
@@ -547,17 +548,17 @@
       "source_sha256": "e7cea5fd00699177034ebe5785a3c05a4ca2f81051f17e7e11c4d57567c5585a"
     },
     {
-      "source": "crates/morgana/tests/measured_experiment.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/ofdma/source-files.json#L550",
       "destination": "crates/pnm-input/tests/upstream_ucd_projection.rs",
       "source_sha256": "7f7355a43410b4385705ce371bf4817a247d0d04984c56e6a9a6da818509b8e2"
     },
     {
-      "source": "crates/morgana/src/inputs/measured.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/ofdma/source-files.json#L555",
       "destination": "crates/pnm-input/src/upstream/association.rs",
       "source_sha256": "48c9aa526bef37f726ca054f665dcfcdc92a3cddb6e5f171f300e6399a2be583"
     },
     {
-      "source": "crates/morgana/tests/measured_experiment.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/ofdma/source-files.json#L560",
       "destination": "crates/pnm-input/tests/upstream_association.rs",
       "source_sha256": "7f7355a43410b4385705ce371bf4817a247d0d04984c56e6a9a6da818509b8e2"
     },
@@ -592,37 +593,37 @@
       "source_sha256": "e5a009988e084898c7be2893c5b296df36636e2b48d35fdb47d6dcff6d622296"
     },
     {
-      "source": "bindings/python/python/morgana/__init__.pyi",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/ofdma/source-files.json#L595",
       "destination": "bindings/python/python/merlin/upstream.pyi",
       "source_sha256": "e8bad9f2ed62f7bbe06b2658ad6fd28fafcf63a1c373fe371516c8c236646265"
     },
     {
-      "source": "crates/morgana/examples/upstream_loop.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/ofdma/source-files.json#L600",
       "destination": "crates/ofdma/examples/upstream_loop.rs",
       "source_sha256": "0ce97739858a70f9848b26d835de754fd5a40284cfcc478f578d9f972689bc48"
     },
     {
-      "source": "crates/morgana/examples/upstream_measurements.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/ofdma/source-files.json#L605",
       "destination": "crates/ofdma/examples/upstream_measurements.rs",
       "source_sha256": "d5bfbfd6e9706730529722c3a7cae6bc4b0720243684b785d2fb484874463605"
     },
     {
-      "source": "crates/morgana/examples/upstream_document.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/ofdma/source-files.json#L610",
       "destination": "crates/ofdma/examples/upstream_document.rs",
       "source_sha256": "7312bf6e0823f97382d64adb29d27cdbabd82a19c09cd1a420d0ad6a1f619da6"
     },
     {
-      "source": "crates/morgana/examples/upstream_captures.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/ofdma/source-files.json#L615",
       "destination": "crates/pnm-input/examples/upstream_captures.rs",
       "source_sha256": "7463d86c3b8770bcc39c07d0bb3ced6be766cf471f2f08fc86ffa9af7748b169"
     },
     {
-      "source": "crates/morgana/examples/inspect_ucd.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/ofdma/source-files.json#L620",
       "destination": "crates/pnm-input/examples/inspect_ucd.rs",
       "source_sha256": "1a5ad8eb7ac03f31cca7b5815c428b2b5647bd203367f9d284cdf4ccc734e64e"
     },
     {
-      "source": "crates/morgana/examples/inspect_rxmer.rs",
+      "original_source_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/ofdma/source-files.json#L625",
       "destination": "crates/pnm-input/examples/inspect_rxmer.rs",
       "source_sha256": "3d5b6a75d95cff94ce96b477889300806b94549d939002cb4ec84ee0e03be795"
     },

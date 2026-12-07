@@ -2,7 +2,7 @@
 
 `tools/maintenance/disk_cleanup.py` is a standalone **Linux, Python 3.10+, Git**
 tool. It has no MERLIN imports, third-party Python dependencies, network access
-or PDE/sibling-checkout requirement. You can copy this one file to another
+or sibling-checkout requirement. You can copy this one file to another
 machine or repository. Run it as your ordinary development user, without sudo.
 
 ## Preview and apply

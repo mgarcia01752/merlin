@@ -5,7 +5,7 @@
 Choose skills by the work being done. Existing MERLIN contracts and the user's
 scope govern selective foundation guidance; a skill does not authorize new scope.
 Canonical folders live here, with relative discovery links under `.agents/skills/`
-and `.claude/skills/`. No separate PDE checkout is required.
+and `.claude/skills/`. All of these skills are available in this checkout.
 
 | Task | Canonical skill |
 | --- | --- |

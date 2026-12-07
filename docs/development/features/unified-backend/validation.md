@@ -105,7 +105,7 @@ is authorized or performed by these documentation changes.
 
 ## DOC-ORG-01: Functional documentation acceptance
 
-Executed on 2026-11-20, branch `merge-merlin-morgana`, working candidate based on
+Executed on 2026-11-20, branch [integration branch](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/validation.md#L108), working candidate based on
 `ca2de34fa70e8e2b40c2622a2123c35d4471a070`. The user approved the frozen
 [plan](feature-documentation-plan.md) and [170-file inventory](feature-documentation-inventory.json).
 Those proposal-time records remain unchanged; their earlier awaiting-review wording

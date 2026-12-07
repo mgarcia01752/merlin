@@ -1,5 +1,5 @@
 > **Historical source reference; not MERLIN acceptance.** Preserved from
-> [the exact source document](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/remaining-delivery/validation.md) at `69b38071cd3ebebc4eb96849f82b7871ab8da5ec`.
+> [Original citation: the exact source document](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/remaining-delivery-validation.md#L2) at `69b38071cd3ebebc4eb96849f82b7871ab8da5ec`.
 > Original commands, paths, statuses and artifact names describe that source only.
 > [MERLIN architecture](../../../../architecture.md#unified-backend-integration),
 > [requirements](../../../../requirements.md) and the
@@ -21,7 +21,7 @@ PHY I20 §7.4.17 pp106–108 establishes reset/normalization, Set replacement an
 Adjust multiplication using the corresponding probe bank. The file alone has
 no Set/Adjust/base/status fields: they are required external context.
 
-`scripts/cargo-local.sh test -p morgana --test pre_eq_capture --locked` passed
+[original command](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/remaining-delivery-validation.md#L24) passed
 2 tests. Independent literal expected values cover unity, 1.125-j0.25, both
 signed endpoints and one-LSB signs for each scale; malformed lengths/grids,
 every truncated prefix, unsupported major/type/spacing, vendor minor bytes,
@@ -89,8 +89,8 @@ Reviewed artifacts, retained under ignored target directories:
 
 | Artifact | SHA-256 |
 | --- | --- |
-| `target/python-wheels/morgana_ofdma-0.1.0-cp310-cp310-linux_x86_64.whl` | `2f649af3301a1e6a6bdcaa5b8ee2c76cc3444a3544adeecab44593848e6376cc` |
-| `target/source-packages/morgana-0.1.0-scientific-final.tar.gz` | `bb20e3e31aaceb8508d2d0b638e190cd43536129f12cdd1bb58f87c72658a097` |
+| [original wheel](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/remaining-delivery-validation.md#L92) | `2f649af3301a1e6a6bdcaa5b8ee2c76cc3444a3544adeecab44593848e6376cc` |
+| [original source archive](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/remaining-delivery-validation.md#L93) | `bb20e3e31aaceb8508d2d0b638e190cd43536129f12cdd1bb58f87c72658a097` |
 
 Both are local validation artifacts, not installed/published products. The source
 manifest matches the actual current allowlisted files byte-for-byte. Root
@@ -99,7 +99,7 @@ The final archive refresh corrects two inspection-guide status paragraphs; exact
 manifest comparison proves every scientific/build/test/fixture input is identical
 to the205-entry archive that passed extracted109-test and actual-run acceptance.
 No Cargo re-test was needed for those documentation-only changes.
-See the [distribution inventory](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/reference/distribution.md). Exact
+See the [Original citation: distribution inventory](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/remaining-delivery-validation.md#L102). Exact
 license selections preserve required Unicode/LLVM terms; unknown expressions
 fail review. No GPL presentation implementation or external checkout is bundled.
 
@@ -117,7 +117,7 @@ cloud-image keyring. Signing fingerprint:
 | Ubuntu22.04 amd64 | `77d19e53656f87c95f1f6c6be59c789083b3f77fa08f9d88011ee04085c61f87` | Fresh check reports missing build-essential/local Rust; real apply, subsequent checks, repeated apply and offline metadata pass; success markers and clean guest power-off. |
 | Ubuntu24.04 amd64 | `04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94` | Same actual fresh/installed/repeated lifecycle passes with its own package/toolchain state; success markers and clean guest power-off. |
 
-Each fresh guest uses user `morgana`, not root, for the installer. A loopback-only
+Each fresh guest uses user [original identifier](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/remaining-delivery-validation.md#L120), not root, for the installer. A loopback-only
 temporary NoCloud seed server supplies an exact repository snapshot; no source
 checkout/caches are mounted into the guest. Before apply, `--check` returns1
 and `--dry-run` returns0 without creating local roots. Explicit apply installs
@@ -125,7 +125,7 @@ only missing declared apt prerequisites through sudo and checksum-pinned local
 rustup/Rust1.85.1/rustfmt/Clippy, then fetches locked host-target dependencies.
 Afterwards `--check` returns0, repeated apply returns0, a final check returns0
 and `cargo metadata --locked --offline --no-deps` succeeds. Both console logs
-contain `MORGANA_SETUP_PASS` and `MORGANA_VM_SUCCESS` before power-off.
+contain [original validation marker](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/remaining-delivery-validation.md#L128) and [original validation marker](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/remaining-delivery-validation.md#L128) before power-off.
 
 Harness: QEMU virtio disk/network, no inbound port forwarding,12GiB sparse
 overlay, `-smbios type=1,serial=ds=nocloud-net;s=http://10.0.2.2:61785/` and

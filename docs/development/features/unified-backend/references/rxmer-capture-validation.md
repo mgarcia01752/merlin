@@ -1,5 +1,5 @@
 > **Historical source reference; not MERLIN acceptance.** Preserved from
-> [the exact source document](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/rxmer-capture/validation.md) at `69b38071cd3ebebc4eb96849f82b7871ab8da5ec`.
+> [Original citation: the exact source document](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/rxmer-capture-validation.md#L2) at `69b38071cd3ebebc4eb96849f82b7871ab8da5ec`.
 > Original commands, paths, statuses and artifact names describe that source only.
 > [MERLIN architecture](../../../../architecture.md#unified-backend-integration),
 > [requirements](../../../../requirements.md) and the
@@ -8,9 +8,9 @@
 
 # Upstream RxMER decoder validation — 2026-11-20
 
-[Source and independent cases](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/features/rxmer-capture/design.md) · [User guide](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/user/rxmer-captures.md) ·
-[Architecture](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/architecture.md#rxmer-input) ·
-[Official checklist](https://github.com/PyPNMApps/morgana/blob/69b38071cd3ebebc4eb96849f82b7871ab8da5ec/docs/development/checklist.md#7-complete-configuration-json-and-pnm-admission)
+[Original citation: Source and independent cases](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/rxmer-capture-validation.md#L11) · [Original citation: User guide](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/rxmer-capture-validation.md#L11) ·
+[Original citation: Architecture](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/rxmer-capture-validation.md#L12) ·
+[Original citation: Official checklist](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/rxmer-capture-validation.md#L13)
 
 RXMER-FORMAT-01/RXMER-INSPECT-01 pass for the explicit bounded major2 upstream
 CCAP profile. Measured association/power playback remains RXMER-INPUT-01.
@@ -53,7 +53,7 @@ PDF/page evidence remain ignored under `docs/development/local/rxmer-capture/`.
 
 | Command | Actual outcome |
 | --- | --- |
-| `scripts/cargo-local.sh test -p morgana --test rxmer_capture --locked` | Pass, six independent fixture/encoding/extent/metadata/ownership tests. |
+| [original command](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/references/rxmer-capture-validation.md#L56) | Pass, six independent fixture/encoding/extent/metadata/ownership tests. |
 | `scripts/validate.sh` | Pass, 99 Rust tests, 5 Git-helper and19 setup tests; workspace formatting, examples/doctest targets and Clippy; 27.29s. |
 | `python3 -B tools/python/check_native.py` | Pass, 13 actual native tests, including independent Rust RxMER consumer; 53.84s with native build. Existing UCD/simulation/control/parity cases pass. |
 | Optional native formatting | Pass using `scripts/cargo-local.sh fmt --manifest-path bindings/python/Cargo.toml --all -- --check`. |

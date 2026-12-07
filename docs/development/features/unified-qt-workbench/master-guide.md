@@ -41,7 +41,7 @@ Repository:
 
 Accepted backend integration branch:
 
-`merge-merlin-morgana`
+[Original integration branch](https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-qt-workbench/master-guide.md#L44)
 
 Backend acceptance checkpoint:
 

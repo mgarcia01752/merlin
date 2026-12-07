@@ -1,5 +1,6 @@
 {
-  "source": "Personal Development Environment (PDE), local checkout",
+  "archived_record_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/engineering-guidance/source-inventory.json",
+  "source": "development guidance, local checkout",
   "review_date": "2026-11-20",
   "head": "6f7197d17b0efc7a4be0d44a517d886b2f03009d",
   "candidate": "reviewed working-tree candidate; includes uncommitted and untracked guidance",

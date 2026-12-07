@@ -1,9 +1,10 @@
 {
+  "archived_record_url": "https://github.com/mgarcia01752/merlin/blob/926f62d862ff869dc00424566ff831a384a6e379/docs/development/features/unified-backend/feature-documentation-inventory.json",
   "schema_version": 1,
   "plan_status": "Proposed; awaiting user review under request sections 16 and 18. No reorganization authorized yet.",
   "baseline": {
     "commit": "343b07d9209dc10f3c21d80ae2222a60432f684a",
-    "branch": "merge-merlin-morgana",
+    "branch": "integration branch (see original record)",
     "working_tree_at_review": "clean",
     "feature_file_count": 170,
     "feature_extensions": {
@@ -9842,7 +9843,7 @@
           "column": 13,
           "kind": "Markdown",
           "target_fragment": "",
-          "text": "[fingerprinted PDE working-tree candidate](source-inventory.json)"
+          "text": "[fingerprinted foundation working-tree candidate](source-inventory.json)"
         }
       ],
       "inbound_summary": {
