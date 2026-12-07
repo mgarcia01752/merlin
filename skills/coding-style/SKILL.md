@@ -709,7 +709,7 @@ state on rejected drafts. Update user docs and dark VM screenshots with changes.
 MERLIN is self-contained at the application source boundary. Setup, builds,
 packaging, tests and runtime must not fetch another project repository or require
 a sibling checkout, private source credential or warm Git dependency cache.
-Use the reviewed decoder under `third-party/pnm` through local Cargo paths.
+Use the reviewed decoder under `third-party/raven/pnm` through local Cargo paths.
 Ordinary locked registry dependencies and pinned development toolchains remain
 supported. Preserve imported source identity, original copyright/SPDX, full
 licenses, notices and independent tests. Include local third-party dependencies
@@ -893,6 +893,19 @@ lines of one comment block together; do not insert blanks inside copyright
 banners or documentation comments. Inline end-of-line comments are unchanged.
 
 ## Reused-material audit
+
+Place vendored source under `third-party/<upstream-project>/<component>/`.
+Add the component to the [source index](../../third-party/README.md) and
+link its pinned provenance, license and notices. On a move or refresh, check
+Cargo paths, build scripts, setup, CI and audits, plus packaged notices for
+each consumer. Keep the upstream package name and review local changes against
+the pinned originals. Check the import date, original copyright, local adaptations,
+integration purpose, compatibility constraints and update procedure. Preserve
+upstream module structure and isolate project-specific adapters and generated
+outputs. Check applicable terms even when both projects have the same maintainer.
+Ordinary package-manager dependencies use their native manifests and lockfiles.
+Use the [migration and update procedure](../../third-party/README.md#adding-or-migrating-a-component)
+when adopting a flat import. [Requirement](../../docs/requirements.md#req-ci-vendor-01).
 
 Before copying or adapting source, tables, tests, fixtures, text, artwork or bundled
 runtimes, record the exact origin/revision, affected local paths, original holders,

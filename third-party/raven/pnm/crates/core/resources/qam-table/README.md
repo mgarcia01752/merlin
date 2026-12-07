@@ -19,6 +19,6 @@ The build also compiles nearest-symbol decision boundaries. Square-QAM cells use
 halfway thresholds; cross-QAM includes diagonal corner boundaries. A build-only
 Delaunay helper finds neighboring symbols; neither it nor a geometry database
 runs when a capture opens. See MERLIN's
-[embedded QAM resource record](../../../../../../crates/ofdm/resources/qam-table/README.md)
+[embedded QAM resource record](../../../../../../../crates/ofdm/resources/qam-table/README.md)
 for the shared table provenance. The [original upstream documentation](README.upstream.txt)
 retains its historical conversion-design reference.

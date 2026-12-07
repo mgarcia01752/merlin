@@ -28,9 +28,9 @@ or Python production runtime. See scripts/install-development.sh for the list.
 ## DEV-02: Pinned decoder source fetch
 
 This section retains the original fetch-stage history. The current implementation
-uses the ingested source under `third-party/pnm`, verified by
+uses the ingested source under `third-party/raven/pnm`, verified by
 `tools/development/check_sources.py`; its
-[source/provenance guide](../../../../third-party/pnm/README.md) supersedes the
+[source/provenance guide](../../../../third-party/raven/pnm/README.md) supersedes the
 former Git-cache prerequisite described below. No sibling checkout is required.
 
 The Qt Cargo manifest and lockfile pin pnm 0.3.6 to upstream revision

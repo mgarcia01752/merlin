@@ -11,10 +11,10 @@ merlin-api = { path = "../phy-api" }
 docsis-ofdma = { path = "../ofdma" }
 base64 = "=0.22.1"
 docsis-ofdm-fec = { path = "../ofdm", features = ["high-level-api"] }
-pnm = { path = "../../third-party/pnm/crates/core", version = "=0.3.6" }
+pnm = { path = "../../third-party/raven/pnm/crates/core", version = "=0.3.6" }
 
 serde = { version = "=1.0.228", features = ["derive"] }
-serde_json = { version = "=1.0.145", features = ["float_roundtrip", "raw_value"] }
+serde_json = { version = "=1.0.157", features = ["float_roundtrip", "raw_value"] }
 sha2 = "=0.10.9"
 tempfile = "=3.23.0"
 

@@ -154,7 +154,7 @@ under .agents/skills/ and .claude/skills/.
 
 Development setup uses `./install.sh --development` on the initial Ubuntu x64
 targets, with read-only `--check` and `--dry-run` modes. The PNM Rust decoder
-and its licensed test closure live under third-party/pnm with immutable source
+and its licensed test closure live under third-party/raven/pnm with immutable source
 provenance and original notices. Setup, builds, packaging and runtime must not
 require another project repository, sibling checkout, repository token or Git
 dependency cache. Normal locked registry packages and project-local toolchains

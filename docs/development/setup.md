@@ -42,7 +42,7 @@ virtual environment under local/qt-tools; no Python sidecar is used by MERLIN.
 
 Downloaded SDKs/toolchains and registry caches live under ignored local/.
 The PNM 0.3.6 decoder, its original tests and licensed fixture closure are
-tracked under [third-party/pnm](../../third-party/pnm/README.md). All consumers
+tracked under [third-party/raven/pnm](../../third-party/raven/pnm/README.md). All consumers
 use local Cargo paths, with original source hashes and notices preserved.
 No other project repository, private repository credential or warm Git source
 cache is required. `tools/development/check_sources.py` verifies the imported

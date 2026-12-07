@@ -102,8 +102,8 @@ def python_checks(changed: set[Path], comprehensive: bool, report_directory: Pat
 def rust_checks(changed: set[Path], comprehensive: bool) -> Iterable[Command]:
     """Route Rust checks to the owning Cargo workspace, including independent manifests."""
     rust = {path for path in changed if path.suffix == ".rs" or path.name in {"Cargo.toml", "Cargo.lock"}}
-    separate = (Path("bindings/python"), Path("third-party/pnm"))
-    core = {path for path in rust if not path.is_relative_to("apps/qt") and
+    separate = (Path("bindings/python"), Path("third-party/raven/pnm"))
+    core = {path for path in rust if not path.is_relative_to("third-party") and not path.is_relative_to("apps/qt") and
             not any(path.is_relative_to(owner) for owner in separate)}
     cargo = "scripts/cargo-local.sh"
     if comprehensive or core:
@@ -116,7 +116,7 @@ def rust_checks(changed: set[Path], comprehensive: bool) -> Iterable[Command]:
             manifest = ["--manifest-path", str(owner / "Cargo.toml")]
             yield [cargo, "fmt", *manifest, "--all", "--", "--check"]
             yield [cargo, "clippy", *manifest, "--all-targets", "--locked", "--", "-D", "warnings"]
-            if owner == Path("third-party/pnm"):
+            if owner == Path("third-party/raven/pnm"):
                 yield [cargo, "test", *manifest, "--workspace", "--locked"]
     if any(path.is_relative_to("apps/qt") and
            (path in rust or path.suffix == ".qml") for path in changed):
@@ -127,6 +127,9 @@ def rust_checks(changed: set[Path], comprehensive: bool) -> Iterable[Command]:
 
 def checks(changed: set[Path], comprehensive: bool, report_directory: Path = COVERAGE_ROOT) -> Iterable[Command]:
     """Compose source and governance checks with existing domain-specific entry points."""
+    if comprehensive or any(path.is_relative_to("third-party") or path.as_posix() ==
+                            "tools/development/check_sources.py" for path in changed):
+        yield [PYTHON, "tools/development/check_sources.py"]
     yield from python_checks(changed, comprehensive, report_directory)
     if comprehensive or any(path.suffix == ".md" for path in changed):
         yield [PYTHON, "tools/validation/integration_traceability.py"]

@@ -11,7 +11,7 @@ description = "Shared MERLIN cancellation and error category contracts"
 serde = { version = "=1.0.228", features = ["derive"] }
 
 [dev-dependencies]
-serde_json = "=1.0.145"
+serde_json = "=1.0.157"
 
 [lints.rust]
 unsafe_code = "forbid"

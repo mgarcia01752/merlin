@@ -27,6 +27,15 @@ class QaGateTests(unittest.TestCase):
                               "--strict", "unittest", "ruff"):
                 self.assertTrue(any(mandatory in command for command in commands), mandatory)
 
+    def test_vendored_content_selects_source_verification(self) -> None:
+        """A vendored resource change selects the integrity gate even without Rust or Python edits."""
+        command = [sys.executable, "tools/development/check_sources.py"]
+        self.assertIn(command, list(checks({Path("third-party/example/parser/LICENSE")}, False)))
+        self.assertIn(command, list(checks(set(), True)))
+        other = list(checks({Path("third-party/another/project/lib.rs")}, False))
+        self.assertIn(command, other)
+        self.assertFalse(any("clippy" in check or "fmt" in check for check in other))
+
     def test_scope_changes_select_full_lint_and_docs_avoid_compilation(self) -> None:
         """Policy changes include every import group, while prose runs the two ARC checks."""
         policy = list(checks({Path("tools/python/pylintrc")}, False))

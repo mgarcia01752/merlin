@@ -55,6 +55,10 @@ Apply only relevant skills from the [catalog](../README.md):
 - [git-workflow](../git-workflow/SKILL.md) and
   [toolkit-release](../toolkit-release/SKILL.md): tooling/gates when that area changes.
 
+For a vendored change, compare against the authoritative upstream revision,
+review local patches, adapters and compatibility, and check the actual files
+shipped with each consumer. Use the [vendored source review](../coding-style/SKILL.md#reused-material-audit).
+
 Check for hidden prerequisites, relaxed validation, duplicate algorithms and
 unsupported claims, rather than only matching wording or style. Generic starter
 policies do not replace local requirements. Archive snapshots remain historical;

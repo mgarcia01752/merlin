@@ -68,7 +68,7 @@ jobs:
         run: |
           python tools/release/versions.py
           python tools/development/check_sources.py
-          scripts/cargo-local.sh test --manifest-path third-party/pnm/Cargo.toml --workspace --locked
+          scripts/cargo-local.sh test --manifest-path third-party/raven/pnm/Cargo.toml --workspace --locked
           python tools/validation/qt_api_boundary.py
           bash -n scripts/check-before-push.sh
           shellcheck scripts/*.sh tools/git/*.sh tools/bump-version.sh

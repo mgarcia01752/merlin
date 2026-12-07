@@ -64,7 +64,7 @@ successful jobs using warm source caches do not prove clean-runner access.
 
 The user requires MERLIN to build independently of other project repositories.
 Import the Apache-2.0 core, original tests/examples, logging test dependency and
-licensed MAC-sanitized fixture closure under `third-party/pnm`. Preserve the
+licensed MAC-sanitized fixture closure under `third-party/raven/pnm`. Preserve the
 original source/resource/test bytes and per-file source hashes. The local test
 workspace excludes upstream desktop applications. Existing MERLIN consumers use
 local Cargo paths; imported package versions retain their upstream identity.
@@ -76,7 +76,7 @@ numerical resources/test vectors remain unchanged.
 
 | Owner | Disposition | Contract |
 | --- | --- | --- |
-| `third-party/pnm` | Add | Unchanged reusable source/test closure, full notices, source inventory and standalone test workspace. |
+| `third-party/raven/pnm` | Add | Unchanged reusable source/test closure, full notices, source inventory and standalone test workspace. |
 | `crates/pnm-input/Cargo.toml`, `apps/qt/Cargo.toml` and all locks | Edit | Same decoder types and version through local paths; no Git dependency sources. |
 | `tools/development/check_sources.py` | Adapt | Validate local source hashes and consumer paths without caches or network access. |
 | `tools/packaging/notices.py` | Adapt | Include third-party path dependencies in every package's notice inventory. |
@@ -103,7 +103,7 @@ MERLIN credits the upstream contributors as RAVEN in distributed source headers,
 notices and the decoder component license guide. The contributor group, dates,
 SPDX license identifiers and PyPNM acknowledgments are preserved. The pinned
 decoder revision is still `5fbd5561f3e06b73486546b5ffa520279080a5eb`.
-For each renamed file the [source inventory](../../../../third-party/pnm/provenance.json)
+For each renamed file the [source inventory](../../../../third-party/raven/pnm/provenance.json)
 records the original SHA-256 and Git blob alongside the distributed SHA-256.
 RAVEN uses this attribution in its own [component license guide](https://github.com/PyPNMApps/raven/blob/d4b81a3b3fa5c3fd22ede83ae6d39bce8df8acc1/LICENSE).
 
@@ -126,6 +126,39 @@ in the [archived source and notice record](https://github.com/mgarcia01752/merli
 Revised historical records link to their exact originals in that Git tree. [CI-SOURCE-01](../../checklist.md#task-ci-source-01) covers the package notices.
 
 Executed: `git diff --check bbe35a52` — exit 0 — verified the attribution edit. All 123 affected Rust and Python files also matched their previous contents after applying only the approved comment and copyright-line edits. The five shipped example notices matched their inventories.
+
+### Vendored source layout
+
+[CI-VENDOR-01](../../checklist.md#task-ci-vendor-01) extends [CI-SOURCE-01](../../checklist.md#task-ci-source-01) and moves the existing RAVEN
+decoder under its upstream project. Its package name, version and upstream
+revision stay fixed. The three adapted READMEs use the new repository paths,
+with their original documentation bytes retained beside them. The index links
+to component records so future imports can be tracked the same way.
+
+On 2026-12-07, the existing coding-style reuse audit and external-change review
+added project-specific directory ownership, update review and packaged evidence.
+REQ-CI-VENDOR-01 extends CI-SOURCE-01 across direct imports in any language.
+The migration keeps the decoder at its existing revision. Registry libraries
+continue to use their language-native lockfiles. The component index supplies
+the adoption procedure and a worked example for future integrations. Both updated skill definitions pass the skill-format validator.
+
+Executed: `python3 tools/development/check_sources.py` — exit 0 — verified RAVEN’s version, digests, layout, consumer paths and provenance index.
+Executed: `python3 -m unittest discover -s tools/development/tests -p test_repository_sources.py` — exit 0 — seven source regression tests passed, covering Windows-style Git checkout conversion, flat source, missing index links, omitted notices, unowned files, invalid repository URLs, missing update instructions, redirected ownership and altered or absent decoder bytes.
+Executed: `scripts/cargo-local.sh test --manifest-path third-party/raven/pnm/Cargo.toml --workspace --locked` — exit 0 — 102 standalone decoder tests passed.
+Executed: `scripts/cargo-local.sh check --workspace --locked` — exit 0 — both PHY build scripts and the application crates compiled against the relocated source.
+The relocation accounts for all 145 previously tracked files. The four adapted READMEs, provenance, decoder Cargo manifest and lockfile are the only content changes inside the import. The verifier distinguishes locally owned integration files from upstream files. The upstream decoder source, tests, numerical resources and fixture bytes match the pre-move revision.
+
+The first audit on 2026-12-07 reported RUSTSEC-2026-0649 and RUSTSEC-2026-0650 against serde_json 1.0.145. The exact pin was raised to 1.0.157 in the consumers and the decoder manifest. The component inventory retains the upstream and distributed manifest hashes. All five checked-in lockfiles resolve the patched version, including the standalone Rust example.
+
+Executed: `scripts/security-audit.sh` — exit 0 — the core, Qt, Python and decoder graphs reported zero vulnerabilities after the update. RustSec also reported informational warnings for yanked pin-project-lite versions and unmaintained humantime in applicable graphs.
+Executed: `python3 -m unittest discover -s tools/packaging` — exit 0 — 28 packaging tests passed. The generic component collector verifies nested legal files and ships their paths alongside provenance. Real collections for CLI, Qt and Python included the component license, Apache terms, PyPNM acknowledgment and current provenance. The desktop offline About acknowledgment matches the imported NOTICE.
+Executed: `scripts/cargo-local.sh check --locked --manifest-path examples/api/third-party-upstream-rust/Cargo.toml` — exit 0 — the standalone consumer built with its own lockfile.
+
+The locked workspace nextest run passed all 1,052 selected tests with four skipped.
+Executed: `scripts/qt-desktop.sh check` — exit 0 — 721 native adapter tests passed, two were ignored, and all 621 QML tests passed.
+Executed: a fresh extracted Linux source tree with an empty Cargo home and Git network transports disabled built the locked CLI and native CPython 3.10 wheel with `tools/python/build_wheel.py`. The installed-wheel tests and both direction examples passed via `tools/python/smoke_wheel.py`. The wheel contained byte-identical nested resource terms and the component provenance. No Cargo Git cache was created.
+Executed: `local/qa/bin/python tools/validation/sw_qa.py ci` — exit 0 — 23 checks passed, including Python packaging and API tests, Pylint, mypy, Ruff, coverage, workspace formatting and Clippy.
+Executed: `python3 tools/validation/feature_documentation.py --arc-base fefcb434fbc76ca049b675231b35aee209056b42` — exit 0 — no ARC errors. The separate integration traceability check and 55 traceability regression tests passed.
 
 ## Local validation before the patch release
 

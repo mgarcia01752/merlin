@@ -107,12 +107,19 @@ class NoticeCheckoutTests(unittest.TestCase):
         """A path dependency remains third-party material in every built package."""
         with tempfile.TemporaryDirectory() as area:
             root = Path(area)
-            source = root / 'third-party/example'
-            source.mkdir(parents=True)
+            source = root / 'third-party/supplier/example'
+            package_source = source / 'crates/api'
+            package_source.mkdir(parents=True)
             (source / 'LICENSE').write_text('Original full license\n')
             (source / 'NOTICE').write_text('Original copyright and attribution\n')
+            nested = package_source / 'NOTICE'
+            nested.write_text('Additional resource attribution\n')
+            origin = source / 'provenance.json'
+            origin.write_text(json.dumps({'files': [
+                {'path': path.relative_to(source).as_posix(), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+                for path in (source / 'LICENSE', source / 'NOTICE', nested)]}))
             package = {'id': 'local-third-party', 'name': 'example', 'version': '1.0.0',
-                       'source': None, 'manifest_path': str(source / 'Cargo.toml'),
+                       'source': None, 'manifest_path': str(package_source / 'Cargo.toml'),
                        'license': 'Apache-2.0', 'repository': 'https://example.invalid/source'}
             metadata = {'packages': [package], 'resolve': {'nodes': [{'id': package['id']}]}}
             destination = root / 'notices'
@@ -121,6 +128,8 @@ class NoticeCheckoutTests(unittest.TestCase):
                              (source / 'NOTICE').read_bytes())
             self.assertEqual((destination / 'example-1.0.0/LICENSE').read_bytes(),
                              (source / 'LICENSE').read_bytes())
+            self.assertEqual((destination / 'example-1.0.0/crates/api/NOTICE').read_bytes(), nested.read_bytes())
+            self.assertEqual((destination / 'example-1.0.0/provenance.json').read_bytes(), origin.read_bytes())
             inventory = json.loads((destination / 'manifest.json').read_text())
             self.assertEqual(inventory[0]['name'], 'example')
 

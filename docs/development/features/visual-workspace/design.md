@@ -388,7 +388,7 @@ feature enables input contracts without FEC/simulation dependencies in Qt.
 Binary conversion uses RAVEN's Apache-2.0 pnm 0.3.6 Rust library, pinned at
 5fbd5561f3e06b73486546b5ffa520279080a5eb. The original Qt build fetched
 that revision with Cargo. MERLIN now ships the decoder, original notices and
-source inventory under [third-party/pnm](../../../../third-party/pnm/README.md).
+source inventory under [third-party/raven/pnm](../../../../third-party/raven/pnm/README.md).
 The sanitized binary demo matches the hash already recorded
 in examples/measurements/downstream/single-channel/provenance.json. Never overwrite inputs.
 

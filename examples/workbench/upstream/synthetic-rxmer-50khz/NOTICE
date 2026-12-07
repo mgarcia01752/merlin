@@ -86,7 +86,7 @@ and added cross-minor coefficient checks. Per-file hashes are in the same
 source-files.json inventory. Original physical input bytes are not rewritten.
 
 The reusable PNM decoder and its original test/example closure are retained
-under third-party/pnm from RAVEN revision
+under third-party/raven/pnm from RAVEN revision
 5fbd5561f3e06b73486546b5ffa520279080a5eb, package pnm 0.3.6, Apache-2.0.
 Copyright 2026 RAVEN contributors.
 RAVEN and PyPNM contributor copyrights, full license
@@ -94,7 +94,7 @@ texts, NOTICE acknowledgments, source/resource provenance and MAC-sanitized test
 fixtures are preserved. The local test workspace and source/dependency ownership
 are adapted for self-contained MERLIN builds. The local copy uses the current
 RAVEN contributor name in source headers and the component license guide.
-No viewer desktop code is included. See third-party/pnm/provenance.json.
+No viewer desktop code is included. See third-party/raven/pnm/provenance.json.
 
 Native upstream Python adapters/stubs/tests and reference examples adapt the
 same pinned Apache-2.0 upstream OFDMA source.

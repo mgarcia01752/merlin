@@ -22,7 +22,7 @@ remained in progress. Publication and all-platform acceptance were not inferred.
 Refresh these changeable statuses before source adoption.
 
 MERLIN currently embeds package `pnm` 0.3.6 from revision
-`5fbd5561f3e06b73486546b5ffa520279080a5eb` in `third-party/pnm`. It also has a
+`5fbd5561f3e06b73486546b5ffa520279080a5eb` in `third-party/raven/pnm`. It also has a
 functional independent upstream decoder, generator and Designer. Those are not
 empty stubs; replace their decoding dependency through an explicit migration.
 The [source review](review.json) records inspected identities and scope.
@@ -60,7 +60,7 @@ flowchart LR
 ```
 
 Refresh the coherent reusable RAVEN source/test/license closure in
-`third-party/pnm`, pinned to the peeled commit above, retaining its upstream
+`third-party/raven/pnm`, pinned to the peeled commit above, retaining its upstream
 package version 0.6.0 and notices. Preserve the standalone three-member test
 workspace; exclude RAVEN's viewer, CLI, Qt and Python packages from production
 imports. Do not introduce a Git dependency, sibling checkout, access token,
@@ -105,7 +105,7 @@ adapted-readme originals before producing its final hash inventory.
 
 | Path / symbol | Decision and planned work |
 | --- | --- |
-| `third-party/pnm`, its `provenance.json` and standalone `Cargo.lock` | ADAPT the coherent pinned Apache source/test/resource closure; retain originals and exact imported hashes. |
+| `third-party/raven/pnm`, its `provenance.json` and standalone `Cargo.lock` | ADAPT the coherent pinned Apache source/test/resource closure; retain originals and exact imported hashes. |
 | `crates/pnm-input/Cargo.toml`; root, Qt and Python `Cargo.lock` | EDIT local version pin and all affected locked graphs together; no remote source dependency. |
 | `crates/pnm-input/src/upstream/pre_eq.rs::decoder_error` | EDIT exhaustive mapping for `InvalidField`; retain existing Pre-Eq behavior and tests. |
 | `crates/pnm-input/src/upstream/rxmer.rs::RxmerCapture` | ADAPT existing constructors to RAVEN; retain owned public representation and JSON/source-envelope operations. Remove independent binary decoding after acceptance. |

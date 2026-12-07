@@ -17,7 +17,7 @@ Qt and CXX-Qt dependencies retain their own licenses. This development shell
 is not a redistributable Qt SDK bundle or an installed release package.
 
 The DPD input adapter uses RAVEN's Apache-2.0 Rust decoder, pnm 0.3.6.
-MERLIN includes the decoder under third-party/pnm at revision
+MERLIN includes the decoder under third-party/raven/pnm at revision
 5fbd5561f3e06b73486546b5ffa520279080a5eb. Its component license guide,
 NOTICE, and per-file provenance accompany the source in that directory.
 The sanitized modulation-profile demo is derived from PyPNM fixtures; see

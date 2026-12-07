@@ -52,7 +52,7 @@ if [[ "$TEST_QUICK" == 1 ]]; then
   TEST_ARGS+=(--test-quick)
 fi
 "${SCRIPT_DIR}/test-local.sh" all "${TEST_ARGS[@]}"
-"${SCRIPT_DIR}/cargo-local.sh" test --manifest-path third-party/pnm/Cargo.toml --workspace --locked
+"${SCRIPT_DIR}/cargo-local.sh" test --manifest-path third-party/raven/pnm/Cargo.toml --workspace --locked
 "${SCRIPT_DIR}/cargo-local.sh" build -p ofdm-fec-cli --release --locked
 SMOKE_DIRECTORY="$(mktemp -d)"
 trap 'rm -rf -- "${SMOKE_DIRECTORY}"' EXIT

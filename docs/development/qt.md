@@ -109,7 +109,7 @@ XWayland authorization filename from an older session.
 
 Upstream RAVEN source is a pinned ingestion/reference source, not a required
 local checkout. MERLIN's reusable decoder already lives under
-`third-party/pnm` with immutable GitHub provenance. Preserve original upstream
+`third-party/raven/pnm` with immutable GitHub provenance. Preserve original upstream
 names in that provenance and licensing. The development SDK and Cargo caches
 belong to MERLIN; do not point launchers or toolchain links at sibling projects.
 

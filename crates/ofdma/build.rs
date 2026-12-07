@@ -12,7 +12,7 @@
  */
 //! Compile selected preserved resources; malformed source data fails the build.
 // Use the pinned, licensed geometry compiler on this PHY's own mapper tables.
-#[path = "../../third-party/pnm/crates/core/build/qam_boundaries.rs"]
+#[path = "../../third-party/raven/pnm/crates/core/build/qam_boundaries.rs"]
 mod qam_boundaries;
 #[path = "../ofdm/build/qam_footprint.rs"]
 mod qam_footprint;

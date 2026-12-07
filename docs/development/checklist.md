@@ -3217,10 +3217,20 @@ validation are complete; the user guide includes the current dark capture.
   Accepted on `v0.5.1`: extracted-source checks, original decoder tests,
   all four hosted installers, both native wheels and publication pass;
   [hosted evidence](features/security-checks/design.md#patch-051-hosted-acceptance).
-  Implementation: [source inventory](../../third-party/pnm/provenance.json).
+  Implementation: [source inventory](../../third-party/raven/pnm/provenance.json).
   Tests: [source integrity](../../tools/development/tests/test_repository_sources.py), [package notices](../../tools/packaging/test_notices.py).
-  Evidence: [MERLIN upstream contributor attribution](features/security-checks/design.md#merlin-upstream-contributor-attribution), [RAVEN attribution and distributed hashes](features/security-checks/design.md#raven-contributor-attribution).
+  Evidence: [vendored source layout](features/security-checks/design.md#vendored-source-layout), [MERLIN upstream contributor attribution](features/security-checks/design.md#merlin-upstream-contributor-attribution), [RAVEN attribution and distributed hashes](features/security-checks/design.md#raven-contributor-attribution).
 
+
+<a id="task-ci-vendor-01"></a>
+- [x] **CI-VENDOR-01** Group vendored source by upstream project and component.
+  Requirements: [REQ-CI-VENDOR-01](../requirements.md#req-ci-vendor-01), [REQ-CI-PNM-01](../requirements.md#req-ci-pnm-01).
+  Dependencies: [CI-SOURCE-01](#task-ci-source-01).
+  Architecture: [vendored source](../architecture.md#vendored-source-by-upstream-project).
+  Implementation: [source index](../../third-party/README.md), [source verifier](../../tools/development/check_sources.py), [package notices](../../tools/packaging/notices.py).
+  Tests: [source identity and paths](../../tools/development/tests/test_repository_sources.py), [packaged notices](../../tools/packaging/test_notices.py).
+  Acceptance: every pinned source digest verifies, both PHYs compile, the standalone decoder passes its tests, all consuming distributions package its notices, the locked dependency audits pass and the canonical references resolve.
+  Evidence: [source layout validation](features/security-checks/design.md#vendored-source-layout).
 
 [Design](features/workbench-configuration/design.md).
 

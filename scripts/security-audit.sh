@@ -41,7 +41,7 @@ for graph in core qt python decoder; do
     REPORT="${REPORT_DIRECTORY}/python-report.json"
   fi
   if [[ "$graph" == decoder ]]; then
-    LOCKFILE="${PROJECT_DIR}/third-party/pnm/Cargo.lock"
+    LOCKFILE="${PROJECT_DIR}/third-party/raven/pnm/Cargo.lock"
     REPORT="${REPORT_DIRECTORY}/decoder-report.json"
   fi
   "${AUDIT_DIRECTORY}/cargo-audit" audit --file "$LOCKFILE" --deny unsound --json \

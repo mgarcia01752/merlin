@@ -595,7 +595,7 @@ through [US-RXMER-SYN-01](development/checklist.md#task-us-rxmer-syn-01).
 **Planned RAVEN upstream RxMER integration.** The
 [reviewed adoption plan](development/features/raven-upstream-rxmer/design.md)
 selects RAVEN's public typed Rust parser as the binary authority through the
-existing repository-owned `third-party/pnm` closure. MERLIN retains its owned
+existing repository-owned `third-party/raven/pnm` closure. MERLIN retains its owned
 Rust/Python capture contracts, bounded Qt facade consumers, synthetic generator
 and separate measured-plan association. RAVEN validation differences are explicit
 migration changes; do not introduce a permissive decoder fallback or normalize
@@ -3288,7 +3288,7 @@ hints; JSON text (including optional UTF-8 BOM), recognized binary PNM, unsuppor
 text/binary and empty content are distinguished before decoding. Files are bounded
 to 16 MiB. The Qt Rust adapter retains original bytes/hashes and draft/accepted
 input; QML presents bounded rows. Binary conversion uses the repository-owned
-pnm 0.3.6 source under `third-party/pnm`, imported unchanged from source revision
+pnm 0.3.6 source under `third-party/raven/pnm`, pinned to source revision
 5fbd5561f3e06b73486546b5ffa520279080a5eb with its original test/license closure.
 Setup, builds and runtime need no other project repository, source-access token
 or Git source cache. Preserve imported hashes and packaged dependency notices.
@@ -4556,7 +4556,7 @@ targets; see the
 [hosted evidence](development/features/security-checks/design.md#patch-051-hosted-acceptance).
 
 [CI-SOURCE-01](development/checklist.md#task-ci-source-01) supplies the pinned RAVEN
-PNM decoder and its licensed test closure under `third-party/pnm` for
+PNM decoder and its licensed test closure under `third-party/raven/pnm` for
 [REQ-CI-PNM-01](requirements.md#req-ci-pnm-01), which requires repository-owned
 application source dependencies. Consumers use local Cargo paths; source hashes and full
 licenses/notices preserve provenance. `tools/development/check_sources.py`
@@ -4568,6 +4568,19 @@ require other project repositories, checkout paths or repository credentials.
 Both PHY directions use MERLIN contributor credits. Package notices distinguish externally owned components from MERLIN’s scientific code.
 Normal locked registry packages and pinned local toolchains remain supported.
 See the [owner and acceptance design](development/features/security-checks/design.md#ci-source-01-repository-owned-pnm-source-closure).
+
+### Vendored source by upstream project
+
+The top-level [source index](../third-party/README.md) groups code shipped in
+the checkout by upstream project and component. Each component owns its license
+files, notices, pinned source inventory and upstream version. RAVEN supplies
+the PNM decoder used by the native input adapter and the QAM geometry compiler
+used by both PHYs. CLI, Python and Qt share this copy. The package collector
+keeps the upstream Cargo package name when staging redistribution notices.
+It resolves the project and component from the imported manifest path and carries
+the component provenance, top-level licenses and nested resource notices into each package.
+
+[REQ-CI-VENDOR-01](requirements.md#req-ci-vendor-01) · [CI-VENDOR-01](development/checklist.md#task-ci-vendor-01).
 
 ### FEC Monitor presentation (UI-FEC-02)
 

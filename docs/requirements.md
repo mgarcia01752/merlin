@@ -1880,13 +1880,29 @@ and the approved RAVEN name update in source headers and the component license g
 Revision: Retain original and distributed hashes for the RAVEN contributor rename. Packaged upstream and downstream MERLIN code credits the same MERLIN contributors. Scientific behavior and public contracts MUST remain unchanged. Ordinary locked registry dependencies
 and pinned local toolchains remain supported.
 Owner: [shared CI architecture](architecture.md#shared-master-and-release-validation-ci-consolidate-01).
-Delivery: [CI-SOURCE-01](development/checklist.md#task-ci-source-01). Decoder refresh and consumer acceptance also apply this requirement under [RAVEN-RXMER-02](development/checklist.md#task-raven-rxmer-02) and [RAVEN-RXMER-04](development/checklist.md#task-raven-rxmer-04).
-Implementation: `third-party/pnm`, local Cargo paths,
+Delivery: [CI-SOURCE-01](development/checklist.md#task-ci-source-01) and [CI-VENDOR-01](development/checklist.md#task-ci-vendor-01). Decoder refresh and consumer acceptance also apply this requirement under [RAVEN-RXMER-02](development/checklist.md#task-raven-rxmer-02) and [RAVEN-RXMER-04](development/checklist.md#task-raven-rxmer-04).
+Implementation: [RAVEN decoder](../third-party/raven/pnm/README.md), local Cargo paths,
 `tools/development/check_sources.py` and `tools/packaging/notices.py`.
 Acceptance: unchanged-source and original decoder tests, fresh extracted-source
 builds with empty caches/Git transport disabled, package notices and actual clean
 hosted installer/native wheel jobs, recorded in the
 [release repair design](development/features/security-checks/design.md#ci-source-01-repository-owned-pnm-source-closure).
+
+#### REQ-CI-VENDOR-01
+
+Vendored source MUST live under `third-party/<upstream-project>/<component>/`.
+[The index](../third-party/README.md) MUST identify the upstream owner, component,
+license and local provenance record. That record MUST pin the upstream revision
+or identified version, import date, original copyright, component purpose,
+compatibility constraints, update procedure and approved local changes. Builds, tests,
+security audits and package notice collection MUST resolve the checked-in source.
+Each consuming distribution MUST retain the component provenance and applicable
+upstream licenses and notices, including those belonging to nested resources.
+
+Owner: [vendored source](architecture.md#vendored-source-by-upstream-project).
+Delivery: [CI-VENDOR-01](development/checklist.md#task-ci-vendor-01).
+Implementation: [decoder verifier](../tools/development/check_sources.py), [notice collector](../tools/packaging/notices.py).
+Acceptance: [source identity, consumer builds and package notice verification](development/features/security-checks/design.md#vendored-source-layout).
 
 #### REQ-SEC-URL-01
 

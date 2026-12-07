@@ -12,6 +12,36 @@ import subprocess
 from pathlib import Path
 
 SHARED_NOTICE_SOURCES = {"termination_attrib": ("termination", "0.1.2")}
+NOTICE_PREFIXES = ("LICENSE", "LICENCE", "COPYING", "NOTICE", "COPYRIGHT", "UNLICENSE")
+
+
+def component_notices(component: Path) -> list[Path]:
+    """Select the upstream component's legal files and pinned provenance for redistribution.
+
+    Args:
+        component: Directory owning the vendored package and its file inventory.
+    Returns:
+        Verified legal files, including notices belonging to nested resources.
+    Raises:
+        ValueError: An inventoried notice escapes its component or fails its checksum.
+    """
+    provenance = component / "provenance.json"
+    if provenance.is_symlink():
+        raise ValueError(f"Redirected component provenance: {provenance}")
+    inventory = json.loads(provenance.read_bytes())
+    files = set(notice_files(component))
+    for entry in inventory["files"]:
+        path = component / entry["path"]
+        if path.name.upper().startswith(NOTICE_PREFIXES) or "LICENSES" in Path(entry["path"]).parts:
+            if not path.is_relative_to(component) or path.resolve() != path:
+                raise ValueError(f"Redirected component notice: {path}")
+            if hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]:
+                raise ValueError(f"Component notice checksum changed: {path}")
+            files.add(path)
+    if not any(path.name.upper().startswith(("LICENSE", "LICENCE", "COPYING", "UNLICENSE"))
+               or "LICENSES" in path.relative_to(component).parts for path in files):
+        raise ValueError(f"Missing component license: {component}")
+    return sorted(files | {provenance})
 
 
 def collect_notices(root: Path, destination: Path, manifest: Path | None = None) -> None:
@@ -75,12 +105,12 @@ def collect_notices(root: Path, destination: Path, manifest: Path | None = None)
                         f"Reviewed dependency license checksum changed: {reviewed}/{name} "
                         f"(expected {digest}, got {actual})")
             files = notice_files(source_directory) + [source_directory / "provenance.json"]
-        if not files and (package["name"], package["version"]) == ("pnm", "0.3.6"):
-            source_directory = directory.parents[1]
-            files = notice_files(source_directory)
-            provenance = source_directory / "provenance.json"
-            if provenance.is_file():
-                files.append(provenance)
+        if package["source"] is None and directory.is_relative_to(third_party):
+            owner = directory.relative_to(third_party).parts
+            if len(owner) < 2:
+                raise ValueError(f"Vendored package has no project and component owner: {directory}")
+            source_directory = third_party.joinpath(*owner[:2])
+            files = component_notices(source_directory)
         if not files:
             raise ValueError(f"Dependency needs a reviewed full license notice: {package['name']}")
         target = destination / f"{package['name']}-{package['version']}"
@@ -120,7 +150,7 @@ def notice_files(directory: Path) -> list[Path]:
         ValueError for a redirected license directory.
     """
     selected = [path for path in directory.iterdir() if path.is_file() and
-                path.name.upper().startswith(("LICENSE", "LICENCE", "COPYING", "NOTICE", "COPYRIGHT", "UNLICENSE"))]
+                path.name.upper().startswith(NOTICE_PREFIXES)]
     licenses = directory / "LICENSES"
     if licenses.is_symlink():
         raise ValueError("License directory cannot be a symlink")

@@ -40,5 +40,5 @@ corrupted test cases in memory. [Provenance](provenance.json) records the exact
 identity modifications and original/current hashes. Rust integration tests
 explicitly load these shared fixtures; a root fixture directory does not create
 a Cargo test target. MERLIN's separate application examples and package inventories
-remain under its [examples index](../../../../../examples/README.md). No original
+remain under its [examples index](../../../../../../examples/README.md). No original
 importer, sanitizer, viewer or external Python runtime is required by these tests.

@@ -1,11 +1,19 @@
 {
+  "upstream_project": "RAVEN",
+  "import_date": "2026-11-25",
+  "copyright": "RAVEN contributors. PyPNM resources and fixtures retain Maurice Garcia’s copyright and acknowledgments.",
+  "purpose": "Decode native PNM measurements and compile shared QAM decision boundaries for the two MERLIN PHYs.",
+  "compatibility": "pnm 0.3.6, Rust 1.85, native-input facade, original capture bytes and registry-locked builds.",
+  "update_procedure": "See the component README section Updating the decoder.",
   "repository": "https://github.com/PyPNMApps/raven",
   "revision": "5fbd5561f3e06b73486546b5ffa520279080a5eb",
   "package": "pnm",
   "version": "0.3.6",
   "license": "Apache-2.0",
+  "local_files": ["Cargo.toml", "Cargo.lock", "README.md"],
   "scope": "Reusable Rust core, original tests/examples, logging and MAC-sanitized licensed test fixtures. No desktop/UI implementation.",
   "modifications": [
+    "Pin serde_json 1.0.157 in the component manifest to resolve RUSTSEC-2026-0649 and RUSTSEC-2026-0650. The distributed and upstream manifest hashes are retained.",
     "Add a local three-member test workspace. Executable source, resource data, original Rust tests and nine required binary fixtures remain unchanged.",
     "Adapt three README links/commands for the standalone source layout; preserve and verify each original README.upstream.txt.",
     "Update the contributor name in Rust headers and the project name in the component LICENSE to RAVEN, following upstream revision d4b81a3b3fa5c3fd22ede83ae6d39bce8df8acc1. For adapted files, upstream_sha256 and git_blob identify the original and sha256 identifies the distributed file."
@@ -29,7 +37,8 @@
     },
     {
       "path": "crates/core/Cargo.toml",
-      "sha256": "f1e9f7de85743c8aeaeec197a3e496bd29d246af0e5e6921f68769f9b9380ca2",
+      "sha256": "75de0cd488c7182734ad1a51a2ae73ced13e4045970492145a8d6b8b917fbfae",
+      "upstream_sha256": "f1e9f7de85743c8aeaeec197a3e496bd29d246af0e5e6921f68769f9b9380ca2",
       "git_blob": "92bfd236278fa0a562ad453a203508fd2cd069f5"
     },
     {
@@ -46,7 +55,7 @@
     },
     {
       "path": "crates/core/examples/README.md",
-      "sha256": "cc4a2ed2ff105c5c736b5fdeacfe1258cd1b8294d0d9008498451a799bcfbcbe",
+      "sha256": "d98e589392ace92d21dad593af5e069dc5a0411d48dfa6cf9d62989292e6c40c",
       "git_blob": "395d08dd0d3b68322423878480b923cbd964ab33",
       "upstream_sha256": "e8da35718a1e80fb8878599a25d6fc6f1d065e20071c78d8db5a67b4283bd60e",
       "upstream_copy": "crates/core/examples/README.upstream.txt"
@@ -217,7 +226,7 @@
     },
     {
       "path": "crates/core/resources/qam-table/README.md",
-      "sha256": "87623d9056963f729e25f628b674c067c6e4d55d82cbee6980906d0b30c4e698",
+      "sha256": "63a1c3e7a2215c7ea5be6752eae99fece43a28947c3172e1dd7f46543a96b9c0",
       "git_blob": "8d391b9ce631eabe6ce5a0a8a8b9654abbc3a6a3",
       "upstream_sha256": "9a0205a8b821ca85b3eee9cc3f7af170f258e433d71b4a2bdffebfb2ab2cbb2b",
       "upstream_copy": "crates/core/resources/qam-table/README.upstream.txt"
@@ -753,7 +762,7 @@
     },
     {
       "path": "tests/fixtures/pypnm/README.md",
-      "sha256": "d3a060b0dec9f46a94fa28c3f4d98c46b53527bce160e3566ba3149cf05572b9",
+      "sha256": "6457a6d1fc018b108b4c114e7ba7bb282d01df52436f1862696df1cdb11e5ff7",
       "git_blob": "e0d7f1c32b61ecea035a298199da6bb8af9cd93d",
       "upstream_sha256": "6c40c5fe553185786fb435fc6eb73acddd3ac4fc9fe61eb7d98976c331703a4c",
       "upstream_copy": "tests/fixtures/pypnm/README.upstream.txt"
