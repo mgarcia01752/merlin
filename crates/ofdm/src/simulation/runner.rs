@@ -119,7 +119,12 @@ pub fn simulate_with_probes(
         let encoded = codec.encode(&message).map_err(invalid)?;
         let mut noisy_symbols = Vec::with_capacity(LDPC_CODEWORD_BITS / QAM16_BITS_PER_SYMBOL);
         let mut llrs = vec![0.0; LDPC_CODEWORD_BITS];
-        for (symbol_index, symbol_order) in order.chunks_exact(QAM16_BITS_PER_SYMBOL).enumerate() {
+        for (symbol_index, symbol_order) in order
+            .as_chunks::<QAM16_BITS_PER_SYMBOL>()
+            .0
+            .iter()
+            .enumerate()
+        {
             let label = symbol_order.iter().fold(0, |label, offset| {
                 (label << 1) | usize::from(encoded.ldpc_codeword[*offset])
             });

@@ -27,7 +27,9 @@ impl PlcCodewordNibbles {
             return Err(invalid("PLC nibble grouping requires384 binary bits."));
         }
         let values = bits
-            .chunks_exact(PLC_BITS_PER_CELL)
+            .as_chunks::<PLC_BITS_PER_CELL>()
+            .0
+            .iter()
             .map(|bits| bits.iter().fold(0, |value, bit| (value << 1) | bit))
             .collect();
         Ok(Self { values })

@@ -4,6 +4,8 @@
 import importlib.util
 import json
 from pathlib import Path
+import re
+import tomllib
 import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -15,6 +17,37 @@ SPEC.loader.exec_module(policy)
 
 class PlatformPolicyTests(unittest.TestCase):
     """Exercise platform lifecycle decisions and detect drift across consumers."""
+
+    def test_rust_toolchain_declarations(self) -> None:
+        """Keep compiler requirements and native build selectors aligned with rustup."""
+        pin = tomllib.loads((ROOT / "rust-toolchain.toml").read_text())["toolchain"]
+        version = pin["channel"]
+        self.assertRegex(version, r"^\d+\.\d+\.\d+$")
+        self.assertTrue({"rustfmt", "clippy"}.issubset(pin["components"]))
+        workspace = tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]
+        self.assertEqual(workspace["package"]["rust-version"], version)
+        for member in workspace["members"]:
+            with self.subTest(member=member):
+                manifest = tomllib.loads((ROOT / member / "Cargo.toml").read_text())
+                self.assertEqual(manifest["package"]["rust-version"], {"workspace": True})
+        for owner in ("apps/qt", "bindings/python", "examples/api/third-party-upstream-rust"):
+            with self.subTest(owner=owner):
+                manifest = tomllib.loads((ROOT / owner / "Cargo.toml").read_text())
+                self.assertEqual(manifest["package"]["rust-version"], version)
+
+    def test_explicit_rust_build_selectors(self) -> None:
+        """Detect stale runner, source-installer and Windows Cargo overrides."""
+        version = tomllib.loads((ROOT / "rust-toolchain.toml").read_text())["toolchain"]["channel"]
+        for path, selector in (
+            (".github/workflows/ci.yml", r"(?:rustup toolchain install |RUSTUP_TOOLCHAIN: )([^\s]+)"),
+            ("scripts/python-api/install.py", r'"--toolchain", "([^"]+)"'),
+            ("scripts/windows/qt-desktop.ps1", r"\+(\d+[\w.-]*)"),
+            ("tools/python/build_wheel.py", r'"\+([^"]+)"'),
+            ("tools/packaging/notices.py", r'"\+([^"]+)"'),
+            ("tools/testing/native_api.py", r"'\+([^']+)'"),
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(set(re.findall(selector, (ROOT / path).read_text())), {version})
 
     def test_admission(self) -> None:
         """Keep unvalidated future releases and retired versions outside provisioning."""

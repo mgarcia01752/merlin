@@ -23,6 +23,15 @@ installation and release evidence is required independently of target selection.
 [Architecture](architecture.md#platform-runtime-lifecycle) ·
 [Task and acceptance](development/checklist.md#platform-lifecycle-01).
 
+<a id="req-rust-toolchain-01"></a>
+**REQ-RUST-TOOLCHAIN-01** — At a compiler upgrade, verify the official
+stable release, pin its exact version, and align the declared MERLIN minimum
+across the workspace, desktop, wheel and standalone Rust example. Verify the
+locked graphs, unchanged scientific fixtures, public consumers and desktop on
+the supported targets. Keep native hosted acceptance distinct from local runs.
+[Architecture](architecture.md#platform-runtime-lifecycle) ·
+[RUST-TOOLCHAIN-01](development/checklist.md#rust-toolchain-01).
+
 <a id="req-py-abi3-01"></a>
 **REQ-PY-ABI3-01** — Build one cp312-abi3 wheel each for supported Linux and
 Windows x64. Permit installation into CPython 3.12, 3.13 and 3.14 without a

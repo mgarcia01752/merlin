@@ -112,7 +112,9 @@ impl TransmissionSettings {
     pub fn validate(&self) -> Result<(), SimulationError> {
         if !(MIN_CHANNEL_BANDWIDTH_HZ..=MAX_CHANNEL_BANDWIDTH_HZ)
             .contains(&self.occupied_bandwidth_hz)
-            || self.occupied_bandwidth_hz % CHANNEL_BANDWIDTH_STEP_HZ != 0
+            || !self
+                .occupied_bandwidth_hz
+                .is_multiple_of(CHANNEL_BANDWIDTH_STEP_HZ)
         {
             return Err(invalid(
                 "Occupied bandwidth must be24..192MHz in6MHz steps.",

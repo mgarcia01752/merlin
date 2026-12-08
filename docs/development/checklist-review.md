@@ -133,6 +133,7 @@ These dispositions describe the audit snapshot. Subsequent [directional science 
 | [PY-TYPES-02](checklist.md#task-py-types-02) | The [source inventory](../../tools/validation/python_style.py), strict public declarations and installed native suite pass locally. [Strict adoption in development tools and test harnesses](checklist.md#py-types-tools-and-test-harnesses) remains open. [Scope and evidence](features/high-level-api/validation.md#python-type-adoption). |
 | [WB-TX-RX-ACTIVITY-01](checklist.md#task-wb-tx-rx-activity-01) | Planned. Review the [proposed separate TX/RX indicators](features/unified-qt-workbench/design.md#tx-and-rx-activity-indicators), counter semantics and placement before implementation. |
 | [PLATFORM-LIFECYCLE-01](checklist.md#platform-lifecycle-01) | Pending supported package installation and hosted platform acceptance. |
+| [RUST-TOOLCHAIN-01](checklist.md#rust-toolchain-01) | Pending native CI on the verified compiler candidate, including Windows desktop and installed-wheel consumers. |
 | [PY-ABI3-01](checklist.md#py-abi3-01) | Pending cross-platform stable ABI consumer validation. |
 | [WB-PNM-DROP-01](checklist.md#task-wb-pnm-drop-01) | Pending native Windows Explorer drag-and-drop and user implementation review. [Linux and automated evidence](features/pnm-drop/validation.md). |
 | [US-CHANNEL-WB-01](checklist.md#task-us-channel-wb-01) | Pending user implementation review of the [channel workbench](features/unified-qt-workbench/validation.md#upstream-channel-workbench-validation). |

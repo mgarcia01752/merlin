@@ -51,7 +51,7 @@ pub fn packing_settings(
 /// # Errors
 /// Rejects a nonboundary origin; arbitrary midstream randomizer acquisition is not implemented.
 pub fn validate_origin(origin: u64) -> Result<(), SimulationError> {
-    if origin % PLC_FRAME_SYMBOLS != 0 {
+    if !origin.is_multiple_of(PLC_FRAME_SYMBOLS) {
         return Err(invalid(
             "Payload session must start at a128-symbol PLC boundary.",
         ));

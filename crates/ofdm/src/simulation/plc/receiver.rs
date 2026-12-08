@@ -77,8 +77,9 @@ impl PlcFrameReceiver {
         let mut masks = PlcRandomizer::new(self.spacing);
         let mut blocks = Vec::new();
         let mut bytes = Vec::new();
-        for cells in
-            iq[..PLC_DATA_SYMBOLS * geometry.plc_subcarriers].chunks_exact(PLC_CODEWORD_NIBBLES)
+        for cells in iq[..PLC_DATA_SYMBOLS * geometry.plc_subcarriers]
+            .as_chunks::<PLC_CODEWORD_NIBBLES>()
+            .0
         {
             let llrs = mapping::demap(cells, noise_power)?;
             let plain = masks.descramble_llrs(&llrs)?;

@@ -41,6 +41,18 @@ The [current audit and priority review](checklist-review.md#current-checklist-re
 
 ## Platform lifecycle adoption
 
+<a id="rust-toolchain-01"></a>
+- [ ] **RUST-TOOLCHAIN-01** — Reconcile the stable compiler and all native
+  consumers. [REQ-RUST-TOOLCHAIN-01](../requirements.md#req-rust-toolchain-01) ·
+  [Architecture](../architecture.md#platform-runtime-lifecycle).
+  Dependencies: none.
+  Implementation: [toolchain](../../rust-toolchain.toml) and [workspace](../../Cargo.toml).
+  Tests: [platform declarations](../../tools/development/tests/test_platform_policy.py),
+  [SW-QA](../../tools/validation/sw_qa.py) and [native matrix](../../.github/workflows/ci.yml).
+  Acceptance: Local Rust, DS/US science, installed wheels, Qt and licensing
+  checks pass. Supported native CI jobs pass on the candidate revision.
+  Evidence: [Compiler verification](features/platform-lifecycle/design.md#rust-toolchain-verification).
+
 <a id="platform-lifecycle-01"></a>
 - [ ] **PLATFORM-LIFECYCLE-01** — Gate development provisioning, native release
   builds, Python installation and updater selection on the approved targets.

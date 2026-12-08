@@ -2,7 +2,7 @@
 name = "merlin-api"
 version = "0.6.5"
 edition = "2021"
-rust-version = "1.85"
+rust-version.workspace = true
 license = "Apache-2.0"
 publish = false
 description = "Shared MERLIN cancellation and error category contracts"

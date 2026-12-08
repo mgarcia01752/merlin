@@ -509,7 +509,9 @@ impl ChannelRun {
                 Self::record_transferred_symbol(&mut self.summary, &mut self.next_symbol);
             },
         )?;
-        if self.next_symbol % PLC_FRAME_SYMBOLS == 0 && self.link.state().require_ready().is_ok() {
+        if self.next_symbol.is_multiple_of(PLC_FRAME_SYMBOLS)
+            && self.link.state().require_ready().is_ok()
+        {
             let received = self.link.state().require_ready()?;
             self.grid = Some(CellProbeGrid {
                 settings: received.interleaver_settings()?,

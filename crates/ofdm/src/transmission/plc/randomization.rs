@@ -162,7 +162,7 @@ impl PlcRandomizer {
         let (mut candidate, next_symbol_index) = self.prepare()?;
         let state_before = candidate.state();
         let mut corrected = Vec::with_capacity(PLC_CODEWORD_BITS);
-        for label_llrs in llrs.chunks_exact(PLC_BITS_PER_CELL) {
+        for label_llrs in llrs.as_chunks::<PLC_BITS_PER_CELL>().0 {
             let mask = candidate.mask(PLC_BITS_PER_CELL);
             for (bit, value) in label_llrs.iter().enumerate() {
                 let bit_mask = 1 << (PLC_BITS_PER_CELL - 1 - bit);
@@ -199,7 +199,7 @@ impl PlcRandomizer {
                 }
             });
         let next = next.ok_or_else(|| invalid("PLC randomizer channel index overflow."))?;
-        let candidate = if self.next_symbol_index % PLC_FRAME_SYMBOLS == 0 {
+        let candidate = if self.next_symbol_index.is_multiple_of(PLC_FRAME_SYMBOLS) {
             Lfsr::plc()
         } else {
             self.lfsr.clone()

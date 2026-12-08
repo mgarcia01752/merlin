@@ -3,5 +3,8 @@ members = ["crates/merlin", "crates/phy-api", "crates/dsp", "crates/ofdma", "cra
 exclude = ["third-party/raven/pnm", "third-party/raven/pnm/crates/core", "third-party/raven/pnm/crates/logging", "third-party/raven/pnm/tests/fixtures"]
 resolver = "2"
 
+[workspace.package]
+rust-version = "1.100.1"
+
 [workspace.dependencies]
 log = "=0.4.35"

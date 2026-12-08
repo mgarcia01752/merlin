@@ -1,7 +1,8 @@
 # Development
 
-Use Rust 1.100.1, Cargo, rustfmt and Clippy. Linux was validated
-locally; macOS and Windows runtime/build validation remains outstanding.
+Use Rust 1.100.1, Cargo, rustfmt and Clippy. Ubuntu 24.04 and 26.04 are the supported Linux targets. Windows x64 runtime
+acceptance uses native CI. macOS is deferred. See the [current toolchain
+evidence](features/platform-lifecycle/design.md#rust-toolchain-verification).
 
 ```bash
 ./scripts/cargo-local.sh fmt --all -- --check
@@ -34,8 +35,8 @@ pointing at this checkout's local directories, `--no-modify-path` and toolchain
 1.100.1. Do not replace cache links while they are in use. Local Rust setup
 does not change globally managed executables.
 
-Cargo.lock pins the dependency graph. ldpc-toolbox0.10.1 was selected because
-newer inspected releases use Rust APIs unavailable on the pinned toolchain.
+Cargo.lock pins the dependency graph, including ldpc-toolbox 0.10.1. The
+scientific regression suite exercises the locked codec implementation.
 BCH encoding and decoding are implemented in safe Rust. Upstream algorithm
 provenance and the retained MIT notice are described in NOTICE. No native codec
 build script, CXX bridge or C++ source is included in the simulation build.

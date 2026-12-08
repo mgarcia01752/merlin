@@ -8,6 +8,7 @@
 mod qam_tables;
 
 // Use the pinned, licensed geometry compiler on this PHY's own mapper tables.
+#[clippy::msrv = "1.85"] // Match the imported pnm crate's declared compiler floor.
 #[path = "../../third-party/raven/pnm/crates/core/build/qam_boundaries.rs"]
 mod qam_boundaries;
 #[path = "build/qam_footprint.rs"]

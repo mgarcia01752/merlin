@@ -165,3 +165,9 @@ includes unfamiliar work from another session, developer or tool.
 ## Support policy adoption
 
 Use the [current platform policy](../../tools/development/platform-support.json) for new work. Record target changes and actual acceptance separately in the [lifecycle record](../../docs/development/features/platform-lifecycle/design.md).
+
+For a Rust update, compare the official stable distribution with the exact
+checkout pin. Check all project-owned Cargo compiler floors, native overrides
+and user setup commands. Keep imported code's declared compiler floor when
+linting that code in a MERLIN build script. Record scientific results and
+installed native consumer evidence against the same candidate.

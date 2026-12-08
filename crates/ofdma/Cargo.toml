@@ -5,7 +5,7 @@ name = "docsis-ofdma"
 description = "Safe bounded DOCSIS upstream OFDMA stages"
 version = "0.6.5"
 edition = "2021"
-rust-version = "1.100"
+rust-version.workspace = true
 license = "Apache-2.0"
 publish = false
 

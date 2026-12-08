@@ -123,7 +123,7 @@ impl CarrierLayout {
         }
         let neighborhood_frequency =
             layout.zero_frequency_hz + neighborhood_first as u32 * spacing.frequency_hz();
-        if neighborhood_frequency % PLC_GRID_HZ != 0 {
+        if !neighborhood_frequency.is_multiple_of(PLC_GRID_HZ) {
             return Err(invalid("PLC6MHz neighborhood must start on a1MHz grid."));
         }
         debug_assert_eq!(

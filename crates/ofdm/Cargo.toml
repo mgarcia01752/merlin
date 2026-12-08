@@ -2,7 +2,7 @@
 name = "docsis-ofdm-fec"
 version = "0.6.5"
 edition = "2021"
-rust-version = "1.85"
+rust-version.workspace = true
 license = "Apache-2.0"
 description = "Offline OFDM profile analysis and experimental LDPC/BCH simulation"
 

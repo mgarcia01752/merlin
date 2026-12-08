@@ -151,7 +151,7 @@ fn schedule_repeats_and_reassembles_without_tx_packet_boundaries() {
             }
         }
         assert_eq!(actual.len(), 9);
-        for cycle in actual.chunks_exact(3) {
+        for cycle in actual.as_chunks::<3>().0 {
             assert_eq!(cycle, descriptors.packets());
         }
         assert!(receiver.pending().is_empty());

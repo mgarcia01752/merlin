@@ -30,7 +30,9 @@ fn all_basis_words_recover_without_errors_including_punctured_information() {
         assert!(codec.valid_syndrome(&decoded.mother_codeword));
         assert!(decoded.iterations <= 100);
         let expected: Vec<_> = information
-            .chunks_exact(8)
+            .as_chunks::<8>()
+            .0
+            .iter()
             .map(|bits| bits.iter().fold(0u8, |byte, bit| (byte << 1) | bit))
             .collect();
         assert_eq!(decoded.information_bytes().as_slice(), expected);

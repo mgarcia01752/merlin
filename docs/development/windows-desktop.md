@@ -4,12 +4,12 @@
 
 Use native Windows x64 and PowerShell 7 in a Visual Studio 2022 x64 Native Tools
 environment. Install the C++ desktop workload/Windows SDK (cl.exe, link.exe and
-rc.exe), Rust1.85.1 with rustfmt/Clippy, Python3.12, CMake and Ninja. WiX3.14.1
+rc.exe), Rust 1.100.1 with rustfmt/Clippy, Python3.12, CMake and Ninja. WiX3.14.1
 is needed only for the MSI. These are development prerequisites, not installed
 application dependencies. No execution-policy bypass is needed or supported.
 
 ```powershell
-rustup toolchain install 1.85.1 --profile minimal --component rustfmt --component clippy
+rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
 ./scripts/windows/qt-desktop.ps1 setup
 ./scripts/windows/qt-desktop.ps1 check
 ```

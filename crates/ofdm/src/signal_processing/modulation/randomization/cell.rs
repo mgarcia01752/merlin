@@ -62,7 +62,7 @@ impl CellRandomizer {
                 "Begin consecutive symbols starting at the post-preamble phase0.",
             ));
         }
-        if index % PLC_FRAME_SYMBOLS == 0 {
+        if index.is_multiple_of(PLC_FRAME_SYMBOLS) {
             self.lfsr = Lfsr::new();
         }
         self.symbol_index = Some(index);

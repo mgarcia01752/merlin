@@ -217,7 +217,7 @@ impl TransmitterPreviewRequest {
                 }
             }
             let index64 = index as u64;
-            if index64 % PLC_FRAME_SYMBOLS == 0 {
+            if index64.is_multiple_of(PLC_FRAME_SYMBOLS) {
                 plc = Some(generate_frame(
                     PlcMessageFrame::new(
                         self.settings.subcarrier_spacing,

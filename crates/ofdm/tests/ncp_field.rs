@@ -160,7 +160,9 @@ fn malformed_fields_truncation_and_valid_fec_with_bad_crc_are_rejected() {
         })
         .collect();
     let broken_cells: Vec<Vec<f64>> = contradictory
-        .chunks_exact(2)
+        .as_chunks::<2>()
+        .0
+        .iter()
         .map(|chunk| chunk.iter().rev().copied().collect())
         .collect();
     assert_eq!(

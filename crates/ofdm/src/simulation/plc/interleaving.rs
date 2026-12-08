@@ -45,7 +45,7 @@ impl PlcInterleavingStages {
     ) -> Result<Self, SimulationError> {
         let phase = (first_symbol_index % PLC_FRAME_SYMBOLS) as usize;
         let geometry = PlcFrameGeometry::new(spacing);
-        if phase >= PLC_DATA_SYMBOLS || phase % geometry.data_symbols_per_codeword != 0 {
+        if phase >= PLC_DATA_SYMBOLS || !phase.is_multiple_of(geometry.data_symbols_per_codeword) {
             log::debug!("plc-interleaver-phase-rejected phase={phase}");
             return Err(invalid(
                 "PLC interleaver must start at an aligned data-codeword phase.",

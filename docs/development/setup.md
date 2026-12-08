@@ -4,9 +4,9 @@ Local full tests use `scripts/test-local.sh all`. First use downloads a pinned,
 checksum-verified nextest binary into ignored local storage; no extra host
 package or global installation is required. See [parallel validation](build.md#parallel-local-tests).
 
-Initial targets are Ubuntu 22.04, 24.04 and 26.04 x64. The current VM is Ubuntu
-22.04; clean-machine provisioning and native runtime on 24.04/26.04 remain
-unverified. Run from a MERLIN checkout as your normal user:
+Development setup supports Ubuntu 24.04 and 26.04 x64. Ubuntu 24.04 is
+the minimum build host for Linux release artifacts. See the [platform validation
+record](features/platform-lifecycle/design.md#local-validation). Run from a MERLIN checkout as your normal user:
 
 ```bash
 ./install.sh --development --dry-run
@@ -15,7 +15,7 @@ unverified. Run from a MERLIN checkout as your normal user:
 ```
 
 The install action uses sudo apt-get for missing system packages. It prepares
-Rust 1.85.1 (from rust-toolchain.toml), rustfmt/Clippy, Qt 6.8.3 gcc_64 and locked
+the Rust version in [rust-toolchain.toml](../../rust-toolchain.toml), rustfmt/Clippy, Qt 6.8.3 gcc_64 and locked
 Cargo dependencies. It does not compile, test, install the application or start
 services. Successful setup also [registers the checkout root](project-environment.md)
 in managed user Bash blocks, with backups. Check and dry-run never install,

@@ -48,7 +48,7 @@ pub fn discover_payload_length(span_bits: usize) -> Result<Shortening, Simulatio
         LDPC_CODEWORD_BITS
     } else {
         let bytes = span_bits / BITS_PER_BYTE;
-        let odd = if bytes % 2 == 0 {
+        let odd = if bytes.is_multiple_of(2) {
             bytes.saturating_sub(1)
         } else {
             bytes

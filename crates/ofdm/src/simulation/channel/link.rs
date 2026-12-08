@@ -403,7 +403,7 @@ impl WaveformLink {
         observer: &mut impl ProbeObserver,
         transferred: impl FnOnce(),
     ) -> Result<ReceivedSymbol, SimulationError> {
-        if index % PLC_FRAME_SYMBOLS == 0 {
+        if index.is_multiple_of(PLC_FRAME_SYMBOLS) {
             self.raw_plc_frame.clear();
             let timestamp = ExtendedTimestamp::from_sample_ticks(
                 index
@@ -472,7 +472,7 @@ impl WaveformLink {
         let mut context = self.context(phase);
         context.channel_symbol_index = Some(index);
         context.plc_phase = Some((index % PLC_FRAME_SYMBOLS) as u8);
-        if index % PLC_FRAME_SYMBOLS == 0 {
+        if index.is_multiple_of(PLC_FRAME_SYMBOLS) {
             frame.observe(&context, probe, observer)?;
         }
         crate::simulation::plc::observation::observe_frequency_symbol(

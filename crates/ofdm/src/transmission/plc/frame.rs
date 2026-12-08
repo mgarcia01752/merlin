@@ -96,8 +96,10 @@ impl PlcMessageFrame {
     /// Propagates unexpected information-block validation failures.
     pub fn information_blocks(&self) -> Result<Vec<PlcInformationBlock>, SimulationError> {
         self.to_bytes()
-            .chunks_exact(super::geometry::PLC_INFORMATION_BYTES)
-            .map(PlcInformationBlock::from_bytes)
+            .as_chunks::<{ super::geometry::PLC_INFORMATION_BYTES }>()
+            .0
+            .iter()
+            .map(|block| PlcInformationBlock::from_bytes(block))
             .collect()
     }
     /// Parses the supported timestamp-plus-MC subset without hidden transmitter IDs.

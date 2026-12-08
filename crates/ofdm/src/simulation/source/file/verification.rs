@@ -119,7 +119,7 @@ impl FileVerifier {
                 self.file.bit_errors += 1;
                 self.file.first_error_bit.get_or_insert(index as u64);
             }
-            if index % 8 == 0 {
+            if index.is_multiple_of(8) {
                 self.recovered.push(0);
             }
             self.recovered[index / 8] |= bit << (7 - index % 8);

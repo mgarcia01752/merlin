@@ -102,3 +102,94 @@ remain visible in the [dependency audit history](../security-checks/design.md).
 The owner selected GitHub Actions on the next separately authorized push for
 Windows x64 acceptance. The Windows builder, three CPython installation jobs,
 and native parity job must pass before the release can be accepted.
+
+## Rust toolchain verification
+
+On December 7, 2026, master `b1b8d5c3` already selected Rust 1.100.1.
+Its parent used 1.85.1. The release team published 1.100.1 on November 27
+to correct iterator trait inference. The stable distribution lists Cargo,
+rustfmt and Clippy for x86_64 GNU/Linux and x86_64 Windows MSVC.
+[Official announcement](https://blog.rust-lang.org/2026/11/27/Rust-1.100.1/) ·
+[Stable distribution manifest](https://static.rust-lang.org/dist/channel-rust-stable.toml).
+
+The remaining change aligns project-owned Cargo compiler requirements, checks
+explicit build pins and corrects the setup and external-consumer guides.
+The independent decoder keeps its imported manifest and license history.
+[Architecture](../../../architecture.md#platform-runtime-lifecycle) ·
+[Requirement](../../../requirements.md#req-rust-toolchain-01) ·
+[Acceptance task](../../checklist.md#rust-toolchain-01).
+
+On Ubuntu 24.04 x64, `./install.sh --development --dry-run` reported
+`Local Rust 1.100.1 ready: 1` with the checkout's toolchain. The
+[development installer](../../../../scripts/install-development.sh) reads the
+pin from `rust-toolchain.toml` and probes rustc, rustfmt and Clippy under
+the project's rustup directory. The dry run performs no installation.
+
+Cargo 1.100.1 reports the requested compiler floor for all eight root workspace
+members and the independent Qt, PyO3 and external consumer packages. The
+imported decoder's minimum is 1.85. Both PHY build scripts compile the original
+QAM geometry source with Clippy checking that upstream minimum. Raising the
+downstream minimum enabled diagnostics on fixed-size slices and divisibility
+checks. The replacements preserve complete-group order and trailing-remainder
+handling. PLC phase divisors are nonzero for both supported numerologies.
+The imported bytes, scientific vectors and Cargo lockfiles are unchanged.
+
+Executed: `local/qa/bin/python tools/validation/sw_qa.py ci` — exit 0 — 23
+checks on the candidate from `b1b8d5c3`, including Pylint, Ruff, strict mypy,
+installed binding smoke, source provenance, rustfmt and warnings-denied
+workspace Clippy. Tooling line coverage was 64.1%. The compiler reported
+rustc/Cargo 1.100.1, rustfmt 1.11.0 and Clippy 0.1.100.
+
+Executed: `scripts/security-audit.sh` — exit 0 — zero vulnerabilities in
+the core, Qt, Python and decoder graphs. The previously recorded unmaintained
+and yanked-package warnings remain visible.
+
+Executed: `python tools/python/build_wheel.py --release --out /results/wheel` — exit 0 —
+Ubuntu 24.04 x64 produced the 0.6.5 cp312-abi3 Linux wheel. SHA-256
+`1a4bda0b4d367d0098ce9634329d3f020d034f06667d944b55511cc8fdf24d8f`.
+Offline installation of that same file passed five installed namespace cases
+per interpreter on Ubuntu 24.04 and 26.04 with CPython 3.12.16, 3.13.18 and
+3.14.10. The consumer environments installed no dependencies. The builder
+verified every bundled notice against the staged originals.
+
+The rebuilt wheel ran the two published downstream notch configurations. Both
+compared with zero post-FEC errors. Corrected words rose from 1,057 to 1,273
+of 1,273. At 50 kHz, the complete upstream verification records for IUC 9 and
+13 matched the [saved references](../profile-performance/full-width-results.json).
+Both compared 8,388,608 bits. IUC 9 recorded 185,777 bit errors in 648 completed
+words and IUC 13 recorded zero in 916. These are independent source comparisons
+inside the simulator. The bit and word counts use exact integer equality.
+
+Executed: `scripts/test-local.sh all` — exit 0 — the rerun after the VM restart
+passed 1,052 workspace tests (four configured skips), four RxMER variant tests,
+14 Rust example invocations, 140 analysis-only tests and the doctest phases.
+The interrupted run ended with SIGTERM and provided no whole-suite pass.
+
+Executed: `scripts/cargo-local.sh test --workspace --locked --manifest-path third-party/raven/pnm/Cargo.toml` — exit 0 —
+102 tests passed on Ubuntu 24.04. The independent Rust consumer compiled,
+and native Python binding formatting and all-target Clippy passed.
+
+The release CLI reproduced 0, 483 and 74,575 errors in 3,614,928 bits for
+the 12, 11 and 9 dB downstream stress cases. At 9 dB all 254 words were
+uncorrectable. Each case used the documented impairment generator and CLI
+channel command. The Ubuntu 24.04 CLI DEB built and its native binary passed
+the CLI smoke tests. [Stress experiment](../../../user/impairments/experiments.md#reproduce-the-sweep-from-the-cli).
+
+On Ubuntu 24.04, `scripts/qt-desktop.sh check` passed the public API boundary,
+formatting, all-target Clippy, 721 Rust adapter tests (two ignored), the native
+debug build and 621 offscreen Qt/QML tests. The build container's modified
+Rust sources and native manifests matched the checkout by SHA-256.
+
+The optimized 24.04 desktop DEB passed the extracted-package smoke, including
+all bundled workbenches, 105 guide links, private ELF dependencies and offline
+startup. On a fresh Ubuntu 26.04 container the same hashed CLI and desktop
+DEBs passed installed CLI and desktop smokes. Desktop reinstall, a second
+smoke and removal of both packages passed. The container's first apt fetch
+failed TLS certificate discovery before installation. The retry supplied the
+trusted CA bundle path and retained certificate and package verification.
+
+On Ubuntu 24.04 with CPython 3.12.16, `tools/testing/native_api.py` generated
+fresh Rust references, installed the release wheel offline and passed all 280
+installed API cases, all ten shipped Python examples and the export inventory.
+Its receipt records 54 successful commands, the wheel hash and each test name.
+Native Windows, hosted validation and release publication are separate gates.

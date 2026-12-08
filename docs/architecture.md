@@ -5203,6 +5203,15 @@ work independently are checked against the policy.
 [REQ-PLATFORM-LIFECYCLE-01](requirements.md#req-platform-lifecycle-01) ·
 [PLATFORM-LIFECYCLE-01](development/checklist.md#platform-lifecycle-01).
 
+The [toolchain manifest](../rust-toolchain.toml) selects the exact stable
+compiler, Cargo, rustfmt and Clippy for source builds. The root Cargo workspace
+owns the minimum compiler declaration for its members. Independent Qt, Python
+and external-consumer workspaces declare the same floor. Imported packages
+retain their upstream metadata. The development policy test checks the pin
+against Cargo metadata declarations and explicit native build selections.
+[Requirement](requirements.md#req-rust-toolchain-01) ·
+[Acceptance](development/checklist.md#rust-toolchain-01).
+
 The Python binding uses PyO3's CPython 3.12 limited API. Maturin packages one
 native extension per x64 platform as `cp312-abi3`. A release builds on the
 minimum platform and tests the identical archive on each supported CPython
