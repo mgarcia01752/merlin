@@ -226,3 +226,11 @@ compared with the hosted wheel on 24.04 exposed a carrier error-power
 difference of about 2 × 10⁻¹⁸. Executing the same Rust binary and installed
 wheel together on 24.04 passed all seven bounded-output tests in 21 seconds,
 including the injected diagnostic regression. [Windows failure](https://github.com/mgarcia01752/merlin/actions/runs/48011696131/job/147294897752).
+
+Windows then passed the bounded-output comparison and exposed a different
+failure on installed test 102. Reading the Rust unity-view JSON through
+code page 1252 corrupted the range dash and ellipsis. Reading the JSON bytes
+preserves all four projections exactly. Six installed Windows-wheel checks
+passed under Wine with the legacy code page, including a CRLF source retained
+byte-for-byte through Save/Open. The suite also selects UTF-8 explicitly
+for other text readouts. [Native diagnosis](https://github.com/mgarcia01752/merlin/actions/runs/48027727601/job/147349175737).

@@ -87,7 +87,7 @@ def envelope(direction: str, contents: UpstreamContents) -> UpstreamFixture:
 
 def upstream_value(kind: str = 'configuration', path: Path = UPSTREAM) -> UpstreamFixture:
     """Copy existing source settings without implementing any scientific calculation."""
-    original = path.read_text()
+    original = path.read_bytes().decode("utf-8")
     source = json.loads(original)
     settings = source['simulation'] if kind == 'configuration' else source['configuration']['simulation']
     options = {key: settings[key] for key in ['grants', 'maximum_samples', 'chunk_samples',
@@ -223,13 +223,24 @@ class ProjectTests(unittest.TestCase):
             self.assertEqual(report['options']['chunk_samples'], CHUNK_SAMPLES)
             self.assertEqual(report['options']['retained_points'], RETAINED_IQ_POINTS)
 
+    def test_upstream_project_keeps_original_crlf_configuration_bytes(self) -> None:
+        """Round-trip the original external configuration with its Windows line endings."""
+        original = UPSTREAM.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "configuration.json"
+            source.write_bytes(original)
+            project = admit(upstream_value(path=source))
+            restored = common.Project.from_bytes(project.to_json().encode("utf-8"))
+            self.assertEqual(restored.upstream_simulation().document().original_bytes(), original)
+
     def test_25khz_original_configuration_and_measured_lineage_survive_round_trip(self) -> None:
         """Keep 25 kHz configuration and original measurement lineage across serialization."""
         for kind, path in [('configuration', ROOT / 'examples/cli/upstream/us-25khz.json'),
                            ('measured', ROOT / 'examples/measurements/upstream/measured/capture-driven-25khz.json')]:
             project = admit(upstream_value(kind, path))
             restored = common.Project.from_bytes(project.to_json().encode())
-            self.assertEqual(json.loads(restored.to_json())['contents']['input']['document'], path.read_text())
+            document = json.loads(restored.to_json())['contents']['input']['document']
+            self.assertEqual(document.encode("utf-8"), path.read_bytes())
             result = restored.upstream_simulation().run()
             self.assertTrue(result.reference_recovered)
             report = json.loads(result.to_json())

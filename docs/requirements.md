@@ -35,6 +35,8 @@ The complete installed parity suite must finish successfully on each native
 platform. Preserve its verbose test log and process receipt for diagnosis.
 Compare equivalent release builds and report the first differing field in a
 large bounded-output report while preserving exact reference comparisons.
+Preserve Unicode instrument readouts and original configuration bytes across
+Windows and Linux in the installed parity suite.
 [Architecture](architecture.md#platform-runtime-lifecycle) ·
 [RUST-TOOLCHAIN-01](development/checklist.md#rust-toolchain-01).
 

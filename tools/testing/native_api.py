@@ -167,7 +167,7 @@ def upstream_references(cargo: list[str], output: Path, environment: dict[str, s
         if arguments:
             command += ['--', *arguments]
         path = run(command, output, environment, key.lower(), receipts)
-        json.loads(path.read_text())
+        json.loads(path.read_bytes())
         environment['MERLIN_UPSTREAM_RUST_' + key + '_JSON'] = str(path)
     synthetic_rxmer_references(cargo, output, environment, receipts)
 
@@ -185,7 +185,7 @@ def synthetic_rxmer_references(cargo: list[str], output: Path, environment: dict
                 'generate_upstream_rxmer', '--locked', '--', *arguments, str(request),
                 str(generated / name)], output, environment, 'synthetic-rxmer-' + name,
                 receipts)
-            json.loads(reference.read_text())
+            json.loads(reference.read_bytes())
     environment['MERLIN_SYNTHETIC_RXMER_RUST_OUTPUT'] = str(generated)
     environment['MERLIN_UPSTREAM_RXMER_DESIGN_RUST_OUTPUT'] = str(generated)
 
@@ -214,7 +214,7 @@ def downstream_references(cargo: list[str], output: Path, environment: dict[str,
     workbench = run([*cargo, 'run', '--release', '-p', 'pnm-input', '--example', 'run_multi_rxmer_cmce_workbench',
                      '--locked', '--', str(ROOT / 'examples/workbench/downstream/multi-rxmer-2/workbench.merlin.json')],
                     output, environment, 'workbench', receipts)
-    json.loads(workbench.read_text())
+    json.loads(workbench.read_bytes())
     environment['MERLIN_WB_PARITY'] = str(workbench)
 
 
@@ -232,23 +232,23 @@ def project_references(cargo: list[str], output: Path, environment: dict[str, st
     environment['MERLIN_OPTIONS_RUST_REFERENCE_JSON'] = str(options)
     run([*cargo, 'test', '--release', '-p', 'docsis-ofdma', '--test', 'api_options', '--locked'],
         output, environment, 'accepted-options', receipts)
-    json.loads(options.read_text())
+    json.loads(options.read_bytes())
     edited_project = output / 'edited-configuration-projects.json'
     environment['MERLIN_PROJECT_EDITS_RUST_REFERENCE_JSON'] = str(edited_project)
     run([*cargo, 'test', '--release', '-p', 'pnm-input', '--test', 'project_configuration_edits', '--locked'],
         output, environment, 'edited-configuration-projects', receipts)
-    json.loads(edited_project.read_text())
+    json.loads(edited_project.read_bytes())
     workbench_examples = output / 'directional-workbench-examples.json'
     environment['MERLIN_WORKBENCH_EXAMPLES_RUST_REFERENCE_JSON'] = str(workbench_examples)
     run([*cargo, 'test', '--release', '-p', 'pnm-input', '--test', 'directional_workbench_examples', '--locked'],
         output, environment, 'directional-workbench-examples', receipts)
-    json.loads(workbench_examples.read_text())
+    json.loads(workbench_examples.read_bytes())
     downstream_examples = output / 'downstream-scenarios.json'
     environment['MERLIN_DOWNSTREAM_EXAMPLES_RUST_REFERENCE_JSON'] = str(downstream_examples)
     run([*cargo, 'test', '--release', '-p', 'pnm-input', '--test', 'directional_workbench_examples',
          '--locked', 'every_downstream_saved_example_executes_each_selected_profile',
          '--', '--ignored', '--exact'], output, environment, 'downstream-scenarios', receipts)
-    json.loads(downstream_examples.read_text())
+    json.loads(downstream_examples.read_bytes())
 
 
 def main() -> None:
@@ -299,11 +299,11 @@ def main() -> None:
         run([str(executable), '-I', '-B', '-m', 'pip', 'install', '--no-index', '--no-deps', str(wheel)],
             output, environment, 'install', report['commands'], cwd=output)
         run_public_examples(executable, output, environment, report['commands'])
-        tests = run([str(executable), '-I', '-B', '-m', 'unittest', 'discover', '-s',
+        tests = run([str(executable), '-I', '-X', 'utf8', '-B', '-m', 'unittest', 'discover', '-s',
                      str(ROOT / 'bindings/python/tests'), '-v', '--failfast'], output, environment,
                     INSTALLED_SUITE_LABEL, report['commands'], cwd=output)
         # unittest writes verbose identities/summary to stderr, not stdout.
-        report['cases'] = passed_cases(tests.with_suffix('.stderr').read_text())
+        report['cases'] = passed_cases(tests.with_suffix('.stderr').read_text(encoding='utf-8'))
         report['passed'] = len(report['cases'])
         run([str(executable), '-I', '-B', str(ROOT / 'tools/validation/native_api_inventory.py'),
              '--output', str(output / 'native-exports.json')], output, environment,

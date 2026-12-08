@@ -6,5 +6,6 @@
 /examples/workbench/** -text
 /examples/measurements/** -text
 /examples/cli/downstream/**/*.json -text
+/examples/cli/upstream/**/*.json -text
 # Preserve hash-verified upstream source, fixture and legal bytes on every checkout.
 /third-party/*/*/** -text

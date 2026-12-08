@@ -5214,6 +5214,9 @@ Installed binding acceptance runs individual Rust references and the full
 Python suite with separate finite time budgets under the native CI job limit.
 Direct Rust reference processes and release wheels use Cargo's release
 profile. Large parity reports retain field-level failure diagnostics.
+Rust writes native reference JSON as UTF-8. The installed acceptance runner
+reads it independently of the host code page. Original configuration text
+embedded in a project retains its original UTF-8 bytes and line endings.
 [Requirement](requirements.md#req-rust-toolchain-01) ·
 [Acceptance](development/checklist.md#rust-toolchain-01).
 

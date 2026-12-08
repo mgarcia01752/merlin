@@ -27,7 +27,7 @@ class UpstreamExecutionPolicyTests(unittest.TestCase):
         for kind, original in (("configuration", CANONICAL), ("measured", MEASURED)):
             with self.subTest(kind=kind):
                 wire = json.loads(template.read_bytes())
-                wire["contents"]["input"] = {"kind": kind, "document": original.read_text()}
+                wire["contents"]["input"] = {"kind": kind, "document": original.read_bytes().decode("utf-8")}
                 intent = payload_policy(7, "bits")
                 wire["contents"]["options"]["execution_policy"] = intent
                 project = Project.from_bytes(json.dumps(wire).encode())

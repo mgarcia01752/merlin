@@ -81,5 +81,5 @@ class MeasuredInputViewTests(unittest.TestCase):
         actual = dict(unity={metric: capture.unity_response_preview(0, metric)
                              for metric in ['gain_db', 'phase_degrees', 'real', 'imaginary']},
                       limits=m.RxMerDesign.limits())
-        expected = json.loads(Path(os.environ['MERLIN_MEASURED_INPUT_VIEW_REFERENCE']).read_text())
+        expected = json.loads(Path(os.environ['MERLIN_MEASURED_INPUT_VIEW_REFERENCE']).read_bytes())
         self.assertEqual(actual, expected)
