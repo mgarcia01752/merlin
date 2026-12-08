@@ -76,7 +76,7 @@ PACKAGES=(
   libxcb-glx0-dev libxcb-shm0-dev libxcb-util-dev libxcb1-dev libx11-dev
   libxext-dev libxfixes-dev libxi-dev libxkbcommon-dev libxrender-dev
   libsm-dev libice-dev libatspi2.0-dev
-  libgtk-3-dev libglib2.0-dev libb2-dev libdbus-1-dev libfontconfig1-dev libfreetype6-dev
+  libgtk-3-dev libglib2.0-dev libb2-dev libdbus-1-dev libfontconfig1-dev libfreetype-dev
   wget file xz-utils unzip zip zstd python3 python3-venv python3-pip python3-pil
   python3-gi gir1.2-gtk-3.0 shellcheck xvfb xauth x11-utils xwayland desktop-file-utils fonts-dejavu-core
 )

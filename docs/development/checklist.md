@@ -62,7 +62,8 @@ The [current audit and priority review](checklist-review.md#current-checklist-re
   [Architecture](../architecture.md#platform-runtime-lifecycle) ·
   Dependencies: none.
   Implementation: [admission](../../tools/development/platform_policy.py).
-  Tests: [platform and build contracts](../../tools/development/tests/test_platform_policy.py).
+  Tests: [platform and build contracts](../../tools/development/tests/test_platform_policy.py)
+  and [installed and missing development packages](../../tools/development/tests/test_setup.py).
   Acceptance: Verify supported and retired hosts and retained hosted lifecycle receipts.
   Evidence: [Adoption and evidence](features/platform-lifecycle/design.md).
 

@@ -22,6 +22,8 @@ UBUNTU-COMPAT-01. Their new candidates use the current policy. Hosted
 installation and release evidence is required independently of target selection.
 [Architecture](architecture.md#platform-runtime-lifecycle) ·
 [Task and acceptance](development/checklist.md#platform-lifecycle-01).
+The development readiness check shall recognize the installed FreeType
+development package on each supported Ubuntu version and report its absence.
 
 <a id="req-rust-toolchain-01"></a>
 **REQ-RUST-TOOLCHAIN-01** — At a compiler upgrade, verify the official

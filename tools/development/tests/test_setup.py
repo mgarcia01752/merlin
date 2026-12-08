@@ -70,6 +70,19 @@ class SetupTests(unittest.TestCase):
         self.assertFalse((self.root / "local").exists())
         self.assertFalse((self.root / "forbidden").exists())
 
+    def test_freetype_readiness_uses_the_installed_binary_package(self) -> None:
+        """Admit installed Ubuntu FreeType headers and report a missing package by name."""
+        for installed in (True, False):
+            with self.subTest(installed=installed):
+                self.command("dpkg-query", 'case "${!#}" in\n'
+                             '  libfreetype6-dev) exit 1 ;;\n'
+                             f'  libfreetype-dev) {"true" if installed else "exit 1"} ;;\n'
+                             "esac\nprintf 'install ok installed'")
+                plan = self.run_setup("--development", "--dry-run")
+                self.assertEqual(plan.returncode, 0, plan.stderr)
+                expected = "none" if installed else "libfreetype-dev"
+                self.assertIn(f"Missing apt packages: {expected}", plan.stdout.splitlines())
+
     def test_python_qa_uses_local_versions_without_installing_in_check_mode(self) -> None:
         """The standalone setup plan and status use the shared pins and reject a missing venv."""
         for name in ("tools/development/python_qa_env.py", "tools/python/typing-requirements.txt"):

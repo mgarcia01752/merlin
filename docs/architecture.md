@@ -5198,7 +5198,8 @@ The [platform policy](../tools/development/platform-support.json) owns the
 development, interpreter and native release baselines. Installers validate
 hosts before mutation. The installed Qt updater accepts baseline packages on
 explicitly supported Ubuntu hosts. Native bootstrap declarations that must
-work independently are checked against the policy.
+work independently are checked against the policy. Ubuntu setup uses the
+installed binary package names for both apt provisioning and dpkg readiness.
 [Adoption record](development/features/platform-lifecycle/design.md) ·
 [REQ-PLATFORM-LIFECYCLE-01](requirements.md#req-platform-lifecycle-01) ·
 [PLATFORM-LIFECYCLE-01](development/checklist.md#platform-lifecycle-01).

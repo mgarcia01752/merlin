@@ -193,3 +193,13 @@ fresh Rust references, installed the release wheel offline and passed all 280
 installed API cases, all ten shipped Python examples and the export inventory.
 Its receipt records 54 successful commands, the wheel hash and each test name.
 Native Windows, hosted validation and release publication are separate gates.
+
+### Ubuntu FreeType readiness
+
+The v0.6.6 Ubuntu desktop jobs installed `libfreetype-dev` successfully
+and then queried dpkg for `libfreetype6-dev`. The missing alias stopped
+setup before Qt compilation. The installer now requests and checks
+`libfreetype-dev`. The two regression cases reproduced both incorrect
+readiness messages before the fix. After the change all six setup tests
+and ShellCheck passed. [Master job](https://github.com/mgarcia01752/merlin/actions/runs/48002729918/job/147261529671) ·
+[Release job](https://github.com/mgarcia01752/merlin/actions/runs/48002730231/job/147261653919).
