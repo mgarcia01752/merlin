@@ -67,6 +67,34 @@ def stable(value: object) -> JsonValue:
     raise TypeError(f"Unexpected native report value: {type(value).__name__}")
 
 
+def assert_report_equal(actual: JsonValue, expected: JsonValue, path: str) -> None:
+    """Compare exact report values without constructing a diff of the entire simulation.
+
+    Args:
+        actual: Report returned by the installed native wheel.
+        expected: Independent Rust-process reference.
+        path: Case and report field being compared.
+    Raises:
+        AssertionError: Identifies the first differing field, array length or scalar.
+    """
+    if actual == expected:
+        return
+    if isinstance(actual, dict) and isinstance(expected, dict):
+        if actual.keys() != expected.keys():
+            raise AssertionError(f"{path}: different fields {actual.keys() ^ expected.keys()}")
+        for key, value in expected.items():
+            assert_report_equal(actual[key], value, f"{path}.{key}")
+    elif isinstance(actual, list) and isinstance(expected, list):
+        if len(actual) != len(expected):
+            raise AssertionError(f"{path}: actual length {len(actual)}, expected {len(expected)}")
+        for index, (item, reference) in enumerate(zip(actual, expected)):
+            assert_report_equal(item, reference, f"{path}[{index}]")
+    elif isinstance(actual, (dict, list)) or isinstance(expected, (dict, list)):
+        raise AssertionError(f"{path}: actual {type(actual).__name__}, expected {type(expected).__name__}")
+    else:
+        raise AssertionError(f"{path}: actual {actual!r}, expected {expected!r}")
+
+
 def preview_request(file: bool = False) -> tuple[ds.TransmitterPreviewRequest, ds.SourceInput]:
     """Prepare the original catalog and one passive source through Rust.
 
@@ -84,6 +112,19 @@ def preview_request(file: bool = False) -> tuple[ds.TransmitterPreviewRequest, d
 
 class BoundedSessionOutputTests(unittest.TestCase):
     """Check native output budgeting, worker cancellation and reuse in both directions."""
+    def test_large_report_difference_identifies_the_first_changed_field(self) -> None:
+        """A mismatched numerical leaf, key or shape must still fail exact parity."""
+        sample = {"values": [1.0, 2.0]}
+        assert_report_equal(sample, {"values": [1.0, 2.0]}, "report")
+        for expected, diagnostic in (
+            ({"values": [1.0, 2.000000000000001]}, r"report\.values\[1\]: actual"),
+            ({"values": [1.0]}, r"report\.values: actual length"),
+            ({"samples": [1.0, 2.0]}, r"report: different fields"),
+            ({"values": {}}, r"report\.values: actual list, expected dict"),
+        ):
+            with self.subTest(diagnostic=diagnostic), self.assertRaisesRegex(AssertionError, diagnostic):
+                assert_report_equal(sample, expected, "report")
+
     def test_downstream_dimensions_reject_before_control_and_preserve_complete_science(self) -> None:
         """Reject insufficient downstream capacity before a control can claim the run."""
         _, request = prepare(observed=True)
@@ -253,11 +294,12 @@ class BoundedSessionOutputTests(unittest.TestCase):
             result = request.run_bounded(bound, control)
             self.assertEqual(quantities(bound), case['bound'])
             self.assertEqual(quantities(result.retained_footprint()), case['actual'])
-            self.assertEqual(stable(result.report()), stable(case['report']))
-            self.assertEqual(result.input_summary(), case['inputs'])
-            self.assertEqual(result.fec_recovery(), case['recovery'])
-            self.assertEqual(result.stage_inventory(), case['inventory'])
-            self.assertEqual(result.observation_stats(), case['stats'])
+            context = f"downstream.{case['project']}.observed={case['observed']}.cancelled={case['cancelled']}"
+            assert_report_equal(stable(result.report()), stable(case['report']), context + '.report')
+            assert_report_equal(result.input_summary(), case['inputs'], context + '.inputs')
+            assert_report_equal(result.fec_recovery(), case['recovery'], context + '.recovery')
+            assert_report_equal(result.stage_inventory(), case['inventory'], context + '.inventory')
+            assert_report_equal(result.observation_stats(), case['stats'], context + '.stats')
         for case in reference['upstream']:
             simulation = configured(case['spacing'], case['observed'])
             bound = simulation.batch_report_retained_bound()
@@ -267,16 +309,18 @@ class BoundedSessionOutputTests(unittest.TestCase):
             report = simulation.run_with_control_bounded(upstream_control, bound)
             self.assertEqual(quantities(bound), case['bound'])
             self.assertEqual(quantities(report.retained_footprint()), case['actual'])
-            self.assertEqual(stable(json.loads(report.to_json())), stable(case['report']))
+            context = f"upstream.{case['spacing']}.observed={case['observed']}.cancelled={case['cancelled']}"
+            assert_report_equal(stable(json.loads(report.to_json())), stable(case['report']), context + '.report')
         for case in reference['transmitter']:
             preview_input, _ = preview_request(case['file'])
             bound = preview_input.preview_retained_bound()
             preview = preview_input.generate_bounded(bound)
             self.assertEqual(quantities(bound), case['bound'])
             self.assertEqual(quantities(preview.retained_footprint()), case['actual'])
-            self.assertEqual(preview.info(), case['info'])
-            self.assertEqual(preview.sample_view(0, SAMPLE_PREFIX), case['samples'])
-            self.assertEqual(preview.spectrum(), case['spectrum'])
+            context = f"transmitter.file={case['file']}"
+            assert_report_equal(preview.info(), case['info'], context + '.info')
+            assert_report_equal(preview.sample_view(0, SAMPLE_PREFIX), case['samples'], context + '.samples')
+            assert_report_equal(preview.spectrum(), case['spectrum'], context + '.spectrum')
 
 
 if __name__ == '__main__':

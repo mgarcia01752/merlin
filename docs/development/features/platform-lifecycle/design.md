@@ -215,3 +215,14 @@ The runner records the applied timeout, preserves its verbose suite log in
 the CI artifact and requires all named cases to pass. Four focused runner tests,
 Ruff and the testing-tool Pylint gate passed locally.
 [Windows run](https://github.com/mgarcia01752/merlin/actions/runs/48002730231/job/147266061159).
+
+The subsequent Windows run reached 45 minutes in the bounded-output comparison.
+That case compares a 153 MB independent reference. A deliberate mismatch in a
+large report now names the differing field without formatting the entire
+report. The installed suite stops on its first failure and CI retains the
+Rust reference for reproduction. Every case is still required for a pass.
+Both processes use release builds. As a control, an Ubuntu 22.04 reference
+compared with the hosted wheel on 24.04 exposed a carrier error-power
+difference of about 2 × 10⁻¹⁸. Executing the same Rust binary and installed
+wheel together on 24.04 passed all seven bounded-output tests in 21 seconds,
+including the injected diagnostic regression. [Windows failure](https://github.com/mgarcia01752/merlin/actions/runs/48011696131/job/147294897752).

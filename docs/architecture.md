@@ -5212,6 +5212,8 @@ retain their upstream metadata. The development policy test checks the pin
 against Cargo metadata declarations and explicit native build selections.
 Installed binding acceptance runs individual Rust references and the full
 Python suite with separate finite time budgets under the native CI job limit.
+Direct Rust reference processes and release wheels use Cargo's release
+profile. Large parity reports retain field-level failure diagnostics.
 [Requirement](requirements.md#req-rust-toolchain-01) ·
 [Acceptance](development/checklist.md#rust-toolchain-01).
 

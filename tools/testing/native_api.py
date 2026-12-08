@@ -163,7 +163,7 @@ def upstream_references(cargo: list[str], output: Path, environment: dict[str, s
                         receipts: list[CommandReceipt]) -> None:
     """Generate upstream Rust reference reports and synthetic measurement outputs."""
     for key, package, example, arguments in REFERENCES:
-        command = [*cargo, 'run', '-p', package, '--example', example, '--locked']
+        command = [*cargo, 'run', '--release', '-p', package, '--example', example, '--locked']
         if arguments:
             command += ['--', *arguments]
         path = run(command, output, environment, key.lower(), receipts)
@@ -181,7 +181,7 @@ def synthetic_rxmer_references(cargo: list[str], output: Path, environment: dict
         for spacing in (25, 50):
             name = f'{prefix}-{spacing}khz'
             request = ROOT / 'examples/measurements/upstream/rxmer/generated' / (name + '.json')
-            reference = run([*cargo, 'run', '-p', 'pnm-input', '--example',
+            reference = run([*cargo, 'run', '--release', '-p', 'pnm-input', '--example',
                 'generate_upstream_rxmer', '--locked', '--', *arguments, str(request),
                 str(generated / name)], output, environment, 'synthetic-rxmer-' + name,
                 receipts)
@@ -194,24 +194,24 @@ def downstream_references(cargo: list[str], output: Path, environment: dict[str,
                           receipts: list[CommandReceipt]) -> None:
     """Generate downstream Rust reference reports and install their paths in the test environment."""
     for key, package, example in DOWNSTREAM_REFERENCES:
-        command = [*cargo, 'run', '-p', package, '--example', example, '--locked']
+        command = [*cargo, 'run', '--release', '-p', package, '--example', example, '--locked']
         if package == 'docsis-ofdm-fec':
             command += ['--features', 'high-level-api']
         path = run(command, output, environment, example, receipts)
         environment[key] = verified_reference(path)
-    transmitter = run([*cargo, 'run', '-p', 'docsis-ofdm-fec', '--example',
+    transmitter = run([*cargo, 'run', '--release', '-p', 'docsis-ofdm-fec', '--example',
                        'api_transmitter_preview', '--features', 'high-level-api', '--locked'],
                       output, environment, 'transmitter', receipts)
     environment['MERLIN_TRANSMITTER_PARITY'] = verified_reference(transmitter)
-    full_loop = run([*cargo, 'run', '-p', 'docsis-ofdm-fec', '--example',
+    full_loop = run([*cargo, 'run', '--release', '-p', 'docsis-ofdm-fec', '--example',
                      'api_full_loop', '--features', 'high-level-api', '--locked'],
                     output, environment, 'full-loop', receipts)
     environment['MERLIN_FULL_LOOP_PARITY'] = verified_reference(full_loop)
     policies = output / 'policies'
-    run([*cargo, 'run', '-p', 'pnm-input', '--example', 'run_rxmer_selection_parity',
+    run([*cargo, 'run', '--release', '-p', 'pnm-input', '--example', 'run_rxmer_selection_parity',
          '--locked', '--', str(policies)], output, environment, 'policies', receipts)
     environment['MERLIN_API_PARITY'] = str(policies)
-    workbench = run([*cargo, 'run', '-p', 'pnm-input', '--example', 'run_multi_rxmer_cmce_workbench',
+    workbench = run([*cargo, 'run', '--release', '-p', 'pnm-input', '--example', 'run_multi_rxmer_cmce_workbench',
                      '--locked', '--', str(ROOT / 'examples/workbench/downstream/multi-rxmer-2/workbench.merlin.json')],
                     output, environment, 'workbench', receipts)
     json.loads(workbench.read_text())
@@ -223,24 +223,24 @@ def project_references(cargo: list[str], output: Path, environment: dict[str, st
     """Run the Rust tests which export project and configuration parity fixtures."""
     designer = output / 'designer.json'
     environment['MERLIN_DESIGNER_PARITY_OUT'] = str(designer)
-    run([*cargo, 'test', '-p', 'pnm-input', '--test', 'designer_workbench', '--locked',
+    run([*cargo, 'test', '--release', '-p', 'pnm-input', '--test', 'designer_workbench', '--locked',
          'designer_run_matches_materialized_capture_and_exports_python_parity', '--', '--nocapture'],
         output, environment, 'designer', receipts)
     environment.pop('MERLIN_DESIGNER_PARITY_OUT')
     environment['MERLIN_DESIGNER_PARITY'] = str(designer)
     options = output / 'accepted-options.json'
     environment['MERLIN_OPTIONS_RUST_REFERENCE_JSON'] = str(options)
-    run([*cargo, 'test', '-p', 'docsis-ofdma', '--test', 'api_options', '--locked'],
+    run([*cargo, 'test', '--release', '-p', 'docsis-ofdma', '--test', 'api_options', '--locked'],
         output, environment, 'accepted-options', receipts)
     json.loads(options.read_text())
     edited_project = output / 'edited-configuration-projects.json'
     environment['MERLIN_PROJECT_EDITS_RUST_REFERENCE_JSON'] = str(edited_project)
-    run([*cargo, 'test', '-p', 'pnm-input', '--test', 'project_configuration_edits', '--locked'],
+    run([*cargo, 'test', '--release', '-p', 'pnm-input', '--test', 'project_configuration_edits', '--locked'],
         output, environment, 'edited-configuration-projects', receipts)
     json.loads(edited_project.read_text())
     workbench_examples = output / 'directional-workbench-examples.json'
     environment['MERLIN_WORKBENCH_EXAMPLES_RUST_REFERENCE_JSON'] = str(workbench_examples)
-    run([*cargo, 'test', '-p', 'pnm-input', '--test', 'directional_workbench_examples', '--locked'],
+    run([*cargo, 'test', '--release', '-p', 'pnm-input', '--test', 'directional_workbench_examples', '--locked'],
         output, environment, 'directional-workbench-examples', receipts)
     json.loads(workbench_examples.read_text())
     downstream_examples = output / 'downstream-scenarios.json'
@@ -300,7 +300,7 @@ def main() -> None:
             output, environment, 'install', report['commands'], cwd=output)
         run_public_examples(executable, output, environment, report['commands'])
         tests = run([str(executable), '-I', '-B', '-m', 'unittest', 'discover', '-s',
-                     str(ROOT / 'bindings/python/tests'), '-v'], output, environment,
+                     str(ROOT / 'bindings/python/tests'), '-v', '--failfast'], output, environment,
                     INSTALLED_SUITE_LABEL, report['commands'], cwd=output)
         # unittest writes verbose identities/summary to stderr, not stdout.
         report['cases'] = passed_cases(tests.with_suffix('.stderr').read_text())

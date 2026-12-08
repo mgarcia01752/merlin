@@ -534,6 +534,13 @@ jobs:
           path: |
             local/native-api-parity/results.json
             local/native-api-parity/native-tests.stderr
+      - name: Retain the independent native reference on parity failure
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: bounded-session-reference-${{ matrix.os }}
+          path: local/native-api-parity/bounded_session_outputs.stdout
+          if-no-files-found: ignore
 
   ubuntu-compatibility:
     name: Release package compatibility (${{ matrix.os }})

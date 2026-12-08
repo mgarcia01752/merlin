@@ -48,7 +48,8 @@ The [current audit and priority review](checklist-review.md#current-checklist-re
   Dependencies: none.
   Implementation: [toolchain](../../rust-toolchain.toml) and [workspace](../../Cargo.toml).
   Tests: [platform declarations](../../tools/development/tests/test_platform_policy.py),
-  [SW-QA](../../tools/validation/sw_qa.py), [parity command limits](../../tools/testing/test_native_api.py)
+  [SW-QA](../../tools/validation/sw_qa.py), [parity command limits](../../tools/testing/test_native_api.py),
+  [bounded output parity](../../bindings/python/tests/test_bounded_session_outputs.py)
   and [native matrix](../../.github/workflows/ci.yml).
   Acceptance: Local Rust, DS/US science, installed wheels, Qt and licensing
   checks pass. Supported native CI jobs pass on the candidate revision.

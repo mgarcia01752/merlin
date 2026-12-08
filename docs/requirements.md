@@ -33,6 +33,8 @@ locked graphs, unchanged scientific fixtures, public consumers and desktop on
 the supported targets. Keep native hosted acceptance distinct from local runs.
 The complete installed parity suite must finish successfully on each native
 platform. Preserve its verbose test log and process receipt for diagnosis.
+Compare equivalent release builds and report the first differing field in a
+large bounded-output report while preserving exact reference comparisons.
 [Architecture](architecture.md#platform-runtime-lifecycle) ·
 [RUST-TOOLCHAIN-01](development/checklist.md#rust-toolchain-01).
 
