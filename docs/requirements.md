@@ -31,6 +31,8 @@ stable release, pin its exact version, and align the declared MERLIN minimum
 across the workspace, desktop, wheel and standalone Rust example. Verify the
 locked graphs, unchanged scientific fixtures, public consumers and desktop on
 the supported targets. Keep native hosted acceptance distinct from local runs.
+The complete installed parity suite must finish successfully on each native
+platform. Preserve its verbose test log and process receipt for diagnosis.
 [Architecture](architecture.md#platform-runtime-lifecycle) ·
 [RUST-TOOLCHAIN-01](development/checklist.md#rust-toolchain-01).
 

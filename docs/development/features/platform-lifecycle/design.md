@@ -203,3 +203,15 @@ setup before Qt compilation. The installer now requests and checks
 readiness messages before the fix. After the change all six setup tests
 and ShellCheck passed. [Master job](https://github.com/mgarcia01752/merlin/actions/runs/48002729918/job/147261529671) ·
 [Release job](https://github.com/mgarcia01752/merlin/actions/runs/48002730231/job/147261653919).
+
+### Installed parity time budget
+
+On Windows x64 the v0.6.6 release runner completed every Rust reference and
+all ten installed Python examples. Its 280-case unittest process then reached
+the 900-second limit used for individual references. The receipt has no exit
+code for that process. The whole suite now receives 45 minutes within the
+existing two-hour job. References and examples retain their 15-minute limits.
+The runner records the applied timeout, preserves its verbose suite log in
+the CI artifact and requires all named cases to pass. Four focused runner tests,
+Ruff and the testing-tool Pylint gate passed locally.
+[Windows run](https://github.com/mgarcia01752/merlin/actions/runs/48002730231/job/147266061159).

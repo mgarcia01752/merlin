@@ -5210,6 +5210,8 @@ owns the minimum compiler declaration for its members. Independent Qt, Python
 and external-consumer workspaces declare the same floor. Imported packages
 retain their upstream metadata. The development policy test checks the pin
 against Cargo metadata declarations and explicit native build selections.
+Installed binding acceptance runs individual Rust references and the full
+Python suite with separate finite time budgets under the native CI job limit.
 [Requirement](requirements.md#req-rust-toolchain-01) ·
 [Acceptance](development/checklist.md#rust-toolchain-01).
 

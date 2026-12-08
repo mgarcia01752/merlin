@@ -22,6 +22,12 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools/python'))
 from smoke_wheel import inspect_wheel
 
+# Individual references and examples run separately. The installed suite runs
+# every native Python test in one process inside the two-hour CI job.
+REFERENCE_TIMEOUT_SECONDS = 15 * 60
+INSTALLED_SUITE_TIMEOUT_SECONDS = 45 * 60
+INSTALLED_SUITE_LABEL = 'native-tests'
+
 REFERENCES = (
     ('PROJECT', 'pnm-input', 'run_project', ()),
     ('SAVED_FULL_LOOP', 'pnm-input', 'run_saved_full_loop', ()),
@@ -73,6 +79,7 @@ class CommandReceipt(TypedDict):
     exit_code: int | None
     label: str
     elapsed_seconds: float
+    timeout_seconds: int
 
 
 def passed_cases(log: str) -> list[NativeCase]:
@@ -114,13 +121,14 @@ def run(command: Sequence[str | Path], directory: Path, environment: dict[str, s
         Subprocess errors after recording the observed command exit.
     """
     started = time.perf_counter()
+    timeout_seconds = INSTALLED_SUITE_TIMEOUT_SECONDS if label == INSTALLED_SUITE_LABEL else REFERENCE_TIMEOUT_SECONDS
     entry: CommandReceipt = {'command': [str(value) for value in command], 'working_directory': str(cwd),
-             'exit_code': None, 'label': label, 'elapsed_seconds': 0.0}
+             'exit_code': None, 'label': label, 'elapsed_seconds': 0.0, 'timeout_seconds': timeout_seconds}
     output = directory / (label + '.stdout')
     try:
         with output.open('xb') as stdout, (directory / (label + '.stderr')).open('xb') as stderr:
             result = subprocess.run(command, cwd=cwd, env=environment, stdout=stdout,
-                                    stderr=stderr, timeout=900)
+                                    stderr=stderr, timeout=timeout_seconds, check=False)
         entry['exit_code'] = result.returncode
         result.check_returncode()
         return output
@@ -293,7 +301,7 @@ def main() -> None:
         run_public_examples(executable, output, environment, report['commands'])
         tests = run([str(executable), '-I', '-B', '-m', 'unittest', 'discover', '-s',
                      str(ROOT / 'bindings/python/tests'), '-v'], output, environment,
-                    'native-tests', report['commands'], cwd=output)
+                    INSTALLED_SUITE_LABEL, report['commands'], cwd=output)
         # unittest writes verbose identities/summary to stderr, not stdout.
         report['cases'] = passed_cases(tests.with_suffix('.stderr').read_text())
         report['passed'] = len(report['cases'])

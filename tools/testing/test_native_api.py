@@ -11,8 +11,12 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from native_api import DOWNSTREAM_REFERENCES, passed_cases, run
+from native_api import (
+    DOWNSTREAM_REFERENCES, INSTALLED_SUITE_LABEL, INSTALLED_SUITE_TIMEOUT_SECONDS,
+    REFERENCE_TIMEOUT_SECONDS, passed_cases, run,
+)
 
 
 class NativeApiRunnerTests(unittest.TestCase):
@@ -45,6 +49,22 @@ class NativeApiRunnerTests(unittest.TestCase):
                             'test_actual (test_api.NativeTests)\nDuplicate. ... ok\n----------------------------------------------------------------------')):
             with self.assertRaises(ValueError):
                 passed_cases(changed)
+
+    def test_reference_and_full_suite_timeout_receipts(self) -> None:
+        """Keep the full suite bounded and retain its timeout as a failed command."""
+        self.assertGreater(INSTALLED_SUITE_TIMEOUT_SECONDS, REFERENCE_TIMEOUT_SECONDS)
+        for label, expected in (('reference', REFERENCE_TIMEOUT_SECONDS),
+                                (INSTALLED_SUITE_LABEL, INSTALLED_SUITE_TIMEOUT_SECONDS)):
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as temporary:
+                command = [sys.executable, '-V']
+                report = []
+                with patch('native_api.subprocess.run',
+                           side_effect=subprocess.TimeoutExpired(command, expected)) as child:
+                    with self.assertRaises(subprocess.TimeoutExpired):
+                        run(command, Path(temporary), {}, label, report)
+                self.assertEqual(child.call_args.kwargs['timeout'], expected)
+                self.assertEqual(report[0]['timeout_seconds'], expected)
+                self.assertIsNone(report[0]['exit_code'])
 
     def test_actual_child_failure_keeps_both_streams_and_exit_identity(self) -> None:
         """Run an independent tiny process; never mock a native/scientific pass."""

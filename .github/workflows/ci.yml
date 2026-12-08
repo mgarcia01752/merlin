@@ -531,7 +531,9 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: python-rust-parity-${{ matrix.os }}
-          path: local/native-api-parity/results.json
+          path: |
+            local/native-api-parity/results.json
+            local/native-api-parity/native-tests.stderr
 
   ubuntu-compatibility:
     name: Release package compatibility (${{ matrix.os }})
