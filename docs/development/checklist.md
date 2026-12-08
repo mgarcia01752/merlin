@@ -42,7 +42,7 @@ The [current audit and priority review](checklist-review.md#current-checklist-re
 ## Platform lifecycle adoption
 
 <a id="rust-toolchain-01"></a>
-- [ ] **RUST-TOOLCHAIN-01** — Reconcile the stable compiler and all native
+- [x] **RUST-TOOLCHAIN-01** — Reconcile the stable compiler and all native
   consumers. [REQ-RUST-TOOLCHAIN-01](../requirements.md#req-rust-toolchain-01) ·
   [Architecture](../architecture.md#platform-runtime-lifecycle).
   Dependencies: none.
@@ -55,10 +55,10 @@ The [current audit and priority review](checklist-review.md#current-checklist-re
   and [native matrix](../../.github/workflows/ci.yml).
   Acceptance: Local Rust, DS/US science, installed wheels, Qt and licensing
   checks pass. Supported native CI jobs pass on the candidate revision.
-  Evidence: [Compiler verification](features/platform-lifecycle/design.md#rust-toolchain-verification).
+  Evidence: [Compiler verification](features/platform-lifecycle/design.md#rust-toolchain-verification) and [tagged native acceptance](features/platform-lifecycle/design.md#v067-hosted-acceptance).
 
 <a id="platform-lifecycle-01"></a>
-- [ ] **PLATFORM-LIFECYCLE-01** — Gate development provisioning, native release
+- [x] **PLATFORM-LIFECYCLE-01** — Gate development provisioning, native release
   builds, Python installation and updater selection on the approved targets.
   Verify retired, supported and future-version cases, package and CI declarations,
   and original package installation on both supported Ubuntu versions.
@@ -69,10 +69,10 @@ The [current audit and priority review](checklist-review.md#current-checklist-re
   Tests: [platform and build contracts](../../tools/development/tests/test_platform_policy.py)
   and [installed and missing development packages](../../tools/development/tests/test_setup.py).
   Acceptance: Verify supported and retired hosts and retained hosted lifecycle receipts.
-  Evidence: [Adoption and evidence](features/platform-lifecycle/design.md).
+  Evidence: [Adoption and evidence](features/platform-lifecycle/design.md) and [native package lifecycles](features/platform-lifecycle/design.md#v067-hosted-acceptance).
 
 <a id="py-abi3-01"></a>
-- [ ] **PY-ABI3-01** — Build one verified stable-ABI wheel per target, test
+- [x] **PY-ABI3-01** — Build one verified stable-ABI wheel per target, test
   those same bytes across supported runtimes and reproduce the published OFDM
   and OFDMA outcomes. Depends on platform admission. Record release evidence
   for each native build and interpreter.
@@ -82,7 +82,7 @@ The [current audit and priority review](checklist-review.md#current-checklist-re
   Implementation: [native extension](../../bindings/python/Cargo.toml).
   Tests: [wheel validation](../../tools/python/test_wheel_tools.py).
   Acceptance: The identical native archive passes all three CPython minors per OS.
-  Evidence: [Evidence](features/platform-lifecycle/design.md).
+  Evidence: [Evidence](features/platform-lifecycle/design.md) and [tested wheel identities and runtime matrix](features/platform-lifecycle/design.md#v067-hosted-acceptance).
 
 ## Terminology
 

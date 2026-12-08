@@ -99,9 +99,8 @@ the core, Python, Qt and vendored decoder lockfiles. The existing informational
 warnings for unmaintained `humantime` and yanked `pin-project-lite` releases
 remain visible in the [dependency audit history](../security-checks/design.md).
 
-The owner selected GitHub Actions on the next separately authorized push for
-Windows x64 acceptance. The Windows builder, three CPython installation jobs,
-and native parity job must pass before the release can be accepted.
+The owner selected GitHub Actions for Windows x64 acceptance. The
+[v0.6.7 release record](#v067-hosted-acceptance) contains the native results.
 
 ## Rust toolchain verification
 
@@ -234,3 +233,33 @@ preserves all four projections exactly. Six installed Windows-wheel checks
 passed under Wine with the legacy code page, including a CRLF source retained
 byte-for-byte through Save/Open. The suite also selects UTF-8 explicitly
 for other text readouts. [Native diagnosis](https://github.com/mgarcia01752/merlin/actions/runs/48027727601/job/147349175737).
+
+## v0.6.7 hosted acceptance
+
+[RUST-TOOLCHAIN-01](../../checklist.md#rust-toolchain-01) ·
+[PLATFORM-LIFECYCLE-01](../../checklist.md#platform-lifecycle-01) ·
+[PY-ABI3-01](../../checklist.md#py-abi3-01).
+
+Executed: `python tools/testing/native_api.py --wheel-dir local/abi3-input --output local/native-api-parity` — exit 0 — 282 installed cases passed on each native parity runner.
+Executed: `./scripts/windows/test-installed.ps1` — exit 0 — the installed Windows UI, repair and uninstall checks passed.
+
+On December 8, 2026, the tagged commit
+`1afee9e3150b7c239f2038e4acb99ea6314882af` passed the
+[Master workflow](https://github.com/mgarcia01752/merlin/actions/runs/48042752265)
+and all 29 [Release jobs](https://github.com/mgarcia01752/merlin/actions/runs/48042752817).
+The native installation matrix exercised the same platform wheel on CPython
+3.12, 3.13 and 3.14 on Windows x64 and both supported Ubuntu x64 versions.
+Each independent parity job recorded 282 passing cases, ten installed examples
+and 54 successful commands. The hashes below match the published artifacts.
+
+| Tested wheel | SHA-256 | Native parity |
+| --- | --- | --- |
+| Linux x86_64, cp312-abi3 | `3e988e95ae78060a07898986057ff6eefd45f3d5a643fbcceb4ec231ec7c02bf` | [Ubuntu 24.04](https://github.com/mgarcia01752/merlin/actions/runs/48042752817/job/147400637527) |
+| Windows x64, cp312-abi3 | `8b82826b7bd25e2287fe28dc93413de477f4e0285b405d917d2ae1b3b786f6cd` | [Windows Server 2022](https://github.com/mgarcia01752/merlin/actions/runs/48042752817/job/147400637518) |
+
+The release packages passed the [Ubuntu 24.04](https://github.com/mgarcia01752/merlin/actions/runs/48042752817/job/147414211549)
+and [Ubuntu 26.04](https://github.com/mgarcia01752/merlin/actions/runs/48042752817/job/147414211436)
+installation, execution and removal checks. The Windows desktop passed its
+[installed UI, repair and uninstall tests](https://github.com/mgarcia01752/merlin/actions/runs/48042752817/job/147419521186).
+The publication job uploaded the Windows MSI, Ubuntu desktop and CLI packages,
+Linux CLI archive, both wheels and their [release checksums](https://github.com/mgarcia01752/merlin/releases/tag/v0.6.7).
