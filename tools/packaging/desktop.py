@@ -3,28 +3,28 @@
 # Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-"""Build a standalone Ubuntu 22.04 amd64 desktop DEB without installing it."""
+"""Build a standalone Ubuntu 24.04 amd64 desktop DEB without installing it."""
 import argparse
 import json
 import os
 from pathlib import Path
-import platform
 import shutil
 import subprocess
 
 from common import ROOT, checksums, version
-from asset_names import asset_name, desktop_alias
+from asset_names import asset_name
 from qt_runtime import deploy
 from qt_notices import qt
 from desktop_payload import populate
+from linux import require_release_host
 
 DEPENDENCIES = (
-    'pkexec, libc6 (>= 2.35), libstdc++6, libgcc-s1, libgl1, libegl1, libopengl0, '
+    'pkexec, libc6 (>= 2.39), libstdc++6, libgcc-s1, libgl1, libegl1, libopengl0, '
     'libdbus-1-3, libfontconfig1, libfreetype6, libx11-6, libx11-xcb1, '
     'libxkbcommon0, libxkbcommon-x11-0, libxcb1, libxcb-cursor0, libxcb-icccm4, '
     'libxcb-image0, libxcb-keysyms1, libxcb-render-util0, libxcb-shape0, '
     'libxcb-randr0, libxcb-xfixes0, libxcb-sync1, libxcb-render0, libxcb-shm0, '
-    'libxcb-xkb1, libxcb-xinerama0, libsm6, libice6, libglib2.0-0, libgtk-3-0, '
+    'libxcb-xkb1, libxcb-xinerama0, libsm6, libice6, libglib2.0-0t64, libgtk-3-0t64, '
     'libzstd1, zlib1g, libpcre2-16-0, libb2-1, ca-certificates, xdg-utils, xwayland, fonts-dejavu-core'
 )
 
@@ -63,43 +63,8 @@ def system_packages(libraries: list[Path]) -> list[str]:
     return sorted(owners)
 
 
-def package(binary: Path, sdk: Path, output: Path) -> Path:
-    """Stage public desktop assets and produce an immutable DEB/checksum pair.
-
-    Args:
-        binary: Native executable built on Ubuntu 22.04 amd64.
-        sdk: Existing Qt 6.8.3 SDK; read-only throughout staging.
-        output: New artifact directory; an existing directory is rejected.
-    Returns:
-        Path to the generated desktop DEB.
-    Raises:
-        ValueError for unsupported hosts, mismatched versions or missing resources.
-        FileExistsError for existing outputs; build/SDK failures propagate.
-    """
-    if output.exists():
-        raise FileExistsError(output)
-    if platform.machine() != 'x86_64' or platform.system() != 'Linux':
-        raise ValueError('Desktop DEB builds require Ubuntu 22.04 amd64')
-    os_release = dict(line.split('=', 1) for line in Path('/etc/os-release').read_text().splitlines() if '=' in line)
-    if os_release.get('ID', '').strip('"') != 'ubuntu' or os_release.get('VERSION_ID', '').strip('"') != '22.04':
-        raise ValueError('Build the desktop DEB on Ubuntu 22.04')
-    environment = os.environ.copy()
-    environment['LD_LIBRARY_PATH'] = str(sdk / 'lib')
-    qt.check_sdk(sdk)
-    actual = subprocess.check_output([str(binary.resolve()), '--version'], env=environment, text=True).strip()
-    if actual != f'MERLIN {version()}':
-        raise ValueError('Desktop binary/version mismatch')
-    if (output.parent / (output.name + '-stage')).exists():
-        raise FileExistsError('Package stage already exists')
-    output.mkdir(parents=True)
-    stage = output / 'stage'
-    payload = stage / 'usr/lib/merlin'
-    payload.mkdir(parents=True)
-    shutil.copy2(binary, payload / 'merlin-qt')
-    (payload / 'merlin-qt').chmod(0o755)
-    dependencies = sorted(set(DEPENDENCIES.split(', ')) | set(system_packages(deploy(payload, sdk, ROOT / 'apps/qt/qml'))))
-    dependency_text = ', '.join(dependencies)
-    populate(payload)
+def install_launch_files(stage: Path) -> None:
+    """Install the Qt launcher, desktop entry and menu icon in the package root."""
     launcher = stage / 'usr/bin/merlin'
     launcher.parent.mkdir(parents=True)
     launcher.write_text('#!/bin/sh\nset -eu\n'
@@ -118,13 +83,49 @@ def package(binary: Path, sdk: Path, output: Path) -> Path:
     icon = stage / 'usr/share/icons/hicolor/256x256/apps/merlin.png'
     icon.parent.mkdir(parents=True)
     shutil.copy2(ROOT / 'docs/images/logo/merlin-icon-dark.png', icon)
+
+
+def package(binary: Path, sdk: Path, output: Path) -> Path:
+    """Stage public desktop assets and produce an immutable DEB/checksum pair.
+
+    Args:
+        binary: Native executable built on Ubuntu 24.04 amd64.
+        sdk: Existing Qt 6.8.3 SDK; read-only throughout staging.
+        output: New artifact directory; an existing directory is rejected.
+    Returns:
+        Path to the generated desktop DEB.
+    Raises:
+        ValueError for unsupported hosts, mismatched versions or missing resources.
+        FileExistsError for existing outputs; build/SDK failures propagate.
+    """
+    if output.exists():
+        raise FileExistsError(output)
+    require_release_host()
+    environment = os.environ.copy()
+    environment['LD_LIBRARY_PATH'] = str(sdk / 'lib')
+    qt.check_sdk(sdk)
+    actual = subprocess.check_output([str(binary.resolve()), '--version'], env=environment, text=True).strip()
+    if actual != f'MERLIN {version()}':
+        raise ValueError('Desktop binary/version mismatch')
+    if (output.parent / (output.name + '-stage')).exists():
+        raise FileExistsError('Package stage already exists')
+    output.mkdir(parents=True)
+    stage = output / 'stage'
+    payload = stage / 'usr/lib/merlin'
+    payload.mkdir(parents=True)
+    shutil.copy2(binary, payload / 'merlin-qt')
+    (payload / 'merlin-qt').chmod(0o755)
+    dependencies = sorted(set(DEPENDENCIES.split(', ')) | set(system_packages(deploy(payload, sdk, ROOT / 'apps/qt/qml'))))
+    dependency_text = ', '.join(dependencies)
+    populate(payload)
+    install_launch_files(stage)
     for path in stage.rglob('*'):
         if path.is_dir():
             path.chmod(0o755)
         elif path.is_file():
             with path.open('rb') as stream:
                 executable_file = stream.read(4) == b'\x7fELF'
-            path.chmod(0o755 if executable_file or path == launcher else 0o644)
+            path.chmod(0o755 if executable_file or path == stage / "usr/bin/merlin" else 0o644)
             if executable_file:
                 subprocess.run(['strip', '--strip-unneeded', str(path)], check=True)
     control = stage / 'DEBIAN'
@@ -139,11 +140,10 @@ def package(binary: Path, sdk: Path, output: Path) -> Path:
         'Description: MERLIN DOCSIS OFDM Simulation Toolkit\n'
         ' Native downstream OFDM and upstream OFDMA simulation workbench.\n', encoding='utf-8')
     (control / 'control').chmod(0o644)
-    artifact = output / asset_name('desktop', version(), 'ubuntu22.04', 'amd64', 'deb')
+    artifact = output / asset_name('desktop', version(), 'ubuntu24.04', 'amd64', 'deb')
     subprocess.run(['dpkg-deb', '--root-owner-group', '-Zxz', '--build', str(stage), str(artifact)], check=True)
     # Checksums inventory contains deliverables only; staging is retained separately.
     stage.rename(output.parent / (output.name + '-stage'))
-    desktop_alias(artifact, version())
     checksums(output)
     print(json.dumps({'deb': str(artifact), 'installer_bytes': artifact.stat().st_size,
                       'installed_bytes': installed_kib * 1024, 'external_prerequisites': dependency_text}))

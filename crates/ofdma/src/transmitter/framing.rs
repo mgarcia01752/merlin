@@ -46,7 +46,7 @@ pub(super) fn encode_prefix(plan: &GrantPlan, source: &[u8]) -> PhyResult<Vec<u8
     }
     let mut information = source.to_vec();
     information.resize(plan.source_bits, 0);
-    information.extend(std::iter::repeat(1).take(plan.information_fill_bits));
+    information.extend(std::iter::repeat_n(1, plan.information_fill_bits));
     let mut encoded = Vec::with_capacity(plan.capacity_bits);
     for word in &plan.codewords {
         let codec = LdpcCodec::new(LdpcSettings::new(word.code, word.information_bits, 1)?)?;

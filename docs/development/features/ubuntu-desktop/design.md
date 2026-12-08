@@ -1,5 +1,7 @@
 # Ubuntu desktop delivery and update notification
 
+Current platform and runtime targets for new work are recorded in the [platform lifecycle](../platform-lifecycle/design.md). Earlier validation retains its original platform and release.
+
 Local release iteration: [DEV-04 explicit test omission](local-validation.md).
 
 ## UI-DEB-01: Ubuntu 22.04 amd64 DEB

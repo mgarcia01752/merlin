@@ -37,7 +37,9 @@ fn bytes(source: &Value) -> Vec<u8> {
 }
 fn pairs(data: &[u8], scale: f64) -> Vec<Iq> {
     data[HEADER..]
-        .chunks_exact(4)
+        .as_chunks::<4>()
+        .0
+        .iter()
         .map(|b| Iq {
             re: f64::from(i16::from_be_bytes([b[0], b[1]])) / scale,
             im: f64::from(i16::from_be_bytes([b[2], b[3]])) / scale,

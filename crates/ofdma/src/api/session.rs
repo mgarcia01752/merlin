@@ -26,7 +26,7 @@ static NEXT_ID: AtomicU64 = AtomicU64::new(1);
 
 fn next_id() -> ApiResult<u64> {
     NEXT_ID
-        .fetch_update(Ordering::AcqRel, Ordering::Acquire, |id| id.checked_add(1))
+        .try_update(Ordering::AcqRel, Ordering::Acquire, |id| id.checked_add(1))
         .map_err(|_| {
             ApiError::Domain(PhyError::ResourceLimit {
                 field: "api.identity",

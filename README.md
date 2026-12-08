@@ -14,8 +14,8 @@
 [![Latest tag](https://img.shields.io/github/v/tag/mgarcia01752/merlin?sort=semver&label=Latest%20tag)](https://github.com/mgarcia01752/merlin/tags)
 [![Master](https://github.com/mgarcia01752/merlin/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/mgarcia01752/merlin/actions/workflows/ci.yml)
 [![Release](https://github.com/mgarcia01752/merlin/actions/workflows/release.yml/badge.svg)](https://github.com/mgarcia01752/merlin/actions/workflows/release.yml)
-[![Rust 1.85.1](https://img.shields.io/badge/Rust-1.85.1-000000?logo=rust&logoColor=white)](rust-toolchain.toml)
-[![Ubuntu 22.04+ targets: 22.04, 24.04, 26.04 x64](https://img.shields.io/badge/Ubuntu_LTS-22.04%20%7C%2024.04%20%7C%2026.04-E95420?logo=ubuntu&logoColor=white)](docs/development/native-delivery.md)
+[![Rust 1.100.1](https://img.shields.io/badge/Rust-1.100.1-000000?logo=rust&logoColor=white)](rust-toolchain.toml)
+[![Ubuntu 24.04 and 26.04 targets: 24.04, 24.04, 26.04 x64](https://img.shields.io/badge/Ubuntu_LTS-24.04%20%7C%2026.04-E95420?logo=ubuntu&logoColor=white)](docs/development/native-delivery.md)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
 MERLIN lets DOCSIS engineers test a deployed modulation profile against measured channel conditions and compare it with a candidate from a profile management application (PMA) before changing a live network.

@@ -40,16 +40,13 @@ impl Plan {
     fn validate(&self) -> Result<(), String> {
         release::version(&self.version)?;
         if self.version.starts_with('v')
-            || !release::desktop_asset_names(&self.version)
-                .iter()
-                .any(|name| {
-                    self.package_url
-                        == format!(
-                            "{}/releases/download/v{}/{name}",
-                            release::PROJECT,
-                            self.version
-                        )
-                })
+            || self.package_url
+                != format!(
+                    "{}/releases/download/v{}/{}",
+                    release::PROJECT,
+                    self.version,
+                    release::desktop_asset_name(&self.version)
+                )
             || !(1..=MAX_PACKAGE).contains(&self.size)
             || self.sha256.len() != 64
             || !self.sha256.bytes().all(|byte| byte.is_ascii_hexdigit())
@@ -92,7 +89,7 @@ impl Drop for Directory {
 
 /// Checks installed Ubuntu identity without enabling elevation from a checkout.
 /// # Returns
-/// True only for the installed amd64 executable on Ubuntu 22.04.
+/// True only for the installed amd64 executable on a supported Ubuntu release.
 pub(crate) fn supported() -> bool {
     std::env::consts::ARCH == "x86_64"
         && std::env::current_exe().ok().as_deref() == Some(Path::new(EXECUTABLE))
@@ -101,7 +98,8 @@ pub(crate) fn supported() -> bool {
                 .any(|line| line == "ID=ubuntu" || line == "ID=\"ubuntu\"")
                 && text
                     .lines()
-                    .any(|line| line == "VERSION_ID=\"22.04\"" || line == "VERSION_ID=22.04")
+                    .filter_map(|line| line.strip_prefix("VERSION_ID="))
+                    .any(|value| matches!(value.trim_matches('"'), "24.04" | "26.04"))
         })
 }
 
@@ -115,7 +113,8 @@ pub(crate) fn supported() -> bool {
 pub(crate) fn update(progress: impl Fn(String)) -> Result<(), String> {
     if !supported() {
         return Err(
-            "Automatic installation requires the installed Ubuntu 22.04 application.".into(),
+            "Automatic installation requires the installed Ubuntu 24.04 or 26.04 application."
+                .into(),
         );
     }
     let identity = Command::new("/usr/bin/id")
@@ -345,7 +344,7 @@ mod tests {
         Plan {
             version: "0.2.0".into(),
             package_url: format!(
-                "{}/releases/download/v0.2.0/merlin-desktop_0.2.0_ubuntu22.04_amd64.deb",
+                "{}/releases/download/v0.2.0/merlin-desktop_0.2.0_ubuntu24.04_amd64.deb",
                 release::PROJECT
             ),
             size: 3,
@@ -367,7 +366,7 @@ mod tests {
         plan().validate().unwrap();
         let mut legacy = plan();
         legacy.package_url = legacy.package_url.replace("/merlin-desktop_", "/merlin_");
-        legacy.validate().unwrap();
+        assert!(legacy.validate().is_err());
         for replacement in ["merlin-cli_", "merlin-desktop_0.9.9_", "../merlin-desktop_"] {
             let mut wrong = plan();
             wrong.package_url = wrong.package_url.replace("merlin-desktop_", replacement);

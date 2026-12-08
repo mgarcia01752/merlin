@@ -112,7 +112,7 @@ pub(crate) fn view(
     let first = active
         .next()
         .ok_or_else(|| invalid("Channel has no occupied physical band"))?;
-    let last = active.last().unwrap_or(first);
+    let last = active.next_back().unwrap_or(first);
     let phy_bin_hz = f64::from(layout.subcarrier_spacing().frequency_hz());
     let analysis_bin_hz = f64::from(spectrum.spacing_hz);
     let reading = if analysis_bin_hz == phy_bin_hz {

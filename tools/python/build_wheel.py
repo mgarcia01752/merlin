@@ -57,7 +57,7 @@ def prepare_notices(root: Path, destination: Path, manifest: Path) -> None:
         propagate before wheel construction or installation.
     """
     if platform.system() == "Windows":
-        cargo = ["cargo", "+1.85.1"]
+        cargo = ["cargo", "+1.100.1"]
     else:
         cargo = ["bash", (root / "scripts/cargo-local.sh").as_posix()]
     information = subprocess.run([*cargo, "-vV"], cwd=root, check=True,
@@ -123,16 +123,23 @@ def main() -> None:
     """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=ROOT / "local/python-wheels")
+    parser.add_argument("--release", action="store_true",
+                        help="Require the minimum Linux distribution for a distributable build.")
     args = parser.parse_args()
     if platform.machine().lower() not in ("x86_64", "amd64"):
         parser.error("Native wheel release targets are Linux/Windows x64")
     if not (sys.platform.startswith("linux") or sys.platform == "win32"):
         parser.error("Native wheel release targets are Linux/Windows x64")
-    # Pinned maturin 1.8.3 resolves wheel include globs from python-source.
+    target = "python"
+    if sys.platform.startswith("linux"):
+        target = "release" if args.release else "development"
+    subprocess.run([sys.executable, "-IB", str(ROOT / "tools/development/platform_policy.py"), target],
+                   check=True)
+    # Maturin resolves explicit include globs from the pyproject.toml directory.
     # Keep the archive's existing target/wheel-notices paths and ignored staging.
-    destination = BINDING / "python/target/wheel-notices"
+    destination = BINDING / "target/wheel-notices"
     if any(parent.is_symlink() for parent in
-           [BINDING, BINDING / "python", BINDING / "python/target", destination]):
+           [BINDING, BINDING / "target", destination]):
         raise ValueError("Refuse redirected notice staging")
     if destination.exists():
         if not (destination / "manifest.json").is_file():

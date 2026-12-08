@@ -1,7 +1,7 @@
 # Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: Apache-2.0
 [MAIN]
-py-version=3.10
+py-version=3.12
 init-hook=import sys; sys.path.extend(("bindings/python/python", "tools/development", "tools/validation", "tools/python", "tools/release", "tools/packaging"))
 persistent=no
 jobs=1

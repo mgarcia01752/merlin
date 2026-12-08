@@ -7,9 +7,9 @@ subprocess and does not require Qt.
 
 Distribution name: `merlin-ofdm`. Import name: `merlin`. The wheel described here
 is a local development artifact from the checkout, not a published package or a
-claim about an existing release asset. The Ubuntu target is 22.04+ x86_64 with CPython 3.10. Release CI builds on
-22.04 and checks the same wheel on 24.04 and 26.04. New compatibility checks
-remain unverified until hosted CI passes; other Python ABIs are not covered.
+claim about an existing release asset. The Ubuntu target is 24.04 or 26.04 x86_64 with CPython 3.12–3.14. Release wheel CI builds on
+24.04 using CPython 3.12 and checks the same wheel on 24.04 and 26.04. New compatibility checks
+remain unverified until hosted CI passes; free-threaded CPython is outside the supported ABI.
 
 For Python-only setup, start with [download and install the Python API](integration.md#quick-start-download-and-install-only-the-python-api).
 For your application, see [downstream installation and version
@@ -51,13 +51,13 @@ required native tests, see the separate [Python wheel release guide](releases.md
 
 ## Build and install locally
 
-Build prerequisites are the repository's pinned Rust 1.85.1 toolchain and a
+Build prerequisites are the repository's pinned Rust 1.100.1 toolchain and a
 Python development environment. Create a project-local environment and install
 the pinned wheel builder; this does not install system packages:
 
 ```bash
 python3 -m venv local/api-python-build
-local/api-python-build/bin/python -m pip install --only-binary=:all: maturin==1.8.3
+local/api-python-build/bin/python -m pip install --only-binary=:all: maturin==1.16.0
 local/api-python-build/bin/python tools/python/build_wheel.py
 ```
 
@@ -67,11 +67,11 @@ publishes. PyO3 is pinned in the adapter's separate Cargo manifest and lockfile;
 Rust/CLI consumers do not depend on it. Do not substitute an unpatched PyO3
 version or omit dependency notices when rebuilding.
 
-Install the matching CPython 3.10 Linux wheel into a separate local environment:
+Install the matching CPython 3.12 Linux wheel into a separate local environment:
 
 ```bash
-python3 -m venv local/api-python-test
-local/api-python-test/bin/python -m pip install --no-index local/python-wheels/merlin_ofdm-0.2.9-cp310-cp310-linux_x86_64.whl
+python3.12 -m venv local/api-python-test
+local/api-python-test/bin/python -m pip install --no-index local/python-wheels/merlin_ofdm-"$(cat VERSION)"-cp312-abi3-linux_x86_64.whl
 local/api-python-test/bin/python examples/api/python/run_single_capture.py
 ```
 

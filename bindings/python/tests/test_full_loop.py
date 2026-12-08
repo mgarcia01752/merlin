@@ -11,7 +11,6 @@ import json
 from datetime import timedelta
 import os
 import signal
-import sys
 from pathlib import Path
 import threading
 import time
@@ -306,7 +305,6 @@ class FullLoopTests(unittest.TestCase):
         self.assertEqual(output.input_summary()['key'], reference['inputs']['key'])
         self.assertEqual(output.fec_recovery(), reference['recovery'])
 
-    @unittest.skipUnless(sys.platform == 'linux', 'Local Linux signal lifecycle acceptance')
     def test_interpreter_interrupt_cancels_a_paused_native_worker_and_keeps_partial_report(self) -> None:
         """Cancel an acknowledged pause on interrupt and retain completed work."""
         prepared = request()
@@ -323,7 +321,7 @@ class FullLoopTests(unittest.TestCase):
                     return
                 time.sleep(0.002)
             delivered.append(True)
-            os.kill(os.getpid(), signal.SIGINT)
+            signal.raise_signal(signal.SIGINT)
 
         sender = threading.Thread(target=interrupt)
         sender.start()

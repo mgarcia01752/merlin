@@ -221,6 +221,10 @@ impl Pending {
     /// Slot admission or spawn failure returns the original controller unchanged.
     /// Fixed slot storage is reserved before Arc/channel/spawn; worker aliases
     /// retain it through cancellation, disconnect or GUI-owner destruction.
+    #[expect(
+        clippy::result_large_err,
+        reason = "Admission failure must return the original controller without a new heap allocation."
+    )]
     pub(super) fn run(
         controller: UpstreamController,
         budget: RetentionBudget,
@@ -244,6 +248,10 @@ impl Pending {
     ///
     /// # Errors
     /// Admission or OS dispatch rejection returns the original idle controller.
+    #[expect(
+        clippy::result_large_err,
+        reason = "Admission failure must return the original controller without a new heap allocation."
+    )]
     pub(super) fn run_with(
         controller: UpstreamController,
         budget: RetentionBudget,

@@ -28,8 +28,8 @@ Use the [Python-only installer](../../../scripts/python-api/README.md) to check
 requirements and install a verified release wheel. From a source checkout,
 `./install.sh --install-pymerlin --check` checks prerequisites;
 `./install.sh --install-pymerlin` builds and installs only the Python API into
-`.venv-merlin`, using host CPython 3.10 or newer on Ubuntu or Windows x64.
-No Ubuntu version is hardcoded. Compilation uses the existing Rust wheel packaging helper.
+`.venv-merlin`, using host CPython 3.12, 3.13 or 3.14 on Ubuntu or Windows x64.
+Supported Ubuntu releases are 24.04 and 26.04. Compilation uses the existing Rust wheel packaging helper.
 For the source installer, Ubuntu prerequisites use the distribution's Python:
 
 ```bash
@@ -37,51 +37,35 @@ sudo apt update &&
 sudo apt install python3 python3-venv python3-dev
 ```
 
-The source installer accepts Python 3.10 or newer. Published wheels below must
-match your interpreter; a `cp310` wheel still requires Python 3.10.
+The source installer accepts Python 3.12, 3.13 or 3.14. Published wheels below must
+match your interpreter; a `cp312-abi3` wheel supports all three listed minors.
 
 
 ## Quick start: download and install only the Python API
 
-You need **64-bit CPython 3.10** and a wheel for your operating system. The
+You need **standard GIL-enabled x64 CPython 3.12, 3.13 or 3.14** and a wheel for your operating system. The
 wheel includes the Rust engine; you do not need the MERLIN desktop application,
 CLI, Qt, a Rust compiler or a MERLIN source checkout.
 
-On **Ubuntu 22.04 x86_64**, install Python 3.10 and its virtual-environment
-support first:
-
-```bash
-sudo apt update &&
-sudo apt install python3.10 python3.10-venv
-python3.10 -c "import struct, sys; print(sys.version); assert sys.version_info[:2] == (3, 10) and struct.calcsize('P') == 8, '64-bit Python 3.10 is required'"
-```
-
-The `python3.10-venv` package supplies the support needed to create `.venv`
-with pip. These packages are provided by Ubuntu's
-[22.04 repositories](https://packages.ubuntu.com/jammy/python3.10-venv).
-Only the apt commands need `sudo`; install MERLIN in your project environment
-using the commands below.
-
-**Ubuntu 24.04/26.04:** the apt commands above are specific to 22.04.
-Newer Ubuntu releases use [different default Python versions](https://ubuntu.com/developers/docs/reference/availability/python/).
-Use a separately provisioned 64-bit CPython 3.10 with venv support for the
-`cp310` wheel; installing the default `python3` package does not satisfy that
-wheel's interpreter requirement. Keep the OS-managed Python unchanged.
+On Ubuntu 24.04 x86_64, install the distribution's `python3-venv` package.
+Ubuntu 26.04 can use its distribution CPython 3.14 for the same wheel.
+Keep the OS-managed Python intact. Releases predating the December 2026
+baseline may supply only cp310 wheels. Consult the assets for your exact tag.
 
 1. Open [MERLIN releases](https://github.com/mgarcia01752/merlin/releases).
 2. Open the release you want to use and expand **Assets**. Read its release
    notes for supported platforms and API availability.
-3. Download the matching `.whl` file from the table below and that release's
+3. Download the matching `.whl` file listed for that release and that release's
    `SHA256SUMS`. Save them in a `wheels` folder inside your Python project.
    Choose the wheel, not the `.msi`, `.deb`, source ZIP or standalone library.
 4. Verify the wheel against its checksum using the
    [release guide](releases.md#download-verify-and-install), then install it
    using the commands below for your operating system.
 
-| Your environment | Wheel filename for the documented version |
+| Your environment | Expected filename for a candidate built from this checkout |
 | --- | --- |
-| Ubuntu 22.04+ x86_64, CPython 3.10 | `merlin_ofdm-0.6.5-cp310-cp310-linux_x86_64.whl` |
-| Windows x64, CPython 3.10 | `merlin_ofdm-0.6.5-cp310-cp310-win_amd64.whl` |
+| Ubuntu 24.04 and 26.04 x86_64, CPython 3.12–3.14 | `merlin_ofdm-0.6.5-cp312-abi3-linux_x86_64.whl` |
+| Windows x64, CPython 3.12–3.14 | `merlin_ofdm-0.6.5-cp312-abi3-win_amd64.whl` |
 
 These are expected filenames, not a guarantee that a release has published
 both assets. If no compatible wheel appears under Assets, use another verified
@@ -90,23 +74,23 @@ Do not rename a wheel to make it match a different Python version or platform.
 
 ### Ubuntu: install in your project
 
-Open a terminal in your own project's folder. With CPython 3.10 and its venv
+Open a terminal in your own project's folder. With CPython 3.12 and its venv
 support already installed:
 
 ```bash
-python3.10 -m venv .venv
-.venv/bin/python -m pip install --no-index --only-binary=:all: ./wheels/merlin_ofdm-0.6.5-cp310-cp310-linux_x86_64.whl
+python3.12 -m venv .venv
+.venv/bin/python -m pip install --no-index --only-binary=:all: ./wheels/merlin_ofdm-0.6.5-cp312-abi3-linux_x86_64.whl
 .venv/bin/python -c "from merlin import Simulation; import merlin; print(merlin.__version__)"
 ```
 
 ### Windows: install in your project
 
-Open **Command Prompt** in your own project's folder. With 64-bit CPython 3.10
+Open **Command Prompt** in your own project's folder. With 64-bit CPython 3.12
 and the Python launcher already installed:
 
 ```bat
-py -3.10 -m venv .venv
-.venv\Scripts\python.exe -m pip install --no-index --only-binary=:all: .\wheels\merlin_ofdm-0.6.5-cp310-cp310-win_amd64.whl
+py -3.12 -m venv .venv
+.venv\Scripts\python.exe -m pip install --no-index --only-binary=:all: .\wheels\merlin_ofdm-0.6.5-cp312-abi3-win_amd64.whl
 .venv\Scripts\python.exe -c "from merlin import Simulation; import merlin; print(merlin.__version__)"
 ```
 
@@ -122,23 +106,23 @@ to the published release you want; the version and wheel URL are derived from
 it. These commands download the wheel directly into pip and install it in
 `.venv`. They do not require a MERLIN checkout or a desktop installer.
 
-Use a release whose Assets contain the matching CPython 3.10 wheel. The default
+Use a release whose Assets contain the matching CPython 3.12 wheel. The default
 below follows this document's version; it does not establish asset availability.
 A missing asset causes installation to fail. For explicit SHA-256 verification
 before installation, use the download-and-verify steps above instead.
 
-**Ubuntu — Bash**, with CPython 3.10 and venv support installed:
+**Ubuntu — Bash**, with CPython 3.12 and venv support installed:
 
 ```bash
 (
     set -e
     MERLIN_TAG="v0.6.5"
     MERLIN_VERSION="${MERLIN_TAG#v}"
-    MERLIN_WHEEL="merlin_ofdm-${MERLIN_VERSION}-cp310-cp310-linux_x86_64.whl"
+    MERLIN_WHEEL="merlin_ofdm-${MERLIN_VERSION}-cp312-abi3-linux_x86_64.whl"
     MERLIN_URL="https://github.com/mgarcia01752/merlin/releases/download/${MERLIN_TAG}/${MERLIN_WHEEL}"
 
     # Create the project environment, then download and install this release.
-    python3.10 -m venv .venv
+    python3.12 -m venv .venv
     .venv/bin/python -m pip install --no-index --only-binary=:all: "$MERLIN_URL"
 
     # Confirm that the installed package exposes the simulation API.
@@ -146,18 +130,18 @@ before installation, use the download-and-verify steps above instead.
 )
 ```
 
-**Windows — PowerShell**, with 64-bit CPython 3.10 and the Python launcher
+**Windows — PowerShell**, with 64-bit CPython 3.12 and the Python launcher
 installed (this block is for PowerShell, not Command Prompt):
 
 ```powershell
 & {
     $MERLIN_TAG = "v0.6.5"
     $MERLIN_VERSION = $MERLIN_TAG -replace '^v', ''
-    $MERLIN_WHEEL = "merlin_ofdm-$MERLIN_VERSION-cp310-cp310-win_amd64.whl"
+    $MERLIN_WHEEL = "merlin_ofdm-$MERLIN_VERSION-cp312-abi3-win_amd64.whl"
     $MERLIN_URL = "https://github.com/mgarcia01752/merlin/releases/download/$MERLIN_TAG/$MERLIN_WHEEL"
 
     # Create the project environment, then download and install this release.
-    py -3.10 -m venv .venv
+    py -3.12 -m venv .venv
     if ($LASTEXITCODE -ne 0) { throw "Could not create the Python environment." }
     .\.venv\Scripts\python.exe -m pip install --no-index --only-binary=:all: $MERLIN_URL
     if ($LASTEXITCODE -ne 0) { throw "MERLIN wheel installation failed." }
@@ -195,10 +179,10 @@ not a claim that the tag already exists or that a wheel has been published.
 Verify that the chosen source contains the API and that approved wheel assets
 exist before configuring a downstream public dependency.
 
-The Ubuntu target is 22.04+ x86_64 / CPython 3.10. Release CI builds on 22.04
+The Ubuntu target is 24.04 and 26.04 x86_64 / CPython 3.12. Release CI builds on 24.04
 and tests that same wheel on 24.04 and 26.04; new checks remain pending hosted
 validation. Its
-wheel filename is `merlin_ofdm-0.6.5-cp310-cp310-linux_x86_64.whl`. Each
+wheel filename is `merlin_ofdm-0.6.5-cp312-abi3-linux_x86_64.whl`. Each
 release needs its own validated artifact. Other platforms and Python ABIs
 remain unverified unless that release supplies supporting evidence. A native
 `linux_x86_64` wheel does not promise manylinux compatibility.
@@ -209,7 +193,7 @@ it; release bumps include it in the release commit. Generation does not build
 wheels, publish assets, query registries or establish release availability.
 
 The separate [Python wheel release guide](releases.md) describes the configured
-Ubuntu/Windows CPython 3.10 asset names and installed-example release gates.
+Ubuntu/Windows CPython 3.12 asset names and installed-example release gates.
 Windows wheel execution and published availability still require successful
 native release evidence; configuration alone is not verification.
 

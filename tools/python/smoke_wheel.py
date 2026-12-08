@@ -52,41 +52,50 @@ class WheelRunReport(TypedDict, total=False):
     elapsed_seconds: float
 
 
+def validate_metadata(archive: zipfile.ZipFile, version: str, tag: str) -> None:
+    """Require exactly one matching package identity, runtime range and stable ABI tag."""
+    metadata = [name for name in archive.namelist() if name.endswith('.dist-info/METADATA')]
+    records = [name for name in archive.namelist() if name.endswith('.dist-info/WHEEL')]
+    if len(metadata) != 1 or len(records) != 1:
+        raise ValueError("Wheel must contain one distribution metadata record")
+    headers = Parser().parsestr(archive.read(metadata[0]).decode('utf-8'))
+    bounds = {bound.strip() for bound in headers.get('Requires-Python', '').split(',')}
+    if headers.get_all('Requires-Dist') or bounds != {'>=3.12', '<3.15'}:
+        raise ValueError("Wheel must declare the supported interpreter range and no runtime dependencies")
+    if headers['Name'] != 'merlin-ofdm' or headers['Version'] != version:
+        raise ValueError("Wheel metadata does not match canonical package identity")
+    tags = Parser().parsestr(archive.read(records[0]).decode('utf-8'))
+    if tags.get_all('Tag') != [tag]:
+        raise ValueError("Wheel metadata ABI/platform does not match its native runner")
+
+
 def inspect_wheel(wheel: Path, version: str, python_tag: str, platform_tag: str) -> str:
     """Require the exact version/ABI/platform wheel and its native/legal payload.
 
     Args:
         wheel: One newly built native wheel, not a source archive.
         version: Canonical checkout version.
-        python_tag: Expected CPython ABI, such as cp310.
+        python_tag: Expected CPython ABI, such as cp312.
         platform_tag: linux_x86_64 or win_amd64 for the native release host.
     Returns:
         Native extension archive member name.
     Raises:
         ValueError for wrong identity, ABI, native format or missing notices.
     """
-    expected = f"merlin_ofdm-{version}-{python_tag}-{python_tag}-{platform_tag}.whl"
+    expected = f"merlin_ofdm-{version}-{python_tag}-abi3-{platform_tag}.whl"
     if wheel.name != expected or wheel.is_symlink():
         raise ValueError(f"Expected native wheel {expected}, found {wheel.name}")
     with zipfile.ZipFile(wheel) as archive:
         names = archive.namelist()
-        metadata = [name for name in names if name.endswith('.dist-info/METADATA')]
-        records = [name for name in names if name.endswith('.dist-info/WHEEL')]
-        if len(metadata) != 1 or len(records) != 1:
-            raise ValueError("Wheel must contain one distribution metadata record")
-        headers = Parser().parsestr(archive.read(metadata[0]).decode('utf-8'))
-        if headers['Name'] != 'merlin-ofdm' or headers['Version'] != version:
-            raise ValueError("Wheel metadata does not match canonical package identity")
-        tags = Parser().parsestr(archive.read(records[0]).decode('utf-8'))
-        if tags.get_all('Tag') != [f'{python_tag}-{python_tag}-{platform_tag}']:
-            raise ValueError("Wheel metadata ABI/platform does not match its native runner")
+        validate_metadata(archive, version, f'{python_tag}-abi3-{platform_tag}')
         extension = '.so'
         if platform_tag == 'win_amd64':
             extension = '.pyd'
         binaries = [name for name in names if name.endswith(('.so', '.pyd'))]
         if len(binaries) != 1 or not binaries[0].endswith(extension):
             raise ValueError("Wheel is missing its expected single native extension")
-        if not binaries[0].startswith('merlin/_native'):
+        expected_extension = 'merlin/_native.pyd' if platform_tag == 'win_amd64' else 'merlin/_native.abi3.so'
+        if binaries[0] != expected_extension:
             raise ValueError("Wheel must contain its single private native extension")
         for required in ('__init__.py', 'downstream.py', 'upstream.py', 'common.py', 'merlin.py', 'types.py',
                          '__init__.pyi', 'downstream.pyi', 'upstream.pyi', 'common.pyi', 'merlin.pyi', 'py.typed'):
@@ -238,7 +247,7 @@ def main() -> None:
         platform_tag = 'linux_x86_64'
         if sys.platform == 'win32':
             platform_tag = 'win_amd64'
-        python_tag = f'cp{sys.version_info.major}{sys.version_info.minor}'
+        python_tag = 'cp312'
         report['extension'] = inspect_wheel(wheel, version, python_tag, platform_tag)
         report['wheel'] = wheel.name
         test_installed_wheel(wheel, version, report)

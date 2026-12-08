@@ -2,7 +2,7 @@
 name = "merlin"
 version = "0.6.5"
 edition = "2021"
-rust-version = "1.85"
+rust-version = "1.100"
 license = "Apache-2.0"
 publish = false
 description = "Thin public namespaces for independent MERLIN PHY APIs"

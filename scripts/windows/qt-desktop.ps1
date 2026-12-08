@@ -48,7 +48,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 $Manifest = "$Root/apps/qt/Cargo.toml"
 $BuildLauncher = "$Root/tools/development/build_cpu.py"
-$BuildArgs = @('+1.85.1', 'build', '--manifest-path', $Manifest, '--locked')
+$BuildArgs = @('+1.100.1', 'build', '--manifest-path', $Manifest, '--locked')
 if ($Action -eq 'package') {
     $BuildArgs += '--release'
 }
@@ -74,15 +74,15 @@ if ($Action -eq 'check') {
         Remove-Item -LiteralPath $Portable -Recurse -Force
     }
     & "$PSScriptRoot/test-update.ps1"
-    & cargo +1.85.1 fmt --manifest-path $Manifest -- --check
+    & cargo +1.100.1 fmt --manifest-path $Manifest -- --check
     if ($LASTEXITCODE -ne 0) {
         throw 'Rust formatting failed'
     }
-    & python $BuildLauncher cargo +1.85.1 clippy --manifest-path $Manifest --all-targets --locked -- -D warnings
+    & python $BuildLauncher cargo +1.100.1 clippy --manifest-path $Manifest --all-targets --locked -- -D warnings
     if ($LASTEXITCODE -ne 0) {
         throw 'Qt adapter Clippy failed'
     }
-    & python $BuildLauncher cargo +1.85.1 test --manifest-path $Manifest --locked
+    & python $BuildLauncher cargo +1.100.1 test --manifest-path $Manifest --locked
     if ($LASTEXITCODE -ne 0) {
         throw 'Qt adapter tests failed'
     }

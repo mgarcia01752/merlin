@@ -21,12 +21,19 @@ import tempfile
 import urllib.request
 
 
+# The downloadable installer is self-contained. Contract tests compare these
+# declarations with tools/development/platform-support.json.
+SUPPORTED_UBUNTU = ("24.04", "26.04")
+SUPPORTED_CPYTHON = ((3, 12), (3, 13), (3, 14))
+
+
 class InterpreterCapabilities(TypedDict):
     """Capabilities reported by the isolated CPython process considered for installation."""
 
     version: list[int]
     implementation: str
     bits: int
+    free_threaded: bool
     machine: str
     prefix: str
     base_prefix: str
@@ -41,8 +48,8 @@ METADATA_LIMIT = 2 * 1024 * 1024
 WHEEL_LIMIT = 256 * 1024 * 1024
 NETWORK_TIMEOUT_SECONDS = 60
 COMMAND_TIMEOUT_SECONDS = 600
-PROBE = """import importlib.util,json,platform,struct,sys
-print(json.dumps(dict(version=list(sys.version_info[:2]), implementation=platform.python_implementation(), bits=struct.calcsize('P')*8, machine=platform.machine(), prefix=sys.prefix, base_prefix=sys.base_prefix, venv=importlib.util.find_spec('venv') is not None, ensurepip=importlib.util.find_spec('ensurepip') is not None, pip=importlib.util.find_spec('pip') is not None, ssl=importlib.util.find_spec('ssl') is not None)))"""
+PROBE = """import importlib.util,json,platform,struct,sys,sysconfig
+print(json.dumps(dict(version=list(sys.version_info[:2]), implementation=platform.python_implementation(), bits=struct.calcsize('P')*8, free_threaded=bool(sysconfig.get_config_var('Py_GIL_DISABLED')), machine=platform.machine(), prefix=sys.prefix, base_prefix=sys.base_prefix, venv=importlib.util.find_spec('venv') is not None, ensurepip=importlib.util.find_spec('ensurepip') is not None, pip=importlib.util.find_spec('pip') is not None, ssl=importlib.util.find_spec('ssl') is not None)))"""
 
 
 def run(command: list[str], capture: bool = False, timeout: int = COMMAND_TIMEOUT_SECONDS) -> subprocess.CompletedProcess[str]:
@@ -97,7 +104,14 @@ def host_platform() -> str:
     if sys.platform == "linux":
         info = ubuntu_info()
         if info.get("ID") == "ubuntu":
-            return "linux_x86_64"
+            version = info.get("VERSION_ID", "unknown")
+            if version in SUPPORTED_UBUNTU:
+                return "linux_x86_64"
+            parts = version.split(".")
+            retired = (len(parts) == 2 and all(part.isdecimal() for part in parts)
+                       and tuple(map(int, parts)) <= (22, 4))
+            state = "retired" if retired else "not validated"
+            raise ValueError(f"Ubuntu {version} is {state}. Use Ubuntu {SUPPORTED_UBUNTU[0]} or {SUPPORTED_UBUNTU[1]} x64.")
     raise ValueError("Supported targets: Ubuntu x64 or Windows x64.")
 
 
@@ -129,10 +143,11 @@ def probe(command: list[str]) -> InterpreterCapabilities:
         ValueError or subprocess errors for an unusable interpreter.
     """
     data: InterpreterCapabilities = json.loads(run(command + ["-I", "-c", PROBE], capture=True).stdout)
-    if (tuple(data["version"]) < (3, 10) or data["implementation"] != "CPython"
+    standard_cpython = data["implementation"] == "CPython" and not data["free_threaded"]
+    if (tuple(data["version"]) not in SUPPORTED_CPYTHON or not standard_cpython
             or data["bits"] != 64 or data["machine"].lower() not in ("x86_64", "amd64")
             or not data["ssl"]):
-        raise ValueError("Require x64 CPython 3.10 or newer with SSL support.")
+        raise ValueError("Require standard GIL-enabled x64 CPython 3.12, 3.13 or 3.14 with SSL support.")
     return data
 
 
@@ -149,12 +164,14 @@ def find_python(explicit: str | None = None) -> tuple[list[str], InterpreterCapa
     candidates = [[explicit]] if explicit else [[sys.executable], ["python3"]]
     if not explicit and sys.platform == "win32":
         candidates.append(["py", "-3"])
+    if not explicit:
+        candidates.extend([f"python{major}.{minor}"] for major, minor in SUPPORTED_CPYTHON)
     for command in candidates:
         try:
             return command, probe(command)
         except (OSError, ValueError, subprocess.SubprocessError, KeyError):
             continue
-    raise ValueError("CPython 3.10 or newer x64 was not found. Install Python and pass --python PATH. "
+    raise ValueError("CPython 3.12, 3.13 or 3.14 x64 was not found. Install Python and pass --python PATH. "
                      "Ubuntu can use --install-prerequisites; keep system Python unchanged.")
 
 
@@ -192,7 +209,7 @@ def check_destination(destination: Path) -> bool:
     data = probe([str(environment_python(destination))])
     if (Path(data["prefix"]).resolve() != destination.resolve()
             or data["prefix"] == data["base_prefix"] or not data["pip"]):
-        raise ValueError("Existing destination must be an isolated Python 3.10+ venv with pip.")
+        raise ValueError("Existing destination must be an isolated Python 3.12–3.14 venv with pip.")
     return True
 
 
@@ -237,21 +254,8 @@ def download(url: str, destination: Path, limit: int) -> None:
                 output.write(chunk)
 
 
-def verified_wheel(tag: str, version: str, suffix: str, directory: Path, abi: str = "cp310") -> Path:
-    """Resolve published assets and verify a wheel before environment creation.
-
-    Args:
-        tag: Validated release tag.
-        version: Matching numeric package version.
-        suffix: Validated native wheel platform.
-        abi: Selected interpreter ABI, such as cp312.
-        directory: Temporary download directory.
-    Returns:
-        Local wheel path after exact SHA-256 verification.
-    Raises:
-        ValueError for absent assets, draft releases or invalid checksums.
-    """
-    name = "merlin_ofdm-{}-{}-{}-{}.whl".format(version, abi, abi, suffix)
+def require_published_assets(tag: str, name: str, directory: Path) -> None:
+    """Require a stable GitHub release listing this wheel and its checksum file."""
     metadata = directory / "release.json"
     download("https://api.github.com/repos/{}/releases/tags/{}".format(REPOSITORY, tag), metadata, METADATA_LIMIT)
     release = json.loads(metadata.read_text())
@@ -263,6 +267,23 @@ def verified_wheel(tag: str, version: str, suffix: str, directory: Path, abi: st
     assets = {asset.get("name") for asset in assets}
     if not {name, "SHA256SUMS"}.issubset(assets):
         raise ValueError("Release does not contain the matching wheel and SHA256SUMS.")
+
+
+def verified_wheel(tag: str, version: str, suffix: str, directory: Path) -> Path:
+    """Resolve published assets and verify a wheel before environment creation.
+
+    Args:
+        tag: Validated release tag.
+        version: Matching numeric package version.
+        suffix: Validated native wheel platform.
+        directory: Temporary download directory.
+    Returns:
+        Local wheel path after exact SHA-256 verification.
+    Raises:
+        ValueError for absent assets, draft releases or invalid checksums.
+    """
+    name = f"merlin_ofdm-{version}-cp312-abi3-{suffix}.whl"
+    require_published_assets(tag, name, directory)
     base = "https://github.com/{}/releases/download/{}/".format(REPOSITORY, tag)
     checksum_file = directory / "SHA256SUMS"
     download(base + "SHA256SUMS", checksum_file, METADATA_LIMIT)
@@ -301,12 +322,12 @@ def source_requirements() -> Path:
         os.environ.setdefault("RUSTUP_HOME", str(root / "local/rustup"))
         os.environ["PATH"] = str(local_cargo) + os.pathsep + os.environ.get("PATH", "")
     if shutil.which("cargo") is None or shutil.which("cl" if sys.platform == "win32" else "cc") is None:
-        raise ValueError("Source builds need pinned Rust 1.85.1 and a C linker; see docs/development/build.md.")
+        raise ValueError("Source builds need pinned Rust 1.100.1 and a C linker; see docs/development/build.md.")
     if shutil.which("rustup") is None:
-        raise ValueError("Source builds require rustup with Rust 1.85.1 already installed.")
+        raise ValueError("Source builds require rustup with Rust 1.100.1 already installed.")
 
     # rustup which locates installed tools without downloading a missing toolchain.
-    run(["rustup", "which", "--toolchain", "1.85.1", "cargo"], capture=True)
+    run(["rustup", "which", "--toolchain", "1.100.1", "cargo"], capture=True)
     return root
 
 
@@ -320,7 +341,7 @@ def build_source(root: Path, python: str, directory: Path) -> Path:
     Returns:
         The single newly built wheel; failures stop before installation.
     """
-    run([python, "-I", "-m", "pip", "--isolated", "install", "maturin==1.8.3"])
+    run([python, "-I", "-m", "pip", "--isolated", "install", "maturin==1.16.0"])
     run([python, str(root / "tools/python/build_wheel.py"), "--out", str(directory)], timeout=3600)
     wheels = list(directory.glob("merlin_ofdm-*.whl"))
     if len(wheels) != 1:
@@ -342,12 +363,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--source", action="store_true", help="Build only the Python API from this checkout")
     parser.add_argument("--tag", help="Release tag or version, e.g. v0.3.1")
     parser.add_argument("--venv", type=Path, default=Path(".venv-merlin"), help="Destination (default: .venv-merlin)")
-    parser.add_argument("--python", help="Path to an existing CPython 3.10+ x64 interpreter")
+    parser.add_argument("--python", help="Path to an existing CPython 3.12–3.14 x64 interpreter")
     parser.add_argument("--check", "--dry-run", dest="check", action="store_true", help="Check local requirements only; no network or installation")
     parser.add_argument("--install-prerequisites", action="store_true", help="Explicitly permit apt Python prerequisites on Ubuntu")
     args = parser.parse_args(argv)
     if args.source and args.tag:
         parser.error("Choose --source or --tag, not both.")
+    suffix = host_platform()
     root = None
     if args.source:
         root = source_requirements()
@@ -356,7 +378,6 @@ def main(argv: list[str] | None = None) -> int:
         tag, version = release_identity(args.tag)
     else:
         parser.error("Select --tag VERSION or --source.")
-    suffix = host_platform()
     if hasattr(os, "geteuid") and os.geteuid() == 0:
         raise ValueError("Run as your normal user; --install-prerequisites invokes sudo only for apt.")
     destination = args.venv.absolute()
@@ -365,7 +386,7 @@ def main(argv: list[str] | None = None) -> int:
         install_prerequisites()
     command, capabilities = find_python(str(environment_python(destination)) if existing else args.python)
     if not existing and not (capabilities["venv"] and capabilities["ensurepip"]):
-        raise ValueError("Python 3.10+ venv/pip bootstrap is missing. Ubuntu: use --install-prerequisites.")
+        raise ValueError("Python 3.12–3.14 venv/pip bootstrap is missing. Ubuntu: use --install-prerequisites.")
     print("Requirements passed: {} / CPython {} x64".format(suffix, ".".join(map(str, capabilities["version"]))), flush=True)
     print("Release: {}; environment: {}".format(tag, destination), flush=True)
     if args.check:
@@ -374,7 +395,7 @@ def main(argv: list[str] | None = None) -> int:
     with tempfile.TemporaryDirectory(prefix="merlin-python-install-") as temporary:
         wheel = None
         if not args.source:
-            wheel = verified_wheel(tag, version, suffix, Path(temporary), "cp{}{}".format(*capabilities["version"]))
+            wheel = verified_wheel(tag, version, suffix, Path(temporary))
         if not existing:
             run(command + ["-I", "-m", "venv", str(destination)])
         python = str(environment_python(destination))

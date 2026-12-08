@@ -906,7 +906,9 @@ fn apply(
                     channel.taps = value
                         .as_array()
                         .ok_or("Expected complex FIR taps.")?
-                        .chunks_exact(2)
+                        .as_chunks::<2>()
+                        .0
+                        .iter()
                         .map(|parts| {
                             Ok(merlin::upstream::Iq {
                                 re: decimal(&parts[0])?,

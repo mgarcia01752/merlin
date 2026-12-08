@@ -2656,7 +2656,7 @@ the proposed unified UI phase above does not reset this downstream history.
 
 The CLI functional MVP is complete for its documented closed-loop configurations.
 The next major phase is the native Qt Quick/QML workbench, initially targeting
-Ubuntu 22.04, 24.04 and 26.04 x64. Python bindings follow UI-01 through UI-04.
+Ubuntu 24.04 and 26.04 x64. Python bindings follow UI-01 through UI-04.
 The initial UI-01 shell now exists under apps/qt: the clickable diagram, section
 preview dialogs, theme switching, embedded icons and a tree-based OFDM editor.
 The DPD capture importer, PRBS-TX editor and reusable SA with TX sample generation
@@ -4356,8 +4356,8 @@ following the user's scope clarification. External-vector tooling only checks
 provenance/files/hashes and stays optional; it is not a minimum acceptance gate. QA-06/07 add locally prepared native tests and CLI package
 builders under `tools/packaging/`, with tag-triggered workflows under
 `.github/workflows/`. Package builders install nothing, preserve licenses/examples,
-refuse clobber and consume matching tested binaries. Initial delivery targets Ubuntu 22.04, 24.04 and 26.04 x64, with tests on each
-and one shared archive/DEB built on 22.04. Windows/macOS execution is deferred.
+refuse clobber and consume matching tested binaries. Initial delivery targets Ubuntu 24.04 and 26.04 x64, with tests on each
+and one shared archive/DEB built on 24.04. Windows/macOS execution is deferred.
 Native execution/publication awaits the first authorized workflow push. QAM-04 also closes within the documented closed-loop scope.
 See [delivery design](development/native-delivery.md) and
 [group record](development/features/completion-group/design.md).
@@ -4406,9 +4406,9 @@ No scientific calculation is implemented in Python and no CLI subprocess is
 invoked. Mutable requests are copied at acceptance; scientific results are
 read-only, and JSON dictionaries are independent transport snapshots.
 
-Release wheels target Ubuntu 22.04 x86_64 and Windows x64 / CPython 3.10.
+Release wheels target Ubuntu 24.04 x86_64 and Windows x64 / CPython 3.12.
 The Ubuntu wheel is also exercised on Ubuntu 24.04 and 26.04. Source installers
-are validated with the configured Python 3.10/3.12/3.14 Ubuntu/Windows matrix;
+are validated with the configured Python 3.12/3.13/3.14 Ubuntu/Windows matrix;
 this does not establish support for every OS/Python combination.
 Package distribution is `merlin-ofdm`, imported as `merlin`. Both native wheels
 were tested and published for `v0.5.1`; see the
@@ -4416,22 +4416,23 @@ were tested and published for `v0.5.1`; see the
 See the [Python guide](user/python/README.md) and
 [current design](development/features/high-level-api/design.md).
 
-## Ubuntu 22.04 desktop delivery and release notification
+<a id="ubuntu-2204-desktop-delivery-and-release-notification"></a>
+
+## Ubuntu 24.04 desktop delivery and release notification
 
 UI-DEB-01 adds a native amd64 `merlin` DEB separately from `merlin-ofdm` CLI
 ownership. `tools/packaging/desktop.py` stages a private Qt 6.8.3 runtime under
 `/usr/lib/merlin`, a `/usr/bin/merlin` launcher, desktop entry/icon, public guides,
 all runnable example bundles and complete Cargo/Qt notices. Qt's scanner and
 recursive ELF dependency inspection select runtime resources; observed system
-libraries are mapped to explicit DEB prerequisites. Build on Ubuntu 22.04 with
-Rust 1.85.1 and locked sources. No external Python/Qt SDK is needed after setup.
+libraries are mapped to explicit DEB prerequisites. Build on Ubuntu 24.04 with
+Rust 1.100.1 and locked sources. No external Python/Qt SDK is needed after setup.
 
 The desktop job in shared `.github/workflows/ci.yml` supports validation and a
 reusable tag-release job. It validates, packages and exercises offline startup,
 all WB imports, hashes and runtime dependencies; disposable CI runners then
 install/reinstall/remove before uploading the DEB and SHA256SUMS. Existing tag
-publication waits for desktop, CLI, CodeQL and audits. Only Ubuntu 22.04 x64
-desktop delivery is targeted now; configured jobs are not hosted-run evidence.
+publication waits for desktop, CLI, CodeQL and audits. Ubuntu desktop delivery targets 24.04 and 26.04 x64; configured jobs are not hosted-run evidence.
 Provision the pinned SDK before requiring its explicit path, and initialize
 ignored test scratch storage on fresh checkouts. The first v0.1.0 hosted run
 failed at those two bootstrap boundaries; local fixes pass focused checks,
@@ -4456,7 +4457,7 @@ Only a newer compatible stable desktop release produces a notification.
 Manual workflow artifacts do not. Startup failures are quiet; manual retries
 show concise status. The application-global startup preference is persisted
 outside WB JSON. UI-UPDATE-02 adds verified streaming download (300 MB bound, 15-minute copy
-deadline, allowlisted HTTPS redirects) and installed Ubuntu 22.04-only polkit
+deadline, allowlisted HTTPS redirects) and installed supported-Ubuntu polkit
 installation. Before Qt starts, the elevated installed executable copies the
 caller-owned regular DEB into private root staging, rechecks size/hash and
 package/version/architecture, rejects non-upgrades and calls APT with no removals.
@@ -5016,7 +5017,7 @@ there is no silent fallback or arbitrary WB-setting approximation. See the
 
 ### API-WHEEL-01: native Python release validation
 
-Release-only Ubuntu 22.04/Windows 2022 x64 jobs build CPython 3.10 wheels through
+Ubuntu 24.04/Windows 2022 x64 jobs build CPython stable ABI wheels through
 the shared notice-preserving native helper. The wheel matrix selects Bash on
 Ubuntu and PowerShell on Windows to preserve the MSVC linker path. A development
 test harness installs one wheel into a clean temporary venv and executes the real single-capture API
@@ -5035,14 +5036,16 @@ presentation only; existing Rust validation, frequency units and recipe semantic
 are unchanged. [Design](development/features/rxmer-designer/design.md#rxmer-design-12-font-aware-notch-field-layout).
 
 
-### Ubuntu 22.04+ released-package compatibility
+<a id="ubuntu-2204-released-package-compatibility"></a>
 
-Keep Ubuntu 22.04 as the release build baseline and preserve artifact names.
+### Ubuntu 24.04 and 26.04 released-package compatibility
+
+Keep Ubuntu 24.04 as the release build baseline and preserve artifact names.
 The release-only `ubuntu-compatibility` job depends on the desktop and Python
 wheel builders and tests their checksummed artifacts on Ubuntu 24.04 and 26.04.
 It runs the real Python example and desktop installed lifecycle checks without
 building replacement artifacts. Reusable-workflow completion gates publication;
-existing three-version core tests and Windows/security checks remain mandatory.
+both Ubuntu core test jobs and Windows/security checks remain mandatory.
 New hosted compatibility execution is pending; no local installation is required.
 
 
@@ -5110,9 +5113,8 @@ reuse `tools/python/build_wheel.py`. Release installation verifies SHA256SUMS.
 Both routes install into a virtual environment and remain independent of Qt and
 the CLI. See the [installer guide](../scripts/python-api/README.md).
 
-The source installer accepts host CPython 3.10+ without an Ubuntu release
-allowlist. Shared CI/CD validates source installation and a version-only import
-on Ubuntu 22.04/24.04/26.04 and Windows. This packaging path retains the Python
+The source installer accepts host CPython 3.12–3.14 on explicitly supported Ubuntu releases. Shared CI/CD validates source installation and a version-only import
+on Ubuntu 24.04/26.04 and Windows. This packaging path retains the Python
 adapter → Basic Rust API → engine boundary; no simulation is used by its smoke.
 
 ### RXMER-DESIGN-13: synthetic starting variation
@@ -5187,3 +5189,23 @@ read-only grid with separate accepted and dropped values when both exist. Explic
 their existing owners. [Admission and recovery design](development/features/pnm-drop/design.md) ·
 [REQ-PNM-DROP-01](requirements.md#req-pnm-drop-01) ·
 [WB-PNM-DROP-01](development/checklist.md#task-wb-pnm-drop-01).
+
+## Platform/runtime lifecycle
+
+<a id="platform-runtime-lifecycle"></a>
+
+The [platform policy](../tools/development/platform-support.json) owns the
+development, interpreter and native release baselines. Installers validate
+hosts before mutation. The installed Qt updater accepts baseline packages on
+explicitly supported Ubuntu hosts. Native bootstrap declarations that must
+work independently are checked against the policy.
+[Adoption record](development/features/platform-lifecycle/design.md) ·
+[REQ-PLATFORM-LIFECYCLE-01](requirements.md#req-platform-lifecycle-01) ·
+[PLATFORM-LIFECYCLE-01](development/checklist.md#platform-lifecycle-01).
+
+The Python binding uses PyO3's CPython 3.12 limited API. Maturin packages one
+native extension per x64 platform as `cp312-abi3`. A release builds on the
+minimum platform and tests the identical archive on each supported CPython
+minor. Package installation from a verified wheel requires only the matching
+interpreter and pip. [REQ-PY-ABI3-01](requirements.md#req-py-abi3-01) ·
+[PY-ABI3-01](development/checklist.md#py-abi3-01).

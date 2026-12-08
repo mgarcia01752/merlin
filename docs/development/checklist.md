@@ -39,6 +39,34 @@ and declared status owners rather than duplicating or renumbering old tasks.
 
 The [current audit and priority review](checklist-review.md#current-checklist-reconciliation) distinguishes active delivery, inherited acceptance gaps, hosted evidence and deferred work. Recheck the full chain at each milestone. Execution in another worktree is recorded separately from integrated acceptance.
 
+## Platform lifecycle adoption
+
+<a id="platform-lifecycle-01"></a>
+- [ ] **PLATFORM-LIFECYCLE-01** — Gate development provisioning, native release
+  builds, Python installation and updater selection on the approved targets.
+  Verify retired, supported and future-version cases, package and CI declarations,
+  and original package installation on both supported Ubuntu versions.
+  [REQ-PLATFORM-LIFECYCLE-01](../requirements.md#req-platform-lifecycle-01) ·
+  [Architecture](../architecture.md#platform-runtime-lifecycle) ·
+  Dependencies: none.
+  Implementation: [admission](../../tools/development/platform_policy.py).
+  Tests: [platform and build contracts](../../tools/development/tests/test_platform_policy.py).
+  Acceptance: Verify supported and retired hosts and retained hosted lifecycle receipts.
+  Evidence: [Adoption and evidence](features/platform-lifecycle/design.md).
+
+<a id="py-abi3-01"></a>
+- [ ] **PY-ABI3-01** — Build one verified stable-ABI wheel per target, test
+  those same bytes across supported runtimes and reproduce the published OFDM
+  and OFDMA outcomes. Depends on platform admission. Record release evidence
+  for each native build and interpreter.
+  [REQ-PY-ABI3-01](../requirements.md#req-py-abi3-01) ·
+  [Architecture](../architecture.md#platform-runtime-lifecycle) ·
+  Dependencies: [platform support](#platform-lifecycle-01).
+  Implementation: [native extension](../../bindings/python/Cargo.toml).
+  Tests: [wheel validation](../../tools/python/test_wheel_tools.py).
+  Acceptance: The identical native archive passes all three CPython minors per OS.
+  Evidence: [Evidence](features/platform-lifecycle/design.md).
+
 ## Terminology
 
 **Cell = QAM symbol**: one complex I/Q point on one subcarrier during one OFDM

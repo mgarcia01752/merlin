@@ -219,10 +219,10 @@ class CleanupTests(unittest.TestCase):
     def test_real_open_file_is_detected_in_owner_processes(self) -> None:
         """Detect an open file through the owning process during preflight."""
         candidate = self.cache()
-        executable = self.base / 'temporary-python'
-        shutil.copy2(sys.executable, executable)
+        executable = self.base / 'temporary-shell'
+        shutil.copy2("/bin/sh", executable)
         process = subprocess.Popen([str(executable), '-c',
-            'import sys; handle=open(sys.argv[1],"rb"); print("ready",flush=True); sys.stdin.read()',
+            'exec 3<"$1"; echo ready; read -r line', 'fixture',
             str(candidate / 'compiled.o')], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         try:
             self.assertEqual(process.stdout.readline().strip(), 'ready')

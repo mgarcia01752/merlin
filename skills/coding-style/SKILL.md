@@ -859,7 +859,7 @@ this skill and both discovery links after edits. Keep one canonical copy.
 
 ## Desktop delivery and update notifications
 
-For the current desktop delivery phase, target Ubuntu 22.04 amd64 and Windows
+For the current desktop delivery phase, target Ubuntu 24.04/26.04 amd64 and Windows
 x64 UI. Package Qt
 privately with the application; preserve LGPL/GPL and third-party source notices,
 round desktop icons, user guides and every runnable workbench bundle. Keep
@@ -992,3 +992,7 @@ Apply [PY-STYLE-01 through PY-STYLE-13](../../docs/requirements.md#req-py-swqa-0
 
 The [QA evidence and adoption scope](../../docs/development/features/high-level-api/validation.md#python-software-qa)
 distinguish automated diagnostics from design decisions requiring reviewer judgment.
+
+## Development and runtime selection
+
+Use the [current platform policy](../../tools/development/platform-support.json) for new work. Record target changes and actual acceptance separately in the [lifecycle record](../../docs/development/features/platform-lifecycle/design.md).

@@ -1,5 +1,7 @@
 # Development status
 
+Current platform and runtime targets for new work are recorded in the [platform lifecycle](features/platform-lifecycle/design.md). Earlier validation retains its original platform and release.
+
 Current backend status follows the [official integration checklist](checklist.md#unified-backend-integration)
 and [local validation record](features/unified-backend/validation.md).
 Version source: root [VERSION](../../VERSION). This describes the current checkout;

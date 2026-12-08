@@ -188,7 +188,7 @@ pub(super) fn assemble(
             if first > last || last >= n || v.len() != RANGE_BYTES + (last - first + 1) * IQ_BYTES {
                 return Err(err("ranging.coefficient_count"));
             }
-            for (bin, iq) in (first..=last).zip(v[RANGE_BYTES..].chunks_exact(IQ_BYTES)) {
+            for (bin, iq) in (first..=last).zip(v[RANGE_BYTES..].as_chunks::<IQ_BYTES>().0) {
                 let value = Iq {
                     re: f64::from(i16::from_be_bytes([iq[0], iq[1]])) / S1_14_SCALE,
                     im: f64::from(i16::from_be_bytes([iq[2], iq[3]])) / S1_14_SCALE,

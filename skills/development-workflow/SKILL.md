@@ -161,3 +161,7 @@ Read [evidence and selective adoption](references/evidence.md) when recording
 facts, relying on changeable guidance, reviewing setup or updating shared practices.
 Use [external-change-review](../external-change-review/SKILL.md) when the candidate
 includes unfamiliar work from another session, developer or tool.
+
+## Support policy adoption
+
+Use the [current platform policy](../../tools/development/platform-support.json) for new work. Record target changes and actual acceptance separately in the [lifecycle record](../../docs/development/features/platform-lifecycle/design.md).

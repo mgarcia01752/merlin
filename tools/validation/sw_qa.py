@@ -91,7 +91,7 @@ def python_checks(changed: set[Path], comprehensive: bool, report_directory: Pat
                                                  {"bindings/python/python/merlin"})
     yield [PYTHON, "tools/validation/pylint_gate.py", *directories]
     yield [PYTHON, "-I", "-m", "mypy", "--config-file", "tools/python/mypy-public.ini"]
-    yield [PYTHON, "-I", "-m", "mypy", "--python-version", "3.10", "--strict",
+    yield [PYTHON, "-I", "-m", "mypy", "--python-version", "3.12", "--strict",
            "--no-site-packages", "--follow-imports=silent",
            *map(str, sorted((ROOT / "tools/validation").glob("*.py")))]
     if comprehensive or binding_change:

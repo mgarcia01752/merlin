@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 
 /// A termination policy, independent of source and channel configuration.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(try_from = "WirePolicy")]
+#[serde(from = "WirePolicy")]
 #[serde(tag = "mode", rename_all = "snake_case", deny_unknown_fields)]
 pub enum ExecutionPolicy {
     /// Use the original configured allocation.
@@ -35,17 +35,14 @@ enum WirePolicy {
     },
 }
 
-impl TryFrom<WirePolicy> for ExecutionPolicy {
-    /// Allocation-driven default construction always succeeds.
-    type Error = std::convert::Infallible;
-
-    fn try_from(policy: WirePolicy) -> Result<Self, Self::Error> {
-        Ok(match policy {
+impl From<WirePolicy> for ExecutionPolicy {
+    fn from(policy: WirePolicy) -> Self {
+        match policy {
             WirePolicy::Allocation {} => Self::Allocation,
             WirePolicy::Payload { requested_bits } => Self::Payload {
                 requested_bits: requested_bits.get(),
             },
-        })
+        }
     }
 }
 

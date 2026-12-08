@@ -17,6 +17,10 @@ impl Pending {
     /// One finite pending completion without acquiring a simulation run lease.
     /// # Errors
     /// Slot/transport/dispatch failure returns the unchanged original controller.
+    #[expect(
+        clippy::result_large_err,
+        reason = "Admission failure must return the original controller without a new heap allocation."
+    )]
     pub(in crate::upstream::workbench) fn grid(
         controller: UpstreamController,
         budget: RetentionBudget,

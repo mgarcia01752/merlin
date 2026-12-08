@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Preview or remove inactive regenerable caches in explicitly scoped locations.
 
-Standalone Python 3.10+/Git tool. Deletion requires Linux, --apply, visible owner
+Standalone Python/Git tool. Deletion requires Linux, --apply, visible owner
 processes and symlink-resistant removal. No installation, network or elevation.
 """
 from __future__ import annotations

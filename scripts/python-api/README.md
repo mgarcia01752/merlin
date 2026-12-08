@@ -12,7 +12,7 @@ The desktop application, standalone CLI and Qt are not installed.
 ```
 
 The entry point delegates to `install-local.sh` and `install.py`. It checks
-Ubuntu x64, CPython 3.10 or newer, venv/ensurepip, the destination, Rust 1.85.1 and a C
+Ubuntu x64, CPython 3.12, 3.13 or 3.14, venv/ensurepip, the destination, Rust 1.100.1 and a C
 linker. It installs pinned maturin in the private environment, builds an optimized
 wheel through the existing notice-generating packaging helper, installs it and
 checks the native import/version. Builds need network access for dependencies.
@@ -23,22 +23,21 @@ See [build prerequisites](../../docs/development/build.md).
 Download [install.py](install.py), then run:
 
 ```bash
-MERLIN_TAG=v0.3.1
+MERLIN_TAG="${MERLIN_TAG:?Select a release with stable ABI wheel assets}"
 python3 install.py --tag "$MERLIN_TAG" --check
 python3 install.py --tag "$MERLIN_TAG" --venv .venv-merlin
 ```
 
-On Windows, use `py -3 install.py --tag v0.3.1 --venv .venv-merlin`.
+On Windows, use `py -3 install.py --tag YOUR_RELEASE_TAG --venv .venv-merlin`.
 Use `.venv-merlin\Scripts\python.exe` afterward. Windows execution remains
-unverified locally. The installer accepts Ubuntu x64 without a release allowlist and Windows x64,
-with 64-bit CPython 3.10 or newer. Source builds use that interpreter.
-Release mode requires a wheel matching its ABI; existing cp310 wheels only
-work with Python 3.10. Missing assets cause an error, not an interpreter downgrade. A release must actually
+unverified locally. The installer accepts Ubuntu 24.04 or 26.04 x64 and Windows x64,
+with 64-bit CPython 3.12, 3.13 or 3.14. Source builds use that interpreter.
+Release mode selects the same cp312-abi3 archive for all three supported minors. Missing assets cause an error, not an interpreter downgrade. A release must actually
 contain the matching wheel and SHA256SUMS; version numbers do not prove availability.
 
 Release mode verifies the wheel's SHA-256 before creating the environment or
 installing it. `--check` / `--dry-run` performs local checks without downloading,
-installing or creating directories. Use `--python PATH` to select CPython 3.10 or newer.
+installing or creating directories. Use `--python PATH` to select CPython 3.12, 3.13 or 3.14.
 Nonempty destinations must already be compatible virtual environments.
 
 On Ubuntu, explicit `--install-prerequisites` allows sudo apt to install
@@ -50,6 +49,6 @@ artifacts after failure; correct the error and rerun.
 
 See [Python installation and dependency pins](../../docs/user/python/integration.md).
 
-The shared CI/CD workflow tests source installation on Ubuntu 22.04/Python 3.10,
+The shared CI/CD workflow tests source installation on Ubuntu 24.04/Python 3.13,
 24.04/3.12, 26.04/3.14 and Windows/3.14. It checks the installed version without
 running simulation. These are configured gates; hosted success must be verified.

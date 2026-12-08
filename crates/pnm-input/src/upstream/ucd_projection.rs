@@ -79,7 +79,9 @@ fn bands(fields: &BTreeMap<u8, &[u8]>, kind: u8, mandatory: bool) -> ApiResult<V
         return Err(invalid("ucd.band_encoding"));
     }
     Ok(value
-        .chunks_exact(4)
+        .as_chunks::<4>()
+        .0
+        .iter()
         .map(|v| Band {
             first: integer(&v[..2]) as u16,
             last: integer(&v[2..]) as u16,
@@ -194,7 +196,9 @@ impl UcdCapture {
                     if v.is_empty() || v.len() % 2 != 0 {
                         return Err(invalid("ucd.profile_encoding"));
                     }
-                    Ok(v.chunks_exact(2)
+                    Ok(v.as_chunks::<2>()
+                        .0
+                        .iter()
                         .map(|g| ProfileGroup {
                             modulation_index: g[0] >> 4,
                             pilot_pattern: g[0] & 15,

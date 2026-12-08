@@ -32,5 +32,6 @@ fn invalid_sizes_and_values_are_rejected_without_mutation() {
     let mut source = [15; 96];
     let labels = PlcCodewordNibbles::from_values(&source).unwrap();
     source[0] = 0;
+    assert_ne!(source[0], labels.values()[0]);
     assert_eq!(labels.values()[0], 15);
 }

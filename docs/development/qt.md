@@ -76,7 +76,7 @@ See the [organization design](features/qt-source-organization/design.md).
 
 ## Build and launch in the VM
 
-Use Qt 6.8.3 gcc_64 and the pinned Rust 1.85.1 toolchain. The desktop adapter has
+Use Qt 6.8.3 gcc_64 and the pinned Rust 1.100.1 toolchain. The desktop adapter has
 its own Cargo workspace/lockfile under apps/qt; CLI builds remain Qt-independent.
 CXX-Qt 0.7.3 and CXX 1.0.158 are pinned. The Qt adapter now enables the existing
 Rust simulation feature for TX sample generation; source-only configuration users
@@ -115,7 +115,7 @@ belong to MERLIN; do not point launchers or toolchain links at sibling projects.
 
 The VM is the interactive rendering/review target. Build success and offscreen
 rendering alone do not establish interactive approval or support on other OSes.
-Initial targets remain Ubuntu 22.04, 24.04 and 26.04 x64.
+Supported Ubuntu targets are 24.04 and 26.04 x64.
 
 Normal **build/run use optimized release mode**, matching the Python wheel's
 Rust optimization profile. Output is `apps/qt/target/release/merlin-qt`.

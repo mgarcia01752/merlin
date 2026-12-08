@@ -128,7 +128,10 @@ impl PreEqCapture {
             _ => return Err(failure(CaptureFailure::Unsupported, "pre_eq.spacing", 29)),
         };
         let length = u32_at(bytes, 30);
-        if length > 4096 * 4 || length % 4 != 0 || HEADER_BYTES + length as usize != bytes.len() {
+        if length > 4096 * 4
+            || !length.is_multiple_of(4)
+            || HEADER_BYTES + length as usize != bytes.len()
+        {
             return Err(invalid("pre_eq.data_length", 30));
         }
         let first = u16::from_be_bytes([bytes[27], bytes[28]]);
@@ -153,7 +156,9 @@ impl PreEqCapture {
                 PreEqCaptureKind::LastUpdate => QFormat::S1_14,
             };
             bytes[HEADER_BYTES..]
-                .chunks_exact(4)
+                .as_chunks::<4>()
+                .0
+                .iter()
                 .map(|pair| {
                     let [re, im] = decode_iq(
                         i16::from_be_bytes([pair[0], pair[1]]),

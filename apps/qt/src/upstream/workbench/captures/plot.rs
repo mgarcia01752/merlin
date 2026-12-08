@@ -259,11 +259,7 @@ pub(in crate::upstream::workbench) fn scalar_series_view(
     let intervals = (count - 1).min(CAPTURE_PLOT_CARRIER_TICK_INTERVALS);
     let x_ticks: Vec<_> = (0..=intervals)
         .map(|tick| {
-            let index = if intervals == 0 {
-                first
-            } else {
-                first + (count - 1) * tick / intervals
-            };
+            let index = first + ((count - 1) * tick).checked_div(intervals).unwrap_or(0);
             let label = match frequencies_hz {
                 Some(frequencies) => {
                     format!("{:.3}", frequencies[index] as f64 / HERTZ_PER_MEGAHERTZ)

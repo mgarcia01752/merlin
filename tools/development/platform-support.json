@@ -1,0 +1,26 @@
+{
+  "effective": "2026-12-07",
+  "architecture": "x86_64",
+  "states": ["MINIMUM_BASELINE", "SUPPORTED", "DEPRECATED", "RETIRED", "EXPERIMENTAL", "NOT_VALIDATED"],
+  "unlisted": "NOT_VALIDATED",
+  "ubuntu": {
+    "minimum": "24.04",
+    "recommended": "24.04",
+    "supported": ["24.04", "26.04"],
+    "retired_through": "22.04",
+    "retired_on": "2026-12-07",
+    "release_glibc": "2.39",
+    "validation": "Build release artifacts on the minimum and install the original artifacts on each supported release."
+  },
+  "cpython": {
+    "minimum": "3.12",
+    "recommended": "3.12",
+    "supported": ["3.12", "3.13", "3.14"],
+    "retired_through": "3.11",
+    "retired_on": "2026-12-07",
+    "validation": "Build cp312-abi3 once per platform and install the identical wheel on each supported CPython minor."
+  },
+  "windows": "Existing x64 desktop MSI and native Python policy",
+  "macos": "Deferred",
+  "exceptions": []
+}

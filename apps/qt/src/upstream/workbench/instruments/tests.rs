@@ -172,7 +172,8 @@ fn raw_and_exact_pair_views_preserve_actual_source_coordinates_and_only_actual_c
     for pair in paired["scatter"]["points"]
         .as_array()
         .unwrap()
-        .chunks_exact(2)
+        .as_chunks::<2>()
+        .0
     {
         assert_eq!(pair[0]["series"], "left");
         assert_eq!(pair[1]["series"], "right");

@@ -187,13 +187,13 @@ class ReleaseCollectionTests(unittest.TestCase):
             linux = root / 'inputs/python-ubuntu'
             windows = root / 'inputs/python-windows'
             linux.mkdir(parents=True)
-            name = 'merlin_ofdm-1.2.3-cp310-cp310-linux_x86_64.whl'
+            name = 'merlin_ofdm-1.2.3-cp312-abi3-linux_x86_64.whl'
             (linux / name).write_bytes(b'wheel collection fixture')
             checksums(linux)
             with self.assertRaises(ValueError):
                 collect(root / 'inputs', root / 'missing', expected)
             windows.mkdir()
-            win_name = 'merlin_ofdm-1.2.3-cp310-cp310-win_amd64.whl'
+            win_name = 'merlin_ofdm-1.2.3-cp312-abi3-win_amd64.whl'
             (windows / win_name).write_bytes(b'Windows collection fixture')
             checksums(windows)
             collect(root / 'inputs', root / 'valid', expected)
@@ -207,9 +207,9 @@ class ReleaseCollectionTests(unittest.TestCase):
         from release_notes import render
         contents = render("example/MERLIN", f"v{version()}")
         self.assertNotIn("@VERSION@", contents)
-        self.assertIn(f"sudo apt install ./merlin-desktop_{version()}_ubuntu22.04_amd64.deb", contents)
+        self.assertIn(f"sudo apt install ./merlin-desktop_{version()}_ubuntu24.04_amd64.deb", contents)
         self.assertIn(f"merlin-cli_{version()}_linux_amd64.tar.gz", contents)
-        self.assertIn("compatibility copy", contents)
+        self.assertNotIn(f"merlin_{version()}_ubuntu24.04_amd64.deb", contents)
         self.assertNotIn("merlin_0.1.0_", contents)
         self.assertNotIn("@TAG@", contents)
         self.assertNotIn("@REPOSITORY@", contents)

@@ -10,7 +10,6 @@ import json
 import inspect
 import hashlib
 import os
-import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -142,7 +141,7 @@ class NativeTests(unittest.TestCase):
             upstream.ExperimentOptions(retained_taps=["TxOutput"] * 10)
         with self.assertRaises(TypeError):
             upstream.ExperimentOptions(unknown_setting=1)
-        code = """import json, os, signal, threading, time
+        code = """import json, signal, threading, time
 from test_upstream_experiment import configuration
 import merlin.upstream as upstream
 sim = upstream.Simulation(upstream.ExperimentOptions(grants=128, chunk_samples=127))
@@ -151,7 +150,7 @@ control = upstream.RunControl()
 def interrupt():
     while json.loads(control.progress_json())["compared_bits"] == 0:
         time.sleep(0.001)
-    os.kill(os.getpid(), signal.SIGINT)
+    signal.raise_signal(signal.SIGINT)
 threading.Thread(target=interrupt, daemon=True).start()
 report = sim.run_with_control(control)
 assert report.status == "Cancelled", report.status
@@ -275,7 +274,17 @@ print("partial retained")
                         inspect.Parameter.empty if value is None else ast.literal_eval(value)
                         for value in item.args.kw_defaults
                     )
-                    self.assertEqual([parameter.default for parameter in actual.parameters.values()], defaults, member)
+                    self.assert_native_defaults(actual, defaults, member)
+
+    def assert_native_defaults(self, signature: inspect.Signature, defaults: list[object],
+                               member: tuple[str, str]) -> None:
+        """Check concrete defaults and require native defaults for stub ellipses."""
+        for parameter, declared in zip(signature.parameters.values(), defaults, strict=True):
+            location = (*member, parameter.name)
+            if declared is Ellipsis:
+                self.assertIsNot(parameter.default, inspect.Parameter.empty, location)
+            else:
+                self.assertEqual(parameter.default, declared, location)
 
 
 if __name__ == "__main__":

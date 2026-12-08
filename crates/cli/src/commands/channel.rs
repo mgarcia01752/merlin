@@ -83,7 +83,9 @@ pub(crate) fn run(arguments: Arguments, cancel: &AtomicBool) -> Result<(), Strin
         None
     };
     let progress = |progress: docsis_ofdm_fec::simulation::channel::ChannelProgress| {
-        if progress.completed_source_symbols > 0 && progress.completed_source_symbols % 1024 == 0 {
+        if progress.completed_source_symbols > 0
+            && progress.completed_source_symbols.is_multiple_of(1024)
+        {
             log::debug!(
                 "channel-progress source-symbols={} recovered-payloads={}",
                 progress.completed_source_symbols,

@@ -45,7 +45,11 @@ pub(super) fn write_regions(sites: &[LatticeSite], scale: QamScaleFactor, output
         let x_max = f64::from(right) + half_i;
         let y_max = f64::from(top) + half_q;
         // Keep lattice coordinates and the mapper's scale visible in generated source.
-        writeln!(output, "[[{x_min:?} * {scale:?}, {y_min:?} * {scale:?}], [{x_max:?} * {scale:?}, {y_max:?} * {scale:?}]],").unwrap();
+        if scale == 1.0 {
+            writeln!(output, "[[{x_min:?}, {y_min:?}], [{x_max:?}, {y_max:?}]],").unwrap();
+        } else {
+            writeln!(output, "[[{x_min:?} * {scale:?}, {y_min:?} * {scale:?}], [{x_max:?} * {scale:?}, {y_max:?} * {scale:?}]],").unwrap();
+        }
     }
     output.push_str("],\n");
 }

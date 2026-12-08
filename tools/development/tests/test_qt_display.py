@@ -49,7 +49,7 @@ print(json.dumps({"arguments": built["args"], "build_cpus": built["cpus"],
             self.environment.pop(key, None)
         self.environment.update(FAKE_QT_BINARY=str(self.bin / 'merlin-qt'),
             FAKE_BUILD_ARGUMENTS=str(self.directory / 'build.json'), PATH=str(self.bin) + os.pathsep + '/usr/bin:/bin',
-            QT_SDK_DIR=str(sdk), CARGO_HOME=str(self.directory / 'cargo'),
+            QT_SDK_DIR=str(sdk), CARGO_HOME=str(self.directory),
             TEST_DESKTOP_ENVIRONMENT='DISPLAY=:99\nXAUTHORITY=/test/desktop-auth')
 
     def _executable(self, path: Path, content: str) -> None:

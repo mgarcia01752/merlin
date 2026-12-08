@@ -37,7 +37,9 @@ class NativeApiRunnerTests(unittest.TestCase):
                 '----------------------------------------------------------------------\nRan 1 tests in 0.01s\n\nOK\n')
         self.assertEqual(passed_cases(body), [{'test_file': 'bindings/python/tests/test_api.py',
                                              'qualified_test_case': 'NativeTests.test_actual'}])
-        for changed in (body.replace('Ran 1', 'Ran 2'), body.replace('OK\n', 'FAILED\n'),
+        qualified = body.replace('test_api.NativeTests)', 'test_api.NativeTests.test_actual)')
+        self.assertEqual(passed_cases(qualified), passed_cases(body))
+        for changed in (qualified.replace('.test_actual)', '.test_other)'), body.replace('Ran 1', 'Ran 2'), body.replace('OK\n', 'FAILED\n'),
                         body.replace('OK\n', 'OK (skipped=1)\n'), body.replace('test_actual (test_api.NativeTests)', 'unknown'),
                         body.replace('Ran 1', 'Ran 2').replace('----------------------------------------------------------------------',
                             'test_actual (test_api.NativeTests)\nDuplicate. ... ok\n----------------------------------------------------------------------')):

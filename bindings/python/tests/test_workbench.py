@@ -19,6 +19,9 @@ ROOT = Path(__file__).resolve().parents[3]
 WB = ROOT / "examples/workbench/downstream/multi-rxmer-2/workbench.merlin.json"
 # Independent native UI observation for the current bundled WB.
 UI_FEC = [(83, 0, 0), (114, 5, 0), (124, 19, 0)]
+PENDING_OBSERVATION_MS = 1_000
+CANCELLATION_WATCHDOG_MS = 10_000
+CANCELLATION_DELAY_SECONDS = 0.05
 
 
 def controller_relative_sources(sources: JsonValue) -> JsonValue:
@@ -118,17 +121,16 @@ class WorkbenchTests(unittest.TestCase):
 
     def test_other_python_thread_can_cancel_and_later_profiles_are_not_started(self) -> None:
         """GIL release lets a caller cancel native work and retain all profile entries."""
-        # The bundled 1 ms experiment may finish before the 50 ms
-        # cancellation request. Keep real work pending, with a 1 s safety
-        # deadline if cancellation/GIL handling regresses.
+        # Leave real simulation work pending. The wall-clock watchdog also
+        # covers worker startup and reaching a cancellation checkpoint on CI.
         document = json.loads(WB.read_bytes())
-        document["receiver"]["duration_ms"] = 1000
-        document["receiver"]["max_runtime_ms"] = 1000
+        document["receiver"]["duration_ms"] = PENDING_OBSERVATION_MS
+        document["receiver"]["max_runtime_ms"] = CANCELLATION_WATCHDOG_MS
         wb = m.Workbench.from_bytes(json.dumps(document).encode())
         control = m.RunControl()
         def stop() -> None:
             """Request cancellation while the native workbench run is in progress."""
-            time.sleep(0.05)
+            time.sleep(CANCELLATION_DELAY_SECONDS)
             control.cancel()
         worker = threading.Thread(target=stop)
         worker.start()

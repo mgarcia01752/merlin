@@ -130,7 +130,7 @@ impl OfdmaChannel {
         let n = mode.fft_len();
         let q = mode.carriers_per_minislot();
         let spacing = u32::from(self.subcarrier_spacing_khz) * 1000;
-        if self.subcarrier_zero_hz % spacing != 0 {
+        if !self.subcarrier_zero_hz.is_multiple_of(spacing) {
             return Err(invalid("ucd.frequency_alignment"));
         }
         let excluded = mask(&self.excluded_bands, n)?;

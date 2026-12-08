@@ -86,7 +86,7 @@ def passed_cases(log: str) -> list[NativeCase]:
         ValueError for missing/count-mismatched, failed or skipped cases.
     """
     # Runtime identifier: test_run (test_api.Suite); capture method/module/class.
-    found = re.findall(r'^(test_\w+) \((test_\w+)\.(\w+)\)', log, re.MULTILINE)
+    found = re.findall(r'^(test_\w+) \((test_\w+)\.(\w+)(?:\.\1)?\)', log, re.MULTILINE)
     # Whole summary, e.g. Ran 48 tests in 29.254s; no inferred case count.
     summary = re.search(r'^Ran (\d+) tests in [\d.]+s$', log, re.MULTILINE)
     if summary is None or int(summary[1]) != len(found) or not log.endswith('\nOK\n'):
@@ -130,6 +130,119 @@ def run(command: Sequence[str | Path], directory: Path, environment: dict[str, s
         print(f"Native API {label}: {entry['elapsed_seconds']:.2f}s (exit {entry['exit_code']})", flush=True)
 
 
+def verified_reference(reference: Path) -> str:
+    """Return the path to a Rust reference after verifying it contains valid JSON."""
+    json.loads(reference.read_text(encoding='utf-8'))
+    return str(reference)
+
+
+def run_public_examples(executable: Path, output: Path, environment: dict[str, str],
+                        receipts: list[CommandReceipt]) -> None:
+    """Exercise every shipped Python script against the installed distribution and real fixtures."""
+    examples = ROOT / 'examples'
+    arguments = {
+        'generate_upstream_rxmer': [examples / 'measurements/upstream/rxmer/generated/us-25khz.json',
+                                    output / 'consumer-rxmer'],
+        'run_third_party_upstream': ['saved', examples / 'workbench/upstream/full-width-iuc-performance/50khz/iuc-13.merlin.json'],
+    }
+    for script in sorted((examples / 'api/python').glob('*.py')):
+        # Ordinary script invocation also makes sibling examples importable.
+        run([executable, '-B', script, *arguments.get(script.stem, [])], output, environment,
+            'consumer-' + script.stem, receipts, cwd=output)
+
+
+def upstream_references(cargo: list[str], output: Path, environment: dict[str, str],
+                        receipts: list[CommandReceipt]) -> None:
+    """Generate upstream Rust reference reports and synthetic measurement outputs."""
+    for key, package, example, arguments in REFERENCES:
+        command = [*cargo, 'run', '-p', package, '--example', example, '--locked']
+        if arguments:
+            command += ['--', *arguments]
+        path = run(command, output, environment, key.lower(), receipts)
+        json.loads(path.read_text())
+        environment['MERLIN_UPSTREAM_RUST_' + key + '_JSON'] = str(path)
+    synthetic_rxmer_references(cargo, output, environment, receipts)
+
+
+def synthetic_rxmer_references(cargo: list[str], output: Path, environment: dict[str, str],
+                               receipts: list[CommandReceipt]) -> None:
+    """Export the Rust generator and designer references for both carrier spacings."""
+    generated = output / 'synthetic-rxmer'
+    generated.mkdir()
+    for prefix, arguments in (('us', []), ('design-us', ['--design'])):
+        for spacing in (25, 50):
+            name = f'{prefix}-{spacing}khz'
+            request = ROOT / 'examples/measurements/upstream/rxmer/generated' / (name + '.json')
+            reference = run([*cargo, 'run', '-p', 'pnm-input', '--example',
+                'generate_upstream_rxmer', '--locked', '--', *arguments, str(request),
+                str(generated / name)], output, environment, 'synthetic-rxmer-' + name,
+                receipts)
+            json.loads(reference.read_text())
+    environment['MERLIN_SYNTHETIC_RXMER_RUST_OUTPUT'] = str(generated)
+    environment['MERLIN_UPSTREAM_RXMER_DESIGN_RUST_OUTPUT'] = str(generated)
+
+
+def downstream_references(cargo: list[str], output: Path, environment: dict[str, str],
+                          receipts: list[CommandReceipt]) -> None:
+    """Generate downstream Rust reference reports and install their paths in the test environment."""
+    for key, package, example in DOWNSTREAM_REFERENCES:
+        command = [*cargo, 'run', '-p', package, '--example', example, '--locked']
+        if package == 'docsis-ofdm-fec':
+            command += ['--features', 'high-level-api']
+        path = run(command, output, environment, example, receipts)
+        environment[key] = verified_reference(path)
+    transmitter = run([*cargo, 'run', '-p', 'docsis-ofdm-fec', '--example',
+                       'api_transmitter_preview', '--features', 'high-level-api', '--locked'],
+                      output, environment, 'transmitter', receipts)
+    environment['MERLIN_TRANSMITTER_PARITY'] = verified_reference(transmitter)
+    full_loop = run([*cargo, 'run', '-p', 'docsis-ofdm-fec', '--example',
+                     'api_full_loop', '--features', 'high-level-api', '--locked'],
+                    output, environment, 'full-loop', receipts)
+    environment['MERLIN_FULL_LOOP_PARITY'] = verified_reference(full_loop)
+    policies = output / 'policies'
+    run([*cargo, 'run', '-p', 'pnm-input', '--example', 'run_rxmer_selection_parity',
+         '--locked', '--', str(policies)], output, environment, 'policies', receipts)
+    environment['MERLIN_API_PARITY'] = str(policies)
+    workbench = run([*cargo, 'run', '-p', 'pnm-input', '--example', 'run_multi_rxmer_cmce_workbench',
+                     '--locked', '--', str(ROOT / 'examples/workbench/downstream/multi-rxmer-2/workbench.merlin.json')],
+                    output, environment, 'workbench', receipts)
+    json.loads(workbench.read_text())
+    environment['MERLIN_WB_PARITY'] = str(workbench)
+
+
+def project_references(cargo: list[str], output: Path, environment: dict[str, str],
+                       receipts: list[CommandReceipt]) -> None:
+    """Run the Rust tests which export project and configuration parity fixtures."""
+    designer = output / 'designer.json'
+    environment['MERLIN_DESIGNER_PARITY_OUT'] = str(designer)
+    run([*cargo, 'test', '-p', 'pnm-input', '--test', 'designer_workbench', '--locked',
+         'designer_run_matches_materialized_capture_and_exports_python_parity', '--', '--nocapture'],
+        output, environment, 'designer', receipts)
+    environment.pop('MERLIN_DESIGNER_PARITY_OUT')
+    environment['MERLIN_DESIGNER_PARITY'] = str(designer)
+    options = output / 'accepted-options.json'
+    environment['MERLIN_OPTIONS_RUST_REFERENCE_JSON'] = str(options)
+    run([*cargo, 'test', '-p', 'docsis-ofdma', '--test', 'api_options', '--locked'],
+        output, environment, 'accepted-options', receipts)
+    json.loads(options.read_text())
+    edited_project = output / 'edited-configuration-projects.json'
+    environment['MERLIN_PROJECT_EDITS_RUST_REFERENCE_JSON'] = str(edited_project)
+    run([*cargo, 'test', '-p', 'pnm-input', '--test', 'project_configuration_edits', '--locked'],
+        output, environment, 'edited-configuration-projects', receipts)
+    json.loads(edited_project.read_text())
+    workbench_examples = output / 'directional-workbench-examples.json'
+    environment['MERLIN_WORKBENCH_EXAMPLES_RUST_REFERENCE_JSON'] = str(workbench_examples)
+    run([*cargo, 'test', '-p', 'pnm-input', '--test', 'directional_workbench_examples', '--locked'],
+        output, environment, 'directional-workbench-examples', receipts)
+    json.loads(workbench_examples.read_text())
+    downstream_examples = output / 'downstream-scenarios.json'
+    environment['MERLIN_DOWNSTREAM_EXAMPLES_RUST_REFERENCE_JSON'] = str(downstream_examples)
+    run([*cargo, 'test', '--release', '-p', 'pnm-input', '--test', 'directional_workbench_examples',
+         '--locked', 'every_downstream_saved_example_executes_each_selected_profile',
+         '--', '--ignored', '--exact'], output, environment, 'downstream-scenarios', receipts)
+    json.loads(downstream_examples.read_text())
+
+
 def main() -> None:
     """Build fresh reference results, install one local wheel and run native cases.
 
@@ -154,7 +267,7 @@ def main() -> None:
         parser.error('--wheel-dir must contain exactly one newly built wheel')
     wheel = wheels[0].resolve()
     platform = 'win_amd64' if sys.platform == 'win32' else 'linux_x86_64'
-    abi = f'cp{sys.version_info.major}{sys.version_info.minor}'
+    abi = 'cp312'  # Stable ABI minimum, independent of the consumer interpreter.
     inspect_wheel(wheels[0], (ROOT / 'VERSION').read_text().strip(), abi, platform)
     output.mkdir(parents=True, exist_ok=False)
     started = time.perf_counter()
@@ -168,86 +281,16 @@ def main() -> None:
     environment['PYTHONNOUSERSITE'] = '1'
     cargo = ['bash', str(ROOT / 'scripts/cargo-local.sh')]
     if sys.platform == 'win32':
-        cargo = [sys.executable, str(ROOT / 'tools/development/build_cpu.py'), 'cargo', '+1.85.1']
+        cargo = [sys.executable, str(ROOT / 'tools/development/build_cpu.py'), 'cargo', '+1.100.1']
     try:
-        for key, package, example, arguments in REFERENCES:
-            command = [*cargo, 'run', '-p', package, '--example', example, '--locked']
-            if arguments:
-                command += ['--', *arguments]
-            path = run(command, output, environment, key.lower(), report['commands'])
-            json.loads(path.read_text())
-            environment['MERLIN_UPSTREAM_RUST_' + key + '_JSON'] = str(path)
-        generated = output / 'synthetic-rxmer'
-        generated.mkdir()
-        for prefix, arguments in (('us', []), ('design-us', ['--design'])):
-            for spacing in (25, 50):
-                name = f'{prefix}-{spacing}khz'
-                request = ROOT / 'examples/measurements/upstream/rxmer/generated' / (name + '.json')
-                reference = run([*cargo, 'run', '-p', 'pnm-input', '--example',
-                    'generate_upstream_rxmer', '--locked', '--', *arguments, str(request),
-                    str(generated / name)], output, environment, 'synthetic-rxmer-' + name,
-                    report['commands'])
-                json.loads(reference.read_text())
-        environment['MERLIN_SYNTHETIC_RXMER_RUST_OUTPUT'] = str(generated)
-        environment['MERLIN_UPSTREAM_RXMER_DESIGN_RUST_OUTPUT'] = str(generated)
-        for key, package, example in DOWNSTREAM_REFERENCES:
-            command = [*cargo, 'run', '-p', package, '--example', example, '--locked']
-            if package == 'docsis-ofdm-fec':
-                command += ['--features', 'high-level-api']
-            path = run(command, output, environment, example, report['commands'])
-            json.loads(path.read_text())
-            environment[key] = str(path)
-        transmitter = run([*cargo, 'run', '-p', 'docsis-ofdm-fec', '--example',
-                           'api_transmitter_preview', '--features', 'high-level-api', '--locked'],
-                          output, environment, 'transmitter', report['commands'])
-        json.loads(transmitter.read_text())
-        environment['MERLIN_TRANSMITTER_PARITY'] = str(transmitter)
-        full_loop = run([*cargo, 'run', '-p', 'docsis-ofdm-fec', '--example',
-                         'api_full_loop', '--features', 'high-level-api', '--locked'],
-                        output, environment, 'full-loop', report['commands'])
-        json.loads(full_loop.read_text())
-        environment['MERLIN_FULL_LOOP_PARITY'] = str(full_loop)
-        policies = output / 'policies'
-        run([*cargo, 'run', '-p', 'pnm-input', '--example', 'run_rxmer_selection_parity',
-             '--locked', '--', str(policies)], output, environment, 'policies', report['commands'])
-        environment['MERLIN_API_PARITY'] = str(policies)
-        workbench = run([*cargo, 'run', '-p', 'pnm-input', '--example', 'run_multi_rxmer_cmce_workbench',
-                         '--locked', '--', str(ROOT / 'examples/workbench/downstream/multi-rxmer-2/workbench.merlin.json')],
-                        output, environment, 'workbench', report['commands'])
-        json.loads(workbench.read_text())
-        environment['MERLIN_WB_PARITY'] = str(workbench)
-        designer = output / 'designer.json'
-        environment['MERLIN_DESIGNER_PARITY_OUT'] = str(designer)
-        run([*cargo, 'test', '-p', 'pnm-input', '--test', 'designer_workbench', '--locked',
-             'designer_run_matches_materialized_capture_and_exports_python_parity', '--', '--nocapture'],
-            output, environment, 'designer', report['commands'])
-        environment.pop('MERLIN_DESIGNER_PARITY_OUT')
-        environment['MERLIN_DESIGNER_PARITY'] = str(designer)
-        options = output / 'accepted-options.json'
-        environment['MERLIN_OPTIONS_RUST_REFERENCE_JSON'] = str(options)
-        run([*cargo, 'test', '-p', 'docsis-ofdma', '--test', 'api_options', '--locked'],
-            output, environment, 'accepted-options', report['commands'])
-        json.loads(options.read_text())
-        edited_project = output / 'edited-configuration-projects.json'
-        environment['MERLIN_PROJECT_EDITS_RUST_REFERENCE_JSON'] = str(edited_project)
-        run([*cargo, 'test', '-p', 'pnm-input', '--test', 'project_configuration_edits', '--locked'],
-            output, environment, 'edited-configuration-projects', report['commands'])
-        json.loads(edited_project.read_text())
-        workbench_examples = output / 'directional-workbench-examples.json'
-        environment['MERLIN_WORKBENCH_EXAMPLES_RUST_REFERENCE_JSON'] = str(workbench_examples)
-        run([*cargo, 'test', '-p', 'pnm-input', '--test', 'directional_workbench_examples', '--locked'],
-            output, environment, 'directional-workbench-examples', report['commands'])
-        json.loads(workbench_examples.read_text())
-        downstream_examples = output / 'downstream-scenarios.json'
-        environment['MERLIN_DOWNSTREAM_EXAMPLES_RUST_REFERENCE_JSON'] = str(downstream_examples)
-        run([*cargo, 'test', '--release', '-p', 'pnm-input', '--test', 'directional_workbench_examples',
-             '--locked', 'every_downstream_saved_example_executes_each_selected_profile',
-             '--', '--ignored', '--exact'], output, environment, 'downstream-scenarios', report['commands'])
-        json.loads(downstream_examples.read_text())
+        upstream_references(cargo, output, environment, report['commands'])
+        downstream_references(cargo, output, environment, report['commands'])
+        project_references(cargo, output, environment, report['commands'])
         venv.EnvBuilder(with_pip=True).create(output / 'installed')
         executable = output / ('installed/Scripts/python.exe' if sys.platform == 'win32' else 'installed/bin/python')
         run([str(executable), '-I', '-B', '-m', 'pip', 'install', '--no-index', '--no-deps', str(wheel)],
             output, environment, 'install', report['commands'], cwd=output)
+        run_public_examples(executable, output, environment, report['commands'])
         tests = run([str(executable), '-I', '-B', '-m', 'unittest', 'discover', '-s',
                      str(ROOT / 'bindings/python/tests'), '-v'], output, environment,
                     'native-tests', report['commands'], cwd=output)

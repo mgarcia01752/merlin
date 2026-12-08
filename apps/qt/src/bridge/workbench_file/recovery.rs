@@ -46,6 +46,10 @@ pub(super) struct Job {
     receiver: DeliveryReceiver<Result<Product, WorkerFailure>>,
 }
 /// Identifies a staged write, completed write or prepared recovery operation.
+#[expect(
+    clippy::large_enum_variant,
+    reason = "The bounded handoff owns its inline snapshot without an additional heap allocation."
+)]
 pub(super) enum Product {
     Combined(Box<super::combined::Write>),
     Written {

@@ -18,13 +18,13 @@ from smoke_wheel import inspect_wheel, validate_example_output, validate_upstrea
 class WheelToolTests(unittest.TestCase):
     """Use synthetic archive headers only; engine smoke execution is separate."""
 
-    def wheel(self, root: Path, platform: str = 'linux_x86_64', native: str = 'merlin/_native.so',
+    def wheel(self, root: Path, platform: str = 'linux_x86_64', native: str = 'merlin/_native.abi3.so',
               notice: bool = True) -> Path:
         """Write a small archive fixture for metadata validation, never installation."""
-        path = root / f'merlin_ofdm-1.2.3-cp310-cp310-{platform}.whl'
+        path = root / f'merlin_ofdm-1.2.3-cp312-abi3-{platform}.whl'
         with zipfile.ZipFile(path, 'w') as archive:
-            archive.writestr('merlin_ofdm-1.2.3.dist-info/METADATA', 'Name: merlin-ofdm\nVersion: 1.2.3\n')
-            archive.writestr('merlin_ofdm-1.2.3.dist-info/WHEEL', f'Tag: cp310-cp310-{platform}\n')
+            archive.writestr('merlin_ofdm-1.2.3.dist-info/METADATA', 'Name: merlin-ofdm\nVersion: 1.2.3\nRequires-Python: >=3.12, <3.15\n')
+            archive.writestr('merlin_ofdm-1.2.3.dist-info/WHEEL', f'Tag: cp312-abi3-{platform}\n')
             archive.writestr(native, b'archive fixture only')
             for name in ('__init__.py', 'downstream.py', 'upstream.py', 'common.py', 'merlin.py', 'types.py',
                          '__init__.pyi', 'downstream.pyi', 'upstream.pyi', 'common.pyi', 'merlin.pyi', 'py.typed'):
@@ -73,14 +73,14 @@ class WheelToolTests(unittest.TestCase):
         destination = root / "notices"
         for system, target, prefix in [
             ("Linux", "x86_64-unknown-linux-gnu", ["bash", "checkout/scripts/cargo-local.sh"]),
-            ("Windows", "x86_64-pc-windows-msvc", ["cargo", "+1.85.1"]),
+            ("Windows", "x86_64-pc-windows-msvc", ["cargo", "+1.100.1"]),
         ]:
             with self.subTest(system=system), patch("build_wheel.platform.system", return_value=system), \
                     patch("build_wheel.subprocess.run") as run, patch("build_wheel.collect_notices") as collect:
                 order = Mock()
                 order.attach_mock(run, "run")
                 order.attach_mock(collect, "collect")
-                run.return_value.stdout = f"cargo 1.85.1\nhost: {target}\n"
+                run.return_value.stdout = f"cargo 1.100.1\nhost: {target}\n"
                 prepare_notices(root, destination, manifest)
                 self.assertEqual(order.mock_calls, [
                     call.run([*prefix, "-vV"], cwd=root, check=True, capture_output=True, text=True),
@@ -100,20 +100,20 @@ class WheelToolTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             linux = self.wheel(root)
-            self.assertEqual(inspect_wheel(linux, '1.2.3', 'cp310', 'linux_x86_64'), 'merlin/_native.so')
-            for version, abi, platform in [('2.0.0', 'cp310', 'linux_x86_64'),
-                                           ('1.2.3', 'cp312', 'linux_x86_64'),
-                                           ('1.2.3', 'cp310', 'win_amd64')]:
+            self.assertEqual(inspect_wheel(linux, '1.2.3', 'cp312', 'linux_x86_64'), 'merlin/_native.abi3.so')
+            for version, abi, platform in [('2.0.0', 'cp312', 'linux_x86_64'),
+                                           ('1.2.3', 'cp313', 'linux_x86_64'),
+                                           ('1.2.3', 'cp312', 'win_amd64')]:
                 with self.assertRaises(ValueError):
                     inspect_wheel(linux, version, abi, platform)
             windows = self.wheel(root, platform='win_amd64', native='merlin/_native.pyd')
-            self.assertTrue(inspect_wheel(windows, '1.2.3', 'cp310', 'win_amd64').endswith('.pyd'))
+            self.assertTrue(inspect_wheel(windows, '1.2.3', 'cp312', 'win_amd64').endswith('.pyd'))
             windows = self.wheel(root, platform='win_amd64')
             with self.assertRaisesRegex(ValueError, 'native extension'):
-                inspect_wheel(windows, '1.2.3', 'cp310', 'win_amd64')
+                inspect_wheel(windows, '1.2.3', 'cp312', 'win_amd64')
             self.wheel(root, notice=False)
             with self.assertRaisesRegex(ValueError, 'notices'):
-                inspect_wheel(linux, '1.2.3', 'cp310', 'linux_x86_64')
+                inspect_wheel(linux, '1.2.3', 'cp312', 'linux_x86_64')
 
     def test_failed_partial_or_incorrect_fec_results_block_staging(self) -> None:
         """Require the existing fixture's actual completion and decoder outcomes."""
@@ -157,12 +157,12 @@ class WheelToolTests(unittest.TestCase):
                         if name != omitted:
                             archive.writestr(name, content)
                 with self.assertRaisesRegex(ValueError, 'namespace/typing'):
-                    inspect_wheel(wheel, '1.2.3', 'cp310', 'linux_x86_64')
+                    inspect_wheel(wheel, '1.2.3', 'cp312', 'linux_x86_64')
             self.wheel(root)
             with zipfile.ZipFile(wheel, 'a') as archive:
                 archive.writestr('merlin/second.so', b'not a real extension')
             with self.assertRaisesRegex(ValueError, 'single native extension'):
-                inspect_wheel(wheel, '1.2.3', 'cp310', 'linux_x86_64')
+                inspect_wheel(wheel, '1.2.3', 'cp312', 'linux_x86_64')
 
     def test_actual_upstream_inventory_and_recovery_output_are_required(self) -> None:
         """Fixture-specific acceptance rejects stale namespaces and partial reports."""

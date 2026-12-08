@@ -409,7 +409,7 @@ fn count_metadata(wire: &Wire<'_>, maximum: usize) -> Result<usize, String> {
 
 fn padded_length(decoded: usize) -> Result<usize, String> {
     let groups = decoded / BASE64_INPUT_GROUP_BYTES;
-    let final_group = usize::from(decoded % BASE64_INPUT_GROUP_BYTES != 0);
+    let final_group = usize::from(!decoded.is_multiple_of(BASE64_INPUT_GROUP_BYTES));
     groups
         .checked_add(final_group)
         .and_then(|groups| groups.checked_mul(BASE64_OUTPUT_GROUP_BYTES))
@@ -437,7 +437,7 @@ fn decoded_length(document: &str, maximum: usize) -> Result<usize, String> {
     if encoded.len() > padded_length(maximum)? {
         return Err(PROJECT_LIMIT_MESSAGE.into());
     }
-    if encoded.len() % BASE64_OUTPUT_GROUP_BYTES != 0 {
+    if !encoded.len().is_multiple_of(BASE64_OUTPUT_GROUP_BYTES) {
         return Err(BASE64_MESSAGE.into());
     }
     let padding = encoded

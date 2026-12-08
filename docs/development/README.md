@@ -204,3 +204,7 @@ The [accepted upstream RxMER viewer](features/upstream-synthetic-rxmer/viewer.md
 [Standalone upstream Rust and Python acceptance](features/profile-performance/third-party-api.md) validates both construction paths against the native receiver evidence.
 
 [Incremental Workbench measurement import](features/pnm-drop/design.md) covers native measurement drops and guarded admission.
+
+## Platform support lifecycle
+
+Use the [current platform policy](../../tools/development/platform-support.json) for new work. Record target changes and actual acceptance separately in the [lifecycle record](../../docs/development/features/platform-lifecycle/design.md).

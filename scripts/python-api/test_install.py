@@ -8,6 +8,7 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+from types import SimpleNamespace
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -25,26 +26,51 @@ class InstallerTests(unittest.TestCase):
 
         Interpreter metadata is mocked without invoking an installation.
         """
-        from types import SimpleNamespace
-        for version in ([3, 10], [3, 12], [3, 14], [3, 9]):
+        for version in ([3, 9], [3, 10], [3, 11], [3, 12], [3, 13], [3, 14], [3, 15]):
             data = dict(version=version, implementation="CPython", bits=64,
-                        machine="x86_64", ssl=True)
+                        machine="x86_64", ssl=True, free_threaded=False)
             with patch.object(installer, "run", return_value=SimpleNamespace(stdout=json.dumps(data))):
-                if version < [3, 10]:
+                if version < [3, 12] or version > [3, 14]:
                     with self.assertRaises(ValueError):
                         installer.probe(["python"])
                 else:
                     self.assertEqual(installer.probe(["python"])["version"], version)
 
-    def test_ubuntu_has_no_release_allowlist(self) -> None:
-        """Allow Ubuntu release identities beyond the tested CI matrix.
+    def test_free_threaded_runtime(self) -> None:
+        """Reject a runtime that cannot load a standard stable ABI wheel."""
+        data = dict(version=[3, 14], implementation="CPython", bits=64,
+                    machine="x86_64", ssl=True, free_threaded=True)
+        with patch.object(installer, "run", return_value=SimpleNamespace(stdout=json.dumps(data))):
+            with self.assertRaisesRegex(ValueError, "GIL-enabled"):
+                installer.probe(["python"])
 
-        This is installer acceptance, not a claim of future build compatibility.
-        """
-        with patch.object(installer.sys, "platform", "linux"), \
-             patch.object(installer.platform, "machine", return_value="x86_64"), \
-             patch.object(installer, "ubuntu_info", return_value={"ID": "ubuntu", "VERSION_ID": "28.04"}):
-            self.assertEqual(installer.host_platform(), "linux_x86_64")
+    def test_platform_lifecycle(self) -> None:
+        """Reject retired or unvalidated Ubuntu versions before touching user state."""
+        with patch.object(installer.sys, "platform", "linux"), patch.object(
+            installer.platform, "machine", return_value="x86_64"
+        ):
+            for version in ("20.04", "22.04", "24.04", "25.10", "26.04", "28.04"):
+                with self.subTest(version=version), patch.object(
+                    installer, "ubuntu_info", return_value={"ID": "ubuntu", "VERSION_ID": version}
+                ):
+                    if version in {"24.04", "26.04"}:
+                        self.assertEqual(installer.host_platform(), "linux_x86_64")
+                    else:
+                        with self.assertRaisesRegex(ValueError, "retired|not validated"):
+                            installer.host_platform()
+        with patch.object(installer.platform, "machine", return_value="AMD64"):
+            with patch.object(installer.sys, "platform", "win32"):
+                self.assertEqual(installer.host_platform(), "win_amd64")
+            with patch.object(installer.sys, "platform", "darwin"), self.assertRaises(ValueError):
+                installer.host_platform()
+
+    def test_standalone_installer_matches_policy(self) -> None:
+        """Check the standalone download's declarations without adding a network dependency."""
+        root = Path(__file__).resolve().parents[2]
+        policy = json.loads((root / "tools/development/platform-support.json").read_text())
+        self.assertEqual(list(installer.SUPPORTED_UBUNTU), policy["ubuntu"]["supported"])
+        versions = [f"{major}.{minor}" for major, minor in installer.SUPPORTED_CPYTHON]
+        self.assertEqual(versions, policy["cpython"]["supported"])
 
     def test_tag_validation(self) -> None:
         """Accept stable tags and reject arbitrary paths or moving references.
@@ -88,8 +114,8 @@ class InstallerTests(unittest.TestCase):
         Downloads are replaced by deterministic temporary fixtures.
         """
         original = b"test wheel bytes"
-        for abi, payload in (("cp310", original), ("cp312", original), ("cp314", original), ("cp314", b"corrupt")):
-            name = "merlin_ofdm-0.3.1-{}-{}-linux_x86_64.whl".format(abi, abi)
+        for payload in (original, b"corrupt"):
+            name = "merlin_ofdm-0.3.1-cp312-abi3-linux_x86_64.whl"
             def download(url: str, destination: Path, limit: int) -> None:
                 """Write the requested fixture without network access.
 
@@ -103,10 +129,10 @@ class InstallerTests(unittest.TestCase):
                     destination.write_bytes(payload)
             with tempfile.TemporaryDirectory() as directory, patch.object(installer, "download", side_effect=download):
                 if payload == original:
-                    self.assertEqual(installer.verified_wheel("v0.3.1", "0.3.1", "linux_x86_64", Path(directory), abi).read_bytes(), original)
+                    self.assertEqual(installer.verified_wheel("v0.3.1", "0.3.1", "linux_x86_64", Path(directory)).read_bytes(), original)
                 else:
                     with self.assertRaisesRegex(ValueError, "mismatch"):
-                        installer.verified_wheel("v0.3.1", "0.3.1", "linux_x86_64", Path(directory), abi)
+                        installer.verified_wheel("v0.3.1", "0.3.1", "linux_x86_64", Path(directory))
 
 
 if __name__ == "__main__":

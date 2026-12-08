@@ -33,7 +33,7 @@ export QT_VERSION_MAJOR=6
 export QT_QUICK_CONTROLS_STYLE=Fusion
 # Use an independent Cargo cache; existing local/cargo may link into the reference repo.
 export PATH="${PROJECT_DIR}/local/cargo/bin:${PATH}"
-export CARGO_HOME="${PROJECT_DIR}/local/merlin-cargo"
+export CARGO_HOME="${CARGO_HOME:-${PROJECT_DIR}/local/merlin-cargo}"
 export CARGO_INCREMENTAL=0
 export CARGO_PROFILE_DEV_DEBUG=0
 export CARGO_PROFILE_TEST_DEBUG=0

@@ -405,7 +405,7 @@ chooser at each signal boundary. See [channel inputs and instruments](channel-me
 [combined loss/echo preview](impairments/waveform-filter.md#combining-loss-and-echoes)
 and [additional tilt/cable loss](impairments/additional-loss.md).
 
-Desktop setup and **About → About MERLIN → Check For Updates**: [Ubuntu 22.04 desktop guide](install/ubuntu-desktop.md).
+Desktop setup and **About → About MERLIN → Check For Updates**: [Ubuntu desktop guide](install/ubuntu-desktop.md).
 
 Profile comparisons: [Receiver Profile Performance](receiver-profile-performance.md)
 shows measured MER, the ideal profile reference and independent per-profile FEC

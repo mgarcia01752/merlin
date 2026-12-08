@@ -100,16 +100,15 @@ class DesktopTests(unittest.TestCase):
     def test_workflow_and_update_metadata_share_baseline_asset_name(self) -> None:
         """Match the baseline asset name used by the updater and release workflow."""
         workflow = (ROOT / '.github/workflows/ci.yml').read_text()
-        self.assertIn('runs-on: ubuntu-22.04', workflow)
+        self.assertIn('runs-on: ubuntu-24.04', workflow)
         self.assertIn('desktop_smoke.py --installed', workflow)
         self.assertIn('sudo apt-get remove -y merlin', workflow)
         self.assertIn('env -u QT_SDK_DIR ./install.sh --development', workflow)
         source = (ROOT / 'apps/qt/src/platform/updates/release.rs').read_text()
-        self.assertIn('ubuntu22.04_amd64.deb', source)
+        self.assertIn('ubuntu24.04_amd64.deb', source)
         self.assertIn('merlin-desktop_', source)
-        self.assertEqual(asset_name('desktop', '0.1.5', 'ubuntu22.04', 'amd64', 'deb'),
-                         'merlin-desktop_0.1.5_ubuntu22.04_amd64.deb')
-        self.assertIn('desktop_alias(artifact, version())', (ROOT / 'tools/packaging/desktop.py').read_text())
+        self.assertEqual(asset_name('desktop', '0.1.5', 'ubuntu24.04', 'amd64', 'deb'),
+                         'merlin-desktop_0.1.5_ubuntu24.04_amd64.deb')
         self.assertNotIn('dist/desktop/*.deb', workflow)
         self.assertIn('dist/desktop/merlin-desktop_*.deb', workflow)
         release = (ROOT / '.github/workflows/release.yml').read_text()
@@ -117,7 +116,7 @@ class DesktopTests(unittest.TestCase):
         self.assertIn('release: true', release)
         self.assertIn('dependency-security:', workflow)
         self.assertIn('desktop:', workflow)
-        self.assertIn('merlin-assets-desktop-ubuntu22-amd64', release)
+        self.assertIn('merlin-assets-desktop-ubuntu24-amd64', release)
 
     def test_install_guide_uses_generic_local_apt_path(self) -> None:
         """Avoid stale fixed versions and repository-style package lookups."""
@@ -125,7 +124,7 @@ class DesktopTests(unittest.TestCase):
         self.assertIn('sudo apt install ./PACKAGE.deb', guide)
         self.assertIn('exact', guide)
         self.assertIn('Unable to locate package', guide)
-        self.assertNotIn('merlin_0.1.0_ubuntu22.04_amd64.deb', guide)
+        self.assertNotIn('merlin_0.1.0_ubuntu24.04_amd64.deb', guide)
 
 
 

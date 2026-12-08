@@ -325,7 +325,7 @@ impl Model {
             }
         };
         let id = NEXT_DRAFT_ID
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |next| {
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |next| {
                 next.checked_add(1)
             })
             .map_err(|_| "Upstream draft identity space is exhausted.")?;

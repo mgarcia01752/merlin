@@ -1,19 +1,18 @@
-# Ubuntu 22.04+ desktop installation
+# Ubuntu 24.04 and 26.04 desktop installation
 
-The current desktop installer targets **Ubuntu 22.04+ x64 (amd64)**. It includes
+The current desktop installer targets **Ubuntu 24.04 and 26.04 x64 (amd64)**. It includes
 the workbench, private Qt runtime, rounded desktop icon, user guides and all three
 runnable example bundles, including channel 193 `multi-rxmer-2`.
 
 ## Get the installer
 
 Download the **desktop DEB** and `SHA256SUMS` from the matching GitHub release.
-Canonical filenames are `merlin-desktop_VERSION_ubuntu22.04_amd64.deb`.
+Canonical filenames are `merlin-desktop_VERSION_ubuntu24.04_amd64.deb`.
 The command-line DEB and portable CLI archive are separate downloads; neither is
-needed to run the desktop application. Older releases such as 0.1.4 use
-`merlin_VERSION_ubuntu22.04_amd64.deb`; use the filename actually downloaded.
+needed to run the desktop application. Use the exact filename downloaded for your release.
 
 Release workflow artifacts are another source for tested packages: extract the
-`merlin-assets-desktop-ubuntu22-amd64` ZIP first. Manual workflow artifacts are
+`merlin-assets-desktop-ubuntu24-amd64` ZIP first. Manual workflow artifacts are
 not stable published releases and do not trigger update notification.
 
 ## Install or upgrade with APT
@@ -58,7 +57,7 @@ folder; packaged examples are read-only system resources.
 
 MERLIN checks once in the background shortly after startup. A green **Update**
 chip appears at the right of the **File | Settings | About** menu row when a
-newer stable Ubuntu 22.04+ amd64 desktop release is available. Click **Update**
+newer stable Ubuntu 24.04 and 26.04 amd64 desktop release is available. Click **Update**
 to start downloading and verifying it. Ubuntu asks for administrator approval;
 after installation MERLIN restarts automatically as your normal desktop user.
 You do not need to download a DEB manually or click Update a second time.
@@ -118,14 +117,14 @@ install/reinstall/remove tests are distinct validation steps; consult the
 [desktop delivery design](../../development/features/ubuntu-desktop/design.md)
 for the actual recorded evidence.
 
-## Ubuntu 22.04+ compatibility
+## Ubuntu 24.04 and 26.04 compatibility
 
-Ubuntu 22.04+ means the x64 LTS target family, with explicit release checks on
-22.04, 24.04 and 26.04. It is not a promise for every future Ubuntu release.
-The `ubuntu22.04` asset name identifies the build baseline and remains unchanged.
-The release-only `ubuntu-compatibility` matrix downloads the original 22.04
+Support covers the x64 LTS target family, with explicit release checks on
+24.04 and 26.04. It is not a promise for every future Ubuntu release.
+The `ubuntu24.04` asset name identifies the minimum supported Ubuntu build baseline.
+The release-only `ubuntu-compatibility` matrix downloads the original 24.04
 wheel and desktop DEB, verifies checksums, runs the Python single-capture example
-in a clean CPython 3.10 environment, and exercises desktop install/reinstall/
+in a clean CPython 3.12 environment, and exercises desktop install/reinstall/
 removal. No replacement packages are built on newer hosts. Both jobs must pass
 before publication. The newly added 24.04/26.04 installed checks are pending
 hosted execution; configuration alone is not runtime evidence.

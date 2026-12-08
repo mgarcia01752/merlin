@@ -47,8 +47,8 @@ Supply copy/paste commands beginning with
 cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
 unless explicitly asked to execute. Adding release tooling is not authorization
 to release. Native CLI validation/release workflows are prepared under .github/workflows/.
-Initial workflows test Ubuntu 22.04, 24.04 and 26.04 x64, then publish the
-22.04-built archive, DEB and checksums after successful version-tag validation.
+Initial workflows test Ubuntu 24.04 and 26.04 x64, then publish the
+24.04-built archive, DEB and checksums after successful version-tag validation.
 Windows x64 desktop UI MSI validation/packaging is configured alongside Ubuntu.
 Windows CLI assets are excluded; macOS workflow execution remains deferred. File presence does not establish
 native execution or authorize a push. Keep QA-06/07 pending until target evidence
@@ -57,18 +57,17 @@ helpers instead of duplicating packaging in workflow shell. Preserve full licens
 notices and public examples. Install nothing while testing package generation.
 Use docs/development/native-delivery.md for exact stage ownership and the
 per-OS docs/user/install/ guides for installer/upgrade/uninstall instructions.
-The Ubuntu desktop path below has its own scoped task; Python packaging remains deferred.
+Build one cp312-abi3 wheel per x64 platform and test that artifact on each supported CPython runtime.
 Report native platform and interoperability evidence separately from tag creation.
 
 
-## Ubuntu 22.04 desktop
+## Ubuntu 24.04 desktop
 
 Keep exactly two workflow entry points: Master (`ci.yml`) and Release
 (`release.yml`). Release calls the shared Master workflow with its release
-input enabled. Shared validation includes Qt, three Ubuntu native jobs, CodeQL
-and both-lock RustSec; optimized compilation, packaging, installed lifecycle
-and publication are release-only. Do not recreate standalone security/desktop
-workflows or bypass any shared validation. Ubuntu 22.04 amd64 and Windows x64 desktop
+input enabled. Shared validation includes Qt, two Ubuntu native jobs, CodeQL
+and both-lock RustSec. Publication and installed desktop release checks run on tags. Do not recreate standalone security/desktop
+workflows or bypass any shared validation. Ubuntu 24.04/26.04 amd64 and Windows x64 desktop
 delivery are in scope; macOS remains deferred. Keep the existing CLI ownership separate. Build Qt via
 `scripts/qt-desktop.sh`, then package with `tools/packaging/desktop.py` and verify
 with `desktop_smoke.py`; include private Qt runtime, full notices, icon and all
@@ -76,8 +75,7 @@ curated examples. Retain caches and require exact VERSION/Cargo metadata.
 
 A manual workflow uploads the DEB and SHA256SUMS as an artifact; notification
 requires a newer stable GitHub release carrying
-`merlin-desktop_VERSION_ubuntu22.04_amd64.deb` and its GitHub SHA-256 asset digest
-(the exact legacy desktop name remains a supported compatibility fallback).
+`merlin-desktop_VERSION_ubuntu24.04_amd64.deb` and its GitHub SHA-256 asset digest.
 Do not publish from manual builds, mutate existing public releases or bypass
 CodeQL/dependency checks. Tag publication waits for both CLI and desktop checks.
 Run install/reinstall/remove tests only on disposable CI runners unless the user
@@ -104,27 +102,24 @@ commands. Report omissions and do not equate subset success with full coverage.
 Use `tools/packaging/asset_names.py` for all distributable filenames:
 `merlin-COMPONENT_VERSION_TARGET_ARCH.EXT`. COMPONENT is desktop or cli; VERSION
 is MAJOR.MINOR.PATCH; ARCH is amd64 or arm64 (normalize internal x64 to amd64).
-Ubuntu DEBs use ubuntu22.04; portable Linux archives use linux; prepared macOS
+Ubuntu DEBs use ubuntu24.04; portable Linux archives use linux; prepared macOS
 and Windows CLI formats use macos/windows. Keep SHA256SUMS unchanged. Preserve
 installed package IDs merlin/merlin-ofdm, executable paths and installer IDs.
 
-Publish an identical `merlin_VERSION_ubuntu22.04_amd64.deb` compatibility alias
-until older installed updater clients are explicitly retired. Checksum both.
-Prefer canonical desktop metadata in new updaters, allow only the exact legacy
-fallback, and never hide malformed canonical metadata by falling back. CI must
-install/smoke only the canonical desktop DEB. Never rename published assets.
+Use one canonical desktop DEB for install, update and checksum verification.
+Leave historical published assets and their checksums intact.
 
 Installation guides use generic `sudo apt install ./PACKAGE.deb` instructions
 and explain replacing the placeholder with the downloaded file. Render exact
 release-version commands in release notes; retain the ./ local-file prefix.
-Validate naming, package identity, alias byte/checksum equality, updater matching
+Validate naming, package identity, checksums, updater matching
 and download URL validation together before changing this convention.
 
 ## Windows desktop UI MSI
 
 Use `scripts/windows/qt-desktop.ps1` and
 `tools/packaging/windows_desktop.py` on native Windows x64. The pinned build uses
-MSVC2022, Rust1.85.1, Qt6.8.3 and WiX3.14.1. Reproduce installer artwork with
+MSVC2022, Rust1.100.1, Qt6.8.3 and WiX3.14.1. Reproduce installer artwork with
 `tools/branding-windows.py`; preserve the existing logo and source provenance.
 Keep the desktop UpgradeCode separate from the dormant Windows CLI helper.
 Never publish a Windows CLI archive/MSI or macOS asset under this scope.
@@ -156,3 +151,7 @@ and generator failures block pushes even with test omission or docs-only
 classification. Edit the tracked template rather than generated Markdown.
 Do not manufacture publication status, artifact checksums or platform evidence.
 See docs/development/features/high-level-api/requirements.md#mandatory-downstream-installation-document-maintenance.
+
+## Native delivery
+
+Use the [current platform policy](../../tools/development/platform-support.json) for new work. Record target changes and actual acceptance separately in the [lifecycle record](../../docs/development/features/platform-lifecycle/design.md).

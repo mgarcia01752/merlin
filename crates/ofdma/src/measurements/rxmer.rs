@@ -156,15 +156,14 @@ impl RxmerPlayback {
         }
         match &policy {
             RxmerPolicy::Single if sources.len() != 1 => return Err(invalid("rxmer.single")),
-            RxmerPolicy::Hold { offsets } | RxmerPolicy::Interpolate { offsets } => {
+            RxmerPolicy::Hold { offsets } | RxmerPolicy::Interpolate { offsets }
                 if sources.len() < 2
                     || offsets.len() != sources.len()
                     || offsets[0] != 0
                     || offsets.windows(2).any(|pair| pair[0] >= pair[1])
-                    || offsets.last().is_some_and(|last| *last >= symbols)
-                {
-                    return Err(invalid("rxmer.offsets"));
-                }
+                    || offsets.last().is_some_and(|last| *last >= symbols) =>
+            {
+                return Err(invalid("rxmer.offsets"));
             }
             _ => {}
         }

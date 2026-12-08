@@ -21,6 +21,10 @@ type QueryCompletion<T> = (
 /// before adopting a result. No run lease, source clone or new transport is added.
 /// # Errors
 /// Admission/spawn failure returns the exact original controller and diagnostic.
+#[expect(
+    clippy::result_large_err,
+    reason = "Admission failure must return the original controller without a new heap allocation."
+)]
 pub(in crate::upstream::workbench) fn controller_query<T: Send + 'static>(
     controller: UpstreamController,
     budget: RetentionBudget,

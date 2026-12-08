@@ -5,7 +5,6 @@
 """Fixture-backed native lifecycle and conversion checks; no production science."""
 from __future__ import annotations
 import json
-import os
 from pathlib import Path
 import signal
 import tempfile
@@ -239,7 +238,7 @@ class NativeApiTests(unittest.TestCase):
         options = sim.options
         options.observation = m.ObservationDuration(100)
         sim.set_options(options)
-        timer = threading.Timer(0.1, lambda: os.kill(os.getpid(), signal.SIGINT))
+        timer = threading.Timer(0.1, signal.raise_signal, args=(signal.SIGINT,))
         timer.start()
         try:
             batch = sim.run()

@@ -33,12 +33,12 @@ class SetupTests(unittest.TestCase):
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, target)
         script = self.root / "scripts/install-development.sh"
-        script.write_text(script.read_text().replace("source /etc/os-release", "ID=ubuntu; VERSION_ID=22.04; PRETTY_NAME='Test Ubuntu'"))
+        script.write_text(script.read_text().replace("source /etc/os-release", "ID=ubuntu; VERSION_ID=24.04; PRETTY_NAME='Test Ubuntu'"))
         self.bin = self.root / "fake-bin"
         self.bin.mkdir()
         self.command("uname", 'case "$1" in -s) echo Linux;; -m) echo x86_64;; esac')
         self.command("dpkg-query", "printf 'install ok installed'")
-        self.command("python3", 'if [[ "$*" == *"python_qa_env.py plan" ]]; then echo "Python QA plan"; exit 0; fi; exit 1')
+        self.command("python3", 'if [[ "$*" == *"platform_policy.py development" ]]; then exit 0; fi; if [[ "$*" == *"python_qa_env.py plan" ]]; then echo "Python QA plan"; exit 0; fi; exit 1')
         for command in ("sudo", "curl"):
             self.command(command, f'touch "{self.root}/forbidden"; exit 99')
         self.environment = dict(os.environ, PATH=f"{self.bin}:{os.environ['PATH']}", HOME=str(self.root / "home"), XDG_CONFIG_HOME=str(self.root / "home/.config"))

@@ -10,6 +10,28 @@ under [INT-ACCEPT-01](development/checklist.md#int-accept-01); source-only passe
 never substitute for its MERLIN evidence. New UIU requirements below are a
 separately accepted UI phase under [UIU-QA-01](development/checklist.md#task-uiu-qa-01).
 
+## Platform and runtime lifecycle
+
+<a id="req-platform-lifecycle-01"></a>
+**REQ-PLATFORM-LIFECYCLE-01** — Beginning December 7, 2026, new MERLIN
+builds, development setup, packages and deployment shall use the explicit
+[platform policy](../tools/development/platform-support.json). Reject retired
+and unvalidated targets before provisioning. This baseline supersedes earlier Ubuntu and Python target selections for new candidates. Preserve the historical evidence
+of QA-06, DEV-03, UI-DEB-02, UI-UPDATE-QA-01, API-PY-01, API-WHEEL-01 and
+UBUNTU-COMPAT-01. Their new candidates use the current policy. Hosted
+installation and release evidence is required independently of target selection.
+[Architecture](architecture.md#platform-runtime-lifecycle) ·
+[Task and acceptance](development/checklist.md#platform-lifecycle-01).
+
+<a id="req-py-abi3-01"></a>
+**REQ-PY-ABI3-01** — Build one cp312-abi3 wheel each for supported Linux and
+Windows x64. Permit installation into CPython 3.12, 3.13 and 3.14 without a
+compiler, Qt or a wheel builder. Verify artifact identity and dependencies,
+installed examples, existing simulation regressions and published downstream
+and upstream reference outcomes before release.
+[Architecture](architecture.md#platform-runtime-lifecycle) ·
+[PY-ABI3-01](development/checklist.md#py-abi3-01).
+
 ## Contents
 
 - [Baseline rules](#baseline-rules)

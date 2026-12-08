@@ -56,7 +56,7 @@ def collect_notices(root: Path, destination: Path, manifest: Path | None = None)
     Raises:
         ValueError for missing or unsafe notices; Cargo/copy errors propagate.
     """
-    cargo = ["cargo", "+1.85.1"] if platform.system() == "Windows" else ["bash", (root / "scripts/cargo-local.sh").as_posix()]
+    cargo = ["cargo", "+1.100.1"] if platform.system() == "Windows" else ["bash", (root / "scripts/cargo-local.sh").as_posix()]
     information = subprocess.run([*cargo, "-vV"], cwd=root, check=True,
                                  capture_output=True, text=True).stdout
     host = next(line.removeprefix("host: ") for line in information.splitlines() if line.startswith("host: "))

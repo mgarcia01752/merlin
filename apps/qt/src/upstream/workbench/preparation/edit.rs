@@ -17,6 +17,10 @@ impl Pending {
     /// One bounded pending edit without claiming a simulation execution lease.
     /// # Errors
     /// Slot/transport/task admission or spawn rejection returns the old controller.
+    #[expect(
+        clippy::result_large_err,
+        reason = "Admission failure must return the original controller without a new heap allocation."
+    )]
     pub(in crate::upstream::workbench) fn edit(
         originals: Option<crate::downstream::workbench::project_load::combined::Document>,
         controller: UpstreamController,

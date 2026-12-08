@@ -48,6 +48,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("plan", "check", "install", "verify"))
     action = parser.parse_args().action
+    if action in {"install", "verify"}:
+        result = subprocess.run([sys.executable, "-IB", str(Path(__file__).with_name("platform_policy.py")),
+                                 "python"], check=False)
+        if result.returncode:
+            return result.returncode
     if action == "verify":
         return int(not verify_pins())
     if action == "plan":
@@ -63,6 +68,9 @@ def main() -> int:
         return 1
     if not (ENVIRONMENT / "pyvenv.cfg").is_file() or not INTERPRETER.is_file():
         venv.EnvBuilder(with_pip=True, symlinks=True).create(ENVIRONMENT)
+    elif subprocess.run([str(INTERPRETER), "-IB", str(Path(__file__).with_name("platform_policy.py")),
+                         "python"], check=False).returncode:
+        raise ValueError("Move the retired local/qa environment aside, then repeat development setup.")
     subprocess.run([str(INTERPRETER), "-I", "-m", "pip", "--isolated", "install",
                     "-r", str(REQUIREMENTS)], check=True)
     return int(not ready_environment())

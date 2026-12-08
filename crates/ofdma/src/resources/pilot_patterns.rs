@@ -52,7 +52,7 @@ pub fn role(
                     }
                 }
             };
-            (t == 0 || t == 2) && (row % step == 0 || edge && row == q - 1)
+            (t == 0 || t == 2) && (row.is_multiple_of(step) || edge && row == q - 1)
         } else {
             (row == 0 && t == 0)
                 || (local == 5 && row == q / 2 && t == 3)

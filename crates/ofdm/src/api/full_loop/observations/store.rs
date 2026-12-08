@@ -297,6 +297,7 @@ mod tests {
         let mut retained = RetainedStages::new(65536);
         retained.observe(&event).unwrap();
         values[1] = Some([9.0, 9.0]);
+        assert_eq!(values[1], Some([9.0, 9.0]));
         let view = retained
             .query(
                 FullLoopStage::PhysicalBins,

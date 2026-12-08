@@ -44,7 +44,7 @@ jobs:
           python-version: '3.12'
       - name: Install pinned Rust components
         run: |
-          rustup toolchain install 1.85.1 --profile minimal --component rustfmt --component clippy
+          rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
       - uses: actions/cache@v5
         with:
           path: |
@@ -52,8 +52,8 @@ jobs:
             ~/.cargo/git
             target
             bindings/python/target
-          key: core-${{ runner.os }}-${{ runner.arch }}-1.85.1-${{ hashFiles('Cargo.lock', 'bindings/python/Cargo.lock') }}
-          restore-keys: core-${{ runner.os }}-${{ runner.arch }}-1.85.1-
+          key: core-${{ runner.os }}-${{ runner.arch }}-1.100.1-${{ hashFiles('Cargo.lock', 'bindings/python/Cargo.lock') }}
+          restore-keys: core-${{ runner.os }}-${{ runner.arch }}-1.100.1-
       - name: Run shared software QA preflight
         run: |
           python -IB tools/development/python_qa_env.py install
@@ -79,9 +79,6 @@ jobs:
       matrix:
         include:
           - name: linux-x64
-            os: ubuntu-22.04
-            executable: ofdm-fec
-          - name: ubuntu-24.04-x64
             os: ubuntu-24.04
             executable: ofdm-fec
           - name: ubuntu-26.04-x64
@@ -99,7 +96,7 @@ jobs:
           python-version: '3.12'
       - name: Install pinned Rust
         run: |
-          rustup toolchain install 1.85.1 --profile minimal
+          rustup toolchain install 1.100.1 --profile minimal
       - uses: actions/cache@v5
         with:
           path: |
@@ -108,8 +105,8 @@ jobs:
             target
 
             local/test-tools
-          key: native-${{ matrix.name }}-1.85.1-${{ hashFiles('Cargo.lock') }}
-          restore-keys: native-${{ matrix.name }}-1.85.1-
+          key: native-${{ matrix.name }}-1.100.1-${{ hashFiles('Cargo.lock') }}
+          restore-keys: native-${{ matrix.name }}-1.100.1-
       - name: Simulation and feature-boundary tests
         run: |
           MERLIN_TEST_THREADS=4 scripts/test-local.sh all
@@ -126,11 +123,11 @@ jobs:
           scripts/cargo-local.sh build -p ofdm-fec-cli --locked ${{ inputs.release && '--release' || '' }}
           python tools/packaging/native_smoke.py --binary target/${{ inputs.release && 'release' || 'debug' }}/${{ matrix.executable }}
       - name: Build archive and native installer after successful tests
-        if: inputs.release && github.ref_type == 'tag' && matrix.os == 'ubuntu-22.04'
+        if: inputs.release && github.ref_type == 'tag' && matrix.os == 'ubuntu-24.04'
         run: |
           python tools/packaging/package.py --binary target/release/${{ matrix.executable }} --output dist/${{ matrix.name }} --native
       - uses: actions/upload-artifact@v6
-        if: inputs.release && github.ref_type == 'tag' && matrix.os == 'ubuntu-22.04'
+        if: inputs.release && github.ref_type == 'tag' && matrix.os == 'ubuntu-24.04'
         with:
           name: merlin-assets-${{ matrix.name }}
           path: dist/${{ matrix.name }}/
@@ -173,7 +170,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
   desktop:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 75
     env:
       QT_SDK_DIR: ${{ github.workspace }}/local/qt/6.8.3/gcc_64
@@ -193,8 +190,8 @@ jobs:
             local/qt-tools
             local/release-sources
             apps/qt/target
-          key: desktop-ubuntu22-qt6.8.3-rust1.85.1-${{ hashFiles('apps/qt/Cargo.lock', 'Cargo.lock', 'tools/development/qt_sdk.py') }}
-          restore-keys: desktop-ubuntu22-qt6.8.3-rust1.85.1-
+          key: desktop-ubuntu24-qt6.8.3-rust1.100.1-${{ hashFiles('apps/qt/Cargo.lock', 'Cargo.lock', 'tools/development/qt_sdk.py') }}
+          restore-keys: desktop-ubuntu24-qt6.8.3-rust1.100.1-
       - name: Prefer reachable Ubuntu HTTPS mirrors on this runner
         run: |
           if [[ -f /etc/apt/apt-mirrors.txt ]]; then
@@ -236,7 +233,7 @@ jobs:
         if: inputs.release && github.ref_type == 'tag'
       - uses: actions/upload-artifact@v6
         with:
-          name: merlin-assets-desktop-ubuntu22-amd64
+          name: merlin-assets-desktop-ubuntu24-amd64
           path: dist/desktop/
           if-no-files-found: error
           retention-days: 14
@@ -251,7 +248,7 @@ jobs:
     env:
       QT_SDK_DIR: ${{ github.workspace }}/local/qt/6.8.3/msvc2022_64
       CARGO_HOME: ${{ github.workspace }}/local/merlin-cargo
-      RUSTUP_TOOLCHAIN: 1.85.1
+      RUSTUP_TOOLCHAIN: 1.100.1
       TEST_WINDOWS_MSI: ${{ (inputs.release && github.ref_type == 'tag') || (github.event_name == 'workflow_dispatch' && inputs.windows_msi_review) }}
     steps:
       - uses: actions/checkout@v5
@@ -267,7 +264,7 @@ jobs:
           key: qt-sdk-windows-2022-x64-${{ hashFiles('tools/development/qt_sdk.py') }}
       - name: Prepare pinned Rust and Qt tools
         run: |
-          rustup toolchain install 1.85.1 --profile minimal --component rustfmt --component clippy
+          rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
           if ($LASTEXITCODE -ne 0) { throw 'Rust setup failed' }
           ./scripts/windows/qt-desktop.ps1 setup
       - name: Cache compiled Windows Qt dependencies
@@ -363,8 +360,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-22.04
-            python: '3.10'
+          - os: ubuntu-24.04
+            python: '3.13'
           - os: ubuntu-24.04
             python: '3.12'
           - os: ubuntu-26.04
@@ -373,7 +370,7 @@ jobs:
             python: '3.14'
     env:
       PYTHONPATH: ''
-      RUSTUP_TOOLCHAIN: 1.85.1
+      RUSTUP_TOOLCHAIN: 1.100.1
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -385,7 +382,7 @@ jobs:
         shell: pwsh
         run: ./scripts/windows/setup-msvc-ci.ps1
       - name: Install pinned Rust
-        run: rustup toolchain install 1.85.1 --profile minimal
+        run: rustup toolchain install 1.100.1 --profile minimal
       - name: Installer contract tests
         run: python -m unittest discover -s scripts/python-api -p "test_*.py"
       - name: Check Python-only installer requirements
@@ -404,15 +401,14 @@ jobs:
           fi
 
   python-wheels:
-    name: Release Python wheel (${{ matrix.name }})
-    if: inputs.release && github.ref_type == 'tag'
+    name: Native Python wheel (${{ matrix.name }})
     needs: preflight
     strategy:
       fail-fast: false
       matrix:
         include:
-          - name: ubuntu22-x64
-            os: ubuntu-22.04
+          - name: ubuntu24-x64
+            os: ubuntu-24.04
             target: x86_64-unknown-linux-gnu
             shell: bash
           - name: windows-x64
@@ -425,20 +421,20 @@ jobs:
       run:
         shell: ${{ matrix.shell }}
     env:
-      RUSTUP_TOOLCHAIN: 1.85.1
+      RUSTUP_TOOLCHAIN: 1.100.1
       PYTHONPATH: ''
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
-          python-version: '3.10'
+          python-version: '3.12'
           architecture: x64
       - name: Configure native MSVC x64 environment
         if: runner.os == 'Windows'
         run: ./scripts/windows/setup-msvc-ci.ps1
       - name: Install pinned Rust and wheel builder
         run: |
-          rustup toolchain install 1.85.1 --profile minimal
+          rustup toolchain install 1.100.1 --profile minimal
           python -m pip install --only-binary=:all: -r tools/python/typing-requirements.txt
       - uses: actions/cache@v5
         with:
@@ -446,12 +442,12 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             bindings/python/target
-          key: python-wheel-${{ matrix.name }}-cp310-rust1.85.1-${{ hashFiles('bindings/python/Cargo.lock') }}
-          restore-keys: python-wheel-${{ matrix.name }}-cp310-rust1.85.1-
+          key: python-wheel-${{ matrix.name }}-cp312-rust1.100.1-${{ hashFiles('bindings/python/Cargo.lock') }}
+          restore-keys: python-wheel-${{ matrix.name }}-cp312-rust1.100.1-
       - name: Fetch locked native wheel dependencies
         run: cargo fetch --manifest-path bindings/python/Cargo.toml --locked --target ${{ matrix.target }}
       - name: Build native wheel with dependency notices
-        run: python tools/python/build_wheel.py --out local/release-python-wheels
+        run: python tools/python/build_wheel.py --release --out local/release-python-wheels
       - name: Install wheel and run actual single-capture API example
         run: >-
           python tools/python/smoke_wheel.py --wheel-dir local/release-python-wheels
@@ -473,10 +469,74 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  installed-abi3:
+    name: Installed stable ABI (${{ matrix.os }}, Python ${{ matrix.python }})
+    needs: python-wheels
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-26.04, windows-2022]
+        python: ['3.12', '3.13', '3.14']
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: x64
+      - uses: actions/download-artifact@v7
+        with:
+          name: merlin-assets-python-${{ runner.os == 'Windows' && 'windows-x64' || 'ubuntu24-x64' }}
+          path: local/abi3-input
+      - name: Install typing checks
+        run: python -m pip install mypy==1.18.2
+      - name: Install and exercise the original wheel
+        run: >-
+          python tools/python/smoke_wheel.py --wheel-dir local/abi3-input
+          --output local/abi3-tested --report local/abi3-test.json
+  native-api-parity:
+    name: Installed Python and Rust parity (${{ matrix.os }})
+    needs: python-wheels
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Configure native MSVC x64 environment
+        if: runner.os == 'Windows'
+        run: ./scripts/windows/setup-msvc-ci.ps1
+      - name: Provision the pinned Rust reference compiler
+        run: rustup toolchain install 1.100.1 --profile minimal
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: native-parity-${{ matrix.os }}-1.100.1-${{ hashFiles('Cargo.lock') }}
+      - uses: actions/download-artifact@v7
+        with:
+          name: merlin-assets-python-${{ runner.os == 'Windows' && 'windows-x64' || 'ubuntu24-x64' }}
+          path: local/abi3-input
+      - name: Exercise all Python examples and independent Rust references
+        run: python tools/testing/native_api.py --wheel-dir local/abi3-input --output local/native-api-parity
+      - name: Retain native parity results
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: python-rust-parity-${{ matrix.os }}
+          path: local/native-api-parity/results.json
+
   ubuntu-compatibility:
     name: Release package compatibility (${{ matrix.os }})
     if: inputs.release && github.ref_type == 'tag'
-    needs: [desktop, python-wheels]
+    needs: [native, desktop, python-wheels]
     strategy:
       fail-fast: false
       matrix:
@@ -489,18 +549,23 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
-          python-version: '3.10'
+          python-version: '3.12'
           architecture: x64
       - uses: actions/download-artifact@v7
         with:
-          name: merlin-assets-python-ubuntu22-x64
+          name: merlin-assets-python-ubuntu24-x64
           path: local/compatibility-wheel
       - uses: actions/download-artifact@v7
         with:
-          name: merlin-assets-desktop-ubuntu22-amd64
+          name: merlin-assets-desktop-ubuntu24-amd64
           path: local/compatibility-desktop
-      - name: Verify original Ubuntu 22.04 artifact checksums
+      - uses: actions/download-artifact@v7
+        with:
+          name: merlin-assets-linux-x64
+          path: local/compatibility-cli
+      - name: Verify original Ubuntu 24.04 artifact checksums
         run: |
+          (cd local/compatibility-cli && sha256sum --check SHA256SUMS)
           (cd local/compatibility-wheel && sha256sum --check SHA256SUMS)
           (cd local/compatibility-desktop && sha256sum --check SHA256SUMS)
       - name: Install pinned wheel validation tools
@@ -511,6 +576,11 @@ jobs:
           python tools/python/smoke_wheel.py --wheel-dir local/compatibility-wheel
           --output dist/compatibility-${{ matrix.os }}
           --report dist/compatibility-${{ matrix.os }}-test.json
+      - name: Verify installed baseline CLI
+        run: |
+          sudo apt-get install -y ./local/compatibility-cli/merlin-cli_*.deb
+          python tools/packaging/native_smoke.py --binary /usr/bin/ofdm-fec
+          sudo apt-get remove -y merlin-ofdm
       - name: Install, exercise, reinstall and remove baseline desktop DEB
         run: |
           sudo apt-get update

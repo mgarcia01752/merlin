@@ -1,6 +1,6 @@
 # Ubuntu install and uninstall
 
-Use the DEB on Ubuntu 22.04+ x64 (CI covers 22.04, 24.04 and 26.04). The release Linux build runs on22.04,
+Use the DEB on Ubuntu 24.04 and 26.04 x64 (CI covers 24.04 and 26.04). The release Linux build runs on 24.04,
 so its libc baseline is not raised by building on a newer Ubuntu release.
 Download the matching `.deb` and `SHA256SUMS` from the release assets.
 
@@ -11,7 +11,7 @@ ofdm-fec --version
 ```
 
 Replace `PACKAGE.deb` with the downloaded CLI DEB filename
-(`merlin-cli_VERSION_ubuntu22.04_amd64.deb` for new releases). Keep `./` so APT
+(`merlin-cli_VERSION_ubuntu24.04_amd64.deb` for new releases). Keep `./` so APT
 uses the local file. Earlier releases used `merlin-ofdm_VERSION_amd64.deb`;
 use the actual filename rather than copying an old version. Verify checksums
 before installing; checksums detect changed downloads, not publisher identity.

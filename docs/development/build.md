@@ -1,6 +1,6 @@
 # Development
 
-Use Rust 1.85.1, Cargo, rustfmt and Clippy. Linux was validated
+Use Rust 1.100.1, Cargo, rustfmt and Clippy. Linux was validated
 locally; macOS and Windows runtime/build validation remains outstanding.
 
 ```bash
@@ -31,7 +31,7 @@ build outputs remain in this repository's target/.
 
 For an independent local toolchain, use rustup with CARGO_HOME and RUSTUP_HOME
 pointing at this checkout's local directories, `--no-modify-path` and toolchain
-1.85.1. Do not replace cache links while they are in use. Local Rust setup
+1.100.1. Do not replace cache links while they are in use. Local Rust setup
 does not change globally managed executables.
 
 Cargo.lock pins the dependency graph. ldpc-toolbox0.10.1 was selected because

@@ -1,11 +1,11 @@
 [build-system]
-requires = ["maturin==1.8.3"]
+requires = ["maturin==1.16.0"]
 build-backend = "maturin"
 
 [project]
 name = "merlin-ofdm"
 dynamic = ["version"]
-requires-python = ">=3.10"
+requires-python = ">=3.12,<3.15"
 description = "Native Python access to MERLIN's high-level Rust simulation API"
 license = { text = "Apache-2.0" }
 classifiers = ["Programming Language :: Rust", "Programming Language :: Python :: 3"]

@@ -54,7 +54,7 @@ class IntegrationDocumentTests(unittest.TestCase):
             text = (self.root / DOCUMENT).read_text()
             self.assertIn(f'**v{version}**', text)
             self.assertIn(f'merlin-ofdm=={version}', text)
-            self.assertIn(f'merlin_ofdm-{version}-cp310', text)
+            self.assertIn(f'merlin_ofdm-{version}-cp312', text)
             self.assertIn('not a claim that the tag already exists', text)
             self.assertIn('<VERIFIED_WHEEL_SHA256>', text)
             self.assertNotIn('{{VERSION}}', text)

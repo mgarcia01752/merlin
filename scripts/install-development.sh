@@ -20,7 +20,7 @@ usage() {
 Usage: ./install.sh --development [--check | --dry-run]
        ./install.sh --register-env [--check | --dry-run] [--replace]
 
-  -d, --development  Set up Ubuntu 22.04/24.04/26.04 x64 development
+  -d, --development  Set up supported Ubuntu x64 development
       --check        Report package/tool/source readiness without changes
       --dry-run      Show missing packages and setup plan without changes
   -h, --help         Show this help
@@ -55,11 +55,12 @@ if [[ "$(uname -s)" != Linux || "$(uname -m)" != x86_64 || ! -r /etc/os-release 
 fi
 # shellcheck source=/dev/null
 source /etc/os-release
-case "${ID:-}:${VERSION_ID:-}" in
-  ubuntu:22.04|ubuntu:24.04|ubuntu:26.04) ;;
-  *) printf 'Unsupported host: %s\n' "${PRETTY_NAME:-unknown}" >&2; exit 2 ;;
-esac
-# Whole channel line: channel = "1.85.1" -> capture the quoted version only.
+if ! command -v python3 >/dev/null; then
+  printf 'Install the Ubuntu python3 package to check the development baseline.\n' >&2
+  exit 2
+fi
+python3 -IB "${PROJECT_DIR}/tools/development/platform_policy.py" development || exit 2
+# Whole channel line: channel = "1.100.1" -> capture the quoted version only.
 RUST_VERSION="$(sed -n 's/^channel = "\([^"]*\)"$/\1/p' "${PROJECT_DIR}/rust-toolchain.toml")"
 if [[ -z "$RUST_VERSION" ]]; then
   printf 'Missing Rust channel in rust-toolchain.toml.\n' >&2

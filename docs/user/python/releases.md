@@ -8,12 +8,12 @@ validation evidence have one maintained location.
 
 ## Release targets and filenames
 
-The configured release matrix builds **CPython 3.10, x64** wheels:
+The release builders produce one **CPython 3.12 stable ABI** wheel per x64 platform. Each wheel supports CPython 3.12, 3.13 and 3.14:
 
 | Native runner | Release wheel pattern | Library inside |
 | --- | --- | --- |
-| Ubuntu 22.04 x86_64 | `merlin_ofdm-<version>-cp310-cp310-linux_x86_64.whl` | `merlin/_native.cpython-310-x86_64-linux-gnu.so` |
-| Windows 2022 x64, MSVC | `merlin_ofdm-<version>-cp310-cp310-win_amd64.whl` | `merlin/_native.cp310-win_amd64.pyd` |
+| Ubuntu 24.04 x86_64 | `merlin_ofdm-<version>-cp312-abi3-linux_x86_64.whl` | `merlin/_native.abi3.so` |
+| Windows 2022 x64, MSVC | `merlin_ofdm-<version>-cp312-abi3-win_amd64.whl` | `merlin/_native.pyd` |
 
 Install the wheel, not the raw `.so` or `.pyd`. Each wheel includes the Rust
 engine, native Python bindings and complete dependency notices. The consumer
@@ -26,7 +26,7 @@ other Linux distributions/Python versions and macOS are outside this release mat
 Only a version-tag Release run enables the shared workflow's `python-wheels`
 job. Ordinary master/PR validation skips this matrix. Ubuntu and Windows each:
 
-1. Install CPython 3.10 x64, Rust 1.85.1 and the [pinned wheel and QA tools](../../../tools/python/typing-requirements.txt). Windows selects MSVC
+1. Install CPython 3.12 x64, Rust 1.100.1 and the [pinned wheel and QA tools](../../../tools/python/typing-requirements.txt). Windows selects MSVC
    and uses PowerShell; Ubuntu uses Bash. Git Bash must not precede MSVC with its
    unrelated `link.exe` utility. Both Windows jobs use the shared native
    `scripts/windows/setup-msvc-ci.ps1` helper; no Node-based MSVC action is needed.
@@ -57,7 +57,7 @@ environment on that runner, not installation on every pristine OS version.
 
 ## Download, verify and install
 
-Select the wheel matching your CPython 3.10 interpreter and OS from the chosen
+Select the stable ABI wheel for your supported CPython interpreter and OS from the chosen
 MERLIN GitHub release. Download its `SHA256SUMS` alongside it. Pin the exact
 version and verified hash in the consuming project; do not infer asset existence
 from a tag or this filename pattern.
@@ -93,14 +93,14 @@ an existing output directory. It publishes nothing. Reports/artifacts belong in
 ignored `local/`, `dist/` or `docs/development/local/` folders. Native Windows
 validation must run on Windows; a passing Linux check cannot verify its `.pyd`.
 
-## Ubuntu 22.04+ compatibility
+## Ubuntu 24.04 and 26.04 compatibility
 
-Ubuntu 22.04+ means the x64 LTS target family, with explicit release checks on
-22.04, 24.04 and 26.04. It is not a promise for every future Ubuntu release.
-The `ubuntu22.04` asset name identifies the build baseline and remains unchanged.
-The release-only `ubuntu-compatibility` matrix downloads the original 22.04
+Support covers the x64 LTS target family, with explicit release checks on
+24.04 and 26.04. It is not a promise for every future Ubuntu release.
+The `ubuntu24.04` asset name identifies the build baseline and identifies new releases.
+The release-only `ubuntu-compatibility` matrix downloads the original 24.04
 wheel and desktop DEB, verifies checksums, runs the Python single-capture examples
-in a clean CPython 3.10 environment, and exercises desktop install/reinstall/
+in a clean CPython 3.12 environment, and exercises desktop install/reinstall/
 removal. No replacement packages are built on newer hosts. Both jobs must pass
 before publication. The newly added 24.04/26.04 installed checks are pending
 hosted execution; configuration alone is not runtime evidence.
@@ -124,7 +124,7 @@ asset staging; the timing record is still written.
 ## Python-only installer validation
 
 The shared Master/Release workflow also exercises `install.sh --install-pymerlin`
-on Ubuntu 22.04/24.04/26.04 with CPython 3.10/3.12/3.14 respectively and Windows
+on Ubuntu 24.04/26.04 with CPython 3.12/3.13/3.14 respectively and Windows
 with CPython 3.14. The installer smoke reads `merlin.__version__`; it does not run
 a simulation. Existing wheel/example validation remains separate. These source
 build checks do not add new release-wheel assets or establish future Python

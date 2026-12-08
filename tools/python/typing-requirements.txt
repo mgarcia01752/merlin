@@ -2,6 +2,6 @@
 mypy==1.18.2
 pylint==3.3.9
 # Match the backend in bindings/python/pyproject.toml for installed-wheel QA.
-maturin==1.8.3
+maturin==1.16.0
 ruff==0.14.10
 coverage==7.13.1

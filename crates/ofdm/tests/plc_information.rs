@@ -18,6 +18,7 @@ fn information_bits_follow_msb_first_transmission_order() {
     assert_eq!(&bits[280..], &[0, 0, 0, 0, 0, 0, 1, 1]);
     assert_eq!(block.bytes(), bytes);
     bytes[0] = 0;
+    assert_ne!(bytes[0], block.bytes()[0]);
     assert_eq!(block.bytes()[0], 0x80); // Owned copy; caller remains free to edit.
     assert_eq!(serde_json::to_value(&block).unwrap()["bytes"][2], 0xa6);
 }

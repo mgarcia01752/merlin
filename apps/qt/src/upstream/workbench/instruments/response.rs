@@ -519,11 +519,7 @@ fn viewport(
     let intervals = (count - 1).min(RESPONSE_COORDINATE_TICK_INTERVALS);
     let x_ticks: Vec<_> = (0..=intervals)
         .map(|tick| {
-            let position = if intervals == 0 {
-                0
-            } else {
-                (count - 1) * tick / intervals
-            };
+            let position = ((count - 1) * tick).checked_div(intervals).unwrap_or(0);
             json!({"x":x(position),"label":format!("{:.6}",samples[position].coordinate)})
         })
         .collect();

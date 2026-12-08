@@ -12,6 +12,7 @@
  */
 //! Compile selected preserved resources; malformed source data fails the build.
 // Use the pinned, licensed geometry compiler on this PHY's own mapper tables.
+#[clippy::msrv = "1.85"] // This pinned source retains its upstream minimum Rust version.
 #[path = "../../third-party/raven/pnm/crates/core/build/qam_boundaries.rs"]
 mod qam_boundaries;
 #[path = "../ofdm/build/qam_footprint.rs"]

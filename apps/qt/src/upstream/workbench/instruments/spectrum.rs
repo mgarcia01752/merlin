@@ -179,11 +179,7 @@ fn viewport(
     let intervals = (count - 1).min(SPECTRUM_FREQUENCY_TICK_INTERVALS);
     let x_ticks: Vec<_> = (0..=intervals)
         .map(|tick| {
-            let index = if intervals == 0 {
-                first
-            } else {
-                first + (count - 1) * tick / intervals
-            };
+            let index = first + ((count - 1) * tick).checked_div(intervals).unwrap_or(0);
             json!({"x":x(index),"label":format!("{:.6}",frequency(index)/HERTZ_PER_MEGAHERTZ)})
         })
         .collect();

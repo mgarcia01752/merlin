@@ -16,6 +16,10 @@ impl Pending {
     /// One passive pending completion, without acquiring a simulation run lease.
     /// # Errors
     /// Admission/spawn failure returns the exact unmodified original controller.
+    #[expect(
+        clippy::result_large_err,
+        reason = "Admission failure must return the original controller without a new heap allocation."
+    )]
     pub(in crate::upstream::workbench) fn instrument(
         controller: UpstreamController,
         budget: RetentionBudget,

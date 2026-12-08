@@ -19,6 +19,7 @@ fn all_prefix_lengths_copy_the_tail_and_rx_selects_exact_useful_samples() {
             };
             let geometry = WaveformGeometry::new(&settings).unwrap();
             settings.cyclic_prefix_samples = 1024; // Cannot change the active snapshot.
+            assert_eq!(settings.cyclic_prefix_samples, 1024);
             assert_eq!(geometry.prefix_samples(), usize::from(prefix));
             let useful: Vec<_> = (0..geometry.fft_samples())
                 .map(|index| [index as f64, -(index as f64)])

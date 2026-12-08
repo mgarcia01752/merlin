@@ -265,13 +265,13 @@ any prerequisite gaps rather than substituting unrelated work.
 
 ## Current desktop delivery scope
 
-Ubuntu 22.04 amd64 and Windows x64 are the native desktop package targets.
+Ubuntu 24.04/26.04 amd64 and Windows x64 are the native desktop package targets.
 Windows delivers only the Qt UI MSI; Windows CLI assets are excluded and macOS
 remains deferred. Follow the Windows desktop design/build guide and
 skills/toolkit-release and the Ubuntu desktop design for DEB/workflow work.
 Keep update HTTP, metadata checks and global preferences in the application
 adapter, separate from simulation and WB JSON. Use a quiet bounded worker and a right-aligned Update chip on the main
-menu row. The installed Ubuntu 22.04 app downloads a verified DEB, requests
+menu row. The installed Ubuntu app downloads a verified DEB, requests
 polkit authentication, installs and restarts as the desktop user. Source
 checkouts must never elevate or install packages. Preserve accepted WB settings
 for restart; keep failures visible and the original process open until handoff.

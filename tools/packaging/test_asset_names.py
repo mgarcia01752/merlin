@@ -5,7 +5,6 @@
 #
 """Release filename, updater compatibility and native package contracts."""
 from __future__ import annotations
-import hashlib
 from pathlib import Path
 import shutil
 import subprocess
@@ -13,8 +12,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from asset_names import asset_name, desktop_alias, legacy_desktop_name
-from common import checksums, version
+from asset_names import asset_name
+from common import version
 import linux
 import package as portable
 
@@ -25,8 +24,8 @@ class AssetNameTests(unittest.TestCase):
     def test_component_version_platform_architecture_order(self) -> None:
         """Every prepared format uses the same fields and canonical CPU names."""
         for role, target, arch, extension, expected in [
-            ('desktop', 'ubuntu22.04', 'amd64', 'deb', 'merlin-desktop_0.1.5_ubuntu22.04_amd64.deb'),
-            ('cli', 'ubuntu22.04', 'x64', 'deb', 'merlin-cli_0.1.5_ubuntu22.04_amd64.deb'),
+            ('desktop', 'ubuntu24.04', 'amd64', 'deb', 'merlin-desktop_0.1.5_ubuntu24.04_amd64.deb'),
+            ('cli', 'ubuntu24.04', 'x64', 'deb', 'merlin-cli_0.1.5_ubuntu24.04_amd64.deb'),
             ('cli', 'linux', 'x64', 'tar.gz', 'merlin-cli_0.1.5_linux_amd64.tar.gz'),
             ('cli', 'windows', 'x64', 'msi', 'merlin-cli_0.1.5_windows_amd64.msi'),
             ('cli', 'windows', 'x64', 'zip', 'merlin-cli_0.1.5_windows_amd64.zip'),
@@ -35,29 +34,11 @@ class AssetNameTests(unittest.TestCase):
         ]:
             self.assertEqual(asset_name(role, '0.1.5', target, arch, extension), expected)
         for field, value in [(0, '../cli'), (1, '01.1.5'), (1, '0.1.5-rc1'),
-                             (2, 'ubuntu24.04'), (3, 'x86'), (4, '../deb')]:
-            arguments = ['cli', '0.1.5', 'ubuntu22.04', 'amd64', 'deb']
+                             (2, 'ubuntu22.10'), (3, 'x86'), (4, '../deb')]:
+            arguments = ['cli', '0.1.5', 'ubuntu24.04', 'amd64', 'deb']
             arguments[field] = value
             with self.assertRaises(ValueError):
                 asset_name(*arguments)
-
-    def test_legacy_desktop_copy_is_identical_checksummed_and_never_clobbered(self) -> None:
-        """Old updaters receive the exact canonical bytes through a distinct name."""
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            canonical = root / asset_name('desktop', '0.1.5', 'ubuntu22.04', 'amd64', 'deb')
-            canonical.write_bytes(b'identical package bytes')
-            alias = desktop_alias(canonical, '0.1.5')
-            self.assertEqual(alias.name, 'merlin_0.1.5_ubuntu22.04_amd64.deb')
-            self.assertEqual(alias.read_bytes(), canonical.read_bytes())
-            self.assertNotEqual(alias.stat().st_ino, canonical.stat().st_ino)
-            checksums(root)
-            digest = hashlib.sha256(canonical.read_bytes()).hexdigest()
-            self.assertEqual((root / 'SHA256SUMS').read_text().count(digest), 2)
-            with self.assertRaises(FileExistsError):
-                desktop_alias(canonical, '0.1.5')
-            self.assertEqual(alias.read_bytes(), b'identical package bytes')
-            self.assertEqual(legacy_desktop_name('0.1.5'), alias.name)
 
     def test_linux_portable_archive_uses_canonical_name_and_checksum(self) -> None:
         """Build a tiny archive and enforce both payload directory and asset name."""
@@ -93,9 +74,9 @@ class AssetNameTests(unittest.TestCase):
             output, scratch = root / 'output', root / 'scratch'
             output.mkdir()
             scratch.mkdir()
-            with patch('linux.architecture', return_value='x64'):
+            with patch('linux.architecture', return_value='x64'), patch('linux.require_release_host'):
                 linux.build(payload, output, scratch)
-            name = asset_name('cli', version(), 'ubuntu22.04', 'amd64', 'deb')
+            name = asset_name('cli', version(), 'ubuntu24.04', 'amd64', 'deb')
             self.assertEqual([path.name for path in output.iterdir()], [name])
             fields = subprocess.check_output(['dpkg-deb', '--field', str(output / name),
                                               'Package', 'Version', 'Architecture'], text=True)

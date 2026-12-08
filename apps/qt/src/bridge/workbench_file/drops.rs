@@ -53,6 +53,10 @@ enum Candidate {
     Upstream(Box<MeasurementProject>),
 }
 /// Immutable source guards copied off the GUI before reading or decoding.
+#[expect(
+    clippy::large_enum_variant,
+    reason = "The bounded handoff owns its inline snapshot without an additional heap allocation."
+)]
 enum Target {
     Downstream(
         session::SectionSnapshot,

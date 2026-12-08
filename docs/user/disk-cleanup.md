@@ -1,6 +1,6 @@
 # Reusable disk cleanup
 
-`tools/maintenance/disk_cleanup.py` is a standalone **Linux, Python 3.10+, Git**
+`tools/maintenance/disk_cleanup.py` is a standalone **Linux, CPython 3.12–3.14, Git**
 tool. It has no MERLIN imports, third-party Python dependencies, network access
 or sibling-checkout requirement. You can copy this one file to another
 machine or repository. Run it as your ordinary development user, without sudo.

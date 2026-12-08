@@ -15,5 +15,5 @@ See [setup and usage](../../docs/user/python/README.md),
 Build with the repository's `tools/python/build_wheel.py` helper so complete
 locked dependency notices and embedded QAM/BCH notices accompany the wheel.
 
-The supported development verification target is Ubuntu 22.04 x86_64 / CPython
-3.10. Other targets are unverified. Artifacts are local and unpublished.
+The supported development verification target is Ubuntu 24.04 x86_64 / CPython
+3.12. Other targets are unverified. Artifacts are local and unpublished.
