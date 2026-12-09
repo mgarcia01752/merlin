@@ -7,6 +7,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import "../../../shared/components"
 import "../../../shared/presentation"
+import "../qam"
 
 WorkbenchDialog {
     id:dialog
@@ -41,7 +42,7 @@ WorkbenchDialog {
         return {observation:value,stageIndex:stage,pageOffset:offset,labels:labels,display:{
             summary:"Symbol: "+(value.symbol===null ? "—" : value.symbol)+" · "+(value.phase || "")+" · Captured: "+value.retained+" / "+value.total+" · Missing: "+(value.missing || 0),
             omitted:"Role-band display limit reached · omitted "+(value.graph || {}).omitted_bands,
-            page:value.available ? offset+"–"+(value.end-1) : ""
+            page:value.available && value.end > offset ? offset+"–"+(value.end-1) : ""
         }}
     }
 
@@ -49,21 +50,22 @@ WorkbenchDialog {
      * Query the original backend and admit the complete response/context pair.
      * @returns False preserves old science/display context and restores controls.
      */
-    function refresh() {
+    function refresh(order = observation.selected_order || 0) {
         const stage = stageIndex
         const offset = pageOffset
-        const value = JSON.parse(backend.stage(stage,offset))
+        const value = JSON.parse(stage === 4 && order ? backend.stage_for_order(stage,offset,order) : backend.stage(stage,offset))
         const labels = presentation.value ? presentation.value.labels : stageLabels()
-        if (!presentation.replace(stageCandidate(value,stage,offset,labels))) {
+        if (!presentation.replace(stageCandidate(value,stage,value.offset ?? offset,labels))) {
             if (presentation.value) {
                 stageIndex = presentation.value.stageIndex
                 pageOffset = presentation.value.pageOffset
             }
             return false
         }
+        pageOffset = presentation.value.pageOffset
         return true
     }
-    onOpened:{pageOffset=0;refresh()}
+    onOpened:{pageOffset=0;refresh(0)}
     title:"Transmitter · Stage Inspector"
     parent:Overlay.overlay;anchors.centerIn:parent
     width:Math.min(1000,parent ? parent.width-40 : 1000)
@@ -74,10 +76,15 @@ WorkbenchDialog {
         RowLayout {
             Layout.fillWidth:true
             Label { text:"Test Point";color:dialog.theme.text }
-            ComboBox { objectName:"txStageSelection";Layout.fillWidth:true;model:presentation.value ? presentation.value.labels : [];currentIndex:dialog.stageIndex;onActivated:function(index){dialog.stageIndex=index;dialog.pageOffset=0;dialog.refresh()} }
+            ComboBox { objectName:"txStageSelection";Layout.fillWidth:true;model:presentation.value ? presentation.value.labels : [];currentIndex:dialog.stageIndex;onActivated:function(index){dialog.stageIndex=index;dialog.pageOffset=0;dialog.refresh(0)} }
+            TxModulationPicker {
+                theme: dialog.theme
+                observation: dialog.stageIndex === 4 ? dialog.observation : ({})
+                onPicked: order => { dialog.pageOffset = 0; dialog.refresh(order) }
+            }
         }
         Label {objectName:"txStageRetention";visible:presentation.rejected;text:presentation.message;color:dialog.theme.statusAttention;Layout.fillWidth:true;wrapMode:Text.WordWrap}
-        Label { visible:dialog.observation.available;text:dialog.display.summary || "";color:dialog.theme.muted;Layout.fillWidth:true;wrapMode:Text.WordWrap }
+        Label { visible:dialog.observation.available;text:dialog.observation.selected_order ? qsTr("%1-QAM · %2 matching retained data cells").arg(dialog.observation.selected_order).arg(dialog.observation.retained) : dialog.display.summary || "";color:dialog.theme.muted;Layout.fillWidth:true;wrapMode:Text.WordWrap }
         Label { visible:!dialog.observation.available;text:dialog.observation.reason || "";color:dialog.theme.statusAttention;Layout.fillWidth:true;wrapMode:Text.WordWrap }
         TransmitterStageLegend {theme:dialog.theme;graph:dialog.observation.graph || ({});observation:dialog.observation;Layout.fillWidth:true}
         Label {visible:(dialog.observation.graph || {}).omitted_bands>0;text:dialog.display.omitted || "";color:dialog.theme.statusAttention;Layout.fillWidth:true;wrapMode:Text.WordWrap}

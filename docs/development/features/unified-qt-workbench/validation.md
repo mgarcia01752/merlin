@@ -5788,3 +5788,24 @@ The downstream workbench's existing [Start guard](../../../../apps/qt/src/downst
 Executed: `scripts/cargo-local.sh test --manifest-path apps/qt/Cargo.toml --locked lights_follow_exact_payload` — exit 0 — the native adapter preserved a maximum-width TX count and independent recovered count when zero bits were compared. It rejected wrong-direction, absent and cancelling runs and exposed paused or missing counters as inactive.
 
 Executed: `python3 tools/validation/qt_api_boundary.py --final` — exit 0 — zero direct Qt scientific dependencies and zero frozen legacy files.
+
+## Downstream TX data modulation
+
+[DS-TX-QAM-SELECT-01](../../checklist.md#task-ds-tx-qam-select-01) covers the
+mapped-cell Stage Inspector and the mapped/interleaved TX QAM Analyzer.
+
+| Executed check | Observation |
+| --- | --- |
+| Rust `api_full_loop_observations::transmit_cell_orders_follow_mixed_region_and_alternating_profiles` | One test passed. Two closed loops exercised 64-QAM and 1024-QAM in contiguous regions and on alternating carriers. Retained data-cell orders agreed with independently indexed physical and inverse-permuted reference ranks. |
+| Native Qt Rust `accepted_measurements_run_real_closed_loop_and_invalidate_views` | One test passed. Filtered counts and detail row indices matched the public report. The decision grid matched the selected order and plotted markers retained their data role. |
+| QML `Workbench::test_transmitter_stage_message_and_qam_navigation` | The selector switched orders, showed an empty retained selection, kept original row indices and hid the NCP legend for data-only samples. |
+| Installed Linux CPython 3.12 wheel, `PhysicalViewTests.test_actual_bin_power_and_typed_transmit_cells_match_retained_originals` | One test passed. Mapped and interleaved values and original coordinates matched their retained source; reported data orders belonged to the active profile. |
+
+The filter reads the immutable result. Subsequent selections reuse the same run.
+
+Executed: `qmltestrunner -input apps/qt/tests/tst_workbench.qml Workbench::test_transmitter_stage_message_and_qam_navigation` — exit 0 — 3 passed including setup and cleanup.
+
+The optimized desktop probe opened and rendered all four TX analyzer taps on
+the single-capture workbench. The mapped and interleaved views reported 4096-QAM.
+The probe continued into other instruments and stopped at its PRBS-RX
+compared-bit assertion. This run supplies TX rendering evidence only.

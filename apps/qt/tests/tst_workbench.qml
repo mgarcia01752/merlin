@@ -114,7 +114,17 @@ Pane {
         function cancel() { busy = false }
         function finish() { busy = false; resultAvailable = true; token = String(Number(token) + 1) }
         property bool stageCaptured: true
-        function stage(index,offset) { if (!stageCaptured) return JSON.stringify({available:false,points:[],rows:[],reason:"Use Start to capture TX stages",retained:0,end:0}); return JSON.stringify({graph:{kind:["bits","raster","bits","labels","constellation","sequence","physical","constellation","constellation"][index],points:[{x:0,y:0.2,value:1},{x:0.5,y:0.8,value:0},{x:1,y:0.2,value:1}],columns:64,rows:1,x_label:"Index",y_label:"Test boundary",first:"0",last:"127",extent:1.1},available:true,rows:[{index:offset,value:"1010"}],points:[{x:0.5,y:0.5,role:"data"},{x:0.6,y:0.6,role:"ncp"}],role_counts:{data:1,ncp:1},symbol:128,phase:"Observation",retained:4096,total:4096,offset:offset,end:Math.min(4096,offset+2048),iq_count:1,missing:0}) }
+        function stage(index,offset) { if (!stageCaptured) return JSON.stringify({available:false,points:[],rows:[],reason:"Use Start to capture TX stages",retained:0,end:0}); return JSON.stringify({data_orders:index===4 || index===5 ? [64,1024] : [],graph:{kind:["bits","raster","bits","labels","constellation","sequence","physical","constellation","constellation"][index],points:[{x:0,y:0.2,value:1},{x:0.5,y:0.8,value:0},{x:1,y:0.2,value:1}],columns:64,rows:1,x_label:"Index",y_label:"Test boundary",first:"0",last:"127",extent:1.1},available:true,rows:[{index:offset,value:"1010"}],points:[{x:0.5,y:0.5,role:"data"},{x:0.6,y:0.6,role:"ncp"}],role_counts:{data:1,ncp:1},symbol:128,phase:"Observation",retained:4096,total:4096,offset:offset,end:Math.min(4096,offset+2048),iq_count:1,missing:0}) }
+        function stage_for_order(index, offset, order) {
+            const view = JSON.parse(stage(index, offset))
+            const captured = order === 64
+            view.selected_order = order
+            view.points = captured ? [{index:17,x:0.5,y:0.5,role:"data"}] : []
+            view.rows = captured ? [{index:17,value:"sample"}] : []
+            view.retained = view.iq_count = view.end = view.rows.length
+            view.role_counts = {data:view.retained}
+            return JSON.stringify(view)
+        }
         function stage_previews() {
             return JSON.stringify([0,1,2,4,5,6].map(index => ({stage_index:index,observation:JSON.parse(stage(index,0))})))
         }
@@ -1220,6 +1230,14 @@ Pane {
             mouseClick(tx.stageRepeater.itemAt(3).tapButton)
             tryCompare(tx.stagePopup,"opened",true)
             compare(tx.stagePopup.stageIndex,4)
+            const dataQam = findChild(tx.stagePopup,"txDataQamOrder")
+            compare(dataQam.count,3)
+            compare(dataQam.textAt(1),"64-QAM")
+            dataQam.activated(1)
+            compare(tx.stagePopup.observation.rows[0].index,17)
+            dataQam.activated(2)
+            compare(tx.stagePopup.observation.retained,0)
+            compare(dataQam.currentIndex,2)
             closeWithX(tx.stagePopup)
             // Keep coverage of the reusable analyzer without a duplicate button.
             tx.qamPopup.openChecked()
@@ -1235,6 +1253,10 @@ Pane {
             compare(scatter.roleColor("ncp"),theme.qamNcp)
             verify(scatter.roleColor("data")!==scatter.roleColor("ncp"))
             theme.dark=true
+            const selector=findChild(tx.qamPopup,"txDataQamOrder")
+            selector.activated(1)
+            compare(tx.qamPopup.observation.selected_order,64)
+            compare(findChild(tx.qamPopup,"txQamNcpLegend").visible,false)
             const signal=findChild(tx.qamPopup,"txQamSignal")
             signal.currentIndex=2;signal.activated(2)
             compare(findChild(tx.qamPopup,"txQamLegend").visible,false)

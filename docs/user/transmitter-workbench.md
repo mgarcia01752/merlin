@@ -70,7 +70,14 @@ the workbench only reduces them for drawing and keeps missing readings explicit.
 
 ![Captured physical-bin power and carrier roles](../images/workbench/transmitter-physical-bins-dark.png)
 
-**Mapped I/Q** opens the transmitted constellation. Use the stage selector for
+**Mapped I/Q** opens the transmitted constellation. Choose **Data QAM** to isolate
+one loading from the selected profile. For example, a profile with 64-QAM and
+1024-QAM offers both choices whether it uses frequency spans or skip modulation.
+Each choice displays its own decision grid and only retained data cells with that
+loading. **All** restores the combined data and NCP view. A count of zero means
+the captured window has no matching data cells. Detail rows keep their original
+cell indices. The TX QAM Analyzer offers the same filter for mapped and
+interleaved cells. Use the stage selector for
 interleaved Data/NCP cells, PLC data or the PLC preamble. Data/NCP views include their combined cells and filler; they are not
 payload-only classifications. Missing interleaver history is not plotted as zero.
 The view shows up to2048 actual points and reports the available count.

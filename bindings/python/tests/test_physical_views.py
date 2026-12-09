@@ -84,6 +84,11 @@ class PhysicalViewTests(unittest.TestCase):
             self.assertEqual(cell_view['context'], raw['context'])
             self.assertEqual([cell['value'] for cell in cell_view['cells']], raw['data']['values'])
             self.assertEqual(cell_view['cells'][0]['cell_index'], 7)
+            self.assertTrue(cell_view['data_orders'])
+            for cell in cell_view['cells']:
+                if cell['data_order'] is not None:
+                    self.assertEqual(cell['role'], 'data')
+                    self.assertIn(cell['data_order'], cell_view['data_orders'])
             if stage == 'tx.cells.mapped':
                 for cell in cell_view['cells']:
                     self.assertEqual(cell['role'], cell_view['context']['transmit_cell_roles'][cell['cell_index']])

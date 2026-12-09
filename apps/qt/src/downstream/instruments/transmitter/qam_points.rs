@@ -10,6 +10,7 @@ use crate::shared::presentation::constants::{
 };
 use merlin::downstream::{
     FullLoopCellRole as TransmitCellRole, FullLoopResult, FullLoopStage as TestPointId,
+    FullLoopTransmitCells,
 };
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -22,19 +23,19 @@ use std::collections::BTreeMap;
 /// # Returns
 /// Roles parallel to retained values, or None for unavailable provenance. Absolute
 /// cell-rank alignment and first-symbol transport are owned by the Rust backend.
-pub(super) fn roles(
+pub(super) fn cells(
     result: &FullLoopResult,
     id: TestPointId,
     snapshot: &Snapshot,
-) -> Option<Vec<Option<TransmitCellRole>>> {
+) -> Option<FullLoopTransmitCells> {
     let observation = result.transmit_cells(id, 0, 0, 0).ok()?;
     if observation.element_start != snapshot.offset
         || observation.context.channel_symbol_index != snapshot.symbol
-        || observation.role_source == "unavailable"
+        || observation.cells.len() != snapshot.data["values"].as_array()?.len()
     {
         return None;
     }
-    Some(observation.cells.iter().map(|cell| cell.role).collect())
+    Some(observation)
 }
 
 fn role_name(role: Option<TransmitCellRole>, id: TestPointId) -> &'static str {
@@ -56,15 +57,15 @@ fn role_name(role: Option<TransmitCellRole>, id: TestPointId) -> &'static str {
 /// * `id` - Test point, distinguishing PLC from mixed payload/control cells.
 /// # Returns
 /// At most2048 points, unchanged I/Q, common scale and exact retained role counts.
-pub(super) fn scatter(
-    values: &[Value],
+pub(super) fn scatter<'a>(
+    values: impl IntoIterator<Item = (usize, &'a Value)>,
     offset: usize,
     roles: Option<&[Option<TransmitCellRole>]>,
     id: TestPointId,
 ) -> Value {
     let mut groups: BTreeMap<&str, Vec<(usize, [f64; 2])>> = BTreeMap::new();
     let mut extent = TX_CELL_VIEW_MIN_EXTENT;
-    for (index, value) in values.iter().enumerate() {
+    for (index, value) in values {
         let raw = if value.is_array() {
             value
         } else {
@@ -124,14 +125,24 @@ mod tests {
         values[9] = Value::Null;
         let mut labels = vec![Some(TransmitCellRole::Data); values.len()];
         labels[8191] = Some(TransmitCellRole::Ncp);
-        let view = scatter(&values, 0, Some(&labels), TestPointId::PayloadMapped);
+        let view = scatter(
+            values.iter().enumerate(),
+            0,
+            Some(&labels),
+            TestPointId::PayloadMapped,
+        );
         let points = view["points"].as_array().unwrap();
         assert_eq!(points.len(), 2048);
         assert_eq!(view["role_counts"]["ncp"], 1);
         assert!(points
             .iter()
             .any(|p| p["role"] == "ncp" && p["index"] == 8191));
-        let unknown = scatter(&values[..2], 0, None, TestPointId::PayloadMapped);
+        let unknown = scatter(
+            values[..2].iter().enumerate(),
+            0,
+            None,
+            TestPointId::PayloadMapped,
+        );
         assert_eq!(unknown["role_counts"]["unknown"], 2);
         assert!(unknown["role_counts"].get("data").is_none());
     }
@@ -145,7 +156,12 @@ mod tests {
             None,
             Some(TransmitCellRole::Data),
         ];
-        let view = scatter(&values, 37, Some(&roles), TestPointId::PayloadInterleaved);
+        let view = scatter(
+            values.iter().enumerate(),
+            37,
+            Some(&roles),
+            TestPointId::PayloadInterleaved,
+        );
         assert_eq!(view["iq_count"], 2);
         assert_eq!(view["role_counts"]["ncp"], 1);
         assert_eq!(view["role_counts"]["data"], 1);

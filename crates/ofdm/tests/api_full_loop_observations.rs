@@ -26,15 +26,23 @@ fn request_with_transmission(
     channel: ChannelConfiguration,
     settings: TransmissionSettings,
 ) -> FullLoopRequest {
+    request_with_profile(
+        receiver_mode,
+        channel,
+        settings,
+        &include_bytes!(
+            "../../../examples/measurements/downstream/single-channel/modulation_profile.json"
+        )[..],
+    )
+}
+fn request_with_profile(
+    receiver_mode: ReceiverMode,
+    channel: ChannelConfiguration,
+    settings: TransmissionSettings,
+    bytes: &[u8],
+) -> FullLoopRequest {
     let profile = Dpd::from_bytes(
-        &NamedCapture::new(
-            "profile",
-            include_bytes!(
-                "../../../examples/measurements/downstream/single-channel/modulation_profile.json"
-            )
-            .to_vec(),
-        )
-        .unwrap(),
+        &NamedCapture::new("profile", bytes.to_vec()).unwrap(),
         ProfileId::new(0).unwrap(),
     )
     .unwrap();
@@ -1786,4 +1794,94 @@ fn precancelled_performance_retains_profile_capacity_without_fabricated_received
     assert_eq!(performance.fec.total_codewords().value(), 0);
     assert!(performance.ber.is_none());
     assert!(performance.points[0].ideal_shannon_mer_db.is_some());
+}
+
+#[test]
+fn transmit_cell_orders_follow_mixed_region_and_alternating_profiles() {
+    use docsis_ofdm_fec::signal_processing::interleaving::FrequencyInterleaver;
+    use docsis_ofdm_fec::transmission::layout::{CarrierLayout, PhysicalCarrierRole};
+    let original = include_bytes!(
+        "../../../examples/measurements/downstream/single-channel/modulation_profile.json"
+    );
+    for alternating in [false, true] {
+        let mut capture: Value = serde_json::from_slice(original).unwrap();
+        let profile = capture["profiles"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|p| p["profile_id"] == 0)
+            .unwrap();
+        let schemes = profile["schemes"].as_array_mut().unwrap();
+        let index = schemes
+            .iter()
+            .position(|s| {
+                s["carrier_type"] == "data" && s["num_subcarriers"].as_u64().unwrap() > 10
+            })
+            .unwrap();
+        let count = schemes[index]["num_subcarriers"].as_u64().unwrap();
+        let template = schemes[index].clone();
+        let spans: Vec<_> = (0..count)
+            .map(|offset| {
+                let bits =
+                    if (alternating && offset % 2 == 0) || (!alternating && offset < count / 2) {
+                        6
+                    } else {
+                        10
+                    };
+                let mut span = template.clone();
+                let name = format!("qam_{}", 1 << bits);
+                span["modulation_order"] = json!(name);
+                span["constellation"] = json!(name);
+                span["modulation_order_code"] = json!(bits);
+                span["bit_loading"] = json!(bits);
+                span["num_subcarriers"] = json!(1);
+                span
+            })
+            .collect();
+        schemes.splice(index..=index, spans);
+        let result = request_with_profile(
+            ReceiverMode::SuppliedChannel,
+            ChannelConfiguration::new(ChannelConfigurationInput::default()).unwrap(),
+            TransmissionSettings::default(),
+            &serde_json::to_vec(&capture).unwrap(),
+        )
+        .with_observations(policy())
+        .unwrap()
+        .run(&FullLoopControl::new())
+        .unwrap();
+        let cfg = &result.report().settings;
+        let layout = CarrierLayout::new(&cfg.transmission, &cfg.layout).unwrap();
+        let physical: Vec<_> = layout
+            .static_roles()
+            .iter()
+            .zip(cfg.data_bit_loading.as_ref().unwrap())
+            .filter_map(|(role, bits)| (*role == PhysicalCarrierRole::Data).then_some(1u16 << bits))
+            .collect();
+        let permutation =
+            FrequencyInterleaver::new(cfg.transmission.subcarrier_spacing, physical.len()).unwrap();
+        for stage in [
+            FullLoopStage::PayloadMapped,
+            FullLoopStage::PayloadInterleaved,
+        ] {
+            let view = result.transmit_cells(stage, 0, 0, 0).unwrap();
+            assert!(view.data_orders.contains(&64) && view.data_orders.contains(&1024));
+            let expected = if stage == FullLoopStage::PayloadMapped {
+                permutation.deinterleave(&physical).unwrap()
+            } else {
+                physical.clone()
+            };
+            let mut seen = std::collections::BTreeSet::new();
+            for cell in view.cells {
+                if cell.role == Some(FullLoopCellRole::Data) && cell.value.is_some() {
+                    assert_eq!(cell.data_order, Some(expected[cell.cell_index]));
+                    seen.insert(expected[cell.cell_index]);
+                } else {
+                    assert_eq!(cell.data_order, None);
+                }
+            }
+            if stage == FullLoopStage::PayloadMapped {
+                assert!(seen.contains(&64) && seen.contains(&1024));
+            }
+        }
+    }
 }

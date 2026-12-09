@@ -69,6 +69,14 @@ pub mod bridge {
         /// At most64 rows and2048 scatter points, or explicit unavailability.
         #[qinvokable]
         fn stage(self: &TransmitterAnalyzer, stage: i32, offset: i32) -> QString;
+        /// Selects the run profile’s data constellation before paging or plotting.
+        #[qinvokable]
+        fn stage_for_order(
+            self: &TransmitterAnalyzer,
+            stage: i32,
+            offset: i32,
+            order: i32,
+        ) -> QString;
         /// Queries six bounded graphical test-point cards from retained results.
         /// # Returns
         /// Graph data and explicit missing states; no simulation is started.
@@ -180,6 +188,18 @@ impl bridge::TransmitterAnalyzer {
     pub fn stage(&self, stage: i32, offset: i32) -> QString {
         QString::from(
             crate::transmitter_instruments::stage(&self.rust().context, stage, offset).to_string(),
+        )
+    }
+    /// Returns the filtered scatter and detail page from the retained TX observation.
+    pub fn stage_for_order(&self, stage: i32, offset: i32, order: i32) -> QString {
+        QString::from(
+            crate::transmitter_instruments::stage_with_order(
+                &self.rust().context,
+                stage,
+                offset,
+                order,
+            )
+            .to_string(),
         )
     }
     /// Returns actual retained graphical previews without scientific recomputation.

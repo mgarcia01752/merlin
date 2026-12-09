@@ -56,6 +56,17 @@ const WAVE_NAMES: [&str; WAVE_STAGES.len()] =
 /// # Returns
 /// At most64 rows and2048 plotted cells, preserving nulls and original coordinates.
 pub(crate) fn stage(context: &Context, index: i32, offset: i32) -> Value {
+    stage_with_order(context, index, offset, 0)
+}
+
+/// Selects a single data constellation before limiting the retained plot and detail page.
+/// Zero preserves the aggregate view, including control cells.
+pub(crate) fn stage_with_order(
+    context: &Context,
+    index: i32,
+    offset: i32,
+    requested_order: i32,
+) -> Value {
     let get = || -> Result<Value, String> {
         let index = usize::try_from(index).map_err(|_| "Invalid TX stage.")?;
         let id = *STAGE_IDS.get(index).ok_or("Invalid TX stage.")?;
@@ -70,8 +81,29 @@ pub(crate) fn stage(context: &Context, index: i32, offset: i32) -> Value {
         let values = snapshot.data["values"]
             .as_array()
             .ok_or("No array captured for this stage.")?;
-        let offset = usize::try_from(offset).map_err(|_| "Invalid page offset.")?;
-        if offset >= values.len() {
+        let cells = super::qam_points::cells(result.backend(), id, snapshot);
+        let orders = cells
+            .as_ref()
+            .map_or(&[][..], |view| view.data_orders.as_slice());
+        let requested_order =
+            u16::try_from(requested_order).map_err(|_| "Invalid QAM modulation.")?;
+        let selected = orders.contains(&requested_order).then_some(requested_order);
+        let rows_matching = selected.map(|order| {
+            cells
+                .as_ref()
+                .into_iter()
+                .flat_map(|view| &view.cells)
+                .enumerate()
+                .filter_map(|(index, cell)| (cell.data_order == Some(order)).then_some(index))
+                .collect::<Vec<_>>()
+        });
+        let retained = rows_matching.as_ref().map_or(values.len(), Vec::len);
+        let offset = if requested_order != 0 && selected.is_none() {
+            0
+        } else {
+            usize::try_from(offset).map_err(|_| "Invalid page offset.")?
+        };
+        if offset >= retained && !(offset == 0 && retained == 0 && selected.is_some()) {
             return Err("Page is outside the captured data.".into());
         }
         let bits = matches!(
@@ -89,42 +121,75 @@ pub(crate) fn stage(context: &Context, index: i32, offset: i32) -> Value {
         } else {
             TX_INSPECTOR_ROWS * stride
         };
-        let end = (offset + page_size).min(values.len());
-        let rows: Vec<_> = values[offset..end]
-            .chunks(stride)
-            .enumerate()
-            .map(|(row, chunk)| {
-                let first = snapshot.offset + offset + row * stride;
-                let text = if bits {
-                    chunk.iter().map(|v| v.to_string()).collect::<String>()
-                } else {
-                    serde_json::to_string(&chunk[0]).unwrap_or_default()
-                };
-                json!({"index":first,"value":text})
-            })
-            .collect();
-        let roles = super::qam_points::roles(result.backend(), id, snapshot);
-        let scatter = super::qam_points::scatter(values, snapshot.offset, roles.as_deref(), id);
+        let end = (offset + page_size).min(retained);
+        let rows: Vec<_> = if let Some(indices) = &rows_matching {
+            indices[offset..end]
+                .iter()
+                .map(|&index| {
+                    json!({
+                        "index":snapshot.offset + index, "value":values[index].to_string()
+                    })
+                })
+                .collect()
+        } else {
+            values[offset..end]
+                .chunks(stride)
+                .enumerate()
+                .map(|(row, chunk)| {
+                    let first = snapshot.offset + offset + row * stride;
+                    let text = if bits {
+                        chunk.iter().map(|v| v.to_string()).collect::<String>()
+                    } else {
+                        serde_json::to_string(&chunk[0]).unwrap_or_default()
+                    };
+                    json!({"index":first,"value":text})
+                })
+                .collect()
+        };
+        let roles = cells
+            .as_ref()
+            .map(|view| view.cells.iter().map(|cell| cell.role).collect::<Vec<_>>());
+        let scatter = if let Some(indices) = &rows_matching {
+            super::qam_points::scatter(
+                indices.iter().map(|&index| (index, &values[index])),
+                snapshot.offset,
+                roles.as_deref(),
+                id,
+            )
+        } else {
+            super::qam_points::scatter(
+                values.iter().enumerate(),
+                snapshot.offset,
+                roles.as_deref(),
+                id,
+            )
+        };
         let levels = result.backend().transmit_qam_references(id, [], None);
         let grids = crate::shared::presentation::qam_grid::grids(
-            levels,
+            levels
+                .into_iter()
+                .filter(|(order, _)| selected.is_none_or(|wanted| *order == wanted)),
             scatter["extent"].as_f64().unwrap_or_default(),
             merlin::downstream::qam_display_segments,
         );
-        let graph = super::graphs::project(
-            id,
-            snapshot,
-            offset,
-            end,
-            result
-                .observations
-                .tx
-                .snapshots
-                .get(&TestPointId::PayloadMapped),
-            result.backend(),
-        );
+        let graph = if selected.is_some() {
+            json!({"kind":"constellation","x_label":"I","y_label":"Q"})
+        } else {
+            super::graphs::project(
+                id,
+                snapshot,
+                offset,
+                end,
+                result
+                    .observations
+                    .tx
+                    .snapshots
+                    .get(&TestPointId::PayloadMapped),
+                result.backend(),
+            )
+        };
         Ok(
-            json!({"graph":graph,"available":true,"name":NAMES[index],"tap":id,"rows":rows,"points":scatter["points"],"decision_grids":grids,"offset":offset,"end":end,"retained":values.len(),"total":snapshot.total,"symbol":snapshot.symbol,"phase":snapshot.phase,"extent":scatter["extent"],"iq_count":scatter["iq_count"],"role_counts":scatter["role_counts"],"missing":values.iter().filter(|v|v.is_null()).count(),"reason":""}),
+            json!({"data_orders":orders, "selected_order":selected, "snapshot_retained":values.len(),"graph":graph,"available":true,"name":NAMES[index],"tap":id,"rows":rows,"points":scatter["points"],"decision_grids":grids,"offset":offset,"end":end,"retained":retained,"total":snapshot.total,"symbol":snapshot.symbol,"phase":snapshot.phase,"extent":scatter["extent"],"iq_count":scatter["iq_count"],"role_counts":scatter["role_counts"],"missing":values.iter().filter(|v|v.is_null()).count(),"reason":""}),
         )
     };
     get().unwrap_or_else(|reason|json!({"available":false,"rows":[],"points":[],"reason":reason,"offset":0,"end":0,"retained":0}))

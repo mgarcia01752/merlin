@@ -464,6 +464,28 @@ fn accepted_measurements_run_real_closed_loop_and_invalidate_views() {
         .backend()
         .transmit_cells(merlin::downstream::FullLoopStage::PayloadMapped, 0, 0, 0)
         .unwrap();
+    assert!(!mapped_cells.data_orders.is_empty());
+    for order in &mapped_cells.data_orders {
+        let filtered =
+            crate::transmitter_instruments::stage_with_order(context, 4, 0, i32::from(*order));
+        let indices: Vec<_> = mapped_cells
+            .cells
+            .iter()
+            .filter(|cell| cell.data_order == Some(*order))
+            .map(|cell| cell.cell_index)
+            .collect();
+        assert_eq!(filtered["retained"], indices.len());
+        assert_eq!(filtered["decision_grids"][0]["order"], *order);
+        for (row, index) in filtered["rows"].as_array().unwrap().iter().zip(&indices) {
+            assert_eq!(row["index"], *index);
+        }
+        for point in filtered["points"].as_array().unwrap() {
+            assert_eq!(point["role"], "data");
+            assert!(indices
+                .binary_search(&(point["index"].as_u64().unwrap() as usize))
+                .is_ok());
+        }
+    }
     for point in mapped["points"].as_array().unwrap() {
         let index = point["index"].as_u64().unwrap() as usize;
         let cell = mapped_cells

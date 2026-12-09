@@ -223,3 +223,13 @@ Traceability: [architecture](../../architecture.md#unified-qt-public-api-boundar
 [requirements](../../requirements.md#req-uiu-16),
 [design](../../development/features/unified-qt-workbench/design.md#uiu-api-02-retained-test-point-ownership-unit)
 and [task](../../development/checklist.md#task-uiu-api-02).
+
+### Downstream transmit-cell modulation
+
+Rust and Python expose the same information through `FullLoopResult.transmit_cells`.
+For mapped or interleaved cells, `data_orders` lists the distinct configured
+data constellation sizes. Each retained cell includes its original `cell_index`.
+A populated `data_order` identifies the constellation used by a sampled data
+cell. Control cells, filler and cells without sufficient provenance have no
+data order. The profile may include an order absent from a retained window.
+See the [transmitter workbench](../transmitter-workbench.md) for the selector.

@@ -2714,16 +2714,15 @@ class FullLoopPlcMessage(TypedDict):
 
 
 class FullLoopTransmitCell(TypedDict):
-    """Original typed transport value; unknown role and unavailable delay history remain distinct."""
-
+    """Original transport cell and its proven data constellation, when available."""
     cell_index: int
     value: TransportCell | None
     role: TransmitCellRole | None
+    data_order: ConstellationOrder | None
 
 
 class FullLoopTransmitCells(TypedDict):
-    """Bounded original transmitted-cell window; role projection never changes producer state."""
-
+    """Bounded transmit-cell window with the active profile’s distinct data constellation orders."""
     stage: TestPointId
     retained_index: int
     context: ProbeContext
@@ -2731,6 +2730,7 @@ class FullLoopTransmitCells(TypedDict):
     total_elements: int
     retained_elements: int
     role_source: str
+    data_orders: list[ConstellationOrder]
     cells: list[FullLoopTransmitCell]
 
 

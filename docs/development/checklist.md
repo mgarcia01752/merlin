@@ -1261,6 +1261,16 @@ implementation. None earned graphical acceptance.
   Acceptance: Audit the full file inventory, reject swapped sums at compile time, and verify scientific, Rust, Python and Qt compatibility.
   Evidence: [Type ownership and validation](features/qam-mer/design.md#scientific-type-ownership).
 
+<a id="task-ds-tx-qam-select-01"></a>
+- [x] **DS-TX-QAM-SELECT-01** Select a data modulation in downstream TX constellation views.
+  Requirements: [REQ-DS-TX-QAM-SELECT-01](../requirements.md#req-ds-tx-qam-select-01).
+  Architecture: [Shared instruments](../architecture.md#unified-qt-shared-instruments).
+  Dependencies: [QAM-DECISION-GRID-01](#task-qam-decision-grid-01).
+  Implementation: [public TX cells](../../crates/ofdm/src/api/full_loop/transmit_cells.rs), [TX projection](../../apps/qt/src/downstream/instruments/transmitter/views.rs), [Stage Inspector](../../apps/qt/qml/downstream/instruments/stages/TransmitterStageDialog.qml) and [TX QAM Analyzer](../../apps/qt/qml/downstream/instruments/qam/TransmitterQamDialog.qml).
+  Tests: [mixed-order closed loops](../../crates/ofdm/tests/api_full_loop_observations.rs), [native adapter](../../apps/qt/src/downstream/simulation/closed_loop/tests.rs), [QML selectors](../../apps/qt/tests/tst_workbench.qml), [installed native Python](../../bindings/python/tests/test_physical_views.py).
+  Acceptance: verify both range and skip assignments, cell identity, isolation from NCP, matching geometry and empty retained selections.
+  Evidence: [TX data modulation acceptance](features/unified-qt-workbench/validation.md#downstream-tx-data-modulation).
+
 <a id="task-qam-decision-grid-01"></a>
 - [x] **QAM-DECISION-GRID-01** Display the selected nominal decision grid across all constellation analyzers.
   Requirements: [REQ-QAM-DECISION-GRID-01](../requirements.md#req-qam-decision-grid-01).

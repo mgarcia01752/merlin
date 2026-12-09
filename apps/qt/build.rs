@@ -210,6 +210,7 @@ fn main() {
                     "qml/downstream/transmitter/TransmitterGraphCard.qml",
                     "qml/downstream/instruments/qam/TransmitterQamDialog.qml",
                     "qml/downstream/instruments/qam/TransmitterScatter.qml",
+                    "qml/downstream/instruments/qam/TxModulationPicker.qml",
                     "qml/downstream/instruments/messages/TransmitterMessageDialog.qml",
                     "qml/shared/components/TlvTreeGrid.qml",
                     "qml/shared/components/ReceiverChip.qml",

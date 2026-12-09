@@ -13,4 +13,6 @@ mod tlv_fields;
 mod views;
 
 pub(crate) use messages::messages;
-pub(crate) use views::{spectrum, spectrum_state, spectrum_with_rbw, stage, stage_previews};
+pub(crate) use views::{
+    spectrum, spectrum_state, spectrum_with_rbw, stage, stage_previews, stage_with_order,
+};

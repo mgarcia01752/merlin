@@ -44,9 +44,10 @@ WorkbenchDialog {
      * Admit the complete response before changing its displayed signal context.
      * @returns False retains the previous response and restores the selector.
      */
-    function refresh() {
+    function refresh(order = observation.selected_order || 0) {
         const signal = signalIndex
-        const value = JSON.parse(backend.stage([4,5,7,8][signal],0))
+        const stage = [4,5,7,8][signal]
+        const value = JSON.parse(signal < 2 && order ? backend.stage_for_order(stage,0,order) : backend.stage(stage,0))
         const labels = presentation.value ? presentation.value.labels : signalLabels()
         if (!presentation.replace(qamCandidate(value,signal,labels))) {
             if (presentation.value) {
@@ -56,7 +57,7 @@ WorkbenchDialog {
         }
         return true
     }
-    onOpened:refresh()
+    onOpened:refresh(0)
     title:"QAM Analyzer · Transmitter"
     parent:Overlay.overlay;anchors.centerIn:parent
     width:(parent ? parent.width - 40 : 960)
@@ -65,7 +66,12 @@ WorkbenchDialog {
     contentItem:ColumnLayout {
         RowLayout {
             Label { text:"Signal";color:dialog.theme.text }
-            ComboBox { objectName:"txQamSignal";Layout.fillWidth:true;model:presentation.value ? presentation.value.labels : [];currentIndex:dialog.signalIndex;onActivated:function(index){dialog.signalIndex=index;dialog.refresh()} }
+            ComboBox { objectName:"txQamSignal";Layout.fillWidth:true;model:presentation.value ? presentation.value.labels : [];currentIndex:dialog.signalIndex;onActivated:function(index){dialog.signalIndex=index;dialog.refresh(0)} }
+            TxModulationPicker {
+                theme: dialog.theme
+                observation: dialog.displayedSignal < 2 ? dialog.observation : ({})
+                onPicked: order => dialog.refresh(order)
+            }
         }
         Label {objectName:"txQamRetention";visible:presentation.rejected;text:presentation.message;color:dialog.theme.statusAttention;Layout.fillWidth:true;wrapMode:Text.WordWrap}
         Label { visible:!dialog.observation.available;text:dialog.observation.reason || "No I/Q data";color:dialog.theme.statusAttention;Layout.fillWidth:true;wrapMode:Text.WordWrap }
@@ -74,12 +80,12 @@ WorkbenchDialog {
             visible: dialog.observation.available && dialog.displayedSignal < 2
             Layout.fillWidth: true; spacing: 18
             Label { objectName: "txQamDataLegend"; text: "■ Data"; color: dialog.theme.qamData }
-            Label { objectName: "txQamNcpLegend"; text: "● NCP"; color: dialog.theme.qamNcp }
+            Label { objectName: "txQamNcpLegend"; text: "● NCP"; color: dialog.theme.qamNcp; visible: !dialog.observation.selected_order }
             Label { text: "◆ Filler"; color: dialog.theme.qamFiller; visible: (dialog.observation.role_counts || {}).filler > 0 }
             Label { text: "■ Unclassified"; color: dialog.theme.qamUnknown; visible: (dialog.observation.role_counts || {}).unknown > 0 }
             Item { Layout.fillWidth: true }
         }
         TransmitterScatter { analyzer: true; objectName: "txQamScatter"; metricDetails: qsTr("Transmitter reference only"); theme:dialog.theme;observation:dialog.observation;Layout.fillWidth:true;Layout.fillHeight:true }
-        Label { visible:dialog.observation.available;text:presentation.value ? presentation.value.summary : "";color:dialog.theme.muted;Layout.fillWidth:true;wrapMode:Text.WordWrap }
+        Label { visible:dialog.observation.available;text:dialog.observation.selected_order ? qsTr("%1-QAM · %2 matching retained data cells").arg(dialog.observation.selected_order).arg(dialog.observation.iq_count) : presentation.value ? presentation.value.summary : "";color:dialog.theme.muted;Layout.fillWidth:true;wrapMode:Text.WordWrap }
     }
 }

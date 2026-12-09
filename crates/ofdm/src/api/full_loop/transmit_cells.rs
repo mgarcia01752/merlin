@@ -5,7 +5,13 @@
 //! Actual transport cells and retained TX packing provenance, independent of I/Q geometry.
 use super::*;
 use crate::simulation::payload::role_projection::first_symbol_roles;
+use crate::transmission::{
+    layout::{bit_loading::source_bit_loading, CarrierLayout, PhysicalCarrierRole},
+    settings::DATA_BITS_PER_CELL,
+};
+use crate::types::ofdm_modulation::ConstellationOrder;
 use serde::Serialize;
+use std::collections::BTreeSet;
 
 /// Original typed transport value; unknown role and unavailable delay history remain distinct.
 #[derive(Serialize)]
@@ -14,6 +20,8 @@ pub struct FullLoopTransmitCell {
     pub cell_index: usize,
     pub value: Option<FullLoopTransportCell>,
     pub role: Option<FullLoopCellRole>,
+    /// Active data constellation at this sampled rank, absent for control, filler or missing provenance.
+    pub data_order: Option<ConstellationOrder>,
 }
 /// Bounded original transmitted-cell window; role projection never changes producer state.
 #[derive(Serialize)]
@@ -26,6 +34,8 @@ pub struct FullLoopTransmitCells {
     pub total_elements: usize,
     pub retained_elements: usize,
     pub role_source: &'static str,
+    /// Distinct nonzero data constellation orders configured on eligible carriers in this run.
+    pub data_orders: Vec<ConstellationOrder>,
     pub cells: Vec<FullLoopTransmitCell>,
 }
 
@@ -123,19 +133,62 @@ impl FullLoopResult {
         } else {
             "unavailable"
         };
+        let settings = &self.report().settings;
+        let mut data_orders = BTreeSet::new();
+        let rank_bits = if let Some(physical) = &settings.data_bit_loading {
+            let layout = CarrierLayout::new(&settings.transmission, &settings.layout)?;
+            let mapped = source_bit_loading(&layout, physical)?;
+            data_orders.extend(
+                mapped
+                    .iter()
+                    .filter(|&&bits| bits > 0)
+                    .map(|bits| 1u16 << bits),
+            );
+            if stage == FullLoopStage::PayloadMapped {
+                Some(mapped)
+            } else {
+                // TX frequency interleaving restores physical reduced-carrier order.
+                Some(
+                    layout
+                        .static_roles()
+                        .iter()
+                        .zip(physical)
+                        .filter_map(|(role, bits)| {
+                            (*role == PhysicalCarrierRole::Data).then_some(*bits)
+                        })
+                        .collect(),
+                )
+            }
+        } else {
+            data_orders.insert(1u16 << DATA_BITS_PER_CELL);
+            None
+        };
         let cells = values[start..start + count]
             .iter()
             .enumerate()
             .map(|(offset, value)| {
                 let cell_index = first + offset;
+                let role = roles
+                    .as_ref()
+                    .and_then(|items| items.get(cell_index))
+                    .copied()
+                    .flatten();
+                let bits = match &rank_bits {
+                    Some(bits) => bits.get(cell_index).copied(),
+                    None => Some(DATA_BITS_PER_CELL),
+                };
+                let data_order = if role == Some(FullLoopCellRole::Data)
+                    && matches!(value, Some(FullLoopTransportCell::Sample(_)))
+                {
+                    bits.filter(|bits| *bits > 0).map(|bits| 1u16 << bits)
+                } else {
+                    None
+                };
                 FullLoopTransmitCell {
                     cell_index,
                     value: value.clone(),
-                    role: roles
-                        .as_ref()
-                        .and_then(|items| items.get(cell_index))
-                        .copied()
-                        .flatten(),
+                    role,
+                    data_order,
                 }
             })
             .collect();
@@ -147,6 +200,7 @@ impl FullLoopResult {
             total_elements: event.total_elements,
             retained_elements: values.len(),
             role_source,
+            data_orders: data_orders.into_iter().collect(),
             cells,
         })
     }
