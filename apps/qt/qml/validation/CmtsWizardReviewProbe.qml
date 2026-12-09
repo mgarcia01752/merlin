@@ -243,7 +243,33 @@ Timer {
                     if (!next.enabled || grid.count("exclusion") !== excluded ||
                         grid.count("data") + grid.count("plc") + grid.count("continuous_pilot") + excluded !== wizard.checkedBands.grid.sample_count)
                         throw new Error("Incorrect checked allocation for 425–450 MHz: " + JSON.stringify(grid.counts));
-                    if (!scenario.endsWith("-bands")) {
+                    if (scenario.endsWith("-bands")) {
+                        const advanced = Actions.popupItem(wizard, "cmtsAdvancedPilots");
+                        advanced.checked = true;
+                        const individual = Actions.popupItem(wizard, "cmtsIndividualCarriers");
+                        if (Actions.item(individual, "cmtsBandRow0"))
+                            throw new Error("Individual exclusion controls appeared before Add");
+                        Actions.click(Actions.item(individual, "cmtsAddRecord"), "Add");
+                        // Extend the checked band by one carrier on the current physical grid.
+                        individual.update(0, "start_hz", wizard.design.exclusions[0].end_hz);
+                        const row = Actions.item(individual, "cmtsBandRow0");
+                        const units = row.unitPicker;
+                        if (!units.visible || units.parent !== row || units.currentText !== "MHz")
+                            throw new Error("Carrier center and display unit must share one row");
+                        const hz = wizard.design.excluded_centers_hz[0];
+                        for (const unit of ["Hz", "kHz", "MHz"]) {
+                            units.currentIndex = units.find(unit);
+                            if (units.parse(units.display(hz)) !== hz || wizard.design.excluded_centers_hz[0] !== hz)
+                                throw new Error("Changing display units changed the carrier center");
+                        }
+                        const density = Actions.popupItem(wizard, "cmtsPilotDensity");
+                        const label = Actions.item(density, "parameterHelpLabel");
+                        if (!label.ToolTip.text.includes("190 MHz") || density.editor.ToolTip.text !== label.ToolTip.text)
+                            throw new Error("Both the density label and value must explain the reference span");
+                        passCheck();
+                        if (!next.enabled || grid.count("exclusion") !== excluded + 1)
+                            throw new Error("Checked allocation must include the individual excluded carrier");
+                    } else {
                         const checked = JSON.stringify(wizard.checkedBands);
                         Actions.click(Actions.item(editor, "cmtsAddRecord"), "Add");
                         wizard.setDesign("exclusions", []);

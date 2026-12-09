@@ -45,6 +45,7 @@ See the [workbench](workbench.md), [source editor](source-input.md) and
 | Baseband | A frequency representation centered around zero, before RF upconversion. |
 | Cell | One modulation value associated with a subcarrier during one OFDM symbol. Cells are reordered by interleaving. A data cell holds one QAM symbol; it is not an entire OFDM symbol or a codeword. |
 | Complex baseband | Baseband represented as I/Q. It retains phase and distinguishes positive and negative frequency offsets. “Complex” describes the representation, not another frequency band. |
+| Continuous pilot density (*M*) | Target number of additional fixed pilot carriers per 190 MHz of downstream OFDM span. The wizard defaults to 48 and accepts 48–120. The checked total also counts eight predefined pilots near the PLC. [CMTS wizard](workbench-configuration.md) |
 | Cyclic prefix (CP) | A cyclic extension preceding the useful symbol interval, helping accommodate delayed channel energy. |
 | FFT / IFFT | Fast Fourier Transform / inverse FFT. The receiver converts time samples to subcarrier values; the transmitter performs the inverse operation. |
 | Flat guard time | In MERLIN's timing panel, the cyclic-prefix interval remaining after the configured roll-off interval. It is an ideal timing budget, not guaranteed echo protection. |

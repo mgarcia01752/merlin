@@ -37,11 +37,11 @@ ColumnLayout {
     }
     RowLayout {
         Label {
-            visible: !editor.interval
+            visible: editor.mixed
             Layout.fillWidth: true
             color: theme.muted
-            text: editor.individual ? qsTr("Carrier center") : qsTr("First center     End, exclusive")
-            ToolTip.text: editor.individual ? qsTr("Exclude this physical carrier center.") : qsTr("Include the first carrier center and stop before the end frequency.")
+            text: qsTr("First center     End, exclusive")
+            ToolTip.text: qsTr("Include the first carrier center and stop before the end frequency.")
             ToolTip.visible: frequencyHover.hovered
             ToolTip.delay: editor.theme.tooltipDelayMs
             HoverHandler { id: frequencyHover }
@@ -55,8 +55,14 @@ ColumnLayout {
             ToolTip.delay: editor.theme.tooltipDelayMs
             HoverHandler { id: modulationHover }
         }
+        Label {
+            visible: editor.individual
+            Layout.fillWidth: true
+            color: editor.theme.text
+            text: qsTr("Individual excluded carriers")
+        }
         Item { visible: editor.interval; Layout.fillWidth: true }
-        FrequencyUnitPicker { visible: !editor.interval; theme: editor.theme; id: bandUnit; parameter: qsTr("Carrier frequencies") }
+        FrequencyUnitPicker { visible: editor.mixed; theme: editor.theme; id: bandUnit; parameter: qsTr("Carrier frequencies") }
         WorkbenchActionButton {
             theme: editor.theme
             objectName: "cmtsAddRecord"
@@ -83,10 +89,10 @@ ColumnLayout {
             readonly property var record: editor.records[index]
             readonly property var band: editor.mixed ? record.band : record
             objectName: "cmtsBandRow" + index
-            readonly property var unitPicker: editor.interval ? intervalUnit : bandUnit
+            readonly property var unitPicker: editor.mixed ? bandUnit : rowUnit
             Label {
-                visible: editor.interval
-                text: qsTr("First center")
+                visible: !editor.mixed
+                text: editor.individual ? qsTr("Carrier center") : qsTr("First center")
                 color: editor.theme.text
                 ToolTip.text: first.Accessible.description
                 ToolTip.visible: firstHover.hovered
@@ -98,7 +104,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 Layout.minimumWidth: 70
                 Accessible.name: qsTr("First carrier center in %1").arg(row.unitPicker.currentText)
-                Accessible.description: qsTr("The first carrier center is included in this allocation.")
+                Accessible.description: editor.individual ? qsTr("Exclude the carrier at this frequency.") : qsTr("The first carrier center is included in this allocation.")
                 ToolTip.text: Accessible.description
                 ToolTip.visible: hovered || (activeFocus && (focusReason === Qt.TabFocusReason || focusReason === Qt.BacktabFocusReason))
                 ToolTip.delay: editor.theme.tooltipDelayMs
@@ -140,10 +146,10 @@ ColumnLayout {
                 onTextEdited: editor.update(row.index, "end_hz", row.unitPicker.parse(text))
             }
             FrequencyUnitPicker {
-                id: intervalUnit
+                id: rowUnit
                 theme: editor.theme
-                visible: editor.interval
-                parameter: qsTr("Exclusion band frequencies")
+                visible: !editor.mixed
+                parameter: editor.individual ? qsTr("Carrier center") : qsTr("Exclusion band frequencies")
             }
             ComboBox {
                 objectName: "cmtsSpanModulation"

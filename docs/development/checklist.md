@@ -4701,7 +4701,8 @@ The reviewed source/API plan does not establish implementation acceptance.
   Tests: [native transaction and persistence](../../apps/qt/src/bridge/workbench_file/cmts_tests.rs) and [wizard review](../../apps/qt/qml/validation/CmtsWizardReviewProbe.qml).
   Acceptance: exercise every page, unchanged draft on rejection, default TX admission,
   invalid addresses, all profile descriptors, and preserved measured or saved identity. Verify direct first-page navigation, silent success, Check after edits, on-demand exclusion rows, red spans and role counts retained through edits and failures until Check succeeds.
-  Evidence: [verification](features/downstream-cmts-wizard/design.md#step-validation-and-transmitter-admission).
+  Revision: 2026-12-09. Verify individual carrier rows retain exact Hz across display-unit changes and expose density help on the label and field.
+  Evidence: [advanced pilot controls](features/downstream-cmts-wizard/design.md#advanced-pilot-controls) and [verification](features/downstream-cmts-wizard/design.md#step-validation-and-transmitter-admission).
 
 <a id="task-ds-cmts-wiz-01"></a>
 - [x] **DS-CMTS-WIZ-01** Build and validate the downstream CMTS configuration wizard.

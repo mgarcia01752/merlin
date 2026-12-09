@@ -840,6 +840,7 @@ WorkbenchDialog {
             }
             CheckBox {
                 id: advanced
+                objectName: "cmtsAdvancedPilots"
                 text: qsTr("Advanced carrier and pilot settings")
                 ToolTip.text: qsTr("Show individual carrier exclusions and the additional continuous pilot density.")
                 ToolTip.visible: hovered || visualFocus
@@ -849,6 +850,7 @@ WorkbenchDialog {
             }
             CmtsBandEditor {
                 visible: advanced.checked
+                objectName: "cmtsIndividualCarriers"
                 theme: wizard.theme
                 individual: true
                 records: design.excluded_centers_hz || []
@@ -858,8 +860,9 @@ WorkbenchDialog {
             }
             Field {
                 visible: advanced.checked
+                objectName: "cmtsPilotDensity"
                 parameter: qsTr("Continuous pilot density")
-                parameterHelp: qsTr("Controls the automatic placement of additional continuous pilots. These known reference carriers are reserved from data loading.")
+                parameterHelp: qsTr("A continuous pilot is a fixed carrier that transmits a known reference every OFDM symbol. Density M sets the target number of additional pilots per 190 MHz (48–120, default 48). The total also includes eight predefined pilots around the PLC.")
                 current: String(design.pilot_density ?? choices.default_pilot_density)
                 onEdited: s => setDesign("pilot_density", integer(s) ?? -1)
             }

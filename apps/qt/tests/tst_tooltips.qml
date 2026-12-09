@@ -6,6 +6,7 @@ import QtQuick
 import QtQuick.Controls
 import QtTest
 import "fixtures"
+import "../qml/downstream/configuration/cmts"
 import "../qml/shared/theme"
 import "../qml/shared/components"
 
@@ -45,6 +46,17 @@ Pane {
         unitEditor: FrequencyUnitPicker { id: units; theme: windowTheme; parameter: frequency.parameter }
         Label { text: units.display(410987500) }
     }
+    Component {
+        id: individualCarrierEditor
+        CmtsBandEditor {
+            theme: window.windowTheme
+            individual: true
+            records: []
+            firstHz: 410987500
+            spacingHz: 25000
+            onChanged: values => records = values
+        }
+    }
     readonly property var windowTheme: theme
     TestCase {
         name: "TooltipTiming"
@@ -83,6 +95,27 @@ Pane {
             }
             compare(units.parse(""), null)
             compare(units.parse("410.9875000"), centerHz)
+        }
+        function test_individual_carriers_have_independent_inline_units() {
+            const editor = createTemporaryObject(individualCarrierEditor, window.contentItem, {width: 580})
+            verify(editor)
+            verify(!findChild(editor, "cmtsBandRow0"))
+            const add = findChild(editor, "cmtsAddRecord")
+            mouseClick(add)
+            const first = findChild(editor, "cmtsBandRow0")
+            verify(first)
+            compare(first.unitPicker.parent, first)
+            compare(first.unitPicker.currentText, "MHz")
+            mouseClick(add)
+            const second = findChild(editor, "cmtsBandRow1")
+            verify(second)
+            compare(second.unitPicker.parent, second)
+            compare(second.unitPicker.currentText, "MHz")
+            const firstUnits = findChild(editor, "cmtsBandRow0").unitPicker
+            firstUnits.currentIndex = firstUnits.find("kHz")
+            compare(second.unitPicker.currentText, "MHz")
+            compare(firstUnits.display(editor.records[0]), "410987.5")
+            compare(editor.records[1], editor.firstHz)
         }
         function test_parameter_label_hover() {
             const label = findChild(frequency, "parameterHelpLabel")

@@ -256,3 +256,13 @@ Executed: `python -I -m unittest discover -s bindings/python/tests -p test_names
 Executed: `python apps/qt/tests/cmts_wizard_review.py BINARY OUTPUT --source-qml` — exit 0 — the native Linux wizard saved and reopened eight profiles. The exported PNM matched the embedded bytes. The saved 490–520 MHz span retained MainModulation of 1024-QAM and SkipModulation of 64-QAM. A separate native run exercised Cancel and Apply on the channel-wide assignment. The [1600×900 capture](../../../images/workbench/cmts-wizard-skip-modulation.png) shows the actual two-field editor. These runs used the debug executable and checkout QML on X11.
 
 Executed: `apps/qt/target/release/merlin-qt --execution-review cmts-wizard-dark-skip PNG` — exit 0 — the rebuilt optimized application rendered the pictured popup with the checked-page navigation changes integrated. The full cmts-wizard-dark-apply run passed through Apply and reopened the accepted design.
+
+### Advanced pilot controls
+
+[DS-CMTS-WIZ-02](../../checklist.md#task-ds-cmts-wiz-02) covers the advanced editor on step 5 under [REQ-DS-CMTS-WIZ-02](../../../requirements.md#req-ds-cmts-wiz-02). Each added individual carrier has its own display-unit selector alongside its frequency. Changing that unit preserves the stored integer Hz. Both the continuous pilot density label and editor expose the same help, including the reference bandwidth, permitted range and treatment of the eight predefined pilots. Rust owns placement and the checked totals. [User guide](../../../user/workbench-configuration.md)
+
+Executed: `qmltestrunner -input apps/qt/tests/tst_tooltips.qml` — exit 0 — all seven checks passed in Qt 6.8.3. Two individual entries had separate inline unit controls and retained exact Hz. Real pointer hover exercised the shared parameter-label tooltip.
+
+Executed: `merlin-qt --execution-review cmts-wizard-dark-bands PNG --review-source-qml` and the light equivalent — exit 0 — the native wizard checked a 425–450 MHz exclusion plus the 450 MHz carrier on the 25 and 50 kHz grids. It verified exact frequency through Hz, kHz and MHz, both tooltip bindings and the Rust allocation counts (1,001 and 501 excluded carriers). The [1600×900 dark capture](../../../images/workbench/cmts-wizard-pilot-allocation.png) and 960×640 light capture showed the carrier center, value, unit and Remove action on one row.
+
+Executed: `scripts/qt-desktop.sh build` and both wizard probes against the embedded release QML — exit 0 — the optimized Linux desktop build passed the same dark and light scenarios.
