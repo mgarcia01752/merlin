@@ -17,11 +17,15 @@ use crate::{
 };
 use serde::{Deserialize, Serialize};
 mod bands;
+mod planning;
+pub use planning::{ProfileBandwidth, ProfileLoadingBandwidth};
 
 /// One MHz expressed in the integer-Hz admission domain.
 pub const HZ_PER_MHZ: FrequencyHz = 1_000_000;
 const NOMINAL_TAPER_PER_EDGE_HZ: FrequencyHz = HZ_PER_MHZ;
 const DEFAULT_BIN_ZERO_HZ: FrequencyHz = 400 * HZ_PER_MHZ;
+/// Maximum independently editable downstream modulation profiles on one wizard channel.
+pub const MAX_CMTS_PROFILES: usize = 8;
 const MAX_PROFILE_SPANS: usize = 128;
 const MAX_SPAN_LABEL_BYTES: usize = 128;
 
@@ -75,7 +79,18 @@ pub enum CmtsSetting {
     TimeInterleaverDepth,
 }
 
-/// Editable design inputs for one synthetic downstream profile; timing is owned by TransmissionSettings.
+/// Alternate modulation loading on the same CMTS channel, with per-profile field provenance.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CmtsProfile {
+    pub profile_id: EncodedProfileId,
+    pub base: DataModulation,
+    pub spans: Vec<ModulationSpan>,
+    #[serde(default)]
+    pub origins: std::collections::BTreeMap<CmtsSetting, SettingOrigin>,
+}
+
+/// Editable downstream channel and its selected and alternate modulation profiles.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CmtsDesign {
@@ -93,6 +108,9 @@ pub struct CmtsDesign {
     pub excluded_centers_hz: Vec<FrequencyHz>,
     pub base: DataModulation,
     pub spans: Vec<ModulationSpan>,
+    /// Other editable profiles sharing the channel geometry; older designs contain just the selected profile.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub other_profiles: Vec<CmtsProfile>,
     /// Omitted selects the standard generator's default density.
     #[serde(default)]
     pub pilot_density: Option<u8>,
@@ -115,6 +133,7 @@ impl Default for CmtsDesign {
             excluded_centers_hz: vec![],
             base: DataModulation::Qam256,
             spans: vec![],
+            other_profiles: vec![],
             pilot_density: None,
             origins: Default::default(),
         }
@@ -133,6 +152,7 @@ pub struct DesignedChannel {
 /// Enumerated values supported by the downstream manual editor.
 #[derive(Serialize)]
 pub struct CmtsChoices {
+    pub maximum_profiles: usize,
     pub bandwidth_hz: Vec<FrequencyHz>,
     pub spacings: [SubcarrierSpacing; 2],
     pub cyclic_prefix: Vec<u16>,
@@ -154,10 +174,74 @@ impl CmtsDesign {
         serde_json::from_slice(bytes).map_err(|e| invalid(e.to_string()))
     }
 
+    /// Builds every selected and alternate DPD in stable profile-ID order on this channel.
+    pub fn build_profiles(&self, settings: &TransmissionSettings) -> ApiResult<Vec<Dpd>> {
+        self.validate_profile_ids()?;
+        let mut current = self.clone();
+        current.other_profiles.clear();
+        let mut profiles = vec![current.build(settings)?.dpd];
+        for alternate in &self.other_profiles {
+            current.profile_id = alternate.profile_id;
+            current.base = alternate.base;
+            current.spans.clone_from(&alternate.spans);
+            profiles.push(current.build(settings)?.dpd);
+        }
+        profiles.sort_unstable_by_key(|dpd| dpd.profile_id().value());
+        Ok(profiles)
+    }
+
+    /// Selects an existing profile while preserving all channel settings and per-profile origins.
+    pub fn select_profile(&mut self, id: EncodedProfileId) -> ApiResult<()> {
+        self.validate_profile_ids()?;
+        if self.profile_id == id {
+            return Ok(());
+        }
+        let profile = self
+            .other_profiles
+            .iter_mut()
+            .find(|profile| profile.profile_id == id)
+            .ok_or_else(|| invalid("The requested profile is absent from this CMTS design."))?;
+        std::mem::swap(&mut self.profile_id, &mut profile.profile_id);
+        std::mem::swap(&mut self.base, &mut profile.base);
+        std::mem::swap(&mut self.spans, &mut profile.spans);
+        for field in [
+            CmtsSetting::ProfileId,
+            CmtsSetting::Base,
+            CmtsSetting::Spans,
+        ] {
+            let alternate = profile.origins.remove(&field);
+            if let Some(origin) = self.origins.remove(&field) {
+                profile.origins.insert(field, origin);
+            }
+            if let Some(origin) = alternate {
+                self.origins.insert(field, origin);
+            }
+        }
+        Ok(())
+    }
+
+    fn validate_profile_ids(&self) -> ApiResult<()> {
+        if self.other_profiles.len() >= MAX_CMTS_PROFILES {
+            return Err(invalid(
+                "A channel can contain up to eight manual profiles.",
+            ));
+        }
+        let mut ids = std::collections::BTreeSet::from([self.profile_id]);
+        for profile in &self.other_profiles {
+            if !ids.insert(profile.profile_id) {
+                return Err(invalid(
+                    "Each modulation profile needs a distinct profile ID.",
+                ));
+            }
+        }
+        Ok(())
+    }
+
     /// Returns operational choices for the selected downstream numerology.
     pub fn choices(spacing: SubcarrierSpacing) -> CmtsChoices {
         use DataModulation::*;
         CmtsChoices {
+            maximum_profiles: MAX_CMTS_PROFILES,
             bandwidth_hz: (MIN_CHANNEL_BANDWIDTH_HZ..=MAX_CHANNEL_BANDWIDTH_HZ)
                 .step_by(CHANNEL_BANDWIDTH_STEP_HZ as usize)
                 .collect(),
@@ -231,6 +315,7 @@ impl CmtsDesign {
 
     /// Creates an operational OCD and data-only DPD without executing a simulation.
     pub fn build(&self, settings: &TransmissionSettings) -> ApiResult<DesignedChannel> {
+        self.validate_profile_ids()?;
         settings.validate()?;
         let grid = self.grid(settings)?;
         if settings.roll_off_samples == 0 {

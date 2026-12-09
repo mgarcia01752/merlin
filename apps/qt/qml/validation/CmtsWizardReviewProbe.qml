@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 import QtQuick
+import QtQuick.Controls
 import "NativeReviewControls.js" as Actions
 
 // Render the live wizard, traverse its seven pages, commit once and reopen the accepted design.
@@ -20,6 +21,7 @@ Timer {
     property bool diskReopened: false
     property string blankIdentity: ""
     property bool backChecked: false
+    property bool profilesChecked: false
     property int attempts: 0
     interval: 180
     repeat: true
@@ -44,6 +46,11 @@ Timer {
             Qt.exit(saved ? 0 : 1);
         }))
             throw new Error("Could not capture wizard page");
+    }
+    function verifyGeometry(firstHz, lastHz, count, bins) {
+        const data = Actions.popupItem(wizard, "cmtsLiveGeometry").geometry;
+        if (data.lower_hz !== firstHz || data.upper_hz !== lastHz || data.grid?.sample_count !== count || data.fft !== bins)
+            throw new Error("Live channel statistics differ from the expected physical grid");
     }
     function checkUnits(name, expectedHz) {
         const field = Actions.popupItem(wizard, name);
@@ -109,12 +116,64 @@ Timer {
                     checkUnits("cmtsCarrierZero", wizard.design.zero_hz);
                     checkUnits("cmtsBandwidth", wizard.settings.occupied_bandwidth_hz);
                     checkUnits("cmtsSpacing", Number(wizard.settings.subcarrier_spacing));
+                    const spacing = Actions.popupItem(wizard, "cmtsSpacing").editor;
+                    const bandwidth = Actions.popupItem(wizard, "cmtsBandwidth").editor;
+                    Actions.select(spacing, spacing.find("50"));
+                    verifyGeometry(407400000, 597350000, 3800, 4096);
+                    Actions.select(bandwidth, bandwidth.find("96"));
+                    verifyGeometry(407400000, 501350000, 1880, 4096);
+                    const origin = Actions.popupItem(wizard, "cmtsCarrierZero").editor;
+                    origin.text = "";
+                    origin.textEdited();
+                    if (wizard.coordinates.grid || mainWindow.workbenchErrorPopup.visible)
+                        throw new Error("Incomplete RF input retained stale geometry or raised a popup");
+                    origin.text = "401";
+                    origin.textEdited();
+                    verifyGeometry(408400000, 502350000, 1880, 4096);
+                    origin.text = "400";
+                    origin.textEdited();
+                    Actions.select(bandwidth, bandwidth.find("192"));
+                    if (theme.dark) {
+                        Actions.select(spacing, spacing.find("25"));
+                        verifyGeometry(407400000, 597375000, 7600, 8192);
+                    }
                 }
-                if (wizard.step === 1 && !theme.dark)
-                    wizard.setSetting("subcarrier_spacing", "50000");
-                if (wizard.step === 2 && !theme.dark) {
-                    wizard.setDesign("plc_reference", "group_center");
-                    wizard.setDesign("plc_hz", wizard.coordinates.center_hz);
+                if (wizard.step === 2) {
+                    const reference = Actions.popupItem(wizard, "cmtsPlcReference").editor;
+                    Actions.select(reference, 0);
+                    const firstHz = wizard.coordinates.first_hz;
+                    const groupHz = theme.dark ? 410987500 : 410975000;
+                    wizard.setDesign("plc_hz", firstHz);
+                    Actions.select(reference, 1);
+                    if (wizard.design.plc_hz !== groupHz || wizard.coordinates.first_hz !== firstHz)
+                        throw new Error("Changing to the group center moved the PLC");
+                    Actions.select(reference, 0);
+                    if (wizard.design.plc_hz !== firstHz || wizard.coordinates.center_hz !== groupHz)
+                        throw new Error("Changing back moved the PLC");
+                    if (!backChecked) {
+                        wizard.setDesign("plc_hz", 450000000);
+                        Actions.click(Actions.popupItem(wizard, "cmtsNext"), "Next");
+                        const warning = wizard.placementPopup;
+                        if (wizard.step !== 2 || !warning.visible || warning.nearestHz !== 449800000 ||
+                            !warning.diagnostic.includes("First PLC carrier center: 450 MHz") ||
+                            !warning.diagnostic.includes("447.2 MHz") || !warning.diagnostic.includes("1 MHz") ||
+                            warning.diagnostic.includes("InvalidInput"))
+                            throw new Error("Incorrect placement warning: " + warning.diagnostic);
+                        if (scenario.endsWith("-warning")) {
+                            stage = "pageReady";
+                            return;
+                        }
+                        Actions.click(Actions.popupItem(warning, "cmtsKeepEditing"), "Keep editing");
+                        if (wizard.design.plc_hz !== 450000000)
+                            throw new Error("Dismissed correction changed the draft");
+                        Actions.click(Actions.popupItem(wizard, "cmtsNext"), "Next");
+                        Actions.click(Actions.popupItem(warning, "cmtsUseNearest"), "Use nearest");
+                        if (wizard.design.plc_hz !== 449800000 || wizard.step !== 2)
+                            throw new Error("Nearest placement was not staged for review");
+                    }
+                    wizard.setDesign("plc_hz", firstHz);
+                    if (!theme.dark)
+                        Actions.select(reference, 1);
                 }
                 if (wizard.step === 3) {
                     const graph = Actions.popupItem(wizard, "cmtsEchoBudget");
@@ -126,6 +185,7 @@ Timer {
                     wizard.setSetting("roll_off_samples", 128);
                 }
                 if ((wizard.step === 1 && scenario.endsWith("-channel")) ||
+                    (wizard.step === 2 && scenario.endsWith("-plc")) ||
                     (wizard.step === 3 && scenario.endsWith("-timing")) ||
                     (wizard.step === 4 && scenario.endsWith("-bands"))) {
                     stage = "pageReady";
@@ -138,7 +198,33 @@ Timer {
                         throw new Error("Back lost the PLC page");
                     return;
                 }
+                if (wizard.step === 5 && !profilesChecked) {
+                    if (Actions.popupItem(wizard, "cmtsProfileSpans").visible)
+                        throw new Error("Uniform loading unexpectedly offers frequency spans");
+                    const picker = Actions.popupItem(wizard, "cmtsProfilePicker");
+                    const add = Actions.popupItem(wizard, "cmtsAddProfile");
+                    for (let id = 1; id < 8; ++id) {
+                        Actions.click(add, "Add profile");
+                        if (wizard.design.profile_id !== id)
+                            throw new Error("Incorrect new profile ID");
+                        wizard.setDesign("base", "Qam64");
+                    }
+                    if (add.enabled || picker.count !== 8)
+                        throw new Error("Wizard catalog limit is incorrect");
+                    Actions.click(Actions.popupItem(wizard, "cmtsRemoveProfile"), "Remove profile");
+                    if (picker.count !== 7 || !add.enabled)
+                        throw new Error("Remove profile did not free a catalog slot");
+                    Actions.click(add, "Add profile");
+                    const original = picker.find("Profile 0");
+                    Actions.select(picker, original);
+                    if (wizard.design.base !== "Qam256" || wizard.design.other_profiles.length !== 7)
+                        throw new Error("Selecting a profile lost its own loading");
+                    profilesChecked = true;
+                }
                 if (wizard.step === 5 && theme.dark) {
+                    Actions.select(Actions.popupItem(wizard, "cmtsAssignment").editor, 1);
+                    if (!Actions.popupItem(wizard, "cmtsProfileSpans").visible)
+                        throw new Error("Frequency span editing is unavailable");
                     wizard.setDesign("spans", [
                         {
                             label: "Upper data band",
@@ -149,6 +235,10 @@ Timer {
                             }
                         }
                     ]);
+                }
+                if (wizard.step === 5 && scenario.endsWith("-profile")) {
+                    stage = "profileReady";
+                    return;
                 }
                 if (wizard.step < 6) {
                     Actions.click(Actions.popupItem(wizard, "cmtsNext"), "Next");
@@ -166,6 +256,11 @@ Timer {
                 }
                 wizard.detailPopup.reject();
                 stage = "capture";
+            } else if (stage === "profileReady") {
+                const totals = Actions.popupItem(wizard, "cmtsBandwidthSummary");
+                if (totals.rows[2][1] === "—")
+                    return;
+                savePage();
             } else if (stage === "pageReady") {
                 savePage();
             } else if (stage === "capture") {
@@ -216,12 +311,26 @@ Timer {
                 if (wizard.visible)
                     return;
                 wizard.begin();
-                if ((nativeFiles && !diskReopened) || !wizard.initial.editing || wizard.design.base !== "Qam256")
-                    throw new Error("accepted recipe missing");
+                if ((nativeFiles && !diskReopened) || !wizard.initial.editing || (wizard.design.base !== "Qam256" || wizard.design.other_profiles?.length !== 7))
+                    throw new Error("accepted multi-profile recipe missing");
                 wizard.reject();
+                if (scenario.endsWith("-run-selection") || scenario.endsWith("-run-settings")) {
+                    stage = "runConfiguration";
+                    mainWindow.workbench.configureProject();
+                    return;
+                }
                 console.info("MERLIN_CMTS_WIZARD_REVIEW", scenario, png);
                 stop();
                 Qt.exit(0);
+            } else if (stage === "runConfiguration" && mainWindow.workbench.configurationPopup.opened) {
+                const config = mainWindow.workbench.configurationPopup;
+                if (config.profileIds.length !== 8)
+                    throw new Error("The accepted channel must offer all eight profiles for execution");
+                if (scenario.endsWith("-run-selection")) {
+                    const tab = Actions.popupItem(config, "wbProfilesTab");
+                    tab.TabBar.tabBar.currentIndex = tab.TabBar.index;
+                }
+                stage = "pageReady";
             }
         } catch (error) {
             console.error("CMTS wizard probe", stage, error);

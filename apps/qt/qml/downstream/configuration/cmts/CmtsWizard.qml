@@ -29,6 +29,7 @@ WorkbenchDialog {
         border.color: wizard.theme.line
     }
     readonly property alias detailPopup: reviewDetails
+    readonly property alias placementPopup: placementWarning
     property int step: 0
     readonly property var steps: [qsTr("Existing inputs"), qsTr("Channel plan"), qsTr("PLC placement"), qsTr("Symbol timing"), qsTr("Exclusions and pilots"), qsTr("Modulation profile"), qsTr("Review and create")]
     property var initial: ({})
@@ -41,18 +42,29 @@ WorkbenchDialog {
     property bool confirmed: false
     property bool useMeasured: false
     property bool mixed: false
+    property string plcDisplayUnit: "MHz"
     readonly property int hzPerMHz: 1000000
     readonly property int wizardLabelSize: 15
-    function call(action) {
+    function call(action, reportError = true) {
         const packet = {
             design: design,
             settings: settings,
             remove: removals,
             confirmed: confirmed
         };
-        const r = JSON.parse(backend.cmts_wizard(action, workbench.saveOptionsPacket(), JSON.stringify(packet)));
+        const options = ["open", "review", "apply", "export"].includes(action) ? workbench.saveOptionsPacket() : "";
+        const r = JSON.parse(backend.cmts_wizard(action, options, JSON.stringify(packet)));
         if (r.error) {
-            problem(r.error);
+            if (reportError && action === "plc" && Number.isSafeInteger(design.plc_hz) && design.plc_hz >= 0) {
+                const suggestion = call("nearest_plc", false);
+                if (Number.isSafeInteger(suggestion?.nearest_hz) && suggestion.nearest_hz !== design.plc_hz) {
+                    placementWarning.diagnostic = r.error;
+                    placementWarning.nearestHz = suggestion.nearest_hz;
+                    placementWarning.openChecked();
+                } else
+                    problem(r.error);
+            } else if (reportError)
+                problem(r.error);
             return null;
         }
         return r;
@@ -74,7 +86,7 @@ WorkbenchDialog {
         step = 0;
         openChecked();
     }
-    function setDesign(key, v, origin = "Explicit") {
+    function setDesign(key, v, origin = "Explicit", refresh = true) {
         const origins = Object.assign({}, design.origins, {
             [key]: origin
         });
@@ -83,6 +95,12 @@ WorkbenchDialog {
             origins: origins
         });
         confirmed = false;
+        if (refresh)
+            updateLiveGeometry(key);
+    }
+    function updateLiveGeometry(key) {
+        if ((step === 1 || step === 2) && ["zero_hz", "coverage", "plc_hz", "plc_reference", "occupied_bandwidth_hz", "subcarrier_spacing"].includes(key))
+            refreshCoordinates(false);
     }
     function origin(key) {
         return ({
@@ -101,6 +119,38 @@ WorkbenchDialog {
             })
         });
         confirmed = false;
+        updateLiveGeometry(key);
+    }
+    function currentProfile() {
+        const provenance = {};
+        for (const key of ["profile_id", "base", "spans"]) {
+            if (design.origins?.[key])
+                provenance[key] = design.origins[key];
+        }
+        return {profile_id: design.profile_id, base: design.base, spans: design.spans, origins: provenance};
+    }
+    function useProfile(profile, others) {
+        const origins = Object.assign({}, design.origins);
+        for (const key of ["profile_id", "base", "spans"])
+            delete origins[key];
+        design = Object.assign({}, design, profile, {other_profiles: others, origins: Object.assign(origins, profile.origins)});
+        mixed = profile.spans.length > 0;
+        confirmed = false;
+    }
+    function selectProfile(index) {
+        const others = (design.other_profiles || []).slice();
+        const next = others.splice(index, 1)[0];
+        others.push(currentProfile());
+        useProfile(next, others);
+    }
+    function addProfile() {
+        const others = (design.other_profiles || []).concat([currentProfile()]);
+        if (others.length >= choices.maximum_profiles)
+            return;
+        let id = 0;
+        while (others.some(profile => profile.profile_id === id))
+            ++id;
+        useProfile({profile_id: id, base: design.base, spans: [], origins: {profile_id: "Derived", base: "Derived"}}, others);
     }
     function toggle(id) {
         removals = removals.includes(id) ? removals.filter(x => x !== id) : removals.concat([id]);
@@ -115,20 +165,24 @@ WorkbenchDialog {
         setSetting("subcarrier_spacing", String(item.grid.spacing_hz), "Derived");
         useMeasured = true;
     }
-    function refreshCoordinates() {
-        const r = call("coordinates");
-        if (!r)
+    onStepChanged: {
+        if (visible && (step === 1 || step === 2))
+            refreshCoordinates(false);
+    }
+    function refreshCoordinates(reportError = true) {
+        const r = call("coordinates", reportError);
+        if (!r) {
+            coordinates = {};
             return false;
+        }
         coordinates = r;
         choices = r.choices;
         return true;
     }
     function next() {
-        if (step === 1 || step === 2) {
-            if (!refreshCoordinates())
-                return;
-        }
         if (step === 2 && !call("plc"))
+            return;
+        if ((step === 1 || step === 2) && !refreshCoordinates())
             return;
         if (step === 3 || step === 4 || step === 5) {
             const r = call(step === 5 ? "review" : step === 4 ? "bands" : "timing");
@@ -306,7 +360,7 @@ WorkbenchDialog {
         id: measurements
         ColumnLayout {
             Note {
-                text: initial.editing ? qsTr("Editing the accepted manual configuration.") : qsTr("Create one synthetic downstream modulation profile.")
+                text: initial.editing ? qsTr("Editing the accepted manual configuration.") : qsTr("Create a synthetic downstream channel and its modulation profiles.")
             }
             Caption {
                 text: initial.inputs?.length ? qsTr("Keep compatible inputs, use a measured grid, or stage individual removals. A captured profile requires explicit replacement.") : qsTr("No downstream captures loaded. Continue with a manual channel plan.")
@@ -418,9 +472,7 @@ WorkbenchDialog {
                 valueEnabled: !design.coverage
                 onPicked: v => setSetting("subcarrier_spacing", String(spacingUnit.parse(v)))
             }
-            Caption {
-                text: qsTr("The original bin-zero reference locates the FFT on the RF axis. The next step shows the active carrier centers.")
-            }
+            GeometryReadout {}
         }
     }
     function integer(s) {
@@ -429,31 +481,39 @@ WorkbenchDialog {
     Component {
         id: plc
         ColumnLayout {
-            Caption {
-                text: geometryText()
-            }
             ConfigurationHeader {
                 theme: wizard.theme
             }
             Choice {
+                objectName: "cmtsPlcReference"
                 parameter: qsTr("PLC frequency reference")
                 parameterHelp: qsTr("Choose whether the frequency identifies the first PLC carrier center or the center of the whole PLC group.")
                 values: [qsTr("First carrier center"), qsTr("PLC group center")]
                 current: design.plc_reference === "group_center" ? values[1] : values[0]
                 onPicked: v => {
-                    if (!refreshCoordinates())
-                        return;
                     const group = v === values[1];
+                    const hz = group ? coordinates.center_hz : coordinates.first_hz;
+                    if (design.plc_hz !== null && !Number.isFinite(hz)) {
+                        refreshCoordinates();
+                        return;
+                    }
+                    setDesign("plc_reference", group ? "group_center" : "first_carrier", "Explicit", false);
                     if (design.plc_hz !== null)
-                        setDesign("plc_hz", group ? coordinates.center_hz : coordinates.first_hz);
-                    setDesign("plc_reference", group ? "group_center" : "first_carrier");
+                        setDesign("plc_hz", hz);
+                    else
+                        refreshCoordinates(false);
                 }
             }
             Field {
                 parameter: design.plc_hz === null ? qsTr("Suggested PLC frequency") : qsTr("PLC frequency")
                 parameterHelp: qsTr("Frequency of the selected PLC reference. The suggestion uses the current grid. Enter an exact value to override it.")
                 objectName: "cmtsPlcFrequency"
-                unitEditor: FrequencyUnitPicker { theme: wizard.theme; id: plcUnit; parameter: qsTr("PLC frequency") }
+                unitEditor: FrequencyUnitPicker {
+                    id: plcUnit
+                    theme: wizard.theme
+                    parameter: qsTr("PLC frequency")
+                    onCurrentTextChanged: wizard.plcDisplayUnit = currentText
+                }
                 current: plcUnit.display(design.plc_hz ?? (design.plc_reference === "group_center" ? coordinates.center_hz : coordinates.first_hz))
                 onEdited: s => setDesign("plc_hz", plcUnit.parse(s) ?? -1)
             }
@@ -469,16 +529,98 @@ WorkbenchDialog {
                     refreshCoordinates();
                 }
             }
-            Caption {
-                text: qsTr("The complete 6 MHz protected neighborhood must remain active.")
+            GeometryReadout { showPlc: true }
+        }
+    }
+    WorkbenchDialog {
+        id: placementWarning
+        property string diagnostic: ""
+        property real nearestHz: 0
+        theme: wizard.theme
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        title: qsTr("PLC placement")
+        modal: true
+        focus: true
+        padding: 16
+        width: Math.min(530, parent.width - 32)
+        background: Rectangle { color: wizard.theme.panel; border.color: wizard.theme.line }
+        contentItem: ColumnLayout {
+            spacing: 14
+            Note { text: placementWarning.diagnostic }
+            Note {
+                font.bold: true
+                text: qsTr("Nearest valid %1: %2 %3")
+                    .arg(wizard.design.plc_reference === "group_center" ? qsTr("group center") : qsTr("first carrier center"))
+                    .arg(wizard.plcDisplayUnit === "Hz" ? placementWarning.nearestHz : wizard.plcDisplayUnit === "kHz" ? placementWarning.nearestHz / 1000 : placementWarning.nearestHz / wizard.hzPerMHz)
+                    .arg(wizard.plcDisplayUnit)
+            }
+        }
+        footer: Pane {
+            padding: wizard.theme.dialogFooterInset
+            background: Item {}
+            contentItem: RowLayout {
+                Item { Layout.fillWidth: true }
+                WorkbenchActionButton {
+                    objectName: "cmtsKeepEditing"
+                    theme: wizard.theme
+                    text: qsTr("Keep editing")
+                    onClicked: placementWarning.reject()
+                }
+                WorkbenchActionButton {
+                    objectName: "cmtsUseNearest"
+                    theme: wizard.theme
+                    primary: true
+                    text: qsTr("Use nearest")
+                    onClicked: {
+                        wizard.setDesign("plc_hz", placementWarning.nearestHz);
+                        placementWarning.accept();
+                    }
+                }
             }
         }
     }
-    function geometryText() {
-        const g = coordinates.grid;
-        if (!g)
-            return "";
-        return coordinates.fft + " FFT bins  ·  " + g.sample_count + " active-envelope carriers  ·  " + (coordinates.lower_hz / hzPerMHz) + "–" + (coordinates.upper_hz / hzPerMHz) + " MHz (carrier centers)  ·  " + coordinates.band_edges_hz.map(hz => hz / hzPerMHz).join("–") + " MHz (active envelope edges)";
+    component GeometryReadout: GridLayout {
+        id: readout
+        property bool showPlc: false
+        readonly property var geometry: wizard.coordinates
+        readonly property int minimumGroupWidth: 305
+        objectName: "cmtsLiveGeometry"
+        Layout.fillWidth: true
+        Layout.topMargin: 18
+        columns: width >= 2 * minimumGroupWidth + columnSpacing ? 2 : 1
+        uniformCellWidths: true
+        columnSpacing: 24
+        rowSpacing: 18
+        ReviewGroup {
+            theme: wizard.theme
+            heading: qsTr("Active frequency range")
+            rows: [
+                [qsTr("First carrier center"), wizard.mhz(readout.geometry.lower_hz)],
+                [qsTr("Last carrier center"), wizard.mhz(readout.geometry.upper_hz)],
+                [qsTr("Lower band edge"), wizard.mhz(readout.geometry.band_edges_hz?.[0])],
+                [qsTr("Upper band edge"), wizard.mhz(readout.geometry.band_edges_hz?.[1])]
+            ]
+        }
+        ReviewGroup {
+            theme: wizard.theme
+            heading: qsTr("Carrier allocation")
+            rows: [
+                [qsTr("Carriers in envelope"), readout.geometry.grid?.sample_count],
+                [qsTr("FFT size"), readout.geometry.fft === undefined ? "—" : readout.geometry.fft + qsTr(" bins")],
+                [qsTr("First physical bin"), readout.geometry.grid?.first_subcarrier_index]
+            ]
+        }
+        ReviewGroup {
+            visible: readout.showPlc
+            theme: wizard.theme
+            heading: qsTr("PLC coordinates")
+            rows: [
+                [qsTr("First carrier center"), wizard.mhz(readout.geometry.first_hz)],
+                [qsTr("Group center"), wizard.mhz(readout.geometry.center_hz)],
+                [qsTr("Selected reference"), wizard.design.plc_reference === "group_center" ? qsTr("Group center") : qsTr("First carrier center")]
+            ]
+        }
     }
     Component {
         id: timing
@@ -588,6 +730,66 @@ WorkbenchDialog {
     Component {
         id: profile
         ColumnLayout {
+            id: profilePage
+            property var bandwidth: ({})
+            function recalculate() {
+                bandwidth = wizard.call("profile_bandwidth", false) || {};
+            }
+            Component.onCompleted: recalculate()
+            Timer {
+                id: refreshLoading
+                interval: 150
+                onTriggered: profilePage.recalculate()
+            }
+            Connections {
+                target: wizard
+                function onDesignChanged() {
+                    profilePage.bandwidth = {};
+                    refreshLoading.restart();
+                }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Label { text: qsTr("Editing profile"); color: wizard.theme.text }
+                ComboBox {
+                    id: profilePicker
+                    objectName: "cmtsProfilePicker"
+                    readonly property var catalog: [wizard.currentProfile()].concat(design.other_profiles || [])
+                    model: catalog.map(profile => qsTr("Profile %1").arg(profile.profile_id ?? "—"))
+                    currentIndex: 0
+                    Accessible.name: qsTr("Editing profile")
+                    ToolTip.text: qsTr("Choose a profile on this channel. Each has its own modulation and frequency spans.")
+                    ToolTip.visible: hovered || visualFocus
+                    ToolTip.delay: wizard.theme.tooltipDelayMs
+                    onActivated: index => {
+                        if (index > 0)
+                            wizard.selectProfile(index - 1);
+                        currentIndex = 0;
+                    }
+                }
+                Label {
+                    text: qsTr("%1 of %2").arg(profilePicker.count).arg(choices.maximum_profiles)
+                    color: wizard.theme.muted
+                }
+                Item { Layout.fillWidth: true }
+                WorkbenchActionButton {
+                    objectName: "cmtsAddProfile"
+                    theme: wizard.theme
+                    text: qsTr("Add profile")
+                    enabled: profilePicker.count < choices.maximum_profiles
+                    onClicked: wizard.addProfile()
+                }
+                WorkbenchActionButton {
+                    objectName: "cmtsRemoveProfile"
+                    theme: wizard.theme
+                    text: qsTr("Remove profile")
+                    enabled: profilePicker.count > 1
+                    onClicked: {
+                        const others = design.other_profiles.slice();
+                        wizard.useProfile(others.shift(), others);
+                    }
+                }
+            }
             ConfigurationHeader {
                 theme: wizard.theme
             }
@@ -598,6 +800,7 @@ WorkbenchDialog {
                 onEdited: s => setDesign("profile_id", integer(s))
             }
             Choice {
+                objectName: "cmtsAssignment"
                 parameter: qsTr("Assignment")
                 parameterHelp: qsTr("Choose uniform loading or define a different modulation for each selected frequency span.")
                 values: [qsTr("Uniform"), qsTr("Frequency spans")]
@@ -616,7 +819,8 @@ WorkbenchDialog {
                 onPicked: v => setDesign("base", v)
             }
             CmtsBandEditor {
-                visible: mixed
+                objectName: "cmtsProfileSpans"
+                visible: wizard.mixed
                 theme: wizard.theme
                 records: design.spans || []
                 firstHz: layoutResult.lower_hz
@@ -624,8 +828,35 @@ WorkbenchDialog {
                 modulations: choices.modulations || []
                 onChanged: v => setDesign("spans", v)
             }
+            GridLayout {
+                Layout.fillWidth: true
+                Layout.topMargin: 18
+                columns: width >= 650 ? 2 : 1
+                uniformCellWidths: true
+                columnSpacing: 24
+                rowSpacing: 16
+                ReviewGroup {
+                    objectName: "cmtsBandwidthSummary"
+                    theme: wizard.theme
+                    heading: qsTr("Physical bandwidth")
+                    rows: [
+                        [qsTr("Occupied RF"), wizard.mhz(profilePage.bandwidth.occupied_hz)],
+                        [qsTr("Used by pilots"), wizard.reportMHz(profilePage.bandwidth.pilot_hz)],
+                        [qsTr("Available to data"), wizard.reportMHz(profilePage.bandwidth.data_hz)],
+                        [qsTr("Gross modulation rate"), wizard.reportMbps(profilePage.bandwidth.gross_bps)]
+                    ]
+                }
+                ReviewGroup {
+                    theme: wizard.theme
+                    heading: qsTr("Data by modulation")
+                    rows: (profilePage.bandwidth.loadings || []).map(row => [
+                        Math.pow(2, row.bits_per_cell) + "-QAM",
+                        wizard.reportMHz(row.data_hz) + "  ·  " + wizard.reportMbps(row.gross_bps)
+                    ])
+                }
+            }
             Caption {
-                text: qsTr("Assignments apply to eligible data carriers. PLC, pilots and exclusions retain their roles.")
+                text: qsTr("Per profile on the shared RF channel, averaged over the pilot cycle. The data total excludes PLC, pilots and excluded carriers. The gross rate includes cyclic-prefix time, before FEC and NCP overhead.")
             }
         }
     }
@@ -704,6 +935,13 @@ WorkbenchDialog {
     function mhz(hz) {
         return Number.isFinite(hz) ? (hz / hzPerMHz) + " MHz" : "—";
     }
+    function reportMHz(hz) {
+        return Number.isFinite(hz) ? (hz / hzPerMHz).toFixed(3) + " MHz" : "—";
+    }
+    function reportMbps(bps) {
+        const bitsPerMegabit = 1000000;
+        return Number.isFinite(bps) ? (bps / bitsPerMegabit).toFixed(2) + " Mbit/s" : "—";
+    }
     function modulationName(value) {
         return String(value || "").replace(/^Qam(\d+)$/, "$1-QAM");
     }
@@ -760,10 +998,10 @@ WorkbenchDialog {
                     theme: wizard.theme
                     heading: qsTr("Modulation profile")
                     rows: [
-                        [qsTr("Synthetic profile ID"), design.profile_id],
+                        [qsTr("Profiles on channel"), (design.other_profiles?.length || 0) + 1],
+                        [qsTr("Selected profile ID"), design.profile_id],
                         [qsTr("Base modulation"), modulationName(design.base)],
-                        [qsTr("Loading"), design.spans?.length ? qsTr("Frequency spans") : qsTr("Uniform")],
-                        [qsTr("Override bands"), design.spans?.length ?? 0]
+                        [qsTr("Assignment"), design.spans?.length ? qsTr("Frequency spans (%1)").arg(design.spans.length) : qsTr("Uniform")]
                     ]
                 }
             }

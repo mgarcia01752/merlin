@@ -100,6 +100,8 @@ This companion shares all other settings and reporting with the MCE example;
 it matches `examples/workbench/downstream/multi-rxmer-2/workbench.merlin.json` as saved.
 UI edits made later are not automatically imported into either script.
 
+To write every profile from a downstream CMTS wizard recipe into one PNM, call `tx.profile_pnm(recipe)`, where `tx` is a configured `downstream.TransmissionConfiguration` and `recipe` contains UTF-8 JSON bytes. The companion methods `profile_bandwidth(recipe)` and `nearest_plc(recipe)` return the same calculations shown in the wizard. [Profile catalog API](../api/profile-inspection.md) · [Wizard workflow](../workbench-configuration.md#create-and-switch-between-profiles)
+
 For an already-loaded DPD, read its member directly:
 
 ```python

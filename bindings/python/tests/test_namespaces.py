@@ -67,8 +67,22 @@ class NamespaceImports(unittest.TestCase):
                       "excluded_centers_hz": [], "exclusions": [], "spans": []}
             channel = tx.design_cmts(json.dumps(recipe).encode())
             self.assertIsInstance(channel.ocd, downstream.OCD)
+            bandwidth = tx.profile_bandwidth(json.dumps(recipe).encode())
+            self.assertLess(bandwidth["data_hz"], bandwidth["occupied_hz"])
+            self.assertGreater(bandwidth["pilot_hz"], 0)
+            self.assertEqual(bandwidth["loadings"][0]["bits_per_cell"], 8)
+            self.assertEqual(bandwidth["gross_bps"], bandwidth["loadings"][0]["gross_bps"])
+            self.assertEqual(tx.nearest_plc(json.dumps(recipe).encode()), plc_center)
             profile = channel.dpd
             encoded = profile.to_pnm_bytes(downstream.CaptureTime(0))
+            self.assertEqual(tx.profile_pnm(json.dumps(recipe).encode()), encoded)
+            catalog_recipe = {**recipe, "other_profiles": [
+                {"profile_id": i, "base": "Qam64", "spans": []} for i in range(1, 8)
+            ]}
+            complete = tx.profile_pnm(json.dumps(catalog_recipe).encode())
+            for profile_id in range(8):
+                loaded = downstream.DPD.from_bytes("all.bin", complete, downstream.ProfileId(profile_id))
+                self.assertEqual(loaded.grid, profile.grid)
             self.assertEqual(encoded[:6], b"PNN\x0a\x01\x00")
             imported = downstream.DPD.from_bytes("synthetic.bin", encoded, downstream.ProfileId(0))
             self.assertEqual(imported.grid, profile.grid)

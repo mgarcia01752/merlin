@@ -40,15 +40,14 @@ seed. Hover over the label or value, or focus the value with Tab, for this help.
 
 ## Profiles
 
-Check the imported captured profile IDs you want to run. **Select All** checks
+Check the profile IDs you want to run from the imported capture or applied wizard design. **Select All** checks
 them all; **Clear** unchecks them all. New WBs initially use only the applied DPD
 profile. Imported legacy WBs retain their saved all/applied behavior. Changing
 run selections does not change the DPD applied profile or capture bytes.
 
 ![Workbench profile selection](../images/workbench/workbench-configuration-profiles-dark.png)
 
-An empty selection can be saved, but Start stays disabled. Import DPD to populate
-the choices. If a different DPD removes a selected ID, choose a valid selection
+An empty selection can be saved, but Start stays disabled. Import a DPD or apply a manual CMTS design to populate the choices. If a different DPD removes a selected ID, choose a valid selection
 before starting. Compatible selected profiles run in captured-ID order; failures
 are reported rather than silently substituting another profile.
 
@@ -77,37 +76,35 @@ Secondary actions such as Reset defaults stay to the left.
 
 ## Build a downstream profile without a capture
 
-Select **Downstream → Configure Workbench → New**. Click **CMTS Wizard** at the
-lower left of Workbench Configuration. The same button is available on Run
-and Profiles. You can also choose **File → Downstream CMTS configuration**.
-[View the button in Workbench Configuration](../images/workbench/cmts-wizard-entry.png)
-The wizard opens the current project's inputs. Select **Use measured grid** to copy
-the capture's physical coordinates and identity, or continue with manual geometry.
-A retained RxMER or channel estimate must match the proposed configuration. To
-replace an imported DPD, stage that input for removal and confirm on the last page.
-Cancel discards the draft and preserves the original files.
+On an empty downstream tab, choose **Configure WorkBench → Create New → CMTS Wizard**.
+The wizard button sits in the lower left of both the Run and Profiles pages.
+On an existing project, open **File → Downstream CMTS configuration** to edit it.
+[Workbench Configuration entry](../images/workbench/cmts-wizard-entry.png)
 
-Choose the occupied bandwidth and spacing, then enter either the first PLC carrier
-center or the PLC group center. Use the unit selector for Hz, kHz or MHz. Hover over
-a parameter for help. New manual profiles use the workstation time. The reference selector preserves the physical
-placement. Continue through symbol timing, exclusions, automatic pilots and
-modulation. For mixed loading, enter **Frequency spans** using the inclusive first
-carrier center and exclusive end. The base modulation applies to remaining data
-carriers. The symbol-timing page shows two transmit windows and an enlarged view
-of the usable guard. On **Review and create**, scan the Channel, PLC placement,
-Symbol timing and Modulation profile groups. Open **Details** for the exact RF
-edges, field origins and individual assignments. Staged removals remain visible
-on the review page and require confirmation before Apply.
+1. **Existing inputs.** Choose **Use measured grid** to reuse a capture’s identity and physical coordinates, or continue with manual geometry. A retained RxMER or channel estimate must be compatible. To replace an imported DPD, stage its removal and confirm on the final page.
+2. **Channel plan.** Set the carrier-zero frequency, occupied bandwidth and spacing. The frequency range, physical edges, carrier count and FFT size update as you edit. Use Hz, kHz or MHz for frequency entry. Hover over each label for help. A new manual channel uses the workstation time. [Live channel grid](../images/workbench/cmts-wizard-channel-plan.png)
+3. **PLC placement.** Choose the first PLC carrier center or the group center. Switching references preserves the same physical placement. On the default grid, entering 450 MHz for the first carrier places the lower edge of the protected band at 447.2 MHz. **Use nearest** changes the draft to 449.8 MHz, placing that edge at 447 MHz. **Keep editing** preserves the original entry. [PLC coordinates](../images/workbench/cmts-wizard-plc-placement.png) · [Placement warning](../images/workbench/cmts-wizard-plc-warning.png)
+4. **Symbol timing.** Change cyclic prefix or roll-off to see the two symbol windows and the usable guard against delayed echoes. [Symbol timing and echo protection](../images/workbench/cmts-wizard-symbol-timing.png)
+5. **Exclusions and pilots.** Review the PLC and pilot locations before assigning data. Add exclusion bands as needed. [Pilot and PLC allocation](../images/workbench/cmts-wizard-pilot-allocation.png)
 
-**Export draft PNM** writes a synthetic modulation profile to a new filename.
-**Apply** updates the downstream session. **File → Save** preserves the complete
-configuration, including settings outside the PNM format. Reopen the wizard to
-edit the saved design. Source and receiver readiness are checked separately.
-[Symbol timing and echo protection](../images/workbench/cmts-wizard-symbol-timing.png) ·
-[Pilot and PLC allocation](../images/workbench/cmts-wizard-pilot-allocation.png) ·
-[Wizard design and validation](../development/features/downstream-cmts-wizard/design.md)
+### Create and switch between profiles
 
-The dark example shows a 1024-QAM span within a 256-QAM base profile. The
-compact light example uses a 50 kHz grid and an explicit PLC group center.
-[25 kHz mixed profile](../images/workbench/cmts-wizard-review-dark.png) ·
-[50 kHz uniform profile](../images/workbench/cmts-wizard-review-light.png)
+On step 6, **Add profile** creates another profile on the same channel. Choose it from **Editing profile**, set its unique **Profile ID** and base modulation, then choose **Uniform** or **Frequency spans**. With frequency spans selected, **Add span** changes loading within that profile between an inclusive first carrier center and an exclusive end. Other eligible data carriers keep the base loading.
+
+You can keep **one to eight profiles**. **Remove profile** removes the selected draft profile. The wizard keeps at least one. The physical bandwidth belongs to the channel once. Compare the per-profile rates to see the effect of modulation changes.
+
+![Step 6 with eight profiles and a mixed 256-QAM and 1024-QAM assignment](../images/workbench/cmts-wizard-profile-bandwidth.png)
+
+In this 25 kHz example, all eight profiles share **192 MHz** of occupied RF. The selected profile has **186.730 MHz** available to data after exclusions, PLC and pilots. Of that, **29.567 MHz** carries 1024-QAM and the rest carries 256-QAM. The estimated **1461.62 Mbit/s** is the gross modulation rate averaged over the pilot cycle, including cyclic-prefix time and before NCP scheduling or FEC. Use receiver results to inspect actual payload delivery.
+
+### Review, save and export
+
+Step 7 summarizes the common channel, PLC, timing, profile count and active profile. **Details** lists the individual IDs and loadings. Confirm any staged input removals, then choose the action you need.
+
+| Action | What it saves |
+| --- | --- |
+| **Export draft PNM** | Writes every configured profile into one synthetic modulation-profile PNM file at a new destination. You can load it through the DPD dialog. |
+| **Apply** | Accepts the channel and profile catalog in the current downstream Workbench. Source, measurement and receiver readiness are checked separately. |
+| **File → Save** | Saves the editable wizard settings, profile IDs, span labels and other Workbench inputs so you can reopen the entire project. |
+
+[25 kHz mixed-profile review](../images/workbench/cmts-wizard-review-dark.png) · [50 kHz uniform-profile review](../images/workbench/cmts-wizard-review-light.png) · [DPD import and inspection](measurement-inputs/modulation-profile.md) · [Design and validation](../development/features/downstream-cmts-wizard/design.md)

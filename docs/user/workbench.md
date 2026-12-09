@@ -1,8 +1,6 @@
 # MERLIN Simulation Workbench
 
-The [README overview](../../README.md#workbench-overview) uses matching dark/light
-system illustrations. They show the signal connections; the images below show
-the actual native interface.
+The [README workspace gallery](../../README.md#workbench-overview) shows native downstream and upstream windows side by side. The downstream screenshot uses the [single-capture project](../../examples/workbench/downstream/single/workbench.merlin.json). The upstream screenshot uses the [full-width 50 kHz project](../../examples/workbench/upstream/full-width-iuc-performance/50khz/master.merlin.json). Both show the ready state before Start.
 
 The [README analyzer gallery](../../README.md#signal-analyzers-and-rxmer-designer) links directly to
 the Spectrum Analyzer, QAM, channel response/echo and RxMER instrument guides.
@@ -236,6 +234,9 @@ Hover over a block, or focus it with the keyboard, to see its status and reason.
 Screen readers receive the same explanation. Click the block for its dialog.
 
 The overview above shows an accepted, ready configuration.
+
+To create OCD and DPD together, open **File → Downstream CMTS configuration**.
+The wizard builds one physical OFDM channel with up to eight profiles. Use **Add profile** for another ID and **Add span** for a modulation change within one ID. After Apply, **Configure WorkBench → Profiles** selects which IDs to run. [Wizard steps and screenshots](workbench-configuration.md#build-a-downstream-profile-without-a-capture)
 
 **OCD stays yellow until a compatible modulation-profile input is accepted and
 its settings are valid.** Applying a compatible profile through DPD turns both

@@ -10,6 +10,8 @@
 before installing. A Git tag alone does not establish published packages or
 successful native validation. macOS delivery remains deferred.
 
+**Design a downstream channel.** On the Downstream tab, open **Configure WorkBench → Create New → CMTS Wizard**. Configure one shared channel, add modulation profiles and export them together as one PNM. [Wizard walkthrough with screenshots](workbench-configuration.md#build-a-downstream-profile-without-a-capture)
+
 **CLI from source:** configure the pinned toolchain using the
 [development setup guide](../development/setup.md), then run these commands
 from the repository root:

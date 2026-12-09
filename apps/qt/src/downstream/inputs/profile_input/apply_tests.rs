@@ -96,6 +96,54 @@ fn profile_apply_couples_selected_complete_catalog_and_saved_removal() {
     assert!(model.accepted.is_none());
 }
 #[test]
+fn changing_selection_preserves_manual_recipe_only_for_the_same_catalog() {
+    use merlin::downstream::{inputs::profile_export, CmtsDesign, CmtsProfile, DataModulation};
+    let mut model = model();
+    let settings = TransmissionSettings::default();
+    let document = json!(settings).to_string();
+    let alternate_id = 9;
+    let design = CmtsDesign {
+        other_profiles: vec![CmtsProfile {
+            profile_id: alternate_id,
+            base: DataModulation::Qam64,
+            spans: vec![],
+            origins: Default::default(),
+        }],
+        ..Default::default()
+    };
+    let bytes =
+        profile_export::encode_profiles(&design.build_profiles(&settings).unwrap(), design.epoch)
+            .unwrap();
+    model
+        .stage_bytes("catalog.bin".into(), bytes.clone())
+        .unwrap();
+    model
+        .apply_transactional(i32::from(design.profile_id), &document)
+        .unwrap();
+    session::update(&model.context, |_, sections| {
+        sections.get_mut("profile").unwrap()["cmts_design"] = json!(design);
+        Ok(())
+    })
+    .unwrap();
+    model
+        .apply_transactional(i32::from(alternate_id), &document)
+        .unwrap();
+    let saved = session::saved(&model.context, "profile");
+    let selected: CmtsDesign = serde_json::from_value(saved["cmts_design"].clone()).unwrap();
+    assert_eq!(selected.profile_id, alternate_id);
+    assert_eq!(selected.base, DataModulation::Qam64);
+    assert_eq!(selected.other_profiles[0].base, design.base);
+    profile_export::verify_design(&selected, &settings, alternate_id, &bytes).unwrap();
+    model
+        .stage_bytes("captured.bin".into(), ORIGINAL.to_vec())
+        .unwrap();
+    model.apply_transactional(0, &document).unwrap();
+    assert!(session::saved(&model.context, "profile")
+        .get("cmts_design")
+        .is_none());
+}
+
+#[test]
 fn profile_host_rejection_preserves_all_accepted_fields_and_original_section_in_each_dimension() {
     for dimension in 0..3 {
         // Positive whole accepted-state payload/entry/root dimensions.

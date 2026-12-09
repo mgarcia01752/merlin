@@ -2688,7 +2688,16 @@ and the
 <a id="task-ui-doc-01"></a>
 - [x] **UI-DOC-01** Refresh native user-guide captures, remove obsolete
   overview copies and reconcile stale instructions.
-  [Audit record](features/user-guide-captures/design.md).
+  [Audit record](features/user-guide-captures/design.md). Refresh the paired
+  [README workspace images](features/user-guide-captures/design.md#readme-workspace-images)
+  after canvas or shared control changes and verify each ready example.
+  Architecture: [native shell](../architecture.md#ui-merlin-simulation-workbench).
+  Dependencies: [UIU-QA-01](#task-uiu-qa-01) for the current unified overviews.
+  Implementation: [workspace gallery](../../README.md), [Workbench guide](../user/workbench.md).
+  Tests: [native ready-state capture](../../apps/qt/qml/validation/ExecutionReviewProbe.qml).
+  Acceptance: open both documented examples, verify the selected direction and
+  enabled Start, inspect both PNGs and resolve the README and guide links.
+  Evidence: [native workspace captures](features/user-guide-captures/design.md#readme-workspace-images).
 
   Requirements: [UI-DOC-01](../requirements.md#ds-ui-doc-01).
 
@@ -4667,6 +4676,13 @@ The reviewed source/API plan does not establish implementation acceptance.
   Check the Spectrum Analyzer two-symbol and usable-guard views against the
   native timing report at both spacings and after changing the draft CP/roll-off.
   Inspect the expanded allocation chart and protected-role legend in both themes.
+  Exercise live geometry at both spacings, change bandwidth and carrier zero,
+  and check invalid input clears old values. Toggle both PLC references and
+  verify the 450 MHz first-carrier rejection, nearest valid reference and explicit
+  acceptance. Compare mean data bandwidth and modulation rate with the native
+  per-symbol pilot map for uniform and mixed loading at both spacings.
+  Exercise one to eight profiles, unique IDs, switching, removal, ninth-profile
+  rejection, multi-profile PNM decode and saved-project round trips.
   Verify responsive review groups, access to the detailed values, and visible
   removal confirmation before Apply.
 

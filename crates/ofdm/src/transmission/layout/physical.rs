@@ -118,12 +118,17 @@ impl CarrierLayout {
             .ok_or_else(|| invalid("PLC neighborhood falls below the FFT."))?;
         let neighborhood_end = plc_end + neighborhood_side;
         if neighborhood_first < first || neighborhood_end > end {
-            return Err(invalid("The entire PLC6MHz neighborhood must be active."));
+            return Err(invalid(
+                "Keep the entire 6 MHz PLC protected band inside the active channel.",
+            ));
         }
         let neighborhood_frequency =
             layout.zero_frequency_hz + neighborhood_first as u32 * spacing.frequency_hz();
         if !neighborhood_frequency.is_multiple_of(PLC_GRID_HZ) {
-            return Err(invalid("PLC6MHz neighborhood must start on a1MHz grid."));
+            let start_mhz = f64::from(neighborhood_frequency) / f64::from(PLC_GRID_HZ);
+            return Err(invalid(format!(
+                "The 6 MHz PLC protected band would start at {start_mhz} MHz. Its lower edge must lie on the 1 MHz grid."
+            )));
         }
         debug_assert_eq!(
             (neighborhood_end - neighborhood_first) as u32 * spacing.frequency_hz(),
@@ -227,12 +232,7 @@ impl CarrierLayout {
     /// # Returns
     /// Owned map; exclusions, PLC and continuous pilots override scattered pilots.
     pub fn symbol_roles(&self, symbols_since_preamble_end: u64) -> Vec<PhysicalCarrierRole> {
-        let phase = (symbols_since_preamble_end % PILOT_PERIOD_SYMBOLS) as usize;
-        let shift = match self.spacing {
-            SubcarrierSpacing::Khz50 => phase,
-            SubcarrierSpacing::Khz25 => 2 * (phase % 64) + phase / 64,
-        };
-        let residue = (self.scattered_anchor + shift) % PILOT_FREQUENCY_PERIOD;
+        let residue = self.scattered_residue(symbols_since_preamble_end);
         let mut roles = self.static_roles.clone();
         for bin in (residue..roles.len()).step_by(PILOT_FREQUENCY_PERIOD) {
             if roles[bin] == PhysicalCarrierRole::Data {
@@ -240,6 +240,30 @@ impl CarrierLayout {
             }
         }
         roles
+    }
+
+    fn scattered_residue(&self, symbols_since_preamble_end: u64) -> usize {
+        let phase = (symbols_since_preamble_end % PILOT_PERIOD_SYMBOLS) as usize;
+        let shift = match self.spacing {
+            SubcarrierSpacing::Khz50 => phase,
+            SubcarrierSpacing::Khz25 => 2 * (phase % 64) + phase / 64,
+        };
+        (self.scattered_anchor + shift) % PILOT_FREQUENCY_PERIOD
+    }
+
+    /// Counts the symbols per full pilot cycle for which each static data bin carries a scattered pilot.
+    pub(crate) fn scattered_visits(&self) -> Vec<u64> {
+        let mut visits = vec![0; self.static_roles.len()];
+        for symbol in 0..PILOT_PERIOD_SYMBOLS {
+            for bin in
+                (self.scattered_residue(symbol)..visits.len()).step_by(PILOT_FREQUENCY_PERIOD)
+            {
+                if self.static_roles[bin] == PhysicalCarrierRole::Data {
+                    visits[bin] += 1;
+                }
+            }
+        }
+        visits
     }
 
     /// Returns the absolute frequency of a physical PHY bin, without reordering.

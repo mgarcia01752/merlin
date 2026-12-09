@@ -1,5 +1,7 @@
 # Original profile capture inspection
 
+For a synthetic catalog, Rust callers can build one to eight DPDs with `CmtsDesign::build_profiles` and pass them to `merlin::downstream::inputs::profile_export::encode_profiles`. Native Python callers use `TransmissionConfiguration.profile_pnm(recipe)` on the same UTF-8 recipe. Saved wizard projects retain the recipe under `sections.profile.cmts_design`. Load the exported binary through the same capture reader as a measured file. [CMTS design and export](../workbench-configuration.md#review-save-and-export)
+
 `ProfileCapture` loads a complete original modulation-profile source without
 running a simulation. Rust uses `merlin::downstream`; optional `native-input`
 provides `inputs::CaptureLoader` for binary/JSON convenience. Installed Python

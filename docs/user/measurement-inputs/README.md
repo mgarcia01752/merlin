@@ -2,6 +2,8 @@
 
 Drop a **Modulation Profile**, **CM RxMER** or **DS Channel Estimation** file onto the Downstream canvas. MERLIN checks the modem, channel, frequency grid, coverage and applicable time tolerances before adding each file. [Drop measurement files](../workbench.md#drop-measurement-files).
 
+You can also create one synthetic downstream modulation-profile PNM with up to eight profiles in the CMTS wizard. [Design, review and export](../workbench-configuration.md#build-a-downstream-profile-without-a-capture)
+
 Browse the [downstream OFDM fixtures](../../../examples/measurements/downstream/README.md) for CM RxMER, channel estimates and profiles. For CMTS RxMER and CM Pre-Eq, see the [upstream OFDMA collection](../../../examples/measurements/upstream/README.md).
 
 Ideal/reference simulation needs transmission settings, not PNM captures.

@@ -26,6 +26,15 @@ the caption. Reuse one image where two guides show the same state. If an
 acceptance receipt pins the old bytes, give the current guide image its own
 filename and keep the receipt's original available.
 
+## README workspace images
+
+[UI-DOC-01](../../checklist.md#task-ui-doc-01) covers both directions. Refresh the downstream and upstream overviews together whenever the startup canvas or shared controls change. Reuse the existing image paths across the README and user guides.
+
+- [x] Downstream. Open the [single-capture project](../../../../examples/workbench/downstream/single/workbench.merlin.json) and check the selected tab, CMTS Transmitter, CM Receiver and downstream-ready footer. [Current PNG](../../../images/workbench/unified-downstream-dark.png)
+- [x] Upstream. Open the [50 kHz full-width project](../../../../examples/workbench/upstream/full-width-iuc-performance/50khz/master.merlin.json) and check the selected tab, CM Transmitter, CMTS Receiver, IUC and MAP blocks and upstream-ready footer. [Current PNG](../../../images/workbench/unified-upstream-dark.png)
+
+Executed: `apps/qt/target/release/merlin-qt --workbench FILE --execution-review DIRECTION-startup-footer-dark PNG` — exit 0 — both configured startup scenarios passed and produced 1600×900 native screenshots. Both exited successfully with Start enabled. Visual inspection confirmed the direction-specific signal paths and matching Plan / Progress, Configure WorkBench and Simulation Setup controls.
+
 ## Historical design material
 
 These are proposals, not screenshots of the current application:

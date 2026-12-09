@@ -35,7 +35,12 @@ scattered pilot and NCP assignment.
 The optional `sections.profile.cmts_design` object records design inputs and
 span labels alongside the embedded synthetic binary. Timing and bandwidth come
 from the existing `transmission` section. The native loader compares the rebuilt
-binary and selected profile ID with their saved counterparts. Older files omit
+complete binary catalog and selected profile ID with their saved counterparts.
+The selected profile owns the top-level ID, base loading and spans. Optional
+`other_profiles` stores up to seven other profiles with their own IDs, loadings,
+spans and field provenance. All share one channel, capture header and physical
+grid. A selection change retains the whole catalog. An eight-profile limit on
+manual creation leaves the existing capture reader's admission rules intact. Older files omit
 the recipe. An exported binary can also be imported as an ordinary profile.
 Export requires a new filename. A new manual draft takes its timestamp from the
 workstation clock at creation. A measured grid keeps its capture timestamp, and a
@@ -55,6 +60,15 @@ Rust callers use `CmtsDesign::build` with `TransmissionSettings`, then
 `TransmissionConfiguration.design_cmts(recipe)` and
 `DPD.to_pnm_bytes(CaptureTime(epoch))`. The Python design is UTF-8 JSON
 with integer-Hz frequencies and the same field names as the saved recipe.
+For multiple IDs, Rust uses `CmtsDesign::build_profiles` followed by
+`profile_export::encode_profiles` or `save_profiles`. Python uses
+`TransmissionConfiguration.profile_pnm(recipe)` to produce one binary for all
+IDs. Both APIs provide nearest PLC placement and the selected profile's
+bandwidth breakdown through `nearest_plc` and `profile_bandwidth`.
+The bandwidth is the mean number of payload-eligible cells per OFDM symbol
+times carrier spacing across the 128-symbol pilot cycle. The pre-FEC gross
+rate weights cells by their modulation and uses the FFT-plus-prefix duration.
+Alternate profiles reuse the same spectrum.
 The resulting `DesignedChannel.ocd` and `DesignedChannel.dpd` properties expose the existing native classes.
 
 ## Verification
@@ -156,3 +170,13 @@ of sub-Hz input. The functional ARC range check reported zero errors.
 [Pilots and PLC](../../../images/workbench/cmts-wizard-pilot-allocation.png) ·
 [Dark review](../../../images/workbench/cmts-wizard-review-dark.png) ·
 [Compact light review](../../../images/workbench/cmts-wizard-review-light.png)
+
+### Multiple profiles on one downstream channel
+
+Executed: `scripts/cargo-local.sh test --locked -p pnm-input --test cmts_wizard` — exit 0 — six tests passed on Ubuntu. One synthetic CM-OSSI file recovered eight IDs with their original carrier loadings. Duplicate IDs and a ninth profile were rejected. Both spacings matched independent per-symbol counts for uniform and mixed loading. The nearest-placement checks covered both references, a lower-frequency tie, the channel edge and an exclusion.
+
+Executed: `python3 apps/qt/tests/cmts_wizard_review.py` with the development VM's X11 desktop and checkout QML — exit 0 — the wizard saved and reopened eight profiles. Its exported 3,741-byte PNM matched the embedded Workbench file byte-for-byte. The original timestamp, eight IDs and selected mixed-loading span survived reopening. A separate native review opened Workbench Configuration after Apply and found all eight profile IDs available for execution.
+
+Inspected the [live channel grid](../../../images/workbench/cmts-wizard-channel-plan.png), [PLC placement](../../../images/workbench/cmts-wizard-plc-placement.png), [nearest-placement warning](../../../images/workbench/cmts-wizard-plc-warning.png), [profile bandwidth](../../../images/workbench/cmts-wizard-profile-bandwidth.png) and [run selection](../../../images/workbench/workbench-configuration-profiles-dark.png). The dark 1600×900 and light 960×640 reviews covered both spacings. The profile page retained the editable controls, readouts and full footer at 150% display scaling.
+
+The README and desktop, DPD, and public API guides link to the same wizard walkthrough. Documentation review checked all 64 local PNG targets in the changed Markdown for readable PNG structure and verified both README screenshot links resolve to the intended guide sections. The new screenshots were captured on Ubuntu.

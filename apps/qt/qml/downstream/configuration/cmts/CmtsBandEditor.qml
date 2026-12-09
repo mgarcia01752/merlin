@@ -55,7 +55,7 @@ ColumnLayout {
         FrequencyUnitPicker { theme: editor.theme; id: bandUnit; parameter: qsTr("Carrier frequencies") }
         WorkbenchActionButton {
             theme: editor.theme
-            text: qsTr("Add")
+            text: editor.mixed ? qsTr("Add span") : qsTr("Add")
             onClicked: {
                 const band = {
                     start_hz: editor.firstHz,

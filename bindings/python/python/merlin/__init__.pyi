@@ -4,9 +4,11 @@
 #
 """Typed declarations for the preserved native downstream API."""
 from typing import ClassVar, Iterator, Sequence
+from .cmts_types import ProfileBandwidth
 from .common import RetainedFootprint, SpectrumWindow
 from .types import (
     CaptureProvenance,
+    CarrierFrequencyHz,
     CapturedProfile,
     CarrierAssignment,
     CellQuerySettings,
@@ -611,6 +613,15 @@ class DesignedChannel:
         ...
 
 class TransmissionConfiguration:
+    def profile_pnm(self, recipe: bytes) -> bytes:
+        """Encode the channel's selected and alternate profiles in one downstream PNM."""
+        ...
+    def profile_bandwidth(self, recipe: bytes) -> ProfileBandwidth:
+        """Return pilot-adjusted bandwidths and gross pre-FEC rates for the draft."""
+        ...
+    def nearest_plc(self, recipe: bytes) -> CarrierFrequencyHz | None:
+        """Find the nearest valid PLC reference, if such a placement is available."""
+        ...
     def design_cmts(self, recipe: bytes) -> DesignedChannel:
         """Validate a manual configuration and return its OCD and synthetic data profile."""
         ...

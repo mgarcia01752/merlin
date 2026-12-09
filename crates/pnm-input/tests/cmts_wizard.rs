@@ -141,3 +141,166 @@ fn all_nominal_bandwidths_and_invalid_geometry() {
         })
         .is_err());
 }
+
+#[test]
+fn misplaced_plc_reports_the_computed_protected_lower_edge() {
+    let settings = TransmissionSettings::default();
+    for (reference, requested_hz) in [
+        (PlcReference::FirstCarrier, 450_000_000),
+        (PlcReference::GroupCenter, 450_187_500),
+    ] {
+        let design = CmtsDesign {
+            plc_reference: reference,
+            plc_hz: Some(requested_hz),
+            ..Default::default()
+        };
+        let message = design.build(&settings).err().unwrap();
+        assert!(message.message().contains("447.2 MHz"));
+        assert!(message.message().contains("1 MHz grid"));
+    }
+    let corrected = CmtsDesign {
+        plc_hz: Some(449_800_000),
+        ..Default::default()
+    };
+    assert_eq!(
+        corrected.build(&settings).unwrap().protected_hz.start,
+        447_000_000
+    );
+}
+
+#[test]
+fn profile_catalog_round_trips_all_eight_ids_without_combining_their_loadings() {
+    let mut design = CmtsDesign::default();
+    let settings = TransmissionSettings::default();
+    for id in 1..MAX_CMTS_PROFILES as u8 {
+        design.other_profiles.push(CmtsProfile {
+            profile_id: id,
+            base: DataModulation::Qam64,
+            spans: vec![],
+            origins: Default::default(),
+        });
+    }
+    let profiles = design.build_profiles(&settings).unwrap();
+    let encoded = profile_export::encode_profiles(&profiles, design.epoch).unwrap();
+    let capture =
+        CaptureLoader::profile_capture(&NamedCapture::new("eight.bin", encoded.clone()).unwrap())
+            .unwrap();
+    assert_eq!(capture.profile_ids(), &[0, 1, 2, 3, 4, 5, 6, 7]);
+    for dpd in &profiles {
+        assert_eq!(
+            capture
+                .simulation_profile(dpd.profile_id())
+                .unwrap()
+                .carriers()
+                .iter()
+                .map(|c| c.bit_loading)
+                .collect::<Vec<_>>(),
+            dpd.carriers()
+                .iter()
+                .map(|c| c.bit_loading)
+                .collect::<Vec<_>>()
+        );
+        profile_export::verify_design(&design, &settings, dpd.profile_id().value(), &encoded)
+            .unwrap();
+    }
+    design.other_profiles[0].profile_id = 0;
+    assert!(design.build_profiles(&settings).is_err());
+    let mut ninth = design.other_profiles[0].clone();
+    design.other_profiles[0].profile_id = 1;
+    ninth.profile_id = 8;
+    design.other_profiles.push(ninth);
+    assert!(design.build_profiles(&settings).is_err());
+}
+
+#[test]
+fn physical_bandwidth_matches_per_symbol_mapping_for_mixed_loadings() {
+    use docsis_ofdm_fec::transmission::layout::physical::PILOT_PERIOD_SYMBOLS;
+    use docsis_ofdm_fec::transmission::layout::{CarrierLayout, PhysicalCarrierRole};
+    for spacing in [SubcarrierSpacing::Khz25, SubcarrierSpacing::Khz50] {
+        let settings = TransmissionSettings {
+            subcarrier_spacing: spacing,
+            ..Default::default()
+        };
+        let mut design = CmtsDesign::default();
+        let uniform = design
+            .build(&settings)
+            .unwrap()
+            .profile_bandwidth()
+            .unwrap();
+        design.spans.push(ModulationSpan {
+            band: CarrierBand {
+                start_hz: 490_000_000,
+                end_hz: 520_000_000,
+            },
+            modulation: DataModulation::Qam1024,
+            label: "Upper".into(),
+        });
+        let channel = design.build(&settings).unwrap();
+        let physical = CarrierLayout::new(&settings, channel.ocd.configuration().layout()).unwrap();
+        let mut counts = std::collections::BTreeMap::new();
+        let mut pilots = 0u64;
+        let first = usize::from(channel.dpd.grid().first_subcarrier_index);
+        for symbol in 0..PILOT_PERIOD_SYMBOLS {
+            let assigned = physical.symbol_roles(symbol);
+            for (role, carrier) in assigned[first..].iter().zip(channel.dpd.carriers()) {
+                match role {
+                    PhysicalCarrierRole::Data => {
+                        *counts.entry(carrier.bit_loading.unwrap()).or_insert(0u64) += 1
+                    }
+                    PhysicalCarrierRole::ContinuousPilot | PhysicalCarrierRole::ScatteredPilot => {
+                        pilots += 1
+                    }
+                    _ => {}
+                }
+            }
+        }
+        let report = channel.profile_bandwidth().unwrap();
+        assert_eq!(report.loadings.len(), 2);
+        assert_eq!(uniform.data_hz, report.data_hz);
+        assert_eq!(uniform.occupied_hz, report.occupied_hz);
+        assert!(report.gross_bps > uniform.gross_bps);
+        let weight = f64::from(spacing.frequency_hz()) / PILOT_PERIOD_SYMBOLS as f64;
+        assert_eq!(report.pilot_hz, pilots as f64 * weight);
+        let symbol_seconds =
+            f64::from(spacing.fft_samples() + u32::from(settings.cyclic_prefix_samples))
+                / f64::from(docsis_ofdm_fec::transmission::settings::SAMPLE_RATE_HZ);
+        let mut total_rate = 0.0;
+        for row in report.loadings {
+            let count = counts[&row.bits_per_cell] as f64;
+            assert_eq!(row.data_hz, count * weight);
+            let expected = count * f64::from(row.bits_per_cell)
+                / (PILOT_PERIOD_SYMBOLS as f64 * symbol_seconds);
+            assert!((row.gross_bps - expected).abs() <= expected * f64::EPSILON * 2.0);
+            total_rate += row.gross_bps;
+        }
+        assert_eq!(report.gross_bps, total_rate);
+    }
+}
+
+#[test]
+fn nearest_raster_respects_reference_ties_channel_edges_and_exclusions() {
+    let settings = TransmissionSettings::default();
+    for (reference, input, nearest) in [
+        (PlcReference::FirstCarrier, 450_000_000, 449_800_000),
+        (PlcReference::FirstCarrier, 450_300_000, 449_800_000),
+        (PlcReference::GroupCenter, 450_000_000, 449_987_500),
+        (PlcReference::FirstCarrier, 1, 410_800_000),
+    ] {
+        let design = CmtsDesign {
+            plc_hz: Some(input),
+            plc_reference: reference,
+            ..Default::default()
+        };
+        assert_eq!(design.nearest_plc(&settings).unwrap(), Some(nearest));
+        assert_eq!(design.plc_hz, Some(input));
+    }
+    let design = CmtsDesign {
+        plc_hz: Some(450_000_000),
+        exclusions: vec![CarrierBand {
+            start_hz: 448_000_000,
+            end_hz: 449_000_000,
+        }],
+        ..Default::default()
+    };
+    assert_eq!(design.nearest_plc(&settings).unwrap(), Some(451_800_000));
+}

@@ -167,8 +167,16 @@ fn prepare(project: &mut Project, draft: &Draft, channel: &DesignedChannel) -> R
         }
         retained.push(input);
     }
-    let bytes =
-        profile_export::encode(&channel.dpd, draft.design.epoch).map_err(|e| e.to_string())?;
+    let bytes = if draft.design.other_profiles.is_empty() {
+        profile_export::encode(&channel.dpd, draft.design.epoch)
+    } else {
+        let profiles = draft
+            .design
+            .build_profiles(&draft.settings)
+            .map_err(|e| e.message().to_owned())?;
+        profile_export::encode_profiles(&profiles, draft.design.epoch)
+    }
+    .map_err(|e| e.message().to_owned())?;
     let original = NamedCapture::new(profile_export::SYNTHETIC_PROFILE_NAME, bytes)
         .map_err(|e| e.to_string())?;
     let generated = MeasurementInput::decode(original, ProjectDirection::Downstream)
@@ -253,7 +261,26 @@ impl WorkbenchFileRust {
         if self.cmts_guard != Some(guard) {
             return Err("The accepted Workbench changed. Reopen the wizard.".into());
         }
-        let mut draft: Draft = serde_json::from_str(request).map_err(|e| e.to_string())?;
+        let mut draft: Draft = serde_json::from_str(request).map_err(|_| {
+            "Enter a complete value in each field. Frequencies must resolve to whole Hz.".to_owned()
+        })?;
+        if action == "nearest_plc" {
+            let nearest = draft
+                .design
+                .nearest_plc(&draft.settings)
+                .map_err(|error| error.message().to_owned())?;
+            return Ok(json!({"nearest_hz": nearest}));
+        }
+        if action == "profile_bandwidth" {
+            let channel = draft
+                .design
+                .build(&draft.settings)
+                .map_err(|error| error.message().to_owned())?;
+            let bandwidth = channel
+                .profile_bandwidth()
+                .map_err(|error| error.message().to_owned())?;
+            return serde_json::to_value(bandwidth).map_err(|error| error.to_string());
+        }
         if action == "echo_budget" {
             let configuration = merlin::downstream::TransmissionConfiguration::new(draft.settings)
                 .map_err(|error| error.message().to_owned())?;
@@ -301,10 +328,19 @@ impl WorkbenchFileRust {
                 };
             }
         }
-        let channel = draft
-            .design
-            .build(&draft.settings)
-            .map_err(|e| e.to_string())?;
+        let channel = draft.design.build(&draft.settings).map_err(|error| {
+            if action == "plc" {
+                if let Some(frequency) = draft.design.plc_hz {
+                    let reference = match draft.design.plc_reference {
+                        merlin::downstream::PlcReference::FirstCarrier => "First PLC carrier center",
+                        merlin::downstream::PlcReference::GroupCenter => "PLC group center",
+                    };
+                    let mhz = f64::from(frequency) / f64::from(merlin::downstream::HZ_PER_MHZ);
+                    return format!("{reference}: {mhz} MHz. {} Choose a frequency that places the entire protected neighborhood on the channel.", error.message());
+                }
+            }
+            error.message().to_owned()
+        })?;
         if matches!(action, "plc" | "timing" | "bands" | "layout") {
             return Ok(preview(&channel));
         }
@@ -335,7 +371,11 @@ impl WorkbenchFileRust {
                 return Ok(json!({"cancelled":true}));
             };
             let path = super::path(&uri)?;
-            profile_export::save(&path, &channel.dpd, draft.design.epoch)
+            let profiles = draft
+                .design
+                .build_profiles(&draft.settings)
+                .map_err(|e| e.message().to_owned())?;
+            profile_export::save_profiles(&path, &profiles, draft.design.epoch)
                 .map_err(|e| e.to_string())?;
             return Ok(json!({"exported":true}));
         }

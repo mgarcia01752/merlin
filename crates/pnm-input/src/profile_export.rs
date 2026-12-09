@@ -13,11 +13,61 @@ use std::{io::Write, path::Path};
 pub const SYNTHETIC_PROFILE_NAME: &str = "synthetic-cmts-modulation-profile.bin";
 const PROFILE_HEADER: &[u8] = b"PNN\x0a\x01\x00";
 const RANGE_SCHEME: u8 = 0;
-const ONE_PROFILE: u8 = 1;
-const PROFILE_PREFIX_BYTES: usize = 3;
 
 /// Encodes an admitted synthetic DPD with an explicitly selected association epoch.
 pub fn encode(dpd: &Dpd, epoch: CaptureTime) -> ApiResult<Vec<u8>> {
+    encode_profiles(std::slice::from_ref(dpd), epoch)
+}
+
+/// Encodes up to eight generated profiles with one identity and physical grid.
+pub fn encode_profiles(profiles: &[Dpd], epoch: CaptureTime) -> ApiResult<Vec<u8>> {
+    let Some(dpd) = profiles.first() else {
+        return Err(ApiError::new(
+            ErrorCode::InvalidInput,
+            "Select at least one profile.",
+        ));
+    };
+    if profiles.len() > MAX_CMTS_PROFILES {
+        return Err(ApiError::new(
+            ErrorCode::ResourceLimit,
+            "Select at most eight profiles.",
+        ));
+    }
+    let mut records = Vec::new();
+    let mut ids = std::collections::BTreeSet::new();
+    for profile in profiles {
+        if profile.key() != dpd.key() || !ids.insert(profile.profile_id().value()) {
+            return Err(ApiError::new(
+                ErrorCode::InvalidInput,
+                "Profiles must share a channel and have distinct IDs.",
+            ));
+        }
+        append_profile(&mut records, profile)?;
+    }
+    let grid = dpd.grid();
+    let mut bytes = PROFILE_HEADER.to_vec();
+    bytes.extend_from_slice(&epoch.to_be_bytes());
+    bytes.push(dpd.key().channel_id);
+    bytes.extend_from_slice(&dpd.key().mac_address);
+    bytes.push(profiles.len() as u8);
+    bytes.extend_from_slice(&grid.zero_frequency_hz.to_be_bytes());
+    bytes.extend_from_slice(&grid.first_subcarrier_index.to_be_bytes());
+    let spacing_khz = [SubcarrierSpacing::Khz25, SubcarrierSpacing::Khz50]
+        .into_iter()
+        .find(|spacing| spacing.frequency_hz() == grid.spacing_hz)
+        .ok_or_else(|| {
+            ApiError::new(
+                ErrorCode::InvalidInput,
+                "Unsupported downstream carrier spacing.",
+            )
+        })?;
+    bytes.push((spacing_khz.frequency_hz() / 1000) as u8);
+    bytes.extend_from_slice(&(records.len() as u32).to_be_bytes());
+    bytes.extend(records);
+    Ok(bytes)
+}
+
+fn append_profile(records: &mut Vec<u8>, dpd: &Dpd) -> ApiResult<()> {
     if dpd.origin() == ProfileOrigin::Captured {
         return Err(ApiError::new(
             ErrorCode::InvalidInput,
@@ -60,34 +110,20 @@ pub fn encode(dpd: &Dpd, epoch: CaptureTime) -> ApiResult<Vec<u8>> {
             "Encoded profile exceeds its 16-bit length.",
         )
     })?;
-    let grid = dpd.grid();
-    let mut bytes = PROFILE_HEADER.to_vec();
-    bytes.extend_from_slice(&epoch.to_be_bytes());
-    bytes.push(dpd.key().channel_id);
-    bytes.extend_from_slice(&dpd.key().mac_address);
-    bytes.push(ONE_PROFILE);
-    bytes.extend_from_slice(&grid.zero_frequency_hz.to_be_bytes());
-    bytes.extend_from_slice(&grid.first_subcarrier_index.to_be_bytes());
-    let spacing_khz = [SubcarrierSpacing::Khz25, SubcarrierSpacing::Khz50]
-        .into_iter()
-        .find(|spacing| spacing.frequency_hz() == grid.spacing_hz)
-        .ok_or_else(|| {
-            ApiError::new(
-                ErrorCode::InvalidInput,
-                "Unsupported downstream carrier spacing.",
-            )
-        })?;
-    bytes.push((spacing_khz.frequency_hz() / 1000) as u8);
-    bytes.extend_from_slice(&((data.len() + PROFILE_PREFIX_BYTES) as u32).to_be_bytes());
-    bytes.push(dpd.profile_id().value());
-    bytes.extend_from_slice(&length.to_be_bytes());
-    bytes.extend(data);
-    Ok(bytes)
+    records.push(dpd.profile_id().value());
+    records.extend_from_slice(&length.to_be_bytes());
+    records.extend(data);
+    Ok(())
 }
 
 /// Atomically publishes the synthetic profile to a new file in the selected directory.
 pub fn save(path: &Path, dpd: &Dpd, epoch: CaptureTime) -> ApiResult<()> {
-    let bytes = encode(dpd, epoch)?;
+    save_profiles(path, std::slice::from_ref(dpd), epoch)
+}
+
+/// Publishes the complete admitted profile catalog without overwriting an existing destination.
+pub fn save_profiles(path: &Path, profiles: &[Dpd], epoch: CaptureTime) -> ApiResult<()> {
+    let bytes = encode_profiles(profiles, epoch)?;
     let io = |e: std::io::Error| ApiError::new(ErrorCode::Io, e.to_string());
     let parent = path
         .parent()
@@ -107,7 +143,12 @@ pub fn verify_design(
     id: u8,
     bytes: &[u8],
 ) -> ApiResult<()> {
-    if design.profile_id != id || encode(&design.build(settings)?.dpd, design.epoch)? != bytes {
+    let profiles = design.build_profiles(settings)?;
+    if !profiles
+        .iter()
+        .any(|profile| profile.profile_id().value() == id)
+        || encode_profiles(&profiles, design.epoch)? != bytes
+    {
         return Err(ApiError::new(
             ErrorCode::InvalidInput,
             "Saved CMTS design differs from the selected embedded DPD.",

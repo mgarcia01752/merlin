@@ -21,6 +21,8 @@ EXPORT_TITLE = "Export synthetic modulation profile PNM"
 REVIEW_TIMEOUT_SECONDS = 150
 # CM-OSSI Table 80 places the four-byte capture time after the six-byte PNM prefix.
 PROFILE_TIMESTAMP = slice(6, 10)
+PROFILE_COUNT_OFFSET = 17
+REVIEW_PROFILE_IDS = frozenset(range(8))
 
 
 def press_in_window(picker: NativePicker, title: str, key: str) -> None:
@@ -45,7 +47,11 @@ def verify_profile(project: Path, profile: Path, started: int) -> None:
         raise ValueError("Workbench and PNM must retain the same workstation timestamp.")
     if base64.b64decode(section["file"]["base64"], validate=True) != wire:
         raise ValueError("The exported binary differs from the saved Workbench profile.")
-    if not section["cmts_design"]["spans"]:
+    design = section["cmts_design"]
+    ids = {design["profile_id"], *(p["profile_id"] for p in design["other_profiles"])}
+    if ids != REVIEW_PROFILE_IDS or wire[PROFILE_COUNT_OFFSET] != len(ids):
+        raise ValueError("The single exported PNM and the reopened project must contain all eight profiles.")
+    if not design["spans"]:
         raise ValueError("The saved Workbench lost its modulation spans.")
 
 

@@ -69,6 +69,15 @@ WorkbenchDialog {
                 }
                 ReviewGroup {
                     theme: details.theme
+                    heading: qsTr("Profiles on this channel")
+                    rows: [details.owner.currentProfile()].concat(details.owner.design.other_profiles || [])
+                        .sort((a, b) => a.profile_id - b.profile_id)
+                        .map(p => [qsTr("Profile %1").arg(p.profile_id),
+                            details.owner.modulationName(p.base) + "  ·  " +
+                            (p.spans.length ? qsTr("Frequency spans (%1)").arg(p.spans.length) : qsTr("Uniform"))])
+                }
+                ReviewGroup {
+                    theme: details.theme
                     heading: qsTr("Exclusion bands")
                     visible: rows.length > 0
                     rows: (details.owner.design.exclusions || []).map((span, i) => [qsTr("Band %1").arg(i + 1), details.band(span)])

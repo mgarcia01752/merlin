@@ -2650,6 +2650,12 @@ Delivery: [UIU-QA-01](development/checklist.md#task-uiu-qa-01).
 
 ## UI: MERLIN Simulation Workbench
 
+The README and user guides share the two native workspace overview PNGs. Capture
+the selected direction after its saved example is loaded and Start is enabled.
+The [paired image checklist](development/checklist.md#task-ui-doc-01) covers
+both canvases whenever the shell or shared controls change.
+[UI-DOC-01](requirements.md#ds-ui-doc-01)
+
 The opening scheduling statements below describe the historical downstream UI
 milestone. Python/backend delivery has since completed within its accepted scope;
 the proposed unified UI phase above does not reset this downstream history.
@@ -5244,6 +5250,13 @@ Wizard parameter labels expose field help. Frequency editors convert display
 units to exact integer Hz before calling the existing Rust admission operation.
 The allocation chart draws protected carriers above the data background and
 uses the available page area for a physical-frequency axis and labeled legend.
+The Channel plan and PLC pages project the current draft through the native
+coordinate operation. A shared responsive grid separates first/last carrier centers
+from physical edges and FFT size from the active envelope count. Changing the
+PLC reference keeps its physical placement. Draft refresh is read-only. Native placement tests bounded raster candidates in
+order of distance from the selected PLC reference. The modulation page uses the
+admitted DPD and the physical layout's complete scattered-pilot cycle to count
+data cells by loading before FEC or NCP allocation.
 Review uses responsive label/value groups and a secondary details view.
 Removal confirmation stays in the primary review.
 The Symbol timing page projects its draft through the Spectrum Analyzer timing
@@ -5253,8 +5266,10 @@ clock. Selecting measured geometry supplies the original capture timestamp.
 The timestamp is provenance and has no editable UI field.
 The downstream wizard edits a detached draft. The OFDM public API converts exact
 carrier-center frequencies to physical bins, calls the existing continuous-pilot
-planner and constructs OCD and DPD through their normal admission paths. The
-native input adapter encodes one synthetic CM-OSSI modulation profile. The Qt
+planner and constructs OCD and DPD through their normal admission paths. The selected design and up to seven alternate loadings share one channel.
+The native input adapter encodes all profile records in one CM-OSSI file with
+a common grid and an ascending profile-ID order. Old single-profile recipes
+omit the alternate list. Bandwidth figures apply to one profile at a time. The Qt
 file coordinator inventories original inputs and stages explicit removals before
 submitting a complete candidate to the existing project transaction. Only Apply
 publishes accepted sections. The profile section embeds the original generated

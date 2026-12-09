@@ -25,6 +25,10 @@ pub use merlin_dsp::types::qam::BitsPerSymbol;
 pub type ModulationOrder = u8;
 /// Ideal gross transmission rate in bits per second, before overhead.
 pub type BitRateBps = u64;
+/// Frequency width in Hz weighted by cell occupancy over one full pilot cycle.
+pub type MeanCellBandwidthHz = f64;
+/// QAM loading in bits per second over the OFDM symbol clock, before codeword packing.
+pub type GrossModulationRateBps = f64;
 /// Total coded data bits carried by one useful OFDM symbol.
 pub type BitCount = u64;
 /// Carrier count used by compressed-profile analysis, independent of CPU width.

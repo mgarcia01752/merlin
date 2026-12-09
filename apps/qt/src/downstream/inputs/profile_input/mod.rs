@@ -226,12 +226,25 @@ impl ProfileModel {
             .accepted
             .as_ref()
             .map(|(capture, _)| capture.catalog.clone());
-        let section = candidate.accepted.as_ref().map(|(capture, id)| json!({
+        let mut section = candidate.accepted.as_ref().map(|(capture, id)| json!({
             "file":crate::downstream::workbench::project_file::encode(&capture.name,capture.original.bytes()),
             "profile_id":id
         })).unwrap_or(Value::Null);
         let candidate = candidate.admit(self.context.application.budget())?;
         crate::downstream::workbench::session::update(&self.context, |inputs, sections| {
+            if let Some(previous) = sections.get("profile") {
+                if let Some(recipe) = previous.get("cmts_design").filter(|_| {
+                    section.is_object() && previous["file"]["sha256"] == section["file"]["sha256"]
+                }) {
+                    let mut design: merlin::downstream::CmtsDesign =
+                        serde_json::from_value(recipe.clone()).map_err(|e| e.to_string())?;
+                    design
+                        .select_profile(u8::try_from(profile_id).map_err(|e| e.to_string())?)
+                        .map_err(|e| e.message().to_owned())?;
+                    section["cmts_design"] =
+                        serde_json::to_value(design).map_err(|e| e.to_string())?;
+                }
+            }
             inputs.profile = selected;
             inputs.profiles = profiles;
             inputs.profile_capture = catalog;

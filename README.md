@@ -56,15 +56,23 @@ For upstream OFDMA, RAVEN’s **Upstream IUC Performance** workspace runs select
 
 | Downstream | Upstream |
 | :---: | :---: |
-| [<img src="docs/images/workbench/unified-downstream-dark.png" alt="Downstream workspace" width="430">](docs/images/workbench/unified-downstream-dark.png) | [<img src="docs/images/workbench/unified-upstream-dark.png" alt="Upstream workspace" width="430">](docs/images/workbench/unified-upstream-dark.png) |
+| [<img src="docs/images/workbench/unified-downstream-dark.png" alt="Downstream ready on the single-capture example, with CMTS Transmitter, CM Receiver and Simulation Setup" width="430">](docs/images/workbench/unified-downstream-dark.png) | [<img src="docs/images/workbench/unified-upstream-dark.png" alt="Upstream ready on the 50 kHz example, with CM Transmitter, CMTS Receiver, burst profiles and grants" width="430">](docs/images/workbench/unified-upstream-dark.png) |
 
-Choose **File → Open** on either tab, or **Configure WorkBench → Open Existing…** on an empty tab. These self-contained projects are ready to run.
+The native screenshots show the downstream single-capture project and the upstream 50 kHz full-width project, both ready to start. Choose **File → Open** on either tab, or **Configure WorkBench → Open Existing…** on an empty tab. These self-contained projects are ready to run.
 
 | Downstream example | Upstream examples |
 | --- | --- |
 | [Single capture](examples/workbench/downstream/single/workbench.merlin.json) includes the modulation profile, RxMER and channel estimate. | [25 kHz](examples/workbench/upstream/full-width-iuc-performance/25khz/master.merlin.json) and [50 kHz](examples/workbench/upstream/full-width-iuc-performance/50khz/master.merlin.json) full-width projects open on IUC 9. Select another transmit IUC in **Simulation Setup**. |
 
 Each direction keeps its own settings and results. One simulation runs at a time. Use **Simulation Setup** to select the allocation or payload, then **Start**. **PRBS-RX** shows the independent bit comparison. After running several upstream profiles, open **CMTS Receiver → IUC Performance → Compare IUCs**. [Workbench guide](docs/user/workbench.md) · [All saved examples](examples/workbench/README.md)
+
+### Design a downstream OFDM channel
+
+Open **Downstream → Configure WorkBench → Create New → CMTS Wizard** to design a channel at 25 or 50 kHz spacing. Step 6 supports up to eight modulation profiles on the same RF channel. Each profile has its own base modulation and optional frequency spans. The wizard shows how much spectrum remains available to data after pilot allocation and can export every profile in one binary PNM file. [CMTS wizard walkthrough](docs/user/workbench-configuration.md#build-a-downstream-profile-without-a-capture)
+
+| Modulation profiles and bandwidth | Channel review before Apply |
+| :---: | :---: |
+| [<img src="docs/images/workbench/cmts-wizard-profile-bandwidth.png" alt="Profile 0 of an eight-profile OFDM channel, with a 1024-QAM override and pilot-adjusted bandwidth" width="430">](docs/user/workbench-configuration.md#create-and-switch-between-profiles) | [<img src="docs/images/workbench/cmts-wizard-review-dark.png" alt="Review of the shared 192 MHz channel, PLC placement, symbol timing and selected profile" width="430">](docs/user/workbench-configuration.md#review-save-and-export) |
 
 | CMTS Transmitter · downstream | CM Transmitter · upstream |
 | :---: | :---: |

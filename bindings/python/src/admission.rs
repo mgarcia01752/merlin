@@ -453,6 +453,41 @@ pub(crate) struct PyDesignedChannel {
 
 #[pymethods]
 impl PyTransmission {
+    /// Reports the pilot-adjusted widths and gross pre-FEC rates for an admitted profile.
+    fn profile_bandwidth(&self, py: Python<'_>, recipe: &[u8]) -> PyResult<Py<PyAny>> {
+        let design = api::CmtsDesign::from_json(recipe).map_err(error)?;
+        let text = py
+            .detach(|| {
+                let report = design.build(self.0.settings())?.profile_bandwidth()?;
+                serde_json::to_string(&report).map_err(crate::transmitter::transport_error)
+            })
+            .map_err(error)?;
+        object_from_json(py, &text)
+    }
+
+    /// Encodes every profile in the shared channel recipe into a single downstream PNM file.
+    fn profile_pnm(&self, py: Python<'_>, recipe: &[u8]) -> PyResult<Py<PyBytes>> {
+        let design = api::CmtsDesign::from_json(recipe).map_err(error)?;
+        let bytes = py
+            .detach(|| {
+                let profiles = design.build_profiles(self.0.settings())?;
+                merlin::downstream::inputs::profile_export::encode_profiles(&profiles, design.epoch)
+            })
+            .map_err(error)?;
+        Ok(PyBytes::new(py, &bytes).unbind())
+    }
+
+    /// Resolves the closest admissible PLC frequency in the requested recipe's reference.
+    fn nearest_plc(
+        &self,
+        py: Python<'_>,
+        recipe: &[u8],
+    ) -> PyResult<Option<merlin::common::rf::FrequencyHz>> {
+        let design = api::CmtsDesign::from_json(recipe).map_err(error)?;
+        py.detach(|| design.nearest_plc(self.0.settings()))
+            .map_err(error)
+    }
+
     /// Builds a synthetic OCD and DPD from bounded UTF-8 CMTS design JSON on this transmission.
     fn design_cmts(&self, py: Python<'_>, recipe: &[u8]) -> PyResult<PyDesignedChannel> {
         let design = api::CmtsDesign::from_json(recipe).map_err(error)?;

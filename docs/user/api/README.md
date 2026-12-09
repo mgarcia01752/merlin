@@ -83,6 +83,9 @@ settings. For explicit interpretation or settings use
 `Simulation::with_ocd(ocd)` supports manually configured channels. Legacy
 `Merlin` and capture-controller factories remain supported.
 
+To author a synthetic channel with several loadings, build the wizard recipe with
+`CmtsDesign::build_profiles` and export all IDs into one PNM. [Multi-profile catalog API](profile-inspection.md)
+
 The expanded fixture-backed example, which also loads a channel estimate, lives in
 [`run_single_capture.rs`](../../../examples/api/rust/run_single_capture.rs). Run it
 from the repository root:
