@@ -74,6 +74,8 @@ Open **Downstream → Configure WorkBench → Create New → CMTS Wizard** to de
 | :---: | :---: |
 | [<img src="docs/images/workbench/cmts-wizard-profile-bandwidth.png" alt="Profile 0 of an eight-profile OFDM channel, with a 1024-QAM override and pilot-adjusted bandwidth" width="430">](docs/user/workbench-configuration.md#create-and-switch-between-profiles) | [<img src="docs/images/workbench/cmts-wizard-review-dark.png" alt="Review of the shared 192 MHz channel, PLC placement, symbol timing and selected profile" width="430">](docs/user/workbench-configuration.md#review-save-and-export) |
 
+Choose **Check** on any wizard page. Final review validates every profile against the downstream transmitter. Save the accepted configuration to keep its generated MAC, channel settings and editable profile assignments. [Workbench JSON fields and example](docs/user/api/projects.md#downstream-cmts-wizard-fields)
+
 | CMTS Transmitter · downstream | CM Transmitter · upstream |
 | :---: | :---: |
 | [<img src="docs/images/workbench/transmitter-workbench-dark.png" alt="Downstream OFDM transmitter stages and instruments" width="430">](docs/user/transmitter-workbench.md) | [<img src="docs/images/workbench/upstream-cm-transmitter-dark.png" alt="Upstream CM Transmitter stages and retained resource-grid observations" width="430">](docs/user/upstream-workbench.md#cm-transmitter-signal-path) |

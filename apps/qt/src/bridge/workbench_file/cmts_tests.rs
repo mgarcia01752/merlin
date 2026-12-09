@@ -75,7 +75,10 @@ fn compatible_originals_selective_removal_and_reopen_on_real_project() {
                     );
                 }
             }
-            assert!(packet(&loaded).unwrap()["editing"].as_bool().unwrap());
+            let restored = packet(&loaded).unwrap();
+            assert!(restored["editing"].as_bool().unwrap());
+            assert_eq!(restored["design"]["mac_address"], profile["mac"]);
+            assert_eq!(restored["design"]["epoch"], profile["epoch"]);
             loaded.validate().unwrap();
             let (name, bytes) = project_file::decode(&loaded.sections["profile"]["file"]).unwrap();
             let mut fresh: Project = serde_json::from_value(json!({
@@ -102,5 +105,55 @@ fn rejected_identity_and_cancelled_draft_leave_real_session_untouched() {
     let draft=json!({"settings":initial["settings"],"design":initial["design"],"remove":[hash],"confirmed":false}).to_string();
     assert!(owner.cmts("apply", &options, &draft).is_err());
     owner.cmts("open", &options, "{}").unwrap();
+    assert_eq!(&*before, &*session::saved_sections(&owner.context));
+}
+
+#[test]
+fn checks_are_detached_and_reject_invalid_synthetic_identities() {
+    let mut owner = WorkbenchFileRust {
+        context: session::Context::isolated(),
+        ..Default::default()
+    };
+    let before = session::saved_sections(&owner.context);
+    let options = json!({"settings":serde_json::to_string(&TransmissionSettings::default()).unwrap(),"receiver":"null","observations":"null","dark":true,"verified":false,"runnable":false}).to_string();
+    let packet = owner.cmts("open", &options, "{}").unwrap();
+    let mut draft = json!({"settings":packet["settings"],"design":packet["design"],"remove":[],"confirmed":false});
+    let source = draft["design"]["mac_address"].as_array().unwrap();
+    assert_eq!(source[0].as_u64().unwrap() & 3, 2);
+    for action in [
+        "inputs", "channel", "plc", "timing", "bands", "profiles", "review",
+    ] {
+        owner.cmts(action, &options, &draft.to_string()).unwrap();
+    }
+    let mut partial = draft.clone();
+    partial["design"]["profile_id"] = Value::Null;
+    partial["settings"]["cyclic_prefix_samples"] = Value::Null;
+    for action in ["inputs", "channel", "plc"] {
+        owner.cmts(action, &options, &partial.to_string()).unwrap();
+    }
+    partial["design"]["mac_address"] = Value::Null;
+    owner
+        .cmts("inputs", &options, &partial.to_string())
+        .unwrap();
+    let saved = draft["design"]["mac_address"].clone();
+    draft["design"]["mac_address"] = json!([0, 0, 0, 0, 0, 0]);
+    for action in ["channel", "profiles", "review", "apply", "export"] {
+        assert!(owner
+            .cmts(action, &options, &draft.to_string())
+            .unwrap_err()
+            .contains("all zeros"));
+    }
+    draft["design"]["mac_address"] = Value::Null;
+    assert!(owner
+        .cmts("channel", &options, &draft.to_string())
+        .unwrap_err()
+        .contains("six hexadecimal"));
+    draft["design"]["mac_address"] = saved;
+    draft["design"]["other_profiles"] = json!([{"profile_id":0,"base":"Qam64","spans":[]}]);
+    owner.cmts("channel", &options, &draft.to_string()).unwrap();
+    assert!(owner
+        .cmts("review", &options, &draft.to_string())
+        .unwrap_err()
+        .contains("distinct"));
     assert_eq!(&*before, &*session::saved_sections(&owner.context));
 }

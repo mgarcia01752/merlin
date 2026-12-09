@@ -77,6 +77,12 @@ Secondary actions such as Reset defaults stay to the left.
 ## Build a downstream profile without a capture
 
 On an empty downstream tab, choose **Configure WorkBench → Create New → CMTS Wizard**.
+Choose **Check** on any page to validate the current step in place. Next repeats
+that check. Final review checks every transmitter profile and retained measurement
+association. The Channel plan supplies a random local unicast MAC for a new
+synthetic channel. You may enter a different nonzero unicast address. Choosing
+a measured grid preserves the captured identity. [Saved JSON fields and example](api/projects.md#downstream-cmts-wizard-fields)
+
 The wizard button sits in the lower left of both the Run and Profiles pages.
 On an existing project, open **File → Downstream CMTS configuration** to edit it.
 [Workbench Configuration entry](../images/workbench/cmts-wizard-entry.png)

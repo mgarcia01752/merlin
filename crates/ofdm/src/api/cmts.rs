@@ -11,6 +11,7 @@ use crate::{
             physical::{PLC_GRID_HZ, PLC_NEIGHBORHOOD_HZ},
             CarrierLayoutSettings,
         },
+        plc::mac_packets::{validate_source_address, GROUP_ADDRESS_BIT, LOCAL_ADDRESS_BIT},
         settings::*,
     },
     types::{ChannelId, FrequencyHz, MacAddress, SubcarrierIdx},
@@ -123,7 +124,7 @@ impl Default for CmtsDesign {
         Self {
             zero_hz: DEFAULT_BIN_ZERO_HZ,
             channel_id: 1,
-            mac_address: [0; 6],
+            mac_address: [LOCAL_ADDRESS_BIT, 0, 0, 0, 0, 1],
             epoch: 0,
             profile_id: 0,
             plc_reference: Default::default(),
@@ -166,6 +167,50 @@ pub struct CmtsChoices {
 pub const MAX_CMTS_DESIGN_BYTES: usize = 128 * 1024;
 
 impl CmtsDesign {
+    /// Starts a fresh manual draft with an independently generated local unicast identity.
+    pub fn synthetic_draft() -> Self {
+        let mut address = rand::random::<MacAddress>();
+        address[0] = (address[0] & !GROUP_ADDRESS_BIT) | LOCAL_ADDRESS_BIT;
+        let mut design = Self {
+            mac_address: address,
+            ..Self::default()
+        };
+        design
+            .origins
+            .insert(CmtsSetting::MacAddress, SettingOrigin::Derived);
+        design
+    }
+
+    /// Checks the channel grid and synthetic PLC identity without admitting later wizard pages.
+    pub fn check_channel_plan(&self, settings: &TransmissionSettings) -> ApiResult<()> {
+        validate_source_address(self.mac_address)?;
+        crate::transmission::plc::descriptors::validate_frequency_origin(
+            self.zero_hz,
+            settings.subcarrier_spacing,
+        )?;
+        self.grid(settings)?;
+        Ok(())
+    }
+
+    /// Admits all synthetic profiles through the transmitter without creating a source or running the PHY.
+    pub fn check_transmitter(&self, settings: &TransmissionSettings) -> ApiResult<()> {
+        let transmission = TransmissionConfiguration::new(settings.clone())?;
+        for profile in self.build_profiles(settings)? {
+            transmission.check_profile(&profile)?;
+            crate::simulation::transmitter_preview::AdmittedTxProfile::new(
+                settings,
+                &profile.profile,
+            )
+            .map_err(|e| {
+                invalid(format!(
+                    "Modulation profile {}: {e}",
+                    profile.profile_id().value()
+                ))
+            })?;
+        }
+        Ok(())
+    }
+
     /// Parses bounded, strictly typed UTF-8 design input before physical admission.
     pub fn from_json(bytes: &[u8]) -> ApiResult<Self> {
         if bytes.len() > MAX_CMTS_DESIGN_BYTES {

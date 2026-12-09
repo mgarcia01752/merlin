@@ -12,6 +12,24 @@ pub const MAX_MANAGEMENT_PDU_BYTES: usize = 2000;
 pub const MAC_HEADER_BYTES: usize = 6;
 pub(super) const MANAGEMENT_HEADER_BYTES: usize = 20;
 const FCS_BYTES: usize = 4;
+const MAX_DESCRIPTOR_BODY_BYTES: usize =
+    MAX_MANAGEMENT_PDU_BYTES - MANAGEMENT_HEADER_BYTES - FCS_BYTES;
+/// Group-address flag in the first MAC octet.
+pub(crate) const GROUP_ADDRESS_BIT: u8 = 0x01;
+/// Locally administered flag in the first MAC octet.
+#[cfg(all(feature = "simulation", feature = "pnm-input"))]
+pub(crate) const LOCAL_ADDRESS_BIT: u8 = 0x02;
+
+/// Checks the source which identifies one transmitter in the generated PLC packets.
+pub(crate) fn validate_source_address(source: MacAddress) -> Result<(), SimulationError> {
+    if source == MacAddress::default() {
+        return Err(invalid("CM MAC address is all zeros. Enter a nonzero unicast address for the synthetic PLC source."));
+    }
+    if source[0] & GROUP_ADDRESS_BIT != 0 {
+        return Err(invalid("CM MAC address is a group address. Enter a unicast address for the synthetic PLC source."));
+    }
+    Ok(())
+}
 pub(super) const MANAGEMENT_FC: u8 = 0xc2;
 /// Smallest supported frame, including one descriptor-body byte.
 pub const MIN_MANAGEMENT_FRAME_BYTES: usize =
@@ -38,15 +56,23 @@ impl ManagementPacket {
     /// # Errors
     /// Rejects unsupported type, invalid source or oversized/empty descriptor.
     pub fn new(source: MacAddress, message_type: u8, body: &[u8]) -> Result<Self, SimulationError> {
-        if ![OCD_MESSAGE_TYPE, DPD_MESSAGE_TYPE].contains(&message_type)
-            || source[0] & 1 != 0
-            || source == [0; 6]
-            || body.is_empty()
-            || body.len() > MAX_MANAGEMENT_PDU_BYTES - MANAGEMENT_HEADER_BYTES - FCS_BYTES
-        {
-            return Err(invalid(
-                "Invalid fixed PLC management packet fields or size.",
-            ));
+        validate_source_address(source)?;
+        let descriptor = match message_type {
+            OCD_MESSAGE_TYPE => "OCD",
+            DPD_MESSAGE_TYPE => "DPD",
+            _ => {
+                return Err(invalid(format!(
+                    "Unsupported PLC management message type {message_type}. Choose OCD or DPD."
+                )))
+            }
+        };
+        if body.is_empty() {
+            return Err(invalid(format!(
+                "The PLC {descriptor} descriptor body is empty."
+            )));
+        }
+        if body.len() > MAX_DESCRIPTOR_BODY_BYTES {
+            return Err(invalid(format!("The PLC {descriptor} descriptor needs {} bytes. MERLIN supports {MAX_DESCRIPTOR_BODY_BYTES} bytes per single-part descriptor. Simplify the carrier assignments.", body.len())));
         }
         let mut pdu = Vec::new();
         pdu.extend_from_slice(&ALL_CMS);
@@ -83,7 +109,7 @@ impl ManagementPacket {
         if !header_ok
             || length + 14 + FCS_BYTES != pdu.len()
             || pdu[..6] != ALL_CMS
-            || pdu[6] & 1 != 0
+            || pdu[6] & GROUP_ADDRESS_BIT != 0
             || pdu[6..12] == [0; 6]
             || pdu[14..18] != [0, 0, 3, MANAGEMENT_VERSION]
             || ![OCD_MESSAGE_TYPE, DPD_MESSAGE_TYPE].contains(&pdu[18])

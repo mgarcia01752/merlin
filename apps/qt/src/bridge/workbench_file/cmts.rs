@@ -37,13 +37,71 @@ struct Draft {
     confirmed: bool,
 }
 
+/// Selection of original captures, checked independently of the editable RF and profile pages.
+#[derive(Deserialize)]
+struct InputSelection {
+    remove: Vec<String>,
+}
+
+/// Reads only the fields owned by this page and its prerequisites when checking an unfinished draft.
+fn read_draft(action: &str, request: &str) -> Result<Draft, String> {
+    let mut packet: Value = serde_json::from_str(request).map_err(|e| e.to_string())?;
+    if !packet.is_object() || !packet["design"].is_object() || !packet["settings"].is_object() {
+        return Err("The wizard request must contain a design and transmission settings.".into());
+    }
+    if matches!(
+        action,
+        "channel" | "coordinates" | "plc" | "timing" | "bands" | "nearest_plc" | "echo_budget"
+    ) {
+        let mut design = serde_json::to_value(CmtsDesign::default()).map_err(|e| e.to_string())?;
+        let raw = &packet["design"];
+        for field in ["zero_hz", "channel_id", "mac_address", "coverage"] {
+            design[field] = raw[field].clone();
+        }
+        if action != "channel" {
+            for field in ["plc_hz", "plc_reference"] {
+                design[field] = raw[field].clone();
+            }
+        }
+        if matches!(action, "bands" | "nearest_plc") {
+            for field in ["exclusions", "excluded_centers_hz", "pilot_density"] {
+                design[field] = raw[field].clone();
+            }
+        }
+        packet["design"] = design;
+        if matches!(action, "coordinates" | "channel" | "plc" | "nearest_plc") {
+            let mut settings =
+                serde_json::to_value(TransmissionSettings::default()).map_err(|e| e.to_string())?;
+            for field in ["occupied_bandwidth_hz", "subcarrier_spacing"] {
+                settings[field] = packet["settings"][field].clone();
+            }
+            packet["settings"] = settings;
+        }
+    }
+    if packet["design"]["mac_address"].is_null() {
+        return Err(
+            "Enter the CM MAC address as six hexadecimal octets, for example 02:00:00:00:00:01."
+                .into(),
+        );
+    }
+    if !packet["design"]["channel_id"]
+        .as_u64()
+        .is_some_and(|id| u8::try_from(id).is_ok())
+    {
+        return Err("Channel identifier must be a whole number from 0 to 255.".into());
+    }
+    serde_json::from_value(packet).map_err(|e| {
+        format!("Check the entered setting. Frequencies must resolve to whole Hz. {e}")
+    })
+}
+
 fn packet(project: &Project) -> Result<Value, String> {
     let (inputs, (rx_tolerance, response_tolerance)) = drop_downstream::inventory(project)?;
     let profile = project.sections.get("profile");
     let saved = profile.and_then(|v| v.get("cmts_design"));
     let mut design = match saved {
         Some(v) => serde_json::from_value(v.clone()).map_err(|e| e.to_string())?,
-        None => CmtsDesign::default(),
+        None => CmtsDesign::synthetic_draft(),
     };
     if saved.is_none() {
         use merlin::downstream::{CmtsSetting::*, SettingOrigin};
@@ -137,23 +195,25 @@ fn preview(channel: &DesignedChannel) -> Value {
         "data_hz":data_bins as u64*u64::from(grid.spacing_hz),"excluded":layout.excluded_bins.len(),
         "protected_hz":channel.protected_hz,"additional_pilots":layout.additional_continuous_pilots.len(),"spans":spans})
 }
-fn prepare(project: &mut Project, draft: &Draft, channel: &DesignedChannel) -> Result<(), String> {
-    let (inputs, (rx_tolerance, response_tolerance)) = drop_downstream::inventory(project)?;
+fn retained_inputs(
+    project: &Project,
+    removals: &[String],
+    inputs: Vec<MeasurementInput>,
+) -> Result<Vec<MeasurementInput>, String> {
     let mut retained = Vec::new();
     let manual = project
         .sections
         .get("profile")
         .and_then(|p| p.get("cmts_design"))
         .is_some();
-    if draft
-        .remove
+    if removals
         .iter()
         .any(|id| !inputs.iter().any(|m| m.sha256 == *id))
     {
         return Err("The selected measurement changed. Reopen the wizard.".into());
     }
     for input in inputs {
-        if draft.remove.contains(&input.sha256) {
+        if removals.contains(&input.sha256) {
             continue;
         }
         if input.kind == MeasurementKind::Profile {
@@ -167,6 +227,12 @@ fn prepare(project: &mut Project, draft: &Draft, channel: &DesignedChannel) -> R
         }
         retained.push(input);
     }
+    Ok(retained)
+}
+
+fn prepare(project: &mut Project, draft: &Draft, channel: &DesignedChannel) -> Result<(), String> {
+    let (inputs, (rx_tolerance, response_tolerance)) = drop_downstream::inventory(project)?;
+    let retained = retained_inputs(project, &draft.remove, inputs)?;
     let bytes = if draft.design.other_profiles.is_empty() {
         profile_export::encode(&channel.dpd, draft.design.epoch)
     } else {
@@ -261,9 +327,34 @@ impl WorkbenchFileRust {
         if self.cmts_guard != Some(guard) {
             return Err("The accepted Workbench changed. Reopen the wizard.".into());
         }
-        let mut draft: Draft = serde_json::from_str(request).map_err(|_| {
-            "Enter a complete value in each field. Frequencies must resolve to whole Hz.".to_owned()
-        })?;
+        if action == "inputs" {
+            let (project, _) = drop_downstream::project(
+                options.as_bytes(),
+                session::saved_sections(&self.context),
+            )?;
+            let (inputs, _) = drop_downstream::inventory(&project)?;
+            let selection: InputSelection =
+                serde_json::from_str(request).map_err(|e| e.to_string())?;
+            retained_inputs(&project, &selection.remove, inputs)?;
+            return Ok(json!({}));
+        }
+        let draft = read_draft(action, request)?;
+        if action == "channel" {
+            draft
+                .design
+                .check_channel_plan(&draft.settings)
+                .map_err(|e| e.message().to_owned())?;
+            return Ok(json!({}));
+        }
+        if matches!(action, "profiles" | "review" | "apply" | "export") {
+            draft
+                .design
+                .check_transmitter(&draft.settings)
+                .map_err(|e| e.message().to_owned())?;
+            if action == "profiles" {
+                return Ok(json!({}));
+            }
+        }
         if action == "nearest_plc" {
             let nearest = draft
                 .design
@@ -311,22 +402,6 @@ impl WorkbenchFileRust {
                 "fft": draft.settings.subcarrier_spacing.fft_samples(),
                 "choices": CmtsDesign::choices(draft.settings.subcarrier_spacing)
             }));
-        }
-        // Validate a page without requiring later, still-editable values to be valid.
-        if matches!(action, "plc" | "timing" | "bands") {
-            draft.design.spans.clear();
-            if action != "bands" {
-                draft.design.exclusions.clear();
-                draft.design.excluded_centers_hz.clear();
-                draft.design.pilot_density = None;
-            }
-            if action == "plc" {
-                draft.settings = TransmissionSettings {
-                    occupied_bandwidth_hz: draft.settings.occupied_bandwidth_hz,
-                    subcarrier_spacing: draft.settings.subcarrier_spacing,
-                    ..Default::default()
-                };
-            }
         }
         let channel = draft.design.build(&draft.settings).map_err(|error| {
             if action == "plc" {

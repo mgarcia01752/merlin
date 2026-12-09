@@ -63,22 +63,18 @@ pub struct TransmitterPreview {
     pub spectrum: PowerSpectrum,
 }
 
-impl TransmitterPreviewRequest {
-    /// Validates a Profile A preview against exact captured roles and accepted inputs.
-    /// # Arguments
-    /// * `settings` - Accepted channel numerology/timing, copied into this request.
-    /// * `profile` - Exact captured Profile A, including protected assignments.
-    /// * `source` - Immutable validated PRBS/file source; bytes remain shared.
-    /// * `seed` - Nonzero continuous PRBS seed; file fill retains its own seed.
-    /// # Returns
-    /// Frozen request usable on a Rust worker; no source stream is advanced.
-    /// # Errors
-    /// Rejects unsupported profile IDs, inconsistent roles/loading/geometry or seeds.
-    pub fn new(
+/// Validated carrier layout, payload loading and PLC identity of one transmitter profile.
+pub(crate) struct AdmittedTxProfile {
+    layout: CarrierLayoutSettings,
+    loading: Vec<u8>,
+    identity: DescriptorIdentity,
+}
+
+impl AdmittedTxProfile {
+    /// Performs the transmitter's channel and descriptor admission without requiring a payload source.
+    pub(crate) fn new(
         settings: &TransmissionSettings,
         profile: &CapturedProfile,
-        source: PayloadSourceConfig,
-        seed: merlin_dsp::prbs15::PrbsSeed,
     ) -> Result<Self, SimulationError> {
         settings.validate()?;
         if profile.profile_id > 15 {
@@ -120,12 +116,38 @@ impl TransmitterPreviewRequest {
             ncp_bits: 2,
         };
         FixedPlcDescriptors::with_data_loading(settings, &layout, identity, Some(&loading))?;
-        source.stages(seed, None)?;
         Ok(Self {
-            settings: settings.clone(),
             layout: layout_settings,
             loading,
             identity,
+        })
+    }
+}
+
+impl TransmitterPreviewRequest {
+    /// Validates a Profile A preview against exact captured roles and accepted inputs.
+    /// # Arguments
+    /// * `settings` - Accepted channel numerology/timing, copied into this request.
+    /// * `profile` - Exact captured Profile A, including protected assignments.
+    /// * `source` - Immutable validated PRBS/file source; bytes remain shared.
+    /// * `seed` - Nonzero continuous PRBS seed; file fill retains its own seed.
+    /// # Returns
+    /// Frozen request usable on a Rust worker; no source stream is advanced.
+    /// # Errors
+    /// Rejects unsupported profile IDs, inconsistent roles/loading/geometry or seeds.
+    pub fn new(
+        settings: &TransmissionSettings,
+        profile: &CapturedProfile,
+        source: PayloadSourceConfig,
+        seed: merlin_dsp::prbs15::PrbsSeed,
+    ) -> Result<Self, SimulationError> {
+        let admitted = AdmittedTxProfile::new(settings, profile)?;
+        source.stages(seed, None)?;
+        Ok(Self {
+            settings: settings.clone(),
+            layout: admitted.layout,
+            loading: admitted.loading,
+            identity: admitted.identity,
             source,
             seed,
         })

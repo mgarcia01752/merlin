@@ -125,6 +125,11 @@ records; a diagram or compilation alone cannot satisfy that acceptance.
 
 ## Validate and reconcile
 
+Every change to user-visible behavior, a public contract or persisted settings requires a companion edit to the owning user or API guide in the same change.
+A Workbench JSON change requires a companion edit to the user-facing file
+reference in the same change. Follow the [saved-workbench contract](../public-api/SKILL.md#saved-workbench-compatibility)
+and link the verified example or compatibility test before closing the checklist item.
+
 ### Choose local tests by change scope
 
 For a focused change, inspect the whole diff and its consumers. Combine the

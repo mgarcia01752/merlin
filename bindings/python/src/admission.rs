@@ -453,6 +453,29 @@ pub(crate) struct PyDesignedChannel {
 
 #[pymethods]
 impl PyTransmission {
+    /// Returns serialized editable settings for a new synthetic channel with a local unicast MAC.
+    #[staticmethod]
+    fn synthetic_cmts_draft(py: Python<'_>) -> PyResult<Py<PyBytes>> {
+        let bytes = serde_json::to_vec(&api::CmtsDesign::synthetic_draft())
+            .map_err(crate::transmitter::transport_error)
+            .map_err(error)?;
+        Ok(PyBytes::new(py, &bytes).unbind())
+    }
+
+    /// Checks physical channel coordinates and the source MAC independently of later profile edits.
+    fn check_cmts_channel(&self, recipe: &[u8]) -> PyResult<()> {
+        api::CmtsDesign::from_json(recipe)
+            .and_then(|design| design.check_channel_plan(self.0.settings()))
+            .map_err(error)
+    }
+
+    /// Admits every profile through the Rust transmitter without generating or advancing a source.
+    fn check_cmts_transmitter(&self, py: Python<'_>, recipe: &[u8]) -> PyResult<()> {
+        let design = api::CmtsDesign::from_json(recipe).map_err(error)?;
+        py.detach(|| design.check_transmitter(self.0.settings()))
+            .map_err(error)
+    }
+
     /// Reports the pilot-adjusted widths and gross pre-FEC rates for an admitted profile.
     fn profile_bandwidth(&self, py: Python<'_>, recipe: &[u8]) -> PyResult<Py<PyAny>> {
         let design = api::CmtsDesign::from_json(recipe).map_err(error)?;

@@ -67,7 +67,19 @@ fn crc_check_strings_and_packet_checksum_rejection() {
         corrupted[index] ^= 1;
         assert!(ManagementPacket::from_bytes(&corrupted).is_err());
     }
-    assert!(ManagementPacket::new([0; 6], 49, &[7, 3]).is_err());
+    for (address, kind, body, diagnostic) in [
+        ([0; 6], 49, &b"x"[..], "all zeros"),
+        ([1; 6], 49, &b"x"[..], "group address"),
+        (identity().source_mac, 0, &b"x"[..], "message type"),
+        (identity().source_mac, 49, &b""[..], "empty"),
+        (identity().source_mac, 50, &[0; 1977][..], "1976 bytes"),
+    ] {
+        assert!(ManagementPacket::new(address, kind, body)
+            .unwrap_err()
+            .to_string()
+            .contains(diagnostic));
+    }
+    assert!(ManagementPacket::new(identity().source_mac, 50, &[0; 1976]).is_ok());
 }
 #[test]
 fn fixed_descriptors_include_edges_plc_all_pilots_and_profile_defaults() {

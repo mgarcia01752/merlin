@@ -99,6 +99,13 @@ Python API. Apply this contract whenever changing workbench JSON (`*.merlin.json
 `wb.json` or equivalent), its schema, defaults, embedded payloads, save/load code,
 or UI settings persisted into it.
 
+- Include a companion edit to the [Workbench JSON reference](../../docs/user/api/projects.md)
+  in the same change whenever a field, default, allowed value, validation rule,
+  or Save/Open behavior changes. Identify the direction and schema, exact JSON path,
+  representation, units, required/optional and null behavior, and how older files load.
+  Show a verified serialized example for changed fields. Link the affected user guide
+  and record a reader/writer or fixture test in the official checklist before acceptance.
+
 - Every supported simulation setting and capture representation saved by the UI
   must load and run through both APIs without manual conversion. This includes
   RxMER Designer recipes, not only materialized binary or decoded JSON captures.

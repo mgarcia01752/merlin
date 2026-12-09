@@ -1,5 +1,30 @@
 # Downstream CMTS configuration wizard
 
+## Step validation and transmitter admission
+
+The wizard checks the original input selection, channel identity and geometry,
+PLC placement, symbol timing, pilot/exclusion plan, all profiles and final
+project in order. Checks use a detached draft. The final gate exercises the
+same descriptor construction as a transmitter preview and retains the existing
+file compatibility rules. The [file reference](../../../user/api/projects.md#downstream-cmts-wizard-fields)
+documents the persisted representation. [Wizard acceptance](../../checklist.md#task-ds-cmts-wiz-02) · [file documentation acceptance](../../checklist.md#task-wb-json-doc-01).
+
+A default manual draft previously used an all-zero MAC. The transmitter rejected it when building the single-part PLC management frames. Changing only that address to a nonzero unicast address admitted the same profile. The wizard now initializes this identity once, retains an explicit or measured identity, and checks the same Rust descriptor construction for every profile before acceptance.
+
+Executed: `scripts/cargo-local.sh test --locked -p pnm-input --test cmts_wizard` — exit 0 — seven tests passed, including parsing the published JSON example, admitting it to the transmitter and reproducing every serialized field.
+
+Executed: `scripts/cargo-local.sh test --locked -p docsis-ofdm-fec --test plc_descriptors` — exit 0 — five tests passed, including diagnostic checks for zero/group addresses and both sides of the single-part descriptor size limit.
+
+Executed: `scripts/cargo-local.sh test --locked --manifest-path apps/qt/Cargo.toml workbench_file::cmts::tests` — exit 0 — three tests passed for all seven checks, rejected drafts, preserved measured inputs and project reopening.
+
+Executed: `local/cmts-latency-python/test-env/bin/python -m unittest discover -s bindings/python/tests -p test_namespaces.py` — exit 0 — seven tests passed against the rebuilt, installed Linux cp312-abi3 wheel. Both Python check operations use the Rust owners.
+
+Executed: `local/qa/bin/python apps/qt/tests/cmts_wizard_review.py apps/qt/target/release/merlin-qt docs/development/local/ui-review/downstream-cmts-wizard/checks-native` — exit 0 — the Ubuntu Qt window checked every page, cancelled and completed the native PNM export, applied eight profiles, saved the Workbench, opened it in a blank session and retained its original MAC. The exported binary matched the saved bytes and timestamp. A separate check matched the saved byte length and SHA-256.
+
+The optimized application rendered the [channel plan](../../../images/workbench/cmts-wizard-channel-plan.png), [timing page](../../../images/workbench/cmts-wizard-symbol-timing.png), [dark review](../../../images/workbench/cmts-wizard-review-dark.png) and [compact light review](../../../images/workbench/cmts-wizard-review-light.png). Nine renders were inspected, including the narrow timing page and the PLC correction popup. Native Windows execution was outside this local check.
+
+Executed: `python3 tools/validation/feature_documentation.py --arc-base afe825fb` — exit 0 — the functional range audit reported zero errors across 14,682 Markdown links. Integration traceability also passed.
+
 [Architecture](../../../architecture.md#downstream-cmts-configuration-wizard) · [REQ-DS-CMTS-WIZ-01](../../../requirements.md#req-ds-cmts-wiz-01) · [DS-CMTS-WIZ-01](../../checklist.md#task-ds-cmts-wiz-01)
 
 ## Engineer workflow

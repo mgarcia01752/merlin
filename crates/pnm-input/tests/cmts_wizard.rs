@@ -304,3 +304,25 @@ fn nearest_raster_respects_reference_ties_channel_edges_and_exclusions() {
     };
     assert_eq!(design.nearest_plc(&settings).unwrap(), Some(451_800_000));
 }
+
+#[test]
+fn documented_wizard_json_is_editable_and_transmitter_ready() {
+    let reference = include_str!("../../../docs/user/api/projects.md");
+    let (_, section) = reference
+        .split_once("## Downstream CMTS wizard fields")
+        .unwrap();
+    let (_, fence) = section.split_once("```json\n").unwrap();
+    let (example, _) = fence.split_once("\n```").unwrap();
+    let design = CmtsDesign::from_json(example.as_bytes()).unwrap();
+    let settings = TransmissionSettings::default();
+    design.check_channel_plan(&settings).unwrap();
+    design.check_transmitter(&settings).unwrap();
+    let serialized = serde_json::to_value(&design).unwrap();
+    assert_eq!(
+        serialized,
+        serde_json::from_str::<serde_json::Value>(example).unwrap()
+    );
+    let restored: CmtsDesign = serde_json::from_value(serialized).unwrap();
+    assert_eq!(design.mac_address, restored.mac_address);
+    assert_eq!(design.epoch, restored.epoch);
+}

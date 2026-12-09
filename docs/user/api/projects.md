@@ -143,3 +143,67 @@ let downstream = pair.component(ProjectDirection::Downstream).downstream_plan()?
 let upstream = pair.component(ProjectDirection::Upstream).upstream_simulation()?;
 let serialized = pair.to_json()?;
 ```
+
+## Downstream CMTS wizard fields
+
+In a downstream editor document, `transmission` holds channel timing and numerology.
+`sections.profile` holds the selected `profile_id`, the embedded modulation-profile
+PNM in `file`, and an optional `cmts_design` recipe for editing synthetic profiles.
+For a runnable schema-3 project, first parse the JSON **string** at
+`contents.workbench`. For a schema-5 pair, open the `projects.downstream`
+member first. A captured profile or an older file may omit the recipe entirely.
+Open preserves the original capture and identity.
+
+The sibling `transmission` object stores `occupied_bandwidth_hz` as integer Hz,
+`subcarrier_spacing` as the JSON string `"25000"` or `"50000"`,
+`cyclic_prefix_samples` and `roll_off_samples` as integer sample counts, and
+`time_interleaver_depth` as an integer branch count. Display units such as MHz
+affect only the editor. `sections.profile.file` contains `name`, `byte_length`, `sha256` and `base64`. On Open, Rust verifies the
+embedded PNM against the saved design and selected profile.
+
+Here is a complete example of the **value of** `sections.profile.cmts_design`
+for one synthetic 256-QAM profile. The address and timestamp illustrate one
+assigned identity. Save/Open reuses the exact saved values.
+
+```json
+{
+  "zero_hz": 400000000,
+  "channel_id": 1,
+  "mac_address": [2, 0, 0, 0, 0, 1],
+  "epoch": 1796774400,
+  "profile_id": 0,
+  "plc_reference": "first_carrier",
+  "plc_hz": null,
+  "coverage": null,
+  "exclusions": [],
+  "excluded_centers_hz": [],
+  "base": "Qam256",
+  "spans": [],
+  "pilot_density": null,
+  "origins": {"mac_address": "Derived", "epoch": "Derived"}
+}
+```
+
+| Recipe fields | Wire representation and meaning |
+| --- | --- |
+| `zero_hz`, `channel_id` | Integer physical bin-zero frequency in Hz and integer downstream channel ID. |
+| `mac_address`, `epoch` | Six integer octets in transmission order and unsigned Unix seconds. A new manual wizard draft generates a locally administered unicast MAC and reads the workstation clock once. Using a measured grid copies both values from that capture. |
+| `plc_reference`, `plc_hz` | `first_carrier` or `group_center`, and an integer frequency in Hz. An absent or null frequency uses Rust's placement suggestion. |
+| `coverage` | Absent or null derives the grid from the channel. A measured grid records `zero_frequency_hz`, `first_subcarrier_index`, `spacing_hz` and `sample_count`. |
+| `exclusions`, `excluded_centers_hz` | Arrays of half-open `{start_hz, end_hz}` carrier-center bands and individual integer carrier centers in Hz. Empty arrays add no exclusions. |
+| `profile_id`, `base`, `spans` | Selected integer profile ID, modulation enum such as `Qam256`, and an array of overrides. Each override contains `band` with the same half-open bounds, `modulation` and `label`. An empty array uses the base modulation throughout eligible data carriers. |
+| `other_profiles` | Optional array of up to seven additional profiles on this channel, each with `profile_id`, `base`, `spans` and optional `origins`. Absence means only the selected profile. IDs must be distinct. |
+| `pilot_density`, `origins` | Absent or null density selects the pilot generator default. The optional origins map records `Explicit`, `Derived` or `Defaulted` by snake-case setting name. Missing entries use the application default origin. |
+
+Existing recipes retain their address, including a historical all-zero value.
+The wizard's transmitter check explains how to correct such a synthetic draft.
+An imported measurement keeps its delivered identity and bytes. Checks and
+calculated timing, bandwidth and readiness are transient. Apply accepts the
+draft and File → Save writes it. The [wizard walkthrough](../workbench-configuration.md#build-a-downstream-profile-without-a-capture)
+shows the corresponding controls.
+
+
+For a headless check, Rust exposes `CmtsDesign::check_channel_plan` and
+`CmtsDesign::check_transmitter`. In Python, pass the UTF-8 recipe bytes to
+`TransmissionConfiguration.check_cmts_channel` or `check_cmts_transmitter`.
+These operations validate the draft without advancing the source.

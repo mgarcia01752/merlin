@@ -613,6 +613,16 @@ class DesignedChannel:
         ...
 
 class TransmissionConfiguration:
+    @staticmethod
+    def synthetic_cmts_draft() -> bytes:
+        """Return a new editable CMTS recipe with a random local unicast address."""
+        ...
+    def check_cmts_channel(self, recipe: bytes) -> None:
+        """Validate the recipe's channel grid and PLC source identity."""
+        ...
+    def check_cmts_transmitter(self, recipe: bytes) -> None:
+        """Admit the recipe's transmitter profiles without starting a simulation."""
+        ...
     def profile_pnm(self, recipe: bytes) -> bytes:
         """Encode the channel's selected and alternate profiles in one downstream PNM."""
         ...

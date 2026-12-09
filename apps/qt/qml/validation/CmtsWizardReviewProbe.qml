@@ -22,6 +22,7 @@ Timer {
     property string blankIdentity: ""
     property bool backChecked: false
     property bool profilesChecked: false
+    property string originalMac
     property int attempts: 0
     interval: 180
     repeat: true
@@ -101,6 +102,9 @@ Timer {
                 stage = "wizardOpened";
             } else if (stage === "wizardOpened" && wizard.opened) {
                 verifyFooterInsets();
+                if ((wizard.design.mac_address[0] & 3) !== 2 || wizard.design.origins.mac_address !== "Derived")
+                    throw new Error("New wizard did not supply a local unicast MAC");
+                originalMac = JSON.stringify(wizard.design.mac_address);
                 if (nativeFiles) {
                     Actions.popupItem(wizard, "cmtsNext").forceActiveFocus();
                     console.info("MERLIN_CMTS_PICKER", "keyboard");
@@ -112,6 +116,12 @@ Timer {
             } else if (stage === "navigate") {
                 if (!wizard.visible)
                     return;
+                const page = wizard.step;
+                const address = JSON.stringify(wizard.design.mac_address);
+                Actions.click(Actions.popupItem(wizard, "cmtsCheck"), "Check");
+                if (!wizard.checkPopup.visible || wizard.step !== page || JSON.stringify(wizard.design.mac_address) !== address)
+                    throw new Error("Check changed page or address or failed on " + wizard.steps[page]);
+                wizard.checkPopup.accept();
                 if (wizard.step === 1) {
                     checkUnits("cmtsCarrierZero", wizard.design.zero_hz);
                     checkUnits("cmtsBandwidth", wizard.settings.occupied_bandwidth_hz);
@@ -343,6 +353,8 @@ Timer {
                 wizard.begin();
                 if ((nativeFiles && !diskReopened) || !wizard.initial.editing || (wizard.design.base !== "Qam256" || wizard.design.other_profiles?.length !== 7))
                     throw new Error("accepted multi-profile recipe missing");
+                if (JSON.stringify(wizard.design.mac_address) !== originalMac)
+                    throw new Error("Applying or reopening the Workbench regenerated the MAC");
                 wizard.reject();
                 if (scenario.endsWith("-run-selection") || scenario.endsWith("-run-settings")) {
                     stage = "runConfiguration";

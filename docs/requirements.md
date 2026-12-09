@@ -2811,6 +2811,12 @@ A mixed-batch result identifies how many files were accepted and which rejection
 [Architecture](architecture.md#incremental-pnm-file-admission) ·
 [WB-PNM-DROP-01](development/checklist.md#task-wb-pnm-drop-01) ·
 [Detailed acceptance and owners](development/features/pnm-drop/design.md).
+<a id="req-wb-json-doc-01"></a>
+**REQ-WB-JSON-DOC-01** Every user-visible behavior or public contract change shall update its owning user or API guide in the same change. Every Workbench JSON contract change shall include a companion update to the [project file reference](user/api/projects.md) in the same change. Document the affected direction, schema, field path, wire type, units or choices, defaults, omitted/null behavior and compatibility for existing files as applicable. Verify examples against the actual serializer and loader. [Architecture](architecture.md#workbench-json-configuration-contract-version-1) · [Acceptance](development/checklist.md#task-wb-json-doc-01).
+
+<a id="req-ds-cmts-wiz-02"></a>
+**REQ-DS-CMTS-WIZ-02** Each wizard page shall provide an explicit Rust-backed check. Next and final Apply shall reject invalid settings with an actionable diagnostic. Final review shall admit each profile through the transmitter's existing physical and PLC descriptor checks. A fresh synthetic draft shall have a random locally administered unicast MAC. Checks, navigation and Save/Open shall keep the assigned address. An engineer may enter a valid nonzero unicast address. Measured identities and original bytes shall be preserved. [Architecture](architecture.md#downstream-cmts-configuration-wizard) · [Acceptance](development/checklist.md#task-ds-cmts-wiz-02).
+
 <a id="req-ds-cmts-wiz-01"></a>
 **REQ-DS-CMTS-WIZ-01** An optional downstream CMTS wizard shall create and
 re-edit a DOCSIS 3.1 channel at either admitted spacing. After Configure Workbench

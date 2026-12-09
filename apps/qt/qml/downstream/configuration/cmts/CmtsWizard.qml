@@ -52,7 +52,7 @@ WorkbenchDialog {
             remove: removals,
             confirmed: confirmed
         };
-        const options = ["open", "review", "apply", "export"].includes(action) ? workbench.saveOptionsPacket() : "";
+        const options = ["open", "inputs", "review", "apply", "export"].includes(action) ? workbench.saveOptionsPacket() : "";
         const r = JSON.parse(backend.cmts_wizard(action, options, JSON.stringify(packet)));
         if (r.error) {
             if (reportError && action === "plc" && Number.isSafeInteger(design.plc_hz) && design.plc_hz >= 0) {
@@ -179,19 +179,24 @@ WorkbenchDialog {
         choices = r.choices;
         return true;
     }
-    function next() {
-        if (step === 2 && !call("plc"))
-            return;
-        if ((step === 1 || step === 2) && !refreshCoordinates())
-            return;
-        if (step === 3 || step === 4 || step === 5) {
-            const r = call(step === 5 ? "review" : step === 4 ? "bands" : "timing");
-            if (!r)
-                return;
-            layoutResult = r;
-        }
-        step++;
+    function checkPage(advance = false) {
+        const action = ["inputs", "channel", "plc", "timing", "bands", advance ? "review" : "profiles", "review"][step];
+        const result = call(action);
+        if (!result)
+            return false;
+        if (result.grid)
+            layoutResult = result;
+        return true;
     }
+    function next() {
+        if (checkPage(true))
+            step++;
+    }
+    WorkbenchErrorDialog {
+        id: checkResult
+        theme: wizard.theme
+    }
+    readonly property alias checkPopup: checkResult
     onClosed: {
         step = 0;
         initial = {};
@@ -303,11 +308,15 @@ WorkbenchDialog {
         }
     }
     footer: Pane {
+        id: navigation
+        // Six final-page actions plus spacing and edge insets at desktop button size.
+        readonly property bool compactActions: availableWidth < 660
         padding: wizard.theme.dialogFooterInset
         background: Item {}
         contentItem: RowLayout {
             spacing: 8
             WorkbenchActionButton {
+                compact: navigation.compactActions
                 theme: wizard.theme
                 objectName: "cmtsCancel"
                 text: qsTr("Cancel")
@@ -317,6 +326,20 @@ WorkbenchDialog {
                 Layout.fillWidth: true
             }
             WorkbenchActionButton {
+                compact: navigation.compactActions
+                theme: wizard.theme
+                objectName: "cmtsCheck"
+                text: qsTr("Check")
+                Accessible.description: qsTr("Validate this page without changing the Workbench")
+                onClicked: {
+                    if (wizard.checkPage())
+                        checkResult.report(wizard.steps[wizard.step], wizard.step === 6
+                            ? qsTr("All transmitter profiles and retained input associations passed. Apply to accept this configuration.")
+                            : qsTr("This step passed its configuration check."), this);
+                }
+            }
+            WorkbenchActionButton {
+                compact: navigation.compactActions
                 theme: wizard.theme
                 objectName: "cmtsShowDetails"
                 text: qsTr("Details")
@@ -324,6 +347,7 @@ WorkbenchDialog {
                 onClicked: reviewDetails.openChecked()
             }
             WorkbenchActionButton {
+                compact: navigation.compactActions
                 theme: wizard.theme
                 objectName: "cmtsExport"
                 text: qsTr("Export PNM")
@@ -331,6 +355,7 @@ WorkbenchDialog {
                 onClicked: wizard.call("export")
             }
             WorkbenchActionButton {
+                compact: navigation.compactActions
                 theme: wizard.theme
                 objectName: "cmtsBack"
                 text: qsTr("Back")
@@ -338,6 +363,7 @@ WorkbenchDialog {
                 onClicked: wizard.step--
             }
             WorkbenchActionButton {
+                compact: navigation.compactActions
                 theme: wizard.theme
                 text: wizard.step === 6 ? qsTr("Apply") : qsTr("Next")
                 objectName: "cmtsNext"
@@ -439,7 +465,7 @@ WorkbenchDialog {
             }
             Field {
                 parameter: qsTr("CM MAC address")
-                parameterHelp: qsTr("Identifies the cable modem associated with this profile. Measured-grid mode uses the address from the selected capture.")
+                parameterHelp: qsTr("Identifies the modem associated with the profile. MERLIN also uses this nonzero unicast address as the synthetic PLC source. A new draft provides a local address. Measured-grid mode retains the captured address.")
                 current: (design.mac_address || []).map(n => n.toString(16).padStart(2, "0")).join(":")
                 locked: useMeasured
                 onEdited: s => setDesign("mac_address", /^(?:[0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$/.test(s) ? s.split(":").map(x => parseInt(x, 16)) : null)

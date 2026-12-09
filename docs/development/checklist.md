@@ -4656,6 +4656,27 @@ The reviewed source/API plan does not establish implementation acceptance.
   direction isolation and actual desktop review of the rejection grid in both themes.
   Evidence: [execution record](features/pnm-drop/validation.md).
 
+<a id="task-wb-json-doc-01"></a>
+- [x] **WB-JSON-DOC-01** Require companion documentation for each Workbench file contract change.
+  Requirements: [REQ-WB-JSON-DOC-01](../requirements.md#req-wb-json-doc-01).
+  Architecture: [file contract](../architecture.md#workbench-json-configuration-contract-version-1).
+  Dependencies: none.
+  Tests: [documented JSON round trip](../../crates/pnm-input/tests/cmts_wizard.rs).
+  Implementation: [saved-workbench skill](../../skills/public-api/SKILL.md#saved-workbench-compatibility) and [file reference](../user/api/projects.md#downstream-cmts-wizard-fields).
+  Acceptance: review the companion user or API guide alongside the implementation. For Workbench changes, compare the documented field names, examples, defaults and legacy behavior with native serialization and round-trip tests.
+  Evidence: [wizard validation](features/downstream-cmts-wizard/design.md#step-validation-and-transmitter-admission).
+
+<a id="task-ds-cmts-wiz-02"></a>
+- [x] **DS-CMTS-WIZ-02** Check each wizard page and admit every synthetic transmitter profile.
+  Requirements: [REQ-DS-CMTS-WIZ-02](../requirements.md#req-ds-cmts-wiz-02).
+  Architecture: [wizard](../architecture.md#downstream-cmts-configuration-wizard).
+  Dependencies: [DS-CMTS-WIZ-01](#task-ds-cmts-wiz-01).
+  Implementation: [wizard transaction](../../apps/qt/src/bridge/workbench_file/cmts.rs).
+  Tests: [native transaction and persistence](../../apps/qt/src/bridge/workbench_file/cmts_tests.rs) and [wizard review](../../apps/qt/qml/validation/CmtsWizardReviewProbe.qml).
+  Acceptance: exercise every page, unchanged draft on rejection, default TX admission,
+  invalid addresses, all profile descriptors, and preserved measured or saved identity.
+  Evidence: [verification](features/downstream-cmts-wizard/design.md#step-validation-and-transmitter-admission).
+
 <a id="task-ds-cmts-wiz-01"></a>
 - [x] **DS-CMTS-WIZ-01** Build and validate the downstream CMTS configuration wizard.
   Requirements: [REQ-DS-CMTS-WIZ-01](../requirements.md#req-ds-cmts-wiz-01).

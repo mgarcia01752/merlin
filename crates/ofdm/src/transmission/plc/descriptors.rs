@@ -40,6 +40,17 @@ pub struct FixedPlcDescriptors {
     packets: Vec<ManagementPacket>,
     settings: TransmissionSettings,
 }
+/// Checks the positive FFT frequency origin carried in a synthetic downstream OCD.
+pub(crate) fn validate_frequency_origin(
+    zero: crate::types::FrequencyHz,
+    spacing: SubcarrierSpacing,
+) -> Result<(), SimulationError> {
+    if zero == 0 || !zero.is_multiple_of(spacing.frequency_hz()) {
+        return Err(invalid(format!("Physical carrier zero must be positive and aligned to the selected {} Hz subcarrier spacing.", spacing.frequency_hz())));
+    }
+    Ok(())
+}
+
 impl FixedPlcDescriptors {
     /// Builds OCD and DPDs for uniform256-QAM ProfileA and uniform NCP modulation.
     /// # Arguments
@@ -88,11 +99,7 @@ impl FixedPlcDescriptors {
         let zero = layout
             .frequency_hz(0)
             .ok_or_else(|| invalid("Missing FFT frequency origin."))?;
-        if zero == 0 || zero % settings.subcarrier_spacing.frequency_hz() != 0 {
-            return Err(invalid(
-                "Descriptor frequency origin must be positive and spacing-aligned.",
-            ));
-        }
+        validate_frequency_origin(zero, settings.subcarrier_spacing)?;
         let roles = layout.static_roles();
         let edge = settings.subcarrier_spacing.mandatory_excluded_edge_bins();
         if roles[..edge]

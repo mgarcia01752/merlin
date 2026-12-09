@@ -55,6 +55,21 @@ class NamespaceImports(unittest.TestCase):
         self.assertIsNone(missing.exception.field)
         self.assertIsNone(missing.exception.offset)
 
+    def test_cmts_draft_and_transmitter_admission(self) -> None:
+        """Check new, restored, and invalid identities through the native Rust admission."""
+        tx = downstream.TransmissionConfiguration()
+        recipe = tx.synthetic_cmts_draft()
+        decoded = json.loads(recipe)
+        self.assertEqual(decoded["mac_address"][0] & 3, 2)
+        tx.check_cmts_channel(recipe)
+        tx.check_cmts_transmitter(recipe)
+        decoded["mac_address"] = [0] * 6
+        invalid = json.dumps(decoded).encode()
+        for check in (tx.check_cmts_channel, tx.check_cmts_transmitter):
+            with self.assertRaisesRegex(downstream.ApiError, "all zeros"):
+                check(invalid)
+        self.assertIsInstance(tx.design_cmts(invalid), downstream.DesignedChannel)
+
     def test_manual_cmts_export_preserves_physical_roles(self) -> None:
         """Build both spacings and recover the original physical profile through the binary decoder."""
         for spacing, plc_center in [("25000", 410_987_500), ("50000", 410_975_000)]:

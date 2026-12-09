@@ -2875,6 +2875,14 @@ Each dialog owns its own QML file. See UI-SHELL-02 in the
 
 ### Workbench JSON configuration contract (version 1)
 
+The owning user or API guide changes alongside each user-visible behavior or public contract change.
+The [project JSON guide](user/api/projects.md) owns the user-facing wire contract
+for both directions and combined projects. Every change to serialized fields,
+defaults, validation or load/save semantics ships with a companion guide change
+and compatibility evidence in the same implementation unit.
+[Requirement](requirements.md#req-wb-json-doc-01) ·
+[Acceptance](development/checklist.md#task-wb-json-doc-01).
+
 File → Open, Save and Save As use a versioned JSON workbench document. It contains every block's accepted settings
 and all PNM inputs associated with those blocks, including selected profiles,
 channel-estimation and RxMER inputs. Do not reduce the saved document to OCD
@@ -5241,6 +5249,14 @@ interpreter and pip. [REQ-PY-ABI3-01](requirements.md#req-py-abi3-01) ·
 [PY-ABI3-01](development/checklist.md#py-abi3-01).
 
 ### Downstream CMTS configuration wizard
+
+Each page checks the detached draft in Rust before advancing. Final admission
+checks the actual TX configuration of every proposed profile and the association
+of retained inputs before Apply. A fresh synthetic draft generates one locally
+administered unicast address. Measured and restored identities retain their
+original octets. Qt displays the affected setting and the Rust diagnostic.
+[Requirement](requirements.md#req-ds-cmts-wiz-02) ·
+[Acceptance](development/checklist.md#task-ds-cmts-wiz-02).
 
 The downstream Workbench Configuration popup exposes **CMTS Wizard** in the
 left secondary-action slot of its shared footer on both Run and Profiles.
