@@ -8,9 +8,27 @@ description: Apply MERLIN desktop UI conventions when creating or reviewing Qt d
 Keep it simple (KIS): use short, familiar action labels and remove redundant
 words when the window title already supplies context.
 
+For read-only summaries, instrument reports and configuration reviews, group
+related values under short headings. Align
+labels with their values and units, use side-by-side groups where width allows,
+and stack groups on narrow screens. Give the primary graph the available width.
+Move provenance and long record lists into a Details view. Keep destructive
+changes and their confirmation visible before Apply. Inspect native compact and
+desktop screenshots for cramped text, unused space and footer visibility.
+
+For every editable DS or US frequency allocation, offer **MHz, kHz and Hz**.
+Use the shared frequency unit picker for scalar editors, fixed choices and
+interval tables. Preserve the exact physical allocation on a unit change and
+label read-only frequencies. Follow [REQ-UI-FREQ-UNITS-01](../../docs/requirements.md#req-ui-freq-units-01).
+
 For editors that apply a draft, use `ApplyCancelFooter`: exactly **Apply** then
 **Cancel**, left to right, in one aligned row at the lower right. Give both
 buttons equal width and height, consistent spacing and matching edge margins.
+Inset dialog footer buttons from the outer left, right and bottom edges by
+the shared `theme.dialogFooterInset` (10 logical pixels). Apply the same
+inset to wizard navigation and secondary corner actions. Set the inset on
+the footer container so it also reserves space at the minimum window size.
+Verify the outer button bounds in compact and scaled layouts.
 Keep secondary actions to the left; never put Apply inside the form while Cancel
 is in a separate footer. Do not rely on platform button-role ordering.
 
@@ -131,12 +149,13 @@ Keep optional acquisition metadata outside the plotting area, below its axes.
 Provide a simple Details checkbox to hide it without changing data, warnings,
 power readings or navigation. Test placement, hiding and keyboard access.
 
-## Required dropdown labels and About layout
+## Required button and dropdown labels and About layout
 
-Dropdown/menu item labels must not end with or contain `…` or `...`. Use short
-plain labels such as Open, Save As, Global, About MERLIN, FAQ and Terminology.
-Preserve existing keyboard shortcuts and actions; don't add ellipses to imply
-that another window opens. Progress text outside menus may retain its wording.
+Use plain text for button, dropdown and menu-item labels. Omit ellipses in
+all forms, including `…`, `...` and `[...]`, even for actions that open a
+dialog or file picker. Use short labels such as **CMTS Wizard**, **Open** and
+**Save As**. Preserve existing keyboard shortcuts and actions. This rule
+applies to action labels. Progress messages may indicate ongoing activity.
 
 About contains product/icon/version, concise purpose and matching rounded
 Project on GitHub, Report Issue and Check For Updates buttons. Manual updates
@@ -160,6 +179,10 @@ whenever introducing or changing debug switches, logging controls or their
 visible UI behavior. Normal UI keeps timing diagnostics out of the loading view.
 
 ## Global tooltip delay
+
+Every wizard parameter needs concise help on its label and editor, including units,
+advanced fields and repeated records. Explain its purpose and how it affects the
+configuration. Expose the same meaning to keyboard and accessibility users.
 
 Every MERLIN mouse-over tooltip waits **one second** before appearing. The
 single timing definition is `tooltipDelayMs` in `apps/qt/qml/shared/theme/Theme.qml`.

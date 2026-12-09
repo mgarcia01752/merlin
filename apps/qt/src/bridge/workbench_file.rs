@@ -25,6 +25,7 @@ use cxx_qt_lib::QUrl;
 use merlin::downstream::MAX_TRANSMISSION_DOCUMENT_BYTES;
 use serde_json::json;
 use std::path::PathBuf;
+mod cmts;
 mod combined;
 mod drop_batch;
 mod drop_downstream;
@@ -46,6 +47,14 @@ pub mod bridge {
         #[qobject]
         #[qml_element]
         type WorkbenchFile = super::WorkbenchFileRust;
+        /// Opens, previews, exports or applies a guarded downstream CMTS design.
+        #[qinvokable]
+        fn cmts_wizard(
+            self: Pin<&mut WorkbenchFile>,
+            action: &QString,
+            options: &QString,
+            draft: &QString,
+        ) -> QString;
         /// Queues local file URLs for guarded measurement admission.
         /// # Safety
         /// The target is a live upstream QObject on the calling Qt thread.
@@ -204,6 +213,7 @@ pub mod bridge {
 #[derive(Default)]
 pub struct WorkbenchFileRust {
     pub(super) context: crate::downstream::workbench::session::Context,
+    cmts_guard: Option<crate::shell::ProjectSnapshot>,
     dropping: Option<drops::Job>,
     path: Option<ProjectPath>,
     combined: Option<crate::downstream::workbench::project_load::combined::Attachment>,

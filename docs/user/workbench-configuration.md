@@ -74,3 +74,40 @@ See [run/save](closed-loop-workbench.md) and
 All configuration editors use **Apply** then **Cancel** in one row at the lower
 right. Apply accepts the changes; Cancel or the title X discards the draft.
 Secondary actions such as Reset defaults stay to the left.
+
+## Build a downstream profile without a capture
+
+Select **Downstream → Configure Workbench → New**. Click **CMTS Wizard** at the
+lower left of Workbench Configuration. The same button is available on Run
+and Profiles. You can also choose **File → Downstream CMTS configuration**.
+[View the button in Workbench Configuration](../images/workbench/cmts-wizard-entry.png)
+The wizard opens the current project's inputs. Select **Use measured grid** to copy
+the capture's physical coordinates and identity, or continue with manual geometry.
+A retained RxMER or channel estimate must match the proposed configuration. To
+replace an imported DPD, stage that input for removal and confirm on the last page.
+Cancel discards the draft and preserves the original files.
+
+Choose the occupied bandwidth and spacing, then enter either the first PLC carrier
+center or the PLC group center. Use the unit selector for Hz, kHz or MHz. Hover over
+a parameter for help. New manual profiles use the workstation time. The reference selector preserves the physical
+placement. Continue through symbol timing, exclusions, automatic pilots and
+modulation. For mixed loading, enter **Frequency spans** using the inclusive first
+carrier center and exclusive end. The base modulation applies to remaining data
+carriers. The symbol-timing page shows two transmit windows and an enlarged view
+of the usable guard. On **Review and create**, scan the Channel, PLC placement,
+Symbol timing and Modulation profile groups. Open **Details** for the exact RF
+edges, field origins and individual assignments. Staged removals remain visible
+on the review page and require confirmation before Apply.
+
+**Export draft PNM** writes a synthetic modulation profile to a new filename.
+**Apply** updates the downstream session. **File → Save** preserves the complete
+configuration, including settings outside the PNM format. Reopen the wizard to
+edit the saved design. Source and receiver readiness are checked separately.
+[Symbol timing and echo protection](../images/workbench/cmts-wizard-symbol-timing.png) ·
+[Pilot and PLC allocation](../images/workbench/cmts-wizard-pilot-allocation.png) ·
+[Wizard design and validation](../development/features/downstream-cmts-wizard/design.md)
+
+The dark example shows a 1024-QAM span within a 256-QAM base profile. The
+compact light example uses a 50 kHz grid and an explicit PLC group center.
+[25 kHz mixed profile](../images/workbench/cmts-wizard-review-dark.png) ·
+[50 kHz uniform profile](../images/workbench/cmts-wizard-review-light.png)

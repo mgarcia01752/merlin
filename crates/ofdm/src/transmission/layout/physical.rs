@@ -16,8 +16,8 @@ use serde::{Deserialize, Serialize};
 /// Physical scattered-pilot pattern period in OFDM symbols.
 pub const PILOT_PERIOD_SYMBOLS: u64 = crate::types::PLC_FRAME_SYMBOLS;
 const PILOT_FREQUENCY_PERIOD: usize = 128;
-const PLC_NEIGHBORHOOD_HZ: u32 = 6_000_000;
-const PLC_GRID_HZ: u32 = 1_000_000;
+pub(crate) const PLC_NEIGHBORHOOD_HZ: u32 = 6_000_000;
+pub(crate) const PLC_GRID_HZ: u32 = 1_000_000;
 const MIN_ADDITIONAL_PILOTS: usize = 8;
 const MAX_ADDITIONAL_PILOTS: usize = 120;
 
@@ -108,10 +108,9 @@ impl CarrierLayout {
             .zero_frequency_hz
             .checked_add((fft_size as u32 - 1) * spacing.frequency_hz())
             .ok_or_else(|| invalid("FFT bin frequency overflows FrequencyHz."))?;
-        let (plc_width, neighborhood_side): (usize, usize) = match spacing {
-            SubcarrierSpacing::Khz25 => (16, 112),
-            SubcarrierSpacing::Khz50 => (8, 56),
-        };
+        let plc_width = usize::from(spacing.plc_carriers());
+        let neighborhood_side =
+            ((PLC_NEIGHBORHOOD_HZ / spacing.frequency_hz()) as usize - plc_width) / 2;
         let plc_first = usize::from(layout.plc_first_bin);
         let plc_end = plc_first + plc_width;
         let neighborhood_first = plc_first
@@ -266,9 +265,10 @@ pub fn predefined_pilots(
     spacing: SubcarrierSpacing,
     plc_first: SubcarrierIdx,
 ) -> Result<Vec<SubcarrierIdx>, SimulationError> {
-    let (width, distances): (u16, [u16; 4]) = match spacing {
-        SubcarrierSpacing::Khz25 => (16, [30, 48, 70, 94]),
-        SubcarrierSpacing::Khz50 => (8, [15, 24, 35, 47]),
+    let width = spacing.plc_carriers();
+    let distances: [u16; 4] = match spacing {
+        SubcarrierSpacing::Khz25 => [30, 48, 70, 94],
+        SubcarrierSpacing::Khz50 => [15, 24, 35, 47],
     };
     let mut bins = Vec::new();
     for distance in distances {

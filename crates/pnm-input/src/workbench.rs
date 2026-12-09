@@ -78,6 +78,8 @@ impl merlin_api::retention_support::RetainedPayload for Stored {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Profile {
+    #[serde(default)]
+    cmts_design: Option<CmtsDesign>,
     file: Stored,
     profile_id: docsis_ofdm_fec::types::ProfileId,
 }
@@ -301,6 +303,14 @@ impl Workbench {
         );
         let seed = PrbsSeed::new(source.options.seed)?;
         let profile_input = doc.sections.profile.file.decode(&mut total)?;
+        if let Some(design) = &doc.sections.profile.cmts_design {
+            crate::profile_export::verify_design(
+                design,
+                &doc.transmission,
+                doc.sections.profile.profile_id,
+                profile_input.bytes(),
+            )?;
+        }
         let catalog = CaptureLoader::profile_ids(&profile_input)?;
         let active = ProfileId::new(doc.sections.profile.profile_id)?;
         if !catalog.contains(&active) {

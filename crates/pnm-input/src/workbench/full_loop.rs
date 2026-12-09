@@ -64,6 +64,14 @@ pub(crate) fn prepare(
     let mut decoded_bytes = 0;
     let source = source(&sections.source, &mut decoded_bytes)?;
     let profile_input = sections.profile.file.decode(&mut decoded_bytes)?;
+    if let Some(design) = &sections.profile.cmts_design {
+        crate::profile_export::verify_design(
+            design,
+            transmission.settings(),
+            sections.profile.profile_id,
+            profile_input.bytes(),
+        )?;
+    }
     let catalog = CaptureLoader::profile_capture(&profile_input)?;
     let active = ProfileId::new(sections.profile.profile_id)?;
     let profile = catalog.simulation_profile(active)?;

@@ -32,6 +32,14 @@ pub enum SubcarrierSpacing {
     Khz50,
 }
 impl SubcarrierSpacing {
+    /// Number of carriers in the downstream PLC block (PHY I20 §7.5.13).
+    pub fn plc_carriers(self) -> u16 {
+        match self {
+            Self::Khz25 => 16,
+            Self::Khz50 => 8,
+        }
+    }
+
     /// Returns subcarrier separation in Hz.
     pub fn frequency_hz(self) -> merlin_dsp::types::rf::CarrierSpacingHz {
         match self {

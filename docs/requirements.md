@@ -2811,3 +2811,46 @@ A mixed-batch result identifies how many files were accepted and which rejection
 [Architecture](architecture.md#incremental-pnm-file-admission) ·
 [WB-PNM-DROP-01](development/checklist.md#task-wb-pnm-drop-01) ·
 [Detailed acceptance and owners](development/features/pnm-drop/design.md).
+<a id="req-ds-cmts-wiz-01"></a>
+**REQ-DS-CMTS-WIZ-01** An optional downstream CMTS wizard shall create and
+re-edit a DOCSIS 3.1 channel at either admitted spacing. After Configure Workbench
+→ New, **CMTS Wizard** shall be visible in the lower-left of Workbench Configuration
+on both tabs, with Apply and Cancel at the lower-right. Wizard navigation and
+dialog corner actions shall retain the standard 10 logical pixels of clearance
+from the outer side and bottom edges, including compact and scaled views.
+Editable parameters shall explain their purpose on hover and keyboard focus.
+The allocation chart shall keep PLC and continuous-pilot markers legible in
+both themes and at compact widths, anchored to their native carrier locations.
+The review shall group values by Channel, PLC, Timing and Profile, adapt its
+columns to available width, and keep staged removals visible. Detailed
+provenance and long assignment lists shall be available on demand.
+The timing page shall show the two-symbol windows, taper overlap, FFT start
+and ideal flat echo-delay budget for the draft, before Apply or Start. A
+change of CP or roll-off shall refresh the Spectrum Analyzer plots.
+Basic channel creation shall automatically use the workstation clock, with
+no timestamp editor. Measured-grid selection shall retain the original capture
+time. Export and project reopening shall preserve the assigned timestamp.
+Frequency fields shall offer Hz, kHz and MHz while preserving each admitted
+carrier center, bandwidth, spacing and profile interval. It shall expose exact
+first-carrier or group-center PLC placement, admitted timing, exclusions,
+automatic pilots and one uniform or span-based profile. It shall inventory
+existing inputs, validate retained associations and confirm selected removals
+before atomic Apply. Cancel, rejection and export preserve the accepted project.
+Save/Open shall preserve the editable synthetic configuration and independent
+measurement originals. Binary export shall decode with equivalent identity,
+grid and every carrier assignment. Existing native, Python and Qt workflows
+and downstream numerical behavior shall remain compatible.
+[Architecture](architecture.md#downstream-cmts-configuration-wizard) ·
+[Delivery and acceptance](development/checklist.md#task-ds-cmts-wiz-01).
+
+<a id="req-ui-freq-units-01"></a>
+**REQ-UI-FREQ-UNITS-01** Every editable frequency allocation in downstream
+OFDM and upstream OFDMA shall offer **MHz, kHz and Hz**. This includes carrier
+origins, centers, occupied bandwidth, subcarrier spacing, band edges, individual
+exclusions and frequency-span assignments. The Unit selector shall also work
+with fixed-choice values. Switching units shall preserve the exact physical
+allocation, original measurement coordinates, editability, draft state and
+saved values. Precision finer than one Hz shall be rejected explicitly.
+Read-only displays shall identify their unit.
+[Architecture](architecture.md#numerical-configuration-editors) ·
+[Task and acceptance](development/checklist.md#task-ui-freq-units-01).

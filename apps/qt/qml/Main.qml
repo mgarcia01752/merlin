@@ -10,6 +10,7 @@ import "shell"
 import "shared/theme"
 import "shared/components"
 import "downstream"
+import "downstream/configuration/cmts"
 import "upstream"
 import "shell/directions"
 import "validation"
@@ -50,6 +51,8 @@ ApplicationWindow {
     property alias shellHost: directionHost
     property alias runControls: sharedControls
     property alias workbenchErrorPopup: workbenchError
+    property alias cmtsConfiguration: cmtsWizard
+    property Component cmtsWizardReview: Component { CmtsWizardReviewProbe {} }
     property alias projectDirtyDialog: projectDirty
     readonly property string selectedDirection: directionHost.presentation.selectedDirection || ""
     // Compiled UI cursors only; native adapters retain all paths and revision guards.
@@ -313,6 +316,15 @@ ApplicationWindow {
             directionHost.feedback("The close decision could not be displayed. Retry closing.");
         }
     }
+    Connections { target: window.workbench; function onCmtsRequested() { cmtsWizard.begin() } }
+    CmtsWizard {
+        id: cmtsWizard
+        theme: applicationTheme
+        backend: workbenchFile
+        workbench: window.workbench
+        onAdopted: result => { window.workbench.adoptProject(result); directionHost.poll() }
+        onProblem: message => workbenchError.report(qsTr("Downstream CMTS configuration"),message)
+    }
     WorkbenchFile {
         id: workbenchFile
     }
@@ -369,7 +381,7 @@ ApplicationWindow {
             Qt.exit(1)
             return
         }
-        const probe = args[index+1].startsWith("combined-") ? combinedProjectReviewComponent
+        const probe = args[index+1].startsWith("cmts-wizard-") ? cmtsWizardReview : args[index+1].startsWith("combined-") ? combinedProjectReviewComponent
             : args[index+1].startsWith("preeq-") ? preEqPlaybackReview
             : args[index+1].startsWith("channel-wb-") ? channelWorkbenchReviewComponent
             : args[index+1].startsWith("configured-rxmer-") ? configuredRxmerExportReview
@@ -784,6 +796,8 @@ ApplicationWindow {
                     && !directionHost.upstreamState.busy && !updates.state.installing && !updates.preparingRecovery && !window.restoringUpdate
                 saveActionsEnabled: fileActionsEnabled && (window.selectedDirection === "downstream"
                     || (!!directionHost.upstreamState.project && !!directionHost.upstreamState.project.can_save))
+                cmtsEnabled: fileActionsEnabled && window.selectedDirection === "downstream"
+                onCmtsRequested: cmtsWizard.begin()
                 onNewRequested: window.routeFile("new", false)
                 onOpenRequested: window.routeFile("open", false)
                 onSaveRequested: function(saveAs) { window.routeFile("save", saveAs) }

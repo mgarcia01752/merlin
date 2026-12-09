@@ -55,6 +55,26 @@ class NamespaceImports(unittest.TestCase):
         self.assertIsNone(missing.exception.field)
         self.assertIsNone(missing.exception.offset)
 
+    def test_manual_cmts_export_preserves_physical_roles(self) -> None:
+        """Build both spacings and recover the original physical profile through the binary decoder."""
+        for spacing, plc_center in [("25000", 410_987_500), ("50000", 410_975_000)]:
+            settings = json.loads(downstream.TransmissionConfiguration().to_json())
+            settings["subcarrier_spacing"] = spacing
+            tx = downstream.TransmissionConfiguration.from_json(json.dumps(settings).encode())
+            recipe = {"zero_hz": 400_000_000, "channel_id": 1, "mac_address": [0] * 6,
+                      "epoch": 0, "profile_id": 0, "coverage": None, "base": "Qam256",
+                      "plc_reference": "group_center", "plc_hz": plc_center,
+                      "excluded_centers_hz": [], "exclusions": [], "spans": []}
+            channel = tx.design_cmts(json.dumps(recipe).encode())
+            self.assertIsInstance(channel.ocd, downstream.OCD)
+            profile = channel.dpd
+            encoded = profile.to_pnm_bytes(downstream.CaptureTime(0))
+            self.assertEqual(encoded[:6], b"PNN\x0a\x01\x00")
+            imported = downstream.DPD.from_bytes("synthetic.bin", encoded, downstream.ProfileId(0))
+            self.assertEqual(imported.grid, profile.grid)
+            self.assertEqual([(c["carrier_type"], c["bit_loading"]) for c in imported.carriers],
+                             [(c["carrier_type"], c["bit_loading"]) for c in profile.carriers])
+
     def test_public_exports_and_domain_owners(self) -> None:
         """Verify every advertised name and the native origin of the window wire values."""
         for namespace in (merlin, downstream, upstream, common, merlin.merlin):

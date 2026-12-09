@@ -11,6 +11,8 @@ MenuBar {
     property bool fileActionsEnabled: true
     property bool saveActionsEnabled: fileActionsEnabled
     signal newRequested()
+    signal cmtsRequested()
+    property bool cmtsEnabled: false
     signal openRequested()
     property bool combinedAvailable: false
     property bool combinedAttached: false
@@ -29,6 +31,7 @@ MenuBar {
             objectName: "newWorkbench"
             action: Action { text: "New"; shortcut: StandardKey.New; enabled: bar.fileActionsEnabled; onTriggered: bar.newRequested() }
         }
+        MenuItem { objectName: "cmtsConfiguration"; text: qsTr("Downstream CMTS configuration"); enabled: bar.cmtsEnabled; onTriggered: bar.cmtsRequested() }
         MenuItem {
             objectName: "openWorkbenchConfig"
             action: Action { text: "Open"; shortcut: StandardKey.Open; enabled: bar.fileActionsEnabled; onTriggered: bar.openRequested() }

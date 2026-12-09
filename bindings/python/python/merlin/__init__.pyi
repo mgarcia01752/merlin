@@ -215,6 +215,9 @@ class CyclicPrefixSamples:
     def value(self) -> int: ...
 
 class DPD:
+    def to_pnm_bytes(self, epoch: CaptureTime) -> bytes:
+        """Encode a synthetic modulation profile at the supplied association epoch."""
+        ...
     @property
     def carriers(self) -> list[CarrierAssignment]: ...
     @staticmethod
@@ -596,7 +599,21 @@ class Workbench:
 Merlin = Simulation
 from . import common as common, downstream as downstream, upstream as upstream
 
+class DesignedChannel:
+    """Downstream channel and modulation descriptors built from the same validated design."""
+    @property
+    def ocd(self) -> OCD:
+        """Return the resolved channel descriptor with its physical layout."""
+        ...
+    @property
+    def dpd(self) -> DPD:
+        """Return the modulation profile constructed on the resolved channel."""
+        ...
+
 class TransmissionConfiguration:
+    def design_cmts(self, recipe: bytes) -> DesignedChannel:
+        """Validate a manual configuration and return its OCD and synthetic data profile."""
+        ...
     def __init__(self) -> None: ...
     @staticmethod
     def from_json(data: bytes) -> TransmissionConfiguration: ...

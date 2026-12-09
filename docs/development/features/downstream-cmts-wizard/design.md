@@ -1,0 +1,158 @@
+# Downstream CMTS configuration wizard
+
+[Architecture](../../../architecture.md#downstream-cmts-configuration-wizard) · [REQ-DS-CMTS-WIZ-01](../../../requirements.md#req-ds-cmts-wiz-01) · [DS-CMTS-WIZ-01](../../checklist.md#task-ds-cmts-wiz-01)
+
+## Engineer workflow
+
+Choose **Downstream → File → Downstream CMTS configuration** to begin on a
+blank or populated Workbench. The existing New, Open and capture drop operations
+remain available. The seven pages cover original inputs, RF plan, PLC, OCD
+timing, exclusions and pilots, DPD assignments and final review. Apply only
+publishes to the current downstream session. Use the normal File → Save action
+to persist the project. Opening the wizard again reads the accepted transmission
+settings and saved profile design. Source, channel and receiver readiness still
+determine whether Start is available.
+
+The physical origin is RF bin zero. Frequency controls offer Hz, kHz and MHz,
+including exact sub-kHz PLC group-center offsets. A change of display unit preserves
+the saved integer Hz. Hover over a parameter label or focus its editor for help. With manual geometry the active
+envelope begins at the mandatory low FFT guard and leaves a nominal 1 MHz taper
+at each end of the occupied bandwidth. Selecting **Use measured grid** uses the
+observed identity, epoch and exact carrier interval. Explicit occupied bandwidth
+and symbol settings still require engineer review. An imported DPD requires its
+own removal confirmation before a newly generated profile can replace it.
+
+Frequency intervals use inclusive first and exclusive end carrier centers.
+A 25 kHz PLC group center lies 187,500 Hz above its first carrier. The 50 kHz
+offset is 175,000 Hz. Stored profile bytes identify the physical bin. Blank PLC
+frequency requests a suggested placement. The OFDM carrier-layout owner enforces
+the 6 MHz clearance and continuous-pilot geometry. Additional pilots use the
+existing deterministic placement algorithm. Static data eligibility precedes
+scattered pilot and NCP assignment.
+
+## Persistence and export
+
+The optional `sections.profile.cmts_design` object records design inputs and
+span labels alongside the embedded synthetic binary. Timing and bandwidth come
+from the existing `transmission` section. The native loader compares the rebuilt
+binary and selected profile ID with their saved counterparts. Older files omit
+the recipe. An exported binary can also be imported as an ordinary profile.
+Export requires a new filename. A new manual draft takes its timestamp from the
+workstation clock at creation. A measured grid keeps its capture timestamp, and a
+reopened manual design keeps its saved timestamp. The file format has no place for design labels, source provenance, CP,
+roll-off or interleaver depth.
+
+The Apache native input adapter writes range schemes in ascending physical
+carrier order. It uses the existing role/code table. MERLIN loads exported bytes
+through its vendored RAVEN decoder. Wire fields follow CM-OSSI 3.1 I27 Table 80
+and §D.2.1.7. Carrier placement and regional limits follow PHY I20 §§7.2.5.2,
+7.5.9, 7.5.13 and 7.5.15. [CableLabs CM-OSSI](https://account.cablelabs.com/server/alfresco/1519efdc-d9ae-4d0b-a017-9a1e457bcbcb#page=194)
+
+## Native API
+
+Rust callers use `CmtsDesign::build` with `TransmissionSettings`, then
+`merlin::downstream::inputs::profile_export::{encode,save}`. Python uses
+`TransmissionConfiguration.design_cmts(recipe)` and
+`DPD.to_pnm_bytes(CaptureTime(epoch))`. The Python design is UTF-8 JSON
+with integer-Hz frequencies and the same field names as the saved recipe.
+The resulting `DesignedChannel.ocd` and `DesignedChannel.dpd` properties expose the existing native classes.
+
+## Verification
+
+[DS-CMTS-WIZ-01](../../checklist.md#task-ds-cmts-wiz-01) tracks acceptance.
+
+Executed: `scripts/cargo-local.sh test --locked -p pnm-input --test cmts_wizard` — exit 0 — both geometry and binary round-trip tests passed. The fixtures cover 29 occupied bandwidths at each spacing, independently specified PLC centers, flat and mixed loading, full decoded assignments and no-clobber export.
+
+Executed: `local/qa/bin/python tools/validation/sw_qa.py ci` — exit 0 — 23 preflight checks passed on Ubuntu, including a freshly installed Linux cp312-abi3 wheel, Python namespace tests and typed consumers, downstream and upstream example runs, tooling tests and workspace Clippy.
+
+The native UI review uses the shipped controls and the OS file selectors. On a
+development X11 desktop, run the following with a new output directory.
+
+```bash
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
+python3 apps/qt/tests/cmts_wizard_review.py apps/qt/target/release/merlin-qt \
+  docs/development/local/ui-review/downstream-cmts-wizard/native-review
+```
+
+The driver focuses only windows owned by the launched process. It sends a real
+keyboard activation, cancels one export, chooses a new destination, saves the
+Workbench, opens a blank session and reloads the saved file. It compares the
+exported PNM byte-for-byte with the embedded original in the saved Workbench.
+
+Executed on the Ubuntu development VM with Qt 6.8.3:
+
+- The native X11 file review passed keyboard Next, Back, export cancellation,
+  actual PNM creation, Apply, project Save As, replacement with a blank
+  downstream session, native Open and draft reconstruction. The separate
+  file and the embedded base64 payload contained the same 500 bytes.
+- The 25 kHz capture shows a 490–520 MHz 1024-QAM span over a 256-QAM base.
+  The 50 kHz capture shows uniform loading and an explicitly entered PLC group
+  center. Both rendered images were inspected for text, layout and reachable
+  actions. [Dark, 1600×900](../../../images/workbench/cmts-wizard-review-dark.png) ·
+  [Compact light, 960×640](../../../images/workbench/cmts-wizard-review-light.png)
+- Desktop Rust regression tests reported 723 passed and two existing ignored
+  tests. The real-project cases exercised the four RxMER/channel-estimate
+  retention combinations, stale or incompatible input rejection, cancellation,
+  and fresh admission of the binary. Qt Quick Test reported 621 passed.
+- The installed Linux wheel exposed both native OCD and DPD from the design
+  operation. Six namespace tests, typed consumers and the three API examples
+  passed. Both downstream examples reported 82 clean words. The upstream
+  example compared 1,976 recovered bits with zero errors.
+- `scripts/test-local.sh all` exited 0. The locked workspace passed 1,054
+  executed tests with four skipped. All 140 analysis-only tests, four capture
+  preparation tests, workspace doctests and 14 Rust API example runs passed.
+  Existing BCH, LDPC, BER, QAM, protected-carrier and saved-project assertions
+  ran with their existing tolerances.
+- `scripts/qt-desktop.sh check` exited 0. Desktop formatting, Clippy, Rust
+  tests, native build and the QML suite ran through the repository helper.
+- Both screenshots and the native file sequence were repeated with the
+  optimized executable built by `scripts/qt-desktop.sh build`. The exported
+  mixed profile in the earlier fixed-epoch test had SHA-256
+  `36371cdfc602cb2b1c0966bd8fdba253bcd65d095424f75d36e949353ba5e7e4`.
+  X11 window discovery tolerates a window disappearing between polls.
+  Ruff and byte-compilation passed for both native review drivers.
+  Native visual and file-dialog evidence is for Linux.
+- The functional change-range audit passed from the pre-planning revision
+  `93bf87820da41b8ad7821ddd4ea894fc3d95b636` with zero errors after checklist
+  acceptance. Reproduce with `python3 tools/validation/feature_documentation.py
+  --arc-base 93bf87820da41b8ad7821ddd4ea894fc3d95b636`.
+- Configure Workbench → Create New opens Run with **CMTS Wizard** on the
+  lower left. The same action opens the wizard on Profiles. The Qt entry and
+  footer layout tests passed both click paths and verified alignment with
+  Apply and Cancel. The native desktop file review then traversed the new
+  entry, exported the binary and reopened the project. The three current
+  screenshots were inspected. [Workbench Configuration entry, 1600×900](../../../images/workbench/cmts-wizard-entry.png).
+- The native wizard verified its first and last pages have a 10-logical-pixel
+  left, right and bottom inset. The scaled review repeated both checks at
+  150%. Footer and configuration-entry QML tests also passed at that scale.
+  The current dark and compact light images show the inset. The scaled image
+  is retained locally under `docs/development/local/ui-review/downstream-cmts-wizard/inset-light-scaled.png`.
+
+### Wizard usability and staged review
+
+The final page uses the available width for the carrier chart, then aligns the
+Channel, PLC placement, Symbol timing and Modulation profile values in two columns.
+At narrow widths the groups stack above a pinned footer. **Details** shows FFT
+geometry, frequency intervals and provenance, including the workstation or capture
+timestamp. Staged input decisions and removal confirmation stay on the review page.
+
+Executed: the native Qt wizard on Ubuntu traversed both grids, switched each
+channel frequency control between Hz, kHz and MHz and opened and closed Details.
+The 25 kHz mixed profile and 50 kHz uniform profile kept their distinct PLC centers.
+Changing the draft roll-off updated the two live timing plots. With a 512-sample
+prefix and 128-sample roll-off the backend reported 1.875 µs of usable guard.
+The actual review was inspected in a 1600×900 dark window, a 960×640 light window
+and a 610-pixel-wide wizard. The narrower view scrolled the groups and kept
+all footer actions visible. At 150% scaling the compact light review kept all
+four groups and the complete footer in view. The X11 file test matched the saved design timestamp
+to the timestamp in the exported binary and the workstation clock during creation.
+The same keyboard, file chooser, save and reopen sequence passed with the rebuilt
+optimized executable and its embedded QML on the development VM.
+
+Executed: the Qt Quick tooltip suite reported six passes, including mouse dwell
+and cancellation on a parameter label, exact frequency conversions and rejection
+of sub-Hz input. The functional ARC range check reported zero errors.
+[Timing and guard](../../../images/workbench/cmts-wizard-symbol-timing.png) ·
+[Pilots and PLC](../../../images/workbench/cmts-wizard-pilot-allocation.png) ·
+[Dark review](../../../images/workbench/cmts-wizard-review-dark.png) ·
+[Compact light review](../../../images/workbench/cmts-wizard-review-light.png)

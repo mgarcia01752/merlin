@@ -136,6 +136,20 @@ impl<Sections: Borrow<BTreeMap<String, Value>> + Serialize> Project<Sections> {
             return Err("Unsupported workbench format/sections.".into());
         }
         self.transmission.validate().map_err(|e| e.to_string())?;
+        if let Some(recipe) = sections.get("profile").and_then(|p| p.get("cmts_design")) {
+            let section = &sections["profile"];
+            let (_, bytes) = decode(&section["file"])?;
+            let id =
+                serde_json::from_value(section["profile_id"].clone()).map_err(|e| e.to_string())?;
+            let design = serde_json::from_value(recipe.clone()).map_err(|e| e.to_string())?;
+            merlin::downstream::inputs::profile_export::verify_design(
+                &design,
+                &self.transmission,
+                id,
+                &bytes,
+            )
+            .map_err(|e| e.to_string())?;
+        }
         let editors = Editors {
             source: crate::downstream::inputs::source_input::model::SourceModel::from_saved(
                 sections.get("source").unwrap_or(&Value::Null),

@@ -4646,3 +4646,39 @@ The reviewed source/API plan does not establish implementation acceptance.
   Acceptance: Native incremental construction, lossless reopen, guarded errors,
   direction isolation and actual desktop review of the rejection grid in both themes.
   Evidence: [execution record](features/pnm-drop/validation.md).
+
+<a id="task-ds-cmts-wiz-01"></a>
+- [x] **DS-CMTS-WIZ-01** Build and validate the downstream CMTS configuration wizard.
+  Requirements: [REQ-DS-CMTS-WIZ-01](../requirements.md#req-ds-cmts-wiz-01).
+  Architecture: [wizard owners](../architecture.md#downstream-cmts-configuration-wizard).
+  Dependencies: [UIGRID-01](#task-uigrid-01), [UIU-QA-01](#task-uiu-qa-01).
+  Implementation: [public construction](../../crates/ofdm/src/api/cmts.rs), [transaction](../../apps/qt/src/bridge/workbench_file/cmts.rs), [design](features/downstream-cmts-wizard/design.md).
+  Tests: [geometry and binary round trips](../../crates/pnm-input/tests/cmts_wizard.rs), [transaction](../../apps/qt/src/bridge/workbench_file/cmts_tests.rs), [native wizard review](../../apps/qt/tests/cmts_wizard_review.py).
+  Evidence: [verification](features/downstream-cmts-wizard/design.md#verification).
+  Acceptance: compare both PLC references and spacings, protected assignments,
+  native binary round trips, selective measurement retention, rejection and
+  cancellation, Save/Open, installed Python, native UI and downstream regressions.
+  Verify the lower-left CMTS Wizard action on Run and Profiles after Configure
+  Workbench → New and the outer corner insets on the first and final wizard
+  pages. [Configuration entry test](../../apps/qt/tests/tst_workbench.qml).
+  Exercise field help and frequency unit changes through the existing draft,
+  including the exact half-carrier PLC group center, automatic workstation
+  timestamp, capture association and preservation across export and reopen.
+  Check the Spectrum Analyzer two-symbol and usable-guard views against the
+  native timing report at both spacings and after changing the draft CP/roll-off.
+  Inspect the expanded allocation chart and protected-role legend in both themes.
+  Verify responsive review groups, access to the detailed values, and visible
+  removal confirmation before Apply.
+
+<a id="task-ui-freq-units-01"></a>
+- [ ] **UI-FREQ-UNITS-01** Complete cross-direction frequency unit selection.
+  Requirements: [REQ-UI-FREQ-UNITS-01](../requirements.md#req-ui-freq-units-01).
+  Architecture: [numerical editors](../architecture.md#numerical-configuration-editors).
+  Implementation: [shared picker](../../apps/qt/qml/shared/components/FrequencyUnitPicker.qml).
+  Dependencies: [UIGRID-01](#task-uigrid-01).
+  Tests: [unit conversion and hover help](../../apps/qt/tests/tst_tooltips.qml), [native wizard exercise](../../apps/qt/qml/validation/CmtsWizardReviewProbe.qml).
+  Acceptance: change all three units for free entry, fixed choices
+  and interval endpoints. Verify physical equality, invalid precision,
+  draft preservation and Save/Open in both directions. The downstream CMTS
+  portion is tracked by [DS-CMTS-WIZ-01](#task-ds-cmts-wiz-01).
+  Evidence: [editor inventory and rollout](features/configuration-grids/design.md#frequency-allocation-units).

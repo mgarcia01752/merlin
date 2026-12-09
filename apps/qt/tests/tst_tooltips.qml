@@ -36,6 +36,16 @@ Pane {
         text: "Context help"
         diagnostic: ({code: "test", tooltip: "Shared status help"})
     }
+    ConfigurationRow {
+        id: frequency
+        theme: theme
+        x: 20; y: 90; width: 520
+        parameter: "Physical carrier zero"
+        parameterHelp: "Center frequency of FFT bin zero."
+        unitEditor: FrequencyUnitPicker { id: units; theme: windowTheme; parameter: frequency.parameter }
+        Label { text: units.display(410987500) }
+    }
+    readonly property var windowTheme: theme
     TestCase {
         name: "TooltipTiming"
         when: windowShown
@@ -62,6 +72,24 @@ Pane {
             compare(theme.tooltipDelayMs, 1000)
             compare(action.ToolTip.delay, theme.tooltipDelayMs)
             checkDelay(action, action.ToolTip.toolTip)
+        }
+        function test_frequency_units_preserve_exact_carrier_center() {
+            const centerHz = 410987500
+            for (const [unit, expected] of [["Hz", "410987500"], ["kHz", "410987.5"], ["MHz", "410.9875"]]) {
+                units.currentIndex = units.find(unit)
+                compare(units.display(centerHz), expected)
+                compare(units.parse(expected), centerHz)
+                compare(units.parse("0.0000001"), null)
+            }
+            compare(units.parse(""), null)
+            compare(units.parse("410.9875000"), centerHz)
+        }
+        function test_parameter_label_hover() {
+            const label = findChild(frequency, "parameterHelpLabel")
+            verify(label)
+            compare(label.ToolTip.text, frequency.parameterHelp)
+            compare(label.ToolTip.delay, theme.tooltipDelayMs)
+            checkDelay(label, label.ToolTip.toolTip)
         }
         function test_explicit_context_help() {
             const tip=findChild(status, "contextualStatusTooltip")

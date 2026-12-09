@@ -32,6 +32,7 @@ WorkbenchDialog {
     readonly property string noiseSeedHelp: "Chooses the simulated noise pattern.\nSame seed and configuration repeat the pattern.\nChange it for another pattern at the same target noise level.\nDoes not set noise strength or the PRBS data seed."
     readonly property string errorMessage:coverage.value ? coverage.value.error : ""
     signal configurationApplied()
+    signal cmtsRequested()
     title: "Workbench Configuration"
     parent: Overlay.overlay; anchors.centerIn: parent
     width: Math.min(650,parent ? parent.width-40 : 650)
@@ -250,5 +251,15 @@ WorkbenchDialog {
         applyEnabled: !dialog.runState.busy && dialog.contextCurrent && coverage.textAdmitted
         onApplied: dialog.applyDraft()
         onCancelled: dialog.reject()
+        WorkbenchActionButton {
+            objectName: "wbCmtsWizard"
+            theme: dialog.theme
+            text: qsTr("CMTS Wizard")
+            enabled: !dialog.runState.busy && dialog.contextCurrent
+            onClicked: {
+                dialog.reject()
+                dialog.cmtsRequested()
+            }
+        }
     }
 }

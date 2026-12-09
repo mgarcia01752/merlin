@@ -113,6 +113,10 @@ pub struct MeasurementInput {
 }
 
 impl MeasurementInput {
+    /// Returns the measured cable-modem and downstream channel identity when present.
+    pub fn downstream_identity(&self) -> Option<(MacAddress, u8)> {
+        Some((self.identity.cm?, self.identity.channel?))
+    }
     /// Exact observed carrier coverage when the decoded source represents it.
     pub fn grid(&self) -> Option<&FrequencyGrid> {
         self.identity.grid.as_ref()

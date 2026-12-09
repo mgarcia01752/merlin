@@ -22,6 +22,7 @@ from . import CodewordCount as CodewordCount
 from . import ComplexResponse as ComplexResponse
 from . import CyclicPrefixSamples as CyclicPrefixSamples
 from . import DPD as DPD
+from . import DesignedChannel as DesignedChannel
 from . import DataModulation as DataModulation
 from . import ElapsedTime as ElapsedTime
 from . import ErrorCode as ErrorCode

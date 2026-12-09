@@ -17,7 +17,7 @@ Pane {
     signal applied()
     signal cancelled()
 
-    padding: 10
+    padding: footer.theme.dialogFooterInset
     background: Item {}
     contentItem: RowLayout {
         spacing: 10

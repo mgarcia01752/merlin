@@ -39,7 +39,7 @@ Dialog {
         visible: count > 0
         alignment: Qt.AlignRight
         spacing: 10
-        padding: 10
+        padding: dialog.theme.dialogFooterInset
         background: Item {}
         delegate: WorkbenchActionButton { theme: dialog.theme }
         // Dialog forwards button-box roles automatically.

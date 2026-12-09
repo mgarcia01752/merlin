@@ -44,6 +44,7 @@ pub(in crate::bridge::workbench_file) fn blank() -> (WorkbenchFileRust, Box<Mode
             loader: Default::default(),
             intent: None,
             recovery: None,
+            cmts_guard: None,
             dropping: None,
             close_pair_guard: None,
             combined: None,

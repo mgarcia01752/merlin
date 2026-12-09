@@ -23,6 +23,7 @@ from ._native import (
     ComplexResponse,
     CyclicPrefixSamples,
     DPD,
+    DesignedChannel,
     DataModulation,
     ElapsedTime,
     ErrorCode,

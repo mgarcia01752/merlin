@@ -11,6 +11,7 @@ Control {
     id: row
     required property var theme
     required property string parameter
+    property string parameterHelp: ""
     property string unit: ""
     property bool heading: false
     property bool highlighted: false
@@ -39,6 +40,12 @@ Control {
     contentItem: Item {
         Label {
             id: parameterLabel
+            objectName: row.parameterHelp ? "parameterHelpLabel" : ""
+            Accessible.description: row.parameterHelp
+            ToolTip.text: row.parameterHelp
+            ToolTip.delay: row.theme.tooltipDelayMs
+            ToolTip.visible: row.parameterHelp.length > 0 && labelHover.hovered
+            HoverHandler { id: labelHover; enabled: row.parameterHelp.length > 0 }
             visible: !row.parameterEditor
             x: row.cellInset
             width: Math.max(0, row.parameterWidth - row.cellInset * 2)

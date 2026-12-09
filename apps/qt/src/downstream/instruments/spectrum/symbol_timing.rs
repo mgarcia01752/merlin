@@ -9,8 +9,39 @@ use crate::downstream::common::constants::{
     TIMING_TICK_INTERVALS,
 };
 use crate::shared::presentation::constants::MICROSECONDS_PER_SECOND;
-use merlin::downstream::SymbolWindow;
+use merlin::downstream::{SymbolWindow, TransmissionConfiguration};
 use serde_json::{json, Value};
+
+/// Presents the public timing and echo-budget report for the identified configuration.
+pub(crate) fn report(
+    configuration: &TransmissionConfiguration,
+    velocity: Option<f64>,
+    origin: &str,
+) -> Result<Value, String> {
+    let report = configuration
+        .symbol_timing(velocity)
+        .map_err(|cause| cause.message().to_owned())?;
+    let window = configuration
+        .window()
+        .map_err(|cause| cause.message().to_owned())?;
+    let format_distance = |distance: Option<f64>| {
+        distance
+            .map(|value| format!("{value:.0} ft"))
+            .unwrap_or_else(|| "Unknown VF".into())
+    };
+    let ticks = vec![
+        json!({"x":0.0,"label":"0"}),
+        json!({"x":report.prefix_fraction,"label":format!("{:.3}",report.prefix_us)}),
+        json!({"x":1.0,"label":format!("{:.3} µs",report.zoom_us)}),
+    ];
+    Ok(
+        json!({"source":origin,"window":project(&window),"points":report.points,"prefix_fraction":report.prefix_fraction,"roll_off_fraction":report.roll_off_fraction,
+        "ticks":ticks,"overview":format!("CP {} / {:.3} µs · FFT {} samples / {:.1} µs · symbol {:.3} µs",report.prefix_samples,report.prefix_us,report.fft_samples,report.useful_us,report.symbol_us),
+        "roll_label":format!("δ {:.3} µs",report.roll_off_us),"guard_label":format!("Flat guard {:.3} µs",report.guard_us),
+        "extra_path":format_distance(report.extra_path_feet),"reflection_spacing":format_distance(report.reflection_spacing_feet),
+        "budget_label":format!("Ideal guard budget: {:.3} µs",report.guard_us)}),
+    )
+}
 
 /// Projects two adjacent windows and their shared tail on real time axes.
 /// # Arguments

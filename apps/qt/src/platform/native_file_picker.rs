@@ -123,6 +123,15 @@ pub(crate) fn configured_rxmer(synthetic: bool) -> Result<Option<String>, String
     )
 }
 
+/// Selects a new binary PNM destination for a synthetic downstream profile.
+pub(crate) fn cmts_profile() -> Result<Option<String>, String> {
+    select_mode_named(
+        "Export synthetic modulation profile PNM",
+        "--native-rxmer-save-picker",
+        Some(merlin::downstream::inputs::profile_export::SYNTHETIC_PROFILE_NAME),
+    )
+}
+
 fn select(title: &str, multiple: bool) -> Result<Option<String>, String> {
     select_mode(
         title,
@@ -212,7 +221,11 @@ pub(crate) fn run_helper(
         if pnm {
             let requested = std::env::args().nth(3);
             let name = match requested.as_deref() {
-                Some(name @ (SYNTHETIC_CMTS_RXMER_FILENAME | CMTS_RXMER_FILENAME)) if !json => name,
+                Some(
+                    name @ (SYNTHETIC_CMTS_RXMER_FILENAME
+                    | CMTS_RXMER_FILENAME
+                    | merlin::downstream::inputs::profile_export::SYNTHETIC_PROFILE_NAME),
+                ) if !json => name,
                 _ if json => "merlin_rxmer_designed.json",
                 _ => "merlin_rxmer_designed.bin",
             };

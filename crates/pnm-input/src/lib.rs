@@ -19,6 +19,7 @@ use std::{
 };
 pub mod admission;
 pub mod common;
+pub mod profile_export;
 pub mod project;
 pub mod rxmer_export;
 pub mod upstream;

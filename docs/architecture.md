@@ -5173,6 +5173,13 @@ and [design](development/features/project-environment/design.md).
 
 Qt configuration windows share scalar Parameter, Value and Unit columns. Repeated records use named property columns keyed to their original draft records. The direction adapters retain draft identity, native validation, acceptance and persisted settings. [Editor inventory](development/features/configuration-grids/design.md) · [REQ-UIGRID-01](requirements.md#req-uigrid-01) · [UIGRID-01](development/checklist.md#task-uigrid-01).
 
+Every downstream and upstream frequency-allocation editor offers Hz, kHz and MHz
+through the Unit column or the associated interval controls. Unit selection is a
+presentation conversion and preserves exact integer-Hz coordinates and Rust
+admission. The shared [unit picker](../apps/qt/qml/shared/components/FrequencyUnitPicker.qml)
+owns the decimal conversion. [Requirement](requirements.md#req-ui-freq-units-01) ·
+[Rollout and acceptance](development/checklist.md#task-ui-freq-units-01).
+
 ### Incremental PNM file admission
 
 The shared canvas hint names the selected direction’s input families, including
@@ -5226,3 +5233,32 @@ minimum platform and tests the identical archive on each supported CPython
 minor. Package installation from a verified wheel requires only the matching
 interpreter and pip. [REQ-PY-ABI3-01](requirements.md#req-py-abi3-01) ·
 [PY-ABI3-01](development/checklist.md#py-abi3-01).
+
+### Downstream CMTS configuration wizard
+
+The downstream Workbench Configuration popup exposes **CMTS Wizard** in the
+left secondary-action slot of its shared footer on both Run and Profiles.
+The wizard, standard dialogs and Apply/Cancel footer use the same theme-owned
+edge inset for corner actions, independent of the spacing between buttons.
+Wizard parameter labels expose field help. Frequency editors convert display
+units to exact integer Hz before calling the existing Rust admission operation.
+The allocation chart draws protected carriers above the data background and
+uses the available page area for a physical-frequency axis and labeled legend.
+Review uses responsive label/value groups and a secondary details view.
+Removal confirmation stays in the primary review.
+The Symbol timing page projects its draft through the Spectrum Analyzer timing
+report and shares the same full-duration and enlarged usable-guard plots.
+The native file owner timestamps a new manual draft once from the workstation
+clock. Selecting measured geometry supplies the original capture timestamp.
+The timestamp is provenance and has no editable UI field.
+The downstream wizard edits a detached draft. The OFDM public API converts exact
+carrier-center frequencies to physical bins, calls the existing continuous-pilot
+planner and constructs OCD and DPD through their normal admission paths. The
+native input adapter encodes one synthetic CM-OSSI modulation profile. The Qt
+file coordinator inventories original inputs and stages explicit removals before
+submitting a complete candidate to the existing project transaction. Only Apply
+publishes accepted sections. The profile section embeds the original generated
+binary and its editable recipe. Timing remains in the transmission section.
+The same native decoder serves ordinary capture import and export verification.
+[Requirements](requirements.md#req-ds-cmts-wiz-01) ·
+[Delivery and evidence](development/checklist.md#task-ds-cmts-wiz-01).

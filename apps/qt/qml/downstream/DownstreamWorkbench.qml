@@ -28,6 +28,7 @@ Item {
     required property var measurementBackend
     required property var fileBackend
     signal updatesRequested()
+    signal cmtsRequested()
     signal externalLinkRequested(url target)
     // Standalone defaults preserve existing downstream consumers and tests.
     property bool showHeader: true
@@ -616,6 +617,7 @@ Item {
         id: wbConfig; theme: workbench.theme; backend: workbench.runBackend
         settingsBackend: workbench.settingsBackend; runState: workbench.runState
         onConfigurationApplied: workbench.pollRun()
+        onCmtsRequested: workbench.cmtsRequested()
     }
     WorkbenchDialog {
         id: newConfirmation; theme: workbench.theme; title: "New Workbench"

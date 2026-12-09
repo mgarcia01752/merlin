@@ -6,6 +6,8 @@
 import QtQuick
 
 QtObject {
+    // Clearance from a dialog footer's outer border to its corner actions, in logical pixels.
+    readonly property int dialogFooterInset: 10
     // Shared hover/focus tooltip timing, in milliseconds, for every MERLIN view.
     readonly property int tooltipDelayMs: 1000
     // Shared native-session presentation polling cadence; independent of hover timing.

@@ -58,6 +58,7 @@ pub(super) fn populated() -> WorkbenchFileRust {
         loader: Default::default(),
         intent: None,
         recovery: None,
+        cmts_guard: None,
         dropping: None,
         close_pair_guard: None,
         combined: None,

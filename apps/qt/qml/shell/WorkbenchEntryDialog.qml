@@ -40,7 +40,7 @@ WorkbenchDialog {
             WorkbenchActionButton {
                 objectName: "openWorkbenchChoice"
                 theme: dialog.theme
-                text: "Open Existing…"
+                text: "Open Existing"
                 Layout.fillWidth: true
                 onClicked: { dialog.close(); dialog.openRequested() }
             }

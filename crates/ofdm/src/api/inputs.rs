@@ -164,7 +164,7 @@ pub enum ProfileOrigin {
     Edited,
 }
 /// Supported payload modulation. Actual engine admission still runs in preflight.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, serde::Deserialize)]
 pub enum DataModulation {
     Qam16,
     Qam64,

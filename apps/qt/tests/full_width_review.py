@@ -70,12 +70,16 @@ class NativePicker:
 
     def locate(self, title: str) -> int | None:
         """Find a visible picker with the requested title belonging to the workbench."""
-        tree = subprocess.check_output(["xwininfo", "-root", "-tree"], text=True)
-        for window in re.findall(r'(0x[0-9a-fA-F]+) "' + re.escape(title) + r'"', tree):
-            owner = subprocess.run(["xprop", "-id", window, "_NET_WM_PID"], capture_output=True, text=True)
+        tree = subprocess.run(["xwininfo", "-root", "-tree"], capture_output=True, text=True, check=False)
+        if tree.returncode and any(error in tree.stderr for error in ("Bad Window", "Bad Drawable")):
+            # A picker or tooltip disappeared during enumeration. Poll the next snapshot.
+            return None
+        tree.check_returncode()
+        for window in re.findall(r'(0x[0-9a-fA-F]+) "' + re.escape(title) + r'"', tree.stdout):
+            owner = subprocess.run(["xprop", "-id", window, "_NET_WM_PID"], capture_output=True, text=True, check=False)
             pid = re.search(r"= (\d+)", owner.stdout)
             if pid and self.owned(int(pid[1])):
-                info = subprocess.run(["xwininfo", "-id", window], capture_output=True, text=True)
+                info = subprocess.run(["xwininfo", "-id", window], capture_output=True, text=True, check=False)
                 if "Map State: IsViewable" in info.stdout:
                     return int(window, 16)
         return None

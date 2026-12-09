@@ -436,7 +436,47 @@ impl PySourceInput {
 /// Unit on registration; Python allocation/registration errors otherwise.
 pub(crate) fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<PyTransmission>()?;
+    module.add_class::<PyDesignedChannel>()?;
     module.add_class::<PyFileFill>()?;
     module.add_class::<PySourceInput>()?;
     Ok(())
+}
+
+/// Native downstream descriptors from the same validated manual design.
+#[pyclass(frozen, module = "merlin", name = "DesignedChannel")]
+pub(crate) struct PyDesignedChannel {
+    #[pyo3(get)]
+    ocd: Py<crate::inputs::PyOcd>,
+    #[pyo3(get)]
+    dpd: Py<PyDpd>,
+}
+
+#[pymethods]
+impl PyTransmission {
+    /// Builds a synthetic OCD and DPD from bounded UTF-8 CMTS design JSON on this transmission.
+    fn design_cmts(&self, py: Python<'_>, recipe: &[u8]) -> PyResult<PyDesignedChannel> {
+        let design = api::CmtsDesign::from_json(recipe).map_err(error)?;
+        let channel = py
+            .detach(|| design.build(self.0.settings()))
+            .map_err(error)?;
+        Ok(PyDesignedChannel {
+            ocd: Py::new(py, crate::inputs::PyOcd(channel.ocd))?,
+            dpd: Py::new(py, PyDpd(channel.dpd))?,
+        })
+    }
+}
+
+#[pymethods]
+impl PyDpd {
+    /// Encodes this generated or edited profile as a CM-OSSI binary at the supplied epoch.
+    fn to_pnm_bytes(
+        &self,
+        py: Python<'_>,
+        epoch: &crate::quantities::PyCaptureTime,
+    ) -> PyResult<Py<PyBytes>> {
+        let bytes = py
+            .detach(|| merlin::downstream::inputs::profile_export::encode(&self.0, epoch.0.value()))
+            .map_err(error)?;
+        Ok(PyBytes::new(py, &bytes).unbind())
+    }
 }

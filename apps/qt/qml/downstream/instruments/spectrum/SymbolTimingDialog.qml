@@ -24,25 +24,9 @@ WorkbenchDialog {
     parent: Overlay.overlay; anchors.centerIn:parent
     width:Math.min(1080,maximumWidth);height:Math.min(700,maximumHeight)
     modal:true;standardButtons:Dialog.Close
-    contentItem: ColumnLayout {
-        spacing:10
-        Label { objectName:"symbolTimingSource";text:dialog.timing.source || "No timing configuration";color:dialog.theme.accent;font.bold:true }
-        Label {text:dialog.timing.overview || dialog.timing.error || "";color:dialog.theme.muted;Layout.fillWidth:true;wrapMode:Text.WordWrap}
-        RowLayout {
-            spacing:18
-            Label {text:"━ Symbol 1";color:dialog.theme.accent}
-            Label {text:"┄ Symbol 2";color:dialog.theme.statusAttention}
-            Label {text:"·· Overlap sum";color:dialog.theme.txScatteredPilot}
-            Item {Layout.fillWidth:true}
-        }
-        Label {text:"Full duration · shared time scale";color:dialog.theme.text;font.bold:true}
-        SymbolTimingPlot {objectName:"symbolTimingOverview";theme:dialog.theme;graph:dialog.windowData.overview || ({});Layout.fillWidth:true;Layout.fillHeight:true;Layout.minimumHeight:100}
-        Label {text:"CP and usable guard · enlarged";color:dialog.theme.text;font.bold:true}
-        SymbolTimingPlot {objectName:"symbolTimingOverlap";theme:dialog.theme;graph:dialog.windowData.detail || ({});detail:true;Layout.fillWidth:true;Layout.fillHeight:true;Layout.minimumHeight:100}
-        Label {text:dialog.windowData.overlap_label || "";color:dialog.theme.muted;Layout.fillWidth:true;wrapMode:Text.WordWrap}
-    }
+    contentItem: SymbolTimingCharts { theme: dialog.theme; timing: dialog.timing }
     footer: Pane {
-        padding:10
+        padding:dialog.theme.dialogFooterInset
         contentItem:RowLayout {
             Item {Layout.fillWidth:true}
             WorkbenchActionButton {theme:dialog.theme;text:"Close";onClicked:dialog.close()}

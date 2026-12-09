@@ -104,3 +104,12 @@ The upstream Designer screenshot shows the newly opened draft before Preview. No
 | `docs/development/features/configuration-grids` | [design.md](design.md) |
 | `docs/user` | [upstream-workbench.md](../../../user/upstream-workbench.md), [workbench-configuration.md](../../../user/workbench-configuration.md) |
 | `skills/ui-design` | [SKILL.md](../../../../skills/ui-design/SKILL.md) |
+
+## Frequency allocation units
+
+[REQ-UI-FREQ-UNITS-01](../../../requirements.md#req-ui-freq-units-01) applies to
+every editable frequency allocation in both directions. The downstream CMTS
+channel, PLC, exclusions and modulation pages adopt the shared picker first.
+The upstream UCD and Basic frequency plan, existing standalone downstream
+editors and applicable Designer allocation controls still require verification
+under [UI-FREQ-UNITS-01](../../checklist.md#task-ui-freq-units-01).

@@ -16,7 +16,7 @@ DOWNSTREAM_CORE = (
     'CarrierCount', 'MerDb',
     'Weight', 'OcdConfiguration',
     'ComplexResponse', 'ProtocolScope',
-    'DataModulation', 'DPD',
+    'DataModulation', 'DPD', 'DesignedChannel',
     'RxMer', 'ChannelEstimate',
     'OcdOverrides', 'OCD',
     'CarrierRange', 'ReceiverMode',

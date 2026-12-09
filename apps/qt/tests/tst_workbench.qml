@@ -294,6 +294,7 @@ Pane {
         iconRoot: Qt.resolvedUrl("../../../docs/images/logo/").toString()
     }
     SignalSpy { id: aboutUpdateSpy; target: workbench; signalName: "updatesRequested" }
+    SignalSpy { id: cmtsWizardSpy; target: workbench; signalName: "cmtsRequested" }
     SignalSpy { id: aboutLinkSpy; target: workbench; signalName: "externalLinkRequested" }
     Component {
         id: statusBlockComponent
@@ -1588,7 +1589,24 @@ Pane {
             mouseClick(findChild(entry, "createWorkbenchChoice"))
             tryCompare(settings, "opened", true)
             compare(workbench.hasProject, true)
-            closeWithX(settings)
+            const wizardButton = findChild(settings.footer, "wbCmtsWizard")
+            const applyButton = findChild(settings.footer, "wbConfigurationApply")
+            const origin = wizardButton.mapToItem(settings.footer, 0, 0)
+            compare(Math.round(origin.x), settings.footer.leftPadding)
+            compare(Math.round(origin.y), Math.round(applyButton.mapToItem(settings.footer, 0, 0).y))
+            compare(wizardButton.text, "CMTS Wizard")
+            verify(wizardButton.visible && wizardButton.enabled)
+            cmtsWizardSpy.clear()
+            mouseClick(wizardButton)
+            tryCompare(cmtsWizardSpy, "count", 1)
+            tryCompare(settings, "visible", false)
+            mouseClick(configure)
+            tryCompare(settings, "opened", true)
+            mouseClick(findChild(settings, "wbProfilesTab"))
+            verify(wizardButton.visible && wizardButton.enabled)
+            mouseClick(wizardButton)
+            tryCompare(cmtsWizardSpy, "count", 2)
+            tryCompare(settings, "visible", false)
             workbench.hasProject = false
             fileBackend.openResponse = {opened:true, path:"test.merlin.json",
                 transmission:JSON.parse(backend.current()),

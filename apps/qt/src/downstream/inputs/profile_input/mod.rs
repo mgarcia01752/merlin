@@ -136,6 +136,8 @@ impl ProfileModel {
         #[derive(serde::Deserialize)]
         #[serde(deny_unknown_fields)]
         struct Saved {
+            #[serde(default, rename = "cmts_design")]
+            _design: Option<merlin::downstream::CmtsDesign>,
             file: Value,
             profile_id: merlin::downstream::EncodedProfileId,
         }

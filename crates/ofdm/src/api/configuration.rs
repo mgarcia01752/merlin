@@ -13,7 +13,7 @@ use crate::{
 };
 use serde::Serialize;
 /// Source of a resolved configuration value.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, serde::Deserialize)]
 pub enum SettingOrigin {
     Explicit,
     Derived,
