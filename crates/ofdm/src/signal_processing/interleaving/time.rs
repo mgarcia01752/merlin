@@ -27,7 +27,7 @@ impl<CellValue: Clone> TimeInterleaver<CellValue> {
                     InterleaverDirection::Transmit => {
                         super::transmit_delay(branch, settings.depth())
                     }
-                    InterleaverDirection::Receive => settings.depth() - 1 - branch,
+                    InterleaverDirection::Receive => settings.pair_delay_symbols() - branch,
                 };
                 std::iter::repeat_with(|| None)
                     .take(delay * stride)

@@ -36,6 +36,8 @@ pub(crate) fn report(
     ];
     Ok(
         json!({"source":origin,"window":project(&window),"points":report.points,"prefix_fraction":report.prefix_fraction,"roll_off_fraction":report.roll_off_fraction,
+        "interleaver_delay_symbols": report.interleaver_delay_symbols,
+        "interleaver_delay_us": report.interleaver_delay_us, "guard_us": report.guard_us,
         "ticks":ticks,"overview":format!("CP {} / {:.3} µs · FFT {} samples / {:.1} µs · symbol {:.3} µs",report.prefix_samples,report.prefix_us,report.fft_samples,report.useful_us,report.symbol_us),
         "roll_label":format!("δ {:.3} µs",report.roll_off_us),"guard_label":format!("Flat guard {:.3} µs",report.guard_us),
         "extra_path":format_distance(report.extra_path_feet),"reflection_spacing":format_distance(report.reflection_spacing_feet),

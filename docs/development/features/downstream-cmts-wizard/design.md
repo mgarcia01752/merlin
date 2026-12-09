@@ -30,6 +30,12 @@ the 6 MHz clearance and continuous-pilot geometry. Additional pilots use the
 existing deterministic placement algorithm. Static data eligibility precedes
 scattered pilot and NCP assignment.
 
+The timing page provides one readout for the interval between the symbol
+containing the final source-side codeword cell and the corresponding deinterleaved
+symbol. The branch-pair delay and the symbol clock come from the same Rust owners
+as the running simulation. Queued-codeword packing precedes this interval and
+decoder processing follows it.
+
 ## Persistence and export
 
 The optional `sections.profile.cmts_design` object records design inputs and
@@ -180,3 +186,17 @@ Executed: `python3 apps/qt/tests/cmts_wizard_review.py` with the development VM'
 Inspected the [live channel grid](../../../images/workbench/cmts-wizard-channel-plan.png), [PLC placement](../../../images/workbench/cmts-wizard-plc-placement.png), [nearest-placement warning](../../../images/workbench/cmts-wizard-plc-warning.png), [profile bandwidth](../../../images/workbench/cmts-wizard-profile-bandwidth.png) and [run selection](../../../images/workbench/workbench-configuration-profiles-dark.png). The dark 1600×900 and light 960×640 reviews covered both spacings. The profile page retained the editable controls, readouts and full footer at 150% display scaling.
 
 The README and desktop, DPD, and public API guides link to the same wizard walkthrough. Documentation review checked all 64 local PNG targets in the changed Markdown for readable PNG structure and verified both README screenshot links resolve to the intended guide sections. The new screenshots were captured on Ubuntu.
+
+### Interleaver latency on the Symbol timing page
+
+[DS-CMTS-WIZ-01](../../checklist.md#task-ds-cmts-wiz-01) uses the matched branch delay from the receiver's complementary delay lines. Multiply the depth minus one by the complete FFT-plus-prefix symbol period. The taper overlaps the next symbol and adds no extra period. The same count gives the active-stream drain after queued words have finished packing. Depth one gives zero.
+
+Executed: `scripts/cargo-local.sh test --locked -p docsis-ofdm-fec --test waveform_timing --test payload_waveform` — exit 0 — three timing tests and three waveform tests passed. Explicit clock references covered depths 1, 2, 16 and 32, both carrier spacings and two roll-offs. At 25 kHz, depth 16 and a 512-sample prefix gave 637.5 µs. At 50 kHz the same depth and prefix gave 337.5 µs.
+
+Executed: `scripts/cargo-local.sh test --locked -p docsis-ofdm-fec --features high-level-api,pnm-input --test api_transmitter_preview` — exit 0 — all five public API tests passed.
+
+Executed: `python -I -m unittest discover -s bindings/python/tests -p test_transmitter_preview.py` — exit 0 — five installed-wheel tests passed with a fresh native Rust reference, including comparison of the complete symbol timing report.
+
+Executed: `apps/qt/target/release/merlin-qt --execution-review cmts-wizard-dark-timing PNG` — exit 0 — the optimized native application updated the displayed delay after depth and prefix edits, retained it after a roll-off change, and rendered the three editors beside the timing measurements. The same probe passed in a 960×640 light window and in a 610-pixel-wide dialog. The latter stacked the panels above both plots. Both desktop captures show the complete plots, while the narrow dialog scrolls the lower plot above a fixed footer. The compact units stayed on one line. [Current timing capture](../../../images/workbench/cmts-wizard-symbol-timing.png).
+
+Executed: `apps/qt/target/release/merlin-qt --execution-review cmts-wizard-dark PNG` — exit 0 — the final review displayed **Export PNM**. Both the [dark](../../../images/workbench/cmts-wizard-review-dark.png) and [compact light](../../../images/workbench/cmts-wizard-review-light.png) review captures were refreshed and inspected.

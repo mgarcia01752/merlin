@@ -26,7 +26,8 @@ Control {
     readonly property real maximumParameterWidth: 260
     readonly property real maximumUnitWidth: 105
     readonly property real parameterWidth: Math.min(maximumParameterWidth, width * parameterShare)
-    readonly property real unitWidth: Math.min(maximumUnitWidth, width * unitShare)
+    property real minimumUnitWidth: 0
+    readonly property real unitWidth: Math.min(maximumUnitWidth, Math.max(minimumUnitWidth, width * unitShare))
     Layout.fillWidth: true
     Layout.minimumWidth: 0
     padding: 0

@@ -177,10 +177,26 @@ Timer {
                 }
                 if (wizard.step === 3) {
                     const graph = Actions.popupItem(wizard, "cmtsEchoBudget");
+                    const delay = Actions.popupItem(wizard, "cmtsLatencyTime");
+                    const periods = Actions.popupItem(wizard, "cmtsLatencySymbols");
+                    const initialDelay = theme.dark ? "637.5 µs" : "337.5 µs";
+                    if (delay.text !== initialDelay || periods.text !== "15 OFDM symbols" || !graph.wizardView)
+                        throw new Error("Incorrect matched interleaver latency for the draft");
+                    wizard.setSetting("time_interleaver_depth", 1);
+                    if (delay.text !== "0 µs" || periods.text !== "0 OFDM symbols")
+                        throw new Error("Depth one must have zero matched delay");
+                    wizard.setSetting("time_interleaver_depth", 2);
+                    if (periods.text !== "1 OFDM symbol")
+                        throw new Error("Depth two must delay by one period");
+                    wizard.setSetting("cyclic_prefix_samples", 256);
+                    if (delay.text !== (theme.dark ? "41.25 µs" : "21.25 µs"))
+                        throw new Error("Interleaver latency did not follow the cyclic prefix");
+                    wizard.setSetting("cyclic_prefix_samples", 512);
+                    wizard.setSetting("time_interleaver_depth", 16);
                     if (graph.timing.window.roll_us !== 0.625 || !graph.timing.window.overlap_label.includes("1.875"))
                         throw new Error("Unexpected default echo budget");
                     wizard.setSetting("roll_off_samples", 64);
-                    if (graph.timing.window.roll_us !== 0.3125 || !graph.timing.window.overlap_label.includes("2.188"))
+                    if (delay.text !== initialDelay || graph.timing.window.roll_us !== 0.3125 || !graph.timing.window.overlap_label.includes("2.188"))
                         throw new Error("Timing charts did not follow the changed draft");
                     wizard.setSetting("roll_off_samples", 128);
                 }
@@ -244,6 +260,8 @@ Timer {
                     Actions.click(Actions.popupItem(wizard, "cmtsNext"), "Next");
                     return;
                 }
+                if (Actions.popupItem(wizard, "cmtsExport").text !== "Export PNM")
+                    throw new Error("Incorrect review export action label");
                 const groups = Actions.popupItem(wizard, "cmtsReviewGroups");
                 if (groups.columns !== (groups.width >= 2 * groups.minimumGroupWidth + groups.columnSpacing ? 2 : 1))
                     throw new Error("Review groups overlap at this width");
@@ -262,6 +280,18 @@ Timer {
                     return;
                 savePage();
             } else if (stage === "pageReady") {
+                if (wizard.step === 3) {
+                    const grid = Actions.popupItem(wizard, "cmtsTimingColumns");
+                    const editors = Actions.popupItem(wizard, "cmtsTimingSettings");
+                    const metrics = Actions.popupItem(wizard, "cmtsInterleaverLatency");
+                    const charts = Actions.popupItem(wizard, "cmtsEchoBudget");
+                    const narrow = scenario.includes("narrow");
+                    if (grid.columns !== (narrow ? 1 : 2) || Math.abs(metrics.width - editors.width) > 1
+                        || (!narrow && metrics.x < editors.x + editors.width)
+                        || (narrow && metrics.y < editors.y + editors.height)
+                        || charts.width < grid.width - 1 || charts.y < grid.y + grid.height)
+                        throw new Error("Timing settings, calculated values or full-width plots are misplaced");
+                }
                 savePage();
             } else if (stage === "capture") {
                 verifyFooterInsets();
@@ -279,7 +309,7 @@ Timer {
                 const cancelling = stage === "cancelExport";
                 stage = cancelling ? "saveExport" : "apply";
                 console.info("MERLIN_CMTS_PICKER", cancelling ? "cancel" : "export");
-                Actions.click(Actions.popupItem(wizard, "cmtsExport"), "Export draft");
+                Actions.click(Actions.popupItem(wizard, "cmtsExport"), "Export PNM");
             } else if (stage === "apply") {
                 Actions.click(Actions.popupItem(wizard, "cmtsNext"), "Apply");
                 stage = nativeFiles ? "saveWorkbench" : "reopen";

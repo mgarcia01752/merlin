@@ -4673,6 +4673,9 @@ The reviewed source/API plan does not establish implementation acceptance.
   Exercise field help and frequency unit changes through the existing draft,
   including the exact half-carrier PLC group center, automatic workstation
   timestamp, capture association and preservation across export and reopen.
+  Verify the matched delay on step 4 at both spacings, including depth
+  one, a changed prefix and roll-off invariance. Inspect the native timing
+  page in desktop and compact layouts and check the single-column fallback. [Timing tests](../../crates/ofdm/tests/waveform_timing.rs).
   Check the Spectrum Analyzer two-symbol and usable-guard views against the
   native timing report at both spacings and after changing the draft CP/roll-off.
   Inspect the expanded allocation chart and protected-role legend in both themes.
@@ -4682,7 +4685,8 @@ The reviewed source/API plan does not establish implementation acceptance.
   acceptance. Compare mean data bandwidth and modulation rate with the native
   per-symbol pilot map for uniform and mixed loading at both spacings.
   Exercise one to eight profiles, unique IDs, switching, removal, ninth-profile
-  rejection, multi-profile PNM decode and saved-project round trips.
+  rejection, multi-profile PNM decode and saved-project round trips. Check the
+  **Export PNM** action label on the final review.
   Verify responsive review groups, access to the detailed values, and visible
   removal confirmation before Apply.
 

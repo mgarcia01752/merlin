@@ -27,7 +27,7 @@
   "apps/qt/tests/simulation_setup_review.py | run | too-many-locals | Too many local variables (28/15)": 1,
   "apps/qt/tests/simulation_setup_review.py | run | too-many-statements | Too many statements (66/50)": 1,
   "apps/qt/tests/simulation_setup_review.py | run | unbalanced-tuple-unpacking | Possible unbalanced tuple unpacking with sequence defined at line 55: left side has 2 labels, right side has 0 values": 1,
-  "bindings/python/python/merlin/types.py |  | too-many-lines | Too many lines in module (3582/1000)": 1,
+  "bindings/python/python/merlin/types.py |  | too-many-lines | Too many lines in module (3564/1000)": 1,
   "bindings/python/tests |  | duplicate-code | test_bounded_session_outputs 6f709b4bfaa35533, test_retained_footprint 6f709b4bfaa35533": 1,
   "bindings/python/tests |  | duplicate-code | test_bounded_session_outputs 797d166986906894, test_retained_footprint 797d166986906894": 1,
   "bindings/python/tests |  | duplicate-code | test_bounded_session_outputs a5d17be2e8e07292, test_upstream_configured_response a5d17be2e8e07292": 1,

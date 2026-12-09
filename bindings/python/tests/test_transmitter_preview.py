@@ -137,6 +137,8 @@ class TransmitterPreviewTests(unittest.TestCase):
         timing = transmission.symbol_timing()
         self.assertEqual(timing['useful_us'], 40)
         self.assertEqual(timing['symbol_us'], 42.5)
+        self.assertEqual(timing['interleaver_delay_symbols'], 15)
+        self.assertEqual(timing['interleaver_delay_us'], 637.5)
         self.assertEqual(timing['guard_us'], 1.875)
         self.assertIsNone(timing['extra_path_feet'])
         self.assertLessEqual(len(timing['points']), 130)

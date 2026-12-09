@@ -69,8 +69,13 @@ impl InterleaverSettings {
     /// # Returns
     /// M-1 complete symbol periods; no waveform or decoder latency is included.
     pub fn pair_delay_symbols(self) -> usize {
-        self.depth - 1
+        paired_delay(self.depth)
     }
+}
+
+/// Returns the complementary TX/RX delay in whole symbol periods for a validated depth.
+pub(crate) fn paired_delay(depth: usize) -> crate::types::InterleaverDelaySymbols {
+    depth - 1
 }
 
 impl RetainedPayload for InterleaverSettings {

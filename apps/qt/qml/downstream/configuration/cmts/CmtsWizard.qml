@@ -326,7 +326,7 @@ WorkbenchDialog {
             WorkbenchActionButton {
                 theme: wizard.theme
                 objectName: "cmtsExport"
-                text: qsTr("Export draft PNM")
+                text: qsTr("Export PNM")
                 visible: wizard.step === 6
                 onClicked: wizard.call("export")
             }
@@ -627,47 +627,149 @@ WorkbenchDialog {
         ColumnLayout {
             id: timingPage
             property var echoReport: ({})
+            function signalTime(value) { return Number.isFinite(value) ? qsTr("%1 µs").arg(value) : "—"; }
             function refresh() { echoReport = wizard.call("echo_budget") || {}; }
             Component.onCompleted: refresh()
             Connections {
                 target: wizard
                 function onSettingsChanged() { if (wizard.step === 3) timingPage.refresh(); }
             }
-            ConfigurationHeader {
-                theme: wizard.theme
-            }
-            Choice {
-                parameter: qsTr("Cyclic prefix")
-                parameterHelp: qsTr("Number of samples copied to the beginning of each OFDM symbol to protect reception against delay spread.")
-                unit: "samples"
-                values: choices.cyclic_prefix || []
-                current: settings.cyclic_prefix_samples
-                onPicked: v => setSetting("cyclic_prefix_samples", v)
-            }
-            Choice {
-                parameter: qsTr("Roll-off")
-                parameterHelp: qsTr("Number of samples used to taper symbol edges. The operational roll-off must be shorter than the cyclic prefix.")
-                unit: "samples"
-                values: choices.roll_off || []
-                current: settings.roll_off_samples
-                onPicked: v => setSetting("roll_off_samples", v)
-            }
-            Choice {
-                parameter: qsTr("Time-interleaver depth")
-                parameterHelp: qsTr("Number of branches used to spread adjacent data cells across symbols. The maximum depends on carrier spacing.")
-                unit: qsTr("branches")
-                values: choices.depths || []
-                current: settings.time_interleaver_depth
-                onPicked: v => setSetting("time_interleaver_depth", v)
-            }
-            Caption {
-                text: timingPage.echoReport.budget_label ? timingPage.echoReport.budget_label
-                      + qsTr(" · Maximum ideal excess echo delay after roll-off. Actual tolerance also depends on the channel and receiver timing.") : ""
+            GridLayout {
+                id: timingColumns
+                objectName: "cmtsTimingColumns"
+                readonly property int minimumPanelWidth: 368
+                Layout.fillWidth: true
+                columns: width >= 2 * minimumPanelWidth + columnSpacing ? 2 : 1
+                uniformCellWidths: true
+                columnSpacing: 16
+                rowSpacing: 8
+                ColumnLayout {
+                    objectName: "cmtsTimingSettings"
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: timingColumns.minimumPanelWidth
+                    Layout.minimumWidth: 0
+                    Layout.alignment: Qt.AlignTop
+                    TextMetrics {
+                        id: timingUnitMetrics
+                        font.pixelSize: wizard.wizardLabelSize
+                        text: qsTr("branches")
+                    }
+                    ConfigurationHeader {
+                        minimumUnitWidth: Math.ceil(timingUnitMetrics.advanceWidth) + 2 * cellInset
+                        theme: wizard.theme
+                    }
+                    Choice {
+                        minimumUnitWidth: Math.ceil(timingUnitMetrics.advanceWidth) + 2 * cellInset
+                        parameter: qsTr("Cyclic prefix")
+                        parameterHelp: qsTr("Number of samples copied to the beginning of each OFDM symbol to protect reception against delay spread.")
+                        unit: "samples"
+                        values: choices.cyclic_prefix || []
+                        current: settings.cyclic_prefix_samples
+                        onPicked: v => setSetting("cyclic_prefix_samples", v)
+                    }
+                    Choice {
+                        minimumUnitWidth: Math.ceil(timingUnitMetrics.advanceWidth) + 2 * cellInset
+                        parameter: qsTr("Roll-off")
+                        parameterHelp: qsTr("Number of samples used to taper symbol edges. The operational roll-off must be shorter than the cyclic prefix.")
+                        unit: "samples"
+                        values: choices.roll_off || []
+                        current: settings.roll_off_samples
+                        onPicked: v => setSetting("roll_off_samples", v)
+                    }
+                    Choice {
+                        minimumUnitWidth: Math.ceil(timingUnitMetrics.advanceWidth) + 2 * cellInset
+                        parameter: qsTr("Time-interleaver depth")
+                        parameterHelp: qsTr("Number of branches used to spread adjacent data cells across symbols. The maximum depends on carrier spacing.")
+                        unit: qsTr("branches")
+                        values: choices.depths || []
+                        current: settings.time_interleaver_depth
+                        onPicked: v => setSetting("time_interleaver_depth", v)
+                    }
+                }
+                Pane {
+                    id: latencyPanel
+                    objectName: "cmtsInterleaverLatency"
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    Layout.preferredWidth: timingColumns.minimumPanelWidth
+                    Layout.minimumWidth: 0
+                    horizontalPadding: 12
+                    verticalPadding: 8
+                    background: Rectangle {
+                        radius: 5
+                        color: wizard.theme.background
+                        border.color: wizard.theme.line
+                    }
+                    contentItem: ColumnLayout {
+                        spacing: 3
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Label {
+                                text: qsTr("Interleaver latency")
+                                color: wizard.theme.text
+                                font.bold: true
+                                Layout.fillWidth: true
+                            }
+                            Label {
+                                objectName: "cmtsLatencyTime"
+                                text: timingPage.signalTime(timingPage.echoReport.interleaver_delay_us)
+                                font.bold: true
+                                font.pixelSize: 18
+                                color: wizard.theme.accent
+                            }
+                        }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Label {
+                                text: qsTr("After placement of the last codeword cell")
+                                color: wizard.theme.muted
+                                Layout.fillWidth: true
+                                wrapMode: Text.WordWrap
+                            }
+                            Label {
+                                objectName: "cmtsLatencySymbols"
+                                readonly property var periods: timingPage.echoReport.interleaver_delay_symbols
+                                text: !Number.isInteger(periods) ? "—" : periods === 1
+                                    ? qsTr("1 OFDM symbol") : qsTr("%1 OFDM symbols").arg(periods)
+                                color: wizard.theme.muted
+                            }
+                        }
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.topMargin: 5
+                            Layout.bottomMargin: 3
+                            implicitHeight: 1
+                            color: wizard.theme.line
+                        }
+                        GridLayout {
+                            Layout.fillWidth: true
+                            columns: 3
+                            uniformCellWidths: true
+                            Layout.alignment: Qt.AlignLeft
+                            Repeater {
+                                model: [
+                                    [qsTr("Cyclic prefix"), timingPage.signalTime(timingPage.echoReport.window?.prefix_us)],
+                                    [qsTr("Useful FFT"), timingPage.signalTime(timingPage.echoReport.window?.fft_us)],
+                                    [qsTr("Symbol period"), timingPage.signalTime(timingPage.echoReport.window?.symbol_us)]
+                                ]
+                                ColumnLayout {
+                                    id: clockValue
+                                    required property var modelData
+                                    Layout.fillWidth: true
+                                    spacing: 2
+                                    Label { text: clockValue.modelData[0]; color: wizard.theme.muted }
+                                    Label { text: clockValue.modelData[1]; color: wizard.theme.text; font.bold: true }
+                                }
+                            }
+                        }
+                    }
+                }
             }
             SymbolTimingCharts {
                 objectName: "cmtsEchoBudget"
                 theme: wizard.theme
                 timing: timingPage.echoReport
+                wizardView: true
                 Layout.fillWidth: true
                 Layout.preferredHeight: Math.max(implicitHeight, wizard.height / 2)
             }

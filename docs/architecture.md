@@ -5250,6 +5250,14 @@ Wizard parameter labels expose field help. Frequency editors convert display
 units to exact integer Hz before calling the existing Rust admission operation.
 The allocation chart draws protected carriers above the data background and
 uses the available page area for a physical-frequency axis and labeled legend.
+The Symbol timing page shows a compact readout for matched
+interleaver latency after the last codeword cell is placed. The public Rust symbol
+timing report uses the same branch delay as the running transmitter and receiver,
+and the FFT-plus-prefix cadence. The wizard places the settings grid on the left and
+its latency and symbol-clock values on the right, above both full-width plots.
+At narrow widths these panels stack. The wizard presents the delay in
+symbols and simulated microseconds. Echo protection stays on the timing plots. The final review exposes the
+current draft’s complete modulation-profile catalog through **Export PNM**.
 The Channel plan and PLC pages project the current draft through the native
 coordinate operation. A shared responsive grid separates first/last carrier centers
 from physical edges and FFT size from the active envelope count. Changing the

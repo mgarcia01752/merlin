@@ -148,7 +148,11 @@ It does not create another observation interval or fabricate new source payloads
 
 For an already active stream, MERLIN's current time-interleaver model uses
 **depth minus one drain symbols**: depth 16 needs 15 drain symbols, while depth 1
-needs none. Increasing depth therefore increases this drain tail. This is the
+needs none. In the downstream CMTS wizard, **Symbol timing → Interleaver latency**
+shows this interval after the last cell of a codeword has been placed. For a
+42.5 µs symbol, 15 periods take 637.5 µs on the simulated sample clock.
+Any symbols still needed to pack the word and the decoder processing time are separate.
+Increasing depth therefore increases this drain tail. This is the
 implemented model, separate from waveform-tail samples and the earlier completion
 phase that finishes placing already queued payload words.
 

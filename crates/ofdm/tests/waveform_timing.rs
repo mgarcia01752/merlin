@@ -71,3 +71,30 @@ fn window_zoom_is_bounded_for_both_spacings_and_every_valid_prefix_roll_pair() {
         }
     }
 }
+
+#[test]
+fn matched_delay_uses_whole_symbol_periods_after_final_cell_placement() {
+    use SubcarrierSpacing::{Khz25, Khz50};
+    // Expected times from the 204.8 MHz sample clock for independent draft choices.
+    for (spacing, depth, prefix, periods, delay_us) in [
+        (Khz25, 1, 512, 0, 0.0),
+        (Khz25, 16, 512, 15, 637.5),
+        (Khz25, 2, 256, 1, 41.25),
+        (Khz50, 16, 512, 15, 337.5),
+        (Khz50, 32, 256, 31, 658.75),
+    ] {
+        for roll in [64, 128] {
+            let geometry = WaveformGeometry::new(&TransmissionSettings {
+                subcarrier_spacing: spacing,
+                cyclic_prefix_samples: prefix,
+                roll_off_samples: roll,
+                time_interleaver_depth: depth,
+                ..TransmissionSettings::default()
+            })
+            .unwrap();
+            let timing = symbol_timing(&geometry, None).unwrap();
+            assert_eq!(timing.interleaver_delay_symbols, periods);
+            assert_eq!(timing.interleaver_delay_us, delay_us);
+        }
+    }
+}

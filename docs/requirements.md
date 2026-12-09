@@ -2838,6 +2838,14 @@ Show the contribution from each loading without double counting.
 The timing page shall show the two-symbol windows, taper overlap, FFT start
 and ideal flat echo-delay budget for the draft, before Apply or Start. A
 change of CP or roll-off shall refresh the Spectrum Analyzer plots.
+Revision: 2026-12-09. Step 4 (Symbol timing) shall show interleaver latency in complete
+OFDM symbols and simulated microseconds after placement of the final codeword
+cell. Depth, prefix and spacing shall determine the value. Depth one shall
+show zero. The settings and calculated values shall share the available width
+in two equal columns above both full-width plots and stack at narrow widths.
+The timing page shall retain the usable guard as a graphical
+readout and omit the separate guard-budget and overlap-summary captions. The
+review action shall read **Export PNM** and export the current draft.
 Basic channel creation shall automatically use the workstation clock, with
 no timestamp editor. Measured-grid selection shall retain the original capture
 time. Export and project reopening shall preserve the assigned timestamp.

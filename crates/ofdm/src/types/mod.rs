@@ -29,6 +29,10 @@ pub type BitRateBps = u64;
 pub type MeanCellBandwidthHz = f64;
 /// QAM loading in bits per second over the OFDM symbol clock, before codeword packing.
 pub type GrossModulationRateBps = f64;
+/// Whole OFDM symbol periods between source-cell placement and matched receiver output.
+pub type InterleaverDelaySymbols = usize;
+/// Elapsed simulated signal time in microseconds on the downstream sample clock.
+pub type SignalTimeUs = f64;
 /// Total coded data bits carried by one useful OFDM symbol.
 pub type BitCount = u64;
 /// Carrier count used by compressed-profile analysis, independent of CPU width.

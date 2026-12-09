@@ -26,7 +26,7 @@ preserves it. Remove input is also staged until Apply. Captures stay unchanged;
 this dialog does not export modified captures or start a run. Settings and inputs
 are included in saved workbench JSON; viewing and zoom are temporary.
 
-A single file can contain several profile IDs. To author a synthetic file, use the downstream **CMTS Wizard → Modulation profile → Add profile** and then **Export draft PNM** on the review page. Opening the exported file here lists the IDs for inspection and selection. Save the Workbench itself to retain the editable design and span labels. [Create a multi-profile PNM](../workbench-configuration.md#create-and-switch-between-profiles)
+A single file can contain several profile IDs. To author a synthetic file, use the downstream **CMTS Wizard → Modulation profile → Add profile** and then **Export PNM** on the review page. Opening the exported file here lists the IDs for inspection and selection. Save the Workbench itself to retain the editable design and span labels. [Create a multi-profile PNM](../workbench-configuration.md#create-and-switch-between-profiles)
 
 Use **View Profile…** to inspect the capture with MERLIN’s profile viewer.
 Channel and MAC chips identify the capture. Toggle individual **Profiles** to

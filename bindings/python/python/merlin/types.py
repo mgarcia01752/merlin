@@ -4,6 +4,8 @@
 from os import PathLike
 from typing import Literal, NewType, TypeAlias, TypedDict
 
+from . import symbol_timing_types
+
 # A text filesystem path accepted by native PathBuf arguments, including pathlib.Path.
 NativePath: TypeAlias = str | PathLike[str]
 
@@ -975,30 +977,10 @@ class DurationTiming(TypedDict):
     unused_samples: int
 
 
-class WindowPoint(TypedDict):
-    """One bounded window-coefficient display point; neither voltage nor measured IQ."""
-
-    x: float
-    coefficient: float
-
-
-class SymbolTiming(TypedDict):
-    """Frozen geometry and ideal timing-only echo budget with zero reserved margin."""
-
-    prefix_samples: int
-    roll_off_samples: int
-    fft_samples: int
-    prefix_us: float
-    roll_off_us: float
-    useful_us: float
-    symbol_us: float
-    guard_us: float
-    zoom_us: float
-    prefix_fraction: float
-    roll_off_fraction: float
-    extra_path_feet: float | None
-    reflection_spacing_feet: float | None
-    points: list[WindowPoint]
+# One transmit-window sample with its normalized position and weight.
+WindowPoint: TypeAlias = symbol_timing_types.WindowPoint
+# The downstream symbol clock, interleaver delay and echo budget for an admitted configuration.
+SymbolTiming: TypeAlias = symbol_timing_types.SymbolTiming
 
 
 class SymbolWindow(TypedDict):

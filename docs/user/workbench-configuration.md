@@ -84,7 +84,7 @@ On an existing project, open **File → Downstream CMTS configuration** to edit 
 1. **Existing inputs.** Choose **Use measured grid** to reuse a capture’s identity and physical coordinates, or continue with manual geometry. A retained RxMER or channel estimate must be compatible. To replace an imported DPD, stage its removal and confirm on the final page.
 2. **Channel plan.** Set the carrier-zero frequency, occupied bandwidth and spacing. The frequency range, physical edges, carrier count and FFT size update as you edit. Use Hz, kHz or MHz for frequency entry. Hover over each label for help. A new manual channel uses the workstation time. [Live channel grid](../images/workbench/cmts-wizard-channel-plan.png)
 3. **PLC placement.** Choose the first PLC carrier center or the group center. Switching references preserves the same physical placement. On the default grid, entering 450 MHz for the first carrier places the lower edge of the protected band at 447.2 MHz. **Use nearest** changes the draft to 449.8 MHz, placing that edge at 447 MHz. **Keep editing** preserves the original entry. [PLC coordinates](../images/workbench/cmts-wizard-plc-placement.png) · [Placement warning](../images/workbench/cmts-wizard-plc-warning.png)
-4. **Symbol timing.** Change cyclic prefix or roll-off to see the two symbol windows and the usable guard against delayed echoes. [Symbol timing and echo protection](../images/workbench/cmts-wizard-symbol-timing.png)
+4. **Symbol timing.** The left grid sets the timing. The right panel shows the resulting symbol clock and **Interleaver latency**. The latency shows how long the matched transmitter and receiver delay the last cell of a codeword after the packer places it. Depth 16 at 25 kHz with a 512-sample prefix gives 15 symbol periods, or 637.5 µs. Change depth, prefix or spacing to see the result update. The plots show the two symbol windows and the usable guard against delayed echoes. [Timing terms](terminology.md#interleaver-drain) [Symbol timing and echo protection](../images/workbench/cmts-wizard-symbol-timing.png)
 5. **Exclusions and pilots.** Review the PLC and pilot locations before assigning data. Add exclusion bands as needed. [Pilot and PLC allocation](../images/workbench/cmts-wizard-pilot-allocation.png)
 
 ### Create and switch between profiles
@@ -103,7 +103,7 @@ Step 7 summarizes the common channel, PLC, timing, profile count and active prof
 
 | Action | What it saves |
 | --- | --- |
-| **Export draft PNM** | Writes every configured profile into one synthetic modulation-profile PNM file at a new destination. You can load it through the DPD dialog. |
+| **Export PNM** | Writes every configured profile into one synthetic modulation-profile PNM file at a new destination. You can load it through the DPD dialog. |
 | **Apply** | Accepts the channel and profile catalog in the current downstream Workbench. Source, measurement and receiver readiness are checked separately. |
 | **File → Save** | Saves the editable wizard settings, profile IDs, span labels and other Workbench inputs so you can reopen the entire project. |
 

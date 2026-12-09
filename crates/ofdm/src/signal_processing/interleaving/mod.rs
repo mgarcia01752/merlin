@@ -8,6 +8,7 @@ mod settings;
 mod symbol;
 mod time;
 pub use frequency::FrequencyInterleaver;
+pub(crate) use settings::paired_delay;
 pub use settings::{InterleaverDirection, InterleaverSettings};
 pub use symbol::SymbolInterleaver;
 pub use time::TimeInterleaver;

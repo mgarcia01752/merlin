@@ -5,7 +5,10 @@
 //! Window timing and ideal homogeneous-cable delay budget; not receiver immunity.
 use super::{windowing::TransmitWindow, WaveformGeometry};
 use crate::common::constants::{METRES_PER_FOOT, SPEED_OF_LIGHT_METRES_PER_SECOND};
+use crate::signal_processing::interleaving::paired_delay;
+use crate::types::{InterleaverDelaySymbols, SignalTimeUs};
 use crate::{error::invalid, transmission::settings::SAMPLE_RATE_HZ, SimulationError};
+use merlin_dsp::common::constants::MICROSECONDS_PER_SECOND;
 use serde::Serialize;
 
 /// One bounded window-coefficient display point; neither voltage nor measured IQ.
@@ -26,7 +29,11 @@ pub struct SymbolTiming {
     pub prefix_us: f64,
     pub roll_off_us: f64,
     pub useful_us: f64,
-    pub symbol_us: f64,
+    pub symbol_us: SignalTimeUs,
+    /// Additional periods after placing the final codeword cell into its source symbol.
+    pub interleaver_delay_symbols: InterleaverDelaySymbols,
+    /// Simulated elapsed time for those periods, before FEC decoder processing.
+    pub interleaver_delay_us: SignalTimeUs,
     pub guard_us: f64,
     pub zoom_us: f64,
     pub prefix_fraction: f64,
@@ -61,7 +68,10 @@ pub fn symbol_timing(
     let prefix = geometry.prefix_samples();
     let roll = geometry.roll_off_samples();
     let zoom_samples = prefix + prefix / 4;
-    let microseconds = |samples: usize| samples as f64 * 1e6 / f64::from(SAMPLE_RATE_HZ);
+    let microseconds =
+        |samples: usize| samples as f64 * MICROSECONDS_PER_SECOND / f64::from(SAMPLE_RATE_HZ);
+    let interleaver_delay_symbols =
+        paired_delay(usize::from(geometry.settings().time_interleaver_depth));
     let guard_seconds = (prefix - roll) as f64 / f64::from(SAMPLE_RATE_HZ);
     let extra_path_feet = velocity_factor.map(|velocity| {
         guard_seconds * SPEED_OF_LIGHT_METRES_PER_SECOND * velocity / METRES_PER_FOOT
@@ -88,7 +98,9 @@ pub fn symbol_timing(
         roll_off_us: microseconds(roll),
         useful_us: microseconds(geometry.fft_samples()),
         symbol_us: microseconds(geometry.stride_samples()),
-        guard_us: guard_seconds * 1e6,
+        interleaver_delay_symbols,
+        interleaver_delay_us: microseconds(interleaver_delay_symbols * geometry.stride_samples()),
+        guard_us: guard_seconds * MICROSECONDS_PER_SECOND,
         zoom_us: microseconds(zoom_samples),
         prefix_fraction: prefix as f64 / zoom_samples as f64,
         roll_off_fraction: roll as f64 / zoom_samples as f64,

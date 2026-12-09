@@ -14,7 +14,7 @@ bounded TX/PSD pipeline. It does not change a live simulation or accepted input.
 | `result.info()` | `result.info()` | Owned original settings/layout/key/provenance, actual source/sample/EOF/warmup accounting. |
 | `result.sample_view(start, count)` | `result.sample_view(start=0, count=0)` | At most 4096 contiguous actual I/Q samples and absolute sample origin; zero selects up to 4096 remaining samples. |
 | `result.spectrum(start, count)` | `result.spectrum(start=0, count=0)` | Existing centered PSD extrema, at most 2048 buckets; zero selects remaining FFT bins. |
-| `transmission.symbol_timing(Option<f64>)` | `transmission.symbol_timing(velocity_factor=None)` | Existing bounded window timing and optional ideal homogeneous-cable path budget. |
+| `transmission.symbol_timing(Option<f64>)` | `transmission.symbol_timing(velocity_factor=None)` | Bounded window timing, optional ideal cable-path budget and matched interleaver delay. `interleaver_delay_symbols` and `interleaver_delay_us` measure from source-symbol placement to deinterleaved output. |
 | `transmission.window()` | `transmission.window()` | Complete original sample-clock coefficients and FFT/prefix/taper/stride geometry. |
 
 `SourceInput` retains exact finite bytes/fill or an explicit continuous PRBS15
