@@ -462,7 +462,7 @@ dependencies = [
 
 [[package]]
 name = "docsis-ofdm-fec"
-version = "0.6.7"
+version = "0.7.0"
 dependencies = [
  "delaunator",
  "fec-codec",
@@ -479,7 +479,7 @@ dependencies = [
 
 [[package]]
 name = "docsis-ofdma"
-version = "0.6.7"
+version = "0.7.0"
 dependencies = [
  "delaunator",
  "fec-codec",
@@ -569,7 +569,7 @@ checksum = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
 
 [[package]]
 name = "fec-codec"
-version = "0.6.7"
+version = "0.7.0"
 dependencies = [
  "ldpc-toolbox",
  "log",
@@ -900,7 +900,7 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
 name = "merlin"
-version = "0.6.7"
+version = "0.7.0"
 dependencies = [
  "docsis-ofdm-fec",
  "docsis-ofdma",
@@ -911,21 +911,21 @@ dependencies = [
 
 [[package]]
 name = "merlin-api"
-version = "0.6.7"
+version = "0.7.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "merlin-dsp"
-version = "0.6.7"
+version = "0.7.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "merlin-qt"
-version = "0.6.7"
+version = "0.7.0"
 dependencies = [
  "base64",
  "cc",
@@ -1077,7 +1077,7 @@ dependencies = [
 
 [[package]]
 name = "pnm-input"
-version = "0.6.7"
+version = "0.7.0"
 dependencies = [
  "base64",
  "docsis-ofdm-fec",
