@@ -266,6 +266,29 @@ Timer {
                     return;
                 }
                 if (wizard.step === 5 && !profilesChecked) {
+                    const assignment = Actions.popupItem(wizard, "cmtsAssignment").editor;
+                    const before = JSON.stringify(wizard.design);
+                    Actions.select(assignment, assignment.find("Skip modulation"));
+                    const pair = wizard.skipDialog;
+                    if (!pair.visible)
+                        throw new Error("Skip modulation did not open its editor");
+                    pair.reject();
+                    if (JSON.stringify(wizard.design) !== before || assignment.currentText !== "Uniform")
+                        throw new Error("Cancelling Skip changed the assignment");
+                    Actions.select(assignment, assignment.find("Skip modulation"));
+                    const main = Actions.popupItem(pair, "cmtsMainModulation").editor;
+                    const skip = Actions.popupItem(pair, "cmtsSkipModulation").editor;
+                    Actions.select(main, main.find("Qam64"));
+                    Actions.select(skip, skip.find("Qam1024"));
+                    if (scenario.endsWith("-skip")) {
+                        stage = "pageReady";
+                        return;
+                    }
+                    Actions.click(Actions.popupItem(pair, "cmtsApplySkip"), "Apply");
+                    if (wizard.design.spans[0].modulation !== "Qam64" ||
+                        wizard.design.spans[0].skip_modulation !== "Qam1024" || !wizard.checkPage())
+                        throw new Error("Applied Skip pair failed native transmitter validation");
+                    Actions.select(assignment, assignment.find("Uniform"));
                     if (Actions.popupItem(wizard, "cmtsProfileSpans").visible)
                         throw new Error("Uniform loading unexpectedly offers frequency spans");
                     const picker = Actions.popupItem(wizard, "cmtsProfilePicker");
@@ -302,6 +325,14 @@ Timer {
                             }
                         }
                     ]);
+                    if (nativeFiles) {
+                        const span = Actions.popupItem(wizard, "cmtsSpanModulation");
+                        Actions.select(span, span.find("Skip modulation"));
+                        const pair = wizard.skipDialog;
+                        const second = Actions.popupItem(pair, "cmtsSkipModulation").editor;
+                        Actions.select(second, second.find("Qam64"));
+                        Actions.click(Actions.popupItem(pair, "cmtsApplySkip"), "Apply");
+                    }
                 }
                 if (wizard.step === 5 && scenario.endsWith("-profile")) {
                     stage = "profileReady";

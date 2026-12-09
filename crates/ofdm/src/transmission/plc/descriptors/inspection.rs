@@ -51,6 +51,7 @@ pub enum DescriptorMeaning {
         last: u16,
     },
     ProfileAssignment {
+        skip: bool,
         default: bool,
         bits_per_carrier: u8,
         /// None denotes explicit zero loading, never an unsupported substituted constellation.
@@ -111,6 +112,7 @@ pub(crate) fn inspect(packet: &ManagementPacket) -> Result<DescriptorInspection,
                     ),
                 };
                 DescriptorMeaning::ProfileAssignment {
+                    skip: code & super::RANGE_SKIP_BY_ONE != 0,
                     default: code & 0x20 != 0,
                     bits_per_carrier,
                     modulation_order,

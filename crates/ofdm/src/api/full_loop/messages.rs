@@ -260,6 +260,7 @@ mod tests {
             assert!(matches!(
                 field.meaning,
                 FullLoopDescriptorMeaning::ProfileAssignment {
+                    skip: false,
                     default: true,
                     bits_per_carrier: 8,
                     modulation_order: Some(256),

@@ -75,7 +75,13 @@ pub(super) fn build(
         } else {
             &mut specifics
         };
-        for value in &mut destination[start..=end] {
+        let stride = if tlv.value[0] & crate::transmission::plc::descriptors::RANGE_SKIP_BY_ONE != 0
+        {
+            2
+        } else {
+            1
+        };
+        for value in destination[start..=end].iter_mut().step_by(stride) {
             if value.is_some() {
                 return Err(invalid("Duplicate default or specific DPD assignment."));
             }

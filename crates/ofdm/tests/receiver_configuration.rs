@@ -217,3 +217,76 @@ fn inferred_envelope_does_not_claim_transmitter_occupied_bandwidth_is_signaled()
     assert!(!config.channel().primary_capable());
     assert_eq!(config.ncp_modulation().order(), 64);
 }
+
+#[test]
+fn received_skip_range_starts_at_the_wire_index_and_preserves_ocd_roles() {
+    for spacing in [SubcarrierSpacing::Khz25, SubcarrierSpacing::Khz50] {
+        let mut set = packets(spacing);
+        // Default 256-QAM, then specific 64-QAM on odd physical bins 401..=801.
+        let body = [
+            7, 0, 3, 5, 5, 0x28, 0, 0, 0x1f, 0xff, 5, 5, 0x46, 1, 145, 3, 33,
+        ];
+        let mut body = body;
+        let fft_end = (spacing.fft_samples() as u16 - 1).to_be_bytes();
+        body[8..10].copy_from_slice(&fft_end);
+        set[1] =
+            ManagementPacket::new(set[1].source_address(), set[1].message_type(), &body).unwrap();
+        let mut receiver = ReceiverConfigurationState::new(spacing);
+        for packet in set {
+            receiver.accept_bytes(packet.bytes()).unwrap();
+        }
+        let config = receiver.require_ready().unwrap();
+        let layout = config.channel().physical_layout().unwrap();
+        for (bin, role) in layout.static_roles().iter().enumerate() {
+            let expected = if *role != PhysicalCarrierRole::Data {
+                None
+            } else if (401..=801).contains(&bin) && bin % 2 == 1 {
+                Some(6)
+            } else {
+                Some(8)
+            };
+            assert_eq!(
+                config.profile_a().bit_loading()[bin],
+                expected,
+                "physical bin {bin}"
+            );
+        }
+    }
+}
+
+#[test]
+fn alternating_transmitter_loading_survives_received_descriptor_bytes() {
+    for spacing in [SubcarrierSpacing::Khz25, SubcarrierSpacing::Khz50] {
+        let (settings, raw) = acquisition_support::acquisition_setup(spacing, false);
+        let layout = CarrierLayout::new(&settings, &raw).unwrap();
+        for pair in [[6, 10], [8, 12]] {
+            let loading: Vec<_> = (0..layout.static_roles().len())
+                .map(|bin| pair[bin % 2])
+                .collect();
+            let transport = FixedPlcDescriptors::with_data_loading(
+                &settings,
+                &layout,
+                DescriptorIdentity {
+                    channel_id: 7,
+                    change_count: 1,
+                    source_mac: [2, 0, 0, 0, 0, 1],
+                    primary_capable: true,
+                    ncp_bits: 4,
+                },
+                Some(&loading),
+            )
+            .unwrap();
+            let mut receiver = ReceiverConfigurationState::new(spacing);
+            for packet in transport.packets() {
+                receiver.accept_bytes(packet.bytes()).unwrap();
+            }
+            let received = receiver.require_ready().unwrap().profile_a().bit_loading();
+            for (bin, role) in layout.static_roles().iter().enumerate() {
+                assert_eq!(
+                    received[bin],
+                    (*role == PhysicalCarrierRole::Data).then_some(loading[bin])
+                );
+            }
+        }
+    }
+}

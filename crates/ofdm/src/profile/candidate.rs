@@ -104,18 +104,37 @@ impl CandidateProfile {
         count: usize,
         bits: Option<BitsPerSymbol>,
     ) -> Result<usize, SimulationError> {
+        self.edit_pattern(first, count, bits, None)
+    }
+
+    /// Applies a range-relative loading pair while preserving every non-data assignment.
+    pub(crate) fn edit_pattern(
+        &mut self,
+        first: usize,
+        count: usize,
+        bits: Option<BitsPerSymbol>,
+        skip: Option<BitsPerSymbol>,
+    ) -> Result<usize, SimulationError> {
         self.validate()?;
         let end = first
             .checked_add(count)
             .filter(|end| count > 0 && *end <= self.assignments.len())
             .ok_or_else(|| invalid("Edit range is outside the candidate grid."))?;
-        if bits.is_some_and(|bits| !crate::math::bit_loading::is_data_bit_loading(bits)) {
+        if [bits, skip]
+            .into_iter()
+            .flatten()
+            .any(|bits| !crate::math::bit_loading::is_data_bit_loading(bits))
+        {
             return Err(invalid("Unsupported candidate data modulation."));
         }
         let mut edited = 0;
-        for assignment in &mut self.assignments[first..end] {
+        for (offset, assignment) in self.assignments[first..end].iter_mut().enumerate() {
             if assignment.carrier_type == CarrierType::Data {
-                assignment.bit_loading = bits;
+                assignment.bit_loading = if offset.is_multiple_of(2) {
+                    bits
+                } else {
+                    skip.or(bits)
+                };
                 assignment.origin = AssignmentOrigin::Proposed;
                 edited += 1;
             }

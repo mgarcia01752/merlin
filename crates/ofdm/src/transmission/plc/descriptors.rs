@@ -24,6 +24,10 @@ const CONTINUOUS_PILOT: u8 = 1;
 const EXCLUDED: u8 = 16;
 const PLC: u8 = 20;
 const DEFAULT_ASSIGNMENT: u8 = 0x20;
+// MULPI I25 Table 70: range/list selector 01 in bits 7:6.
+pub(super) const RANGE_SKIP_BY_ONE: u8 = 0x40;
+const ASSIGNMENT_RANGE_MASK: u8 = 0xc0;
+const PROFILE_A_DEFAULT_BITS: u8 = 8;
 /// Explicit fixed transmitter identity/configuration, unrelated to host settings.
 #[derive(Debug, Clone, Copy)]
 pub struct DescriptorIdentity {
@@ -155,12 +159,13 @@ impl FixedPlcDescriptors {
             OCD_MESSAGE_TYPE,
             &ocd,
         )?];
-        for (profile, bits) in [(0, 8), (255, identity.ncp_bits)] {
+        for (profile, bits) in [(0, PROFILE_A_DEFAULT_BITS), (255, identity.ncp_bits)] {
             let mut dpd = vec![identity.channel_id, profile, identity.change_count];
             // Defaults cover all bins; OCD specific roles take precedence (MULPI6.4.41.1).
             push_range(&mut dpd, DEFAULT_ASSIGNMENT | bits, 0, roles.len() - 1);
             if profile == 0 {
                 if let Some(loading) = data_loading {
+                    let specific_start = dpd.len();
                     let mut first = 0;
                     while first < roles.len() {
                         let bits = loading[first];
@@ -171,10 +176,21 @@ impl FixedPlcDescriptors {
                         {
                             end += 1;
                         }
-                        if roles[first] == PhysicalCarrierRole::Data && bits != 8 {
+                        if roles[first] == PhysicalCarrierRole::Data
+                            && bits != PROFILE_A_DEFAULT_BITS
+                        {
                             push_range(&mut dpd, bits, first, end - 1);
                         }
                         first = end;
+                    }
+                    // Preserve existing continuous encodings unless skip ranges need fewer TLVs.
+                    let continuous_bytes = dpd.len() - specific_start;
+                    if continuous_bytes > 0 {
+                        let alternate = skip_ranges(roles, loading);
+                        if alternate.len() < continuous_bytes {
+                            dpd.truncate(specific_start);
+                            dpd.extend(alternate);
+                        }
                     }
                 }
             }
@@ -203,6 +219,27 @@ impl FixedPlcDescriptors {
     pub fn packets(&self) -> &[ManagementPacket] {
         &self.packets
     }
+}
+/// Groups each physical parity independently, spanning OCD-protected carriers that take precedence.
+fn skip_ranges(roles: &[PhysicalCarrierRole], loading: &[u8]) -> Vec<u8> {
+    let mut output = Vec::new();
+    for parity in 0..2 {
+        let mut data = (parity..roles.len())
+            .step_by(2)
+            .filter(|&bin| roles[bin] == PhysicalCarrierRole::Data)
+            .peekable();
+        while let Some(first) = data.next() {
+            let bits = loading[first];
+            let mut last = first;
+            while let Some(bin) = data.next_if(|&bin| loading[bin] == bits) {
+                last = bin;
+            }
+            if bits != PROFILE_A_DEFAULT_BITS {
+                push_range(&mut output, RANGE_SKIP_BY_ONE | bits, first, last);
+            }
+        }
+    }
+    output
 }
 fn push_tlv(output: &mut Vec<u8>, kind: u8, value: &[u8]) {
     output.extend_from_slice(&[kind, value.len() as u8]);
@@ -261,7 +298,9 @@ pub fn parse(packet: &ManagementPacket) -> Result<ParsedDescriptor, SimulationEr
         let value = &body[offset..offset + length];
         let valid = if kind == ASSIGNMENT_TLV {
             length == 5
-                && value[0] & 0xc0 == 0
+                && (value[0] & ASSIGNMENT_RANGE_MASK == 0
+                    || (packet.message_type() == DPD_MESSAGE_TYPE
+                        && value[0] & ASSIGNMENT_RANGE_MASK == RANGE_SKIP_BY_ONE))
                 && u16::from_be_bytes([value[1], value[2]])
                     <= u16::from_be_bytes([value[3], value[4]])
         } else {
@@ -305,7 +344,7 @@ pub fn parse(packet: &ManagementPacket) -> Result<ParsedDescriptor, SimulationEr
             } else {
                 [0, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14].contains(&bits)
             };
-            if code & !0x2f != 0
+            if code & !(0x2f | RANGE_SKIP_BY_ONE) != 0
                 || !allowed
                 || u16::from_be_bytes([tlv.value[3], tlv.value[4]]) > 8191
             {

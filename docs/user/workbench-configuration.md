@@ -94,7 +94,11 @@ On an existing project, open **File → Downstream CMTS configuration** to edit 
 
 ### Create and switch between profiles
 
-On step 6, **Add profile** creates another profile on the same channel. Choose it from **Editing profile**, set its unique **Profile ID** and base modulation, then choose **Uniform** or **Frequency spans**. With frequency spans selected, **Add span** changes loading within that profile between an inclusive first carrier center and an exclusive end. Other eligible data carriers keep the base loading.
+On step 6, **Add profile** creates another profile on the same channel. Choose it from **Editing profile**, set its unique **Profile ID** and base modulation, then choose **Uniform**, **Frequency spans** or **Skip modulation**. With frequency spans selected, **Add span** changes loading within that profile between an inclusive first carrier center and an exclusive end. Other eligible data carriers keep the base loading.
+
+Choose **Skip modulation** under **Assignment** to alternate QAM over the full channel, or select it on an individual frequency span. This enables the CableLabs **Skip** attribute. Select **MainModulation** for positions 1, 3, 5 and **SkipModulation** for positions 2, 4, 6. Position 1 is the first physical carrier in the range. Protected positions keep their functions and the pattern continues across them. Apply the dialog, then Check the profile. The two QAM choices and frequency bounds survive Save/Open. [CableLabs CCAP-OSSI, Table 181](https://account.cablelabs.com/server/alfresco/8a23d1b7-fbd5-4da0-b128-6da766fc9737#page=179).
+
+![Step 6 showing MainModulation and SkipModulation in the native editor](../images/workbench/cmts-wizard-skip-modulation.png)
 
 You can keep **one to eight profiles**. **Remove profile** removes the selected draft profile. The wizard keeps at least one. The physical bandwidth belongs to the channel once. Compare the per-profile rates to see the effect of modulation changes.
 

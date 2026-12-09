@@ -4672,6 +4672,16 @@ The reviewed source/API plan does not establish implementation acceptance.
   Acceptance: review the companion user or API guide alongside the implementation. For Workbench changes, compare the documented field names, examples, defaults and legacy behavior with native serialization and round-trip tests.
   Evidence: [wizard validation](features/downstream-cmts-wizard/design.md#step-validation-and-transmitter-admission).
 
+<a id="task-ds-cmts-skip-01"></a>
+- [x] **DS-CMTS-SKIP-01** Support downstream skip modulation in profile assignments.
+  Requirements: [REQ-DS-CMTS-SKIP-01](../requirements.md#req-ds-cmts-skip-01).
+  Architecture: [Downstream skip modulation](../architecture.md#downstream-skip-modulation).
+  Dependencies: [DS-CMTS-WIZ-02](#task-ds-cmts-wiz-02).
+  Implementation: [CMTS design](../../crates/ofdm/src/api/cmts.rs), [descriptor transport](../../crates/ofdm/src/transmission/plc/descriptors.rs), [receiver](../../crates/ofdm/src/transmission/plc/receiver_configuration/profile.rs), [wizard](../../apps/qt/qml/downstream/configuration/cmts/CmtsWizard.qml).
+  Tests: [profile and PNM](../../crates/pnm-input/tests/cmts_wizard.rs), [received wire descriptors](../../crates/ofdm/tests/receiver_configuration.rs), [installed Python API](../../bindings/python/tests/test_namespaces.py), [native wizard](../../apps/qt/qml/validation/CmtsWizardReviewProbe.qml).
+  Acceptance: verify range-relative alternating QAM, protected roles, odd/even bounds, both spacings, transmitter and receiver agreement, original PNM round trip, saved recipe compatibility and the two-field editor.
+  Evidence: [skip modulation verification](features/downstream-cmts-wizard/design.md#skip-modulation).
+
 <a id="task-ds-cmts-wiz-02"></a>
 - [x] **DS-CMTS-WIZ-02** Check each wizard page and admit every synthetic transmitter profile.
   Requirements: [REQ-DS-CMTS-WIZ-02](../requirements.md#req-ds-cmts-wiz-02).

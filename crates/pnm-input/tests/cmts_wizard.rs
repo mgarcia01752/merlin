@@ -28,6 +28,7 @@ fn both_spacings_round_trip_every_assignment_and_setting() {
                 }];
                 design.excluded_centers_hz = vec![480_000_000];
                 design.spans = vec![ModulationSpan {
+                    skip_modulation: None,
                     band: CarrierBand {
                         start_hz: 408_000_000,
                         end_hz: 500_000_000,
@@ -228,6 +229,7 @@ fn physical_bandwidth_matches_per_symbol_mapping_for_mixed_loadings() {
             .profile_bandwidth()
             .unwrap();
         design.spans.push(ModulationSpan {
+            skip_modulation: None,
             band: CarrierBand {
                 start_hz: 490_000_000,
                 end_hz: 520_000_000,
@@ -325,4 +327,59 @@ fn documented_wizard_json_is_editable_and_transmitter_ready() {
     let restored: CmtsDesign = serde_json::from_value(serialized).unwrap();
     assert_eq!(design.mac_address, restored.mac_address);
     assert_eq!(design.epoch, restored.epoch);
+}
+
+#[test]
+fn skip_modulation_uses_physical_offsets_and_round_trips_every_carrier() {
+    for spacing in [SubcarrierSpacing::Khz25, SubcarrierSpacing::Khz50] {
+        let settings = TransmissionSettings {
+            subcarrier_spacing: spacing,
+            ..Default::default()
+        };
+        let mut design = CmtsDesign::default();
+        let grid = design.grid(&settings).unwrap();
+        // Deliberately start on the second physical carrier and finish one carrier before the edge.
+        let first = grid.frequency(1).unwrap();
+        let end = grid.frequency(grid.sample_count - 1).unwrap();
+        let original = design.build(&settings).unwrap();
+        design.spans.push(ModulationSpan {
+            band: CarrierBand {
+                start_hz: first,
+                end_hz: end,
+            },
+            modulation: DataModulation::Qam64,
+            skip_modulation: Some(DataModulation::Qam1024),
+            label: String::new(),
+        });
+        let saved = serde_json::to_vec(&design).unwrap();
+        let restored = CmtsDesign::from_json(&saved).unwrap();
+        restored.check_transmitter(&settings).unwrap();
+        let channel = restored.build(&settings).unwrap();
+        let wire = profile_export::encode(&channel.dpd, design.epoch).unwrap();
+        let capture =
+            CaptureLoader::profile_capture(&NamedCapture::new("skip.bin", wire).unwrap()).unwrap();
+        let decoded = capture
+            .simulation_profile(channel.dpd.profile_id())
+            .unwrap();
+        for (offset, (before, after)) in original
+            .dpd
+            .carriers()
+            .iter()
+            .zip(decoded.carriers())
+            .enumerate()
+        {
+            assert_eq!(before.carrier_type, after.carrier_type);
+            let expected = if before.carrier_type != ProfileCarrierRole::Data
+                || offset == 0
+                || offset == grid.sample_count - 1
+            {
+                before.bit_loading
+            } else if offset % 2 == 1 {
+                Some(6)
+            } else {
+                Some(10)
+            };
+            assert_eq!(after.bit_loading, expected, "offset {offset}");
+        }
+    }
 }

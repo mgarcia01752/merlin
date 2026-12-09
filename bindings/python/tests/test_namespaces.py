@@ -104,6 +104,27 @@ class NamespaceImports(unittest.TestCase):
             self.assertEqual([(c["carrier_type"], c["bit_loading"]) for c in imported.carriers],
                              [(c["carrier_type"], c["bit_loading"]) for c in profile.carriers])
 
+    def test_skip_modulation_recipe_and_export(self) -> None:
+        """Recover the physical main/skip pair from the actual exported profile."""
+        tx = downstream.TransmissionConfiguration()
+        recipe = json.loads(tx.synthetic_cmts_draft())
+        first_hz = 425_025_000
+        end_hz = 450_000_000
+        recipe["spans"] = [{"band": {"start_hz": first_hz, "end_hz": end_hz},
+                            "modulation": "Qam64", "skip_modulation": "Qam1024", "label": ""}]
+        packed = json.dumps(recipe).encode()
+        tx.check_cmts_transmitter(packed)
+        imported = downstream.DPD.from_bytes("skip.bin", tx.profile_pnm(packed), downstream.ProfileId(0))
+        grid = imported.grid
+        observed = set()
+        for offset, carrier in enumerate(imported.carriers):
+            frequency = grid["zero_frequency_hz"] + (grid["first_subcarrier_index"] + offset) * grid["spacing_hz"]
+            if first_hz <= frequency < end_hz and carrier["carrier_type"] == "data":
+                relative = (frequency - first_hz) // grid["spacing_hz"]
+                self.assertEqual(carrier["bit_loading"], (6, 10)[relative % 2])
+                observed.add(carrier["bit_loading"])
+        self.assertEqual(observed, {6, 10})
+
     def test_public_exports_and_domain_owners(self) -> None:
         """Verify every advertised name and the native origin of the window wire values."""
         for namespace in (merlin, downstream, upstream, common, merlin.merlin):

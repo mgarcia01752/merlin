@@ -470,6 +470,15 @@ impl Dpd {
         range: CarrierRange,
         modulation: DataModulation,
     ) -> ApiResult<Self> {
+        self.with_profile_loading(range, modulation, None)
+    }
+    /// Applies main and optional alternating QAM at physical offsets from the range start.
+    pub(super) fn with_profile_loading(
+        &self,
+        range: CarrierRange,
+        main: DataModulation,
+        skip: Option<DataModulation>,
+    ) -> ApiResult<Self> {
         let start = range
             .first
             .0
@@ -487,7 +496,12 @@ impl Dpd {
             sources: vec![],
             roles_verified: false,
         };
-        candidate.edit_range(start, count, Some(modulation.bits()))?;
+        candidate.edit_pattern(
+            start,
+            count,
+            Some(main.bits()),
+            skip.map(DataModulation::bits),
+        )?;
         let mut edited = self.clone();
         edited.profile.assignments = candidate.assignments;
         edited.origin = ProfileOrigin::Edited;

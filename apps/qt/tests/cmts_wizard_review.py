@@ -51,8 +51,11 @@ def verify_profile(project: Path, profile: Path, started: int) -> None:
     ids = {design["profile_id"], *(p["profile_id"] for p in design["other_profiles"])}
     if ids != REVIEW_PROFILE_IDS or wire[PROFILE_COUNT_OFFSET] != len(ids):
         raise ValueError("The single exported PNM and the reopened project must contain all eight profiles.")
-    if not design["spans"]:
-        raise ValueError("The saved Workbench lost its modulation spans.")
+    if len(design["spans"]) != 1:
+        raise ValueError("The saved Workbench lost its modulation span.")
+    span = design["spans"][0]
+    if (span["modulation"], span.get("skip_modulation")) != ("Qam1024", "Qam64"):
+        raise ValueError("The saved Workbench lost the MainModulation and SkipModulation pair.")
 
 
 def review(binary: Path, output: Path, source_qml: bool = False) -> None:

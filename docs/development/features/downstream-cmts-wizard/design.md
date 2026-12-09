@@ -229,3 +229,30 @@ Executed: `python -I -m unittest discover -s bindings/python/tests -p test_trans
 Executed: `apps/qt/target/release/merlin-qt --execution-review cmts-wizard-dark-timing PNG` — exit 0 — the optimized native application updated the displayed delay after depth and prefix edits, retained it after a roll-off change, and rendered the three editors beside the timing measurements. The same probe passed in a 960×640 light window and in a 610-pixel-wide dialog. The latter stacked the panels above both plots. Both desktop captures show the complete plots, while the narrow dialog scrolls the lower plot above a fixed footer. The compact units stayed on one line. [Current timing capture](../../../images/workbench/cmts-wizard-symbol-timing.png).
 
 Executed: `apps/qt/target/release/merlin-qt --execution-review cmts-wizard-dark PNG` — exit 0 — the final review displayed **Export PNM**. Both the [dark](../../../images/workbench/cmts-wizard-review-dark.png) and [compact light](../../../images/workbench/cmts-wizard-review-light.png) review captures were refreshed and inspected.
+
+### Skip modulation
+
+[DS-CMTS-SKIP-01](../../checklist.md#task-ds-cmts-skip-01) implements
+[REQ-DS-CMTS-SKIP-01](../../../requirements.md#req-ds-cmts-skip-01) through
+the [downstream profile and DPD owners](../../../architecture.md#downstream-skip-modulation).
+
+The two QAM selectors follow the CCAP-OSSI configuration object
+`DsOfdmSubcarrierCfg`. With **Skip** enabled, **MainModulation** starts at
+the first physical subcarrier in the range and **SkipModulation** starts at the
+second. For a range starting at carrier 101, the main order applies at 101,
+103 and 105. A pilot at 103 retains its role and 104 still uses the skip
+order. PNM exports the resolved loading on each carrier. A PLC DPD can encode
+alternate physical positions as **range, skip by 1**. The fixed management
+packet size and receiver duplicate-assignment checks still apply.
+[CCAP-OSSI I18 §6.5.6.9.9](https://account.cablelabs.com/server/alfresco/8a23d1b7-fbd5-4da0-b128-6da766fc9737#page=179) ·
+[MULPI I25 §6.4.41.1](https://account.cablelabs.com/server/alfresco/79935977-877b-4027-8f6f-7d739945e1d1#page=200).
+
+Executed: `scripts/cargo-local.sh test --locked -p pnm-input --test cmts_wizard skip_modulation` — exit 0 — the test passed at both 25 and 50 kHz. It checked each exported carrier against an independent alternating pattern after a recipe round trip.
+
+Executed: `scripts/cargo-local.sh test --locked -p docsis-ofdm-fec --test receiver_configuration --test plc_descriptors` — exit 0 — five descriptor and seven receiver cases passed. The receiver independently decoded a fixed skip-by-one byte vector and the transmitter's serialized 64/1024-QAM and 256/4096-QAM pairs at both spacings.
+
+Executed: `python -I -m unittest discover -s bindings/python/tests -p test_namespaces.py` — exit 0 — eight tests passed using a fresh Linux cp312-abi3 wheel installed in an isolated Python 3.12 environment. The test checked that both QAM orders were present and matched their physical positions in the decoded PNM.
+
+Executed: `python apps/qt/tests/cmts_wizard_review.py BINARY OUTPUT --source-qml` — exit 0 — the native Linux wizard saved and reopened eight profiles. The exported PNM matched the embedded bytes. The saved 490–520 MHz span retained MainModulation of 1024-QAM and SkipModulation of 64-QAM. A separate native run exercised Cancel and Apply on the channel-wide assignment. The [1600×900 capture](../../../images/workbench/cmts-wizard-skip-modulation.png) shows the actual two-field editor. These runs used the debug executable and checkout QML on X11.
+
+Executed: `apps/qt/target/release/merlin-qt --execution-review cmts-wizard-dark-skip PNG` — exit 0 — the rebuilt optimized application rendered the pictured popup with the checked-page navigation changes integrated. The full cmts-wizard-dark-apply run passed through Apply and reopened the accepted design.

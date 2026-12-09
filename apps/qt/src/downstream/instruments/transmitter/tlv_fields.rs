@@ -121,6 +121,7 @@ fn formatted(
             );
         }
         Meaning::ProfileAssignment {
+            skip,
             default,
             bits_per_carrier,
             modulation_order,
@@ -140,7 +141,8 @@ fn formatted(
                 true => " · default",
                 false => "",
             };
-            let meaning = format!("{modulation}{suffix}");
+            let range_form = if *skip { " · range, skip by 1" } else { "" };
+            let meaning = format!("{modulation}{suffix}{range_form}");
             return assignment(
                 format!("{first}–{last} · {meaning}"),
                 meaning,
@@ -293,6 +295,7 @@ mod tests {
                 kind: 5,
                 value: vec![0x28, 0, 0, 0x1f, 0xff],
                 meaning: Some(FullLoopDescriptorMeaning::ProfileAssignment {
+                    skip: false,
                     default: true,
                     bits_per_carrier: 8,
                     modulation_order: Some(256),
@@ -386,6 +389,7 @@ mod tests {
             kind: 5,
             value: vec![0x20, 0, 0, 0, 31],
             meaning: Some(FullLoopDescriptorMeaning::ProfileAssignment {
+                skip: false,
                 default: true,
                 bits_per_carrier: 0,
                 modulation_order: None,
@@ -397,6 +401,7 @@ mod tests {
             kind: 5,
             value: vec![0x22, 0, 0, 0, 31],
             meaning: Some(FullLoopDescriptorMeaning::ProfileAssignment {
+                skip: false,
                 default: true,
                 bits_per_carrier: 2,
                 modulation_order: Some(4),

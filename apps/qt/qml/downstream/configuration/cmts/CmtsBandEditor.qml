@@ -17,6 +17,7 @@ ColumnLayout {
     property bool individual: false
     readonly property bool interval: !individual && !mixed
     readonly property bool mixed: modulations.length > 0
+    signal editSkip(int index)
     signal changed(var values)
     function update(index, key, value) {
         const rows = records.slice();
@@ -145,15 +146,26 @@ ColumnLayout {
                 parameter: qsTr("Exclusion band frequencies")
             }
             ComboBox {
+                objectName: "cmtsSpanModulation"
                 visible: editor.mixed
-                model: editor.modulations
+                model: editor.modulations.concat([qsTr("Skip modulation")])
                 Accessible.name: qsTr("Span modulation")
                 Accessible.description: qsTr("QAM loading for eligible data carriers within this span.")
                 ToolTip.text: Accessible.description
                 ToolTip.visible: hovered || visualFocus
                 ToolTip.delay: editor.theme.tooltipDelayMs
-                currentIndex: model.indexOf(row.record.modulation)
-                onActivated: editor.update(row.index, "modulation", currentText)
+                currentIndex: row.record.skip_modulation ? editor.modulations.length : model.indexOf(row.record.modulation)
+                onActivated: index => {
+                    if (index === editor.modulations.length) {
+                        currentIndex = Qt.binding(() => row.record.skip_modulation ? editor.modulations.length : model.indexOf(row.record.modulation));
+                        editor.editSkip(row.index);
+                    } else {
+                        const rows = editor.records.slice();
+                        rows[row.index] = Object.assign({}, row.record, {modulation: model[index]});
+                        delete rows[row.index].skip_modulation;
+                        editor.changed(rows);
+                    }
+                }
             }
             TextField {
                 visible: editor.mixed

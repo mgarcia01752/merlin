@@ -889,11 +889,77 @@ WorkbenchDialog {
             }
         }
     }
+    readonly property alias skipDialog: skipEditor
+    WorkbenchDialog {
+        id: skipEditor
+        theme: wizard.theme
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: Math.min(480, parent.width - 32)
+        modal: true
+        title: qsTr("Skip modulation")
+        property int spanIndex: -1
+        property string mainOrder: ""
+        property string skipOrder: ""
+        function edit(index) {
+            spanIndex = index;
+            const span = index >= 0 ? wizard.design.spans[index] : null;
+            mainOrder = span?.modulation ?? wizard.design.base;
+            skipOrder = span?.skip_modulation ?? mainOrder;
+            openChecked();
+        }
+        contentItem: ColumnLayout {
+            ConfigurationHeader { theme: wizard.theme }
+            Choice {
+                objectName: "cmtsMainModulation"
+                parameter: qsTr("MainModulation")
+                parameterHelp: qsTr("QAM on the first, third and subsequent alternate physical carriers of the range.")
+                current: skipEditor.mainOrder
+                values: wizard.choices.modulations || []
+                onPicked: value => skipEditor.mainOrder = value
+            }
+            Choice {
+                objectName: "cmtsSkipModulation"
+                parameter: qsTr("SkipModulation")
+                parameterHelp: qsTr("QAM on the second, fourth and subsequent alternate physical carriers of the range.")
+                current: skipEditor.skipOrder
+                values: wizard.choices.modulations || []
+                onPicked: value => skipEditor.skipOrder = value
+            }
+            Caption {
+                visible: skipEditor.spanIndex < 0 && wizard.design.spans?.length > 0
+                text: qsTr("Apply replaces the existing spans with this channel-wide assignment.")
+            }
+        }
+        footer: ApplyCancelFooter {
+            theme: wizard.theme
+            applyObjectName: "cmtsApplySkip"
+            onCancelled: skipEditor.reject()
+            onApplied: {
+                let spans;
+                if (skipEditor.spanIndex >= 0) {
+                    spans = wizard.design.spans.slice();
+                    spans[skipEditor.spanIndex] = Object.assign({}, spans[skipEditor.spanIndex],
+                        {modulation: skipEditor.mainOrder, skip_modulation: skipEditor.skipOrder});
+                } else {
+                    spans = [{band: {start_hz: wizard.coordinates.lower_hz,
+                                    end_hz: wizard.coordinates.upper_hz + wizard.coordinates.grid.spacing_hz},
+                             modulation: skipEditor.mainOrder, skip_modulation: skipEditor.skipOrder, label: ""}];
+                }
+                wizard.setDesign("spans", spans);
+                wizard.mixed = true;
+                skipEditor.accept();
+            }
+        }
+    }
     Component {
         id: profile
         ColumnLayout {
             id: profilePage
             property var bandwidth: ({})
+            readonly property bool fullSkip: design.spans?.length === 1 && !!design.spans[0].skip_modulation
+                && design.spans[0].band.start_hz === coordinates.lower_hz
+                && design.spans[0].band.end_hz === coordinates.upper_hz + coordinates.grid?.spacing_hz
             function recalculate() {
                 bandwidth = wizard.call("profile_bandwidth", false) || {};
             }
@@ -962,27 +1028,46 @@ WorkbenchDialog {
                 onEdited: s => setDesign("profile_id", integer(s))
             }
             Choice {
+                id: assignmentChoice
                 objectName: "cmtsAssignment"
                 parameter: qsTr("Assignment")
-                parameterHelp: qsTr("Choose uniform loading or define a different modulation for each selected frequency span.")
-                values: [qsTr("Uniform"), qsTr("Frequency spans")]
-                current: mixed ? values[1] : values[0]
+                parameterHelp: qsTr("Choose one QAM order, frequency-specific spans, or two alternating QAM orders.")
+                values: [qsTr("Uniform"), qsTr("Frequency spans"), qsTr("Skip modulation")]
+                current: profilePage.fullSkip ? values[2] : mixed ? values[1] : values[0]
                 onPicked: v => {
+                    if (v === values[2]) {
+                        editor.currentIndex = Qt.binding(() => assignmentChoice.values.indexOf(assignmentChoice.current));
+                        skipEditor.edit(profilePage.fullSkip ? 0 : -1);
+                        return;
+                    }
+                    if (profilePage.fullSkip && v === values[1]) {
+                        const span = Object.assign({}, design.spans[0]);
+                        delete span.skip_modulation;
+                        setDesign("spans", [span]);
+                    }
                     mixed = v === values[1];
                     if (!mixed)
                         setDesign("spans", []);
                 }
             }
             Choice {
+                visible: !profilePage.fullSkip
                 parameter: qsTr("Base modulation")
                 parameterHelp: qsTr("Sets the modulation for eligible data carriers outside any frequency-span overrides.")
                 values: choices.modulations || []
                 current: design.base
                 onPicked: v => setDesign("base", v)
             }
+            WorkbenchActionButton {
+                visible: profilePage.fullSkip
+                theme: wizard.theme
+                text: qsTr("MainModulation / SkipModulation · %1 / %2").arg(design.spans?.[0]?.modulation ?? "").arg(design.spans?.[0]?.skip_modulation ?? "")
+                onClicked: skipEditor.edit(0)
+            }
             CmtsBandEditor {
+                onEditSkip: index => skipEditor.edit(index)
                 objectName: "cmtsProfileSpans"
-                visible: wizard.mixed
+                visible: wizard.mixed && !profilePage.fullSkip
                 theme: wizard.theme
                 records: design.spans || []
                 firstHz: layoutResult.lower_hz

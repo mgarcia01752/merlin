@@ -2660,9 +2660,9 @@ class DescriptorMeaningPhysicalAssignment(TypedDict):
 
 
 class DescriptorMeaningProfileAssignment(TypedDict):
-    """Describe the bit loading and assignment of carriers in a profile."""
-
+    """DPD loading over an inclusive range. With skip set, it applies to every second carrier starting at first."""
     kind: Literal["profile_assignment"]
+    skip: bool
     default: bool
     bits_per_carrier: int
     modulation_order: ConstellationOrder | None

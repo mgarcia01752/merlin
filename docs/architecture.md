@@ -5305,3 +5305,7 @@ binary and its editable recipe. Timing remains in the transmission section.
 The same native decoder serves ordinary capture import and export verification.
 [Requirements](requirements.md#req-ds-cmts-wiz-01) ·
 [Delivery and evidence](development/checklist.md#task-ds-cmts-wiz-01).
+
+### Downstream skip modulation
+
+The CMTS wizard uses the CableLabs terms **Skip**, **MainModulation** and **SkipModulation**. The latter two are data QAM orders. The Rust profile owner anchors the pair at the first physical carrier of the selected range. Existing protected assignments keep precedence. The PLC DPD writer and receiver must encode and decode the alternating assignments within their existing packet budget. PNM carries the resulting per-carrier assignments. Qt edits the detached recipe and uses the same Rust validation and planning as Python. [CCAP-OSSI I18 §6.5.6.9.9, Table 181](https://account.cablelabs.com/server/alfresco/8a23d1b7-fbd5-4da0-b128-6da766fc9737#page=179) · [MULPI I25 §6.4.41, Table 70](https://account.cablelabs.com/server/alfresco/79935977-877b-4027-8f6f-7d739945e1d1#page=200) · [Requirement](requirements.md#req-ds-cmts-skip-01) · [Task](development/checklist.md#task-ds-cmts-skip-01).

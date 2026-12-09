@@ -52,7 +52,11 @@ pub struct CarrierBand {
 #[serde(deny_unknown_fields)]
 pub struct ModulationSpan {
     pub band: CarrierBand,
+    /// MainModulation for eligible carriers, starting at the first physical position.
     pub modulation: DataModulation,
+    /// SkipModulation for the second and subsequent alternate physical carriers of this span.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub skip_modulation: Option<DataModulation>,
     pub label: String,
 }
 
@@ -420,12 +424,13 @@ impl CmtsDesign {
                 return Err(invalid("Overlapping modulation spans or oversized label."));
             }
             let range = bands::bins(&grid, &span.band)?;
-            dpd = dpd.with_modulation(
+            dpd = dpd.with_profile_loading(
                 CarrierRange::new(
                     SubcarrierIndex::new(range.start)?,
                     SubcarrierIndex::new(range.end)?,
                 )?,
                 span.modulation,
+                span.skip_modulation,
             )?;
             previous_end = span.band.end_hz;
         }
