@@ -15,6 +15,7 @@ ColumnLayout {
     required property real spacingHz
     property var modulations: []
     property bool individual: false
+    readonly property bool interval: !individual && !mixed
     readonly property bool mixed: modulations.length > 0
     signal changed(var values)
     function update(index, key, value) {
@@ -35,6 +36,7 @@ ColumnLayout {
     }
     RowLayout {
         Label {
+            visible: !editor.interval
             Layout.fillWidth: true
             color: theme.muted
             text: editor.individual ? qsTr("Carrier center") : qsTr("First center     End, exclusive")
@@ -52,9 +54,11 @@ ColumnLayout {
             ToolTip.delay: editor.theme.tooltipDelayMs
             HoverHandler { id: modulationHover }
         }
-        FrequencyUnitPicker { theme: editor.theme; id: bandUnit; parameter: qsTr("Carrier frequencies") }
+        Item { visible: editor.interval; Layout.fillWidth: true }
+        FrequencyUnitPicker { visible: !editor.interval; theme: editor.theme; id: bandUnit; parameter: qsTr("Carrier frequencies") }
         WorkbenchActionButton {
             theme: editor.theme
+            objectName: "cmtsAddRecord"
             text: editor.mixed ? qsTr("Add span") : qsTr("Add")
             onClicked: {
                 const band = {
@@ -77,11 +81,22 @@ ColumnLayout {
             required property int index
             readonly property var record: editor.records[index]
             readonly property var band: editor.mixed ? record.band : record
+            objectName: "cmtsBandRow" + index
+            readonly property var unitPicker: editor.interval ? intervalUnit : bandUnit
+            Label {
+                visible: editor.interval
+                text: qsTr("First center")
+                color: editor.theme.text
+                ToolTip.text: first.Accessible.description
+                ToolTip.visible: firstHover.hovered
+                ToolTip.delay: editor.theme.tooltipDelayMs
+                HoverHandler { id: firstHover }
+            }
             TextField {
                 id: first
                 Layout.fillWidth: true
                 Layout.minimumWidth: 70
-                Accessible.name: qsTr("First carrier center in %1").arg(bandUnit.currentText)
+                Accessible.name: qsTr("First carrier center in %1").arg(row.unitPicker.currentText)
                 Accessible.description: qsTr("The first carrier center is included in this allocation.")
                 ToolTip.text: Accessible.description
                 ToolTip.visible: hovered || (activeFocus && (focusReason === Qt.TabFocusReason || focusReason === Qt.BacktabFocusReason))
@@ -90,17 +105,26 @@ ColumnLayout {
                     target: first
                     property: "text"
                     when: !first.activeFocus
-                    value: bandUnit.display(editor.individual ? row.record : row.band.start_hz)
+                    value: row.unitPicker.display(editor.individual ? row.record : row.band.start_hz)
                     restoreMode: Binding.RestoreNone
                 }
-                onTextEdited: editor.update(row.index, "start_hz", bandUnit.parse(text))
+                onTextEdited: editor.update(row.index, "start_hz", row.unitPicker.parse(text))
+            }
+            Label {
+                visible: editor.interval
+                text: qsTr("End, exclusive")
+                color: editor.theme.text
+                ToolTip.text: last.Accessible.description
+                ToolTip.visible: lastHover.hovered
+                ToolTip.delay: editor.theme.tooltipDelayMs
+                HoverHandler { id: lastHover }
             }
             TextField {
                 id: last
                 visible: !editor.individual
                 Layout.fillWidth: true
                 Layout.minimumWidth: 70
-                Accessible.name: qsTr("Exclusive end in %1").arg(bandUnit.currentText)
+                Accessible.name: qsTr("Exclusive end in %1").arg(row.unitPicker.currentText)
                 Accessible.description: qsTr("The carrier at this end frequency is outside the span.")
                 ToolTip.text: Accessible.description
                 ToolTip.visible: hovered || (activeFocus && (focusReason === Qt.TabFocusReason || focusReason === Qt.BacktabFocusReason))
@@ -109,10 +133,16 @@ ColumnLayout {
                     target: last
                     property: "text"
                     when: !last.activeFocus
-                    value: editor.individual ? "" : bandUnit.display(row.band.end_hz)
+                    value: editor.individual ? "" : row.unitPicker.display(row.band.end_hz)
                     restoreMode: Binding.RestoreNone
                 }
-                onTextEdited: editor.update(row.index, "end_hz", bandUnit.parse(text))
+                onTextEdited: editor.update(row.index, "end_hz", row.unitPicker.parse(text))
+            }
+            FrequencyUnitPicker {
+                id: intervalUnit
+                theme: editor.theme
+                visible: editor.interval
+                parameter: qsTr("Exclusion band frequencies")
             }
             ComboBox {
                 visible: editor.mixed

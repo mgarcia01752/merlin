@@ -4680,7 +4680,7 @@ The reviewed source/API plan does not establish implementation acceptance.
   Implementation: [wizard transaction](../../apps/qt/src/bridge/workbench_file/cmts.rs).
   Tests: [native transaction and persistence](../../apps/qt/src/bridge/workbench_file/cmts_tests.rs) and [wizard review](../../apps/qt/qml/validation/CmtsWizardReviewProbe.qml).
   Acceptance: exercise every page, unchanged draft on rejection, default TX admission,
-  invalid addresses, all profile descriptors, and preserved measured or saved identity.
+  invalid addresses, all profile descriptors, and preserved measured or saved identity. Verify direct first-page navigation, silent success, Check after edits, on-demand exclusion rows, red spans and role counts retained through edits and failures until Check succeeds.
   Evidence: [verification](features/downstream-cmts-wizard/design.md#step-validation-and-transmitter-admission).
 
 <a id="task-ds-cmts-wiz-01"></a>

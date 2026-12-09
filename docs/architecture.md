@@ -5252,6 +5252,8 @@ interpreter and pip. [REQ-PY-ABI3-01](requirements.md#req-py-abi3-01) ·
 
 ### Downstream CMTS configuration wizard
 
+The inputs page validates on Next and has no Check button. Later pages require an explicit successful Check only after editing. Back preserves each page’s pending edits. Success highlights Next in place. Rejection displays the Rust diagnostic. The exclusions page presents each interval and display unit in one row. A red allocation strip and role-count grid use the same Rust DPD assignments. Edits and failed checks preserve the last checked strip and counts. A successful Check replaces both from one Rust report.
+
 Each page checks the detached draft in Rust before advancing. Final admission
 checks the actual TX configuration of every proposed profile and the association
 of retained inputs before Apply. A fresh synthetic draft generates one locally

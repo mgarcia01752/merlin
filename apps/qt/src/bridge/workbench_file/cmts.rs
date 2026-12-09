@@ -173,7 +173,7 @@ fn packet(project: &Project) -> Result<Value, String> {
 fn preview(channel: &DesignedChannel) -> Value {
     let grid = channel.dpd.grid();
     let mut start = 0;
-    let mut data_bins = 0;
+    let mut role_counts = std::collections::BTreeMap::new();
     let mut spans = Vec::new();
     for group in channel
         .dpd
@@ -181,18 +181,20 @@ fn preview(channel: &DesignedChannel) -> Value {
         .chunk_by(|a, b| a.carrier_type == b.carrier_type && a.bit_loading == b.bit_loading)
     {
         let role = group[0].carrier_type;
-        if role == merlin::downstream::ProfileCarrierRole::Data {
-            data_bins += group.len();
-        }
+        *role_counts.entry(role).or_insert(0usize) += group.len();
         spans.push(
             json!({"start":start,"count":group.len(),"role":role,"bits":group[0].bit_loading}),
         );
         start += group.len();
     }
+    let data_bins = role_counts
+        .get(&merlin::downstream::ProfileCarrierRole::Data)
+        .copied()
+        .unwrap_or_default();
     let layout = channel.ocd.configuration().layout();
     json!({"grid":grid,"first_hz":channel.plc_first_hz,"center_hz":channel.plc_center_hz,"plc_bin":layout.plc_first_bin,
         "lower_hz":grid.frequency(0).ok(),"upper_hz":grid.frequency(grid.sample_count-1).ok(),
-        "data_hz":data_bins as u64*u64::from(grid.spacing_hz),"excluded":layout.excluded_bins.len(),
+        "role_counts":role_counts,"data_hz":data_bins as u64*u64::from(grid.spacing_hz),"excluded":layout.excluded_bins.len(),
         "protected_hz":channel.protected_hz,"additional_pilots":layout.additional_continuous_pilots.len(),"spans":spans})
 }
 fn retained_inputs(

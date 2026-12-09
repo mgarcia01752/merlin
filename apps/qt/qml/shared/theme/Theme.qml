@@ -56,6 +56,7 @@ QtObject {
     readonly property color qamNcp: dark ? "#ff7078" : "#b52635"
     readonly property color qamFiller: dark ? "#f3cb56" : "#936400"
     readonly property color qamUnknown: dark ? "#b5c5d7" : "#566c7e"
+    readonly property color excludedCarrier: dark ? "#e87578" : "#b42b37"
     readonly property color txPlc: dark ? "#6badff" : "#255eb7"
     readonly property color txContinuousPilot: dark ? "#f3cb56" : "#936400"
     readonly property color txScatteredPilot: dark ? "#d29aff" : "#8248aa"

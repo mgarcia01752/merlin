@@ -48,6 +48,11 @@ Timer {
         }))
             throw new Error("Could not capture wizard page");
     }
+    function passCheck() {
+        Actions.click(Actions.popupItem(wizard, "cmtsCheck"), "Check");
+        if (wizard.needsCheck || mainWindow.workbenchErrorPopup.visible)
+            throw new Error("Cannot validate " + wizard.steps[wizard.step]);
+    }
     function verifyGeometry(firstHz, lastHz, count, bins) {
         const data = Actions.popupItem(wizard, "cmtsLiveGeometry").geometry;
         if (data.lower_hz !== firstHz || data.upper_hz !== lastHz || data.grid?.sample_count !== count || data.fft !== bins)
@@ -105,6 +110,8 @@ Timer {
                 if ((wizard.design.mac_address[0] & 3) !== 2 || wizard.design.origins.mac_address !== "Derived")
                     throw new Error("New wizard did not supply a local unicast MAC");
                 originalMac = JSON.stringify(wizard.design.mac_address);
+                if (!Actions.popupItem(wizard, "cmtsNext").enabled || Actions.popupItem(wizard, "cmtsCheck").visible)
+                    throw new Error("First page must offer Next without Check");
                 if (nativeFiles) {
                     Actions.popupItem(wizard, "cmtsNext").forceActiveFocus();
                     console.info("MERLIN_CMTS_PICKER", "keyboard");
@@ -116,12 +123,13 @@ Timer {
             } else if (stage === "navigate") {
                 if (!wizard.visible)
                     return;
-                const page = wizard.step;
-                const address = JSON.stringify(wizard.design.mac_address);
-                Actions.click(Actions.popupItem(wizard, "cmtsCheck"), "Check");
-                if (!wizard.checkPopup.visible || wizard.step !== page || JSON.stringify(wizard.design.mac_address) !== address)
-                    throw new Error("Check changed page or address or failed on " + wizard.steps[page]);
-                wizard.checkPopup.accept();
+                const nextButton = Actions.popupItem(wizard, "cmtsNext");
+                if (wizard.step === 3 && backChecked) {
+                    if (!wizard.needsCheck || nextButton.enabled)
+                        throw new Error("Returning to unchecked timing edits lost the required Check");
+                    passCheck();
+                } else if (wizard.needsCheck || !nextButton.enabled)
+                    throw new Error("Unedited page unexpectedly requires Check: " + wizard.step);
                 if (wizard.step === 1) {
                     checkUnits("cmtsCarrierZero", wizard.design.zero_hz);
                     checkUnits("cmtsBandwidth", wizard.settings.occupied_bandwidth_hz);
@@ -162,7 +170,9 @@ Timer {
                         throw new Error("Changing back moved the PLC");
                     if (!backChecked) {
                         wizard.setDesign("plc_hz", 450000000);
-                        Actions.click(Actions.popupItem(wizard, "cmtsNext"), "Next");
+                        if (!wizard.needsCheck || Actions.popupItem(wizard, "cmtsNext").enabled)
+                            throw new Error("PLC edit left Next enabled");
+                        Actions.click(Actions.popupItem(wizard, "cmtsCheck"), "Check");
                         const warning = wizard.placementPopup;
                         if (wizard.step !== 2 || !warning.visible || warning.nearestHz !== 449800000 ||
                             !warning.diagnostic.includes("First PLC carrier center: 450 MHz") ||
@@ -176,7 +186,7 @@ Timer {
                         Actions.click(Actions.popupItem(warning, "cmtsKeepEditing"), "Keep editing");
                         if (wizard.design.plc_hz !== 450000000)
                             throw new Error("Dismissed correction changed the draft");
-                        Actions.click(Actions.popupItem(wizard, "cmtsNext"), "Next");
+                        Actions.click(Actions.popupItem(wizard, "cmtsCheck"), "Check");
                         Actions.click(Actions.popupItem(warning, "cmtsUseNearest"), "Use nearest");
                         if (wizard.design.plc_hz !== 449800000 || wizard.step !== 2)
                             throw new Error("Nearest placement was not staged for review");
@@ -209,6 +219,37 @@ Timer {
                     if (delay.text !== initialDelay || graph.timing.window.roll_us !== 0.3125 || !graph.timing.window.overlap_label.includes("2.188"))
                         throw new Error("Timing charts did not follow the changed draft");
                     wizard.setSetting("roll_off_samples", 128);
+                }
+                if (wizard.step === wizard.exclusionsStep) {
+                    const editor = Actions.popupItem(wizard, "cmtsExclusions");
+                    const grid = Actions.popupItem(wizard, "cmtsAllocationCounts");
+                    const next = Actions.popupItem(wizard, "cmtsNext");
+                    if (Actions.item(editor, "cmtsBandRow0"))
+                        throw new Error("Empty exclusion row visible before Add");
+                    const baseline = JSON.stringify(wizard.checkedBands);
+                    Actions.click(Actions.item(editor, "cmtsAddRecord"), "Add");
+                    if (JSON.stringify(wizard.checkedBands) !== baseline || next.enabled)
+                        throw new Error("Add replaced the checked graph or left Next enabled");
+                    wizard.setDesign("exclusions", [{start_hz: 450000000, end_hz: 425000000}]);
+                    Actions.click(Actions.popupItem(wizard, "cmtsCheck"), "Check");
+                    if (next.enabled || !mainWindow.workbenchErrorPopup.visible || JSON.stringify(wizard.checkedBands) !== baseline)
+                        throw new Error("Failed Check changed the allocation or enabled Next");
+                    mainWindow.workbenchErrorPopup.accept();
+                    wizard.setDesign("exclusions", [{start_hz: 425000000, end_hz: 450000000}]);
+                    if (JSON.stringify(wizard.checkedBands) !== baseline || next.enabled)
+                        throw new Error("Unchecked edits replaced the graph");
+                    passCheck();
+                    const excluded = theme.dark ? 1000 : 500;
+                    if (!next.enabled || grid.count("exclusion") !== excluded ||
+                        grid.count("data") + grid.count("plc") + grid.count("continuous_pilot") + excluded !== wizard.checkedBands.grid.sample_count)
+                        throw new Error("Incorrect checked allocation for 425–450 MHz: " + JSON.stringify(grid.counts));
+                    if (!scenario.endsWith("-bands")) {
+                        const checked = JSON.stringify(wizard.checkedBands);
+                        Actions.click(Actions.item(editor, "cmtsAddRecord"), "Add");
+                        wizard.setDesign("exclusions", []);
+                        if (JSON.stringify(wizard.checkedBands) !== checked || next.enabled)
+                            throw new Error("Adding or removing bands replaced the validated red strip");
+                    }
                 }
                 if ((wizard.step === 1 && scenario.endsWith("-channel")) ||
                     (wizard.step === 2 && scenario.endsWith("-plc")) ||
@@ -267,6 +308,8 @@ Timer {
                     return;
                 }
                 if (wizard.step < 6) {
+                    if (wizard.needsCheck)
+                        passCheck();
                     Actions.click(Actions.popupItem(wizard, "cmtsNext"), "Next");
                     return;
                 }

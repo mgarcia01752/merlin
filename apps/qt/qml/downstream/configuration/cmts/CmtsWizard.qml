@@ -30,6 +30,21 @@ WorkbenchDialog {
     }
     readonly property alias detailPopup: reviewDetails
     readonly property alias placementPopup: placementWarning
+    readonly property int exclusionsStep: 4
+    property var pendingChecks: ({})
+    readonly property bool needsCheck: step > 0 && pendingChecks[step] === true
+    function requireCheck() {
+        if (visible && step > 0 && !needsCheck)
+            pendingChecks = Object.assign({}, pendingChecks, {[step]: true});
+    }
+    function validateEdits() {
+        const passed = checkPage();
+        pendingChecks = Object.assign({}, pendingChecks, {[step]: !passed});
+    }
+    onDesignChanged: requireCheck()
+    onSettingsChanged: requireCheck()
+    onRemovalsChanged: requireCheck()
+    onMixedChanged: requireCheck()
     property int step: 0
     readonly property var steps: [qsTr("Existing inputs"), qsTr("Channel plan"), qsTr("PLC placement"), qsTr("Symbol timing"), qsTr("Exclusions and pilots"), qsTr("Modulation profile"), qsTr("Review and create")]
     property var initial: ({})
@@ -38,6 +53,7 @@ WorkbenchDialog {
     property var choices: ({})
     property var coordinates: ({})
     property var layoutResult: ({})
+    property var checkedBands: ({})
     property var removals: []
     property bool confirmed: false
     property bool useMeasured: false
@@ -84,6 +100,8 @@ WorkbenchDialog {
         coordinates = {};
         layoutResult = {};
         step = 0;
+        pendingChecks = {};
+        checkedBands = {};
         openChecked();
     }
     function setDesign(key, v, origin = "Explicit", refresh = true) {
@@ -186,17 +204,14 @@ WorkbenchDialog {
             return false;
         if (result.grid)
             layoutResult = result;
+        if (step === exclusionsStep)
+            checkedBands = result;
         return true;
     }
     function next() {
-        if (checkPage(true))
+        if (!needsCheck && checkPage(true))
             step++;
     }
-    WorkbenchErrorDialog {
-        id: checkResult
-        theme: wizard.theme
-    }
-    readonly property alias checkPopup: checkResult
     onClosed: {
         step = 0;
         initial = {};
@@ -331,12 +346,9 @@ WorkbenchDialog {
                 objectName: "cmtsCheck"
                 text: qsTr("Check")
                 Accessible.description: qsTr("Validate this page without changing the Workbench")
-                onClicked: {
-                    if (wizard.checkPage())
-                        checkResult.report(wizard.steps[wizard.step], wizard.step === 6
-                            ? qsTr("All transmitter profiles and retained input associations passed. Apply to accept this configuration.")
-                            : qsTr("This step passed its configuration check."), this);
-                }
+                visible: wizard.step > 0
+                primary: wizard.needsCheck
+                onClicked: wizard.validateEdits()
             }
             WorkbenchActionButton {
                 compact: navigation.compactActions
@@ -367,7 +379,8 @@ WorkbenchDialog {
                 theme: wizard.theme
                 text: wizard.step === 6 ? qsTr("Apply") : qsTr("Next")
                 objectName: "cmtsNext"
-                enabled: wizard.step !== 6 || !wizard.removals.length || wizard.confirmed
+                primary: enabled
+                enabled: !wizard.needsCheck && (wizard.step !== 6 || !wizard.removals.length || wizard.confirmed)
                 onClicked: {
                     if (wizard.step !== 6) {
                         wizard.next();
@@ -804,14 +817,24 @@ WorkbenchDialog {
     Component {
         id: bands
         ColumnLayout {
-            AllocationStrip {}
+            Component.onCompleted: {
+                if (!wizard.needsCheck) {
+                    const initialAllocation = wizard.call("bands", false);
+                    if (initialAllocation)
+                        wizard.checkedBands = initialAllocation;
+                    else
+                        wizard.requireCheck();
+                }
+            }
+            AllocationStrip { allocation: wizard.checkedBands }
             Note {
                 text: qsTr("Internal exclusion bands")
             }
             CmtsBandEditor {
                 theme: wizard.theme
+                objectName: "cmtsExclusions"
                 records: design.exclusions || []
-                firstHz: layoutResult.lower_hz
+                firstHz: coordinates.lower_hz
                 spacingHz: coordinates.grid.spacing_hz
                 onChanged: v => setDesign("exclusions", v)
             }
@@ -829,7 +852,7 @@ WorkbenchDialog {
                 theme: wizard.theme
                 individual: true
                 records: design.excluded_centers_hz || []
-                firstHz: layoutResult.lower_hz
+                firstHz: coordinates.lower_hz
                 spacingHz: coordinates.grid.spacing_hz
                 onChanged: v => setDesign("excluded_centers_hz", v)
             }
@@ -840,17 +863,28 @@ WorkbenchDialog {
                 current: String(design.pilot_density ?? choices.default_pilot_density)
                 onEdited: s => setDesign("pilot_density", integer(s) ?? -1)
             }
-            WorkbenchActionButton {
-                theme: wizard.theme
-                text: qsTr("Update allocation")
-                ToolTip.text: qsTr("Recalculate the display with the current exclusions and pilot settings.")
-                ToolTip.visible: hovered || visualFocus
-                ToolTip.delay: wizard.theme.tooltipDelayMs
-                Accessible.description: ToolTip.text
-                onClicked: {
-                    const r = call("bands");
-                    if (r)
-                        layoutResult = r;
+            GridLayout {
+                id: allocationGrid
+                objectName: "cmtsAllocationCounts"
+                Layout.fillWidth: true
+                readonly property int minimumGroupWidth: 305
+                columns: width >= 2 * minimumGroupWidth + columnSpacing ? 2 : 1
+                uniformCellWidths: true
+                columnSpacing: 24
+                readonly property var counts: wizard.checkedBands.role_counts
+                function count(role) { return counts ? (counts[role] ?? 0) : "—"; }
+                ReviewGroup {
+                    theme: wizard.theme
+                    heading: qsTr("Carrier allocation")
+                    rows: [[qsTr("Carriers in envelope"), wizard.checkedBands.grid?.sample_count],
+                           [qsTr("Data eligible"), allocationGrid.count("data")],
+                           [qsTr("Excluded"), allocationGrid.count("exclusion")]]
+                }
+                ReviewGroup {
+                    theme: wizard.theme
+                    heading: qsTr("Pilots and control")
+                    rows: [[qsTr("Continuous pilots"), allocationGrid.count("continuous_pilot")],
+                           [qsTr("PLC carriers"), allocationGrid.count("plc")]]
                 }
             }
         }
@@ -996,6 +1030,7 @@ WorkbenchDialog {
         // Leave the last review row above the pinned actions at desktop scaling.
         readonly property int compactReviewHeight: 650
         readonly property real reviewHeightShare: wizard.height <= compactReviewHeight ? 0.12 : 0.16
+        property var allocation: wizard.layoutResult
         readonly property int pilotStroke: 2
         readonly property int plcStroke: 4
         readonly property int protectedStroke: 6
@@ -1003,8 +1038,8 @@ WorkbenchDialog {
         Canvas {
             id: strip
             Layout.fillWidth: true
-            Layout.preferredHeight: chart.expanded ? Math.round(wizard.height / 4) : Math.round(wizard.height * chart.reviewHeightShare)
-            property var layout: wizard.layoutResult
+            Layout.preferredHeight: chart.expanded && wizard.height > chart.compactReviewHeight ? Math.round(wizard.height / 4) : Math.round(wizard.height * chart.reviewHeightShare)
+            property var layout: chart.allocation
             onLayoutChanged: requestPaint()
             onWidthChanged: requestPaint()
             onHeightChanged: requestPaint()
@@ -1021,7 +1056,7 @@ WorkbenchDialog {
                         continue;
                     const plc = span.role === "plc";
                     const pilot = span.role === "continuous_pilot";
-                    ctx.fillStyle = plc ? theme.txPlc : pilot ? theme.txContinuousPilot : theme.muted;
+                    ctx.fillStyle = plc ? theme.txPlc : pilot ? theme.txContinuousPilot : theme.excludedCarrier;
                     const center = (span.start + span.count / 2) * width / n;
                     const markerWidth = Math.max(plc ? chart.plcStroke : pilot ? chart.pilotStroke : 1, span.count * width / n);
                     ctx.fillRect(Math.round(center - markerWidth / 2), 0, markerWidth, height);
@@ -1036,9 +1071,9 @@ WorkbenchDialog {
         }
         RowLayout {
             Layout.fillWidth: true
-            Label { color: theme.text; text: layoutResult.lower_hz === undefined ? "" : (layoutResult.lower_hz / hzPerMHz) + " MHz" }
+            Label { color: theme.text; text: chart.allocation.lower_hz === undefined ? "" : (chart.allocation.lower_hz / hzPerMHz) + " MHz" }
             Item { Layout.fillWidth: true }
-            Label { color: theme.text; text: layoutResult.upper_hz === undefined ? "" : (layoutResult.upper_hz / hzPerMHz) + " MHz" }
+            Label { color: theme.text; text: chart.allocation.upper_hz === undefined ? "" : (chart.allocation.upper_hz / hzPerMHz) + " MHz" }
         }
         Flow {
             Layout.fillWidth: true
@@ -1048,7 +1083,7 @@ WorkbenchDialog {
                     {label: qsTr("Data eligible"), swatch: theme.accent},
                     {label: qsTr("PLC"), swatch: theme.txPlc},
                     {label: qsTr("Continuous pilot"), swatch: theme.txContinuousPilot},
-                    {label: qsTr("Excluded"), swatch: theme.muted},
+                    {label: qsTr("Excluded"), swatch: theme.excludedCarrier},
                     {label: qsTr("Underline: PLC protection"), swatch: theme.txPlc}
                 ]
                 Row {

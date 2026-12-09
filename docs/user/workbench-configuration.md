@@ -77,8 +77,7 @@ Secondary actions such as Reset defaults stay to the left.
 ## Build a downstream profile without a capture
 
 On an empty downstream tab, choose **Configure WorkBench → Create New → CMTS Wizard**.
-Choose **Check** on any page to validate the current step in place. Next repeats
-that check. Final review checks every transmitter profile and retained measurement
+Choose **Next** on Existing inputs and on unchanged pages. After editing a later page, choose **Check**. Success highlights **Next** immediately. An invalid setting opens a diagnostic and keeps Next disabled. Final review checks every transmitter profile and retained measurement
 association. The Channel plan supplies a random local unicast MAC for a new
 synthetic channel. You may enter a different nonzero unicast address. Choosing
 a measured grid preserves the captured identity. [Saved JSON fields and example](api/projects.md#downstream-cmts-wizard-fields)
@@ -91,7 +90,7 @@ On an existing project, open **File → Downstream CMTS configuration** to edit 
 2. **Channel plan.** Set the carrier-zero frequency, occupied bandwidth and spacing. The frequency range, physical edges, carrier count and FFT size update as you edit. Use Hz, kHz or MHz for frequency entry. Hover over each label for help. A new manual channel uses the workstation time. [Live channel grid](../images/workbench/cmts-wizard-channel-plan.png)
 3. **PLC placement.** Choose the first PLC carrier center or the group center. Switching references preserves the same physical placement. On the default grid, entering 450 MHz for the first carrier places the lower edge of the protected band at 447.2 MHz. **Use nearest** changes the draft to 449.8 MHz, placing that edge at 447 MHz. **Keep editing** preserves the original entry. [PLC coordinates](../images/workbench/cmts-wizard-plc-placement.png) · [Placement warning](../images/workbench/cmts-wizard-plc-warning.png)
 4. **Symbol timing.** The left grid sets the timing. The right panel shows the resulting symbol clock and **Interleaver latency**. The latency shows how long the matched transmitter and receiver delay the last cell of a codeword after the packer places it. Depth 16 at 25 kHz with a 512-sample prefix gives 15 symbol periods, or 637.5 µs. Change depth, prefix or spacing to see the result update. The plots show the two symbol windows and the usable guard against delayed echoes. [Timing terms](terminology.md#interleaver-drain) [Symbol timing and echo protection](../images/workbench/cmts-wizard-symbol-timing.png)
-5. **Exclusions and pilots.** Review the PLC and pilot locations before assigning data. Add exclusion bands as needed. [Pilot and PLC allocation](../images/workbench/cmts-wizard-pilot-allocation.png)
+5. **Exclusions and pilots.** Choose **Add** to reveal an interval. Enter its first carrier center and exclusive end on the same row, in MHz, kHz or Hz. Red bands mark excluded carriers. The grid below shows the resulting envelope, data-eligible, excluded, continuous pilot and PLC carrier counts. Data-eligible counts precede symbol-dependent scattered pilots. The graph and counts keep the last checked allocation while you edit. Choose **Check** to update both and continue. [Pilot and PLC allocation](../images/workbench/cmts-wizard-pilot-allocation.png)
 
 ### Create and switch between profiles
 
