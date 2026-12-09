@@ -109,7 +109,7 @@ def _picker(main: str, examples: Path, *, configure: bool = False, save: bool = 
     """Open the real native dialog, then cancel or select a local path."""
     if configure:
         _click_button("Configure WorkBench")
-        _click_button("Open Existing…")
+        _click_button("Open Existing")
     else:
         _xdo("windowfocus", "--sync", main)
         _xdo("key", "--clearmodifiers", "ctrl+shift+s" if save else "ctrl+o")

@@ -215,7 +215,7 @@ try {
     }
     $WorkbenchHandle = $App.MainWindowHandle
     Invoke-Button $Window 'Configure WorkBench'
-    Invoke-Button $Window ('Open Existing' + [char]0x2026)
+    Invoke-Button $Window 'Open Existing'
     $Dialog = Open-Dialog 'Open MERLIN Workbench'
     Check-Examples $Dialog 'Configure / Open Existing'
     Cancel-Dialog $Dialog
