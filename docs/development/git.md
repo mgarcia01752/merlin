@@ -48,6 +48,7 @@ The validation gate includes version consistency, Python helper tests, Bash
 syntax/ShellCheck, rustfmt, Clippy, all workspace tests, analysis-only tests,
 a release CLI build and an actual seeded simulation smoke run. It installs
 nothing. Python3, ShellCheck, and the pinned Rust toolchain are prerequisites.
+The push gate prefers `local/qa/bin/python3` and exposes it to child tools. Without that environment, the gate checks the Python on PATH against the repository platform policy before running checks. A retired interpreter requires a supported Python or the MERLIN development environment.
 Local Rust test phases use `scripts/test-local.sh all`, with four nextest workers
 by default; `MERLIN_TEST_THREADS` sets the process budget. Doctests, preparation
 example and analysis-only coverage remain. First use fetches a checksum-pinned

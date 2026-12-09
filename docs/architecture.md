@@ -4270,6 +4270,8 @@ shared type; renaming it does not change serialized error categories.
 
 ## Lifecycle, validation and future interfaces
 
+Local guarded validation selects the checkout’s development Python for tooling and subprocesses. On a clean runner it validates the ambient interpreter against the same platform policy. [QA-02](requirements.md#ds-qa-02).
+
 Freeze numerology, layout and profile before each run. Carry partial codewords,
 interleaver buffers and sequence phase across calls. Keep PLC and data/NCP
 randomizer states separate. The cell-interleaver pair adds M-1 symbols of delay;

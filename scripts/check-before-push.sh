@@ -23,6 +23,10 @@ fi
 if [[ "$SKIP_TEST" == 1 ]]; then
   echo 'Local Rust tests and simulation smokes explicitly skipped; hosted CI remains required.'
 fi
+if [[ -x "${PROJECT_DIR}/local/qa/bin/python3" ]]; then
+  export PATH="${PROJECT_DIR}/local/qa/bin:${PATH}"
+fi
+python3 tools/development/platform_policy.py python
 python3 tools/release/versions.py
 python3 tools/development/check_sources.py
 python3 tools/validation/python_style.py --summary

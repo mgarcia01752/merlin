@@ -34,6 +34,11 @@ class ValidationOptionTests(unittest.TestCase):
                 path = root / name
                 path.write_text(stub)
                 path.chmod(0o755)
+            if option == '--skip-test':
+                private_python = root / 'local/qa/bin/python3'
+                private_python.parent.mkdir(parents=True)
+                shutil.copy2(root / 'bin/python3', private_python)
+                (root / 'bin/python3').write_text('#!/bin/bash\nexit 17\n')
             trace = root / 'trace'
             environment = dict(os.environ, PATH=f"{root / 'bin'}:{os.environ['PATH']}",
                                GATE_TRACE=str(trace))
@@ -41,6 +46,7 @@ class ValidationOptionTests(unittest.TestCase):
                                     env=environment, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             commands = trace.read_text().splitlines()
+            self.assertEqual(commands[0], 'tools/development/platform_policy.py python')
             self.assertIn('tools/release/versions.py', commands)
             self.assertIn("-m unittest discover -s tools/git/tests -p test_*.py", commands)
             self.assertIn('fmt --all -- --check', commands)

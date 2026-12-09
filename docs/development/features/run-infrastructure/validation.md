@@ -41,3 +41,14 @@ source, downloads and release artifacts. Successful full gate used command-local
 CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 to reduce
 debug artifact size. No system packages/global configuration changed.
 Windows/macOS runtime and external full-channel interoperability remain unverified.
+
+## Pre-push Python selection
+
+[QA-02](../../checklist.md#task-qa-02) checks that a checkout-local development
+Python takes precedence over an incompatible system Python. Runners without
+the private environment validate the ambient interpreter against the platform
+policy. The regression runs the real gate script with isolated command doubles.
+
+Executed: `python3 -m unittest discover -s tools/git/tests -p test_validation_options.py` — exit 0 — both runtime-selection cases passed, including the private interpreter with a failing system Python double.
+
+Executed: `shellcheck scripts/check-before-push.sh` — exit 0 — no diagnostics.

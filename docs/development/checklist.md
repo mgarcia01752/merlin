@@ -2500,6 +2500,12 @@ and the
   release CLI build and smoke validation in the existing pre-push gate.
 
   Requirements: [QA-02](../requirements.md#ds-qa-02).
+  Revision: 2026-12-09. Select a supported Python before the first gate check.
+  Dependencies: [QA-01](#task-qa-01).
+  Implementation: [push gate](../../scripts/check-before-push.sh).
+  Tests: [interpreter selection regression](../../tools/git/tests/test_validation_options.py).
+  Acceptance: Prefer the checkout QA interpreter when installed and validate the ambient interpreter otherwise. Preserve the checks selected by each [push mode](git.md#push).
+  Evidence: [selection tests](features/run-infrastructure/validation.md#pre-push-python-selection).
 
 <a id="task-qa-03"></a>
 - [x] **QA-03** Deterministic numerical tests with pinned source evidence and
