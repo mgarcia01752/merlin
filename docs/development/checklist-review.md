@@ -127,7 +127,6 @@ These dispositions describe the audit snapshot. Subsequent [directional science 
 
 | Tasks | Disposition and next acceptance criterion |
 | --- | --- |
-| [USW-ENH-F](checklist.md#task-usw-enh-f) | Pending regional planning, native presentation, parity and scientific acceptance under the [enhancement matrix](features/upstream-cmts-wizard/design.md#regional-channel-and-review-enhancements). |
 | [PY-TYPES-01](checklist.md#task-py-types-01) | Accepted on Ubuntu CPython 3.10. [Strict diagnostics and installed native results](features/high-level-api/validation.md#python-type-adoption). [IUC history contract](features/high-level-api/design.md#python-type-adoption). |
 | [PY-SWQA-02](checklist.md#task-py-swqa-02) | Accepted locally. The QA driver, coverage and installed typing passed. [Execution evidence](features/high-level-api/validation.md#python-lint-coverage-and-installed-typing). |
 | [PY-SWQA-01](checklist.md#task-py-swqa-01) | Accepted locally. Python QA enforcement and checkout-local installation were verified. [Validation scope and results](features/high-level-api/validation.md#python-software-qa). |

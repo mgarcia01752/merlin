@@ -56,8 +56,21 @@ Enter the first included and exclusive upper carrier centers in the channel
 plan. Each exclusion, unused interval or per-IUC override has its own row.
 Check the timing, advertised IUCs and whole-minislot assignments before
 selecting the transmitting IUC and the number of synthetic grants. Inspecting
-another advertised profile leaves the transmitting IUC unchanged. Joint
-time-frequency interleaving follows the upstream allocation.
+another advertised profile leaves the transmitting IUC unchanged. At **IUC burst profiles**,
+choose a predefined pilot pattern for the current spacing. The grid shows the last
+checked configured minislot. Known pilots, complementary cells and ordinary data
+have distinct colors. A zero-loaded minislot uses pattern 0. An unused or excluded
+frequency band is a separate channel setting.
+
+At **CM assignment and grants**, Check returns the scheduled IUC, frame and grant
+counts, LDPC word count and available meaningful bits. The final review shows the
+channel inside the selected split, profile loadings, grant timeline and resource
+grid. **Advanced details** includes exact source identity and sample counts.
+Estimated PHY payload throughput divides the planned meaningful bits by the
+duration of the emitted samples. Pre-execution estimates and recovered BER are
+reported separately. Where the receiver drains between grants, the schedule rate
+includes those gaps up to the final transmitted sample. Joint time-frequency
+interleaving follows the upstream allocation.
 
 **Check** prepares the draft in Rust. A failed check identifies the offending
 field and leaves the previous checked plot available. **Apply** installs the

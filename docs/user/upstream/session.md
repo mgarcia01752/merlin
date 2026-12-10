@@ -20,6 +20,14 @@ stateDiagram-v2
   Partial --> Configured: retained settings and owned report
 ```
 
+Use the public Rust `Simulation::preview()` to inspect physical capacity before
+Start. Three optional rates reuse that admission. `estimated_payload_bps()`
+counts meaningful source bits over emitted time. `estimated_coded_bps()`
+includes the scheduled coded positions and grant padding over the same time.
+`estimated_schedule_bps()` includes inter-grant gaps up to the last emitted
+sample. Each returns no rate for an empty interval. The
+[Python session](../python/upstream.md) exposes the same read-only values.
+
 `simulation.options()` borrows the actual accepted `ExperimentOptions` in the
 Basic Rust API. It includes explicit `set_options` overrides, which need not
 match the unchanged source document. This passive getter allocates nothing and

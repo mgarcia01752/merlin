@@ -4941,12 +4941,11 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [enhancement record](features/upstream-cmts-wizard/design.md#regional-channel-and-review-enhancements), [validation evidence](features/upstream-cmts-wizard/design.md#installed-and-graphical-acceptance).
 
 <a id="task-usw-enh-f"></a>
-- [ ] **USW-ENH-F** Document the verified workflow and FEC provenance.
+- [x] **USW-ENH-F** Document the verified workflow and FEC provenance.
   Requirements: [REQ-US-CMTS-WIZARD](../requirements.md#req-us-cmts-wizard).
   Architecture: [regional planning](../architecture.md#regional-upstream-wizard-planning).
   Dependencies: [USW-ENH-E](#task-usw-enh-e).
   Implementation: [owner](../../docs/user/upstream/configuration.md).
   Tests: [verification](../../tools/validation/feature_documentation.py).
   Acceptance: Inspect screenshots and verify user instructions.
-  Status: Pending acceptance.
-  Evidence: [enhancement record](features/upstream-cmts-wizard/design.md#regional-channel-and-review-enhancements).
+  Evidence: [enhancement record](features/upstream-cmts-wizard/design.md#regional-channel-and-review-enhancements), [validation evidence](features/upstream-cmts-wizard/design.md#user-guide-and-fec-acknowledgments).

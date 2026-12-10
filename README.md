@@ -120,7 +120,10 @@ Use your own AI coding tool with MERLIN’s [Agent Skills](skills/README.md). Fo
 
 The [documentation index](docs/README.md) and [examples index](examples/README.md) cover both directions. The checkout includes the licensed PNM decoder and its tests. Builds use locked dependencies and can run independently of other project checkouts. The canonical version is in [VERSION](VERSION).
 
-Apache-2.0 signal-processing libraries and tooling; the Qt application is
-[GPL-3.0-only](apps/qt/LICENSE). With MIT/Apache dependencies and a Rust-adapted MIT BCH
-implementation. See [LICENSE](LICENSE), [NOTICE](NOTICE) and the
+The signal-processing libraries and tooling use Apache-2.0. The Qt application uses
+[GPL-3.0-only](apps/qt/LICENSE). MERLIN uses Daniel Estévez’s
+[ldpc-toolbox](https://github.com/daniestevez/ldpc-toolbox) directly for Rust LDPC.
+The safe-Rust BCH implementation preserves algorithm provenance from
+[AFF3CT](https://github.com/aff3ct/aff3ct) and runs independently of its C++ binary.
+See [LICENSE](LICENSE), [NOTICE](NOTICE) and the
 [AFF3CT notice](crates/fec-codec/LICENSE-MIT).

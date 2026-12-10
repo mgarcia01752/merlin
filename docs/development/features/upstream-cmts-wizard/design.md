@@ -95,7 +95,7 @@ Two additional installed-wheel runs used IUC 13 as the only advertised and assig
 
 ## Regional channel and review enhancements
 
-Baseline 6ed26e41, primary master checkout. The seven-page dialog and detached worker exist. Step 1 currently selects example spacing, Step 4 accepts arbitrary pattern text and Step 7 displays a field table. The frequency, configured-pilot and grant inspectors already consume native plans.
+Baseline 6ed26e41, primary master checkout. The seven-page dialog and detached worker exist. At that baseline Step 1 selected example spacing, Step 4 accepted arbitrary pattern text and Step 7 displayed a field table. The frequency, configured-pilot and grant inspectors already consume native plans.
 
 PHY 3.1 I20 §§7.2.4–7.2.5 and the [compliance matrix](../simplified-ofdma/compliance.md) govern physical edges, guards and whole minislots. Each ordinary slot spans 400 kHz. A continuous fully loaded default therefore tops out at 94.8 MHz. An interior exclusion can affect eligible resources without reducing encompassed bandwidth. FDD PHY 4.0 I07 §7.3.2 distinguishes 5–85 MHz from 108 MHz up to the selected 300/396/492/684 MHz upper edge. These modes and FDX remain unavailable in the ordinary-coax template. No user-selectable interleaver is introduced.
 
@@ -153,3 +153,18 @@ Executed: `python -I -m unittest discover -s bindings/python/tests -p test_upstr
 Native screenshots reside under `docs/development/local/upstream-cmts-wizard/verified-50/create/` (1600×900 and 1280×720, dark, 100%) and `verified-25/create/` (960×640 logical, light, 150%). Each directory includes the operating region, valid wide and limited channel placement, rejected draft, configured pilot preview, mixed override, grant summary, allocation, dashboard and Advanced details. Each sibling `reopen/native.log` contains actual recovery. At minimum size the review stacks and scrolls while the footer remains fixed.
 
 The local Linux gates cover installed Python, Rust workspace, Clippy, Qt, QML and ARC. The prior native Windows relocated file-picker failure retains its separate disposition.
+
+### User guide and FEC acknowledgments
+
+[USW-ENH-F](../../checklist.md#task-usw-enh-f)
+
+The [wizard guide](../../../user/upstream/configuration.md#upstream-cmts-wizard), [Rust execution contract](../../../user/upstream/session.md), [Python guide](../../../user/python/upstream.md) and [root README](../../../../README.md) identify supported regions, exact rate semantics, persistence and FEC ownership. NOTICE and FEC manifests corroborate the LDPC dependency and BCH provenance.
+
+Executed: `python3 tools/validation/integration_traceability.py` — exit 0 — verified the enhancement requirements and bidirectional checklist links.
+Executed: `python3 tools/validation/feature_documentation.py` — exit 0 — verified linked feature evidence and preserved historical acceptance.
+
+Executed: centralized SW-QA via the local save helper — exit 0 — 16 checks, including Clippy, 1,075 workspace tests (four excluded by the repository profile), four example tests, 143 analysis-only tests, 727 Qt Rust tests (two ignored) and 631 QML tests. Python lint, mypy, formatting, API boundaries, implementation evidence and documentation gates passed. The strengthened Save/Open assertion initially exceeded the lint complexity limit and passed after splitting the diagnostic by field group.
+
+Executed: the optimized Linux wheel was built with the repository packaging helper on Ubuntu 24.04 amd64. Its notices and SHA-256 were validated. In a fresh Ubuntu 24.04 container the wheel passed 291 installed Python cases, every shipped Python example and the public export inventory using the separate native Rust reference processes. The earlier development-profile wheel reached the downstream control's terminal state before a pause in the broader suite. One intermediate check paired the Ubuntu 24.04 wheel with a reference from Ubuntu 22.04 and exposed a floating-point difference in downstream carrier error power. The complete Ubuntu 24.04 run regenerated its own Rust references and exercised the original assertions. An optimized installed-suite attempt also observed completion before an asynchronous upstream cancellation was issued. The fresh installed run repeated the entire suite against the same Ubuntu 24.04 references. Local logs and case identities are in `local/usw-u24-installed-verification/results.json`.
+
+The [native rate owner](../../../../crates/ofdma/src/simulation/request.rs), [installed Python contract](../../../../bindings/python/python/merlin/upstream.pyi) and [Qt dashboard](../../../../apps/qt/qml/upstream/WizardReviewDashboard.qml) share the admitted plan. For source bits *B*, emitted samples *N* and sample rate *f*, estimated PHY payload rate is *Bf/N*. Gross rate uses all scheduled coded positions in the numerator. Whole-schedule rate adds intervening receiver drain to the sample interval. None of these estimates uses the measured post-decoder error count.

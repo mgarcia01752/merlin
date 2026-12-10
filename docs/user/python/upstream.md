@@ -137,3 +137,14 @@ replace actual received-pilot estimates or calculate science in Python.
 ### Regional Basic channel placement
 
 `BasicOfdmaConfiguration.default_channel("mid_split", 50)` returns the first included and exclusive upper carrier centers in whole Hz, `(5050000, 84650000)`. Rust exposes the same operation as `OperatingRegion::MidSplit.default_channel(Numerology::Khz50)`. A region selected by the engineer is retained in the original Basic JSON at `channel.operating_region`. Legacy sources omit it.
+
+Read `simulation.preview().estimated_payload_bps` after admission to obtain the
+planned meaningful bits per second over the emitted sample interval. An empty
+interval yields `None`. The matching Rust query is
+`ExperimentPreview::estimated_payload_bps()`. Independent receiver measurements
+are available in the run report.
+
+Use `estimated_schedule_bps` on the same preview to include inter-grant
+receiver drain in elapsed on-air time up to the final emitted sample. With
+contiguous grants both rates agree. Final receiver processing and wall-clock
+CPU time are outside either rate.
