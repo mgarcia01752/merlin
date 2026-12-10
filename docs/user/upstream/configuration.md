@@ -59,6 +59,7 @@ time-frequency interleaving follows the upstream allocation.
 field and leaves the previous checked plot available. **Apply** installs the
 exact checked candidate. **Cancel** leaves the current project intact.
 Use **File → Save As** to keep the recipe and generated configuration together.
-The [25 kHz mixed recipe](../../../examples/cli/upstream/basic-mixed-25khz.json)
-and [50 kHz uniform recipe](../../../examples/cli/upstream/basic-uniform-50khz.json)
-show the editable source fields.
+The installed [50 kHz mixed recipe](../../../examples/workbench/upstream/basic-mixed-50khz/basic.json)
+shows the editable source fields. Two more recipes are available on GitHub:
+[25 kHz mixed](https://github.com/mgarcia01752/merlin/blob/v0.8.1/examples/cli/upstream/basic-mixed-25khz.json)
+and [50 kHz uniform](https://github.com/mgarcia01752/merlin/blob/v0.8.1/examples/cli/upstream/basic-uniform-50khz.json).
