@@ -63,3 +63,13 @@ Executed: `scripts/cargo-local.sh test -p docsis-ofdm-fec --locked --features hi
 Executed: `scripts/cargo-local.sh run --locked -p merlin --example channel_estimation_design --features downstream` — exit 0 — the downstream facade example produced 103 taps, unit direct voltage and maximum complex error 6.516e−15.
 
 Executed: `scripts/cargo-local.sh doc --locked -p docsis-ofdm-fec --features high-level-api --no-deps` — exit 0 — generated public Rust API documentation.
+
+## Native Python evidence
+
+[DS-CED-C](../../checklist.md#task-ds-ced-c) exposes the [native adapter](../../../../bindings/python/src/channel_design.rs) as `merlin.downstream.ChannelEstimateDesign`. An admitted recipe is immutable. Python receives independent copies of the versioned recipe, preset list and projected results. Previewing a captured design requires the original measurement. Building a filter can retain the existing channel loss and power settings.
+
+Executed: `python -I -m unittest discover -s bindings/python/tests -p test_channel_design.py -v` — exit 0 — all three tests passed against a freshly installed Linux cp312-abi3 wheel. Checks include capture identity, rejected edits, a two-echo recipe, analytical group delay and signed cavity tap voltages.
+
+Executed: `python -I examples/api/python/design_channel_estimate.py` — exit 0 — 103 taps and maximum complex error 6.516356605792057e−15 matched the Rust example.
+
+Executed: `python tools/python/build_api_reference.py --python-only` — exit 0 — built HTML including the new class. Strict mypy checked the public module and example. The package Pylint gate reported zero new diagnostics.

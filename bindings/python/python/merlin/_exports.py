@@ -41,7 +41,7 @@ WORKBENCH_SETTINGS = (
     'TransmissionConfiguration', 'MeasurementSequence',
     'MeasurementSequenceOptions', 'RxMerDesign',
     'RxMerDesignPosition', 'ProfileCapture',
-    'ProfileViewRequest', 'ChannelConfiguration',
+    'ProfileViewRequest', 'ChannelConfiguration', 'ChannelEstimateDesign',
 )
 
 DOWNSTREAM_RUN = (

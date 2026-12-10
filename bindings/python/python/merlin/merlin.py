@@ -66,6 +66,7 @@ from ._native import (
     Weight,
     FileFillPolicy,
     ChannelConfiguration,
+    ChannelEstimateDesign,
     ProfileCapture,
     ProfileViewRequest,
     RxMerDesign,

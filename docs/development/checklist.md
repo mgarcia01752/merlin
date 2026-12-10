@@ -4774,14 +4774,14 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [planning](features/ds-channel-designer/design.md#planning-evidence) and [numerical validation](features/ds-channel-designer/design.md#rust-response-design-evidence).
 
 <a id="task-ds-ced-c"></a>
-- [ ] **DS-CED-C** Expose the native Python companion.
+- [x] **DS-CED-C** Expose the native Python companion.
   Requirements: [REQ-DS-CED-01](../requirements.md#req-ds-ced-01).
   Architecture: [downstream designer](../architecture.md#downstream-channel-estimation-designer).
   Dependencies: [DS-CED-B](#task-ds-ced-b).
   Implementation: [owner](../../bindings/python/src/channel.rs).
-  Tests: [verification owner](../../bindings/python/tests/test_channel_configuration.py).
+  Tests: [verification owner](../../bindings/python/tests/test_channel_design.py).
   Acceptance: Verify wheel installation, parity, errors, examples, typing and API docs.
-  Evidence: [delivery record](features/ds-channel-designer/design.md#planning-evidence).
+  Evidence: [delivery record](features/ds-channel-designer/design.md#planning-evidence) and [installed-wheel evidence](features/ds-channel-designer/design.md#native-python-evidence).
 
 <a id="task-ds-ced-d"></a>
 - [ ] **DS-CED-D** Integrate Qt and Workbench persistence.

@@ -4,7 +4,7 @@
 from os import PathLike
 from typing import Literal, NewType, TypeAlias, TypedDict
 
-from . import symbol_timing_types
+from . import channel_design_types, symbol_timing_types
 
 # A text filesystem path accepted by native PathBuf arguments, including pathlib.Path.
 NativePath: TypeAlias = str | PathLike[str]
@@ -2786,7 +2786,7 @@ class ChannelFilterSettingsCapturedFir(TypedDict):
 ChannelFilterSettings: TypeAlias = (
     ChannelFilterSettingsDiagonal
     | ChannelFilterSettingsEchoes
-    | ChannelFilterSettingsCapturedFir
+    | ChannelFilterSettingsCapturedFir | channel_design_types.ChannelFilterSettingsDesigned
 )
 
 

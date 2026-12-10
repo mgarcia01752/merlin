@@ -165,5 +165,6 @@ impl PyChannelConfiguration {
 /// # Returns
 /// Unit on registration, preserving Python type/allocation failures.
 pub(crate) fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
+    module.add_class::<crate::channel_design::PyChannelEstimateDesign>()?;
     module.add_class::<PyChannelConfiguration>()
 }

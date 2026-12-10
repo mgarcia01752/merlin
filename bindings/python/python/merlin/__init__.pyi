@@ -4,6 +4,7 @@
 #
 """Typed declarations for the preserved native downstream API."""
 from typing import ClassVar, Iterator, Sequence
+from .channel_design_types import ChannelDesignPreview, ChannelDesignRecipe, EchoPresetDescription, DelaySamples, ResponseError
 from .cmts_types import ProfileBandwidth
 from .common import RetainedFootprint, SpectrumWindow
 from .types import (
@@ -12,6 +13,8 @@ from .types import (
     CapturedProfile,
     CarrierAssignment,
     CellQuerySettings,
+    CarrierSpacingHz,
+    PhysicalCarrierIndex,
     ChannelConfigurationInput,
     ChannelFrame,
     ChannelJobResult,
@@ -761,6 +764,24 @@ class ProfileCapture:
     def summary(self, profile_id: int) -> ProfileSummary: ...
     def schemes(self, profile_id: int, start: int = 0, limit: int = 256) -> ProfileSchemeWindow: ...
     def inspect(self, request: ProfileViewRequest) -> ProfileInspection: ...
+
+class ChannelEstimateDesign:
+    """Native immutable designer for downstream complex channel estimates."""
+
+    @staticmethod
+    def unity(zero_frequency_hz: CarrierFrequencyHz, first_subcarrier_index: PhysicalCarrierIndex, spacing_hz: CarrierSpacingHz, sample_count: int) -> ChannelEstimateDesign: ...
+    @staticmethod
+    def from_capture(capture: ChannelEstimate, max_delay_samples: DelaySamples, causal_shift_samples: DelaySamples, maximum_rms_error: ResponseError, maximum_bin_error: ResponseError) -> ChannelEstimateDesign: ...
+    @staticmethod
+    def from_json(data: bytes) -> ChannelEstimateDesign: ...
+    @staticmethod
+    def presets() -> list[EchoPresetDescription]: ...
+    def to_json(self) -> str: ...
+    @property
+    def recipe(self) -> ChannelDesignRecipe: ...
+    def preview(self, capture: ChannelEstimate | None = None) -> ChannelDesignPreview: ...
+    def build(self, channel: ChannelConfiguration | None = None) -> ChannelConfiguration: ...
+
 
 class ChannelConfiguration:
     def __init__(self) -> None: ...

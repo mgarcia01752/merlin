@@ -282,3 +282,11 @@ Python single-capture examples, record each name/time under `examples`, and
 report their summed `example_elapsed_seconds` separately from total validation.
 
 [Run the full-width upstream experiment from a standalone Rust or installed Python application](../../docs/user/api/third-party-upstream.md) covers both programmatic configuration and loading a saved workbench.
+
+## Design a downstream echo
+
+The [native Python example](python/design_channel_estimate.py) and
+[Rust example](../../crates/merlin/examples/channel_estimation_design.rs) select
+the same short-delay preset. Both preview the causal transfer before building
+the executable channel configuration. The direct voltage is unity
+and the delayed path arrives 102 samples later at one tenth of that voltage.

@@ -93,3 +93,18 @@ and ``set_profile`` remain supported.
 An empty session never starts work. Load profiles before configuring or adding
 measurements. Failed reloads preserve prior state; successful compatible reloads
 preserve measurement IDs and options. ``Merlin`` remains a compatibility alias.
+
+Design a downstream channel estimate
+------------------------------------
+
+Start with :class:`merlin.downstream.ChannelEstimateDesign` on an explicit
+frequency grid (unity) or on an existing decoded measurement (from_capture).
+Select a row from presets() and edit a copy of the recipe. Delays are in
+microseconds, echo levels in dBc relative to direct voltage, and phases in
+degrees. The from_json operation admits the edited recipe without changing the original.
+
+The preview reports intended and realized complex responses, phase,
+group delay, causal coefficients and fitting errors. Supply the original
+measurement again when restoring a captured recipe. The build operation returns
+the executable downstream channel configuration. The installed-wheel example
+is examples/api/python/design_channel_estimate.py.
