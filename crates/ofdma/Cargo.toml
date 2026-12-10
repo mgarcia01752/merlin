@@ -3,7 +3,7 @@
 [package]
 name = "docsis-ofdma"
 description = "Safe bounded DOCSIS upstream OFDMA stages"
-version = "0.7.2"
+version = "0.8.0"
 edition = "2021"
 rust-version.workspace = true
 license = "Apache-2.0"
