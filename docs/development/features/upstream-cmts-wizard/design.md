@@ -58,3 +58,15 @@ Open the guided editor from the upstream configuration workspace. Source selecti
 Executed: `scripts/qt-desktop.sh check` — exit 0 — 727 Qt Rust tests and 630 QML cases passed. Two existing artifact-driven Qt tests were ignored. The Qt API boundary, formatting and Clippy passed. The navigation test activated Next with the keyboard, rejected an invalid frame count, retained the prior plot, corrected the draft and exercised all seven pages, Back, Apply and Cancel.
 
 Executed: `python3 apps/qt/tests/upstream_wizard_review.py` — exit 0 — inspected the dark 50 kHz pilot and review pages, and the light 25 kHz compact window at 150% scale. The allocation, exact minislot detail, scheduled profile and footer fit. Local screenshots are under `docs/development/local/upstream-cmts-wizard/`.
+
+## Workbench restoration
+
+[US-CMTS-E](../../checklist.md#task-us-cmts-e)
+
+The model compares the exact checked recipe and upstream project revision before installing a replacement. Canonical and measured inputs with independent settings stay available in Advanced. Existing project admission validates retained measurement compatibility. A running session rejects wizard configuration requests.
+
+Executed: `python3 apps/qt/tests/upstream_wizard_review.py` — exit 0 — verified both numerologies. The native Linux app selected IUC 13 from two advertised profiles, saved schema 4 through the native picker, verified the Basic source SHA-256, opened the file in a fresh process and started a closed loop. The 25 kHz case compared 18,096 bits and the 50 kHz case 8,240 bits. Both completed with zero errors and full reference recovery.
+
+Executed: `scripts/qt-desktop.sh check` — exit 0 — covered rejected edits, guarded replacement, Cancel, downstream isolation, canonical sources and measured plans. See the [user instructions](../../../user/upstream/configuration.md#upstream-cmts-wizard).
+
+Executed: `python -I examples/api/python/run_third_party_upstream.py saved` — exit 0 — an independent installed Python consumer opened both wizard-generated projects, planned two LDPC words per input and reproduced the native 18,096 and 8,240 compared-bit totals with zero errors.

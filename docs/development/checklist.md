@@ -4866,14 +4866,14 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [Native wizard pages](features/upstream-cmts-wizard/design.md#native-wizard-pages).
 
 <a id="task-us-cmts-e"></a>
-- [ ] **US-CMTS-E** Apply and persist accepted configuration.
+- [x] **US-CMTS-E** Apply and persist accepted configuration.
   Requirements: [REQ-US-CMTS-WIZARD](../requirements.md#req-us-cmts-wizard).
   Architecture: [upstream wizard](../architecture.md#upstream-cmts-wizard).
   Dependencies: [US-CMTS-D](#task-us-cmts-d).
-  Implementation: [owner](../../crates/pnm-input/src/project/upstream/basic.rs).
-  Tests: [verification owner](../../apps/qt/src/upstream/workbench/project_tests.rs).
+  Implementation: [owner](../../apps/qt/src/upstream/workbench/wizard.rs).
+  Tests: [verification owner](../../apps/qt/tests/upstream_wizard_review.py).
   Acceptance: Exercise atomic Apply, failed admission, Cancel and separate-process reopen.
-  Evidence: Pending implementation and execution.
+  Evidence: [Workbench restoration](features/upstream-cmts-wizard/design.md#workbench-restoration).
 
 <a id="task-us-cmts-f"></a>
 - [ ] **US-CMTS-F** Verify upstream scientific delivery.

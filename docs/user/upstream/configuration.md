@@ -39,3 +39,26 @@ to inspect its channel, advertised profiles and scheduled IUC. Use its
 for an idle session ready to run. The [native Workbench](../upstream-workbench.md)
 and the [Rust and Python sessions](session.md#basic-ofdma-projects) use the same
 validated configuration. [Configuration and source architecture](../../architecture.md#unified-upstream-configuration-and-source)
+
+## Upstream CMTS wizard
+
+Open **Upstream → Configure WorkBench → Upstream CMTS Wizard**. Choose the
+current Basic recipe or a new synthetic 25 or 50 kHz example. Use **Load
+configuration** in the parent workspace to bring in a different source.
+The Advanced workspace retains independent canonical settings and measured
+inputs that cannot be represented by a Basic recipe.
+
+Enter the first included and exclusive upper carrier centers in the channel
+plan. Each exclusion, unused interval or per-IUC override has its own row.
+Check the timing, advertised IUCs and whole-minislot assignments before
+selecting the transmitting IUC and the number of synthetic grants. Inspecting
+another advertised profile leaves the transmitting IUC unchanged. Joint
+time-frequency interleaving follows the upstream allocation.
+
+**Check** prepares the draft in Rust. A failed check identifies the offending
+field and leaves the previous checked plot available. **Apply** installs the
+exact checked candidate. **Cancel** leaves the current project intact.
+Use **File → Save As** to keep the recipe and generated configuration together.
+The [25 kHz mixed recipe](../../../examples/cli/upstream/basic-mixed-25khz.json)
+and [50 kHz uniform recipe](../../../examples/cli/upstream/basic-uniform-50khz.json)
+show the editable source fields.
