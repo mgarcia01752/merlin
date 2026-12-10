@@ -210,3 +210,5 @@ The [accepted upstream RxMER viewer](features/upstream-synthetic-rxmer/viewer.md
 Use the [current platform policy](../../tools/development/platform-support.json) for new work. Record target changes and actual acceptance separately in the [lifecycle record](../../docs/development/features/platform-lifecycle/design.md).
 
 [Downstream CMTS configuration wizard](features/downstream-cmts-wizard/design.md)
+
+[Downstream Channel Estimation Designer](features/ds-channel-designer/design.md)

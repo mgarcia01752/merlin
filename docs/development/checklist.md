@@ -4750,3 +4750,65 @@ The reviewed source/API plan does not establish implementation acceptance.
   draft preservation and Save/Open in both directions. The downstream CMTS
   portion is tracked by [DS-CMTS-WIZ-01](#task-ds-cmts-wiz-01).
   Evidence: [editor inventory and rollout](features/configuration-grids/design.md#frequency-allocation-units).
+
+## Downstream channel estimation designer
+
+<a id="task-ds-ced-a"></a>
+- [x] **DS-CED-A** Define the source, model and API contract.
+  Requirements: [REQ-DS-CED-01](../requirements.md#req-ds-ced-01).
+  Architecture: [downstream designer](../architecture.md#downstream-channel-estimation-designer).
+  Dependencies: none.
+  Implementation: [owner](../../docs/development/features/ds-channel-designer/design.md).
+  Tests: [verification owner](../../docs/development/features/ds-channel-designer/design.md).
+  Acceptance: Reconcile source owners, limits, pinned DS echo rows and independent acceptance gates.
+  Evidence: [delivery record](features/ds-channel-designer/design.md#planning-evidence).
+
+<a id="task-ds-ced-b"></a>
+- [ ] **DS-CED-B** Implement bounded Rust response design.
+  Requirements: [REQ-DS-CED-01](../requirements.md#req-ds-ced-01).
+  Architecture: [downstream designer](../architecture.md#downstream-channel-estimation-designer).
+  Dependencies: [DS-CED-A](#task-ds-ced-a).
+  Implementation: [owner](../../crates/ofdm/src/api/channel.rs).
+  Tests: [verification owner](../../crates/ofdm/tests/channel_filter.rs).
+  Acceptance: Verify independent vectors, source association, continuous FIR, limits, examples and generated Rust docs.
+  Evidence: [delivery record](features/ds-channel-designer/design.md#planning-evidence).
+
+<a id="task-ds-ced-c"></a>
+- [ ] **DS-CED-C** Expose the native Python companion.
+  Requirements: [REQ-DS-CED-01](../requirements.md#req-ds-ced-01).
+  Architecture: [downstream designer](../architecture.md#downstream-channel-estimation-designer).
+  Dependencies: [DS-CED-B](#task-ds-ced-b).
+  Implementation: [owner](../../bindings/python/src/channel.rs).
+  Tests: [verification owner](../../bindings/python/tests/test_channel_configuration.py).
+  Acceptance: Verify wheel installation, parity, errors, examples, typing and API docs.
+  Evidence: [delivery record](features/ds-channel-designer/design.md#planning-evidence).
+
+<a id="task-ds-ced-d"></a>
+- [ ] **DS-CED-D** Integrate Qt and Workbench persistence.
+  Requirements: [REQ-DS-CED-01](../requirements.md#req-ds-ced-01).
+  Architecture: [downstream designer](../architecture.md#downstream-channel-estimation-designer).
+  Dependencies: [DS-CED-C](#task-ds-ced-c).
+  Implementation: [owner](../../apps/qt/qml/downstream/channel/ChannelFilterDialog.qml).
+  Tests: [verification owner](../../crates/pnm-input/tests/workbench.rs).
+  Acceptance: Inspect native plots, atomic Apply/Cancel, Save/Open, old projects and explicit MCE consent.
+  Evidence: [delivery record](features/ds-channel-designer/design.md#planning-evidence).
+
+<a id="task-ds-ced-e"></a>
+- [ ] **DS-CED-E** Verify receiver compensation and actual decoding.
+  Requirements: [REQ-DS-CED-01](../requirements.md#req-ds-ced-01).
+  Architecture: [downstream designer](../architecture.md#downstream-channel-estimation-designer).
+  Dependencies: [DS-CED-D](#task-ds-ced-d).
+  Implementation: [owner](../../crates/ofdm/src/api/full_loop.rs).
+  Tests: [verification owner](../../crates/ofdm/tests/mce.rs).
+  Acceptance: Compare applied, estimated and residual responses and real waveform/FEC results, preserving receiver independence.
+  Evidence: [delivery record](features/ds-channel-designer/design.md#planning-evidence).
+
+<a id="task-ds-ced-f"></a>
+- [ ] **DS-CED-F** Validate the release-independent delivery.
+  Requirements: [REQ-DS-CED-01](../requirements.md#req-ds-ced-01).
+  Architecture: [downstream designer](../architecture.md#downstream-channel-estimation-designer).
+  Dependencies: [DS-CED-E](#task-ds-ced-e).
+  Implementation: [owner](../../docs/development/features/ds-channel-designer/design.md).
+  Tests: [verification owner](../../tools/validation/sw_qa.py).
+  Acceptance: Execute applicable SW-QA, regressions and ARC range validation and verify milestone commits.
+  Evidence: [delivery record](features/ds-channel-designer/design.md#planning-evidence).
