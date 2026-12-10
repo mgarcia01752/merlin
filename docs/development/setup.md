@@ -35,6 +35,22 @@ The exact package list lives in scripts/install-development.sh.
 | GUI tests and packaging | Xvfb, Xauth, X11 utilities, desktop-file validation, dpkg tools |
 | Downloads/source | CA certificates, curl, Git and archive tools |
 
+### Local picker testing
+
+Development setup installs Ubuntu's Wine x64 runtime, `msiextract` (from
+`msitools`), Openbox and Xvfb for exercising a Windows Workbench on a private
+display. It also installs xdotool, D-Bus and Python AT-SPI for the Linux
+picker test. Setup only provisions the tools. To check an existing development
+installation, run `./install.sh --development --check`.
+
+Verify a downloaded Windows x64 MSI against the release checksums, extract it
+with `msiextract -C <empty-directory> <package.msi>`, and launch the extracted
+`MERLIN/merlin-qt.exe` with `wine` in your desktop session. Keep the adjacent
+DLLs, plugins and examples together. Open **Configure WorkBench → Open Existing**,
+cancel, then select **File → Open** and verify both direction folders appear.
+For automated Linux testing, see the [GTK picker command and native Windows
+acceptance checks](features/workbench-examples/design.md#windows-native-open-regression).
+
 The Qt/XCB list follows the [Qt Linux requirements](https://doc.qt.io/qt-6.8/linux-requirements.html).
 Qt archives include qtbase, qtdeclarative (Quick/Controls/Dialogs), qtshadertools,
 qtsvg, qttools and ICU. The pinned aqtinstall 3.3.0 runs only in the development

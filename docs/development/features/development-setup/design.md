@@ -62,6 +62,17 @@ Pinned cached Git source identity matches the manifest. No apt install or fresh
 Rust/Qt provisioning was executed. Pristine setup on all three Ubuntu versions
 remains DEV-03 and is not claimed by these checks.
 
+### DEV-01 local picker prerequisites
+
+[DEV-01](../../checklist.md#task-dev-01) provisions the tools in the [local picker guide](../../setup.md#local-picker-testing).
+On 2026-12-10, APT resolved the picker package set with `--no-install-recommends`
+in clean Ubuntu 24.04 and 26.04 amd64 containers (Wine 9.0 and 10.0 respectively).
+
+Executed: `local/qa/bin/python -m unittest discover -s tools/development/tests -p test_setup.py` — exit 0 — seven installer tests passed, including package reporting in both safe modes.
+
+Full host provisioning remains
+tracked under [DEV-03](../../checklist.md#task-dev-03).
+
 ## DEV-01 correction: VM display and standalone launch references
 
 The XCB development launcher must discover `DISPLAY` when absent, including

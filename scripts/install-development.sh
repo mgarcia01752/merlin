@@ -79,6 +79,8 @@ PACKAGES=(
   libgtk-3-dev libglib2.0-dev libb2-dev libdbus-1-dev libfontconfig1-dev libfreetype-dev
   wget file xz-utils unzip zip zstd python3 python3-venv python3-pip python3-pil
   python3-gi gir1.2-gtk-3.0 shellcheck xvfb xauth x11-utils xwayland desktop-file-utils fonts-dejavu-core
+  # Exercise the Windows x64 MSI payload and the native GTK picker on a private display.
+  wine wine64 msitools openbox xdotool python3-pyatspi dbus-daemon
 )
 MISSING_PACKAGES=()
 for package in "${PACKAGES[@]}"; do

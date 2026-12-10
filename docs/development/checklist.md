@@ -3070,6 +3070,12 @@ Local development scope only; existing push/release and security gates stay inta
 
   Requirements: [DEV-01](../requirements.md#ds-dev-01).
 
+  Dependencies: none.
+  Implementation: [Ubuntu installer](../../scripts/install-development.sh) and [developer instructions](setup.md#local-picker-testing).
+  Tests: [setup package and safe-mode regression](../../tools/development/tests/test_setup.py).
+  Acceptance: Install missing picker prerequisites on supported Ubuntu x64 hosts. Check and dry-run identify missing packages without starting Wine or installing software.
+  Evidence: [package resolution and installer tests](features/development-setup/design.md#dev-01-local-picker-prerequisites).
+
   VM launch correction: [display and standalone references](features/development-setup/design.md#dev-01-correction-vm-display-and-standalone-launch-references).
 
 <a id="task-dev-02"></a>

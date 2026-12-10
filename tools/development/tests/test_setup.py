@@ -70,6 +70,19 @@ class SetupTests(unittest.TestCase):
         self.assertFalse((self.root / "local").exists())
         self.assertFalse((self.root / "forbidden").exists())
 
+    def test_picker_tools_are_required_in_both_safe_modes(self) -> None:
+        """Report missing picker packages without launching Wine or installing software."""
+        self.command("dpkg-query", 'case "${!#}" in wine|wine64|msitools|openbox|xdotool|python3-pyatspi|dbus-daemon) exit 1;; esac; printf "install ok installed"')
+        self.command("wine", f'touch "{self.root}/forbidden"; exit 99')
+        expected = {"wine", "wine64", "msitools", "openbox", "xdotool", "python3-pyatspi", "dbus-daemon"}
+        for mode, status in (("--check", 1), ("--dry-run", 0)):
+            with self.subTest(mode=mode):
+                result = self.run_setup("--development", mode)
+                self.assertEqual(result.returncode, status, result.stderr)
+                missing = next(line for line in result.stdout.splitlines() if line.startswith("Missing apt packages:"))
+                self.assertEqual(set(missing.partition(":")[2].split()), expected)
+        self.assertFalse((self.root / "forbidden").exists())
+
     def test_freetype_readiness_uses_the_installed_binary_package(self) -> None:
         """Admit installed Ubuntu FreeType headers and report a missing package by name."""
         for installed in (True, False):

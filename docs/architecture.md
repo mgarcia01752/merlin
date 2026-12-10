@@ -4270,6 +4270,8 @@ shared type; renaming it does not change serialized error categories.
 
 ## Lifecycle, validation and future interfaces
 
+The [Ubuntu development installer](../scripts/install-development.sh) provisions Wine x64 and the virtual-display tools used to exercise the Windows desktop package locally. Native Windows UI Automation and MSI lifecycle checks remain release gates. [DEV-01](requirements.md#ds-dev-01) · [Checklist](development/checklist.md#task-dev-01).
+
 Local guarded validation selects the checkout’s development Python for tooling and subprocesses. On a clean runner it validates the ambient interpreter against the same platform policy. [QA-02](requirements.md#ds-qa-02).
 
 Freeze numerology, layout and profile before each run. Carry partial codewords,
