@@ -13,6 +13,7 @@ ColumnLayout {
     required property var values
     required property string title
     property bool overrides: false
+    property var patternChoices: () => []
     property var modulations: []
     signal edited(var records)
     signal editing()
@@ -20,6 +21,10 @@ ColumnLayout {
     function replace(index, key, value) {
         const rows = values.slice()
         rows[index] = Object.assign({}, rows[index], {[key]: value})
+        if (key === "modulation") {
+            if (value === "zero") rows[index].pilot_pattern = 0
+            else if (rows[index].pilot_pattern === 0) rows[index].pilot_pattern = null
+        }
         edited(rows)
     }
     RowLayout {
@@ -51,9 +56,10 @@ ColumnLayout {
             ComboBox { visible: bands.overrides; model: bands.modulations || []; Accessible.name: "Modulation"
                 currentIndex: model.indexOf(record.row?.modulation)
                 onActivated: bands.replace(record.index,"modulation",currentText) }
-            TextField { visible: bands.overrides; Layout.preferredWidth: 50; Accessible.name: "Pilot pattern"
-                placeholderText: "Pilot"; text: String(record.row?.pilot_pattern ?? "")
-                onTextEdited: bands.replace(record.index,"pilot_pattern",text.trim() === "" ? null : Number(text)) }
+            ComboBox { visible: bands.overrides; Layout.preferredWidth: 80; Accessible.name: "Pilot pattern"
+                model: bands.patternChoices(record.row)
+                currentIndex: model.indexOf(record.row?.pilot_pattern)
+                onActivated: bands.replace(record.index,"pilot_pattern",model[currentIndex]) }
             WorkbenchActionButton { theme: bands.theme; text: "Remove"; onClicked: {
                 const rows = bands.values.slice(); rows.splice(record.index,1); bands.edited(rows)
             } }

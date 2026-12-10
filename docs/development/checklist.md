@@ -4911,15 +4911,14 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [enhancement record](features/upstream-cmts-wizard/design.md#regional-channel-and-review-enhancements), [regional geometry validation](features/upstream-cmts-wizard/design.md#regional-geometry-validation).
 
 <a id="task-usw-enh-c"></a>
-- [ ] **USW-ENH-C** Project pilot patterns and synthetic grant summaries.
+- [x] **USW-ENH-C** Project pilot patterns and synthetic grant summaries.
   Requirements: [REQ-US-CMTS-WIZARD](../requirements.md#req-us-cmts-wizard).
   Architecture: [regional planning](../architecture.md#regional-upstream-wizard-planning).
   Dependencies: [USW-ENH-B](#task-usw-enh-b).
   Implementation: [owner](../../apps/qt/qml/upstream/UpstreamCmtsWizard.qml).
   Tests: [verification](../../apps/qt/tests/tst_upstream_wizard.qml).
   Acceptance: Inspect configured pilot cells and whole grant counts.
-  Status: Pending acceptance.
-  Evidence: [enhancement record](features/upstream-cmts-wizard/design.md#regional-channel-and-review-enhancements).
+  Evidence: [enhancement record](features/upstream-cmts-wizard/design.md#regional-channel-and-review-enhancements), [validation evidence](features/upstream-cmts-wizard/design.md#pilot-and-grant-validation).
 
 <a id="task-usw-enh-d"></a>
 - [ ] **USW-ENH-D** Render checked configuration and performance.

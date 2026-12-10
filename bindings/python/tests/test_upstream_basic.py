@@ -33,6 +33,15 @@ def changed(document: dict[str, JsonValue], patch: list[dict[str, JsonValue]]) -
 
 class BasicOfdmaTests(unittest.TestCase):
     """Verify Basic upstream recipes preserve admitted profiles and original engineering inputs."""
+    def test_pilot_inventory(self) -> None:
+        """Verify the ordinary, boosted and zero-loaded pilot families at both spacings."""
+        for spacing, normal, boosted in ((25, 8, 12), (50, 1, 5)):
+            self.assertFalse(upstream.BasicOfdmaConfiguration.pilot_family(spacing, 2, normal))
+            self.assertTrue(upstream.BasicOfdmaConfiguration.pilot_family(spacing, 2, boosted))
+            self.assertIsNone(upstream.BasicOfdmaConfiguration.pilot_family(spacing, 0, 0))
+            with self.assertRaises(upstream.ApiError):
+                upstream.BasicOfdmaConfiguration.pilot_family(spacing, 0, normal)
+
     def test_regional_channel_defaults(self) -> None:
         """Both native numerologies fit the widest complete slots inside each split."""
         for region, width in (("low_split", 36_800_000), ("mid_split", 79_600_000), ("high_split", 94_800_000)):

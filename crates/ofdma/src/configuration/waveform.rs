@@ -79,7 +79,7 @@ impl Numerology {
     ///
     /// A zero-loaded slot has no pilot family. Ordinary patterns are
     /// specified by PHY I20 §§7.4.16 and 8.2.3 across the whole channel.
-    pub(crate) fn pilot_family(
+    pub fn pilot_family(
         self,
         loading: merlin_dsp::types::qam::BitsPerSymbol,
         pattern: u8,

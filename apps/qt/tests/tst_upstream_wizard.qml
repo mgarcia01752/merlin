@@ -36,6 +36,22 @@ Pane {
         name: "UpstreamCmtsNavigation"
         when: windowShown
         function action(name) { return findChild(wizard.footer, name) }
+        function test_pattern_choices_preserve_other_profiles() {
+            wizard.openChecked()
+            tryCompare(wizard, "opened", true)
+            wizard.patternCatalog = [{spacing:50,values:[
+                {pattern:1,boosted:false},{pattern:4,boosted:false},{pattern:7,boosted:true}]}]
+            wizard.recipe = {channel:{subcarrier_spacing_khz:50},iuc_profiles:[
+                {iuc:5,default_modulation:"16qam",default_pilot_pattern:1},
+                {iuc:13,default_modulation:"qpsk",default_pilot_pattern:4}],
+                simulation:{selected_iuc:13}}
+            const first = wizard.recipe.iuc_profiles[0]
+            compare(wizard.choicesFor(first,"default_modulation","default_pilot_pattern"),[1,4])
+            first.default_modulation = "zero"
+            compare(wizard.choicesFor(first,"default_modulation","default_pilot_pattern"),[0])
+            compare(wizard.recipe.simulation.selected_iuc,13)
+            wizard.close()
+        }
         function test_navigation() {
             verify(wizard.openChecked())
             tryCompare(wizard, "opened", true)

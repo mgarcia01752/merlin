@@ -66,6 +66,16 @@ impl PyBasic {
         Ok((first, end))
     }
 
+    /// Returns the native pilot family for an admitted loading and pattern pair.
+    ///
+    /// True denotes boosted pilots. A zero-loaded minislot has no pilot family.
+    #[staticmethod]
+    fn pilot_family(spacing_khz: u32, loading: u8, pattern: u8) -> PyResult<Option<bool>> {
+        super::configuration::mode(spacing_khz)?
+            .pilot_family(loading, pattern)
+            .map_err(error)
+    }
+
     /// Copies the admitted Basic input without canonicalization.
     /// # Returns
     /// Owned Python bytes, including the original formatting.

@@ -114,3 +114,13 @@ Executed: `scripts/cargo-local.sh test -p docsis-ofdma --locked --lib region_def
 Executed: `scripts/cargo-local.sh test --locked -p docsis-ofdma --test basic_geometry --test basic_configuration --test grant_plan` — exit 0 — verified legacy sources, RF holes, independent capacity and native admission.
 
 Executed: `apps/qt/tests/upstream_wizard_review.py` — exit 0 — verified High-Split wizard creation, invalid timing rejection, Save and fresh-process Open at both spacings on an isolated 1600×900 X11 display. IUC 13 recovered 77,880 meaningful bits at 25 kHz and 37,248 at 50 kHz with zero bit errors. The 25 kHz run used 150% scaling. Native reports and PNGs are under `docs/development/local/upstream-cmts-wizard/region-private-{25,50}/`.
+
+### Pilot and grant validation
+
+[USW-ENH-C](../../checklist.md#task-usw-enh-c)
+
+The profile picker filters the native numerology inventory by other nonzero assignments in the channel. Zero loading requires pattern 0. The configured preview retains original resource coordinates and the last successful Check. Grant counts, frames, codewords and payload capacity are taken from the scheduled plan.
+
+Executed: `qmltestrunner -input apps/qt/tests/tst_upstream_wizard.qml` — exit 0 — verified cross-profile pilot choices, zero loading, scheduled IUC isolation and navigation.
+
+Executed: `scripts/cargo-local.sh test -p docsis-ofdma --test basic_configuration --locked partial_grants_invalid_families_and_holes_remain_distinct` — exit 0 — verified native family and physical-hole rejection at both spacings.

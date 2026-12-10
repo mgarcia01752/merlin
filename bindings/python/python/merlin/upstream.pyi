@@ -8,6 +8,8 @@ from .common import ErrorCode as ErrorCode, RunControl as CommonRunControl
 from .common import RetainedFootprint, SpectrumWindow
 from .types import (
     BasebandFrequencyHz,
+    PilotPatternId,
+    BitsPerCell,
     ChannelBandwidthHz,
     ConfiguredResponseSnapshot,
     ConfiguredRxmerSnapshot,
@@ -66,6 +68,10 @@ class BasicProfileInspection:
     def to_json(self) -> str: ...
 
 class BasicOfdmaConfiguration:
+    @staticmethod
+    def pilot_family(spacing_khz: OfdmaSpacingKhz, loading: BitsPerCell, pattern: PilotPatternId) -> bool | None:
+        """Return the boosted family bit or None for a zero-loaded minislot."""
+        ...
     @staticmethod
     def default_channel(region: OperatingRegion, spacing_khz: OfdmaSpacingKhz) -> tuple[CarrierFrequencyHz, CarrierFrequencyHz]:
         """Return the first included and exclusive upper carrier-center bounds in Hz."""

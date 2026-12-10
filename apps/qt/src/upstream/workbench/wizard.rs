@@ -73,6 +73,22 @@ fn prepare(
     })
 }
 
+/// Projects the PHY inventory and its channel-wide pilot family for both spacings.
+fn pilot_catalog() -> [Value; 2] {
+    use merlin::upstream::ucd::ProfileGroup;
+    [Numerology::Khz25, Numerology::Khz50].map(|mode| {
+        let inventory = match mode {
+            Numerology::Khz25 => ProfileGroup::PILOTS_25_KHZ,
+            Numerology::Khz50 => ProfileGroup::PILOTS_50_KHZ,
+        };
+        const QPSK_BITS_PER_CELL: u8 = 2;
+        let values: Vec<_> = inventory.map(|pattern| {
+            json!({"pattern":pattern,"boosted":mode.pilot_family(QPSK_BITS_PER_CELL,pattern).ok().flatten()})
+        }).collect();
+        json!({"spacing":mode.spacing_hz()/1000,"values":values})
+    })
+}
+
 /// Projects the public regional defaults for the two supported channel spacings.
 fn region_catalog() -> [Value; 3] {
     use Numerology::{Khz25, Khz50};
@@ -133,6 +149,7 @@ impl Model {
                     "template": include_str!("../../../../../examples/cli/upstream/basic-uniform-50khz.json"),
                     "template25": include_str!("../../../../../examples/cli/upstream/basic-mixed-25khz.json"),
                     "regions": region_catalog(),
+                    "patterns": pilot_catalog(),
                     "catalog": serde_json::from_str::<Value>(include_str!("../../../../../schemas/ofdma-v1.schema.json"))
                         .map_err(|error| error.to_string())?["$defs"]})),
                 Err(reason) => Ok(json!({"identity": identity,"read_only":reason})),

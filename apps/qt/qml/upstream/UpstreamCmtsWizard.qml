@@ -24,6 +24,26 @@ WorkbenchDialog {
     property string templateSource: ""
     property string template25: ""
     property var regions: []
+    property var patternCatalog: []
+    readonly property var pilotInventory: patternCatalog.find(entry => entry.spacing === recipe?.channel?.subcarrier_spacing_khz)?.values || []
+    function choicesFor(owner, modulationKey, patternKey) {
+        if (!recipe || !owner || owner[modulationKey] === "zero") return [0]
+        const families = []
+        function include(row, key) {
+            if ((row === owner && key === patternKey) || !row) return
+            const item = pilotInventory.find(entry => entry.pattern === row[key])
+            if (item) families.push(item.boosted)
+        }
+        for (const profile of recipe.iuc_profiles) {
+            include(profile, "default_pilot_pattern")
+            for (const row of profile.frequency_overrides || []) include(row, "pilot_pattern")
+        }
+        return pilotInventory.filter(item => families.every(family => family === item.boosted)).map(item => item.pattern)
+    }
+    function configuredSelection() {
+        return {iuc: recipe.iuc_profiles[profileIndex].iuc, pilot:{mode:"configured",
+            frame_index:0,first_symbol:0,symbol_count:0,first_carrier:0,carrier_count:0}}
+    }
     property bool widthEdited: false
     property bool autoPlacement: true
     property bool profilesEdited: false
@@ -91,7 +111,7 @@ WorkbenchDialog {
     function check(selection) {
         if (pending) return false
         const text = dirty ? JSON.stringify(recipe) : checkedSource
-        const result = call("check", text, selection || {iuc: recipe.iuc_profiles[profileIndex].iuc})
+        const result = call("check", text, selection || configuredSelection())
         if (result.error) { report(result.error); return false }
         submitted = text
         pending = true
@@ -134,7 +154,7 @@ WorkbenchDialog {
         const start = call("open")
         readOnlyReason = start.error || start.read_only || ""
         identity = start.identity || ""; original = start.existing || ""; templateSource = start.template || ""; template25 = start.template25 || ""; catalog = start.catalog || ({})
-        regions = start.regions || []
+        patternCatalog = start.patterns || []; regions = start.regions || []
         if (!readOnlyReason) { if (original) loadSource(original); else newSource() }
     }
     onClosed: { call("close"); pending = false; advanceAfterCheck = false; recipe = null; projection.clear(); original = ""; checkedSource = ""; templateSource = ""; template25 = ""; catalog = ({}) }
@@ -180,7 +200,17 @@ WorkbenchDialog {
         ComboBox {
             model: choice.values || []
             currentIndex: model.indexOf(choice.owner?.[choice.keyName] ?? choice.fallback)
-            onActivated: wizard.setField(choice.owner, choice.keyName, model[currentIndex])
+            onActivated: {
+                const value = model[currentIndex]
+                if (choice.keyName === "default_modulation") {
+                    if (value === "zero") choice.owner.default_pilot_pattern = 0
+                    else if (choice.owner.default_pilot_pattern === 0) {
+                        choice.owner.default_modulation = value
+                        choice.owner.default_pilot_pattern = wizard.choicesFor(choice.owner,choice.keyName,"default_pilot_pattern")[0] ?? null
+                    }
+                }
+                wizard.replaceRecords(choice.owner,choice.keyName,value)
+            }
         }
     }
     contentItem: ColumnLayout {
@@ -284,27 +314,37 @@ WorkbenchDialog {
                     width: profileScroll.availableWidth
                 RowLayout {
                     ComboBox { model: wizard.recipe?.iuc_profiles.map(p => "IUC "+p.iuc) || []; currentIndex: wizard.profileIndex
-                        onActivated: wizard.profileIndex = currentIndex }
+                        onActivated: { wizard.profileIndex = currentIndex; if (!wizard.dirty) wizard.check() } }
                     ButtonAction { text: "Add IUC"; enabled: (wizard.recipe?.iuc_profiles.length || 0) < (wizard.catalog.iuc?.enum.length || 0); onClicked: {
                         const rows = wizard.recipe.iuc_profiles.slice()
                         const nextId = wizard.catalog.iuc.enum.find(value => !rows.some(row => row.iuc === value))
                         if (nextId === undefined) return
                         rows.push(Object.assign({},rows[wizard.profileIndex],{iuc:nextId}))
                         wizard.recipe = Object.assign({},wizard.recipe,{iuc_profiles:rows})
-                        wizard.profileIndex = rows.length-1; wizard.dirty=true
+                        wizard.profileIndex = rows.length-1; wizard.profilesEdited = true; wizard.dirty=true
                     } }
                     ButtonAction { text: "Remove IUC"; enabled: (wizard.recipe?.iuc_profiles.length || 0)>1; onClicked: {
                         const rows=wizard.recipe.iuc_profiles.slice(); rows.splice(wizard.profileIndex,1)
-                        wizard.profileIndex=0; wizard.recipe=Object.assign({},wizard.recipe,{iuc_profiles:rows}); wizard.dirty=true
+                        wizard.profileIndex=0; wizard.recipe=Object.assign({},wizard.recipe,{iuc_profiles:rows}); wizard.profilesEdited = true; wizard.dirty=true
                     } }
                 }
                 Choice { values: wizard.catalog.iuc?.enum; unit: ""; parameter: "Advertised IUC"; parameterHelp: "Burst profile advertised by the CMTS."; owner: wizard.recipe?.iuc_profiles[wizard.profileIndex]; keyName: "iuc" }
                 Choice { values: wizard.catalog.modulation?.enum; unit: ""; parameter: "Default modulation"; parameterHelp: "Default modulation for data minislots of this IUC."; owner: wizard.recipe?.iuc_profiles[wizard.profileIndex]; keyName: "default_modulation" }
-                Field { parameter: "Pilot pattern"; parameterHelp: "DOCSIS pilot pattern identifier for this profile and numerology."; owner: wizard.recipe?.iuc_profiles[wizard.profileIndex]; keyName: "default_pilot_pattern" }
+                Choice { values: wizard.choicesFor(owner,"default_modulation","default_pilot_pattern"); parameter: "Pilot pattern"; parameterHelp: "DOCSIS pilot pattern identifier for this profile and numerology."; owner: wizard.recipe?.iuc_profiles[wizard.profileIndex]; keyName: "default_pilot_pattern" }
                 WizardBands { theme: wizard.theme; title: "Minislot overrides"; values: wizard.recipe?.iuc_profiles[wizard.profileIndex]?.frequency_overrides || []
-                    overrides: true; modulations: wizard.catalog.modulation?.enum || []
+                    patternChoices: row => wizard.choicesFor(row,"modulation","pilot_pattern"); overrides: true; modulations: wizard.catalog.modulation?.enum || []
                     onEditing: wizard.dirty = true
                     onEdited: rows => wizard.replaceRecords(wizard.recipe?.iuc_profiles[wizard.profileIndex], "frequency_overrides", rows) }
+                Label { text: wizard.checked?.pilot_detail ? "Checked representative minislot · IUC " + wizard.checked.viewed_iuc + " · " + wizard.checked.profile.spacing_hz / 1000 + " kHz" +
+                    " · Pattern " + (wizard.checked.pilot_detail.cells[0]?.detail?.pilot_pattern ?? "unavailable") : "Check the profile to view its configured pilot pattern."; color: wizard.theme.text; wrapMode: Text.Wrap; Layout.fillWidth: true }
+                PilotMinislotChart { theme: wizard.theme; visible: !!grid; grid: wizard.checked?.pilot_detail || null
+                    Layout.fillWidth: true; Layout.preferredHeight: 210 }
+                Flow { Layout.fillWidth: true; spacing: 12
+                    ResourceRolePalette { id: pilotColors; theme: wizard.theme }
+                    Repeater { model: ["data","known_pilot","complementary","zero_loaded","excluded","unused"]
+                        Label { required property string modelData; text: "■ " + modelData.replace("_"," "); color: pilotColors.colors[modelData] }
+                    }
+                }
                 Item { Layout.fillHeight: true }
             }
             }
@@ -331,7 +371,14 @@ WorkbenchDialog {
                 }
                 Choice { values: wizard.recipe?.iuc_profiles.map(row => row.iuc); unit: ""; parameter: "Scheduled IUC"; parameterHelp: "Assigned burst profile used by this simulated CM."; owner: wizard.recipe?.simulation; keyName: "selected_iuc" }
                 Field { parameter: "Frames per synthetic grant"; parameterHelp: "OFDMA frames covered by each simulator-generated grant."; owner: wizard.recipe?.simulation; keyName: "frames"; fallback: wizard.checked?.frames ?? "" }
-                Field { parameter: "Synthetic grants"; parameterHelp: "Number of grants in the synthetic schedule."; owner: wizard.recipe?.simulation; keyName: "grants"; fallback: wizard.checked?.repetitions ?? "" }
+                Field { parameter: "Number of grants"; parameterHelp: "Number of simulator-generated grants for the single scheduled IUC."; owner: wizard.recipe?.simulation; keyName: "grants"; fallback: wizard.checked?.repetitions ?? "" }
+                Label { Layout.fillWidth: true; wrapMode: Text.Wrap; color: wizard.theme.text
+                    text: wizard.checked?.schedule?.plan ? qsTr("Checked schedule · IUC %1 · %2 grants × %3 frames · %4 total frames")
+                        .arg(wizard.checked.selected_iuc).arg(wizard.checked.schedule.plan.grants)
+                        .arg(wizard.checked.frames).arg(wizard.checked.schedule.plan.frames) : "Grant schedule unavailable" }
+                Label { Layout.fillWidth: true; wrapMode: Text.Wrap; color: wizard.theme.muted
+                    text: wizard.checked?.schedule?.plan ? qsTr("%1 planned LDPC words · %2 meaningful bits of capacity")
+                        .arg(wizard.checked.schedule.plan.codewords).arg(wizard.checked.schedule.plan.capacity_bits) : "" }
                 Item { Layout.fillHeight: true }
             }
             ColumnLayout {
