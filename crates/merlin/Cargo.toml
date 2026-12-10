@@ -27,3 +27,7 @@ missing_docs = "deny"
 [[example]]
 name = "upstream_session"
 required-features = ["upstream"]
+
+[[example]]
+name = "channel_estimation_design"
+required-features = ["downstream"]

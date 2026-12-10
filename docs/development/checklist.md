@@ -4764,14 +4764,14 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [delivery record](features/ds-channel-designer/design.md#planning-evidence).
 
 <a id="task-ds-ced-b"></a>
-- [ ] **DS-CED-B** Implement bounded Rust response design.
+- [x] **DS-CED-B** Implement bounded Rust response design.
   Requirements: [REQ-DS-CED-01](../requirements.md#req-ds-ced-01).
   Architecture: [downstream designer](../architecture.md#downstream-channel-estimation-designer).
   Dependencies: [DS-CED-A](#task-ds-ced-a).
-  Implementation: [owner](../../crates/ofdm/src/api/channel.rs).
-  Tests: [verification owner](../../crates/ofdm/tests/channel_filter.rs).
+  Implementation: [owner](../../crates/ofdm/src/api/channel/design.rs).
+  Tests: [verification owner](../../crates/ofdm/tests/channel_design.rs).
   Acceptance: Verify independent vectors, source association, continuous FIR, limits, examples and generated Rust docs.
-  Evidence: [delivery record](features/ds-channel-designer/design.md#planning-evidence).
+  Evidence: [planning](features/ds-channel-designer/design.md#planning-evidence) and [numerical validation](features/ds-channel-designer/design.md#rust-response-design-evidence).
 
 <a id="task-ds-ced-c"></a>
 - [ ] **DS-CED-C** Expose the native Python companion.

@@ -7,6 +7,7 @@ use crate::{
     profile::candidate::CapturedProfile,
     scenario::{ChannelFrame, RxMerFrame, SourceProvenance},
     signal_processing::channel::{
+        designer::ChannelDesignBaseline,
         filter::ChannelFilterSettings,
         impairments::{ChannelImpairments, NoiseModel},
     },
@@ -108,6 +109,12 @@ pub(in crate::api) fn response(value: &mut ChannelFrame) {
 /// Unit without fitting or applying a filter.
 pub(in crate::api) fn filter(value: &mut ChannelFilterSettings) {
     match value {
+        ChannelFilterSettings::Designed { recipe } => {
+            vector(&mut recipe.echoes);
+            if let ChannelDesignBaseline::Capture { decoded_sha256, .. } = &mut recipe.baseline {
+                text(decoded_sha256);
+            }
+        }
         ChannelFilterSettings::Diagonal => {}
         ChannelFilterSettings::Echoes { paths } => vector(paths),
         ChannelFilterSettings::CapturedFir {

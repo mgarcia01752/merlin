@@ -10,6 +10,11 @@ use serde::{Deserialize, Serialize};
 
 pub use crate::signal_processing::channel::{
     additional_loss::{AdditionalLoss, CableModel, LengthUnit},
+    designer::{
+        ChannelDesignBaseline, ChannelDesignRequest, ChannelPathPlan, DesignPath, EchoPreset,
+        EchoPresetDescription, IndependentEcho, ReflectionCoefficient, ReflectionTunnel,
+        CHANNEL_DESIGN_VERSION, COAX_REFERENCE_OHMS,
+    },
     filter::{ChannelFilterSettings, EchoPath, FilterDiagnostics},
     power::PowerConditioning,
 };

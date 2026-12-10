@@ -56,6 +56,10 @@ pub(super) fn options_children(options: &Options) -> Result<RetainedResources, S
         count::append(&mut total, count::vector_storage(ids)?)?;
     }
     match channel_filter {
+        ChannelFilterSettings::Designed { recipe } => {
+            let footprint = recipe.retained_footprint().map_err(|e| e.to_string())?;
+            count::append(&mut total, count::public_children(footprint, 0)?)?;
+        }
         ChannelFilterSettings::Diagonal => {}
         ChannelFilterSettings::Echoes { paths } => {
             count::append(&mut total, count::vector_storage(paths)?)?;

@@ -53,3 +53,13 @@ Binary synthetic PNM export is deferred until a compatible encoder and independe
 Executed: `pdftotext -f 37 -l 37 -layout CM-SP-PHYv3.1-I20-230419.pdf` — exit 0 — verified all seven downstream bounds before the upstream section. Sample choices, phase, and fit policy are engineering decisions.
 
 Executed: `python3 tools/validation/integration_traceability.py` — exit 0 — canonical integration routes passed. This receipt covers planning only.
+
+## Rust response design evidence
+
+[DS-CED-B](../../checklist.md#task-ds-ced-b) implements [immutable downstream API snapshots](../../../../crates/ofdm/src/api/channel/design.rs) over the [physical path model](../../../../crates/ofdm/src/signal_processing/channel/designer/mod.rs). The original decoded capture digest and frequency grid bind the request. The receiver's active-bin inverse floor rejects a realized null. On the available grid the delay readout is the adjacent-bin phase slope at its right endpoint. Capture fit limits govern fitting the quantized discrete target. The preview also reports the total voltage error relative to the original fractional delays after accounting for explicit causal shift.
+
+Executed: `scripts/cargo-local.sh test -p docsis-ofdm-fec --locked --features high-level-api --test channel_design --test channel_filter --test channel_composition` — exit 0 — 11 tests passed. Independent checks cover a 5 µs cavity round trip, signed voltage taps 1.44, −0.0576 and 0.002304, the 7 source categories, sample rounding, an analytical two-path group delay, exact-null rejection, measured gaps, continuous convolution and recovered payloads.
+
+Executed: `scripts/cargo-local.sh run --locked -p merlin --example channel_estimation_design --features downstream` — exit 0 — the downstream facade example produced 103 taps, unit direct voltage and maximum complex error 6.516e−15.
+
+Executed: `scripts/cargo-local.sh doc --locked -p docsis-ofdm-fec --features high-level-api --no-deps` — exit 0 — generated public Rust API documentation.

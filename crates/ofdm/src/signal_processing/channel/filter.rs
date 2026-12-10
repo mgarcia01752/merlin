@@ -29,6 +29,10 @@ pub struct EchoPath {
 pub enum ChannelFilterSettings {
     #[default]
     Diagonal,
+    /// A validated, grid-bound physical design, retained in saved Workbench filter settings.
+    Designed {
+        recipe: Box<super::designer::ChannelDesignRequest>,
+    },
     /// Synthetic paths; shared composition permits preceding diagonal loss.
     Echoes { paths: Vec<EchoPath> },
     /// Explicit unity extension of excluded bins, causal shift and hard truncation.
@@ -72,6 +76,9 @@ impl ChannelFilterSettings {
     /// Rejects excessive taps/delays, invalid gains/tolerances or absent direct path.
     pub fn validate(&self) -> Result<(), SimulationError> {
         match self {
+            Self::Designed { recipe } => {
+                recipe.paths()?;
+            }
             Self::Diagonal => {}
             Self::Echoes { paths } => {
                 if paths.is_empty() || paths.len() > MAX_ECHO_PATHS || paths[0].delay_samples != 0 {
@@ -143,6 +150,9 @@ impl ChannelFilterSettings {
                 "Channel filter requires the exact finite physical FFT grid and active mask.",
             ));
         }
+        if let Self::Designed { recipe } = self {
+            return recipe.prepare(spacing, response, active).map(Some);
+        }
         if matches!(self, Self::Diagonal) {
             return Ok(None);
         }
@@ -210,7 +220,7 @@ impl ChannelFilterSettings {
                     (1.0 - retained / total).max(0.0),
                 )
             }
-            Self::Diagonal => unreachable!(),
+            Self::Designed { .. } | Self::Diagonal => unreachable!(),
         };
         let mut impulse = vec![[0.0, 0.0]; size];
         impulse[..coefficients.len()].copy_from_slice(&coefficients);
@@ -448,6 +458,7 @@ impl RetainedPayload for ChannelFilterSettings {
     /// Complete passive child metadata, or None on checked arithmetic overflow.
     fn retained_children(&self) -> Option<RetainedFootprint> {
         match self {
+            Self::Designed { recipe } => recipe.retained_children(),
             Self::Diagonal => Some(RetainedFootprint::default()),
             Self::Echoes { paths } => {
                 merlin_api::retention_support::sum([paths.retained_children()])
