@@ -214,6 +214,9 @@ runtime, native installer lifecycles and remote publication remain unverified.
 
 ## Git and releases
 
+Work in the primary MERLIN checkout on `master`. Create or use a topic branch,
+scratch checkout or linked worktree only when the user explicitly requests it.
+
 Apply skills/git-workflow and skills/toolkit-release for these operations.
 Use tools/git/git-save.sh --commit-msg and tools/git/git-push.sh. Inspect all
 tracked/staged/untracked changes before writing a message. Format Feature:,
