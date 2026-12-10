@@ -121,3 +121,24 @@ Step 7 summarizes the common channel, PLC, timing, profile count and active prof
 | **File → Save** | Saves the editable wizard settings, profile IDs, span labels and other Workbench inputs so you can reopen the entire project. |
 
 [25 kHz mixed-profile review](../images/workbench/cmts-wizard-review-dark.png) · [50 kHz uniform-profile review](../images/workbench/cmts-wizard-review-light.png) · [DPD import and inspection](measurement-inputs/modulation-profile.md) · [Design and validation](../development/features/downstream-cmts-wizard/design.md)
+
+### Downstream designed channel transfer
+
+From **DS Channel Estimate → Channel Estimation Designer**, select Unity or
+the applied CM estimate, then choose an echo preset. Change echo delays (µs),
+relative voltage levels (dBc) or phases (degrees) in the table. The phase
+reference is complex baseband DC. The Reflection tunnel models two impedance
+steps. Advanced settings expose truncation, return loss with phase and captured
+FIR fit limits. The frequency and impulse plots use the current draft. Apply
+accepts it for the next run. Select the MCE checkbox to change receiver mode
+at the same time. Cancel discards all designer edits.
+
+The existing downstream receiver section persists `channel_filter.mode` as
+`designed` and `channel_filter.recipe` as a version-1 object. It contains
+the original physical `grid`, `baseline`, `preset`, ordered `echoes` and
+optional `tunnel`. A captured baseline binds the decoded SHA-256 and records
+the maximum delay, causal shift and both complex-error tolerances. The
+original measurement remains embedded and can be selected again after using
+unity. The preset name records the starting point. Rust derives the modified
+indicator from the current values. Existing diagonal, echo and captured-FIR
+projects retain their original modes. [Design and preset definitions](../development/features/ds-channel-designer/design.md)

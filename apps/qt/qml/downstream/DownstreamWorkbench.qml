@@ -631,7 +631,15 @@ Item {
         id: rxmerDialog; onContextHelpRequested:function(code){workbench.openHelp(code)}; runOptions:workbench.runState.accepted_options || null; theme: workbench.theme; backend: workbench.measurementBackend; settingsBackend: workbench.settingsBackend
         onMeasurementApplied: workbench.refreshMeasurements()
     }
+    property alias responseDesignerPopup: responseDesigner
+    ChannelEstimationDesigner {
+        id: responseDesigner
+        theme:workbench.theme; backend:workbench.runBackend
+        settingsBackend:workbench.settingsBackend; runState:workbench.runState
+        onConfigurationApplied: workbench.refreshMeasurements()
+    }
     ChannelResponseDialog {
+        onResponseDesignerRequested: responseDesigner.openChecked()
         id: responseDialog; theme: workbench.theme; backend: workbench.measurementBackend; settingsBackend: workbench.settingsBackend
         onMeasurementApplied: workbench.refreshMeasurements()
     }

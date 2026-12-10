@@ -38,6 +38,7 @@ WorkbenchDialog {
     function admitTextFields() {
         return presentation.reserveTextFields([intervalField, symbolField, toleranceField])
     }
+    signal responseDesignerRequested()
     signal measurementApplied()
     signal contextHelpRequested(string code)
     property alias designerPopup: designer
@@ -144,6 +145,8 @@ WorkbenchDialog {
                 ToolTip.delay: theme.tooltipDelayMs; ToolTip.visible: hovered || visualFocus
                 ToolTip.text: "Discard pending edits and restore this workbench’s last applied captures and options. Channel response may be flat / unity."
                 Accessible.description: ToolTip.text }
+            WorkbenchActionButton { theme: dialog.theme; visible: !dialog.rxmer; text: "Channel Estimation Designer"; objectName: "responseDesignOpen"
+                onClicked: dialog.responseDesignerRequested() }
             WorkbenchActionButton { theme: dialog.theme; objectName: "measurementClear"; text: dialog.rxmer ? "Clear" : "Flat / unity"; onClicked: dialog.setMetadata(backend.edit(dialog.rxmer, -1, 0)) }
             WorkbenchActionButton { theme: dialog.theme; visible: dialog.rxmer; text: "Remove"; enabled: dialog.draftSynchronized && !presentation.rejected && viewer.selectedIndex >= 0; onClicked: dialog.setMetadata(backend.edit(true, viewer.selectedIndex, 0)) }
             WorkbenchActionButton { theme: dialog.theme; visible: dialog.rxmer; text: "↑"; compact: true; Accessible.name: "Move capture earlier"; enabled: dialog.draftSynchronized && !presentation.rejected && viewer.selectedIndex > 0; onClicked: dialog.setMetadata(backend.edit(true, viewer.selectedIndex, -1)) }

@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[3]
 CASES = ("ideal", "ideal-light", "model", "measured", "measured-model", "no-run",
          "physical", "correction", "composite", "input-chooser", "output-chooser",
          "input-spectrum", "output-spectrum", "input-qam", "output-qam", "preview", "applied", "rejected",
-         "input-qam-light", "input-qam-zoom", "input-qam-pan", "input-qam-reset", "downstream", "downstream-qam", "output-qam-equalized", "output-qam-iuc11",
+         "input-qam-light", "input-qam-zoom", "input-qam-pan", "input-qam-reset", "downstream", "downstream-qam", "downstream-designer", "downstream-designer-light", "output-qam-equalized", "output-qam-iuc11",
          "output-qam-iuc12-25khz", "output-qam-iuc12-50khz")
 REVIEW_TIMEOUT_SECONDS = 120
 # Same short observation as the Rust full-width receiver parity test.

@@ -190,6 +190,7 @@ fn main() {
                     "qml/downstream/measurements/MeasurementInputDialog.qml",
                     "qml/downstream/measurements/RxmerInputDialog.qml",
                     "qml/downstream/measurements/ChannelResponseDialog.qml",
+                    "qml/downstream/measurements/ChannelEstimationDesigner.qml",
                     "qml/downstream/channel/ChannelConfigurationDialog.qml",
                     "qml/downstream/channel/ChannelModelCard.qml",
                     "qml/downstream/channel/ChannelResponsePreviewDialog.qml",

@@ -75,6 +75,25 @@ impl Options {
         self.channel_filter
             .validate()
             .map_err(|cause| cause.to_string())?;
+        if let ChannelFilterSettings::Designed { recipe } = &self.channel_filter {
+            let profile = inputs
+                .profile
+                .as_ref()
+                .ok_or("Apply the downstream profile before the designed channel.")?;
+            if recipe.grid != profile.key.grid {
+                return Err(
+                    "Designed response and profile must use the same original frequency grid."
+                        .into(),
+                );
+            }
+            let baseline = match recipe.baseline {
+                merlin::downstream::ChannelDesignBaseline::Unity => None,
+                merlin::downstream::ChannelDesignBaseline::Capture { .. } => {
+                    inputs.response.as_ref()
+                }
+            };
+            recipe.preview(baseline).map_err(|e| e.to_string())?;
+        }
         self.backend()
             .validate()
             .map_err(|_| "Invalid workbench run limits.".to_owned())?;

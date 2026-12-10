@@ -84,16 +84,51 @@ Timer {
         const ds = host.downstreamView
         if (step === "load" && ds?.hasProject && !ds.loadingProject) {
             check(host.selectDirection("downstream"), "Cannot select downstream")
-            theme.dark = true
+            theme.dark = !target.endsWith("-light")
             mainWindow.width = desktopWidth
             mainWindow.height = desktopHeight
-            if (target === "downstream") {
+            if (target.startsWith("downstream-designer")) {
+                check(ds.responsePopup.openChecked(),"DS estimate viewer unavailable")
+                step = "designerEntry"
+            } else if (target === "downstream") {
                 check(ds.channelPopup.openChecked(), "DS channel unavailable")
                 step = "dsGraph"
             } else if (JSON.parse(host.downstreamBackend.poll()).can_start) {
                 check(host.runAction("start", "downstream", host.presentation.downstreamIdentity), "DS Start refused")
                 step = "dsRun"
             }
+        } else if (step === "designerEntry" && ds.responsePopup.opened) {
+            click(ds.responsePopup,"responseDesignOpen")
+            instrument=ds.responseDesignerPopup
+            step="designerPreset"
+        } else if (step === "designerPreset" && instrument?.ready) {
+            if (target.endsWith("-reopen")) {
+                check(instrument.recipe.preset==="short" && instrument.report.diagnostics.taps===103,
+                    "Saved designer settings were lost")
+                console.info("MERLIN_DESIGNER_REOPEN",instrument.report.diagnostics.taps)
+                capture()
+                return
+            }
+            Actions.select(Actions.popupItem(instrument,"channelDesignPreset"),1)
+            if (!theme.dark) Actions.select(Actions.popupItem(instrument,"channelDesignMetric"),3)
+            step="designerCheck"
+        } else if (step === "designerCheck" && instrument?.ready) {
+            check(instrument.report.diagnostics.taps===103,"Unexpected realized short echo")
+            check(instrument.report.frequency.points.length>0,"Missing transfer curve")
+            if (target.endsWith("-save")) {
+                click(instrument,"channelDesignApply")
+                check(!instrument.warning.visible,"Design apply failed: "+instrument.warning.message)
+                ds.responsePopup.close()
+                ds.pollRun()
+                check(ds.runState.options.channel_filter.mode==="designed","Missing accepted filter")
+                check(ds.saveProject(false,true),"Native save refused")
+                step="designerSaved"
+                return
+            }
+            console.info("MERLIN_DESIGNER",instrument.recipe.preset,instrument.report.diagnostics.taps)
+            capture()
+        } else if (step==="designerSaved" && !ds.loadingProject) {
+            capture()
         } else if (step === "dsGraph" && ds.channelPopup.opened) {
             capture()
         } else if (step === "dsRun") {

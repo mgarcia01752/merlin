@@ -73,3 +73,13 @@ Executed: `python -I -m unittest discover -s bindings/python/tests -p test_chann
 Executed: `python -I examples/api/python/design_channel_estimate.py` — exit 0 — 103 taps and maximum complex error 6.516356605792057e−15 matched the Rust example.
 
 Executed: `python tools/python/build_api_reference.py --python-only` — exit 0 — built HTML including the new class. Strict mypy checked the public module and example. The package Pylint gate reported zero new diagnostics.
+
+## Qt designer and project evidence
+
+[DS-CED-D](../../checklist.md#task-ds-ced-d) connects the [measurement dialog](../../../../apps/qt/qml/downstream/measurements/ChannelEstimationDesigner.qml) to the [Rust adapter](../../../../apps/qt/src/downstream/inputs/channel_design.rs). The adapter borrows the accepted input snapshot. The editable recipe and plots have independent presentation reservations. A debounced preview runs synchronously on bounded input and cannot publish a late result over a newer request. Selecting MCE is explicit. All frequency projections use one linked carrier viewport. Impulse zoom uses its own sample coordinates.
+
+Executed: `qmltestrunner -input apps/qt/tests/tst_channel_estimation_designer.qml` — exit 0 — checked preset editing, Cancel, Apply without MCE, re-open and invalid-draft rejection. Native Qt rendered the 103-tap short echo from the shipped downstream single workbench in both themes at 1600×900. Inspected the basic magnitude and group-delay panels and their shared causal impulse. Local PNG paths are `docs/development/local/ui-review/ds-channel-designer/final/designer-dark.png` and `designer-light.png` in the same directory.
+
+Executed: `python3 tools/validation/qt_api_boundary.py` — exit 0 — zero direct scientific dependencies. The pre-planning ARC range also passed.
+
+Executed: Native Qt opened the shipped single-channel downstream project, applied a short echo on unity, saved a separate copy, exited and reopened it in a new process. The designer reported 103 taps. The original and saved measurement sections compared equal. The two workbench persistence suites passed, including a captured baseline with independently admitted provenance. The complete QML suite passed 627 cases.

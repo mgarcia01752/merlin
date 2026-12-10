@@ -142,6 +142,16 @@ impl ChannelImpairments {
         layout: &CarrierLayout,
         reference_variance: f64,
     ) -> Result<ImpairmentPlan, SimulationError> {
+        self.plan_with_response(settings, layout, reference_variance, self.response.as_ref())
+    }
+    /// Builds the diagonal plan against the explicitly selected physical response.
+    pub(super) fn plan_with_response(
+        &self,
+        settings: &TransmissionSettings,
+        layout: &CarrierLayout,
+        reference_variance: f64,
+        selected: Option<&ChannelFrame>,
+    ) -> Result<ImpairmentPlan, SimulationError> {
         if !reference_variance.is_finite() || reference_variance <= 0.0 {
             return Err(invalid("Invalid LLR reference variance."));
         }
@@ -170,7 +180,7 @@ impl ChannelImpairments {
         if let NoiseModel::Awgn { sample_power } = self.noise {
             super::awgn::SampleAwgn::new(sample_power, self.seed, 0)?;
             if self.power != super::power::PowerConditioning::default()
-                || self.response.is_some()
+                || selected.is_some()
                 || self.additional_loss != super::additional_loss::AdditionalLoss::Off
             {
                 return Err(invalid("Sample AWGN with supplied response is not supported; use explicit RxMER reference plane."));
@@ -183,7 +193,7 @@ impl ChannelImpairments {
         if let NoiseModel::Rxmer { frame } = &self.noise {
             frame.validate()?;
         }
-        if let Some(response) = &self.response {
+        if let Some(response) = selected {
             response.key.grid.validate()?;
             response.source.validate()?;
             if response.iq.len() != response.key.grid.sample_count
@@ -221,7 +231,7 @@ impl ChannelImpairments {
                 plan.residual_power[bin] = power;
                 plan.llr_variance[bin] = power;
             }
-            if let Some(response) = &self.response {
+            if let Some(response) = selected {
                 let offset = offset(
                     &response.key.grid,
                     frequency,

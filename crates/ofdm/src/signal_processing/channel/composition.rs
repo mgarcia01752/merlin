@@ -46,10 +46,17 @@ pub fn prepare_channel(
     variance: f64,
     filter_settings: &ChannelFilterSettings,
 ) -> Result<PreparedChannel, SimulationError> {
-    let mut plan = impairments.plan(settings, layout, variance)?;
+    use super::designer::ChannelDesignBaseline;
+    let design_uses_unity = matches!(filter_settings, ChannelFilterSettings::Designed { recipe }
+        if matches!(recipe.baseline, ChannelDesignBaseline::Unity));
+    let selected = if design_uses_unity {
+        None
+    } else {
+        impairments.response.as_ref()
+    };
+    let mut plan = impairments.plan_with_response(settings, layout, variance, selected)?;
     let mut echoes = matches!(filter_settings, ChannelFilterSettings::Echoes { .. });
     if let ChannelFilterSettings::Designed { recipe } = filter_settings {
-        use super::designer::ChannelDesignBaseline;
         let first = usize::from(recipe.grid.first_subcarrier_index);
         recipe.grid.validate()?;
         if recipe.grid.spacing_hz != settings.subcarrier_spacing.frequency_hz()
@@ -64,7 +71,7 @@ pub fn prepare_channel(
                 "Design and active physical carrier grid differ.",
             ));
         }
-        match (&recipe.baseline, &impairments.response) {
+        match (&recipe.baseline, selected) {
             (ChannelDesignBaseline::Unity, None) => echoes = true,
             (ChannelDesignBaseline::Capture { decoded_sha256, .. }, Some(frame))
                 if frame.source.sha256 == *decoded_sha256 && frame.key.grid == recipe.grid => {}
@@ -76,7 +83,7 @@ pub fn prepare_channel(
             }
         }
     }
-    if echoes && impairments.response.is_some() {
+    if echoes && selected.is_some() {
         return Err(SimulationError::new("ChannelFilterInvalid", "Synthetic echoes require Flat / unity input; imported H is a separate response source. Tilt and cable loss may be combined with echoes."));
     }
     if matches!(filter_settings, ChannelFilterSettings::CapturedFir { .. })

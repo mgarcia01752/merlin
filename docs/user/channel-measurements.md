@@ -39,6 +39,15 @@ synthetic default; Cancel preserves the accepted configuration.
 
 ![Captured channel response](../images/workbench/channel-response-capture-dark.png)
 
+### Design a complex channel response
+
+Select **Channel Estimation Designer** to start from unity or from the
+last applied CM estimate. Open a shipped downstream project to supply its
+physical carrier grid. A short-delay preset is a convenient first check.
+Switch the plot between magnitude, phase and group delay. The lower plot
+shows the realized causal impulse. Apply the design, then run the downstream
+receiver to inspect actual QAM and FEC results. [Controls and saved recipe](workbench-configuration.md#downstream-designed-channel-transfer)
+
 ## RxMER captures
 
 Use the OS-native **Open file(s)…** chooser for one or multiple binary RxMER PNM

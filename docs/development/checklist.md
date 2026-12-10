@@ -4784,14 +4784,14 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [delivery record](features/ds-channel-designer/design.md#planning-evidence) and [installed-wheel evidence](features/ds-channel-designer/design.md#native-python-evidence).
 
 <a id="task-ds-ced-d"></a>
-- [ ] **DS-CED-D** Integrate Qt and Workbench persistence.
+- [x] **DS-CED-D** Integrate Qt and Workbench persistence.
   Requirements: [REQ-DS-CED-01](../requirements.md#req-ds-ced-01).
   Architecture: [downstream designer](../architecture.md#downstream-channel-estimation-designer).
   Dependencies: [DS-CED-C](#task-ds-ced-c).
   Implementation: [owner](../../apps/qt/qml/downstream/channel/ChannelFilterDialog.qml).
   Tests: [verification owner](../../crates/pnm-input/tests/workbench.rs).
   Acceptance: Inspect native plots, atomic Apply/Cancel, Save/Open, old projects and explicit MCE consent.
-  Evidence: [delivery record](features/ds-channel-designer/design.md#planning-evidence).
+  Evidence: [delivery record](features/ds-channel-designer/design.md#planning-evidence) and [native Qt acceptance](features/ds-channel-designer/design.md#qt-designer-and-project-evidence).
 
 <a id="task-ds-ced-e"></a>
 - [ ] **DS-CED-E** Verify receiver compensation and actual decoding.

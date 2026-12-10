@@ -6,8 +6,8 @@
 
 /// Inclusive byte ceiling for the existing receiver/run-options editor document.
 /// This application transport policy is independent of OCD configuration JSON,
-/// even though both currently admit 4096 bytes. It is not a PHY or runtime bound.
-pub(crate) const MAX_RECEIVER_OPTIONS_DOCUMENT_BYTES: usize = 4096;
+/// and accommodates the bounded designer recipe plus receiver/execution options.
+pub(crate) const MAX_RECEIVER_OPTIONS_DOCUMENT_BYTES: usize = 16 * 1024;
 
 /// Native policy JSON transport ceiling, matching the public stage-policy parser.
 /// This is independent of receiver option bytes and scientific retained-data limits.

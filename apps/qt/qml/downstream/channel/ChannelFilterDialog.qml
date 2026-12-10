@@ -61,7 +61,7 @@ WorkbenchDialog {
     /** Keep the existing plain model inside the same admitted DTO candidate. */
     function filterCandidate(accepted,error,diagnostic) {
         return {accepted:accepted,errorMessage:error,diagnostic:diagnostic,
-            sources:["Per-subcarrier reference","Synthetic echo","CM capture · continuous FIR"]}
+            sources:["Per-subcarrier reference","Synthetic echo","CM capture · continuous FIR"].concat(accepted.mode==="designed"?["DS Channel Estimation Designer"]:[])}
     }
     function admitTextFields() {
         return presentation.reserveTextFields([echoReal, echoImaginary,
@@ -69,6 +69,7 @@ WorkbenchDialog {
     }
     signal configurationApplied()
     function document() {
+        if (source.currentIndex===3) return accepted
         if (source.currentIndex===1) {
             const paths=accepted.paths ? accepted.paths.map(function(path){return {delay_samples:path.delay_samples,gain:path.gain.slice()}}) : [{delay_samples:0,gain:[1,0]}]
             paths[1]={delay_samples:echoDelay.value,gain:[Number(echoReal.text),Number(echoImaginary.text)]}
@@ -87,7 +88,7 @@ WorkbenchDialog {
         if (!presentation.replace(filterCandidate(nextAccepted,"",null))) {
             return false
         }
-        source.currentIndex=accepted.mode==="echoes" ? 1 : accepted.mode==="captured_fir" ? 2 : 0
+        source.currentIndex=accepted.mode==="echoes" ? 1 : accepted.mode==="captured_fir" ? 2 : accepted.mode==="designed" ? 3 : 0
         const path=accepted.paths && accepted.paths.length>1 ? accepted.paths[1] : {delay_samples:initialEchoDelaySamples,gain:[initialEchoRealGain,initialEchoImaginaryGain]}
         echoDelay.value=path.delay_samples
         echoReal.text=String(path.gain[0]);echoImaginary.text=String(path.gain[1])
@@ -200,7 +201,7 @@ WorkbenchDialog {
             }
         }
         Label {
-            text:source.currentIndex===1 ? "Direct path plus delayed echo. Existing additional paths are retained; this form edits the first echo. Use Flat / unity input. Tilt / Cable Loss is applied before the echo filter. Amplifier and attenuator settings still apply. Receiver correction is configured separately." : source.currentIndex===2 ? "Filters actual samples across symbols. Excluded bins use explicit unity extension; the finite response is shifted and truncated. Fits outside RMS 0.05 / maximum 0.5 complex error are rejected with default tolerances. This is a chosen reconstruction, not measured absolute path delay." : "Existing synchronized response per subcarrier. No continuous channel memory is modeled."
+            text:source.currentIndex===3 ? "Edit this response in DS Channel Estimate → Channel Estimation Designer." : source.currentIndex===1 ? "Direct path plus delayed echo. Existing additional paths are retained; this form edits the first echo. Use Flat / unity input. Tilt / Cable Loss is applied before the echo filter. Amplifier and attenuator settings still apply. Receiver correction is configured separately." : source.currentIndex===2 ? "Filters actual samples across symbols. Excluded bins use explicit unity extension; the finite response is shifted and truncated. Fits outside RMS 0.05 / maximum 0.5 complex error are rejected with default tolerances. This is a chosen reconstruction, not measured absolute path delay." : "Existing synchronized response per subcarrier. No continuous channel memory is modeled."
             color:dialog.theme.muted;Layout.fillWidth:true;wrapMode:Text.WordWrap
         }
         ContextualStatus {theme:dialog.theme;text:presentation.rejected ? presentation.message : dialog.errorMessage;diagnostic:presentation.rejected ? null : dialog.diagnostic;color:dialog.theme.statusError;Layout.fillWidth:true;onHelpRequested:function(code){dialog.contextHelpRequested(code)} }

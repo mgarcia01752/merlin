@@ -54,6 +54,9 @@ pub mod bridge {
         /// At most1024 chart groups or an empty chart with optional known-code help.
         #[qinvokable]
         fn channel_preview(self: &ClosedLoop, settings: &QString) -> QString;
+        /// Project a response design from the accepted DS profile and original capture.
+        #[qinvokable]
+        fn channel_design(self: &ClosedLoop, document: &QString) -> QString;
         /// Returns known guidance from the last Apply failure, without changing settings.
         /// # Returns
         /// Bounded diagnostic JSON or null for an unclassified error.
@@ -280,6 +283,23 @@ impl bridge::ClosedLoop {
             )
         })();
         QString::from(result.unwrap_or_else(|error|serde_json::json!({"available":false,"points":[],"x_ticks":[],"y_ticks":[],"error":error.message,"diagnostic":error.diagnostic})).to_string())
+    }
+    /// Initialize or preview a bounded designer draft without starting the receiver.
+    /// The immutable accepted snapshot retains the source capture throughout this query.
+    pub fn channel_design(&self, document: &QString) -> QString {
+        let result = if document.len() > MAX_RECEIVER_OPTIONS_DOCUMENT_BYTES as isize {
+            Err("Designer request exceeds the input limit.".to_owned())
+        } else {
+            crate::downstream::inputs::channel_design::view(
+                &crate::downstream::workbench::session::snapshot(&self.rust().context),
+                &document.to_string(),
+            )
+        };
+        QString::from(
+            result
+                .unwrap_or_else(|e| serde_json::json!({"error":e}))
+                .to_string(),
+        )
     }
     /// Applies supported receiver/run options only after validating the entire request.
     /// # Arguments

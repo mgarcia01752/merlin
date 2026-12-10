@@ -368,3 +368,31 @@ fn actual_saved_full_loop_preserves_fec_and_independent_recovered_source() {
         started.elapsed().as_secs_f64()
     );
 }
+
+#[test]
+fn captured_channel_design_prepares_against_its_independently_admitted_original() {
+    let mut value = document(SINGLE);
+    let record = &value["sections"]["measurements"]["response"];
+    let bytes = STANDARD.decode(record["base64"].as_str().unwrap()).unwrap();
+    let original = NamedCapture::new("original", bytes.clone()).unwrap();
+    let capture = pnm_input::CaptureLoader::channel_estimate(&original).unwrap();
+    let recipe = ChannelDesignRequest::from_capture(&capture, 2048, 1024, 0.25, 1.0).unwrap();
+    value["receiver"]["channel_filter"] = json!({"mode":"designed","recipe":recipe});
+    let restored = prepare(&value).unwrap().request(0).unwrap();
+    let control = FullLoopControl::new();
+    control.cancel();
+    let retained = restored.run(&control).unwrap();
+    assert_eq!(
+        retained
+            .inputs()
+            .response
+            .as_ref()
+            .unwrap()
+            .provenance()
+            .original_bytes(),
+        bytes
+    );
+    value["receiver"]["channel_filter"]["recipe"]["baseline"]["decoded_sha256"] =
+        json!("0".repeat(64));
+    assert!(prepare(&value).is_err());
+}

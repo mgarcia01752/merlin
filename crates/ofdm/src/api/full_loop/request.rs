@@ -93,7 +93,6 @@ impl FullLoopRequest {
         run.duration = std::time::Duration::from_millis(options.duration_ms);
         run.max_iterations = options.max_iterations;
         run.receiver_mode = options.receiver_mode;
-        run.channel_filter = inputs.channel.settings().filter.clone();
         run.mce = options.mce.clone();
         run.impairments.additional_loss = inputs.channel.settings().additional_loss.clone();
         run.impairments.power = inputs.channel.settings().power.clone();
@@ -127,6 +126,8 @@ impl FullLoopRequest {
         if independent_response {
             run.impairments.response = inputs.response.as_ref().map(|value| value.frame.clone());
         }
+        // A captured FIR or designer must see the independently admitted H before fitting.
+        run.channel_filter = inputs.channel.settings().filter.clone();
         run.playback = Some(playback);
         run.constellation = options.constellation.clone();
         run.protected_constellation = options.protected_constellation.clone();

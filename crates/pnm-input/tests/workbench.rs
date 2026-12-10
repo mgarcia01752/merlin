@@ -301,3 +301,33 @@ fn cablelabs_adapted_channel_prepares_without_changing_notch_settings() {
     .unwrap();
     assert_eq!(adapted, unity);
 }
+
+#[test]
+fn designed_channel_reopens_with_original_measurements_and_explicit_baseline() {
+    let source =
+        include_bytes!("../../../examples/workbench/downstream/single/workbench.merlin.json");
+    let mut document: Value = serde_json::from_slice(source).unwrap();
+    let original = document["sections"]["measurements"].clone();
+    let loaded = load(&document).unwrap();
+    let profile = loaded.controllers()[0].profile().unwrap();
+    let mut recipe = ChannelDesignRequest::unity(profile.grid().clone());
+    recipe.preset = EchoPreset::Short;
+    recipe.echoes = recipe.preset.echoes();
+    document["receiver"]["channel_filter"] = json!({"mode":"designed","recipe":recipe});
+    let restored = load(&document).unwrap();
+    for controller in restored.controllers() {
+        let prepared = controller.prepare().unwrap();
+        let settings = prepared[0].engine_settings();
+        let ChannelFilterSettings::Designed { recipe: recovered } = &settings.channel_filter else {
+            panic!("lost accepted design");
+        };
+        assert_eq!(
+            serde_json::to_value(&**recovered).unwrap(),
+            serde_json::to_value(&recipe).unwrap()
+        );
+    }
+    let saved: Value = serde_json::from_slice(&restored.original_document()).unwrap();
+    assert_eq!(saved["sections"]["measurements"], original);
+    document["receiver"]["channel_filter"]["recipe"]["version"] = json!(999);
+    assert!(load(&document).is_err());
+}

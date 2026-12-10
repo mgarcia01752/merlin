@@ -36,7 +36,7 @@ ColumnLayout {
             ctx.fillStyle = chart.theme.background; ctx.fillRect(0, 0, canvas.width, canvas.height)
             ctx.font = "11px sans-serif"; ctx.lineWidth = 1
             for (const tick of chart.viewport.y_ticks || []) {
-                const y = top + tick.x * height
+                const y = top + (tick.x ?? tick.y) * height
                 ctx.strokeStyle = chart.theme.line; ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(left + width, y); ctx.stroke()
                 ctx.fillStyle = chart.theme.muted; ctx.textAlign = "right"; ctx.fillText(tick.label, left - 6, y + 4)
             }
