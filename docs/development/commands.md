@@ -122,6 +122,14 @@ cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
 python3 -B tools/maintenance/disk_cleanup.py --repo . --apply
 ```
 
+For compiled debug test outputs only, preview with the command below. Add
+`--apply` after reviewing its output.
+
+```bash
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
+python3 -B tools/maintenance/disk_cleanup.py --repo . --debug-test-outputs-only
+```
+
 The tool rechecks active use, Git/source protection, artifacts and Cargo locks.
 Release caches, editor/user caches and historical Python environments require
 additional explicit options. Use `--keep PATH` for retained runtime data or

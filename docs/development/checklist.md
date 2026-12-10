@@ -4637,7 +4637,7 @@ The reviewed source/API plan does not establish implementation acceptance.
   Implementation: [portable cleanup script](../../tools/maintenance/disk_cleanup.py).
   Tests: [live file and isolated preview cases](../../tools/development/tests/test_disk_cleanup.py).
   The standalone tool and guide must be usable from a single checkout.
-  Evidence: [shared-runner process visibility](features/disk-cleanup/design.md#shared-runner-process-visibility), [33 passing isolated cases and real preview](features/disk-cleanup/validation.json),
+  Evidence: [per-unit debug test output validation](features/disk-cleanup/design.md#per-unit-debug-test-outputs), [shared-runner process visibility](features/disk-cleanup/design.md#shared-runner-process-visibility), [33 passing isolated cases and real preview](features/disk-cleanup/validation.json),
   syntax/standalone checks, whitespace, feature links and traceability pass. Real
   preview removed nothing; no scientific rebuild was required.
 

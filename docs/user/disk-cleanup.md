@@ -37,6 +37,19 @@ are selected implicitly. Add `--apply` after reviewing the selection.
 `--include-release` discards optimized compiler caches too, so future builds may
 take longer. Leave it out to retain them.
 
+## Only compiled debug tests
+
+Use `--debug-test-outputs-only` when a Cargo debug build tree contains protected
+fingerprints or evidence alongside large test binaries. Preview, review the
+listed directories, then add `--apply` to the same command. This mode selects
+`target/debug/build/<package>/<unit-hash>/out` directories with a matching
+test fingerprint, one hashed Linux ELF executable and optional dep-info.
+Extra files disqualify the directory. Cargo rebuilds removed tests on demand.
+
+```bash
+python3 -B tools/maintenance/disk_cleanup.py --repo . --debug-test-outputs-only
+```
+
 ## Historical Python environments and custom targets
 
 Environment removal is opt-in. Search only an explicitly named ignored root and

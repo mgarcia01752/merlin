@@ -20,6 +20,9 @@ From the selected checkout root, preview first:
 python3 -B tools/maintenance/disk_cleanup.py --repo .
 ```
 
+For per-unit Cargo debug test binaries, use `--debug-test-outputs-only` in
+both preview and apply. Adjacent fingerprints and other outputs stay in place.
+
 Use explicit `--keep PATH` for current environments, runtime data and required
 cache-dependent outputs. Additional scopes require explicit options from the
 guide. Only use `--apply` within authorized scope after reviewing the preview;

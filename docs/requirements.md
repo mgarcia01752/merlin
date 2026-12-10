@@ -2764,6 +2764,7 @@ executable files and accepted work, and verify state after apply. It MUST record
 skips and partial failures honestly; report paths MUST never overwrite existing
 files. It MUST work without importing MERLIN or any other project or privilege escalation and state
 its Linux/process-visibility and concurrent-writer limitations explicitly.
+Revision: 2026-12-10. A debug-test-only mode shall reclaim recognized per-unit test outputs independently so adjacent protected build evidence can remain in place.
 Architecture: [cleanup owner](architecture.md#guarded-development-disk-cleanup).
 Tasks: [MAINT-CLEAN-01](development/checklist.md#task-maint-clean-01),
 [MAINT-CLEAN-02](development/checklist.md#task-maint-clean-02).

@@ -11,11 +11,12 @@ from __future__ import annotations
 from collections.abc import Iterable, Iterator, Sequence
 from typing import Literal, NoReturn, TextIO, TypeAlias, TypedDict
 import argparse
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import stat
@@ -93,6 +94,9 @@ PROTECTED_SUFFIXES = (
     '.tar.xz', '.tar.zst', '.zip', '.bin', '.hex', '.pcap', '.pcapng', '.pdf',
     '.png', '.jpg', '.jpeg', '.csv', '.log', '.json', '.jsonl',
 )
+CARGO_UNIT_HASH = re.compile(r'[0-9a-f]{16}')  # Cargo unit directory and binary suffix.
+MAX_TEST_OUTPUT_FILES = 2  # Test executable plus optional Cargo dep-info.
+ELF_MAGIC = b'\x7fELF'  # Linux Executable and Linkable Format signature.
 BUILD_PROGRAMS = frozenset({
     'cargo', 'rustc', 'rustdoc', 'maturin', 'cmake', 'ninja', 'make', 'cc1',
     'cc1plus', 'qmltestrunner',
@@ -332,13 +336,74 @@ def _installed_payload(candidate: Candidate, entry: Path) -> bool:
     return bool(parts and parts[0] in ('lib', 'lib64', 'Lib') and 'site-packages' in parts)
 
 
-def _inspect(candidate: Candidate, keep: Sequence[Path], processes: Processes) -> tuple[int, DirectoryIdentity]:
-    """Validate one complete candidate; return allocation estimate and inode identity."""
+def _debug_test_outputs(target: Path, repository: Path) -> Iterator[Candidate]:
+    """Find test units in Cargo's debug/build/<package>/<hash> layout."""
+    build = target / 'debug/build'
+    if not build.is_dir() or build.resolve() != build:
+        return
+    examined = 0
+    for package in build.iterdir():
+        examined += 1
+        if examined > MAX_SCAN_ENTRIES:
+            raise CleanupError(f'Cargo unit discovery budget exceeded: {build}')
+        if package.is_symlink() or not package.is_dir():
+            continue
+        for unit in package.iterdir():
+            examined += 1
+            if examined > MAX_SCAN_ENTRIES:
+                raise CleanupError(f'Cargo unit discovery budget exceeded: {build}')
+            if unit.is_symlink() or not CARGO_UNIT_HASH.fullmatch(unit.name):
+                continue
+            output = unit / 'out'
+            fingerprint = unit / 'fingerprint'
+            if (not output.is_symlink() and output.is_dir()
+                    and not fingerprint.is_symlink() and fingerprint.is_dir()
+                    and next(output.glob(f'*-{unit.name}'), None) is not None):
+                yield Candidate(output, 'debug-test-output', repository, build.parent / '.cargo-lock')
+
+
+def _check_test_binary(path: Path, repository: Path) -> None:
+    """Require one matching executable, optional dep-info, and a Cargo test fingerprint."""
+    unit = path.parent
+    fingerprint = unit / 'fingerprint'
+    for ancestor in path.parents:
+        if ancestor == repository:
+            break
+        if os.path.lexists(ancestor / '.git'):
+            raise CleanupError(f'Nested Git metadata: {ancestor}')
+    _ordinary_directory(fingerprint)
+    executable = None
+    names = set()
+    for entry in path.iterdir():
+        mode = entry.lstat()
+        if len(names) >= MAX_TEST_OUTPUT_FILES or not stat.S_ISREG(mode.st_mode) or mode.st_uid != os.getuid():
+            raise CleanupError('Unexpected file in test output')
+        names.add(entry.name)
+        if entry.name.endswith('-' + unit.name) and os.access(entry, os.X_OK):
+            executable = entry
+    if executable is None or names - {executable.name, executable.name + '.d'}:
+        raise CleanupError('Expected one hashed test executable and optional dep-info')
+    stem = executable.name.removesuffix('-' + unit.name)
+    # Cargo preserves target hyphens in fingerprints and uses underscores in binary names.
+    for marker in fingerprint.glob('test-*.json'):
+        if (not marker.is_symlink() and marker.is_file()
+                and any(marker.name.startswith(f'test-{kind}-')
+                        and marker.stem.removeprefix(f'test-{kind}-').replace('-', '_') == stem
+                        for kind in ('lib', 'bin', 'integration-test', 'example', 'bench'))):
+            break
+    else:
+        raise CleanupError('Missing matching Cargo test fingerprint')
+    with executable.open('rb') as stream:
+        if stream.read(len(ELF_MAGIC)) != ELF_MAGIC:
+            raise CleanupError('Expected a compiled ELF test executable')
+
+
+def _check_source_scope(candidate: Candidate) -> None:
+    """Reject tracked work and check per-unit outputs against their test owner."""
     path = candidate.path
-    _ordinary_directory(path)
-    if any(_overlap(path, retained) for retained in keep):
-        raise CleanupError('Explicit keep path overlaps this candidate')
     if candidate.repository:
+        if candidate.kind == 'debug-test-output':
+            _check_test_binary(path, candidate.repository)
         relative = str(path.relative_to(candidate.repository))
         if not _ignored(candidate.repository, path):
             raise CleanupError('Candidate is not ignored by its repository')
@@ -349,6 +414,10 @@ def _inspect(candidate: Candidate, keep: Sequence[Path], processes: Processes) -
             raise CleanupError('Candidate contains non-ignored untracked work')
     elif _git(path, 'rev-parse', '--show-toplevel', allow_failure=True).returncode == 0:
         raise CleanupError('Editor/user cache is inside a Git checkout; refusing source scope')
+
+
+def _check_profile(candidate: Candidate, processes: Processes) -> None:
+    """Require a marked Cargo target and check for active builders."""
     if candidate.lock:
         _ordinary_directory(candidate.lock.parent)
         if candidate.lock.is_symlink() or not candidate.lock.is_file():
@@ -364,6 +433,16 @@ def _inspect(candidate: Candidate, keep: Sequence[Path], processes: Processes) -
             raise CleanupError('Cargo profile is missing its repository root')
         if any(working.is_relative_to(repository) for working in processes.builders):
             raise CleanupError('Compiler/build activity in this repository')
+
+
+def _inspect(candidate: Candidate, keep: Sequence[Path], processes: Processes) -> tuple[int, DirectoryIdentity]:
+    """Validate one complete candidate; return allocation estimate and inode identity."""
+    path = candidate.path
+    _ordinary_directory(path)
+    if any(_overlap(path, retained) for retained in keep):
+        raise CleanupError('Explicit keep path overlaps this candidate')
+    _check_source_scope(candidate)
+    _check_profile(candidate, processes)
     if any(live.is_relative_to(path) for live in processes.paths):
         raise CleanupError('Candidate is used by an active process')
     allocated = path.stat().st_blocks * ALLOCATION_BLOCK_BYTES
@@ -548,6 +627,8 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--repo', action='append', default=[], help='Git root; repeat to opt into more repositories')
     parser.add_argument('--target-dir', action='append', default=[], help='Additional Cargo target inside a named repository')
+    parser.add_argument('--debug-test-outputs-only', action='store_true',
+                        help='Select only verified Cargo debug test output directories')
     parser.add_argument('--include-release', action='store_true', help='Also remove release compiler caches, retaining executable files')
     parser.add_argument('--venv-root', action='append', default=[], help='Ignored root to search for disposable pyvenv.cfg environments')
     parser.add_argument('--keep', action='append', default=[], help='Protect a file/directory and overlapping candidates')
@@ -569,6 +650,38 @@ def _write_report(output: TextIO, report: CleanupReport) -> None:
     os.fsync(output.fileno())
 
 
+def _options(arguments: Sequence[str] | None) -> argparse.Namespace:
+    """Validate the requested cleanup scope before discovering any directories."""
+    parser = _parser()
+    options = parser.parse_args(arguments)
+    if options.debug_test_outputs_only and (options.include_release or options.editor_caches
+                                            or options.user_caches or options.venv_root):
+        parser.error('--debug-test-outputs-only cannot be combined with other cache families')
+    return options
+
+
+def _selected_candidates(options: argparse.Namespace, roots: Sequence[Path], live: Processes) -> list[Candidate]:
+    """Narrow debug build roots to test outputs when requested."""
+    candidates = _discover(options, roots, live)
+    if not options.debug_test_outputs_only:
+        return candidates
+    return [output for build in candidates if build.path.name == 'build' and build.repository
+            for output in _debug_test_outputs(build.path.parent.parent, build.repository)]
+
+
+@contextmanager
+def _candidate_lock(candidate: Candidate) -> Iterator[None]:
+    """Lock the profile and any split Cargo build and artifact locks for test cleanup."""
+    with ExitStack() as locks:
+        locks.enter_context(_cargo_lock(candidate.lock))
+        if candidate.kind == 'debug-test-output' and candidate.lock:
+            for name in ('.cargo-build-lock', '.cargo-artifact-lock'):
+                lock = candidate.lock.with_name(name)
+                if os.path.lexists(lock):
+                    locks.enter_context(_cargo_lock(lock))
+        yield
+
+
 def main(arguments: Sequence[str] | None = None) -> int:
     """Run the standalone preview/apply CLI within explicit scopes.
 
@@ -581,7 +694,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
         Only --apply deletes. Explicit --report writes a new audit; otherwise no
         report/directory is created. No Git mutation, downloads or elevation.
     """
-    options = _parser().parse_args(arguments)
+    options = _options(arguments)
     report: CleanupReport = {'schema_version': REPORT_SCHEMA_VERSION, 'mode': 'apply' if options.apply else 'preview',
               'status': 'starting', 'attempted': [], 'removed': [], 'candidates': [], 'skipped': []}
     output = None
@@ -605,7 +718,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
             keep.append(destination)
         live = _processes()
         report['protected_session_helpers_excluded'] = list(live.system_helpers)
-        candidates = _discover(options, roots, live)
+        candidates = _selected_candidates(options, roots, live)
         eligible = []
         for candidate in candidates:
             try:
@@ -630,7 +743,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
             report['status'] = 'applying'
             for candidate, identity in eligible:
                 _verify(repositories, retained)
-                with _cargo_lock(candidate.lock):
+                with _candidate_lock(candidate):
                     _, current = _inspect(candidate, keep, _processes())
                     if identity != current:
                         raise CleanupError('Candidate identity changed after preflight')

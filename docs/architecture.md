@@ -5167,7 +5167,7 @@ engine, no LLRs are synthesized, and no saved-workbench/API schema changes.
 The Linux test fixture isolates process enumeration on shared runners while exercising actual kernel file descriptors on its own child. The distributed cleanup tool scans the full host inventory.
 
 The standalone Linux development tool `tools/maintenance/disk_cleanup.py` owns
-explicit-scope cache discovery, read-only previews, opt-in deletion and audit
+explicit-scope cache discovery, including a mode for individual ELF test binaries identified by Cargo unit fingerprints. The same owner handles read-only previews, opt-in deletion and audit
 reports. It needs only the standard library and Git. It runs independently of simulation, Qt, Python bindings and sibling repositories. Cargo profile-root executables, Git/source work, deliverables,
 SDKs and source caches remain outside removal. Active-use, Git/ignore,
 marker/lock, symlink, keep-path and artifact checks precede deletion; state and

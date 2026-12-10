@@ -513,5 +513,76 @@ class CleanupTests(unittest.TestCase):
             self.assertFalse(CLEANUP._privileged_ssh_helper(process))
 
 
+@unittest.skipUnless(sys.platform == 'linux' and os.geteuid() != 0, 'Requires ordinary Linux owner')
+class DebugTestOutputTests(unittest.TestCase):
+    """Exercise per-unit debug-test selection with disposable test binaries."""
+
+    def setUp(self) -> None:
+        """Reuse the existing disposable Git repository and process-control fixture."""
+        self.fixture = CleanupTests()
+        self.addCleanup(self.fixture.doCleanups)
+        self.fixture.setUp()
+
+    def make_test_unit(self, profile: str = 'debug') -> Path:
+        """Build a disposable Cargo per-unit test directory."""
+        unit = self.fixture.cache(profile, 'build') / 'fixture' / '0123456789abcdef'
+        marker = unit / 'fingerprint/test-integration-test-file-picker.json'
+        marker.parent.mkdir(parents=True)
+        marker.write_text('{}')
+        output = unit / 'out'
+        output.mkdir()
+        binary = output / f'file_picker-{unit.name}'
+        binary.write_bytes(b'\x7fELFfixture')
+        binary.chmod(0o755)
+        (output / (binary.name + '.d')).touch()
+        return output
+
+    def test_debug_test_output_scope(self) -> None:
+        """Preview/apply preserve other profiles, build outputs, metadata and Git work."""
+        output = self.make_test_unit()
+        release = self.make_test_unit('release')
+        option = '--debug-test-outputs-only'
+        self.assertEqual(self.fixture.invoke(option), 0)
+        self.assertTrue(output.exists())
+        self.assertEqual(self.fixture.invoke(option, '--keep', output, '--apply'), 0)
+        self.assertTrue(output.exists())
+        live = CLEANUP.Processes(frozenset({next(output.iterdir())}), frozenset())
+        self.assertEqual(self.fixture.invoke(option, '--apply', processes=live), 0)
+        self.assertTrue(output.exists())
+        self.assertEqual(self.fixture.invoke(option, '--apply'), 0)
+        self.assertFalse(output.exists())
+        self.assertTrue(release.exists())
+        self.assertTrue((output.parent / 'fingerprint/test-integration-test-file-picker.json').exists())
+        self.assertTrue((self.fixture.repository / 'target/debug/build/compiled.o').exists())
+
+    def test_debug_test_output_refusals(self) -> None:
+        """Leave ambiguous, redirected, nested Git and locked test output intact."""
+        output = self.make_test_unit()
+        args = ('--debug-test-outputs-only', '--apply')
+        for extra in (output / 'capture.bin', output / 'extra', output.parent / '.git'):
+            extra.touch()
+            self.assertEqual(self.fixture.invoke(*args), 0)
+            self.assertTrue(output.exists())
+            extra.unlink()
+        marker = next((output.parent / 'fingerprint').iterdir())
+        marker.unlink()
+        marker.symlink_to(self.fixture.source)
+        self.assertEqual(self.fixture.invoke(*args), 0)
+        self.assertTrue(output.exists())
+        marker.unlink()
+        marker.touch()
+        binary = output / f'file_picker-{output.parent.name}'
+        binary.write_text('unrecognized executable')
+        self.assertEqual(self.fixture.invoke(*args), 0)
+        self.assertTrue(output.exists())
+        binary.write_bytes(b'\x7fELFfixture')
+        fcntl = importlib.import_module('fcntl')
+        lock = self.fixture.repository / 'target/debug/.cargo-build-lock'
+        with lock.open('wb') as stream:
+            fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            self.assertEqual(self.fixture.invoke(*args), 1)
+            self.assertTrue(output.exists())
+
+
 if __name__ == '__main__':
     unittest.main()

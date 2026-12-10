@@ -135,3 +135,11 @@ See [REQ-MAINT-CLEAN-01](../../../requirements.md#req-maint-clean-01) and
 [MAINT-CLEAN-01](../../checklist.md#task-maint-clean-01).
 
 Executed: `python3 tools/maintenance/disk_cleanup.py --help` — exit 0 — verified that the standalone command loads and displays its options.
+
+## Per-unit debug test outputs
+
+[MAINT-CLEAN-01](../../checklist.md#task-maint-clean-01) identifies individual Linux
+test executables using the Cargo unit hash and matching test fingerprint. Apply
+rechecks eligibility while holding the profile and available build/artifact locks.
+
+Executed: `python3 -B -m unittest discover -s tools/development/tests -p test_disk_cleanup.py` — exit 0 — all 35 isolated cleanup tests passed.
