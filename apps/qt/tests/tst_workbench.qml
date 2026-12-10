@@ -1719,6 +1719,17 @@ Pane {
                 workbench.refreshProfileState()
             }
         }
+        function openProfilesTab(dialog) {
+            const tab = findChild(dialog,"wbProfilesTab")
+            tryCompare(dialog,"contextCurrent",true)
+            compare(dialog.profileIds.join(","),"0,1")
+            mouseClick(tab)
+            tryCompare(tab,"checked",true)
+            const selectAll = findChild(dialog,"wbSelectAllProfiles")
+            tryCompare(selectAll,"visible",true)
+            tryCompare(selectAll,"enabled",true)
+            return selectAll
+        }
         function test_workbench_configuration_lifecycle_and_profile_selection() {
             workbench.hasProject=false
             compare(findChild(workbench,"configureWorkbench").text,"Configure WorkBench")
@@ -1740,11 +1751,12 @@ Pane {
             mouseClick(findChild(workbench,"configureWorkbench"))
             const dialog=workbench.configurationPopup
             tryCompare(dialog,"opened",true)
-            mouseClick(findChild(dialog,"wbProfilesTab"));wait(50)
+            const selectAll=openProfilesTab(dialog)
             compare(dialog.selectedIds.join(","),"0")
-            mouseClick(findChild(dialog,"wbSelectAllProfiles"))
-            waitForRendering(dialog.contentItem)
-            compare(dialog.selectedIds.join(","),"0,1")
+            selectAll.forceActiveFocus()
+            tryCompare(selectAll,"activeFocus",true)
+            keyClick(Qt.Key_Space)
+            tryVerify(() => dialog.selectedIds.join(",")==="0,1")
             mouseClick(findChild(dialog,"wbProfileChecks").itemAt(0))
             compare(dialog.selectedIds.join(","),"1")
             mouseClick(findChild(dialog,"wbConfigurationApply"))
@@ -1753,7 +1765,7 @@ Pane {
             mouseClick(findChild(workbench,"configureWorkbench"))
             tryCompare(dialog,"opened",true)
             compare(dialog.selectedIds.join(","),"1")
-            mouseClick(findChild(dialog,"wbProfilesTab"));wait(50)
+            openProfilesTab(dialog)
             mouseClick(findChild(dialog,"wbClearProfiles"))
             compare(dialog.selectedIds.length,0)
             mouseClick(findChild(dialog,"dialogCancel"));tryCompare(dialog,"visible",false)
