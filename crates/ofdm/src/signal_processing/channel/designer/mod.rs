@@ -6,6 +6,10 @@
 use super::filter::{
     ChannelFilterPlan, ChannelFilterSettings, EchoPath, MAX_ECHO_PATHS, MAX_FILTER_DELAY_SAMPLES,
 };
+use crate::types::channel_response::{
+    AttenuationDb, EchoLevelDbc, PhaseDegrees, ResistanceOhms, SeparationMetres, TransferError,
+    VelocityFactor,
+};
 use crate::{
     common::constants::{DOWNSTREAM_SAMPLES_PER_MICROSECOND, SPEED_OF_LIGHT_METRES_PER_SECOND},
     error::invalid,
@@ -27,7 +31,7 @@ pub const CHANNEL_DESIGN_VERSION: u8 = 1;
 /// Voltage amplitude dB equals twice the power-ratio logarithmic factor.
 const VOLTAGE_DB: f64 = 2.0 * crate::common::constants::POWER_RATIO_DECIBEL_FACTOR;
 /// Typical coax characteristic impedance in ohms.
-pub const COAX_REFERENCE_OHMS: f64 = 75.0;
+pub const COAX_REFERENCE_OHMS: ResistanceOhms = 75.0;
 
 /// Delay, level relative to the direct voltage and phase at baseband DC.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -35,30 +39,33 @@ pub const COAX_REFERENCE_OHMS: f64 = 75.0;
 pub struct IndependentEcho {
     pub enabled: bool,
     pub delay_us: SignalTimeUs,
-    pub level_dbc: f64,
-    pub phase_degrees: f64,
+    pub level_dbc: EchoLevelDbc,
+    pub phase_degrees: PhaseDegrees,
 }
 /// Passive inward-facing voltage reflection at an interface, at the phase reference.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum ReflectionCoefficient {
     /// Load resistance seen from within the cavity in ohms.
-    Resistance { ohms: f64 },
+    Resistance { ohms: ResistanceOhms },
     /// Return loss in dB paired with an explicit voltage-reflection phase.
-    ReturnLoss { db: f64, phase_degrees: f64 },
+    ReturnLoss {
+        db: AttenuationDb,
+        phase_degrees: PhaseDegrees,
+    },
 }
 /// Two reciprocal steps bounding one uniform line, relative to the direct arrival.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ReflectionTunnel {
-    pub line_ohms: f64,
+    pub line_ohms: ResistanceOhms,
     pub near: ReflectionCoefficient,
     pub far: ReflectionCoefficient,
-    pub separation_metres: f64,
-    pub velocity_factor: f64,
-    pub one_way_loss_db: f64,
+    pub separation_metres: SeparationMetres,
+    pub velocity_factor: VelocityFactor,
+    pub one_way_loss_db: AttenuationDb,
     pub maximum_round_trips: usize,
-    pub minimum_level_dbc: f64,
+    pub minimum_level_dbc: EchoLevelDbc,
 }
 /// Original transfer source and explicit causal realization policy for imported captures.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -69,8 +76,8 @@ pub enum ChannelDesignBaseline {
         decoded_sha256: String,
         max_delay_samples: usize,
         causal_shift_samples: usize,
-        maximum_rms_error: f64,
-        maximum_bin_error: f64,
+        maximum_rms_error: TransferError,
+        maximum_bin_error: TransferError,
     },
 }
 /// Versioned recipe on the original physical grid, with paths in excess-delay order on realization.

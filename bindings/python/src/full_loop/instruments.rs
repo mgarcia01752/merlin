@@ -63,7 +63,7 @@ impl PyFullLoopResult {
 
     /// Queries configured H or actual retained receiver H-hat without substituting sources.
     /// # Arguments
-    /// * `source` - Exactly configured or receiver_estimate.
+    /// * `source` - Configured channel, receiver_estimate or post-run residual.
     /// * `snapshot` - Actual receiver event; configured source requires zero.
     /// * `velocity_factor` - Explicit finite uniform-cable delay ruler factor in (0,1].
     /// # Returns
@@ -81,10 +81,11 @@ impl PyFullLoopResult {
         let source = match source {
             "configured" if snapshot == 0 => api::FullLoopResponseSource::Configured,
             "receiver_estimate" => api::FullLoopResponseSource::ReceiverEstimate { snapshot },
+            "residual" => api::FullLoopResponseSource::Residual { snapshot },
             _ => {
                 return Err(error(api::ApiError::new(
                     api::ErrorCode::InvalidInput,
-                    "Response requires configured (snapshot zero) or receiver_estimate",
+                    "Response requires configured (snapshot zero), receiver_estimate or residual",
                 )));
             }
         };

@@ -215,6 +215,10 @@ pub(crate) const RESPONSE_CONFIGURED_SOURCE: usize = 0;
 pub(crate) const RESPONSE_ESTIMATED_SOURCE: usize = 1;
 /// Presentation comparison combines the two independent public response queries.
 pub(crate) const RESPONSE_COMPARISON_SOURCE: usize = 2;
+/// Post-run diagonal compensation source.
+pub(crate) const RESPONSE_RESIDUAL_SOURCE: usize = 3;
+/// Residual or applied group-delay slope on successive physical carriers.
+pub(crate) const RESPONSE_DELAY_VIEW: usize = 5;
 /// Existing last response snapshot offered by the bounded UI selector (four entries).
 pub(crate) const RESPONSE_MAX_SNAPSHOT_INDEX: usize = 3;
 /// Last response view selects the backend's band-limited impulse observation.

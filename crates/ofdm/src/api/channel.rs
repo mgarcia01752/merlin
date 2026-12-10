@@ -5,6 +5,7 @@
 //! Validated immutable configured-channel admission; scientific composition keeps existing owners.
 use merlin_api::{retention_support::RetainedPayload, RetainedFootprint};
 mod design;
+pub(crate) use design::phase_trace;
 pub use design::ChannelDesignPreview;
 mod models;
 mod preview;

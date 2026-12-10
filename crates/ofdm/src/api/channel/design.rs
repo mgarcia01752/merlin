@@ -4,6 +4,7 @@
  */
 //! Immutable public DS transfer design. Original measured H is borrowed only for admission.
 use super::*;
+use crate::types::{channel_response::PhaseDegrees, SignalTimeUs};
 use crate::{
     api::{error::invalid, FrequencyGrid},
     common::constants::DOWNSTREAM_SAMPLES_PER_MICROSECOND,
@@ -18,9 +19,9 @@ pub struct ChannelDesignPreview {
     pub intended: Vec<Option<IqPair>>,
     pub realized: Vec<Option<IqPair>>,
     pub magnitude_db: Vec<Option<f64>>,
-    pub wrapped_degrees: Vec<Option<f64>>,
-    pub unwrapped_degrees: Vec<Option<f64>>,
-    pub group_delay_us: Vec<Option<f64>>,
+    pub wrapped_degrees: Vec<Option<PhaseDegrees>>,
+    pub unwrapped_degrees: Vec<Option<PhaseDegrees>>,
+    pub group_delay_us: Vec<Option<SignalTimeUs>>,
     pub coefficients: Vec<IqPair>,
     pub diagnostics: FilterDiagnostics,
     pub path_plan: ChannelPathPlan,
@@ -192,12 +193,15 @@ impl ChannelDesignRequest {
 }
 /// Original-bin phase and delay diagnostics with independent gap handling.
 pub(crate) struct PhaseTrace {
-    pub wrapped_degrees: Vec<Option<f64>>,
-    pub unwrapped_degrees: Vec<Option<f64>>,
-    pub group_delay_us: Vec<Option<f64>>,
+    pub wrapped_degrees: Vec<Option<PhaseDegrees>>,
+    pub unwrapped_degrees: Vec<Option<PhaseDegrees>>,
+    pub group_delay_us: Vec<Option<SignalTimeUs>>,
 }
 /// Unwrap each contiguous non-null run and difference adjacent carrier centers (at the right bin).
-pub(crate) fn phase_trace(values: &[Option<IqPair>], spacing: u32) -> PhaseTrace {
+pub(crate) fn phase_trace(
+    values: &[Option<IqPair>],
+    spacing: merlin_dsp::types::rf::CarrierSpacingHz,
+) -> PhaseTrace {
     let mut wrapped = Vec::with_capacity(values.len());
     let mut unwrapped = Vec::with_capacity(values.len());
     let mut delay = Vec::with_capacity(values.len());

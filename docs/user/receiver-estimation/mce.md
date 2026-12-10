@@ -163,3 +163,9 @@ For this selection, the TX-reference **average MER** rose from **−3.37 dB** to
 **39.34 dB**, and **RMS EVM** fell from **147.46%** to **1.08%**. The tighter
 clusters show how closely the received samples align with the transmitted
 constellation after MCE.
+
+## Inspecting compensation on a designed channel
+
+Run the downstream workbench with MCE enabled. In **CM Receiver → Channel Response / Echo**, select **Compensation residual (H / Ĥ)** and the retained RX symbol. The gain, phase and group-delay traces use the same physical carrier indices as the applied channel. Unity gain, zero phase and flat delay indicate good diagonal compensation. Excluded carriers and estimates below the numerical inverse floor leave gaps. The selected symbol must have a complete retained estimate and a static applied transfer.
+
+The panel gives the valid-bin count, RMS complex estimation error, residual magnitude and phase errors, and peak-to-peak residual group delay. The deep-null readout identifies the first affected physical bins. A fitted channel also reports its RMS fit error. Compare the same run's Data Profile QAM, FEC Monitor and PRBS-RX results to see the decoder outcome. A delayed echo outside the usable guard can disrupt other symbols even when the diagonal residual looks flat.

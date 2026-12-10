@@ -3,7 +3,7 @@
 """Units and serialized contracts for the downstream channel response designer."""
 from __future__ import annotations
 from enum import StrEnum
-from typing import TYPE_CHECKING, Literal, NewType, TypedDict
+from typing import TYPE_CHECKING, Literal, NewType, NotRequired, TypedDict
 from .symbol_timing_types import SignalTimeUs
 
 if TYPE_CHECKING:
@@ -148,3 +148,30 @@ class ChannelFilterSettingsDesigned(TypedDict):
 
     mode: Literal["designed"]
     recipe: ChannelDesignRecipe
+
+
+class ResidualResponseSource(TypedDict):
+    """Compare applied transfer with the selected retained receiver estimate."""
+
+    kind: Literal["residual"]
+    snapshot: int
+
+
+class CompensationMetrics(TypedDict):
+    """Diagonal estimation error and valid physical carrier coverage for one receiver observation."""
+
+    active_bins: int
+    valid_bins: int
+    deep_null_bins: list[types.PhysicalCarrierIndex]
+    rms_complex_estimation_error: ResponseError | None
+    rms_residual_magnitude_error: ResponseError | None
+    rms_residual_phase_degrees: PhaseDegrees | None
+    group_delay_peak_to_peak_us: EchoDelayUs | None
+
+
+class ResponseExtras(TypedDict):
+    """Original-grid group delay and diagnostics when the selected comparison permits them."""
+
+    group_delay_us: list[EchoDelayUs | None]
+    compensation: NotRequired[CompensationMetrics]
+    filter_fit: NotRequired[types.FilterDiagnostics]

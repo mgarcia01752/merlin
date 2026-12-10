@@ -108,3 +108,14 @@ group delay, causal coefficients and fitting errors. Supply the original
 measurement again when restoring a captured recipe. The build operation returns
 the executable downstream channel configuration. The installed-wheel example
 is examples/api/python/design_channel_estimate.py.
+
+Receiver compensation
+---------------------
+
+With a retained full-grid receiver estimate, call
+``result.response("residual", snapshot=0)``. The diagonal transfer compares the
+configured complex channel with that symbol's pilot estimate. Each result
+includes group delay on the original grid. The residual adds coverage,
+deep-null indices and RMS errors. Captures with changing measurement epochs
+require a symbol-specific applied transfer and reject this query. Use the
+same run's FEC counters and compared payload bits for decoding outcomes.

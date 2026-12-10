@@ -43,8 +43,8 @@ WorkbenchDialog {
         const label = estimated ? "MCE Estimate (Ĥ)" : "Pilot Estimate (Ĥ)"
         return {response:value,query:query,mceResult:estimated,receiverMode:runState.options?.receiver_mode || "",token:String(runState.result_token || ""),
             comparison:value.comparison || {points:[],x_ticks:[],y_ticks:[]},
-            sources:["Applied Channel (H)",label,estimated ? "Compare Channel / MCE" : "Compare Channel / Pilots"],
-            views:["Gain","Wrapped Phase","Real","Imaginary","Impulse / Echo"],
+            sources:["Applied Channel (H)",label,estimated ? "Compare Channel / MCE" : "Compare Channel / Pilots","Compensation residual (H / Ĥ)"],
+            views:["Gain","Wrapped Phase","Real","Imaginary","Impulse / Echo","Group delay"],
             snapshots:(value.snapshots || []).map(function(symbol){return symbol===undefined || symbol===null ? "" : String(symbol)}),
             display:{estimateLabel:label,comparisonTitle:label+" · independent vertical scale",
                 mce:value.mce ? "Latest MCE: "+(value.mce.tracking ? "Tracking" : "Training")+" · raw pilot noise estimate: "+value.mce.noise_text : ""}}
@@ -145,6 +145,22 @@ WorkbenchDialog {
                 visible:dialog.sourceIndex===2;Layout.fillWidth:true;Layout.fillHeight:true;Layout.preferredWidth:1;Layout.minimumWidth:0
                 Label {text:dialog.display.comparisonTitle || "";color:dialog.theme.text;Layout.fillWidth:true;wrapMode:Text.WordWrap}
                 Loader {active:presentation.value!==null;Layout.fillWidth:true;Layout.fillHeight:true;sourceComponent:Component {SpectrumPlot {objectName:"receiverResponseComparison";theme:dialog.theme;viewport:presentation.value.comparison}}}
+            }
+        }
+        Label {
+            objectName:"receiverCompensationMetrics"
+            visible:!!dialog.response.compensation; Layout.fillWidth:true; wrapMode:Text.WordWrap; color:dialog.theme.text
+            text: {
+                const m=dialog.response.compensation
+                const f=dialog.response.fit
+                const fmt=n=>n===null || n===undefined ? "unavailable" : n.toPrecision(3)
+                if(!m) return ""
+                return m.valid_bins+" / "+m.active_bins+" valid bins · RMS complex error "+fmt(m.rms_complex_estimation_error)
+                    +" · RMS magnitude error "+fmt(m.rms_residual_magnitude_error)+" · RMS phase "+fmt(m.rms_residual_phase_degrees)
+                    +"° · Group-delay range "+fmt(m.group_delay_peak_to_peak_us)+" µs"
+                    +"\nDeep-null bins: "+(m.deep_null_bins.slice(0,12).join(", ") || "none")
+                    +(m.deep_null_bins.length>12?" (first 12)":"")+(f?" · FIR fit RMS "+fmt(f.rms_complex_error):"")
+                    +" · Excess-guard inter-symbol interference requires waveform and decoder results."
             }
         }
         Label {visible:dialog.response.mce!==undefined;text:dialog.display.mce || "";color:dialog.theme.accent;Layout.fillWidth:true;wrapMode:Text.WordWrap}

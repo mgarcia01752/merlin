@@ -124,6 +124,21 @@ fn actual_windowed_waveform_acquires_timing_without_boundary_or_channel_truth() 
             WaveformReceiver::acquire_from_pilots(&geometry, &raw, &input, 0, 32, 0.99).unwrap();
         assert_eq!(timing.first_symbol_sample, 23);
         assert_eq!(received.len(), 1);
+        // Replay precisely the same received samples. A supplied equalizer update must be
+        // rejected without changing the pilot estimator, its bins or the recovered I/Q.
+        let mut independent =
+            WaveformReceiver::from_pilots(&geometry, &raw, 0, timing.first_symbol_sample, 0, 1.0)
+                .unwrap();
+        let unrelated_response = vec![[0.1, -0.7]; geometry.fft_samples()];
+        assert!(independent
+            .set_reference_response(&unrelated_response)
+            .is_err());
+        let replay = independent.receive(&input).unwrap();
+        assert_eq!(
+            replay[0].channel_estimate.as_ref().unwrap().response,
+            received[0].channel_estimate.as_ref().unwrap().response
+        );
+        assert_eq!(replay[0].equalized, received[0].equalized);
         for (actual, expected) in received[0].equalized.iter().zip(&physical.bins) {
             let expected = expected.unwrap();
             assert!((actual[0] - expected[0]).hypot(actual[1] - expected[1]) < 1e-10);

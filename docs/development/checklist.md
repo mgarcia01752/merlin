@@ -4794,14 +4794,14 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [delivery record](features/ds-channel-designer/design.md#planning-evidence) and [native Qt acceptance](features/ds-channel-designer/design.md#qt-designer-and-project-evidence).
 
 <a id="task-ds-ced-e"></a>
-- [ ] **DS-CED-E** Verify receiver compensation and actual decoding.
+- [x] **DS-CED-E** Verify receiver compensation and actual decoding.
   Requirements: [REQ-DS-CED-01](../requirements.md#req-ds-ced-01).
   Architecture: [downstream designer](../architecture.md#downstream-channel-estimation-designer).
   Dependencies: [DS-CED-D](#task-ds-ced-d).
   Implementation: [owner](../../crates/ofdm/src/api/full_loop.rs).
   Tests: [verification owner](../../crates/ofdm/tests/mce.rs).
   Acceptance: Compare applied, estimated and residual responses and real waveform/FEC results, preserving receiver independence.
-  Evidence: [delivery record](features/ds-channel-designer/design.md#planning-evidence).
+  Evidence: [delivery record](features/ds-channel-designer/design.md#planning-evidence) and [receiver and decoder evidence](features/ds-channel-designer/design.md#receiver-compensation-and-scientific-evidence).
 
 <a id="task-ds-ced-f"></a>
 - [ ] **DS-CED-F** Validate the release-independent delivery.

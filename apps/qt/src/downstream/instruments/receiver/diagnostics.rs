@@ -8,9 +8,9 @@ use crate::downstream::common::constants::{
     DIAGNOSTIC_AXIS_PADDING_FRACTION, DIAGNOSTIC_CURVE_BUCKETS, DIAGNOSTIC_CURVE_TICK_INTERVALS,
     DIAGNOSTIC_MIN_AXIS_PADDING, INITIAL_RESPONSE_VELOCITY_PERCENT, MAX_RESPONSE_SELECTOR_BYTES,
     MAX_RESPONSE_VELOCITY_PERCENT, MIN_RESPONSE_VELOCITY_PERCENT, RECEIVER_LLR_BIN_CENTRE_FRACTION,
-    RESPONSE_COMPARISON_SOURCE, RESPONSE_CONFIGURED_SOURCE, RESPONSE_ESTIMATED_SOURCE,
-    RESPONSE_GAIN_VIEW, RESPONSE_IMPULSE_VIEW, RESPONSE_MAX_SNAPSHOT_INDEX, RESPONSE_PHASE_VIEW,
-    RESPONSE_REAL_VIEW,
+    RESPONSE_COMPARISON_SOURCE, RESPONSE_CONFIGURED_SOURCE, RESPONSE_DELAY_VIEW,
+    RESPONSE_ESTIMATED_SOURCE, RESPONSE_GAIN_VIEW, RESPONSE_IMPULSE_VIEW,
+    RESPONSE_MAX_SNAPSHOT_INDEX, RESPONSE_PHASE_VIEW, RESPONSE_REAL_VIEW, RESPONSE_RESIDUAL_SOURCE,
 };
 use crate::downstream::simulation::closed_loop::latest;
 use crate::downstream::workbench::session::Context;
@@ -126,8 +126,8 @@ pub(crate) fn response(context: &Context, document: &str) -> Result<Value, Strin
         return Err("Response selector exceeds bounds.".into());
     }
     let query: ResponseQuery = serde_json::from_str(document).map_err(|e| e.to_string())?;
-    if query.source > RESPONSE_COMPARISON_SOURCE
-        || query.view > RESPONSE_IMPULSE_VIEW
+    if query.source > RESPONSE_RESIDUAL_SOURCE
+        || query.view > RESPONSE_DELAY_VIEW
         || query.snapshot > RESPONSE_MAX_SNAPSHOT_INDEX
         || !(MIN_RESPONSE_VELOCITY_PERCENT..=MAX_RESPONSE_VELOCITY_PERCENT)
             .contains(&query.velocity_percent)
@@ -167,6 +167,10 @@ pub(crate) fn response(context: &Context, document: &str) -> Result<Value, Strin
         .collect::<Result<Vec<_>, _>>()?;
     let source = if query.source == RESPONSE_CONFIGURED_SOURCE {
         FullLoopResponseSource::Configured
+    } else if query.source == RESPONSE_RESIDUAL_SOURCE {
+        FullLoopResponseSource::Residual {
+            snapshot: query.snapshot,
+        }
     } else {
         FullLoopResponseSource::ReceiverEstimate {
             snapshot: query.snapshot,
@@ -191,11 +195,12 @@ pub(crate) fn response(context: &Context, document: &str) -> Result<Value, Strin
         Err(error) => return Err(error.to_string()),
     };
     let response = observed.diagnostics;
-    let (values, x, axis, coordinate) = if query.view < RESPONSE_IMPULSE_VIEW {
+    let (values, x, axis, coordinate) = if query.view != RESPONSE_IMPULSE_VIEW {
         let values = match query.view {
             RESPONSE_GAIN_VIEW => response.gain_db.clone(),
             RESPONSE_PHASE_VIEW => response.phase_degrees.clone(),
             RESPONSE_REAL_VIEW => response.real.clone(),
+            RESPONSE_DELAY_VIEW => observed.group_delay_us,
             _ => response.imaginary.clone(),
         };
         let x: Vec<_> = layout
@@ -211,6 +216,8 @@ pub(crate) fn response(context: &Context, document: &str) -> Result<Value, Strin
                 "Wrapped phase · degrees",
                 "Real H · linear",
                 "Imaginary H · linear",
+                "",
+                "Group delay · µs",
             ][query.view],
             "Frequency (MHz)",
         )
@@ -228,7 +235,7 @@ pub(crate) fn response(context: &Context, document: &str) -> Result<Value, Strin
         )
     };
     let mut state = curve(&x, &values, axis, coordinate);
-    if query.view < RESPONSE_IMPULSE_VIEW {
+    if query.view != RESPONSE_IMPULSE_VIEW {
         state["start"] = json!(0);
         state["count"] = json!(layout.fft_bins);
         crate::spectrum_view::plc::annotate(
@@ -240,10 +247,14 @@ pub(crate) fn response(context: &Context, document: &str) -> Result<Value, Strin
         );
     }
     state["snapshots"] = json!(snapshots);
+    state["compensation"] = json!(observed.compensation);
+    state["fit"] = json!(observed.filter_fit);
     state["summary"] = json!(format!(
         "{} · {} observed bins · correction {}",
         if query.source == RESPONSE_CONFIGURED_SOURCE {
             "Applied reference H (channel input)"
+        } else if query.source == RESPONSE_RESIDUAL_SOURCE {
+            "Diagonal residual H / Ĥ"
         } else {
             "Receiver pilot-estimated H-hat"
         },

@@ -2576,7 +2576,7 @@ class FullLoopResponseSourceReceiverEstimate(TypedDict):
 # Explicit response source; absence of H-hat never selects configured H implicitly.
 FullLoopResponseSource: TypeAlias = (
     FullLoopResponseSourceConfigured
-    | FullLoopResponseSourceReceiverEstimate
+    | FullLoopResponseSourceReceiverEstimate | channel_design_types.ResidualResponseSource
 )
 
 
@@ -2595,7 +2595,7 @@ class ResponseDiagnostics(TypedDict):
     available_bins: int
 
 
-class FullLoopResponse(TypedDict):
+class FullLoopResponse(channel_design_types.ResponseExtras):
     """Full original bounded 4K/8K response curves and band-limited impulse diagnostics."""
 
     source: FullLoopResponseSource

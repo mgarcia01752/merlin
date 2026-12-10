@@ -4,6 +4,8 @@
  */
 //! Passive numerical queries delegate to existing directional scientific owners.
 mod channel;
+mod compensation;
+pub use compensation::CompensationMetrics;
 mod response;
 mod sequence;
 mod spectrum;

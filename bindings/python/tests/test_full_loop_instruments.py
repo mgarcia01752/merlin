@@ -108,9 +108,24 @@ class FullLoopInstrumentTests(unittest.TestCase):
         with self.assertRaises(m.ApiError):
             result.response('receiver_estimate')
         actual = request(receiver_mode='pilot_estimated').with_observations(m.FullLoopObservationPolicy()).run()
+        self.assert_receiver_compensation(actual)
+
+    def assert_receiver_compensation(self, actual: m.FullLoopResult) -> None:
+        """Check the retained estimate and diagonal ratio against independent complex arithmetic."""
         estimate = actual.response('receiver_estimate')
         self.assertEqual(estimate['reference_plane'], 'receiver_estimated_channel_transfer')
         self.assertIsNotNone(estimate['channel_symbol_index'])
+        residual = actual.response('residual')
+        self.assertEqual(residual['channel_symbol_index'], estimate['channel_symbol_index'])
+        self.assertGreater(residual['compensation']['valid_bins'], 0)
+        self.assertEqual(residual['compensation']['valid_bins'], residual['diagnostics']['available_bins'])
+        applied = actual.response()['diagnostics']
+        valid = [i for i, v in enumerate(residual['diagnostics']['real']) if v is not None]
+        for index in (valid[0], valid[len(valid) // 2], valid[-1]):
+            estimated_iq = complex(estimate['diagnostics']['real'][index], estimate['diagnostics']['imaginary'][index])
+            expected = complex(applied['real'][index], applied['imaginary'][index]) / estimated_iq
+            self.assertAlmostEqual(residual['diagnostics']['real'][index], expected.real, places=12)
+            self.assertAlmostEqual(residual['diagnostics']['imaginary'][index], expected.imag, places=12)
         self.assertEqual(estimate['diagnostics']['real'][0], None)
 
     def test_absent_truncated_gapped_invalid_and_bounded_queries_preserve_science(self) -> None:

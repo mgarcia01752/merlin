@@ -83,3 +83,37 @@ Executed: `qmltestrunner -input apps/qt/tests/tst_channel_estimation_designer.qm
 Executed: `python3 tools/validation/qt_api_boundary.py` — exit 0 — zero direct scientific dependencies. The pre-planning ARC range also passed.
 
 Executed: Native Qt opened the shipped single-channel downstream project, applied a short echo on unity, saved a separate copy, exited and reopened it in a new process. The designer reported 103 taps. The original and saved measurement sections compared equal. The two workbench persistence suites passed, including a captured baseline with independently admitted provenance. The complete QML suite passed 627 cases.
+
+## Receiver compensation and scientific evidence
+
+[DS-CED-E](../../checklist.md#task-ds-ced-e) adds a passive [response query](../../../../crates/ofdm/src/api/full_loop/instruments/response.rs) and [compensation metrics](../../../../crates/ofdm/src/api/full_loop/instruments/compensation.rs) to the existing receiver instrument. The source masks excluded or unsupported bins before calculating the diagonal ratio. The inverse requires squared estimate magnitude of at least 10⁻¹². RMS errors cover valid bins only. Fractional fit errors use the separate designer preview. The instrument exposes the applied FIR fit and preserves the receiver's actual pilot snapshot and symbol index. Time-dependent input playback requires a symbol-specific applied transfer and rejects the residual query for now.
+
+The receiver estimates channel coefficients from received FFT bins and known pilots. Only the supplied-reference receiver accepts externally supplied coefficients. The timing test replays identical time samples after attempting to inject different coefficients into the pilot receiver at 25 and 50 kHz and checks both the estimate and the equalized I/Q.
+
+
+### Actual waveform and decoder observations
+
+The test uses the 50 kHz acquisition fixture, a 24 MHz channel, 1 ms source
+observation, depth 32 and a 512-sample prefix. Input complex sample noise
+power is 0.00001 with seed 41. The receiver compares meaningful decoded
+source bits against the original. The retained QAM selection requests
+512 data cells. Rates below describe these deterministic runs.
+
+| Designed response | Correction | Measured MER (dB) | Clean / corrected / uncorrectable | Erroneous / compared bits |
+| --- | --- | ---: | ---: | ---: |
+| Unity | MCE | 48.932 | 16 / 0 / 0 | 0 / 227712 |
+| Short echo | MCE | 48.914 | 16 / 0 / 0 | 0 / 227712 |
+| Short echo | Supplied H | 49.932 | 16 / 0 / 0 | 0 / 227712 |
+| Short echo | Legacy pilot | 48.914 | 16 / 0 / 0 | 0 / 227712 |
+| Two echoes | MCE | 48.891 | 16 / 0 / 0 | 0 / 227712 |
+| Recursive tunnel | MCE | 52.083 | 16 / 0 / 0 | 0 / 227712 |
+| 10 µs, −22 dBc | Supplied H | 22.364 | 0 / 0 / 16 | 12994 / 227712 |
+| 10 µs, −12 dBc | Supplied H | None | 0 / 0 / 0 | 0 / 0 |
+
+The last case lost PLC acquisition before a data word could be compared. BER and MER are unavailable for that run. The −22 dBc case retained 512 received QAM points, decoded one PLC frame and accepted 81 NCP fields. Its measured BER was 12994 / 227712. The [waveform regression](../../../../crates/ofdm/tests/channel_design_waveform.rs) uses the existing Rust transmitter, receiver and FEC. The [CLI input](../../../../examples/cli/channel-mce.json) supplies the reproducible acquisition geometry.
+
+Executed: Downstream Rust integration tests passed 20 full-loop observation cases, seven simulated transfers in one waveform test, ten MCE regressions and both timing cases. The standalone compensation unit test checked analytical complex division, a gap and inverse-floor rejection. At both spacings, a different externally supplied transfer was rejected before replaying the same samples. The post-run residual never enters the demapper.
+
+Executed: Five installed Linux wheel instrument tests passed with independent Rust process references for full-loop and profile-performance results. The Qt response-view test passed for residual selection, group delay, valid/null bins and existing impulse controls. Strict public mypy and downstream all-targets Clippy passed.
+
+Executed: `cargo test --locked -p docsis-ofdm-fec --features high-level-api --test channel_design_waveform --test api_full_loop_observations --test mce` — exit 0 — 31 tests passed, covering seven actual waveform scenarios, independent pilots and the residual query. The residual unit test and two timing tests ran separately and passed.

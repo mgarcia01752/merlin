@@ -666,6 +666,32 @@ fn response_and_llr_queries_preserve_original_masks_planes_and_actual_coding_val
             ..Default::default()
         })
         .unwrap();
+    let residual = estimated
+        .response(FullLoopResponseQuery {
+            source: FullLoopResponseSource::Residual { snapshot: 0 },
+            ..Default::default()
+        })
+        .unwrap();
+    assert_eq!(residual.channel_symbol_index, response.channel_symbol_index);
+    assert_eq!(
+        residual.reference_plane,
+        "diagonal_applied_over_receiver_estimate"
+    );
+    let metrics = residual.compensation.unwrap();
+    assert!(metrics.valid_bins > 0);
+    assert_eq!(residual.diagnostics.available_bins, metrics.valid_bins);
+    assert!(metrics.rms_complex_estimation_error.unwrap().is_finite());
+    assert_eq!(
+        result
+            .response(FullLoopResponseQuery {
+                source: FullLoopResponseSource::Residual { snapshot: 0 },
+                ..Default::default()
+            })
+            .err()
+            .unwrap()
+            .code(),
+        ErrorCode::MissingCoverage
+    );
     assert_eq!(
         response.reference_plane,
         "receiver_estimated_channel_transfer"
