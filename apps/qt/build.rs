@@ -96,6 +96,7 @@ fn main() {
                     "qml/upstream/UpstreamConfigurationDraftDialog.qml",
                     "qml/upstream/OfdmaWorkspace.qml",
                     "qml/upstream/UpstreamCmtsWizard.qml",
+                    "qml/upstream/WizardReviewDashboard.qml",
                     "qml/upstream/WizardBands.qml",
                     "qml/upstream/OfdmaGrantSchedule.qml",
                     "qml/upstream/OfdmaFrequencyView.qml",

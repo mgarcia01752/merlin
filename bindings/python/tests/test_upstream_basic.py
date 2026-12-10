@@ -71,7 +71,13 @@ class BasicOfdmaTests(unittest.TestCase):
                 self.assertEqual(info['iuc'], 13)
                 self.assertEqual(info['selected_iuc'], 5)
                 self.assertEqual(info['physical_edges_hz'], ORACLES['expectations'][spacing]['physical_edges_hz'])
-                self.assertEqual(simulation.preview().source_bits, recovered_bits)
+                preview = simulation.preview()
+                self.assertEqual(preview.source_bits, recovered_bits)
+                samples = 12 * (info["fft_bins"] + 192) + 64
+                self.assertAlmostEqual(preview.estimated_payload_bps, recovered_bits * 102_400_000 / samples)
+                coded_bits = {"25": 53_032, "50": 25_384}[spacing]
+                self.assertAlmostEqual(preview.estimated_coded_bps, coded_bits * 102_400_000 / samples)
+                self.assertEqual(preview.estimated_schedule_bps, preview.estimated_payload_bps)
                 report = simulation.run()
                 self.assertTrue(report.reference_recovered)
                 self.assertEqual(report.compared_source_bits, recovered_bits)

@@ -29,7 +29,7 @@ Timer {
     function shot(label, after) {
         next("capture")
         require(renderRoot.grabToImage(result => {
-            if (!result.saveToFile(label === "pilots" ? png.replace(/\.png$/, "-pilots.png") : png)) Qt.exit(1)
+            if (!result.saveToFile(["review","recovered"].includes(label) ? png : png.replace(/\.png$/, "-" + label + ".png"))) Qt.exit(1)
             else next(after)
         }), "Cannot capture native wizard")
     }
@@ -42,7 +42,7 @@ Timer {
             const us = host.upstreamState
             if (stage === "begin") {
                 theme.dark = !narrow
-                mainWindow.width = narrow ? mainWindow.minimumWidth : 1500
+                mainWindow.width = narrow ? mainWindow.minimumWidth : 1600
                 mainWindow.height = narrow ? mainWindow.minimumHeight : 900
                 host.selectDirection("upstream")
                 if (reopen) {
@@ -59,6 +59,8 @@ Timer {
                 require(!wizard.readOnlyReason,wizard.readOnlyReason)
                 Actions.select(wizard.sourceChoice,wizard.sourceChoice.count-1)
                 generation = String(us.generation)
+                shot("region","enterChannel")
+            } else if (stage === "enterChannel") {
                 click("wizardNext"); next("channel")
             } else if (stage === "channel" && wizard.page === 1 && !wizard.pending) {
                 if (narrow && wizard.recipe.channel.subcarrier_spacing_khz !== 25) {
@@ -68,6 +70,24 @@ Timer {
                     return
                 }
                 require(wizard.checked.profile.spacing_hz === (narrow ? 25000 : 50000),"Wrong channel spacing")
+                shot("channel","alternate")
+            } else if (stage === "alternate") {
+                wizard.planRegion("low_split",wizard.recipe.channel.subcarrier_spacing_khz,true)
+                click("wizardCheck"); next("checkedLow")
+            } else if (stage === "checkedLow" && !wizard.pending) {
+                require(wizard.checked.bandwidth_hz === 36800000,"Low-Split extent")
+                shot("low-split","invalidGeometry")
+            } else if (stage === "invalidGeometry") {
+                wizard.setField(wizard.recipe.channel,"upper_frequency_hz",100000000)
+                click("wizardCheck"); next("invalidPlacement")
+            } else if (stage === "invalidPlacement" && wizard.diagnostic.visible) {
+                shot("invalid-channel","fixChannel")
+            } else if (stage === "fixChannel") {
+                wizard.diagnostic.close()
+                wizard.planRegion("high_split",wizard.recipe.channel.subcarrier_spacing_khz,true)
+                click("wizardCheck"); next("restoreChannel")
+            } else if (stage === "restoreChannel" && !wizard.pending) {
+                require(wizard.checked.bandwidth_hz===94800000,"High-Split extent")
                 click("wizardNext"); next("timing")
             } else if (stage === "timing") {
                 originalFrames = wizard.checked.symbols
@@ -83,19 +103,49 @@ Timer {
                 click("wizardNext"); next("profiles")
             } else if (stage === "profiles") {
                 require(wizard.page===3 && wizard.recipe.iuc_profiles.length>1,"Missing advertised IUC")
+                shot("profile","mixed")
+            } else if (stage === "mixed") {
+                const profile = wizard.recipe.iuc_profiles[0]
+                const first = wizard.checked.profile.active_centers_hz[0]
+                const width = wizard.checked.profile.spacing_hz * wizard.checked.profile.carriers_per_minislot
+                wizard.replaceRecords(profile,"frequency_overrides",[{lower_frequency_hz:first,
+                    upper_frequency_hz:first+width,modulation:"64qam",pilot_pattern:profile.default_pilot_pattern}])
+                click("wizardCheck"); next("mixedChecked")
+            } else if (stage === "mixedChecked" && !wizard.pending) {
+                require(!wizard.dirty && wizard.checked.pilot_detail,"No checked pilot view")
+                shot("mixed-profile","toGrants")
+            } else if (stage === "toGrants") {
                 click("wizardNext"); next("select")
             } else if (stage === "select") {
+                wizard.setField(wizard.recipe.simulation,"grants",2)
                 wizard.setField(wizard.recipe.simulation,"assigned_iucs",[5,13])
                 wizard.setField(wizard.recipe.simulation,"selected_iuc",13)
                 click("wizardCheck"); next("grants")
             } else if (stage === "grants" && !wizard.pending) {
                 require(wizard.checked.selected_iuc===13,"Grant selection lost")
+                require(Number(wizard.checked.schedule.plan.grants)===2,"Grant count")
+                shot("grants","allocation")
+            } else if (stage === "allocation") {
                 click("wizardNext"); wizard.plot=2; next("pilot")
             } else if (stage === "pilot" && wizard.checked?.pilot_detail && !wizard.pending) {
                 shot("pilots","review")
             } else if (stage === "review") {
-                click("wizardNext"); require(wizard.page === 6,"Review unavailable")
-                shot("review","apply")
+                click("wizardNext"); next("checkedReview")
+            } else if (stage === "checkedReview" && !wizard.pending) {
+                require(wizard.page === 6,"Review unavailable")
+                shot("review","details")
+            } else if (stage === "details" && !narrow) {
+                mainWindow.width = 1280; mainWindow.height = 720
+                next("mediumReview")
+            } else if (stage === "mediumReview") {
+                shot("1280-review","showDetails")
+            } else if (stage === "details" || stage === "showDetails") {
+                click("wizardDetails"); next("openedDetails")
+            } else if (stage === "openedDetails") {
+                shot("details","closeDetails")
+            } else if (stage === "closeDetails") {
+                wizard.reviewPage.closeDetails()
+                next("apply")
             } else if (stage === "apply") {
                 click("wizardNext"); next("save")
             } else if (stage === "save" && !wizard.visible && us.can_start && !us.preparing) {

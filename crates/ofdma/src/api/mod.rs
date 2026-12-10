@@ -46,10 +46,10 @@ pub use crate::simulation::{
     BatchReport, ExperimentConfig, ExperimentOptions, ExperimentPreview, GrantReport,
     ProgressSnapshot, RunControl, RunStatus, StreamedGrantSummary,
 };
-pub use crate::types::Iq;
 pub use crate::types::{
     BaseGrantId, BurstProfileId, IntervalUsageCode, PilotPatternId, ScramblerSeed,
 };
+pub use crate::types::{CodedBitsPerSecond, Iq, PayloadBitsPerSecond};
 pub use crate::PhyError;
 pub use error::{ApiError, ApiResult, CaptureFailure};
 pub use measured::MeasuredConfiguration;

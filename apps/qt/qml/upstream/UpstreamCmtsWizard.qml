@@ -73,6 +73,7 @@ WorkbenchDialog {
         planRegion("high_split",recipe.channel.subcarrier_spacing_khz,true)
     }
     property var catalog: ({})
+    readonly property alias reviewPage: dashboard
     readonly property alias diagnostic: warning
     readonly property alias sourceChoice: sources
     property string checkedSource: ""
@@ -138,10 +139,12 @@ WorkbenchDialog {
     }
     function inspectScheduled() {
         // A zero-sized viewport requests the whole allocation from the public Rust API.
-        if (check({iuc: checked.selected_iuc, pilot: {
+        const accepted = check({iuc: checked.selected_iuc, pilot: {
             mode: "scheduled", first_symbol: 0, symbol_count: 0, frame_index: 0,
             first_carrier: 0, carrier_count: 0
-        }})) plot = 2
+        }})
+        if (accepted) plot = 2
+        return accepted
     }
     function apply() {
         if (dirty || !checked || pending) return
@@ -389,25 +392,13 @@ WorkbenchDialog {
                     sourceComponent: [freq,profile,pilot,grants][wizard.plot]
                 }
             }
-            ScrollView {
-                id: reviewScroll
-                clip: true
-                contentWidth: availableWidth
-                ColumnLayout {
-                    width: reviewScroll.availableWidth
-                Repeater {
-                    model: wizard.checked ? [["Template",wizard.checked.template],["Source SHA-256",wizard.checked.origin_sha256],
-                      ["Advertised IUCs",wizard.checked.profile.advertised_iucs],["Assigned IUCs",wizard.checked.profile.assigned_iucs],
-                      ["Scheduled IUC",wizard.checked.selected_iuc], ["FFT carriers",wizard.checked.profile.fft_bins],
-                      ["Subcarrier spacing (Hz)",wizard.checked.profile.spacing_hz],["Frames per grant",wizard.checked.frames],["Synthetic grants",wizard.checked.repetitions],
-                      ["Payload capacity (bits)",wizard.checked.schedule?.plan?.capacity_bits ?? "Unavailable"],
-                      ["Planned FEC codewords",wizard.checked.schedule?.plan?.codewords ?? "Unavailable"],
-                      ["Channel",wizard.checked.channel_input],["CM Pre-Eq",wizard.checked.correction_input]] : []
-                    ConfigurationRow { required property var modelData; theme: wizard.theme; Layout.fillWidth:true; parameter: modelData[0]
-                        Label { text: String(modelData[1]); color: wizard.theme.text; elide: Text.ElideMiddle } }
-                }
-                Item { Layout.fillHeight: true }
-            }
+            WizardReviewDashboard {
+                id: dashboard
+                theme: wizard.theme
+                snapshot: wizard.checked
+                regionName: wizard.regionName(wizard.region?.id)
+                regionEdges: wizard.region?.edges
+                recipe: wizard.recipe
             }
         }
         Label { visible: wizard.dirty; text: "Edited · last validated allocation retained"; color: wizard.theme.text }
@@ -431,6 +422,9 @@ WorkbenchDialog {
             onClicked: {
                 if (wizard.page===6) wizard.apply()
                 else if (wizard.page === 0 && wizard.dirty && !wizard.synthetic) ++wizard.page
+                else if (wizard.page === 5 && !(wizard.checked?.pilot_detail?.mode === "scheduled" && wizard.checked.viewed_iuc === wizard.checked.selected_iuc)) {
+                    wizard.advanceAfterCheck = wizard.inspectScheduled()
+                }
                 else if (wizard.checked && !wizard.dirty) ++wizard.page
                 else wizard.advanceAfterCheck = wizard.check()
             } }

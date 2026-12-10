@@ -58,8 +58,13 @@ fn prepare(
     let candidate = crate::upstream::PreparedSession::from_basic(basic, budget)
         .map_err(|err| format!("{err:?}"))?;
     let candidate = super::drop_inputs::validate_edit(candidate, originals)?;
-    candidate.execution_plan()?;
-    let view = candidate.inspect(|sim| workspace::observe(sim, selection, false))?;
+
+    let view = candidate.inspect(|sim| {
+        let mut view = workspace::observe(sim, selection, false)?;
+        view["performance"] = review_performance(sim)?;
+        view["measurement_inventory"] = capture_inventory(originals)?;
+        Ok(view)
+    })?;
     let mut resources = crate::downstream::inputs::retention::json_children(&view)?;
     resources.payload_bytes = resources
         .payload_bytes
@@ -87,6 +92,90 @@ fn pilot_catalog() -> [Value; 2] {
         }).collect();
         json!({"spacing":mode.spacing_hz()/1000,"values":values})
     })
+}
+
+/// Records the original names and hashes of the inputs already checked by edit admission.
+fn capture_inventory(
+    originals: Option<&crate::downstream::workbench::project_load::combined::Document>,
+) -> Result<Value, String> {
+    let Some(originals) = originals else {
+        return Ok(json!([]));
+    };
+    let project = merlin::common::Project::from_bytes(originals.value())
+        .map_err(|error| error.to_string())?;
+    let inputs = project.measurements().map_err(|error| error.to_string())?;
+    Ok(Value::Array(inputs.into_iter().map(|input|
+        json!({"kind":input.kind,"name":input.delivery.name(),"sha256":input.sha256})
+    ).collect()))
+}
+/// Formats a bounded set of admitted grant/frame identities and native TX measurements.
+fn review_performance(source: &merlin::upstream::Simulation) -> Result<Value, String> {
+    use merlin::upstream::SAMPLE_RATE_HZ;
+    use std::collections::BTreeSet;
+    const DISPLAY_GRANTS: usize = 6;
+    const DISPLAY_FRAMES: usize = 8;
+    let preview = source.preview().map_err(|error| error.to_string())?;
+    let configuration = source.configuration().ok_or("Configuration unavailable.")?;
+    let us = &configuration.us_configuration;
+    let grant = us.grant();
+    let wave = us.waveform();
+    let grants = preview
+        .execution
+        .grants
+        .and_then(|n| usize::try_from(n).ok())
+        .filter(|&n| n > 0)
+        .ok_or("Missing admitted grant count.")?;
+    let frame_samples = wave.frame_symbols() * wave.stride();
+    let ns = |samples: usize| {
+        std::time::Duration::from_secs_f64(samples as f64 / f64::from(SAMPLE_RATE_HZ)).as_nanos()
+            as u64
+    };
+    let tx_per_grant = preview.scheduled_samples / grants;
+    let rx_per_grant = preview.received_samples / grants;
+    let inter_grant_idle = rx_per_grant - tx_per_grant;
+    let guards = configuration.guards;
+    let document = source
+        .document()
+        .ok_or("Missing validated canonical document.")?;
+    let details = json!({"format": document.format, "version":document.schema_version,
+        "preset":document.selected_preset, "receiver":configuration.receiver,
+        "rxmer":configuration.rxmer.is_some(), "pre_eq_updates":configuration.pre_eq_updates.is_some()});
+
+    let timeline: Vec<_> = (0..grants.min(DISPLAY_GRANTS))
+        .map(|index| {
+            let first = grant.first_frame + (index * grant.frames) as u64;
+            let frame_ids: Vec<_> = (0..grant.frames.min(DISPLAY_FRAMES))
+                .map(|offset| (first + offset as u64).to_string())
+                .collect();
+            json!({"grant":(grant.id + index as u64).to_string(),"frame_ids":frame_ids,
+            "start_ns":ns(index * rx_per_grant).to_string()})
+        })
+        .collect();
+    let profiles: Vec<_> = us
+        .profiles()
+        .iter()
+        .map(|profile| {
+            let loadings: BTreeSet<_> = profile
+                .minislots()
+                .iter()
+                .map(|slot| slot.loading)
+                .collect();
+            let patterns: BTreeSet<_> = profile
+                .minislots()
+                .iter()
+                .map(|slot| slot.pilot_pattern)
+                .collect();
+            json!({"iuc":profile.iuc(),"loadings":loadings,"patterns":patterns})
+        })
+        .collect();
+    Ok(
+        json!({"coded_bps":preview.estimated_coded_bps(),"elapsed_bps":preview.estimated_schedule_bps(),"payload_bps":preview.estimated_payload_bps(),"source_bits":preview.source_bits.to_string(),
+              "tx_samples":preview.scheduled_samples.to_string(),"rx_samples":preview.received_samples.to_string(),
+              "frame_ns":ns(frame_samples),"grant_ns":preview.scheduled_samples.checked_div(grants).map(ns),
+              "grant_samples":tx_per_grant,"frame_samples":frame_samples,"details":details,
+              "leading":guards.leading,"trailing":guards.trailing,"tail":wave.rolloff(),
+              "inter_grant_idle_ns":ns(inter_grant_idle),"timeline":timeline,"profiles":profiles}),
+    )
 }
 
 /// Projects the public regional defaults for the two supported channel spacings.

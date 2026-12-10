@@ -26,7 +26,7 @@ Pane {
                 channel:{},iuc_profiles:[{iuc:13}],simulation:{selected_iuc:13}})})
             if (request.action === "check") return '{"pending":true}'
             if (request.action === "poll") return reject ? '{"error":"Invalid frame length"}' :
-                '{"profile":{"fft_bins":0,"assigned_iucs":[13],"advertised_iucs":[13]},"symbols":6,"selected_iuc":13}'
+                '{"profile":{"fft_bins":0,"assigned_iucs":[13],"advertised_iucs":[13]},"symbols":6,"selected_iuc":13,"viewed_iuc":13}'
             if (request.action === "apply") applications++
             return '{}'
         }
@@ -75,10 +75,11 @@ Pane {
             wizard.setField(wizard.recipe.channel, "symbols_per_frame", 6)
             action("wizardCheck").clicked()
             tryCompare(wizard, "dirty", false)
-            for (let step=3; step<=6; ++step) { next.clicked(); compare(wizard.page,step) }
+            for (let step=3; step<=6; ++step) { next.clicked(); tryCompare(wizard,"page",step) }
             action("wizardBack").clicked()
             compare(wizard.page,5)
             next.clicked()
+            tryCompare(wizard,"page",6)
             next.clicked()
             tryCompare(wizard,"visible",false)
             compare(fake.applications,1)

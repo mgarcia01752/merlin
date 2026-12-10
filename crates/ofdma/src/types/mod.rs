@@ -24,3 +24,9 @@ pub type PilotPatternId = u8;
 pub type BaseGrantId = u64;
 /// Initial 23 register bits used to generate the upstream grant's PHY scrambling mask.
 pub type ScramblerSeed = u32;
+
+/// Meaningful source bits transmitted per second of scheduled complex-baseband waveform.
+pub type PayloadBitsPerSecond = f64;
+
+/// Aggregate coded bit positions per second of scheduled transmission, including grant padding.
+pub type CodedBitsPerSecond = f64;

@@ -222,6 +222,37 @@ pub struct ExperimentPreview {
 }
 
 impl ExperimentPreview {
+    /// Estimates meaningful PHY payload throughput over all scheduled transmit samples.
+    ///
+    /// Includes prefix, roll-off tail and configured guards. Receiver channel drain,
+    /// host runtime and decoded goodput do not enter this pre-execution measurement.
+    pub fn estimated_payload_bps(&self) -> Option<crate::types::PayloadBitsPerSecond> {
+        (self.scheduled_samples > 0).then(|| {
+            self.source_bits as f64 * f64::from(SAMPLE_RATE_HZ) / self.scheduled_samples as f64
+        })
+    }
+
+    /// Returns the gross occupied coded positions per emitted second, including grant pad.
+    ///
+    /// This scheduled coding rate includes parity and differs from meaningful source throughput.
+    pub fn estimated_coded_bps(&self) -> Option<crate::types::CodedBitsPerSecond> {
+        let grants = self.scheduled_grants().ok()?;
+        let bits = self.grant_plan.capacity_bits.checked_mul(grants)?;
+        (self.scheduled_samples > 0)
+            .then(|| bits as f64 * f64::from(SAMPLE_RATE_HZ) / self.scheduled_samples as f64)
+    }
+
+    /// Estimates meaningful bits per elapsed schedule second between the first and last emitted samples.
+    ///
+    /// Inter-grant receiver drain delays the next TX epoch; the final receiver-only drain is excluded.
+    pub fn estimated_schedule_bps(&self) -> Option<crate::types::PayloadBitsPerSecond> {
+        let grants = self.scheduled_grants().ok()?;
+        let final_drain = self.received_samples.checked_sub(self.scheduled_samples)? / grants;
+        let interval = self.received_samples.checked_sub(final_drain)?;
+        (interval > 0)
+            .then(|| self.source_bits as f64 * f64::from(SAMPLE_RATE_HZ) / interval as f64)
+    }
+
     /// Obtains the finite admitted grant count for execution and report audit.
     pub(crate) fn scheduled_grants(&self) -> PhyResult<usize> {
         self.execution

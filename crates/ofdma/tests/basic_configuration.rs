@@ -368,3 +368,50 @@ fn passive_basic_replacement_keeps_checked_candidate_separate() {
         assert_eq!(accepted.preview().unwrap(), plan);
     }
 }
+
+#[test]
+fn planned_rate_uses_meaningful_bits_and_exact_emitted_samples() {
+    // Independent mixed-modulation controls: six symbols/frame, two frames/grant,
+    // one overlap tail/grant, no extra idle samples in either saved source.
+    const SYMBOLS: usize = 12;
+    const PREFIX: usize = 192;
+    const TAIL: usize = 64;
+    for (index, fft, source_bits) in [(0, 4096, 46_728), (1, 2048, 21_840)] {
+        for grants in [1, 3] {
+            let mut source = recipe(index);
+            source["simulation"]["grants"] = json!(grants);
+            let mut sim = Simulation::new(Default::default()).unwrap();
+            sim.configure_basic(build(&source).unwrap()).unwrap();
+            let plan = sim.preview().unwrap();
+            let samples = ((fft + PREFIX) * SYMBOLS + TAIL) * grants;
+            assert_eq!(plan.scheduled_samples, samples);
+            assert_eq!(plan.source_bits, source_bits * grants);
+            let expected = (source_bits * grants) as f64 / (samples as f64 / 102_400_000.0);
+            assert!((plan.estimated_payload_bps().unwrap() - expected).abs() < 1e-6);
+            let reference_coded = [53_032, 25_384][index] * grants;
+            let gross = reference_coded as f64 / (samples as f64 / 102_400_000.0);
+            assert!((plan.estimated_coded_bps().unwrap() - gross).abs() < 1e-6);
+            assert_eq!(plan.estimated_schedule_bps(), plan.estimated_payload_bps());
+            let mut delayed = plan.clone();
+            const RECEIVER_DRAIN: usize = 16;
+            delayed.received_samples += RECEIVER_DRAIN * grants;
+            let elapsed = samples + (grants - 1) * RECEIVER_DRAIN;
+            let elapsed_rate = (source_bits * grants) as f64 / (elapsed as f64 / 102_400_000.0);
+            assert!((delayed.estimated_schedule_bps().unwrap() - elapsed_rate).abs() < 1e-6);
+            // Admission with a real synthetic guard interval must use the complete TX support.
+            let mut guarded = sim.configuration().unwrap().clone();
+            guarded.guards.trailing = 32;
+            let guarded = docsis_ofdma::simulation::preview(&guarded, sim.options()).unwrap();
+            assert_eq!(guarded.scheduled_samples, samples + 32 * grants);
+            let expected_guarded =
+                (source_bits * grants) as f64 / ((samples + 32 * grants) as f64 / 102_400_000.0);
+            assert!((guarded.estimated_payload_bps().unwrap() - expected_guarded).abs() < 1e-6);
+            let mut empty = plan;
+            empty.scheduled_samples = 0;
+            empty.received_samples = 0;
+            assert_eq!(empty.estimated_coded_bps(), None);
+            assert_eq!(empty.estimated_schedule_bps(), None);
+            assert_eq!(empty.estimated_payload_bps(), None);
+        }
+    }
+}

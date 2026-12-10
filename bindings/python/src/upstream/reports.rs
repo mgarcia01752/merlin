@@ -34,6 +34,27 @@ impl PyPreview {
     fn source_bits(&self) -> usize {
         self.0.source_bits
     }
+    /// Returns planned meaningful bits per second over the emitted waveform.
+    ///
+    /// An empty transmit interval has no defined payload rate.
+    #[getter]
+    fn estimated_payload_bps(&self) -> Option<api::PayloadBitsPerSecond> {
+        self.0.estimated_payload_bps()
+    }
+    /// Returns meaningful bits per elapsed schedule second, including inter-grant gaps.
+    ///
+    /// The final receiver-only drain falls outside the schedule interval.
+    #[getter]
+    fn estimated_schedule_bps(&self) -> Option<api::PayloadBitsPerSecond> {
+        self.0.estimated_schedule_bps()
+    }
+    /// Returns scheduled gross coded bits per TX second, including grant pad.
+    ///
+    /// An empty waveform has no defined coded rate.
+    #[getter]
+    fn estimated_coded_bps(&self) -> Option<api::CodedBitsPerSecond> {
+        self.0.estimated_coded_bps()
+    }
     /// Returns complete owned preview JSON using the Rust serializer.
     ///
     /// This does not start simulation or change session settings.

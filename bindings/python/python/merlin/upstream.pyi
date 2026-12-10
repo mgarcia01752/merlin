@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """MERLIN upstream declarations; adapted source namespaces and shared control."""
 from typing import Optional
-from .upstream_channel_types import OperatingRegion
+from .upstream_channel_types import CodedBitsPerSecond, OperatingRegion, PayloadBitsPerSecond
 from . import ApiError as ApiError
 from .common import ErrorCode as ErrorCode, RunControl as CommonRunControl
 from .common import RetainedFootprint, SpectrumWindow
@@ -173,6 +173,18 @@ class ExperimentOptions:
     def execution_policy(self) -> ExecutionPolicy: ...
 
 class ExperimentPreview:
+    @property
+    def estimated_coded_bps(self) -> CodedBitsPerSecond | None:
+        """Return scheduled gross coded bits per transmitted second."""
+        ...
+    @property
+    def estimated_schedule_bps(self) -> PayloadBitsPerSecond | None:
+        """Return estimated meaningful bits per second including inter-grant gaps."""
+        ...
+    @property
+    def estimated_payload_bps(self) -> PayloadBitsPerSecond | None:
+        """Return planned meaningful bits per TX second, or None for an empty interval."""
+        ...
     @property
     def profile_ids(self) -> list[int]: ...
     @property

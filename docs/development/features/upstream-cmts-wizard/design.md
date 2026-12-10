@@ -124,3 +124,13 @@ The profile picker filters the native numerology inventory by other nonzero assi
 Executed: `qmltestrunner -input apps/qt/tests/tst_upstream_wizard.qml` — exit 0 — verified cross-profile pilot choices, zero loading, scheduled IUC isolation and navigation.
 
 Executed: `scripts/cargo-local.sh test -p docsis-ofdma --test basic_configuration --locked partial_grants_invalid_families_and_holes_remain_distinct` — exit 0 — verified native family and physical-hole rejection at both spacings.
+
+### Graphical review and rate validation
+
+[USW-ENH-D](../../checklist.md#task-usw-enh-d)
+
+The final checked page uses the scheduled IUC and an exact minislot. The primary view distinguishes coded rate, meaningful payload throughput, TX duration and receiver-only drain. The timeline bounds the displayed grant and frame IDs. Advanced details preserves exact geometry, measurement identity and receiver settings.
+
+Executed: `scripts/cargo-local.sh test -p docsis-ofdma --locked --test basic_configuration planned_rate_uses_meaningful_bits_and_exact_emitted_samples` — exit 0 — verified one and three mixed grants, explicit guard, zero interval and distinct inter-grant drain. Independent controls at 25/50 kHz yielded 46,728/21,840 source bits over 51,520/26,944 TX samples, or 92.8755/83.0024 Mbit/s.
+
+Executed: `python3 apps/qt/tests/upstream_wizard_review.py` — exit 0 — verified two-grant native review, details and reopen. The 50 kHz dashboard is under `docs/development/local/upstream-cmts-wizard/accepted-50/create/wizard.png`. Both spaced inputs were also verified through the installed Linux wheel.
