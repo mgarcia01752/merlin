@@ -40,3 +40,11 @@ Executed: `python3 tools/validation/integration_traceability.py` — exit 0 — 
 Executed: `scripts/cargo-local.sh test --locked -p docsis-ofdma --test basic_geometry --test basic_configuration --test grant_plan` — exit 0 — all 15 tests passed, including independent pilot and minislot controls, candidate versus applied preview and source identity at both spacings.
 
 Executed: `scripts/cargo-local.sh clippy --locked -p docsis-ofdma --all-targets -- -D warnings` — exit 0 — downstream clients can use the existing facade export. Workspace formatting passed.
+
+## Installed native parity
+
+[US-CMTS-C](../../checklist.md#task-us-cmts-c) exposes detached preparation through the [native extension](../../../../bindings/python/src/upstream/simulation.rs). The [paired API guide](../../../user/python/upstream.md) describes preview and Apply.
+
+Executed: `python -I -m unittest discover -s bindings/python/tests -p test_upstream_basic.py` — exit 0 — seven installed-wheel tests verified exact source retention, canonical controls, IUC inspection, grant capacity, error coordinates and rejected replacements. Mixed 25 and 50 kHz sources recovered 46,728 and 21,840 independently compared bits with zero errors.
+Executed: `python tools/python/check_binding.py` — exit 0 — eight installed ABI wheel smoke tests and three public examples passed on Linux x86-64, CPython 3.12.
+Executed: `python tools/python/build_api_reference.py --python-only` — exit 0 — 219 public imports documented, including the installed upstream Simulation.prepare_basic member.

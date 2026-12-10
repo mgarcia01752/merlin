@@ -4846,14 +4846,14 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [Detached preparation evidence](features/upstream-cmts-wizard/design.md#detached-preparation-evidence).
 
 <a id="task-us-cmts-c"></a>
-- [ ] **US-CMTS-C** Provide native Python parity.
+- [x] **US-CMTS-C** Provide native Python parity.
   Requirements: [REQ-US-CMTS-WIZARD](../requirements.md#req-us-cmts-wizard).
   Architecture: [upstream wizard](../architecture.md#upstream-cmts-wizard).
   Dependencies: [US-CMTS-B](#task-us-cmts-b).
-  Implementation: [owner](../../bindings/python/src/upstream/basic.rs).
+  Implementation: [owner](../../bindings/python/src/upstream/simulation.rs).
   Tests: [verification owner](../../bindings/python/tests/test_upstream_basic.py).
   Acceptance: Compare installed-wheel results and rejection coordinates with native Rust.
-  Evidence: Pending implementation and execution.
+  Evidence: [Installed native parity](features/upstream-cmts-wizard/design.md#installed-native-parity).
 
 <a id="task-us-cmts-d"></a>
 - [ ] **US-CMTS-D** Implement guided Qt pages.

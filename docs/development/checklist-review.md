@@ -163,7 +163,6 @@ The [simplified OFDMA validation](features/simplified-ofdma/validation.md) recor
 
 | Wizard task | Current disposition |
 | --- | --- |
-| [US-CMTS-C](checklist.md#task-us-cmts-c) | Installed-wheel parity pending Rust operations. |
 | [US-CMTS-D](checklist.md#task-us-cmts-d) | Native pages pending validated API. |
 | [US-CMTS-E](checklist.md#task-us-cmts-e) | Project transaction and separate-process tests pending. |
 | [US-CMTS-F](checklist.md#task-us-cmts-f) | Closed-loop and regression evidence pending. |

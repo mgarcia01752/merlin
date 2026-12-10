@@ -60,6 +60,22 @@ class BasicOfdmaTests(unittest.TestCase):
                 self.assertEqual(report.compared_source_bits, recovered_bits)
                 self.assertEqual(report.bit_errors, 0)
 
+    def test_detached_candidate_preserves_source_and_matches_apply(self) -> None:
+        """Inspect another scheduled IUC at both spacings before applying its exact recipe."""
+        for spacing in ("25", "50"):
+            with self.subTest(spacing=spacing):
+                source = (VECTORS / ORACLES["base_files"][spacing]).read_bytes()
+                basic = upstream.BasicOfdmaConfiguration.from_json(source)
+                accepted = upstream.Simulation()
+                accepted.configure_basic(basic)
+                selected = basic.with_selected_iuc(13)
+                candidate = accepted.prepare_basic(selected)
+                self.assertEqual(accepted.basic_source().original_bytes(), source)
+                self.assertEqual(candidate.basic_source().original_bytes(), selected.original_bytes())
+                self.assertEqual(candidate.basic_source().document().to_json(), selected.document().to_json())
+                accepted.configure_basic(selected)
+                self.assertEqual(accepted.preview().source_bits, candidate.preview().source_bits)
+
     def test_each_rejection_has_the_contract_category_field_and_pointer(self) -> None:
         """Return the native category, field and input pointer for each rejection."""
         for spacing, filename in ORACLES['base_files'].items():

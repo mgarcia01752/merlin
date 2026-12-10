@@ -34,6 +34,12 @@ For frequency-based channel and IUC profiles, pass the recipe bytes to
 subsequent Advanced edits. Use `simulation.inspect_profile(iuc)` for current
 loading and physical spans after an edit. `basic.with_selected_iuc(iuc)` admits
 a separate recipe that you can pass to `configure_basic` when ready.
+For a detached preview, call `candidate = simulation.prepare_basic(recipe)`.
+Read `candidate.preview()` and `candidate.inspect_profile(iuc)` before applying
+the same recipe with `simulation.configure_basic(recipe)`. Preparation leaves
+the active configuration, source bytes and selected IUC intact. The equivalent
+Rust calls are `simulation.prepare_basic(recipe.clone())?` and
+`simulation.configure_basic(recipe)?`.
 [Basic configuration and project example](../upstream/session.md#basic-ofdma-projects)
 
 ## Captured input

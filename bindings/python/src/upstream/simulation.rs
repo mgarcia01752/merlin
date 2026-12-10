@@ -300,6 +300,17 @@ impl PySimulation {
         self.access_long(py, |session| session.configure_basic(basic.0.clone()))
     }
 
+    /// Prepares an independent candidate session for native grant and IUC inspection.
+    /// The current session remains usable after success or failed admission.
+    /// # Arguments
+    /// * `basic` - Immutable Basic recipe admitted through the Rust builder.
+    /// # Errors
+    /// Propagates busy and configuration errors from the current session.
+    fn prepare_basic(&self, py: Python<'_>, basic: &super::basic::PyBasic) -> PyResult<Self> {
+        self.access_long(py, |session| session.prepare_basic(basic.0.clone()))
+            .map(Self::from_native)
+    }
+
     /// Applies deliberate Advanced edits to a session with an accepted Basic source.
     /// # Arguments
     /// * `document` - New canonical settings for the current project.
