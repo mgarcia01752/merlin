@@ -5319,3 +5319,7 @@ The CMTS wizard uses the CableLabs terms **Skip**, **MainModulation** and **Skip
 ## Upstream CMTS wizard
 
 The [seven-page editor](../apps/qt/qml/upstream/UpstreamCmtsWizard.qml) owns the draft. Its [Qt adapter](../apps/qt/src/upstream/workbench/wizard.rs) prepares a detached candidate on a worker through the upstream public API. Rust owns admission, bounded projections and effective configuration. The existing session stays authoritative until Apply. See the [page and owner map](development/features/upstream-cmts-wizard/design.md), [requirement](requirements.md#req-us-cmts-wizard) and [delivery gates](development/checklist.md#us-cmts-wizard).
+
+### Regional upstream wizard planning
+
+The Basic geometry owner admits optional operating-region constraints and supplies raster-aligned initial placements. A missing region preserves legacy source identity. Detached Qt preparation projects effective RF spans, per-IUC loading, pilot cells and execution-plan counters. Native plan duration and meaningful bits own the estimated rate. See the [design](development/features/upstream-cmts-wizard/design.md#regional-channel-and-review-enhancements), [requirement](requirements.md#req-us-cmts-wizard) and [tasks](development/checklist.md#task-usw-enh-a).

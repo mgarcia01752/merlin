@@ -92,3 +92,15 @@ Executed: `python -I -m unittest discover -s bindings/python/tests -p 'test_upst
 Executed: packaging contract tests — exit 0 — 27 cases passed. This Linux development acceptance includes installed-wheel and native Qt execution. Native Windows execution and hosted publication were outside this local run.
 
 Two additional installed-wheel runs used IUC 13 as the only advertised and assigned burst profile. The CMTS completed both planned LDPC words at each spacing, comparing 18,096 bits at 25 kHz and 8,240 bits at 50 kHz.
+
+## Regional channel and review enhancements
+
+Baseline 6ed26e41, primary master checkout. The seven-page dialog and detached worker exist. Step 1 currently selects example spacing, Step 4 accepts arbitrary pattern text and Step 7 displays a field table. The frequency, configured-pilot and grant inspectors already consume native plans.
+
+PHY 3.1 I20 §§7.2.4–7.2.5 and the [compliance matrix](../simplified-ofdma/compliance.md) govern physical edges, guards and whole minislots. Each ordinary slot spans 400 kHz. A continuous fully loaded default therefore tops out at 94.8 MHz. An interior exclusion can affect eligible resources without reducing encompassed bandwidth. FDD PHY 4.0 I07 §7.3.2 distinguishes 5–85 MHz from 108 MHz up to the selected 300/396/492/684 MHz upper edge. These modes and FDX remain unavailable in the ordinary-coax template. No user-selectable interleaver is introduced.
+
+The performance numerator is planned meaningful source bits. Its denominator is the execution planner’s physical duration including applicable transmission boundaries. Keep capacity, codewords and post-run recovery separate. Use the existing configured pilot inspection for unscheduled IUCs. Retain the accepted projection after rejection. Validate both spacings, existing source hashes, closed-loop recovery, display scaling and installed Python parity separately from historical gates.
+
+[USW-ENH-A](../../checklist.md#task-usw-enh-a) owner and dependency reconciliation.
+
+Executed: `python3 tools/validation/integration_traceability.py` — exit 0 — verified requirement and architecture links.

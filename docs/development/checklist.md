@@ -4890,3 +4890,67 @@ The reviewed source/API plan does not establish implementation acceptance.
   Tests: [verification owner](../../crates/ofdma/tests/basic_configuration.rs).
   Acceptance: Compare actual recovery at both spacings and exercise existing DS and US clients.
   Evidence: [Waveform and decoder observations](features/upstream-cmts-wizard/design.md#waveform-and-decoder-observations).
+<a id="task-usw-enh-a"></a>
+- [x] **USW-ENH-A** Map regional constraints and measurement definitions.
+  Requirements: [REQ-US-CMTS-WIZARD](../requirements.md#req-us-cmts-wizard).
+  Architecture: [regional planning](../architecture.md#regional-upstream-wizard-planning).
+  Dependencies: [US-CMTS-F](#task-us-cmts-f).
+  Implementation: [owner](../../docs/development/features/upstream-cmts-wizard/design.md).
+  Tests: [verification](../../tools/validation/integration_traceability.py).
+  Acceptance: Trace page owners, constraints and throughput denominator.
+  Evidence: [enhancement record](features/upstream-cmts-wizard/design.md#regional-channel-and-review-enhancements).
+
+<a id="task-usw-enh-b"></a>
+- [ ] **USW-ENH-B** Admit regional channel placement and editable width.
+  Requirements: [REQ-US-CMTS-WIZARD](../requirements.md#req-us-cmts-wizard).
+  Architecture: [regional planning](../architecture.md#regional-upstream-wizard-planning).
+  Dependencies: [USW-ENH-A](#task-usw-enh-a).
+  Implementation: [owner](../../crates/ofdma/src/configuration/builder/geometry.rs).
+  Tests: [verification](../../crates/ofdma/tests/basic_geometry.rs).
+  Acceptance: Verify region limits, both spacings and saved legacy sources.
+  Status: Pending acceptance.
+  Evidence: [enhancement record](features/upstream-cmts-wizard/design.md#regional-channel-and-review-enhancements).
+
+<a id="task-usw-enh-c"></a>
+- [ ] **USW-ENH-C** Project pilot patterns and synthetic grant summaries.
+  Requirements: [REQ-US-CMTS-WIZARD](../requirements.md#req-us-cmts-wizard).
+  Architecture: [regional planning](../architecture.md#regional-upstream-wizard-planning).
+  Dependencies: [USW-ENH-B](#task-usw-enh-b).
+  Implementation: [owner](../../apps/qt/qml/upstream/UpstreamCmtsWizard.qml).
+  Tests: [verification](../../apps/qt/tests/tst_upstream_wizard.qml).
+  Acceptance: Inspect configured pilot cells and whole grant counts.
+  Status: Pending acceptance.
+  Evidence: [enhancement record](features/upstream-cmts-wizard/design.md#regional-channel-and-review-enhancements).
+
+<a id="task-usw-enh-d"></a>
+- [ ] **USW-ENH-D** Render checked configuration and performance.
+  Requirements: [REQ-US-CMTS-WIZARD](../requirements.md#req-us-cmts-wizard).
+  Architecture: [regional planning](../architecture.md#regional-upstream-wizard-planning).
+  Dependencies: [USW-ENH-C](#task-usw-enh-c).
+  Implementation: [owner](../../apps/qt/qml/upstream/UpstreamCmtsWizard.qml).
+  Tests: [verification](../../apps/qt/tests/upstream_wizard_review.py).
+  Acceptance: Render the checked plan and distinguish unavailable measures.
+  Status: Pending acceptance.
+  Evidence: [enhancement record](features/upstream-cmts-wizard/design.md#regional-channel-and-review-enhancements).
+
+<a id="task-usw-enh-e"></a>
+- [ ] **USW-ENH-E** Validate native APIs, persistence, execution and layout.
+  Requirements: [REQ-US-CMTS-WIZARD](../requirements.md#req-us-cmts-wizard).
+  Architecture: [regional planning](../architecture.md#regional-upstream-wizard-planning).
+  Dependencies: [USW-ENH-D](#task-usw-enh-d).
+  Implementation: [owner](../../apps/qt/src/upstream/workbench/wizard.rs).
+  Tests: [verification](../../apps/qt/tests/upstream_wizard_review.py).
+  Acceptance: Reopen saved sources and execute both spacings.
+  Status: Pending acceptance.
+  Evidence: [enhancement record](features/upstream-cmts-wizard/design.md#regional-channel-and-review-enhancements).
+
+<a id="task-usw-enh-f"></a>
+- [ ] **USW-ENH-F** Document the verified workflow and FEC provenance.
+  Requirements: [REQ-US-CMTS-WIZARD](../requirements.md#req-us-cmts-wizard).
+  Architecture: [regional planning](../architecture.md#regional-upstream-wizard-planning).
+  Dependencies: [USW-ENH-E](#task-usw-enh-e).
+  Implementation: [owner](../../docs/user/upstream/configuration.md).
+  Tests: [verification](../../tools/validation/feature_documentation.py).
+  Acceptance: Inspect screenshots and verify user instructions.
+  Status: Pending acceptance.
+  Evidence: [enhancement record](features/upstream-cmts-wizard/design.md#regional-channel-and-review-enhancements).
