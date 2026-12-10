@@ -4822,3 +4822,65 @@ The reviewed source/API plan does not establish implementation acceptance.
   Tests: [existing coefficient decoder tests](../../third-party/raven/pnm/crates/core/tests/test_cm_ds_ofdm_chan_estimate_coef.rs).
   Acceptance: Pin the wire revision, confirm synthetic metadata, grid and quantization, then compare new output with independent binary vectors and the existing decoder.
   Evidence: [export disposition](features/ds-channel-designer/design.md#export-disposition).
+
+## US CMTS wizard
+
+<a id="task-us-cmts-a"></a>
+- [x] **US-CMTS-A** Map the guided upstream workflow.
+  Requirements: [REQ-US-CMTS-WIZARD](../requirements.md#req-us-cmts-wizard).
+  Architecture: [upstream wizard](../architecture.md#upstream-cmts-wizard).
+  Dependencies: none.
+  Implementation: [owner](../../docs/development/features/upstream-cmts-wizard/design.md).
+  Tests: [verification owner](../../docs/development/features/upstream-cmts-wizard/design.md).
+  Acceptance: Identify all seven owners, source boundaries and acceptance gates.
+  Evidence: [Planning evidence](features/upstream-cmts-wizard/design.md#planning-evidence).
+
+<a id="task-us-cmts-b"></a>
+- [ ] **US-CMTS-B** Admit detached candidates.
+  Requirements: [REQ-US-CMTS-WIZARD](../requirements.md#req-us-cmts-wizard).
+  Architecture: [upstream wizard](../architecture.md#upstream-cmts-wizard).
+  Dependencies: [US-CMTS-A](#task-us-cmts-a).
+  Implementation: [owner](../../crates/ofdma/src/configuration/builder/mod.rs).
+  Tests: [verification owner](../../crates/ofdma/tests/basic_configuration.rs).
+  Acceptance: Verify both spacings, field diagnostics, checked geometry and independent inspection.
+  Evidence: Pending implementation and execution.
+
+<a id="task-us-cmts-c"></a>
+- [ ] **US-CMTS-C** Provide native Python parity.
+  Requirements: [REQ-US-CMTS-WIZARD](../requirements.md#req-us-cmts-wizard).
+  Architecture: [upstream wizard](../architecture.md#upstream-cmts-wizard).
+  Dependencies: [US-CMTS-B](#task-us-cmts-b).
+  Implementation: [owner](../../bindings/python/src/upstream/basic.rs).
+  Tests: [verification owner](../../bindings/python/tests/test_upstream_basic.py).
+  Acceptance: Compare installed-wheel results and rejection coordinates with native Rust.
+  Evidence: Pending implementation and execution.
+
+<a id="task-us-cmts-d"></a>
+- [ ] **US-CMTS-D** Implement guided Qt pages.
+  Requirements: [REQ-US-CMTS-WIZARD](../requirements.md#req-us-cmts-wizard).
+  Architecture: [upstream wizard](../architecture.md#upstream-cmts-wizard).
+  Dependencies: [US-CMTS-C](#task-us-cmts-c).
+  Implementation: [owner](../../apps/qt/qml/upstream/OfdmaWorkspace.qml).
+  Tests: [verification owner](../../docs/development/features/upstream-cmts-wizard/design.md).
+  Acceptance: Inspect seven pages with both themes, 150% scaling and dependency invalidation.
+  Evidence: Pending implementation and execution.
+
+<a id="task-us-cmts-e"></a>
+- [ ] **US-CMTS-E** Apply and persist accepted configuration.
+  Requirements: [REQ-US-CMTS-WIZARD](../requirements.md#req-us-cmts-wizard).
+  Architecture: [upstream wizard](../architecture.md#upstream-cmts-wizard).
+  Dependencies: [US-CMTS-D](#task-us-cmts-d).
+  Implementation: [owner](../../crates/pnm-input/src/project/upstream/basic.rs).
+  Tests: [verification owner](../../apps/qt/src/upstream/workbench/project_tests.rs).
+  Acceptance: Exercise atomic Apply, failed admission, Cancel and separate-process reopen.
+  Evidence: Pending implementation and execution.
+
+<a id="task-us-cmts-f"></a>
+- [ ] **US-CMTS-F** Verify upstream scientific delivery.
+  Requirements: [REQ-US-CMTS-WIZARD](../requirements.md#req-us-cmts-wizard).
+  Architecture: [upstream wizard](../architecture.md#upstream-cmts-wizard).
+  Dependencies: [US-CMTS-E](#task-us-cmts-e).
+  Implementation: [owner](../../crates/ofdma/src/api/session.rs).
+  Tests: [verification owner](../../docs/development/features/upstream-cmts-wizard/design.md).
+  Acceptance: Compare actual recovery at both spacings and exercise existing DS and US clients.
+  Evidence: Pending implementation and execution.

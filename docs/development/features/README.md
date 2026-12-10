@@ -199,3 +199,5 @@ owners above adapt current contracts; source checkmarks/commands never become ME
 [OFDMA implementation and validation](ofdma/design.md) records the active integration units.
 
 - [Persistent checkout environment](project-environment/design.md)
+
+[Upstream CMTS configuration wizard](upstream-cmts-wizard/design.md) covers guided upstream configuration and detached admission.

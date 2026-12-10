@@ -1,0 +1,34 @@
+# Upstream CMTS configuration wizard
+
+[Architecture](../../../architecture.md#upstream-cmts-wizard) · [Requirements](../../../requirements.md#req-us-cmts-wizard) · [Delivery](../../checklist.md#us-cmts-wizard)
+
+The baseline is v0.8.0, c1bd66fa. The existing simplified OFDMA feature owns the [wire contract](../simplified-ofdma/m2-contract.md), [field mapping](../simplified-ofdma/m2-field-ledger.md), [scientific constraints](../simplified-ofdma/compliance.md) and [historical validation](../simplified-ofdma/validation.md). The [downstream wizard](../downstream-cmts-wizard/design.md) supplies navigation and validation interaction conventions.
+
+| Page | Existing owner and contract | Guided workflow gap and acceptance |
+|---|---|---|
+| Existing inputs | BasicOfdmaConfiguration::from_json, original_bytes and original_sha256, upstream project admission and measured source import | Start a detached candidate from a valid recipe or exact current source. Retain canonical and measured fields through Advanced when Basic cannot express them. Cancel must leave prior bytes intact. |
+| Channel plan | configuration/builder/geometry.rs, channel fields in ofdma-v1.schema.json | Edit exact integer-Hz center intervals [lower, upper), exclusions and unused bands. Preserve the last valid projection when editing fails. Check both FFT sizes and reject partial slots. |
+| Symbol timing | Canonical ConfigurationDocument and effective settings, upstream waveform numerology | Edit through the canonical owner where Basic lacks a field. Compare Rust timing summaries at 25 and 50 kHz. Preserve original Basic bytes and effective settings together. |
+| IUC burst profiles | builder/profiles.rs, inspect_profile and OfdmaProfileView.qml | Edit advertised profiles and whole-slot overrides. Basic v1 requires exactly one IUC 13. Inspecting an unscheduled profile must preserve assignment and selected IUC. |
+| CM assignment and grants | simulation.assigned_iucs and selected_iuc, native grant planner and Simulation Setup | Edit the single-CM synthetic schedule. Compare whole-schedule resource and LDPC counts to native preparation. Meaningful compared bits become available during execution. |
+| Resource allocation | OfdmaFrequencyView, OfdmaProfileView, OfdmaPilotView and OfdmaGrantSchedule | Bind bounded queries to the checked draft. Current workspace queries use accepted session and generation identities. Prevent stale responses from replacing a newer projection. |
+| Review and Apply | Native upstream session preparation, project/upstream/basic.rs and Qt preparation/project.rs | Admit the whole candidate before atomic replacement. Reject obsolete drafts and incompatible retained inputs. Verify independent-process reopen and original measurement identity. |
+
+## Public contract and acceptance order
+
+Use the existing immutable Basic input, ConfigurationDocument, native Simulation preview and structured BasicOfdmaError (pointer, field, interval and IUC). Page numbers and navigation state belong in Qt. Rust and the installed Python package must expose equivalent source construction, inspection, diagnostics and final preparation. Review the actual public operations before adding any further types.
+
+1. Review this owner map and ARC.
+2. Exercise detached Rust construction, page diagnostics and final admission, including edits over canonical sources.
+3. Verify both spacings and equivalent errors and serialization through the installed Python wheel.
+4. Verify seven native pages, dependency invalidation, keyboard access, both themes and 150% scaling on real examples.
+5. Verify atomic Apply, Cancel, stale generation rejection, retained captures and cross-process reopen through the public project API.
+6. Run bounded real CM transmission and CMTS reception for both spacings, recording source comparisons, BER, FEC and iterations. Exercise existing CLI, DS and US projects, and inspect native screenshots.
+
+Export Basic, canonical and Workbench JSON through their existing serialization owners. Capture byte retention does not establish a binary UCD encoder. Binary UCD export requires independent golden vectors and decoder agreement. Synthetic grants have no claimed MAP wire representation.
+
+## Planning evidence
+
+[US-CMTS-A](../../checklist.md#task-us-cmts-a) maps the existing upstream configuration owners to the seven guided pages.
+
+Executed: `python3 tools/validation/integration_traceability.py` — exit 0 — verified the canonical integration chains. Scientific and desktop acceptance remain pending.

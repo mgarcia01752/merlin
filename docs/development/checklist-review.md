@@ -161,6 +161,14 @@ These dispositions describe the audit snapshot. Subsequent [directional science 
 
 The [simplified OFDMA validation](features/simplified-ofdma/validation.md) records the approved configuration milestones, including M0 planning and M1–M9 delivery. The previously proposed burst-profile UI supplies historical design input. Downstream has an accepted [Receiver Profile Performance instrument](features/profile-performance/design.md) and [dialog](../../apps/qt/qml/downstream/instruments/profile_performance/ProfilePerformanceDialog.qml). The upstream [profile view](../../apps/qt/qml/upstream/OfdmaProfileView.qml) and [burst profiles dialog](../../apps/qt/qml/upstream/BurstProfilesDialog.qml) display configured allocations. No upstream *receiver Profile Performance* operation, result contract or approved delivery task was found. A future request for that instrument needs a scientific observation contract before any UI implementation.
 
+| Wizard task | Current disposition |
+| --- | --- |
+| [US-CMTS-B](checklist.md#task-us-cmts-b) | Detached admission and page diagnostics pending. |
+| [US-CMTS-C](checklist.md#task-us-cmts-c) | Installed-wheel parity pending Rust operations. |
+| [US-CMTS-D](checklist.md#task-us-cmts-d) | Native pages pending validated API. |
+| [US-CMTS-E](checklist.md#task-us-cmts-e) | Project transaction and separate-process tests pending. |
+| [US-CMTS-F](checklist.md#task-us-cmts-f) | Closed-loop and regression evidence pending. |
+
 ## Repeatable audit
 
 Use the existing official checklist and requirement register as owners. The backfill retains the original marks and coverage gaps at its historical revision. Current acceptance and dated superseding receipts belong to the owning checklist item. The full-document validator traverses local Markdown links and anchors, the historical routes, task/requirement return links and the current dispositions. The integration validator also checks the pinned source inventory, implementation evidence and OFCFG contracts. Presence of a record alone cannot establish the scientific result recorded in it.
