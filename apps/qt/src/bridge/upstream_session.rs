@@ -258,6 +258,10 @@ pub mod bridge {
         #[qinvokable]
         fn cancel_draft(self: Pin<&mut UpstreamSession>, token: &QString) -> QString;
 
+        /// Inspect or apply a detached upstream wizard candidate.
+        #[qinvokable]
+        fn cmts_wizard(self: Pin<&mut UpstreamSession>, request: &QString) -> QString;
+
         /// Starts off-GUI validation of an existing public configuration document.
         /// # Arguments
         /// * `document` - Original bounded upstream configuration JSON.
@@ -1064,6 +1068,25 @@ impl bridge::UpstreamSession {
             Ok::<_, String>(())
         })();
         QString::from(result.err().unwrap_or_default())
+    }
+
+    /// Returns a bounded wizard reply or a diagnostic for the requested edit.
+    pub fn cmts_wizard(mut self: core::pin::Pin<&mut Self>, request: &QString) -> QString {
+        let reply = (|| {
+            if request.len() > MAX_CONFIGURATION_BYTES as isize {
+                return Err("The wizard request exceeds the upstream byte budget.".into());
+            }
+            let mut owner = self.as_mut().rust_mut();
+            owner
+                .ensure_model()
+                .ok_or("Upstream session unavailable.")?
+                .wizard(&request.to_string())
+        })();
+        QString::from(
+            reply
+                .unwrap_or_else(|error: String| serde_json::json!({"error":error}))
+                .to_string(),
+        )
     }
 
     /// Stages existing public JSON for background scientific validation.

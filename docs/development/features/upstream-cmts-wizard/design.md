@@ -48,3 +48,13 @@ Executed: `scripts/cargo-local.sh clippy --locked -p docsis-ofdma --all-targets 
 Executed: `python -I -m unittest discover -s bindings/python/tests -p test_upstream_basic.py` — exit 0 — seven installed-wheel tests verified exact source retention, canonical controls, IUC inspection, grant capacity, error coordinates and rejected replacements. Mixed 25 and 50 kHz sources recovered 46,728 and 21,840 independently compared bits with zero errors.
 Executed: `python tools/python/check_binding.py` — exit 0 — eight installed ABI wheel smoke tests and three public examples passed on Linux x86-64, CPython 3.12.
 Executed: `python tools/python/build_api_reference.py --python-only` — exit 0 — 219 public imports documented, including the installed upstream Simulation.prepare_basic member.
+
+## Native wizard pages
+
+[US-CMTS-D](../../checklist.md#task-us-cmts-d)
+
+Open the guided editor from the upstream configuration workspace. Source selection prepares a detached Basic candidate. Later edits invalidate advancement until Check accepts the edited source. Channel, IUC, scheduled grants and pilots share the existing instrument components. Inspecting another IUC preserves the transmitting IUC. Graphs and execution capacity come from public Rust queries.
+
+Executed: `scripts/qt-desktop.sh check` — exit 0 — 727 Qt Rust tests and 630 QML cases passed. Two existing artifact-driven Qt tests were ignored. The Qt API boundary, formatting and Clippy passed. The navigation test activated Next with the keyboard, rejected an invalid frame count, retained the prior plot, corrected the draft and exercised all seven pages, Back, Apply and Cancel.
+
+Executed: `python3 apps/qt/tests/upstream_wizard_review.py` — exit 0 — inspected the dark 50 kHz pilot and review pages, and the light 25 kHz compact window at 150% scale. The allocation, exact minislot detail, scheduled profile and footer fit. Local screenshots are under `docs/development/local/upstream-cmts-wizard/`.

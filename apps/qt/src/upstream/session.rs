@@ -232,7 +232,8 @@ impl PreparedSession {
         budget: &RetentionBudget,
     ) -> Result<Self, AdmissionError> {
         let options = basic.options().clone();
-        Self::from_basic_with_options(basic, options, Default::default(), budget)
+        let observations = basic.receiver_observation_policy();
+        Self::from_basic_with_options(basic, options, observations, budget)
     }
 
     /// Applies a Basic source selection while retaining independently accepted run settings.
@@ -366,18 +367,25 @@ impl PreparedSession {
     /// # Errors
     /// Public resource or scheduling rejection before any project revision changes.
     pub(crate) fn execution_plan(&self) -> Result<merlin::common::ExecutionPlan, String> {
-        let storage = self
-            .session
-            .value()
-            .lock()
-            .unwrap_or_else(|error| error.into_inner());
-        let simulation = storage
-            .simulation
-            .as_ref()
-            .ok_or("Upstream candidate is busy.")?;
-        simulation
-            .execution_plan(simulation.options().execution_policy)
-            .map_err(|error| error.to_string())
+        self.inspect(|simulation| {
+            simulation
+                .execution_plan(simulation.options().execution_policy)
+                .map_err(|error| error.to_string())
+        })
+    }
+
+    /// Borrows an unpublished candidate to project its checked allocation before adoption.
+    pub(crate) fn inspect<T>(
+        &self,
+        project: impl FnOnce(&Simulation) -> Result<T, String>,
+    ) -> Result<T, String> {
+        let storage = lock(self.session.value());
+        project(
+            storage
+                .simulation
+                .as_ref()
+                .ok_or("Upstream candidate is busy.")?,
+        )
     }
 
     fn retain_simulation(

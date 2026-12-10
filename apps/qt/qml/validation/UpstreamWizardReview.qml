@@ -1,0 +1,114 @@
+// Copyright 2026 MERLIN contributors
+// SPDX-License-Identifier: GPL-3.0-only
+import QtQuick
+import "NativeReviewControls.js" as Actions
+
+Timer {
+    id: probe
+    required property var host
+    required property var mainWindow
+    required property var renderRoot
+    required property var theme
+    required property string png
+    required property string scenario
+    readonly property bool reopen: scenario.includes("reopen")
+    readonly property bool narrow: scenario.includes("25")
+    readonly property var workspace: host.upstreamView?.configurationWorkspace
+    readonly property var wizard: workspace?.cmtsConfiguration
+    readonly property var controls: mainWindow.runControls
+    property string stage: "begin"
+    property int ticks: 0
+    property int originalFrames: 0
+    property string generation: ""
+    interval: 150
+    repeat: true
+    running: true
+    function next(name) { stage = name; ticks = 0; console.info("MERLIN_WIZARD_STAGE",name) }
+    function click(name) { Actions.click(Actions.popupItem(wizard,name),name) }
+    function require(ok, message) { if (!ok) throw new Error(message) }
+    function shot(label, after) {
+        next("capture")
+        require(renderRoot.grabToImage(result => {
+            if (!result.saveToFile(label === "pilots" ? png.replace(/\.png$/, "-pilots.png") : png)) Qt.exit(1)
+            else next(after)
+        }), "Cannot capture native wizard")
+    }
+    onTriggered: {
+        try {
+            require(++ticks < 1200, "Timeout " + stage)
+            if (!mainWindow.workbench) return
+            host.poll()
+            if (mainWindow.workbenchErrorPopup.visible) throw new Error(mainWindow.workbenchErrorPopup.message)
+            const us = host.upstreamState
+            if (stage === "begin") {
+                theme.dark = !narrow
+                mainWindow.width = narrow ? mainWindow.minimumWidth : 1500
+                mainWindow.height = narrow ? mainWindow.minimumHeight : 900
+                host.selectDirection("upstream")
+                if (reopen) {
+                    console.info("MERLIN_WIZARD_PICKER","open")
+                    require(mainWindow.routeFile("open",false), "Open refused")
+                    next("restored")
+                } else next("workspace")
+            } else if (stage === "workspace" && host.upstreamView) {
+                require(host.upstreamView.openConfigurationWorkspace("overview"),"Configuration refused")
+                next("open")
+            } else if (stage === "open" && workspace.opened && workspace.idle) {
+                require(wizard.openChecked(), "Wizard refused"); next("source")
+            } else if (stage === "source" && wizard.opened) {
+                require(!wizard.readOnlyReason,wizard.readOnlyReason)
+                Actions.select(wizard.sourceChoice,narrow ? wizard.sourceChoice.count-1 : wizard.sourceChoice.count-2)
+                generation = String(us.generation)
+                click("wizardNext"); next("channel")
+            } else if (stage === "channel" && wizard.page === 1 && !wizard.pending) {
+                require(wizard.checked.profile.spacing_hz === (narrow ? 25000 : 50000),"Wrong channel spacing")
+                click("wizardNext"); next("timing")
+            } else if (stage === "timing") {
+                originalFrames = wizard.checked.symbols
+                wizard.setField(wizard.recipe.channel,"symbols_per_frame",0)
+                require(!Actions.popupItem(wizard,"wizardNext").enabled,"Invalid draft allowed Next")
+                click("wizardCheck"); next("invalid")
+            } else if (stage === "invalid" && wizard.diagnostic.visible) {
+                wizard.diagnostic.close()
+                require(wizard.checked.symbols === originalFrames && generation === String(us.generation),"Invalid draft replaced prepared or active state")
+                wizard.setField(wizard.recipe.channel,"symbols_per_frame",originalFrames)
+                click("wizardCheck"); next("valid")
+            } else if (stage === "valid" && !wizard.pending) {
+                click("wizardNext"); next("profiles")
+            } else if (stage === "profiles") {
+                require(wizard.page===3 && wizard.recipe.iuc_profiles.length>1,"Missing advertised IUC")
+                click("wizardNext"); next("select")
+            } else if (stage === "select") {
+                wizard.setField(wizard.recipe.simulation,"assigned_iucs",[5,13])
+                wizard.setField(wizard.recipe.simulation,"selected_iuc",13)
+                click("wizardCheck"); next("grants")
+            } else if (stage === "grants" && !wizard.pending) {
+                require(wizard.checked.selected_iuc===13,"Grant selection lost")
+                click("wizardNext"); wizard.plot=2; next("pilot")
+            } else if (stage === "pilot" && wizard.checked?.pilot_detail && !wizard.pending) {
+                shot("pilots","review")
+            } else if (stage === "review") {
+                click("wizardNext"); require(wizard.page === 6,"Review unavailable")
+                shot("review","apply")
+            } else if (stage === "apply") {
+                click("wizardNext"); next("save")
+            } else if (stage === "save" && !wizard.visible && us.can_start && !us.preparing) {
+                require(us.transmit_iuc.selected === 13 && String(us.generation) !== generation,"Apply failed")
+                workspace.close()
+                console.info("MERLIN_WIZARD_PICKER","save")
+                require(mainWindow.routeFile("save",true),"Save refused"); next("saved")
+            } else if (stage === "saved" && !us.preparing && !us.project.dirty && ticks>4) {
+                Qt.exit(0)
+            } else if (stage === "restored" && us.can_start && controls.canStart && !us.preparing) {
+                require(us.transmit_iuc.selected===13,"Reopened project lost IUC")
+                Actions.click(Actions.item(controls,"directionStart"),"Start"); next("run")
+            } else if (stage === "run" && !us.busy && us.has_result) {
+                require(us.result.reference_recovered && us.result.bits_tested > 0 && us.result.bit_errors===0, "Receiver failed independent comparison")
+                console.info("MERLIN_WIZARD_RESULT",JSON.stringify(us.result))
+                shot("recovered","done")
+            } else if (stage === "done") {
+                Qt.exit(0)
+            }
+        } catch(error) { console.error("Wizard review failed",stage,error); Qt.exit(1) }
+    }
+}

@@ -4856,14 +4856,14 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [Installed native parity](features/upstream-cmts-wizard/design.md#installed-native-parity).
 
 <a id="task-us-cmts-d"></a>
-- [ ] **US-CMTS-D** Implement guided Qt pages.
+- [x] **US-CMTS-D** Implement guided Qt pages.
   Requirements: [REQ-US-CMTS-WIZARD](../requirements.md#req-us-cmts-wizard).
   Architecture: [upstream wizard](../architecture.md#upstream-cmts-wizard).
   Dependencies: [US-CMTS-C](#task-us-cmts-c).
-  Implementation: [owner](../../apps/qt/qml/upstream/OfdmaWorkspace.qml).
-  Tests: [verification owner](../../docs/development/features/upstream-cmts-wizard/design.md).
+  Implementation: [owner](../../apps/qt/qml/upstream/UpstreamCmtsWizard.qml).
+  Tests: [verification owner](../../apps/qt/tests/tst_upstream_wizard.qml).
   Acceptance: Inspect seven pages with both themes, 150% scaling and dependency invalidation.
-  Evidence: Pending implementation and execution.
+  Evidence: [Native wizard pages](features/upstream-cmts-wizard/design.md#native-wizard-pages).
 
 <a id="task-us-cmts-e"></a>
 - [ ] **US-CMTS-E** Apply and persist accepted configuration.

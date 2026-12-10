@@ -5316,4 +5316,4 @@ The CMTS wizard uses the CableLabs terms **Skip**, **MainModulation** and **Skip
 
 ## Upstream CMTS wizard
 
-The proposed seven-page workflow owns a detached upstream candidate. Rust owns admission, bounded projections and effective configuration. The existing session stays authoritative until Apply. See the [page and owner map](development/features/upstream-cmts-wizard/design.md), [requirement](requirements.md#req-us-cmts-wizard) and [delivery gates](development/checklist.md#us-cmts-wizard).
+The [seven-page editor](../apps/qt/qml/upstream/UpstreamCmtsWizard.qml) owns the draft. Its [Qt adapter](../apps/qt/src/upstream/workbench/wizard.rs) prepares a detached candidate on a worker through the upstream public API. Rust owns admission, bounded projections and effective configuration. The existing session stays authoritative until Apply. See the [page and owner map](development/features/upstream-cmts-wizard/design.md), [requirement](requirements.md#req-us-cmts-wizard) and [delivery gates](development/checklist.md#us-cmts-wizard).

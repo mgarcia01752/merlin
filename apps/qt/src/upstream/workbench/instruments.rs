@@ -21,7 +21,7 @@ mod spectrum;
 #[cfg(test)]
 mod tests;
 mod transmitter;
-mod workspace;
+pub(super) mod workspace;
 
 use crate::{
     downstream::inputs::retention::{admit_model, json_children},

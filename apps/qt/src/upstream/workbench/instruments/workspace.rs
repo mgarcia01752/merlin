@@ -211,7 +211,7 @@ fn canonical_page(source: &impl serde::Serialize, page: usize) -> Result<Value, 
 /// An immutable presentation candidate with separate effective and generated settings.
 /// # Errors
 /// Missing source, unknown selection, malformed page or an inadmissible proposed assignment.
-pub(super) fn observe(
+pub(in crate::upstream::workbench) fn observe(
     source: &Simulation,
     request: Request,
     measured: bool,

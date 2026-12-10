@@ -52,6 +52,7 @@ ApplicationWindow {
     property alias runControls: sharedControls
     property alias workbenchErrorPopup: workbenchError
     property alias cmtsConfiguration: cmtsWizard
+    property Component upstreamWizardReview: Component { UpstreamWizardReview {} }
     property Component cmtsWizardReview: Component { CmtsWizardReviewProbe {} }
     property alias projectDirtyDialog: projectDirty
     readonly property string selectedDirection: directionHost.presentation.selectedDirection || ""
@@ -381,7 +382,7 @@ ApplicationWindow {
             Qt.exit(1)
             return
         }
-        const probe = args[index+1].startsWith("cmts-wizard-") ? cmtsWizardReview : args[index+1].startsWith("combined-") ? combinedProjectReviewComponent
+        const probe = args[index+1].startsWith("upstream-wizard-") ? upstreamWizardReview : args[index+1].startsWith("cmts-wizard-") ? cmtsWizardReview : args[index+1].startsWith("combined-") ? combinedProjectReviewComponent
             : args[index+1].startsWith("preeq-") ? preEqPlaybackReview
             : args[index+1].startsWith("channel-wb-") ? channelWorkbenchReviewComponent
             : args[index+1].startsWith("configured-rxmer-") ? configuredRxmerExportReview

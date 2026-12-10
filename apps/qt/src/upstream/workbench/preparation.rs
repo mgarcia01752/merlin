@@ -28,7 +28,7 @@ use serde::Deserialize;
 use std::sync::{mpsc::TryRecvError, Arc, Mutex};
 
 // One preparation per model and one completion; unrelated to scientific callbacks.
-const PREPARATION_COMPLETION_CAPACITY: usize = 1;
+pub(super) const PREPARATION_COMPLETION_CAPACITY: usize = 1;
 
 // One additional Arc pointee while the controller lives outside its GUI model.
 const CONTROLLER_SLOT_SHARED_ROOTS: usize = 1;

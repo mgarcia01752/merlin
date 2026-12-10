@@ -1,0 +1,301 @@
+// Copyright 2026 MERLIN contributors
+// SPDX-License-Identifier: GPL-3.0-only
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import "../shared/components"
+import "../shared/presentation"
+
+WorkbenchDialog {
+    id: wizard
+    focus: true
+    padding: theme.dialogFooterInset
+    required property var host
+    title: qsTr("Upstream CMTS configuration")
+    parent: Overlay.overlay
+    anchors.centerIn: parent
+    modal: true
+    width: Math.min(1050, parent.width - 24)
+    height: Math.min(750, parent.height - 24)
+    property int page: 0
+    property string identity: ""
+    property string original: ""
+    property string templateSource: ""
+    property string template25: ""
+    property var catalog: ({})
+    readonly property alias diagnostic: warning
+    readonly property alias sourceChoice: sources
+    property string checkedSource: ""
+    property string readOnlyReason: ""
+    property var recipe: null
+    readonly property var checked: projection.value
+    property PresentationOwner projection: PresentationOwner { theme: wizard.theme }
+    property bool pending: false
+    property bool advanceAfterCheck: false
+    property string submitted: ""
+    property bool dirty: false
+    property int profileIndex: 0
+    property int plot: 0
+    readonly property var pages: ["Existing inputs", "Channel plan", "Symbol timing", "IUC burst profiles",
+                                  "CM assignment and grants", "Resource allocation", "Review and apply"]
+    function call(action, text, selection) {
+        return JSON.parse(host.upstreamBackend.cmts_wizard(JSON.stringify({
+            action: action, identity: identity, recipe: text || "", selection: selection || {}
+        })))
+    }
+    function report(message) { warning.report(title, message) }
+    function loadSource(text) {
+        recipe = JSON.parse(text); checkedSource = text
+        projection.clear(); dirty = false; profileIndex = 0
+    }
+    function setField(object, key, value) { object[key] = value; dirty = true }
+    function replaceRecords(owner, key, value) {
+        setField(owner, key, value)
+        recipe = Object.assign({}, recipe)
+    }
+    function check(selection) {
+        if (pending) return false
+        const text = dirty ? JSON.stringify(recipe) : checkedSource
+        const result = call("check", text, selection || {iuc: recipe.iuc_profiles[profileIndex].iuc})
+        if (result.error) { report(result.error); return false }
+        submitted = text
+        pending = true
+        return true
+    }
+    Timer {
+        interval: 75
+        running: wizard.visible && wizard.pending
+        repeat: true
+        onTriggered: {
+            const result = wizard.call("poll")
+            if (result.pending) return
+            wizard.pending = false
+            if (result.error || !wizard.projection.replace(result)) {
+                wizard.advanceAfterCheck = false
+                wizard.report(result.error || wizard.projection.message)
+                return
+            }
+            wizard.checkedSource = wizard.submitted
+            wizard.dirty = false
+            if (wizard.advanceAfterCheck) ++wizard.page
+            wizard.advanceAfterCheck = false
+        }
+    }
+    function inspectScheduled() {
+        // A zero-sized viewport requests the whole allocation from the public Rust API.
+        if (check({iuc: checked.selected_iuc, pilot: {
+            mode: "scheduled", first_symbol: 0, symbol_count: 0, frame_index: 0,
+            first_carrier: 0, carrier_count: 0
+        }})) plot = 2
+    }
+    function apply() {
+        if (dirty || !checked || pending) return
+        const result = call("apply", checkedSource)
+        if (result.error) { report(result.error); return }
+        host.poll(); close()
+    }
+    onOpened: {
+        page = 0; plot = 0; sources.currentIndex = 0
+        const start = call("open")
+        readOnlyReason = start.error || start.read_only || ""
+        identity = start.identity || ""; original = start.existing || ""; templateSource = start.template || ""; template25 = start.template25 || ""; catalog = start.catalog || ({})
+        if (!readOnlyReason) loadSource(original || templateSource)
+    }
+    onClosed: { call("close"); pending = false; advanceAfterCheck = false; recipe = null; projection.clear(); original = ""; checkedSource = ""; templateSource = ""; template25 = ""; catalog = ({}) }
+    WorkbenchErrorDialog { id: warning; theme: wizard.theme }
+    component ButtonAction: WorkbenchActionButton { theme: wizard.theme }
+    component Field: ConfigurationRow {
+        id: field
+        required property var owner
+        required property string keyName
+        property var fallback: ""
+        property bool frequency: false
+        theme: wizard.theme
+        Layout.fillWidth: true
+        unitEditor: FrequencyUnitPicker {
+            id: units
+            theme: wizard.theme
+            parameter: field.parameter
+            visible: field.frequency
+        }
+        TextField {
+            id: input
+            text: {
+                const value = field.owner?.[field.keyName] ?? field.fallback
+                return field.frequency && value !== "" ? units.display(value) : String(value)
+            }
+            selectByMouse: true
+            onTextEdited: {
+                let value = text
+                if (text.trim() !== "" && Number.isFinite(Number(text))) {
+                    value = field.frequency ? units.parse(text) : Number(text)
+                }
+                wizard.setField(field.owner, field.keyName, value)
+            }
+        }
+    }
+    component Choice: ConfigurationRow {
+        id: choice
+        required property var owner
+        required property string keyName
+        required property var values
+        property var fallback
+        theme: wizard.theme
+        ComboBox {
+            model: choice.values || []
+            currentIndex: model.indexOf(choice.owner?.[choice.keyName] ?? choice.fallback)
+            onActivated: wizard.setField(choice.owner, choice.keyName, model[currentIndex])
+        }
+    }
+    contentItem: ColumnLayout {
+        Label { text: (wizard.page + 1) + " / 7   " + wizard.pages[wizard.page]; color: wizard.theme.text; font.bold: true }
+        ProgressBar { Layout.fillWidth: true; from: 0; to: wizard.pages.length; value: wizard.page + 1 }
+        StackLayout {
+            Layout.fillWidth: true; Layout.fillHeight: true; enabled: !wizard.pending; currentIndex: wizard.page
+            ColumnLayout {
+                Label { text: wizard.readOnlyReason || "Choose the source for this configuration."; wrapMode: Text.Wrap; Layout.fillWidth: true; color: wizard.theme.text }
+                ComboBox { id: sources; visible: !wizard.readOnlyReason
+                    model: (wizard.original ? ["Current Basic recipe"] : []).concat(["New · 50 kHz", "New · 25 kHz"])
+                    onActivated: wizard.loadSource(currentIndex === count-1 ? wizard.template25 : wizard.original && currentIndex === 0 ? wizard.original : wizard.templateSource) }
+                Item { Layout.fillHeight: true }
+            }
+            ScrollView {
+                id: channelScroll
+                clip: true
+                contentWidth: availableWidth
+                ColumnLayout {
+                    width: channelScroll.availableWidth
+                Field { parameter: "Lower carrier center"; parameterHelp: "First included carrier center."; frequency: true; owner: wizard.recipe?.channel; keyName: "lower_frequency_hz" }
+                Field { parameter: "Upper bound"; parameterHelp: "Exclusive carrier-center bound."; frequency: true; owner: wizard.recipe?.channel; keyName: "upper_frequency_hz" }
+                Choice { values: wizard.catalog.channel?.properties.subcarrier_spacing_khz.enum; unit: "kHz"; parameter: "Subcarrier spacing"; parameterHelp: "Choose 25 or 50 kHz."; owner: wizard.recipe?.channel; keyName: "subcarrier_spacing_khz" }
+                WizardBands { theme: wizard.theme; title: "Excluded bands"; values: wizard.recipe?.channel?.excluded_bands || []
+                    overrides: false; modulations: wizard.catalog.modulation?.enum || []
+                    onEditing: wizard.dirty = true
+                    onEdited: rows => wizard.replaceRecords(wizard.recipe?.channel, "excluded_bands", rows) }
+                WizardBands { theme: wizard.theme; title: "Unused bands"; values: wizard.recipe?.channel?.unused_bands || []
+                    overrides: false; modulations: wizard.catalog.modulation?.enum || []
+                    onEditing: wizard.dirty = true
+                    onEdited: rows => wizard.replaceRecords(wizard.recipe?.channel, "unused_bands", rows) }
+                Item { Layout.fillHeight: true }
+            }
+            }
+            ColumnLayout {
+                Choice { values: wizard.catalog.channel?.properties.cyclic_prefix_samples.enum; unit: "samples"; parameter: "Cyclic prefix"; parameterHelp: "Samples prefixed to each transmitted FFT block."; owner: wizard.recipe?.channel; keyName: "cyclic_prefix_samples"; fallback: wizard.checked?.prefix ?? "" }
+                Choice { values: wizard.catalog.channel?.properties.rolloff_samples.enum; unit: "samples"; parameter: "Roll-off"; parameterHelp: "Samples in the transmitted window transition."; owner: wizard.recipe?.channel; keyName: "rolloff_samples"; fallback: wizard.checked?.rolloff ?? "" }
+                Field { parameter: "Symbols per frame"; parameterHelp: "Number of OFDMA symbols in each frame."; owner: wizard.recipe?.channel; keyName: "symbols_per_frame"; fallback: wizard.checked?.symbols ?? "" }
+                Item { Layout.fillHeight: true }
+            }
+            ScrollView {
+                id: profileScroll
+                clip: true
+                contentWidth: availableWidth
+                ColumnLayout {
+                    width: profileScroll.availableWidth
+                RowLayout {
+                    ComboBox { model: wizard.recipe?.iuc_profiles.map(p => "IUC "+p.iuc) || []; currentIndex: wizard.profileIndex
+                        onActivated: wizard.profileIndex = currentIndex }
+                    ButtonAction { text: "Add IUC"; enabled: (wizard.recipe?.iuc_profiles.length || 0) < (wizard.catalog.iuc?.enum.length || 0); onClicked: {
+                        const rows = wizard.recipe.iuc_profiles.slice()
+                        const nextId = wizard.catalog.iuc.enum.find(value => !rows.some(row => row.iuc === value))
+                        if (nextId === undefined) return
+                        rows.push(Object.assign({},rows[wizard.profileIndex],{iuc:nextId}))
+                        wizard.recipe = Object.assign({},wizard.recipe,{iuc_profiles:rows})
+                        wizard.profileIndex = rows.length-1; wizard.dirty=true
+                    } }
+                    ButtonAction { text: "Remove IUC"; enabled: (wizard.recipe?.iuc_profiles.length || 0)>1; onClicked: {
+                        const rows=wizard.recipe.iuc_profiles.slice(); rows.splice(wizard.profileIndex,1)
+                        wizard.profileIndex=0; wizard.recipe=Object.assign({},wizard.recipe,{iuc_profiles:rows}); wizard.dirty=true
+                    } }
+                }
+                Choice { values: wizard.catalog.iuc?.enum; unit: ""; parameter: "Advertised IUC"; parameterHelp: "Burst profile advertised by the CMTS."; owner: wizard.recipe?.iuc_profiles[wizard.profileIndex]; keyName: "iuc" }
+                Choice { values: wizard.catalog.modulation?.enum; unit: ""; parameter: "Default modulation"; parameterHelp: "Default modulation for data minislots of this IUC."; owner: wizard.recipe?.iuc_profiles[wizard.profileIndex]; keyName: "default_modulation" }
+                Field { parameter: "Pilot pattern"; parameterHelp: "DOCSIS pilot pattern identifier for this profile and numerology."; owner: wizard.recipe?.iuc_profiles[wizard.profileIndex]; keyName: "default_pilot_pattern" }
+                WizardBands { theme: wizard.theme; title: "Minislot overrides"; values: wizard.recipe?.iuc_profiles[wizard.profileIndex]?.frequency_overrides || []
+                    overrides: true; modulations: wizard.catalog.modulation?.enum || []
+                    onEditing: wizard.dirty = true
+                    onEdited: rows => wizard.replaceRecords(wizard.recipe?.iuc_profiles[wizard.profileIndex], "frequency_overrides", rows) }
+                Item { Layout.fillHeight: true }
+            }
+            }
+            ColumnLayout {
+                ConfigurationRow {
+                    theme: wizard.theme
+                    parameter: "Assigned IUCs"
+                    parameterHelp: "Select the advertised burst profiles available to this CM. Check validates the assignment."
+                    RowLayout {
+                        Repeater {
+                            model: wizard.recipe?.iuc_profiles || []
+                            CheckBox {
+                                required property var modelData
+                                text: "IUC " + modelData.iuc
+                                checked: (wizard.recipe?.simulation.assigned_iucs ?? [wizard.recipe?.simulation.selected_iuc]).includes(modelData.iuc)
+                                onClicked: {
+                                    const prior = wizard.recipe.simulation.assigned_iucs ?? [wizard.recipe.simulation.selected_iuc]
+                                    wizard.replaceRecords(wizard.recipe.simulation, "assigned_iucs", checked ?
+                                        prior.concat([modelData.iuc]) : prior.filter(iuc => iuc !== modelData.iuc))
+                                }
+                            }
+                        }
+                    }
+                }
+                Choice { values: wizard.recipe?.iuc_profiles.map(row => row.iuc); unit: ""; parameter: "Scheduled IUC"; parameterHelp: "Assigned burst profile used by this simulated CM."; owner: wizard.recipe?.simulation; keyName: "selected_iuc" }
+                Field { parameter: "Frames per synthetic grant"; parameterHelp: "OFDMA frames covered by each simulator-generated grant."; owner: wizard.recipe?.simulation; keyName: "frames"; fallback: wizard.checked?.frames ?? "" }
+                Field { parameter: "Synthetic grants"; parameterHelp: "Number of grants in the synthetic schedule."; owner: wizard.recipe?.simulation; keyName: "grants"; fallback: wizard.checked?.repetitions ?? "" }
+                Item { Layout.fillHeight: true }
+            }
+            ColumnLayout {
+                ComboBox { model: ["Channel","IUC loading","Pilots","Grants"]; currentIndex: wizard.plot; onActivated: wizard.plot=currentIndex }
+                Loader {
+                    Layout.fillWidth: true; Layout.fillHeight: true
+                    active: wizard.page === 5 && !!wizard.checked
+                    sourceComponent: [freq,profile,pilot,grants][wizard.plot]
+                }
+            }
+            ScrollView {
+                id: reviewScroll
+                clip: true
+                contentWidth: availableWidth
+                ColumnLayout {
+                    width: reviewScroll.availableWidth
+                Repeater {
+                    model: wizard.checked ? [["Template",wizard.checked.template],["Source SHA-256",wizard.checked.origin_sha256],
+                      ["Advertised IUCs",wizard.checked.profile.advertised_iucs],["Assigned IUCs",wizard.checked.profile.assigned_iucs],
+                      ["Scheduled IUC",wizard.checked.selected_iuc], ["FFT carriers",wizard.checked.profile.fft_bins],
+                      ["Subcarrier spacing (Hz)",wizard.checked.profile.spacing_hz],["Frames per grant",wizard.checked.frames],["Synthetic grants",wizard.checked.repetitions],
+                      ["Payload capacity (bits)",wizard.checked.schedule?.plan?.capacity_bits ?? "Unavailable"],
+                      ["Planned FEC codewords",wizard.checked.schedule?.plan?.codewords ?? "Unavailable"],
+                      ["Channel",wizard.checked.channel_input],["CM Pre-Eq",wizard.checked.correction_input]] : []
+                    ConfigurationRow { required property var modelData; theme: wizard.theme; Layout.fillWidth:true; parameter: modelData[0]
+                        Label { text: String(modelData[1]); color: wizard.theme.text; elide: Text.ElideMiddle } }
+                }
+                Item { Layout.fillHeight: true }
+            }
+            }
+        }
+        Label { visible: wizard.dirty; text: "Edited · last validated allocation retained"; color: wizard.theme.text }
+    }
+    Component { id: freq; OfdmaFrequencyView { theme:wizard.theme; profile:wizard.checked.profile; summary:wizard.checked } }
+    Component { id: profile; OfdmaProfileView { theme:wizard.theme; profile:wizard.checked.profile; summary:wizard.checked
+        onIucRequested: iuc => wizard.check({iuc:iuc}); onGridRequested: wizard.inspectScheduled(); onPilotRequested: wizard.plot=2 } }
+    Component { id: grants; OfdmaGrantSchedule { theme:wizard.theme; observation:wizard.checked.schedule; interactive:true
+        onInspectProfile: iuc => {wizard.check({iuc:iuc}); wizard.plot=1}; onInspectCells: wizard.inspectScheduled() } }
+    Component { id: pilot; OfdmaPilotView { theme:wizard.theme; workspaceSnapshot:wizard.checked; interactive:true
+        onProjectionRequested: (iuc,selection) => wizard.check({iuc:iuc,pilot:selection}) } }
+    footer: Pane {
+      padding: wizard.theme.dialogFooterInset
+      background: null
+      contentItem: RowLayout {
+        ButtonAction { text: "Cancel"; onClicked: wizard.close() }
+        Item { Layout.fillWidth: true }
+        ButtonAction { objectName: "wizardCheck"; text: "Check"; visible: wizard.page>0 && wizard.page<5; enabled:wizard.dirty && !wizard.pending; onClicked:wizard.check() }
+        ButtonAction { objectName: "wizardBack"; text: "Back"; enabled:wizard.page>0 && !wizard.pending; onClicked: --wizard.page }
+        ButtonAction { objectName: "wizardNext"; text: wizard.page===6 ? "Apply" : "Next"; primary:true; enabled: !wizard.readOnlyReason && !wizard.dirty && !wizard.pending
+            onClicked: {
+                if (wizard.page===6) wizard.apply()
+                else if (wizard.checked) ++wizard.page
+                else wizard.advanceAfterCheck = wizard.check()
+            } }
+      }
+    }
+}

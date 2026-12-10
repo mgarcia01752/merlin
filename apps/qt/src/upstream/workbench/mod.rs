@@ -9,6 +9,7 @@ mod configuration_view;
 mod configured_rxmer_export;
 mod drafts;
 mod drop_inputs;
+mod wizard;
 pub(crate) use drop_inputs::MeasurementProject;
 mod execution_control;
 mod execution_view;
@@ -67,6 +68,7 @@ pub(crate) struct Model {
     application: ApplicationSessions,
     controller: Option<UpstreamController>,
     pending: Option<Pending>,
+    wizard_state: wizard::State,
     preparation_cancelled: bool,
     key: Option<SessionKey>,
     accepted_rxmer: bool,
@@ -118,6 +120,7 @@ impl Model {
             application,
             controller: None,
             pending: None,
+            wizard_state: Default::default(),
             preparation_cancelled: false,
             key: None,
             accepted_rxmer: false,
@@ -506,12 +509,6 @@ impl Model {
                 // This key is issued by the upstream host; the sole constructor
                 // error is a downstream direction, which cannot occur here.
                 self.install_edited_session(key, candidate);
-                self.report = None;
-                self.grid = None;
-                self.instrument = None;
-                self.instrument_status = ObservationStatus::Unavailable;
-                self.grid_status = ObservationStatus::Unavailable;
-                self.error = WorkerFailure::default();
                 self.draft_outcome = drafts::Outcome::Accepted;
             }
             Prepared::Configuration {
@@ -533,11 +530,6 @@ impl Model {
                     .configure_upstream(true)
                     .map_err(|error| self.admit_error(format!("{error:?}")))?;
                 self.install_edited_session(key, candidate);
-                self.report = None;
-                self.grid = None;
-                self.instrument = None;
-                self.instrument_status = ObservationStatus::Unavailable;
-                self.grid_status = ObservationStatus::Unavailable;
                 if self.draft.is_some() {
                     self.draft_outcome = drafts::Outcome::Stale;
                 }
@@ -597,9 +589,16 @@ impl Model {
             candidate.spectrum_analyzer = current.spectrum_analyzer;
         }
         self.install_session(key, Some(candidate));
+        self.report = None;
+        self.grid = None;
+        self.instrument = None;
+        self.instrument_status = ObservationStatus::Unavailable;
+        self.grid_status = ObservationStatus::Unavailable;
+        self.error = WorkerFailure::default();
     }
 
     fn install_session(&mut self, key: SessionKey, session: Option<PreparedSession>) {
+        self.wizard_state = Default::default();
         self.setup = Default::default();
         self.rxmer_export = None;
         self.transmit_iuc = session

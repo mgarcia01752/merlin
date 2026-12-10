@@ -239,8 +239,15 @@ WorkbenchDialog {
         }
     }
 
+    readonly property alias cmtsConfiguration: cmtsWizard
+    UpstreamCmtsWizard { id: cmtsWizard; theme: workspace.theme; host: workspace.host }
     contentItem: ColumnLayout {
         spacing: workspace.gutter
+        RowLayout {
+            Layout.fillWidth: true
+            Action { text: "Upstream CMTS Wizard"; enabled: workspace.idle; onClicked: cmtsWizard.openChecked() }
+            Item { Layout.fillWidth: true }
+        }
         RowLayout {
             Layout.fillWidth: true
             Action { text: "Overview"; primary: !workspace.advanced && !workspace.showingFrequency && !workspace.showingProfiles && !workspace.showingGrant && !workspace.showingPilots; onClicked: { workspace.advanced = false; workspace.entrySection = "overview" } }
