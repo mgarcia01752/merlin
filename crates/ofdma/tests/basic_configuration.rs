@@ -352,3 +352,19 @@ fn editing_selection_changes_exactly_one_token_and_respects_explicit_assignment(
     );
     assert_eq!(accepted.document().simulation.selected_iuc, 5);
 }
+
+#[test]
+fn passive_basic_replacement_keeps_checked_candidate_separate() {
+    for (_, source, _) in CASES {
+        let original = BasicOfdmaConfiguration::from_json(source).unwrap();
+        let mut accepted = Simulation::new(ExperimentOptions::default()).unwrap();
+        accepted.configure_basic(original.clone()).unwrap();
+        let replacement = original.with_selected_iuc(13).unwrap();
+        let candidate = accepted.prepare_basic(replacement.clone()).unwrap();
+        let plan = candidate.preview().unwrap();
+        assert_eq!(candidate.basic_source().unwrap(), &replacement);
+        assert_eq!(accepted.basic_source().unwrap(), &original);
+        accepted.configure_basic(replacement).unwrap();
+        assert_eq!(accepted.preview().unwrap(), plan);
+    }
+}

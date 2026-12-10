@@ -32,3 +32,11 @@ Export Basic, canonical and Workbench JSON through their existing serialization 
 [US-CMTS-A](../../checklist.md#task-us-cmts-a) maps the existing upstream configuration owners to the seven guided pages.
 
 Executed: `python3 tools/validation/integration_traceability.py` — exit 0 — verified the canonical integration chains. Scientific and desktop acceptance remain pending.
+
+## Detached preparation evidence
+
+[US-CMTS-B](../../checklist.md#task-us-cmts-b) uses the same immutable Basic source and native session construction for passive preparation and Apply. Inspections preserve the accepted source and execution policy. Invalid recipes return BasicOfdmaError before they reach either operation.
+
+Executed: `scripts/cargo-local.sh test --locked -p docsis-ofdma --test basic_geometry --test basic_configuration --test grant_plan` — exit 0 — all 15 tests passed, including independent pilot and minislot controls, candidate versus applied preview and source identity at both spacings.
+
+Executed: `scripts/cargo-local.sh clippy --locked -p docsis-ofdma --all-targets -- -D warnings` — exit 0 — downstream clients can use the existing facade export. Workspace formatting passed.

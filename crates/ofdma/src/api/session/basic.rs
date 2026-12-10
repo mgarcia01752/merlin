@@ -19,13 +19,24 @@ impl Simulation {
     /// # Errors
     /// A rejected preparation leaves the prior session and its generation intact.
     pub fn configure_basic(&mut self, basic: BasicOfdmaConfiguration) -> ApiResult<()> {
+        *self = self.prepare_basic(basic)?;
+        Ok(())
+    }
+
+    /// Prepares a replacement Basic session for passive inspection before Apply.
+    ///
+    /// The returned session owns its candidate configuration and preserves the
+    /// current execution policy. The caller can inspect the native grant plan
+    /// and advertised profiles without modifying the current session.
+    /// # Errors
+    /// Rejects unsupported configuration, observation or execution settings.
+    pub fn prepare_basic(&self, basic: BasicOfdmaConfiguration) -> ApiResult<Self> {
         let mut candidate = Self::new(basic.options().clone())?;
         candidate.set_receiver_observation_policy(basic.receiver_observation_policy())?;
         candidate.configure_document(basic.document().clone())?;
         candidate.set_execution_policy(self.options.execution_policy)?;
         candidate.basic_source = Some(basic);
-        *self = candidate;
-        Ok(())
+        Ok(candidate)
     }
 
     /// Borrows the accepted Basic recipe and the canonical state it originally generated.

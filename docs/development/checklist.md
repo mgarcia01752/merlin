@@ -4836,14 +4836,14 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [Planning evidence](features/upstream-cmts-wizard/design.md#planning-evidence).
 
 <a id="task-us-cmts-b"></a>
-- [ ] **US-CMTS-B** Admit detached candidates.
+- [x] **US-CMTS-B** Admit detached candidates.
   Requirements: [REQ-US-CMTS-WIZARD](../requirements.md#req-us-cmts-wizard).
   Architecture: [upstream wizard](../architecture.md#upstream-cmts-wizard).
   Dependencies: [US-CMTS-A](#task-us-cmts-a).
   Implementation: [owner](../../crates/ofdma/src/configuration/builder/mod.rs).
   Tests: [verification owner](../../crates/ofdma/tests/basic_configuration.rs).
   Acceptance: Verify both spacings, field diagnostics, checked geometry and independent inspection.
-  Evidence: Pending implementation and execution.
+  Evidence: [Detached preparation evidence](features/upstream-cmts-wizard/design.md#detached-preparation-evidence).
 
 <a id="task-us-cmts-c"></a>
 - [ ] **US-CMTS-C** Provide native Python parity.
