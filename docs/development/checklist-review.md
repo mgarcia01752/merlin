@@ -163,7 +163,6 @@ The [simplified OFDMA validation](features/simplified-ofdma/validation.md) recor
 
 | Wizard task | Current disposition |
 | --- | --- |
-| [US-CMTS-F](checklist.md#task-us-cmts-f) | Closed-loop and regression evidence pending. |
 
 ## Repeatable audit
 

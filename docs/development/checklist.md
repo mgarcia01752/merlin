@@ -4876,11 +4876,11 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [Workbench restoration](features/upstream-cmts-wizard/design.md#workbench-restoration).
 
 <a id="task-us-cmts-f"></a>
-- [ ] **US-CMTS-F** Verify upstream scientific delivery.
+- [x] **US-CMTS-F** Verify upstream scientific delivery.
   Requirements: [REQ-US-CMTS-WIZARD](../requirements.md#req-us-cmts-wizard).
   Architecture: [upstream wizard](../architecture.md#upstream-cmts-wizard).
   Dependencies: [US-CMTS-E](#task-us-cmts-e).
-  Implementation: [owner](../../crates/ofdma/src/api/session.rs).
-  Tests: [verification owner](../../docs/development/features/upstream-cmts-wizard/design.md).
+  Implementation: [owner](../../crates/ofdma/src/api/session/basic.rs).
+  Tests: [verification owner](../../crates/ofdma/tests/basic_configuration.rs).
   Acceptance: Compare actual recovery at both spacings and exercise existing DS and US clients.
-  Evidence: Pending implementation and execution.
+  Evidence: [Waveform and decoder observations](features/upstream-cmts-wizard/design.md#waveform-and-decoder-observations).

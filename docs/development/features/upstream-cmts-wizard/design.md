@@ -70,3 +70,25 @@ Executed: `python3 apps/qt/tests/upstream_wizard_review.py` — exit 0 — verif
 Executed: `scripts/qt-desktop.sh check` — exit 0 — covered rejected edits, guarded replacement, Cancel, downstream isolation, canonical sources and measured plans. See the [user instructions](../../../user/upstream/configuration.md#upstream-cmts-wizard).
 
 Executed: `python -I examples/api/python/run_third_party_upstream.py saved` — exit 0 — an independent installed Python consumer opened both wizard-generated projects, planned two LDPC words per input and reproduced the native 18,096 and 8,240 compared-bit totals with zero errors.
+
+## Waveform and decoder observations
+
+[US-CMTS-F](../../checklist.md#task-us-cmts-f)
+
+The mixed 25 and 50 kHz examples were executed through the installed native wheel. Both profiles used the configured grant and the simulated CM transmitter, channel and CMTS receiver. Counts in this table are actual complete-run results. All codewords converged on the initial LDPC hard decision, so the observed iteration total is zero.
+
+| Spacing | Scheduled IUC | Independently compared bits | Errors | Completed codewords | BER |
+|---|---:|---:|---:|---:|---:|
+| 25 kHz | 5 | 46,728 | 0 | 4 | 0 |
+| 25 kHz | 13 | 18,096 | 0 | 2 | 0 |
+| 50 kHz | 5 | 21,840 | 0 | 5 | 0 |
+| 50 kHz | 13 | 8,240 | 0 | 2 | 0 |
+
+Executed: installed Python `Simulation.prepare_basic`, `run` and `fec_summary` — exit 0 — checked independent source recovery and agreement with the previewed source count in all four runs. The [fresh-process Workbench tests](#workbench-restoration) exercised both native desktop configurations.
+Executed: `scripts/test-local.sh all` — exit 0 — 1,073 workspace tests passed, four excluded by the repository test profile. Four example tests, workspace doctests, public API example executions and 143 analysis-only tests passed. The analysis-only downstream build emitted the existing scattered_visits dead-code warning.
+
+Executed: `python -I -m unittest discover -s bindings/python/tests -p 'test_upstream*.py'` — exit 0 — 91 installed native tests passed with the independent Rust reference files from the local native acceptance inventory. The initial run without those files reported ten missing-reference errors and nine skips. The rerun supplied all reference files and skipped no cases.
+
+Executed: packaging contract tests — exit 0 — 27 cases passed. This Linux development acceptance includes installed-wheel and native Qt execution. Native Windows execution and hosted publication were outside this local run.
+
+Two additional installed-wheel runs used IUC 13 as the only advertised and assigned burst profile. The CMTS completed both planned LDPC words at each spacing, comparing 18,096 bits at 25 kHz and 8,240 bits at 50 kHz.
