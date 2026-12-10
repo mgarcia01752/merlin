@@ -4804,11 +4804,21 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [delivery record](features/ds-channel-designer/design.md#planning-evidence) and [receiver and decoder evidence](features/ds-channel-designer/design.md#receiver-compensation-and-scientific-evidence).
 
 <a id="task-ds-ced-f"></a>
-- [ ] **DS-CED-F** Validate the release-independent delivery.
+- [x] **DS-CED-F** Validate the release-independent delivery.
   Requirements: [REQ-DS-CED-01](../requirements.md#req-ds-ced-01).
   Architecture: [downstream designer](../architecture.md#downstream-channel-estimation-designer).
   Dependencies: [DS-CED-E](#task-ds-ced-e).
   Implementation: [owner](../../docs/development/features/ds-channel-designer/design.md).
   Tests: [verification owner](../../tools/validation/sw_qa.py).
   Acceptance: Execute applicable SW-QA, regressions and ARC range validation and verify milestone commits.
-  Evidence: [delivery record](features/ds-channel-designer/design.md#planning-evidence).
+  Evidence: [delivery record](features/ds-channel-designer/design.md#planning-evidence) and [final acceptance](features/ds-channel-designer/design.md#final-validation-and-delivery).
+
+<a id="task-ds-ced-pnm"></a>
+- [ ] **DS-CED-PNM** Deferred synthetic downstream coefficient binary export.
+  Requirements: [REQ-DS-CED-01](../requirements.md#req-ds-ced-01).
+  Architecture: [downstream designer](../architecture.md#downstream-channel-estimation-designer).
+  Dependencies: [DS-CED-F](#task-ds-ced-f) and verified coefficient-encoding evidence.
+  Implementation: [PNM adapter](../../crates/pnm-input/src/lib.rs).
+  Tests: [existing coefficient decoder tests](../../third-party/raven/pnm/crates/core/tests/test_cm_ds_ofdm_chan_estimate_coef.rs).
+  Acceptance: Pin the wire revision, confirm synthetic metadata, grid and quantization, then compare new output with independent binary vectors and the existing decoder.
+  Evidence: [export disposition](features/ds-channel-designer/design.md#export-disposition).

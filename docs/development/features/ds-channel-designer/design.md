@@ -117,3 +117,65 @@ Executed: Downstream Rust integration tests passed 20 full-loop observation case
 Executed: Five installed Linux wheel instrument tests passed with independent Rust process references for full-loop and profile-performance results. The Qt response-view test passed for residual selection, group delay, valid/null bins and existing impulse controls. Strict public mypy and downstream all-targets Clippy passed.
 
 Executed: `cargo test --locked -p docsis-ofdm-fec --features high-level-api --test channel_design_waveform --test api_full_loop_observations --test mce` — exit 0 — 31 tests passed, covering seven actual waveform scenarios, independent pilots and the residual query. The residual unit test and two timing tests ran separately and passed.
+
+## Final validation and delivery
+
+[DS-CED-F](../../checklist.md#task-ds-ced-f) uses the receiver observations and native project evidence above. Linux cp312-abi3 installation was also exercised with CPython 3.13 and 3.14. Each installed interpreter ran all three designer tests and the public example. The example returned 103 taps and maximum complex error 6.516356605792057e−15 on both interpreters. The development VM supplied Qt 6.8.3.
+
+Executed: `local/qa/bin/python tools/validation/sw_qa.py ci` — exit 0 — 23 checks executed; 0 failed. All enabled local preflight checks passed. The receiver milestone's separate native Qt gate passed 627 QML cases. Rustdoc, installed Python API documentation, Qt dependency boundaries, Rust type documentation, canonical integration traceability and the ARC comparison against pre-planning revision `961d8d0f` passed. Validation here covers local Linux builds. Native Windows packaging and hosted CI were outside this local-only task.
+
+### Export disposition
+
+Typed versioned JSON is the supported way to exchange synthetic recipes. The [vendored coefficient parser](../../../../third-party/raven/pnm/crates/core/src/pnm/parser/cm_ds_ofdm_chan_estimate_coef.rs) decodes complex s2.13 values and serializes decoded data as JSON. The [binary export owner](../../../../crates/pnm-input/src/rxmer_export/mod.rs) encodes RxMER. Binary synthetic downstream channel-estimate export is deferred until a compatible coefficient encoder can be validated against independent wire evidence. Original capture bytes remain available from their workbench. The designer supports independent delayed paths, two-reflector interactions and an admitted measured baseline. Additional independent resonator families and upstream diplexer filtering remain outside this release-independent delivery.
+
+### Verified local milestone commits
+
+**DS-CED-A** `320894f9b50638de533dfed6cfe920154d4fe96a`
+
+```text
+Documentation: Plan downstream channel response design
+
+- Trace six delivery gates to the channel and receiver.
+- Verify PHY Table 3 echo bounds and sample limits.
+- Tests: ARC range, traceability and pinned PDF lookup.
+```
+
+**DS-CED-B** `54362fe2fe2e35053ee9437d9f088290fd3f5792`
+
+```text
+Feature: Design physical downstream channel responses
+
+- Model causal echoes and passive reflection tunnels.
+- Bind original capture identity and report fit errors.
+- Tests: channel design, filter, composition and Rust API.
+```
+
+**DS-CED-C** `b1570fa36faf71b8968714d1a7a345a79a80c280`
+
+```text
+Feature: Expose downstream echo design to Python
+
+- Bind native recipes, preset discovery and fit previews.
+- Document measured and synthetic channel construction.
+- Tests: Installed wheel, parity, typing and API docs.
+```
+
+**DS-CED-D** `39e93e5b0f55469d70b24b659e8d272578b4f0ed`
+
+```text
+Feature: Edit downstream channel transfers in Qt
+
+- Preview original-grid echo and reflection drafts.
+- Keep measured sources through Apply and project Open.
+- Tests: Qt transactions, native plots and project restore.
+```
+
+**DS-CED-E** `1fab44ddcbed5f0514ffc4a0b0b4ef543a8851b7`
+
+```text
+Feature: Compare downstream receiver compensation
+
+- Project diagonal residuals from retained pilot estimates.
+- Report coverage, nulls, phase and amplitude errors.
+- Tests: Receiver isolation, waveform FEC and API parity.
+```
