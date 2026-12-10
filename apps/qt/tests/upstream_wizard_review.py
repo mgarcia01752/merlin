@@ -25,6 +25,22 @@ def verify_source(project: Path, spacing: str) -> None:
                          ("document", "document_sha256")):
         if hashlib.sha256(contents[text].encode()).hexdigest() != contents[digest]:
             raise ValueError(f"Saved {text} failed its provenance check.")
+    channel = recipe["channel"]
+    profiles = {profile["iuc"]: profile for profile in recipe["iuc_profiles"]}
+    spacing_hz = int(spacing) * 1_000
+    first_center = 5_000_000 + spacing_hz
+    widest_whole_slots_hz = 94_800_000
+    override = profiles[5]["frequency_overrides"][0]
+    if (channel["operating_region"] != "high_split"
+            or channel["lower_frequency_hz"] != first_center
+            or channel["upper_frequency_hz"] != first_center + widest_whole_slots_hz):
+        raise ValueError("Saved project changed the operating region or carrier bounds.")
+    if (len(channel["excluded_bands"]), len(channel["unused_bands"])) != (1, 1):
+        raise ValueError("Saved project changed the excluded or unused RF bands.")
+    if (override["modulation"] != "64qam"
+            or override["pilot_pattern"] != profiles[5]["default_pilot_pattern"]
+            or recipe["simulation"]["grants"] != 2):
+        raise ValueError("Saved project changed the mixed pilot assignment or grant count.")
     if (contents["generated_document"] != contents["document"]
             or sorted(row["iuc"] for row in recipe["iuc_profiles"]) != [5, 13]
             or recipe["simulation"]["assigned_iucs"] != [5, 13]

@@ -134,3 +134,22 @@ The final checked page uses the scheduled IUC and an exact minislot. The primary
 Executed: `scripts/cargo-local.sh test -p docsis-ofdma --locked --test basic_configuration planned_rate_uses_meaningful_bits_and_exact_emitted_samples` — exit 0 — verified one and three mixed grants, explicit guard, zero interval and distinct inter-grant drain. Independent controls at 25/50 kHz yielded 46,728/21,840 source bits over 51,520/26,944 TX samples, or 92.8755/83.0024 Mbit/s.
 
 Executed: `python3 apps/qt/tests/upstream_wizard_review.py` — exit 0 — verified two-grant native review, details and reopen. The 50 kHz dashboard is under `docs/development/local/upstream-cmts-wizard/accepted-50/create/wizard.png`. Both spaced inputs were also verified through the installed Linux wheel.
+
+### Installed and graphical acceptance
+
+[USW-ENH-E](../../checklist.md#task-usw-enh-e)
+
+Executed: `python3 apps/qt/tests/upstream_wizard_review.py` — exit 0 — created both regional projects, edited a mixed advertised profile, used two RF holes and two scheduled IUC 13 grants, saved original and generated hashes, reopened in another process and ran the actual receiver. The review probe asserts that both visible assigned and scheduled IUC editors match the validated source.
+
+Executed: `python -I examples/api/python/run_third_party_upstream.py saved` — exit 0 — an independent installed-wheel client consumed each native saved project and verified the following totals.
+
+| Spacing (kHz) | Grants | Frames | Emitted duration (ns) | Completed LDPC words | Compared source bits | Errors |
+|---:|---:|---:|---:|---:|---:|---:|
+| 25 | 2 | 4 | 1,006,250 | 10 | 143,376 | 0 |
+| 50 | 2 | 4 | 526,250 | 8 | 68,480 | 0 |
+
+Executed: `python -I -m unittest discover -s bindings/python/tests -p test_upstream_basic.py` — exit 0 — nine installed-wheel tests included original source retention, both native reference runs, pilot families and three rate measurements.
+
+Native screenshots reside under `docs/development/local/upstream-cmts-wizard/verified-50/create/` (1600×900 and 1280×720, dark, 100%) and `verified-25/create/` (960×640 logical, light, 150%). Each directory includes the operating region, valid wide and limited channel placement, rejected draft, configured pilot preview, mixed override, grant summary, allocation, dashboard and Advanced details. Each sibling `reopen/native.log` contains actual recovery. At minimum size the review stacks and scrolls while the footer remains fixed.
+
+The local Linux gates cover installed Python, Rust workspace, Clippy, Qt, QML and ARC. The prior native Windows relocated file-picker failure retains its separate disposition.

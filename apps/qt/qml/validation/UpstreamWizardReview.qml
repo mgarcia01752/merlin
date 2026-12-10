@@ -88,6 +88,15 @@ Timer {
                 click("wizardCheck"); next("restoreChannel")
             } else if (stage === "restoreChannel" && !wizard.pending) {
                 require(wizard.checked.bandwidth_hz===94800000,"High-Split extent")
+                const lower = wizard.recipe.channel.lower_frequency_hz
+                // Endpoints on whole physical minislots keep the selected channel extent intact.
+                const firstHole = lower + 20000000
+                const secondHole = lower + 40000000
+                wizard.replaceRecords(wizard.recipe.channel,"excluded_bands",[{lower_frequency_hz:firstHole,upper_frequency_hz:firstHole+4000000}])
+                wizard.replaceRecords(wizard.recipe.channel,"unused_bands",[{lower_frequency_hz:secondHole,upper_frequency_hz:secondHole+4000000}])
+                click("wizardCheck"); next("checkedHoles")
+            } else if (stage === "checkedHoles" && !wizard.pending) {
+                require(wizard.checked.bandwidth_hz===94800000 && !wizard.dirty,"Internal holes changed the channel extent")
                 click("wizardNext"); next("timing")
             } else if (stage === "timing") {
                 originalFrames = wizard.checked.symbols
@@ -124,6 +133,8 @@ Timer {
             } else if (stage === "grants" && !wizard.pending) {
                 require(wizard.checked.selected_iuc===13,"Grant selection lost")
                 require(Number(wizard.checked.schedule.plan.grants)===2,"Grant count")
+                require(Actions.popupItem(wizard,"wizardChoice_selected_iuc").currentText === "13","Displayed transmitting IUC")
+                require(Actions.popupItem(wizard,"wizardAssigned_13").checked,"Displayed IUC assignment")
                 shot("grants","allocation")
             } else if (stage === "allocation") {
                 click("wizardNext"); wizard.plot=2; next("pilot")

@@ -131,6 +131,8 @@ WorkbenchDialog {
                 wizard.report(result.error || wizard.projection.message)
                 return
             }
+            // Publish a new object tree so each bound field reflects the admitted draft.
+            wizard.recipe = JSON.parse(wizard.submitted)
             wizard.checkedSource = wizard.submitted
             wizard.dirty = false
             if (wizard.advanceAfterCheck) ++wizard.page
@@ -201,6 +203,7 @@ WorkbenchDialog {
         property var fallback
         theme: wizard.theme
         ComboBox {
+            objectName: "wizardChoice_" + choice.keyName
             model: choice.values || []
             currentIndex: model.indexOf(choice.owner?.[choice.keyName] ?? choice.fallback)
             onActivated: {
@@ -247,7 +250,7 @@ WorkbenchDialog {
                 ColumnLayout {
                     width: channelScroll.availableWidth
                 Label { text: wizard.regionName(wizard.region?.id) + (wizard.region ? "   ·   " + wizard.region.edges.map(hz => hz / 1000000).join("–") + " MHz" : "") + (wizard.placement ? "   ·   Encompassed spectrum " +
-                    wizard.placement.width_limits.map(hz => hz / 1000000).join("–") + " MHz" : ""); color: wizard.theme.text }
+                    wizard.placement.width_limits.map(hz => hz / 1000000).join("–") + " MHz" + (wizard.region ? "   ·   Widest contiguous fit " + (wizard.placement.centers[1] - wizard.placement.centers[0]) / 1000000 + " MHz" : "") : ""); color: wizard.theme.text }
                 Field { parameter: "Lower carrier center"; parameterHelp: "First included carrier center."; frequency: true; owner: wizard.recipe?.channel; keyName: "lower_frequency_hz" }
                 Field { parameter: "Upper bound"; parameterHelp: "Exclusive carrier-center bound."; frequency: true; owner: wizard.recipe?.channel; keyName: "upper_frequency_hz" }
                 ConfigurationRow {
@@ -361,6 +364,7 @@ WorkbenchDialog {
                             model: wizard.recipe?.iuc_profiles || []
                             CheckBox {
                                 required property var modelData
+                                objectName: "wizardAssigned_" + modelData.iuc
                                 text: "IUC " + modelData.iuc
                                 checked: (wizard.recipe?.simulation.assigned_iucs ?? [wizard.recipe?.simulation.selected_iuc]).includes(modelData.iuc)
                                 onClicked: {

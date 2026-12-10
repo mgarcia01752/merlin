@@ -4931,15 +4931,14 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [enhancement record](features/upstream-cmts-wizard/design.md#regional-channel-and-review-enhancements), [validation evidence](features/upstream-cmts-wizard/design.md#graphical-review-and-rate-validation).
 
 <a id="task-usw-enh-e"></a>
-- [ ] **USW-ENH-E** Validate native APIs, persistence, execution and layout.
+- [x] **USW-ENH-E** Validate native APIs, persistence, execution and layout.
   Requirements: [REQ-US-CMTS-WIZARD](../requirements.md#req-us-cmts-wizard).
   Architecture: [regional planning](../architecture.md#regional-upstream-wizard-planning).
   Dependencies: [USW-ENH-D](#task-usw-enh-d).
   Implementation: [owner](../../apps/qt/src/upstream/workbench/wizard.rs).
   Tests: [verification](../../apps/qt/tests/upstream_wizard_review.py).
   Acceptance: Reopen saved sources and execute both spacings.
-  Status: Pending acceptance.
-  Evidence: [enhancement record](features/upstream-cmts-wizard/design.md#regional-channel-and-review-enhancements).
+  Evidence: [enhancement record](features/upstream-cmts-wizard/design.md#regional-channel-and-review-enhancements), [validation evidence](features/upstream-cmts-wizard/design.md#installed-and-graphical-acceptance).
 
 <a id="task-usw-enh-f"></a>
 - [ ] **USW-ENH-F** Document the verified workflow and FEC provenance.
