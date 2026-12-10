@@ -23,6 +23,35 @@ WorkbenchDialog {
     property string original: ""
     property string templateSource: ""
     property string template25: ""
+    property var regions: []
+    property bool widthEdited: false
+    property bool autoPlacement: true
+    property bool profilesEdited: false
+    property bool synthetic: false
+    readonly property var region: regions.find(item => item.id === recipe?.channel?.operating_region)
+    readonly property var placement: (region || regions[0])?.channels.find(item => item.spacing === recipe?.channel?.subcarrier_spacing_khz)
+    function regionName(id) { return ({low_split:"Low-Split", mid_split:"Mid-Split", high_split:"High-Split"})[id] || "Unspecified" }
+    function planRegion(id, spacing, place) {
+        const next = regions.find(item => item.id === id)
+        const plan = next?.channels.find(item => item.spacing === spacing)
+        if (!plan || !recipe) return
+        const channel = Object.assign({}, recipe.channel, {operating_region:id, subcarrier_spacing_khz:spacing})
+        if (place) {
+            channel.lower_frequency_hz = plan.centers[0]
+            channel.upper_frequency_hz = plan.centers[1]
+        }
+        recipe = Object.assign({},recipe,{channel:channel})
+        dirty = true
+    }
+    function newSource() {
+        loadSource(templateSource)
+        synthetic = true
+        if (!regions.length) return
+        // The example supplies valid science defaults. Start a new continuous channel without example holes.
+        delete recipe.channel.excluded_bands
+        delete recipe.channel.unused_bands
+        planRegion("high_split",recipe.channel.subcarrier_spacing_khz,true)
+    }
     property var catalog: ({})
     readonly property alias diagnostic: warning
     readonly property alias sourceChoice: sources
@@ -46,10 +75,15 @@ WorkbenchDialog {
     }
     function report(message) { warning.report(title, message) }
     function loadSource(text) {
-        recipe = JSON.parse(text); checkedSource = text
+        autoPlacement = true; widthEdited = false; profilesEdited = false; synthetic = false; recipe = JSON.parse(text); checkedSource = text
         projection.clear(); dirty = false; profileIndex = 0
     }
-    function setField(object, key, value) { object[key] = value; dirty = true }
+    function setField(object, key, value) {
+        if (page === 3) profilesEdited = true
+        if (page === 1 && ["lower_frequency_hz","upper_frequency_hz","excluded_bands","unused_bands"].includes(key)) autoPlacement = false
+        object[key] = value
+        dirty = true
+    }
     function replaceRecords(owner, key, value) {
         setField(owner, key, value)
         recipe = Object.assign({}, recipe)
@@ -100,7 +134,8 @@ WorkbenchDialog {
         const start = call("open")
         readOnlyReason = start.error || start.read_only || ""
         identity = start.identity || ""; original = start.existing || ""; templateSource = start.template || ""; template25 = start.template25 || ""; catalog = start.catalog || ({})
-        if (!readOnlyReason) loadSource(original || templateSource)
+        regions = start.regions || []
+        if (!readOnlyReason) { if (original) loadSource(original); else newSource() }
     }
     onClosed: { call("close"); pending = false; advanceAfterCheck = false; recipe = null; projection.clear(); original = ""; checkedSource = ""; templateSource = ""; template25 = ""; catalog = ({}) }
     WorkbenchErrorDialog { id: warning; theme: wizard.theme }
@@ -156,8 +191,20 @@ WorkbenchDialog {
             ColumnLayout {
                 Label { text: wizard.readOnlyReason || "Choose the source for this configuration."; wrapMode: Text.Wrap; Layout.fillWidth: true; color: wizard.theme.text }
                 ComboBox { id: sources; visible: !wizard.readOnlyReason
-                    model: (wizard.original ? ["Current Basic recipe"] : []).concat(["New · 50 kHz", "New · 25 kHz"])
-                    onActivated: wizard.loadSource(currentIndex === count-1 ? wizard.template25 : wizard.original && currentIndex === 0 ? wizard.original : wizard.templateSource) }
+                    model: wizard.original ? ["Current Basic recipe","New synthetic channel"] : ["New synthetic channel"]
+                    onActivated: { if (wizard.original && currentIndex === 0) wizard.loadSource(wizard.original); else wizard.newSource() } }
+                Label { visible: !wizard.readOnlyReason; text: "Select upstream operating region"; color: wizard.theme.text; font.bold: true }
+                Repeater {
+                    model: wizard.readOnlyReason ? [] : wizard.regions
+                    RadioButton {
+                        required property var modelData
+                        text: wizard.regionName(modelData.id) + "   " + modelData.edges.map(hz => hz / 1000000).join("–") + " MHz"
+                        checked: wizard.region?.id === modelData.id
+                        onClicked: wizard.planRegion(modelData.id,wizard.recipe.channel.subcarrier_spacing_khz,wizard.synthetic && wizard.autoPlacement)
+                    }
+                }
+                Label { visible: !!wizard.original && !wizard.synthetic && !wizard.region; text: "Operating region unspecified in the source."; color: wizard.theme.muted }
+                RadioButton { visible: !wizard.readOnlyReason; enabled: false; text: "Ultra-High-Split (FDD) · unavailable in ordinary-coax-3.1-v1" }
                 Item { Layout.fillHeight: true }
             }
             ScrollView {
@@ -166,9 +213,52 @@ WorkbenchDialog {
                 contentWidth: availableWidth
                 ColumnLayout {
                     width: channelScroll.availableWidth
+                Label { text: wizard.regionName(wizard.region?.id) + (wizard.region ? "   ·   " + wizard.region.edges.map(hz => hz / 1000000).join("–") + " MHz" : "") + (wizard.placement ? "   ·   Encompassed spectrum " +
+                    wizard.placement.width_limits.map(hz => hz / 1000000).join("–") + " MHz" : ""); color: wizard.theme.text }
                 Field { parameter: "Lower carrier center"; parameterHelp: "First included carrier center."; frequency: true; owner: wizard.recipe?.channel; keyName: "lower_frequency_hz" }
                 Field { parameter: "Upper bound"; parameterHelp: "Exclusive carrier-center bound."; frequency: true; owner: wizard.recipe?.channel; keyName: "upper_frequency_hz" }
-                Choice { values: wizard.catalog.channel?.properties.subcarrier_spacing_khz.enum; unit: "kHz"; parameter: "Subcarrier spacing"; parameterHelp: "Choose 25 or 50 kHz."; owner: wizard.recipe?.channel; keyName: "subcarrier_spacing_khz" }
+                ConfigurationRow {
+                    theme: wizard.theme; parameter: "Subcarrier spacing"; unit: "kHz"; parameterHelp: "Spacing selects the FFT geometry. Check validates all retained bands and profiles."
+                    ComboBox { objectName: "wizardSpacing"; model: wizard.catalog.channel?.properties.subcarrier_spacing_khz.enum || []
+                        currentIndex: model.indexOf(wizard.recipe?.channel?.subcarrier_spacing_khz)
+                        onActivated: {
+                            const spacing = model[currentIndex]
+                            if (wizard.region) wizard.planRegion(wizard.region.id,spacing,wizard.synthetic && wizard.autoPlacement)
+                            else wizard.replaceRecords(wizard.recipe.channel,"subcarrier_spacing_khz",spacing)
+                            // Adapt untouched synthetic profile defaults only. Explicit profile edits require Check.
+                            if (wizard.synthetic && !wizard.profilesEdited) {
+                                const template = JSON.parse(spacing === 25 ? wizard.template25 : wizard.templateSource)
+                                for (const row of wizard.recipe.iuc_profiles) {
+                                    const defaults = template.iuc_profiles.find(p => p.iuc === row.iuc)
+                                    if (defaults) row.default_pilot_pattern = defaults.default_pilot_pattern
+                                }
+                            }
+                        }
+                    }
+                }
+                ConfigurationRow {
+                    theme: wizard.theme; parameter: "Encompassed bandwidth"; parameterHelp: "Width between outer nonexcluded carrier edges. Editing keeps the first center fixed. Interior holes reduce eligible resources."
+                    unitEditor: FrequencyUnitPicker { id: bwUnit; theme: wizard.theme; parameter: "Encompassed bandwidth" }
+                    TextField {
+                        selectByMouse: true
+                        text: bwUnit.display(wizard.checked && !wizard.dirty ? wizard.checked.bandwidth_hz :
+                            wizard.recipe?.channel?.upper_frequency_hz - wizard.recipe?.channel?.lower_frequency_hz)
+                        onTextEdited: { wizard.widthEdited = true; wizard.dirty = true }
+                        onEditingFinished: if (wizard.widthEdited) {
+                            wizard.widthEdited = false
+                            const width = bwUnit.parse(text)
+                            const low = wizard.recipe?.channel?.lower_frequency_hz
+                            if (wizard.recipe.channel.excluded_bands?.some(band => band.lower_frequency_hz === low || band.upper_frequency_hz === wizard.recipe.channel.upper_frequency_hz)) { wizard.report("Edit the carrier bounds or the end exclusion before setting encompassed bandwidth."); return }
+                            if (Number.isSafeInteger(low)) wizard.replaceRecords(wizard.recipe.channel,"upper_frequency_hz",width === null ? null : low + width)
+                        }
+                    }
+                }
+                Label {
+                    Layout.fillWidth: true
+                    color: wizard.theme.muted
+                    visible: !!wizard.checked?.profile?.physical_edges_hz
+                    text: "Checked physical edges: " + (wizard.checked?.profile?.physical_edges_hz || []).map(hz => hz / 1000000).join("–") + " MHz"
+                }
                 WizardBands { theme: wizard.theme; title: "Excluded bands"; values: wizard.recipe?.channel?.excluded_bands || []
                     overrides: false; modulations: wizard.catalog.modulation?.enum || []
                     onEditing: wizard.dirty = true
@@ -290,10 +380,11 @@ WorkbenchDialog {
         Item { Layout.fillWidth: true }
         ButtonAction { objectName: "wizardCheck"; text: "Check"; visible: wizard.page>0 && wizard.page<5; enabled:wizard.dirty && !wizard.pending; onClicked:wizard.check() }
         ButtonAction { objectName: "wizardBack"; text: "Back"; enabled:wizard.page>0 && !wizard.pending; onClicked: --wizard.page }
-        ButtonAction { objectName: "wizardNext"; text: wizard.page===6 ? "Apply" : "Next"; primary:true; enabled: !wizard.readOnlyReason && !wizard.dirty && !wizard.pending
+        ButtonAction { objectName: "wizardNext"; text: wizard.page===6 ? "Apply" : "Next"; primary:true; enabled: !wizard.readOnlyReason && (!wizard.dirty || wizard.page === 0) && !wizard.pending
             onClicked: {
                 if (wizard.page===6) wizard.apply()
-                else if (wizard.checked) ++wizard.page
+                else if (wizard.page === 0 && wizard.dirty && !wizard.synthetic) ++wizard.page
+                else if (wizard.checked && !wizard.dirty) ++wizard.page
                 else wizard.advanceAfterCheck = wizard.check()
             } }
       }

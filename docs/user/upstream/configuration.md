@@ -43,7 +43,11 @@ validated configuration. [Configuration and source architecture](../../architect
 ## Upstream CMTS wizard
 
 Open **Upstream → Configure WorkBench → Upstream CMTS Wizard**. Choose the
-current Basic recipe or a new synthetic 25 or 50 kHz example. Use **Load
+current Basic recipe or a new synthetic channel. Choose Low-, Mid- or High-Split
+on page 1, then 25 or 50 kHz on page 2. The contiguous defaults occupy 36.8,
+79.6 and 94.8 MHz respectively. The first carrier is the lowest on-raster
+center whose lower edge fits the split. Existing files without an explicit
+region open as unspecified. FDD ultra-high splits are unavailable. Use **Load
 configuration** in the parent workspace to bring in a different source.
 The Advanced workspace retains independent canonical settings and measured
 inputs that cannot be represented by a Basic recipe.

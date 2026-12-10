@@ -4901,15 +4901,14 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [enhancement record](features/upstream-cmts-wizard/design.md#regional-channel-and-review-enhancements).
 
 <a id="task-usw-enh-b"></a>
-- [ ] **USW-ENH-B** Admit regional channel placement and editable width.
+- [x] **USW-ENH-B** Admit regional channel placement and editable width.
   Requirements: [REQ-US-CMTS-WIZARD](../requirements.md#req-us-cmts-wizard).
   Architecture: [regional planning](../architecture.md#regional-upstream-wizard-planning).
   Dependencies: [USW-ENH-A](#task-usw-enh-a).
   Implementation: [owner](../../crates/ofdma/src/configuration/builder/geometry.rs).
   Tests: [verification](../../crates/ofdma/tests/basic_geometry.rs).
   Acceptance: Verify region limits, both spacings and saved legacy sources.
-  Status: Pending acceptance.
-  Evidence: [enhancement record](features/upstream-cmts-wizard/design.md#regional-channel-and-review-enhancements).
+  Evidence: [enhancement record](features/upstream-cmts-wizard/design.md#regional-channel-and-review-enhancements), [regional geometry validation](features/upstream-cmts-wizard/design.md#regional-geometry-validation).
 
 <a id="task-usw-enh-c"></a>
 - [ ] **USW-ENH-C** Project pilot patterns and synthetic grant summaries.

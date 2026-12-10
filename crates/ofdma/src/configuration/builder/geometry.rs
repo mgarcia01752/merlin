@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 //! Convert RF center selectors to exact canonical masks and ordered physical minislots.
-use super::{wire::Fields, BasicOfdmaError as Error, Result};
+use super::{wire::Fields, BasicOfdmaError as Error, OperatingRegion, Result};
 use crate::api::ErrorCode;
 use crate::configuration::{ucd::Band, Numerology};
 use serde::Serialize;
@@ -11,14 +11,13 @@ use serde::Serialize;
 /// Hard ceilings from MULPI I25 TLVs 30/31 and Table 29.
 pub(super) const MAX_BANDS: usize = 63;
 pub(super) const MAX_MINISLOTS: usize = 237;
-const TEMPLATE_LOWER_EDGE_HZ: u32 = 5_000_000;
-const TEMPLATE_UPPER_EDGE_HZ: u32 = 204_000_000;
 pub(super) const BAND_FIELDS: &[&str] = &["lower_frequency_hz", "upper_frequency_hz"];
 pub(super) const CHANNEL_FIELDS: &[&str] = &[
     "lower_frequency_hz",
     "upper_frequency_hz",
     "subcarrier_spacing_khz",
     "subcarrier_zero_hz",
+    "operating_region",
     "cyclic_prefix_samples",
     "rolloff_samples",
     "symbols_per_frame",
@@ -175,19 +174,29 @@ impl Geometry {
             .iter()
             .rposition(|v| !*v)
             .expect("first nonexcluded center exists");
-        let center = |bin: usize| origin + (bin as u32) * spacing;
-        let active_centers = [center(first), center(last)];
+        let center = |bin: usize| {
+            origin
+                .checked_add((bin as u32) * spacing)
+                .ok_or_else(|| Error::invalid("geometry.fft_fit", "/channel").interval(input))
+        };
+        let active_centers = [center(first)?, center(last)?];
         let edges = [
             active_centers[0].checked_sub(spacing / 2),
             active_centers[1].checked_add(spacing / 2),
         ];
+        let region =
+            fields.optional::<OperatingRegion>("operating_region", "geometry.operating_region")?;
+        let [minimum, maximum] = region.unwrap_or(OperatingRegion::HighSplit).edges_hz();
         let edges = match edges {
-            [Some(low), Some(high)]
-                if low >= TEMPLATE_LOWER_EDGE_HZ && high <= TEMPLATE_UPPER_EDGE_HZ =>
-            {
-                [low, high]
+            [Some(low), Some(high)] if low >= minimum && high <= maximum => [low, high],
+            _ => {
+                let mut error =
+                    Error::invalid("geometry.operating_band", "/channel").interval(input);
+                error.cause = Some(format!(
+                    "Both physical edges must lie between {minimum} and {maximum} Hz."
+                ));
+                return Err(error);
             }
-            _ => return Err(Error::invalid("geometry.operating_band", "/channel").interval(input)),
         };
         let slots = mode.slot_starts(&excluded, &unused).map_err(|end| {
             let (pointer, interval) = match markers.get(end) {

@@ -3,7 +3,7 @@
 //! Detached guided editing over the public Basic recipe and accepted session.
 use super::{basic_diagnostic, instruments::workspace, Model, MAX_CONFIGURATION_BYTES};
 use crate::shell::Direction;
-use merlin::upstream::BasicOfdmaConfiguration;
+use merlin::upstream::{BasicOfdmaConfiguration, Numerology, OperatingRegion};
 use serde::Deserialize;
 use serde_json::{json, Value};
 
@@ -73,6 +73,19 @@ fn prepare(
     })
 }
 
+/// Projects the public regional defaults for the two supported channel spacings.
+fn region_catalog() -> [Value; 3] {
+    use Numerology::{Khz25, Khz50};
+    use OperatingRegion::{HighSplit, LowSplit, MidSplit};
+    [LowSplit, MidSplit, HighSplit].map(|region| {
+        let channels = [Khz25, Khz50].map(|mode| {
+            json!({"spacing":mode.spacing_hz()/1000,"centers":region.default_channel(mode),
+                   "width_limits":mode.bandwidth_limits()})
+        });
+        json!({"id":region,"edges":region.edges_hz(),"channels":channels})
+    })
+}
+
 impl Model {
     /// Reads exact Basic source only when opening, preserving Advanced and measured inputs.
     fn wizard_source(&self, include_bytes: bool) -> Result<Option<String>, String> {
@@ -119,6 +132,7 @@ impl Model {
                 Ok(existing) => Ok(json!({"identity": identity, "existing": existing,
                     "template": include_str!("../../../../../examples/cli/upstream/basic-uniform-50khz.json"),
                     "template25": include_str!("../../../../../examples/cli/upstream/basic-mixed-25khz.json"),
+                    "regions": region_catalog(),
                     "catalog": serde_json::from_str::<Value>(include_str!("../../../../../schemas/ofdma-v1.schema.json"))
                         .map_err(|error| error.to_string())?["$defs"]})),
                 Err(reason) => Ok(json!({"identity": identity,"read_only":reason})),

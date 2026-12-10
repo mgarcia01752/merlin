@@ -304,7 +304,7 @@ pub(in crate::upstream::workbench) fn observe(
         "pilot_detail":pilot.as_ref().map(|p| &p.detail),
         "pilot_minislot_count":pilot.as_ref().map(|p| p.minislots),
         "pilot_detail_minislot":pilot.as_ref().and_then(|p| p.selected),
-        "prefix":wave.prefix(),"rolloff":wave.rolloff(),"symbols":wave.frame_symbols(),
+        "bandwidth_hz":wave.bandwidth_hz(),"prefix":wave.prefix(),"rolloff":wave.rolloff(),"symbols":wave.frame_symbols(),
         "frames":grant.frames,"repetitions":source.options().grants,
         "schedule":{"plan":plan.as_ref().map(plan_display),"profiles":schedule_rows},
         "grant_id":grant.id.to_string(),"first_frame":grant.first_frame.to_string(),"epoch_sample":grant.epoch_sample.to_string(),

@@ -23,7 +23,7 @@ pub(crate) fn bounded(
     Ok(())
 }
 
-fn mode(spacing_khz: u32) -> PyResult<api::Numerology> {
+pub(super) fn mode(spacing_khz: u32) -> PyResult<api::Numerology> {
     match spacing_khz {
         50 => Ok(api::Numerology::Khz50),
         25 => Ok(api::Numerology::Khz25),

@@ -133,3 +133,7 @@ H and their composite, with optional complete periodic impulse data. It does not
 replace actual received-pilot estimates or calculate science in Python.
 
 [Run the full-width upstream experiment from a standalone Rust or installed Python application](../api/third-party-upstream.md) covers both programmatic configuration and loading a saved workbench.
+
+### Regional Basic channel placement
+
+`BasicOfdmaConfiguration.default_channel("mid_split", 50)` returns the first included and exclusive upper carrier centers in whole Hz, `(5050000, 84650000)`. Rust exposes the same operation as `OperatingRegion::MidSplit.default_channel(Numerology::Khz50)`. A region selected by the engineer is retained in the original Basic JSON at `channel.operating_region`. Legacy sources omit it.

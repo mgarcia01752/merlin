@@ -69,6 +69,7 @@
       "type": "object", "additionalProperties": false,
       "required": ["lower_frequency_hz", "upper_frequency_hz", "subcarrier_spacing_khz"],
       "properties": {
+        "operating_region": {"type": "string", "enum": ["low_split", "mid_split", "high_split"], "description": "Explicit physical operating envelope. Omission means unspecified."},
         "lower_frequency_hz": {"$ref": "#/$defs/hz"},
         "upper_frequency_hz": {"$ref": "#/$defs/hz"},
         "subcarrier_zero_hz": {"$ref": "#/$defs/hz"},

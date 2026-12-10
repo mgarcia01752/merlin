@@ -57,10 +57,16 @@ Timer {
                 require(wizard.openChecked(), "Wizard refused"); next("source")
             } else if (stage === "source" && wizard.opened) {
                 require(!wizard.readOnlyReason,wizard.readOnlyReason)
-                Actions.select(wizard.sourceChoice,narrow ? wizard.sourceChoice.count-1 : wizard.sourceChoice.count-2)
+                Actions.select(wizard.sourceChoice,wizard.sourceChoice.count-1)
                 generation = String(us.generation)
                 click("wizardNext"); next("channel")
             } else if (stage === "channel" && wizard.page === 1 && !wizard.pending) {
+                if (narrow && wizard.recipe.channel.subcarrier_spacing_khz !== 25) {
+                    const spacing = Actions.popupItem(wizard,"wizardSpacing")
+                    Actions.select(spacing,spacing.model.indexOf(25))
+                    click("wizardCheck")
+                    return
+                }
                 require(wizard.checked.profile.spacing_hz === (narrow ? 25000 : 50000),"Wrong channel spacing")
                 click("wizardNext"); next("timing")
             } else if (stage === "timing") {
@@ -99,7 +105,7 @@ Timer {
                 require(mainWindow.routeFile("save",true),"Save refused"); next("saved")
             } else if (stage === "saved" && !us.preparing && !us.project.dirty && ticks>4) {
                 Qt.exit(0)
-            } else if (stage === "restored" && us.can_start && controls.canStart && !us.preparing) {
+            } else if (stage === "restored" && us.can_start && controls.canStart && controls.contextCurrent && Actions.item(controls,"directionStart")?.enabled && !us.preparing) {
                 require(us.transmit_iuc.selected===13,"Reopened project lost IUC")
                 Actions.click(Actions.item(controls,"directionStart"),"Start"); next("run")
             } else if (stage === "run" && !us.busy && us.has_result) {

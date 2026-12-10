@@ -101,6 +101,17 @@ impl Numerology {
         Ok(Some(pattern >= first_boosted))
     }
 
+    /// Returns the encompassed-spectrum bounds for ordinary coaxial admission in hertz.
+    ///
+    /// Interior unused resources do not reduce the outer-edge span.
+    pub fn bandwidth_limits(self) -> [merlin_dsp::types::rf::ChannelBandwidthHz; 2] {
+        let minimum = match self {
+            Self::Khz25 => 6_400_000,
+            Self::Khz50 => 10_000_000,
+        };
+        [minimum, 95_000_000]
+    }
+
     /// Returns contiguous physical carriers per ordinary data minislot.
     ///
     /// This does not enable RFoG or REQ subslot layouts.
@@ -145,11 +156,8 @@ impl Waveform {
         frame_symbols: usize,
         bandwidth_hz: u32,
     ) -> PhyResult<Self> {
-        let minimum = match numerology {
-            Numerology::Khz50 => 10_000_000,
-            Numerology::Khz25 => 6_400_000,
-        };
-        if !(minimum..=95_000_000).contains(&bandwidth_hz)
+        let [minimum, maximum] = numerology.bandwidth_limits();
+        if !(minimum..=maximum).contains(&bandwidth_hz)
             || !Self::PREFIX_SAMPLE_COUNTS.contains(&prefix)
             || !Self::ROLLOFF_SAMPLE_COUNTS.contains(&rolloff)
             || rolloff >= prefix

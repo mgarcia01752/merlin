@@ -104,3 +104,13 @@ The performance numerator is planned meaningful source bits. Its denominator is 
 [USW-ENH-A](../../checklist.md#task-usw-enh-a) owner and dependency reconciliation.
 
 Executed: `python3 tools/validation/integration_traceability.py` — exit 0 — verified requirement and architecture links.
+
+### Regional geometry validation
+
+[USW-ENH-B](../../checklist.md#task-usw-enh-b) uses the Basic geometry and waveform bandwidth owners. At 25 and 50 kHz, contiguous LS/MS/HS widths are respectively 36.8/79.6/94.8 MHz. Regional defaults avoid half-bin edge escape and preserve the FFT guards. Source recipes without a region retain legacy admission.
+
+Executed: `scripts/cargo-local.sh test -p docsis-ofdma --locked --lib region_defaults` — exit 0 — verified all six placements, exact admitted source bytes and explicit UHS rejection.
+
+Executed: `scripts/cargo-local.sh test --locked -p docsis-ofdma --test basic_geometry --test basic_configuration --test grant_plan` — exit 0 — verified legacy sources, RF holes, independent capacity and native admission.
+
+Executed: `apps/qt/tests/upstream_wizard_review.py` — exit 0 — verified High-Split wizard creation, invalid timing rejection, Save and fresh-process Open at both spacings on an isolated 1600×900 X11 display. IUC 13 recovered 77,880 meaningful bits at 25 kHz and 37,248 at 50 kHz with zero bit errors. The 25 kHz run used 150% scaling. Native reports and PNGs are under `docs/development/local/upstream-cmts-wizard/region-private-{25,50}/`.

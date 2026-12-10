@@ -54,6 +54,18 @@ impl PyBasic {
             .map_err(basic_error)
     }
 
+    /// Returns half-open center bounds in Hz for the widest contiguous regional default.
+    ///
+    /// Unsupported regions or spacings raise an input error before any session is changed.
+    #[staticmethod]
+    fn default_channel(region: &str, spacing_khz: u32) -> PyResult<(u32, u32)> {
+        let region: api::OperatingRegion =
+            serde_json::from_value(serde_json::Value::String(region.to_owned()))
+                .map_err(|cause| pyo3::exceptions::PyValueError::new_err(cause.to_string()))?;
+        let [first, end] = region.default_channel(super::configuration::mode(spacing_khz)?);
+        Ok((first, end))
+    }
+
     /// Copies the admitted Basic input without canonicalization.
     /// # Returns
     /// Owned Python bytes, including the original formatting.

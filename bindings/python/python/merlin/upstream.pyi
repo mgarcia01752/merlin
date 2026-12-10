@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """MERLIN upstream declarations; adapted source namespaces and shared control."""
 from typing import Optional
+from .upstream_channel_types import OperatingRegion
 from . import ApiError as ApiError
 from .common import ErrorCode as ErrorCode, RunControl as CommonRunControl
 from .common import RetainedFootprint, SpectrumWindow
@@ -26,6 +27,7 @@ from .types import (
     IucHistoryEntry,
     IucPerformanceSnapshot,
     OfdmaSpacingKhz,
+    CarrierFrequencyHz,
     PreEqCoefficientUpdate,
     PreEqOrigin,
     PreEqResponse,
@@ -64,6 +66,10 @@ class BasicProfileInspection:
     def to_json(self) -> str: ...
 
 class BasicOfdmaConfiguration:
+    @staticmethod
+    def default_channel(region: OperatingRegion, spacing_khz: OfdmaSpacingKhz) -> tuple[CarrierFrequencyHz, CarrierFrequencyHz]:
+        """Return the first included and exclusive upper carrier-center bounds in Hz."""
+        ...
     @staticmethod
     def from_json(bytes: bytes) -> BasicOfdmaConfiguration: ...
     def original_bytes(self) -> bytes: ...

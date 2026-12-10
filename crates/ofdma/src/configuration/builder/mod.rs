@@ -10,6 +10,8 @@ mod error;
 mod geometry;
 mod inspection;
 mod profiles;
+mod region;
+pub use region::OperatingRegion;
 mod template;
 mod wire;
 use crate::{

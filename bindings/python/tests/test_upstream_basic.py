@@ -33,6 +33,14 @@ def changed(document: dict[str, JsonValue], patch: list[dict[str, JsonValue]]) -
 
 class BasicOfdmaTests(unittest.TestCase):
     """Verify Basic upstream recipes preserve admitted profiles and original engineering inputs."""
+    def test_regional_channel_defaults(self) -> None:
+        """Both native numerologies fit the widest complete slots inside each split."""
+        for region, width in (("low_split", 36_800_000), ("mid_split", 79_600_000), ("high_split", 94_800_000)):
+            for spacing in (25, 50):
+                first, end = upstream.BasicOfdmaConfiguration.default_channel(region, spacing)
+                self.assertEqual(first, 5_000_000 + spacing * 1000)
+                self.assertEqual(end - first, width)
+
     def test_both_exact_sources_build_independent_canonical_controls_and_recover(self) -> None:
         """Recover the payload using independent canonical sessions from both input forms."""
         # Independent M2 canonical waveform runs determine these reference bit totals.
