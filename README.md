@@ -6,14 +6,13 @@
   </picture>
 </p>
 
-# MERLIN — DOCSIS OFDM/OFDMA Simulation Toolkit
-
-*Modulation, Encoding, Reception, Link Impairments & Noise*
+# MERLIN — OFDM/OFDMA Simulation DOCSIS Toolkit
 
 [![Status: Under development](https://img.shields.io/badge/Status-Under_development-yellow)](docs/development/status.md)
+[![Published release](https://img.shields.io/github/v/release/mgarcia01752/merlin?label=Published%20release)](https://github.com/mgarcia01752/merlin/releases/latest)
+[![Release](https://github.com/mgarcia01752/merlin/actions/workflows/release.yml/badge.svg)](https://github.com/mgarcia01752/merlin/actions/workflows/release.yml)
 [![Latest tag](https://img.shields.io/github/v/tag/mgarcia01752/merlin?sort=semver&label=Latest%20tag)](https://github.com/mgarcia01752/merlin/tags)
 [![CI status on master](https://img.shields.io/github/actions/workflow/status/mgarcia01752/merlin/ci.yml?branch=master&label=CI&logo=githubactions&logoColor=white)](https://github.com/mgarcia01752/merlin/actions/workflows/ci.yml?query=branch%3Amaster)
-[![Release](https://github.com/mgarcia01752/merlin/actions/workflows/release.yml/badge.svg)](https://github.com/mgarcia01752/merlin/actions/workflows/release.yml)
 [![Rust 1.100.1](https://img.shields.io/badge/Rust-1.100.1-000000?logo=rust&logoColor=white)](rust-toolchain.toml)
 [![Python 3.12, 3.13 and 3.14](https://img.shields.io/badge/Python-3.12%20%7C%203.13%20%7C%203.14-3776AB?logo=python&logoColor=white)](docs/user/python/integration.md)
 [![Ubuntu 24.04 and 26.04 targets: 24.04, 24.04, 26.04 x64](https://img.shields.io/badge/Ubuntu_LTS-24.04%20%7C%2026.04-E95420?logo=ubuntu&logoColor=white)](docs/development/native-delivery.md)
