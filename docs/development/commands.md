@@ -20,7 +20,26 @@ which launcher the shell resolves and which desktop version it runs:
 command -v merlin && merlin --version
 ```
 
-**Development checkout.** To run the UI from your source changes, use the
+**Development checkout, already built.** To open the existing release binary
+on the VM desktop, run this as the user signed in to that desktop. It also
+works from a VS Code or SSH terminal with an empty `DISPLAY`. The user service
+manager supplies the desktop's current display and X11 credentials.
+
+```bash
+cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
+qt_sdk="${QT_SDK_DIR:-$PWD/local/qt/6.8.3/gcc_64}" &&
+systemd-run --user --collect --working-directory="$PWD" \
+  --setenv="LD_LIBRARY_PATH=$qt_sdk/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+  --setenv="QT_PLUGIN_PATH=$qt_sdk/plugins" \
+  --setenv="QML_IMPORT_PATH=$qt_sdk/qml" \
+  --setenv=QT_QPA_PLATFORM=xcb \
+  "$PWD/apps/qt/target/release/merlin-qt"
+```
+
+This launches directly on the VM screen and returns the terminal prompt.
+If the desktop session is unavailable, sign in to the VM graphical desktop.
+
+**Development checkout, build and run.** To run the UI from your source changes, use the
 tracked helper from any directory:
 
 ```bash
