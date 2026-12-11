@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 import QtQuick
+import "../shared/presentation/ReportFields.js" as ReportFields
 
 // Fixed actual Main consumer: native pickers, controls and public observations.
 // Rust alone creates science; this probe records original native projections.
@@ -361,8 +362,7 @@ QtObject {
         require(selected && popup.inspectAt(position.x, position.y), "No actual visible point could be inspected after zoom/pan.");
         const inspected = popup.presentationCoverage.value.selected;
         const text = findItem(popup.contentItem, "upstreamQamInspection").text;
-        const detail = typeof selected.detail === "string" ? selected.detail : JSON.stringify(selected.detail, null, popup.detailIndentSpaces) || "";
-        require(JSON.stringify(inspected) === JSON.stringify(selected) && text === (selected.readout || "") + "\n" + detail, "Selected actual point/readout/detail was not preserved.");
+        require(JSON.stringify(inspected) === JSON.stringify(selected) && text === ReportFields.inspection(selected), "Selected actual point/readout/detail was not preserved.");
         const inspection = {
             point: inspected,
             text: text,

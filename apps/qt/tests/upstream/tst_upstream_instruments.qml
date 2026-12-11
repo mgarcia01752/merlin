@@ -397,7 +397,7 @@ Pane {
             mouseClick(child(qam, "upstreamQamInspectionArea"), point.x, point.y);
             const text = child(qam, "upstreamQamInspection").text;
             verify(text.indexOf("9007199254740993") >= 0);
-            verify(text.indexOf('"missing": null') >= 0);
+            verify(text.indexOf("Missing: Unavailable") >= 0);
             compare(qam.presentationCoverage.value.selected, host.instrumentState.snapshot.scatter.points[0]);
             const referencePoint = reference.pointPosition(reference.points[0]);
             verify(qam.inspectAt(referencePoint.x, referencePoint.y));

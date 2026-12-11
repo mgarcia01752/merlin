@@ -64,6 +64,23 @@ Pane {
             plot.viewport = viewport([])
         }
 
+        function test_details_grid_preserves_units_and_exact_identity() {
+            const view = viewport([])
+            view.window_calibration = {fft_bin_spacing_hz: 6250, coherent_gain: 0.5}
+            plot.viewport = view
+            plot.metadata = {identity: {run: "9007199254740993"}, bin_spacing_hz: 6250}
+            verify(plot.detailsPopup.openChecked())
+            tryCompare(plot.detailsPopup, "opened", true)
+            const spacing = findChild(plot.detailsPopup.contentItem, "fft_bin_spacing_hz")
+            compare(spacing.displayValue, "6250")
+            compare(spacing.unit, "Hz")
+            compare(findChild(plot.detailsPopup.contentItem, "identity").displayValue, "Run: 9007199254740993")
+            verify(!findChild(plot.detailsPopup.contentItem, "bin_spacing_hz"))
+            plot.detailsPopup.close()
+            plot.metadata = ({})
+            plot.viewport = viewport([])
+        }
+
         function test_periodic_window_selection_and_kaiser_parameter() {
             // Independent wire/label fixture for a native catalog at the QML boundary.
             plot.windowCatalog={default_beta:8.6,maximum_beta:32,choices:[

@@ -54,12 +54,10 @@ WorkbenchDialog {
 
     /** Admit one original envelope plus only its independently derived labels. */
     function candidate(value, draft, waiting) {
-        const result = value.snapshot || {};
         return {
             envelope: value,
             selection: draft,
-            pending: waiting,
-            rowStrings: (result.metadata_rows || []).map(row => row.label + ": " + row.value)
+            pending: waiting
         };
     }
 
@@ -188,7 +186,7 @@ WorkbenchDialog {
             }
             onRbwRequested: function(hz, windowIndex) { dialog.requestViewport(dialog.selection.first || 0, dialog.selection.count || 0, hz, windowIndex) }
             showDetails: false
-            metadataRows: coverage.value ? coverage.value.rowStrings : []
+            metadata: dialog.snapshot.metadata || ({})
             detailsText: dialog.snapshot.summary || ""
             onViewportRequested: function (first, count) {
                 dialog.requestViewport(first, count);

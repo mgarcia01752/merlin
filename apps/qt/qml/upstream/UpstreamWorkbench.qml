@@ -182,12 +182,27 @@ Item {
         return captureDialog.openChecked();
     }
 
+    function instrumentDialog(kind) {
+        return {iuc_performance: performanceDialog, qam: qamDialog, spectrum: spectrumDialog,
+                response: responseDialog, fec: fecDialog}[kind]
+    }
+
+    property var receiverChild: null
+    Connections {
+        target: workbench.receiverChild
+        function onClosed() {
+            workbench.receiverChild = null
+            if (receiverDialog.visible && receiverDialog.canInspect)
+                receiverDialog.inspectionRequested()
+        }
+    }
+
     /** Open a direction-specific scientific consumer and request its native default. */
     function openInstrument(kind, initialDestination = kind) {
         if (kind === "iuc_performance" && !receiverDialog.performanceReady) {
             return false;
         }
-        const popup = kind === "iuc_performance" ? performanceDialog : kind === "qam" ? qamDialog : kind === "spectrum" ? spectrumDialog : kind === "response" ? responseDialog : kind === "fec" ? fecDialog : null;
+        const popup = instrumentDialog(kind);
         if (!popup || !popup.openChecked()) {
             return false;
         }
@@ -740,18 +755,18 @@ Item {
         theme: workbench.theme
         host: workbench.host
         presentation: workbench.detailPresentation("receiver")
-        onClosed: receiverBlock.forceActiveFocus()
+        onClosed: { workbench.receiverChild = null; receiverBlock.forceActiveFocus() }
         onInspectionRequested: workbench.instrumentOpenRequested("rx_path")
         onNavigateRequested: function(kind, destination) {
-            receiverDialog.close();
             if (destination === "receiver_configuration") {
-                workbench.openConfigurationEditor("receiver");
+                if (workbench.openConfigurationEditor("receiver")) workbench.receiverChild = receiverConfiguration;
             } else if (destination === "resource_grid") {
-                workbench.openResourceGrid();
+                if (workbench.openResourceGrid()) workbench.receiverChild = resourceGridDialog;
             } else if (destination === "verification") {
-                workbench.openSection("verification");
+                if (workbench.openSection("verification")) workbench.receiverChild = verificationDialog;
             } else {
-                workbench.openInstrument(kind, destination);
+                if (workbench.openInstrument(kind, destination))
+                    workbench.receiverChild = workbench.instrumentDialog(kind);
             }
         }
     }

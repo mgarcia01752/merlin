@@ -129,3 +129,11 @@ Executed: `scripts/cargo-local.sh test --manifest-path apps/qt/Cargo.toml --lock
 Executed: `QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software "$QT_SDK_DIR/bin/qmltestrunner" -input apps/qt/tests/tst_control_palette.qml` — exit 0 — all five Qt Test checks passed, including sampled PLC shading in dark and light themes. The separate shared SpectrumPlot suite passed all seven checks.
 
 Native Ubuntu review opened the [single downstream Workbench](../../../../examples/workbench/downstream/single/workbench.merlin.json), ran it to completion, and selected **CM Receiver → FFT Bins**. Full span showed the PLC label and edges at physical bins 788–803. Wheel zoom widened the same band behind the trace. The 1600 × 900 native captures are under `docs/development/local/ui-review/rx-fft-plc/` as `full-span.png` and `zoom.png`.
+
+## Spectrum details grid
+
+[Official checklist](../../checklist.md#task-wb-spectrum-rbw-01).
+
+Executed: `qmltestrunner -input apps/qt/tests/tst_spectrum_plot.qml` — exit 0 — eight cases passed, including the calibration grid, exact string identity, duplicate bin-spacing suppression, Kaiser controls and scale changes. The downstream Workbench analyzer navigation case also passed.
+
+Executed: `python3 apps/qt/tests/cmts_receiver_review.py 50k-13 docs/development/local/ui-review/cmts-return-grid` — exit 0 — actual Spectrum Details displayed a 30 kHz Hann acquisition, 6,250 Hz FFT bin spacing and an effective noise bandwidth of 30,000 Hz. The reviewed PNG is `cmts-receiver-50k-13-rx_input-details.png` in that run directory.

@@ -143,6 +143,7 @@ fn main() {
                     "qml/validation/DownstreamSharedInstrumentsProbe.qml",
                     "qml/shared/presentation/PresentationOwner.qml",
                     "qml/shared/presentation/LogicalFootprint.js",
+                    "qml/shared/presentation/ReportFields.js",
                     "qml/downstream/DownstreamWorkbench.qml",
                     "qml/shared/components/WorkbenchDialog.qml",
                     "qml/shared/components/WorkbenchErrorDialog.qml",

@@ -5,6 +5,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "../shared/presentation/ReportFields.js" as ReportFields
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../shared/components"
@@ -79,7 +80,6 @@ ColumnLayout {
     readonly property real axisLabelInset: 16
     readonly property real inspectionMinimumHeight: 100
     readonly property int metadataFontPixels: 12
-    readonly property int inspectionJsonIndentSpaces: 2
     readonly property var roles: presentationOwner.value ? presentationOwner.value.roles : []
     function roleDefinitions() {
         return [
@@ -477,7 +477,7 @@ ColumnLayout {
             unavailableText: role.label + ": Unavailable"}));
         const candidate = Object.assign({state: nextState, grantChoices: choices, roles: roleRows,
             metadataText: metadataText(nextSnapshot, nextGrid),
-            inspectedText: local.inspectedCell ? JSON.stringify(local.inspectedCell, null, inspectionJsonIndentSpaces) : inspectionPrompt,
+            inspectedText: local.inspectedCell ? ReportFields.describe(local.inspectedCell) : inspectionPrompt,
             hoverText: local.hoveredCell ? "Symbol " + local.hoveredCell.frame_symbol + ", physical carrier " + local.hoveredCell.physical_carrier + ": " + local.hoveredCell.role : ""}, local);
         if (mapMode)
             candidate.mapDetails = allocationDetails(nextState, nextGrid, local.inspectedCell);

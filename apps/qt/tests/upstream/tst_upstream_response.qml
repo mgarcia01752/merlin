@@ -442,12 +442,12 @@ Pane {
             tryVerify(function () {
                 return child("upstreamResponseInspection").text.indexOf("Exact zero") >= 0;
             });
-            verify(child("upstreamResponseInspection").text.indexOf('"re": 0') >= 0);
+            verify(dialog.presentationCoverage.value.inspectionFields.some(row => row.label === "Value › Real" && row.value === "0"));
             plot.selectedIndex = 2;
             tryVerify(function () {
                 return child("upstreamResponseInspection").text.indexOf("Missing actual estimate") >= 0;
             });
-            verify(child("upstreamResponseInspection").text.indexOf('"value": null') >= 0);
+            verify(dialog.presentationCoverage.value.inspectionFields.some(row => row.label === "Value" && row.value === "Unavailable"));
             compare(dialog.presentationCoverage.value.selected, points[2]);
         }
 
@@ -462,7 +462,7 @@ Pane {
             compare(child("upstreamResponseStatus").textFormat, Text.PlainText);
             child("upstreamResponseDetails").checked = true;
             verify(child("upstreamResponseMetadata").text.indexOf("18446744073709551615") >= 0);
-            verify(child("upstreamResponseMetadata").text.indexOf('"missing": null') >= 0);
+            verify(child("upstreamResponseMetadata").text.indexOf("Missing: Unavailable") >= 0);
         }
 
         function test_navigation_forwards_exact_bounded_original_window() {

@@ -1301,7 +1301,8 @@ implementation. None earned graphical acceptance.
   Tests: [navigation](../../apps/qt/tests/upstream/tst_upstream_workbench.qml), [adapter tests](../../apps/qt/src/upstream/workbench/instruments/receiver_tests.rs).
   Acceptance: Inspect real full-width runs at both spacings, clean and high-UFEC outcomes, partial history, replacement, stage routes, native dark/light and compact screenshots. User implementation review required.
   Revision: 2026-12-02. Verify a single right-to-left row, physical arrow-key navigation, compact pre-run state and aligned observation cards at 960 px and the reviewed intermediate width.
-  Evidence: [stage mapping](features/ofdma/receiver.md#graphical-cmts-receiver) and [native results](features/ofdma/receiver.md#native-receiver-review). The [single-row revision](features/ofdma/receiver.md#single-row-receiver-layout-revision) tracks the updated visual checkpoint. User approved the receiver implementation in the WB-US-IUC-SELECT-01 brief.
+  Revision: 2026-12-10. Exercise return from receiver instruments and readable measurement fields.
+  Evidence: [receiver navigation and reports](features/ofdma/receiver.md#receiver-navigation-and-reports), [stage mapping](features/ofdma/receiver.md#graphical-cmts-receiver) and [native results](features/ofdma/receiver.md#native-receiver-review). The [single-row revision](features/ofdma/receiver.md#single-row-receiver-layout-revision) tracks the updated visual checkpoint. User approved the receiver implementation in the WB-US-IUC-SELECT-01 brief.
 
 <a id="task-wb-cmts-heading-01"></a>
 - [x] **WB-CMTS-HEADING-01** Label the downstream OCD/DPD group CMTS Configuration.
@@ -1331,7 +1332,8 @@ implementation. None earned graphical acceptance.
   Implementation: [owner map and current behavior](features/transmitter-spectrum/design.md#shared-hann-rbw).
   Tests: [downstream PSD](../../crates/ofdm/tests/waveform_spectrum.rs), [upstream retained PSD](../../crates/ofdma/src/instruments/spectrum.rs), [shared plot](../../apps/qt/tests/tst_spectrum_plot.qml), [planned API and desktop cases](features/transmitter-spectrum/design.md#shared-hann-rbw).
   Acceptance: Exercise the default and another supported RBW on both sample clocks and PHY numerologies. Compare achieved bandwidth, tone and integrated power against independent vectors. Verify tap identity, error handling, existing API compatibility and both rendered Details dialogs. Check window selection and power normalization for each supported taper. Verify footer order, popup dismissal and absence of inline acquisition metadata.
-  Evidence: [Acceptance cases and pending execution](features/transmitter-spectrum/design.md#shared-hann-rbw) (planning record). [Native DSP, Python and desktop acquisition results](features/transmitter-spectrum/validation.md#workbench-spectrum-acquisition).
+  Revision: 2026-12-10. Verify labelled calibration and acquisition grids.
+  Evidence: [details grid](features/transmitter-spectrum/validation.md#spectrum-details-grid), [Acceptance cases and pending execution](features/transmitter-spectrum/design.md#shared-hann-rbw) (planning record). [Native DSP, Python and desktop acquisition results](features/transmitter-spectrum/validation.md#workbench-spectrum-acquisition).
 
 <a id="task-wb-spectrum-scale-01"></a>
 - [x] **WB-SPECTRUM-SCALE-01** Select linear or simulator-referenced dBmV spectrum density.
@@ -4938,8 +4940,8 @@ The reviewed source/API plan does not establish implementation acceptance.
   Dependencies: [USW-ENH-C](#task-usw-enh-c).
   Implementation: [owner](../../apps/qt/qml/upstream/UpstreamCmtsWizard.qml).
   Tests: [verification](../../apps/qt/tests/upstream_wizard_review.py).
-  Acceptance: Render the checked plan and distinguish unavailable measures.
-  Evidence: [enhancement record](features/upstream-cmts-wizard/design.md#regional-channel-and-review-enhancements), [validation evidence](features/upstream-cmts-wizard/design.md#graphical-review-and-rate-validation).
+  Acceptance: Render the checked plan and distinguish unavailable measures. Revision: 2026-12-10. Verify the labelled channel, per-IUC, throughput and grant review grids, including multi-valued rows and narrow widths.
+  Evidence: [enhancement record](features/upstream-cmts-wizard/design.md#regional-channel-and-review-enhancements), [validation evidence](features/upstream-cmts-wizard/design.md#graphical-review-and-rate-validation), [review grids](features/upstream-cmts-wizard/design.md#channel-and-iuc-review-grids).
 
 <a id="task-usw-enh-e"></a>
 - [x] **USW-ENH-E** Validate native APIs, persistence, execution and layout.

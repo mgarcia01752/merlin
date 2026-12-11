@@ -270,9 +270,11 @@ Pane {
                 compare(instrumentSpy.signalArguments[instrumentSpy.count - 1][0], route)
                 const instrument = findChild(workbench, consumer)
                 tryCompare(instrument, "opened", true)
-                instrument.close()
-                verify(workbench.openSection("receiver"))
+                const selectedStage = popup.selectedStage
+                closeWithX(instrument)
                 tryCompare(popup, "opened", true)
+                compare(popup.selectedStage, selectedStage)
+                compare(instrumentSpy.signalArguments[instrumentSpy.count - 1][0], "rx_path")
             }
             popup.openDestination("receiver_configuration")
             const editor = workbench.configurationEditor("receiver")

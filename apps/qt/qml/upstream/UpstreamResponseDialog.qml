@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 import QtQuick
+import "../shared/presentation/ReportFields.js" as ReportFields
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../shared/components"
@@ -42,8 +43,6 @@ WorkbenchDialog {
     readonly property real metricWidth: 240
     readonly property real frameWidth: 380
     readonly property real plotMinimumHeight: 320
-    readonly property real inspectionMinimumHeight: 100
-    readonly property int detailIndentSpaces: 2
     property PresentationOwner presentationCoverage: PresentationOwner {
         id: coverage
         theme: dialog.theme
@@ -67,9 +66,9 @@ WorkbenchDialog {
             selection: draft,
             selected: selected,
             pending: waiting,
-            rowStrings: (result.metadata_rows || []).map(row => row.label + ": " + row.value),
-            metadataText: result.metadata ? JSON.stringify(result.metadata, null, detailIndentSpaces) : "",
-            inspectionText: selected ? (selected.readout || "") + "\n" + (typeof selected.detail === "string" ? selected.detail : JSON.stringify(selected.detail, null, detailIndentSpaces) || "") : ""
+            rowStrings: (result.metadata_rows || []).filter(row => typeof result.metadata?.[row.label.replace(/ /g, "_")] !== "object").map(row => row.label + ": " + row.value),
+            metadataText: result.metadata ? ReportFields.describe(result.metadata) : "",
+            inspectionFields: selected && selected.detail !== undefined ? ReportFields.rows(selected.detail) : []
         };
     }
 
@@ -282,15 +281,29 @@ WorkbenchDialog {
                 }
                 onSelectedPointChanged: Qt.callLater(dialog.inspectSelected)
             }
-            TextArea {
+            Label {
                 objectName: "upstreamResponseInspection"
                 Layout.fillWidth: true
-                Layout.minimumHeight: dialog.inspectionMinimumHeight
-                readOnly: true
-                selectByMouse: true
-                textFormat: TextEdit.PlainText
-                text: coverage.value ? coverage.value.inspectionText : ""
-                wrapMode: TextEdit.WrapAnywhere
+                text: coverage.value?.selected?.readout || ""
+                color: dialog.theme.text
+                textFormat: Text.PlainText
+                wrapMode: Text.Wrap
+            }
+            Repeater {
+                model: coverage.value?.inspectionFields || []
+                ConfigurationRow {
+                    required property var modelData
+                    theme: dialog.theme
+                    id: inspectionField
+                    parameter: modelData.label || qsTr("Observation")
+                    Label {
+                        text: inspectionField.modelData.value
+                        color: dialog.theme.text
+                        verticalAlignment: Text.AlignVCenter
+                        textFormat: Text.PlainText
+                        wrapMode: Text.Wrap
+                    }
+                }
             }
             Repeater {
                 model: coverage.value ? coverage.value.rowStrings : []

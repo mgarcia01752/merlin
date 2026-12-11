@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 pragma ComponentBehavior: Bound
 import QtQuick
+import "../shared/presentation/ReportFields.js" as ReportFields
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../shared/components"
@@ -36,6 +37,71 @@ ScrollView {
     }
     component Caption: Label { Layout.fillWidth: true; color: review.theme.text; wrapMode: Text.Wrap }
     component Heading: Caption { color: review.theme.accent; font.bold: true }
+    readonly property int cellInset: 5
+    function samples(value) { return value == null ? "—" : value + " samples" }
+
+    component SummaryGrid: GridLayout {
+        id: summary
+        required property var fields
+        Layout.fillWidth: true
+        columns: 2
+        uniformCellWidths: true
+        columnSpacing: 1
+        rowSpacing: 1
+        Repeater {
+            model: summary.fields
+            delegate: Control {
+                id: field
+                required property var modelData
+                Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                Layout.fillHeight: true
+                padding: review.cellInset
+                ToolTip.visible: fieldHelp.hovered && !!modelData[2]
+                ToolTip.text: modelData[2] || ""
+                ToolTip.delay: review.theme.tooltipDelayMs
+                HoverHandler { id: fieldHelp; enabled: !!field.modelData[2] }
+                background: Rectangle { color: review.theme.panel; border.color: review.theme.line }
+                contentItem: ColumnLayout {
+                    spacing: 0
+                    Caption { text: field.modelData[0]; color: review.theme.muted }
+                    Caption { text: String(field.modelData[1] ?? "—") }
+                }
+            }
+        }
+    }
+
+    component AllocationRow: RowLayout {
+        id: allocationRow
+        required property var values
+        property bool heading: false
+        // Reserve less width for the numeric IUC identifier.
+        readonly property var columnWeights: [1, 2, 3, 2]
+        Layout.fillWidth: true
+        spacing: 1
+        Repeater {
+            model: allocationRow.values
+            Label {
+                required property int index
+                required property var modelData
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.minimumWidth: 0
+                Layout.preferredWidth: allocationRow.columnWeights[index]
+                text: String(modelData)
+                textFormat: Text.PlainText
+                wrapMode: Text.Wrap
+                padding: review.cellInset
+                verticalAlignment: Text.AlignVCenter
+                font.bold: allocationRow.heading
+                color: review.theme.text
+                background: Rectangle {
+                    color: allocationRow.heading ? review.theme.button : review.theme.panel
+                    border.color: review.theme.line
+                }
+            }
+        }
+    }
     GridLayout {
         width: review.availableWidth
         columns: review.compact ? 1 : 2
@@ -43,14 +109,24 @@ ScrollView {
         rowSpacing: 14
         ColumnLayout {
             Layout.fillWidth: true
+            Layout.alignment: Qt.AlignTop
             Heading { text: "Channel configuration" }
-            Caption { text: review.regionName + "   ·   " + review.mhz(review.snapshot?.bandwidth_hz) + " encompassed" }
-            Caption { text: (review.profile?.spacing_hz / 1000 || "—") + " kHz spacing   ·   " + (review.snapshot?.symbols ?? "—") + " symbols/frame" }
-            Caption { text: "Prefix " + (review.snapshot?.prefix ?? "—") + " samples   ·   roll-off " + (review.snapshot?.rolloff ?? "—") + " samples" }
-            Caption { text: (review.snapshot?.channel_input || "") + "   ·   " + (review.snapshot?.correction_input || "") }
+            SummaryGrid {
+                fields: [
+                ["Operating region", review.regionName || "—"],
+                ["Encompassed bandwidth", review.mhz(review.snapshot?.bandwidth_hz)],
+                ["Subcarrier spacing", review.profile?.spacing_hz == null ? "—" : (review.profile.spacing_hz / 1000) + " kHz"],
+                ["Symbols per frame", review.snapshot?.symbols ?? "—"],
+                ["Cyclic prefix", review.samples(review.snapshot?.prefix)],
+                ["Roll-off", review.samples(review.snapshot?.rolloff)],
+                ["Physical channel", review.snapshot?.channel_input || "—"],
+                ["CM pre-equalization", review.snapshot?.correction_input || "—"]
+            ]
+            }
         }
         ColumnLayout {
             Layout.fillWidth: true
+            Layout.alignment: Qt.AlignTop
             Heading { text: "Upstream frequency plan" }
             Canvas {
                 id: band
@@ -78,40 +154,67 @@ ScrollView {
                     }
                 }
             }
-            Caption { text: (band.edges ? band.edges.map(review.mhz).join(" – ") : "Unspecified") + "   ·   teal eligible / amber unused / red excluded" }
-            Caption { text: "Carrier centers   " + (review.profile?.active_centers_hz?.map(review.mhz).join(" – ") || "Unavailable") }
-            Caption { text: "Physical edges   " + (review.profile?.physical_edges_hz?.map(review.mhz).join(" – ") || "Unavailable") }
+            Caption { text: "Teal · eligible     Amber · unused     Red · excluded" }
+            SummaryGrid {
+                fields: [
+                    ["Operating region span", band.edges?.map(review.mhz).join(" – ") || "Unspecified"],
+                    ["Active carrier centers", review.profile?.active_centers_hz?.map(review.mhz).join(" – ")],
+                    ["Physical edges", review.profile?.physical_edges_hz?.map(review.mhz).join(" – ")]
+                ]
+            }
         }
         ColumnLayout {
             Layout.fillWidth: true
+            Layout.alignment: Qt.AlignTop
             Heading { text: "IUC allocation" }
-            Repeater {
-                model: review.metrics?.profiles || []
-                Caption { required property var modelData
-                    text: "IUC " + modelData.iuc + "   ·   " + (modelData.iuc === review.snapshot?.selected_iuc ? "Scheduled" :
-                        review.profile?.assigned_iucs?.includes(modelData.iuc) ? "Assigned" : "Advertised") + "   ·   " +
-                        modelData.loadings.map(bits => loadingLabels.modulation(bits)).join(" / ") + "   ·   patterns " + modelData.patterns.join(", ")
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 1
+                AllocationRow {
+                    heading: true
+                    values: ["IUC", "Status", "Modulation", "Pilot patterns"]
                 }
+                Repeater {
+                    model: review.metrics?.profiles || []
+                    AllocationRow {
+                        required property var modelData
+                        values: [modelData.iuc, modelData.iuc === review.snapshot?.selected_iuc ? "Scheduled" :
+                                 review.profile?.assigned_iucs?.includes(modelData.iuc) ? "Assigned" : "Advertised",
+                                 modelData.loadings.map(bits => loadingLabels.modulation(bits)).join(" / ") || "—",
+                                 modelData.patterns.join(", ") || "—"]
+                    }
+                }
+                Caption { visible: !review.metrics?.profiles?.length; text: "No checked IUC profiles." }
             }
         }
         ColumnLayout {
             Layout.fillWidth: true
+            Layout.alignment: Qt.AlignTop
             Heading { text: "Estimated PHY payload throughput" }
-            Caption { font.bold: true; text: review.rate(review.metrics?.payload_bps)
-                ToolTip.visible: rateHover.hovered; ToolTip.text: "Planned meaningful bits divided by the scheduled TX sample duration, including guards and the burst tail."
-                HoverHandler { id: rateHover }
+            SummaryGrid {
+                objectName: "estimatedThroughputGrid"
+                fields: [
+                    ["Payload rate", review.rate(review.metrics?.payload_bps),
+                     "Planned meaningful bits divided by scheduled TX sample duration, including guards and the burst tail."],
+                    ["Gross coded rate", review.rate(review.metrics?.coded_bps)],
+                    ["Planned source bits", review.metrics?.source_bits],
+                    ["Available capacity (bits)", review.plan?.capacity_bits],
+                    ["LDPC codewords", review.plan?.codewords],
+                    ["Scheduled duration", review.duration(review.plan?.duration_ns)]
+                ].concat(review.metrics?.inter_grant_idle_ns ? [["Rate including grant gaps", review.rate(review.metrics.elapsed_bps)]] : [])
             }
-            Caption { text: "Gross coded rate   " + review.rate(review.metrics?.coded_bps) }
-            Caption { visible: !!review.metrics?.inter_grant_idle_ns
-                text: "Including inter-grant gaps   " + review.rate(review.metrics?.elapsed_bps) }
-            Caption { text: (review.metrics?.source_bits ?? "—") + " planned bits   ·   " + (review.plan?.capacity_bits ?? "—") + " bits available" }
-            Caption { text: (review.plan?.codewords ?? "—") + " LDPC codewords   ·   " + review.duration(review.plan?.duration_ns) + " scheduled" }
         }
         ColumnLayout {
             Layout.fillWidth: true
+            Layout.alignment: Qt.AlignTop
             Heading { text: "Synthetic grant timeline" }
-            Caption { text: (review.plan?.grants ?? "—") + " grants   ·   " + (review.snapshot?.frames ?? "—") + " frames/grant   ·   " + (review.plan?.frames ?? "—") + " frames total" }
-            Caption { text: "IUC " + (review.snapshot?.selected_iuc ?? "—") + "   ·   " + review.duration(review.metrics?.grant_ns) + " per grant" }
+            SummaryGrid {
+                fields: [
+                    ["Grants", review.plan?.grants], ["Scheduled IUC", review.snapshot?.selected_iuc],
+                    ["Frames per grant", review.snapshot?.frames], ["Total frames", review.plan?.frames],
+                    ["Grant duration", review.duration(review.metrics?.grant_ns)], ["Frame duration", review.duration(review.metrics?.frame_ns)]
+                ].concat(review.metrics?.inter_grant_idle_ns ? [["Receiver drain between grants", review.duration(review.metrics.inter_grant_idle_ns)]] : [])
+            }
             RowLayout {
                 Layout.fillWidth: true
                 Repeater {
@@ -139,12 +242,12 @@ ScrollView {
             }
             Caption { visible: Number(review.snapshot?.frames) > (review.metrics?.timeline?.[0]?.frame_ids?.length || 0) && !!review.metrics?.grant_samples
                 text: "First " + (review.metrics?.timeline?.[0]?.frame_ids?.length ?? 0) + " frame IDs shown per grant" }
-            Caption { visible: !!review.metrics?.inter_grant_idle_ns; text: "Receiver drain between grants: " + review.duration(review.metrics?.inter_grant_idle_ns) }
             Caption { visible: !review.metrics?.grant_samples; text: "No emitted frame interval in the checked plan" }
-            Caption { visible: !!review.metrics?.grant_samples; text: "Frame IDs in transmission order · first " + (review.metrics?.timeline?.length ?? "—") + " grants shown · frame " + review.duration(review.metrics?.frame_ns) }
+            Caption { visible: !!review.metrics?.grant_samples; text: "Frame IDs in transmission order · first " + (review.metrics?.timeline?.length ?? "—") + " grants shown" }
         }
         ColumnLayout {
             Layout.fillWidth: true
+            Layout.alignment: Qt.AlignTop
             Heading { text: (review.snapshot?.pilot_detail?.mode === "scheduled" ? "Scheduled" : "Configured") + " minislot · IUC " + (review.snapshot?.viewed_iuc ?? "—") }
             PilotMinislotChart { id: resourceCells; onInspected: index => selectedIndex = index; theme: review.theme; grid: review.snapshot?.pilot_detail || null; Layout.fillWidth: true; Layout.preferredHeight: 165 }
             Caption { text: resourceCells.selectedCell ? qsTr("Carrier %1 · symbol %2 · %3").arg(resourceCells.selectedCell.physical_carrier).arg(resourceCells.selectedCell.frame_symbol).arg(resourceCells.selectedCell.detail.role.replace(/_/g," ")) : "Select a cell to inspect its role before CM pre-equalization." }
@@ -176,7 +279,7 @@ ScrollView {
         function describe(index) {
             const s = review.snapshot, p = review.profile, m = review.metrics, r = review.recipe
             if (!s || !p || !m || !r) return "No checked candidate."
-            const pretty = value => JSON.stringify(value, null, 2)
+            const pretty = ReportFields.describe
 
             switch (index) {
             case 0:

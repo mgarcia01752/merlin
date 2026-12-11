@@ -6,6 +6,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
+import "../presentation/ReportFields.js" as ReportFields
 
 ColumnLayout {
     id: chart
@@ -36,7 +37,19 @@ ColumnLayout {
     onSelectedIndexChanged: plot.requestPaint()
     spacing: 6
     ButtonGroup { id: scaleGroup }
-    property var metadataRows: []
+    property var metadata: ({})
+    component DetailRow: ConfigurationRow {
+        id: field
+        required property string displayValue
+        theme: chart.theme
+        Label {
+            text: field.displayValue
+            textFormat: Text.PlainText
+            wrapMode: Text.Wrap
+            verticalAlignment: Text.AlignVCenter
+            color: chart.theme.text
+        }
+    }
     property bool adjustableRbw: false
     readonly property int defaultRbwHz: 30000
     readonly property int hertzPerKilohertz: 1000
@@ -66,7 +79,7 @@ ColumnLayout {
         title: qsTr("Spectrum details")
         parent: Overlay.overlay
         anchors.centerIn: parent
-        width: Math.min(600, parent ? parent.width - 32 : 600)
+        width: Math.min(760, parent ? parent.width - 32 : 760)
         height: Math.min(contentColumn.implicitHeight + header.implicitHeight + footer.implicitHeight + 40,
                          parent ? parent.height - 32 : 600)
         modal: true
@@ -79,9 +92,11 @@ ColumnLayout {
             ColumnLayout {
                 id: contentColumn
                 width: detailsScroll.availableWidth
-                RowLayout {
+                ConfigurationHeader { theme: chart.theme }
+                ConfigurationRow {
+                    theme: chart.theme
+                    parameter: qsTr("Window function")
                     visible: chart.adjustableRbw
-                    Label { text: qsTr("Window function"); color: chart.theme.text }
                     ComboBox {
                         objectName: "spectrumWindow"
                         model: chart.windowNames
@@ -89,9 +104,10 @@ ColumnLayout {
                         onActivated: function(index) { chart.rbwRequested(chart.requestedRbwHz,index) }
                     }
                 }
-                RowLayout {
+                ConfigurationRow {
+                    theme: chart.theme
+                    parameter: qsTr("Kaiser beta (β)")
                     visible: chart.adjustableRbw && chart.windowKeys[chart.requestedWindow] === "kaiser"
-                    Label { text: qsTr("Kaiser beta (β)"); color: chart.theme.text }
                     TextField {
                         objectName: "spectrumKaiserBeta"
                         text: String(chart.requestedBeta)
@@ -105,9 +121,11 @@ ColumnLayout {
                         }
                     }
                 }
-                RowLayout {
+                ConfigurationRow {
+                    theme: chart.theme
+                    parameter: qsTr("Requested bandwidth")
+                    unit: "kHz"
                     visible: chart.adjustableRbw
-                    Label { text: qsTr("Resolution bandwidth (kHz)"); color: chart.theme.text }
                     ComboBox {
                         objectName: "spectrumRbw"
                         model: [30, 60, 120]
@@ -115,54 +133,74 @@ ColumnLayout {
                         onActivated: function(index) { chart.rbwRequested(model[index] * chart.hertzPerKilohertz,chart.requestedWindow) }
                     }
                 }
-                RowLayout {
+                ConfigurationRow {
+                    theme: chart.theme
+                    parameter: qsTr("Display scale")
                     visible: chart.hasDensityScales
-                    RadioButton {
-                        objectName: "spectrumDbmvScale"
-                        visible: chart.hasDensityScales
-                        text: qsTr("dBmV")
-                        ButtonGroup.group: scaleGroup
-                        checked: !chart.linearScale
-                        onClicked: chart.linearScale = false
-                    }
-                    RadioButton {
-                        objectName: "spectrumLinearScale"
-                        visible: chart.hasDensityScales
-                        text: qsTr("Linear")
-                        ButtonGroup.group: scaleGroup
-                        checked: chart.linearScale
-                        onClicked: chart.linearScale = true
+                    RowLayout {
+                        RadioButton {
+                            objectName: "spectrumDbmvScale"
+                            visible: chart.hasDensityScales
+                            text: qsTr("dBmV")
+                            ButtonGroup.group: scaleGroup
+                            checked: !chart.linearScale
+                            onClicked: chart.linearScale = false
+                        }
+                        RadioButton {
+                            objectName: "spectrumLinearScale"
+                            visible: chart.hasDensityScales
+                            text: qsTr("Linear")
+                            ButtonGroup.group: scaleGroup
+                            checked: chart.linearScale
+                            onClicked: chart.linearScale = true
+                        }
                     }
                 }
-                Label {
-                    objectName: "spectrumValueAxis"
-                    Layout.fillWidth: true
-                    color: chart.theme.text
-                    wrapMode: Text.WrapAnywhere
-                    text: [chart.viewport.voltage_reference, chart.viewport.acquisition, chart.detailsText].filter(Boolean).join("\n")
+                DetailRow {
+                    parameter: qsTr("Voltage reference")
+                    visible: !!displayValue
+                    displayValue: chart.viewport.voltage_reference || ""
+                }
+                DetailRow {
+                    parameter: qsTr("Acquisition")
+                    visible: !!displayValue && chart.metadata.fft_len === undefined
+                    displayValue: chart.viewport.acquisition || ""
+                }
+                DetailRow {
+                    parameter: qsTr("Observation")
+                    visible: !!displayValue && chart.metadata.reference_plane !== displayValue
+                    displayValue: chart.detailsText
                 }
                 Repeater {
                     model: chart.viewport.window_calibration ? [
-                        [qsTr("Coherent gain"), "coherent_gain"], [qsTr("Window power gain"), "window_power_gain"],
-                        [qsTr("Amplitude correction"), "amplitude_correction_factor"], [qsTr("Power normalization"), "power_normalization_factor"],
-                        [qsTr("ENBW (unpadded bins)"), "enbw_bins"], [qsTr("Effective noise bandwidth (Hz)"), "effective_noise_bandwidth_hz"],
-                        [qsTr("FFT bin spacing (Hz)"), "fft_bin_spacing_hz"], [qsTr("Unpadded bin spacing (Hz)"), "unpadded_bin_spacing_hz"]
+                        ["Coherent gain", "coherent_gain", ""], ["Window power gain", "window_power_gain", ""],
+                        ["Amplitude correction", "amplitude_correction_factor", ""], ["Power normalization", "power_normalization_factor", ""],
+                        ["ENBW (unpadded)", "enbw_bins", "bins"], ["Effective noise bandwidth", "effective_noise_bandwidth_hz", "Hz"],
+                        ["FFT bin spacing", "fft_bin_spacing_hz", "Hz"], ["Unpadded bin spacing", "unpadded_bin_spacing_hz", "Hz"]
                     ] : []
-                    Label {
+                    DetailRow {
                         required property var modelData
-                        color: chart.theme.text
-                        text: modelData[0] + ": " + Number(chart.viewport.window_calibration[modelData[1]]).toPrecision(7)
+                        readonly property var reading: chart.viewport.window_calibration?.[modelData[1]]
+                        objectName: modelData[1]
+                        parameter: modelData[0]
+                        displayValue: reading == null ? qsTr("Unavailable") : String(Number(reading.toPrecision(7)))
+                        unit: modelData[2]
                     }
                 }
                 Repeater {
-                    model: chart.metadataRows
-                    Label {
-                        required property string modelData
-                        text: modelData
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WrapAnywhere
-                        color: chart.theme.muted
-                        Layout.fillWidth: true
+                    model: Object.entries(chart.metadata).filter(([key]) =>
+                        !(key === "bin_spacing_hz" && chart.viewport.window_calibration?.fft_bin_spacing_hz != null)
+                        && !(key === "requested_rbw_hz" && chart.adjustableRbw
+                            && chart.metadata[key] === chart.requestedRbwHz))
+                    DetailRow {
+                        required property var modelData
+                        readonly property string key: modelData[0]
+                        objectName: key
+                        readonly property bool frequency: key.endsWith("_hz")
+                        readonly property var reading: modelData[1]
+                        parameter: ReportFields.label(frequency ? key.slice(0, -3) : key)
+                        unit: frequency ? "Hz" : ""
+                        displayValue: frequency && typeof reading === "number" ? String(Number(reading.toPrecision(9))) : ReportFields.describe(reading)
                     }
                 }
             }

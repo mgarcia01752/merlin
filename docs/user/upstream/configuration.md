@@ -71,7 +71,7 @@ frequency band is a separate channel setting.
 At **CM assignment and grants**, Check returns the scheduled IUC, frame and grant
 counts, LDPC word count and available meaningful bits. The final review shows the
 channel inside the selected split, profile loadings, grant timeline and resource
-grid. **Advanced details** includes exact source identity and sample counts.
+grid. The channel, frequency ranges, estimated rates and grant schedule are grouped into labelled cells. Payload rate and gross coded rate have separate entries, alongside planned source bits, available capacity, LDPC codewords and scheduled duration. The IUC table has one row per advertised profile and shows its scheduling status, modulation orders and pilot patterns. **Advanced details** includes exact source identity and sample counts.
 Estimated PHY payload throughput divides the planned meaningful bits by the
 duration of the emitted samples. Pre-execution estimates and recovered BER are
 reported separately. Where the receiver drains between grants, the schedule rate

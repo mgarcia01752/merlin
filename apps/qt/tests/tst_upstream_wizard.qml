@@ -39,6 +39,22 @@ Pane {
         name: "UpstreamCmtsNavigation"
         when: windowShown
         function action(name) { return findChild(wizard.footer, name) }
+        function test_checked_throughput_grid() {
+            verify(wizard.openChecked())
+            tryCompare(wizard, "opened", true)
+            wizard.page = 6
+            const grid = findChild(wizard.reviewPage, "estimatedThroughputGrid")
+            verify(grid && grid.visible)
+            const checked = wizard.checked
+            const performance = {payload_bps:130130000, coded_bps:148310000, source_bits:68480}
+            const plan = {capacity_bits:68480, codewords:8, duration_ns:526250}
+            verify(wizard.projection.replace(Object.assign({}, checked, {performance:performance, schedule:{plan:plan}})))
+            compare(grid.fields.map(field => field[1]), ["130.13 Mbit/s", "148.31 Mbit/s", 68480, 68480, 8, "526.250 µs"])
+            verify(wizard.projection.replace(Object.assign({}, wizard.checked, {performance:Object.assign({}, performance,
+                {inter_grant_idle_ns:1000, elapsed_bps:129000000})})))
+            compare(grid.fields[6], ["Rate including grant gaps", "129.00 Mbit/s"])
+            wizard.close()
+        }
         function test_grant_help() {
             verify(wizard.openChecked())
             tryCompare(wizard, "opened", true)

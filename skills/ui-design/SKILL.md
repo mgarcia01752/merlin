@@ -8,9 +8,11 @@ description: Apply MERLIN desktop UI conventions when creating or reviewing Qt d
 Keep it simple (KIS): use short, familiar action labels and remove redundant
 words when the window title already supplies context.
 
+Display structured data as labelled fields, tables or charts. Show raw JSON only when the user explicitly requests a JSON view or editor. Preserve missing values, units and exact identifiers.
+
 For read-only summaries, instrument reports and configuration reviews, group
 related values under short headings. Align
-labels with their values and units, use side-by-side groups where width allows,
+labels with their values and units in a grid. Give each related count, rate and duration its own cell. Use side-by-side groups where width allows,
 and stack groups on narrow screens. Give the primary graph the available width.
 Move provenance and long record lists into a Details view. Keep destructive
 changes and their confirmation visible before Apply. Inspect native compact and

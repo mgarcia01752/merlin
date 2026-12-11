@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 import QtQuick
+import "../shared/presentation/ReportFields.js" as ReportFields
 
 // Fixed actual Main consumer. Rust owns resource queries, roles and admission;
 // this probe drives existing controls and records their original native results.
@@ -320,7 +321,7 @@ QtObject {
         view.inspectAt(rectangle.x + rectangle.width * cellCenterFraction, rectangle.y + rectangle.height * cellCenterFraction);
         require(state.inspected && JSON.stringify(state.inspected) === JSON.stringify(cell) && view.sameIdentity(state.inspectionContext.session_token, view.state.session_token) && view.sameIdentity(state.inspectionContext.configuration_generation, view.state.configuration_generation), "Actual cell inspection lost original metadata or request identity.");
         const text = findItem(view, "resourceCellInspection");
-        require(text && JSON.stringify(JSON.parse(text.text)) === JSON.stringify(cell), "Visible inspection did not preserve the original cell and null values.");
+        require(text && text.text === ReportFields.describe(cell), "Visible inspection did not preserve the original cell and null values.");
         state.inspections = state.inspections.concat([
             {
                 tag: cases[state.caseIndex],

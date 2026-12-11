@@ -184,3 +184,15 @@ Executed: `scripts/cargo-local.sh test --manifest-path apps/qt/Cargo.toml --lock
 [US-CMTS-D](../../checklist.md#task-us-cmts-d) implements [REQ-US-CMTS-WIZARD](../../../requirements.md#req-us-cmts-wizard). [WizardBands](../../../../apps/qt/qml/upstream/WizardBands.qml) describes the [Basic profile builder](../../../../crates/ofdma/src/configuration/builder/profiles.rs) rules before and after an override is added.
 
 Executed: `qmltestrunner -input apps/qt/tests/tst_upstream_wizard.qml` — exit 0 — six cases passed. The tests open minislot help before adding a row and from the keyboard with a populated row, and exercise grant labels, value hover and keyboard focus without changing the draft. The shared tooltip suite passed seven cases.
+
+## Channel and IUC review grids
+
+[Official checklist](../../checklist.md#task-usw-enh-d).
+
+Executed: `python3 apps/qt/tests/upstream_wizard_review.py apps/qt/target/debug/merlin-qt docs/development/local/ui-review/us-cmts-review-grid-50 50` — exit 0 — the native High-Split review displayed the 94.8 MHz channel and separate IUC 5 and 13 rows. Save and fresh-process Open completed two grants and verified 68,480 bits with zero errors. The full-size and 1280-wide review images are in the run's create directory.
+
+Executed: `qmltestrunner -input apps/qt/tests/tst_upstream_wizard.qml` — exit 0 — seven tests passed, including binding checked payload and coded rates, source and capacity bit counts, LDPC codewords, duration and a conditional inter-grant gap rate to separate grid cells.
+
+Executed: `python3 apps/qt/tests/upstream_wizard_review.py apps/qt/target/release/merlin-qt docs/development/local/ui-review/us-dashboard-grid-50 50` — exit 0 — inspected the dark dashboard. The six throughput cells show 130.13 and 148.31 Mbit/s, 68,480 planned and available bits, eight codewords and 526.250 µs. Reopening and running verified all 68,480 bits.
+
+Executed: `python3 apps/qt/tests/upstream_wizard_review.py apps/qt/target/release/merlin-qt docs/development/local/ui-review/us-dashboard-grid-25 25` — exit 0 — inspected the light dashboard and verified all 143,376 bits after reopening. The lower timeline and chart scroll inside the dashboard while the navigation footer stays visible.

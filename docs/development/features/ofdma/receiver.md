@@ -177,3 +177,11 @@ Executed: `python3 apps/qt/tests/cmts_receiver_review.py 50k-13 docs/development
 The Qt API boundary reported zero direct scientific dependencies. This Linux desktop change has no public simulation API or saved-file changes. New Python wheels, packaging and hosted platform regressions were outside the focused validation.
 
 Executed: `scripts/cargo-local.sh clippy --release --locked --manifest-path apps/qt/Cargo.toml --all-targets -- -D warnings` — exit 0 — Qt Clippy passed. Formatting and integration traceability passed. The functional ARC range check from `f81ea3fa12d99ac534c7d715d1a72ac2ebe2b915` verified the linked requirement, implementation and receipts.
+
+## Receiver navigation and reports
+
+[Official checklist](../../checklist.md#task-us-cmts-rx-ui-01).
+
+Executed: `qmltestrunner -input apps/qt/tests/upstream/tst_upstream_workbench.qml` — exit 0 — 18 cases passed including receiver-stage retention, child close, focus and a fresh receiver-path request. The upstream response, QAM/instrument and resource-grid suites also passed 20, 25 and 34 cases respectively, including exact identifiers, complex zero and missing observations.
+
+Executed: `python3 apps/qt/tests/cmts_receiver_review.py 50k-13 docs/development/local/ui-review/cmts-return-grid` — exit 0 — exercised receiver instruments on the 50 kHz IUC 13 run, captured 11 required native views, and opened the 25 kHz replacement project. The refreshed [receiver estimate](../../../images/workbench/upstream-response-dark.png) shows missing amplitude and phase as unavailable, with baseband and RF coordinates retained.

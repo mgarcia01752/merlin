@@ -41,21 +41,21 @@ The backend calculates the centered complex-baseband PSD from a complete
 contiguous retained window, using the report's numerology. Metadata states the
 FFT length, sample rate, original first sample, window and units.
 
-Select **dBmV** or **Linear** above the plot in either Workbench. The default dBmV view shows power spectral density in dBmV/Hz. Linear shows the same bins in mV²/Hz. The voltage reference appears beside the buttons. Upstream uses 1 mV RMS per normalized amplitude unit. Downstream uses the configured CMTS transmitter reference when available and the same 1 mV RMS simulator reference otherwise. Switching scales keeps the current tap, zoom and cursor. A zero-power bin appears at zero on Linear and as a gap on dBmV. Channel power is a separate, integrated reading. Scroll, drag or use the chart keyboard navigation to request original frequency-bin windows.
+Open **Details** and select **dBmV** or **Linear** in either Workbench. The default dBmV view shows power spectral density in dBmV/Hz. Linear shows the same bins in mV²/Hz. The grid includes the voltage reference. Upstream uses 1 mV RMS per normalized amplitude unit. Downstream uses the configured CMTS transmitter reference when available and the same 1 mV RMS simulator reference otherwise. Switching scales keeps the current tap, zoom and cursor. A zero-power bin appears at zero on Linear and as a gap on dBmV. Channel power is a separate, integrated reading. Scroll, drag or use the chart keyboard navigation to request original frequency-bin windows.
 
 A configured tap can lack enough retained samples, especially in a partial run.
 That state stays unavailable. To retain additional supported taps or samples,
 load a configuration with explicit `retained_taps` and `retained_points` settings;
 viewing cannot reconstruct discarded history.
 
-From **CMTS Receiver → RX Spectrum**, the analyzer opens on the received burst. The figure shows that receiver-input tap.
+From **CMTS Receiver → RX Spectrum**, the analyzer opens on the received burst. Closing an analyzer opened from the CMTS Receiver returns to the selected receiver stage. The figure shows the receiver-input tap.
 
 ![Received burst spectrum from the 50 kHz IUC 13 run](../../images/workbench/upstream-spectrum-dark.png)
 
 ## Response and periodic impulse
 
 Open **Channel Simulator**, **CM Pre-Eq** or **CMTS Receiver**, then
-**Inspect Response**. This closes the configuration draft without applying it.
+the response instrument. In the CMTS Receiver, choose **Pilot Estimate**.
 Choose a source and metric, then Refresh:
 
 | Source | Meaning |
@@ -75,7 +75,7 @@ New native sessions retain at most one complete actual estimate frame through
 the existing bounded observation policy. Frame selection preserves the original
 report inventory and identities. Missing and exact-zero estimates remain distinct;
 undefined logarithms or phases produce gaps rather than a finite floor. Inspect a
-point for its original complex value and metadata. Configuration, active work or
+point for its labelled coordinates and original complex value. A missing component reads **Unavailable** and a zero remains **0**. Configuration, active work or
 stale context can make a view unavailable without replacing its previous data.
 
 ![Amplitude of the actual received-pilot effective estimate](../../images/workbench/upstream-response-dark.png)

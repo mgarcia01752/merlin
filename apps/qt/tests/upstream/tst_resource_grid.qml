@@ -228,7 +228,7 @@ Pane {
             compare(view.inspectedCell.visit_index, 72);
             compare(view.inspectedCell.frame_bit_offset, 247);
             compare(view.inspectedCell.grant_bit_offset, 575);
-            verify(findChild(view, "resourceCellInspection").text.indexOf('"physical_carrier": 101') >= 0);
+            verify(findChild(view, "resourceCellInspection").text.indexOf("Physical carrier: 101") >= 0);
             view.inspectAt(0, 0);
             compare(inspectionSpy.count, 1);
             verify(canvas.paintedCellCount > 0);

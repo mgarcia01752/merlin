@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 import QtQuick
+import "../shared/presentation/ReportFields.js" as ReportFields
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../shared/components"
@@ -44,7 +45,6 @@ WorkbenchDialog {
     readonly property real modeWidth: 170
     readonly property real tapWidth: 220
     readonly property real loadingWidth: 160
-    readonly property int detailIndentSpaces: 2
     property PresentationOwner presentationCoverage: PresentationOwner {
         id: coverage
         theme: dialog.theme
@@ -72,9 +72,9 @@ WorkbenchDialog {
             referenceScatter: {
                 points: scatter.references || []
             },
-            rowStrings: (result.metadata_rows || []).map(row => row.label + ": " + row.value),
-            metadataText: result.metadata ? JSON.stringify(result.metadata, null, detailIndentSpaces) : "",
-            inspectionText: selected ? (selected.readout || "") + "\n" + (typeof selected.detail === "string" ? selected.detail : JSON.stringify(selected.detail, null, detailIndentSpaces) || "") : ""
+            rowStrings: (result.metadata_rows || []).filter(row => typeof result.metadata?.[row.label.replace(/ /g, "_")] !== "object").map(row => row.label + ": " + row.value),
+            metadataText: result.metadata ? ReportFields.describe(result.metadata) : "",
+            inspectionText: ReportFields.inspection(selected)
         };
     }
 
