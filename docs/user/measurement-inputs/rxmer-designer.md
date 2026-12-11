@@ -9,7 +9,7 @@ loaded captures or choose **New flat sequence**. The flat sequence uses the exac
 profile grid and keeps excluded carriers unavailable. Its profile epoch is only
 an association anchor; it is not a measured acquisition time.
 
-![RxMER Designer opened on an imported downstream capture with PLC shading](../../images/workbench/rxmer-designer-dark.png)
+![Imported downstream RxMER with PLC shading and a 256-QAM reference at 24.07 dB](../../images/workbench/rxmer-designer-dark.png)
 
 The preview shows the Designer's starting-variation and frequency-effect controls.
 The controls obtain recipe limits from the public Rust backend. If that report is
@@ -212,8 +212,7 @@ The Designer collection-value ceiling is separate from playback and UI budgets.
 ### Compare configured profiles with RxMER
 
 Open **RxMER Designer** and check the desired **OFDM Profiles**. The selected
-transmit profile is visible initially. Use the right-hand modulation scale to
-inspect each profile's resolved loading. The left scale gives RxMER in dB.
+transmit profile is visible initially. Read the profile steps on the same dB scale as RxMER. The right-hand labels identify the modulation at its ideal Shannon minimum.
 Protected and excluded carriers interrupt the modulation line. Zoom to inspect
 alternating MainModulation and SkipModulation carriers. Hover over a carrier
 to read its identity, original and designed RxMER, and the selected loadings.
@@ -229,4 +228,4 @@ In this wizard-created profile, the selected span alternates 1024-QAM and
 64-QAM. At full span, several adjacent carriers can fall in the same pixel.
 Zoom into the band to inspect each step and its original carrier center.
 
-![Downstream Designer zoomed to adjacent MainModulation and SkipModulation carriers](../../images/workbench/rxmer-designer-skip-loading.png)
+![Downstream Designer showing the ideal minima for adjacent 64-QAM and 1024-QAM skip assignments](../../images/workbench/rxmer-designer-skip-loading.png)

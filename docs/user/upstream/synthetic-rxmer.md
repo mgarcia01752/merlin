@@ -160,11 +160,11 @@ When the project contains an RxMER, the Designer opens on its actual readings. A
 
 Enable an effect, type a value or use its step arrows. The solid curve updates automatically after a short pause in typing. For an exact carrier or frequency band, enter the bounds and replacement level, then choose **Add value edit** or **Update value edit**. **Apply** uses the edited source in this workbench. Other sources keep their original playback order and timing. Save the workbench to reopen the edit later. The measured project keeps its original capture bytes and records the derivative separately. **Cancel** discards the draft.
 
-![Live random variation and tilt on a 50 kHz synthetic source with IUC 5 and IUC 13 loading](../../images/workbench/upstream-rxmer-designer-dark.png)
+![Live random variation and tilt on a 50 kHz synthetic source with the ideal Shannon minima for IUC 5 and IUC 13](../../images/workbench/upstream-rxmer-designer-dark.png)
 
 When the project has no configured RxMER, the Designer opens with a flat starting level across the entire CMTS channel. **Full Span** restores those endpoints after zooming. The Basic example below includes unused carriers and an interior exclusion. The gap remains visible.
 
-![Blank Designer initialized from the CMTS channel](../../images/workbench/upstream-rxmer-designer-cmts-default-dark.png)
+![Flat 35 dB RxMER and two IUC references on the same dB axis, with gaps at excluded carriers](../../images/workbench/upstream-rxmer-designer-cmts-default-dark.png)
 
 For a new design, choose **New flat sequence** or **Explicit readings**. With an accepted channel, the CMTS configuration fixes the spacing, first physical carrier, reading count, carrier-zero frequency, excluded carriers and assigned CM MAC. Change these in the CMTS configuration. You can still edit the RxMER level, per-carrier readings and effects. Explicit readings need one entry per channel position and a null at each excluded carrier. A standalone Designer lets you set your own grid. Use **CMTS Metadata and Advanced Inputs** for CCAP/CM/RPD
 identities, upstream interface, epoch, Pre-Eq flag, averages metadata, missing
@@ -205,11 +205,11 @@ exported sidecar separately to preserve the editing recipe and CMTS file metadat
 Under **OFDMA IUC Profiles**, check one or more advertised IUCs to show their
 configured modulation before a simulation. The scheduled IUC is checked on
 first use. Checking another IUC leaves assignment, scheduling and the draft
-unchanged. Use **Full Span** or zoom to compare default loading and minislot
+unchanged. In the [50 kHz mixed example](../../../examples/workbench/upstream/basic-mixed-50khz/workbench.merlin.json), IUC 13 stays at QPSK (4.77 dB) across its allocated carriers. IUC 5 steps from 16-QAM (11.76 dB) to 64-QAM (17.99 dB) or 256-QAM (24.07 dB) in its override regions. Use **Full Span** or zoom to compare default loading and minislot
 overrides. Gaps indicate physical resources without payload modulation. Hover
 over a carrier to distinguish excluded, unused and zero-loaded resources.
 
-Use the separate RxMER and modulation axes. **Original RxMER** and **Designed
+Read each IUC step on the RxMER dB axis. The step shows the ideal AWGN Shannon minimum for the gross bits per data cell. QPSK (2 bits) gives 4.77 dB and 16-QAM (4 bits) gives 11.76 dB. The measured or designed trace can lie above or below these levels. Coding overhead and modem implementation margin are excluded. **Original RxMER** and **Designed
 RxMER** independently control the loaded-source and edited traces. Original
 measurement bytes and metadata are preserved. A standalone design remains
 editable without a CMTS profile overlay.

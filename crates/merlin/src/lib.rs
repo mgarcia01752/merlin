@@ -52,6 +52,7 @@ pub mod common {
         PayloadUnit, RetainedFootprint, RunControl,
     };
     pub use merlin_dsp::prbs15::PrbsSeed;
+    pub use merlin_dsp::shannon::{minimum_snr_db, ShannonSnrDb};
     pub use merlin_dsp::spectrum::{
         SpectralLevels, SpectrumSettings, SpectrumWindow, WindowCalibration, WindowParameters,
     };

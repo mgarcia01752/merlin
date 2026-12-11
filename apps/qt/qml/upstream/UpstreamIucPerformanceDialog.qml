@@ -184,7 +184,7 @@ WorkbenchDialog {
                 Rectangle { width: dialog.gutter * 2; height: 3; color: dialog.theme.accent }
                 Note { text: "Actual · reference-aided, equalized data and complementary cells"; color: dialog.theme.text }
                 Rectangle { width: dialog.gutter * 2; height: 2; color: dialog.theme.txPlc }
-                Note { text: "IUC " + dialog.display(dialog.snapshot.iuc) + " loading · bits/cell (right)"; color: dialog.theme.txPlc }
+                Note { text: "IUC " + dialog.display(dialog.snapshot.iuc) + " · Shannon minimum (dB)"; color: dialog.theme.txPlc }
                 CheckBox {
                     checked: dialog.showReference
                     objectName: "iucPerformanceReference"
@@ -231,7 +231,8 @@ WorkbenchDialog {
                     if (!span) return ""
                     const reference = dialog.viewport.reference[chart.selected]
                     return "Carrier " + chart.physicalIndex + "  ·  " + chart.mhz(dialog.viewport.frequencies[chart.selected]) + " MHz"
-                        + "  ·  " + chart.loadingLabel(span) + "  ·  Group " + dialog.display(span.group_index)
+                        + "  ·  " + chart.loadingLabel(span)
+                        + (Number.isFinite(span.shannon_db) ? " · Shannon minimum " + span.shannon_db.toFixed(2) + " dB" : "") + "  ·  Group " + dialog.display(span.group_index)
                         + "  ·  Pilot pattern " + dialog.display(span.pilot_pattern) + "  ·  Actual MER " + chart.measuredValue()
                         + (dialog.showReference ? "  ·  " + (dialog.dynamicReference ? dialog.referenceCaption : "Configured")
                             + " " + (reference == null ? "N/A" : reference.toFixed(2) + " dB") : "")

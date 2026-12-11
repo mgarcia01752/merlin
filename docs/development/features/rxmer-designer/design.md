@@ -258,3 +258,16 @@ Executed: `qmltestrunner -input apps/qt/tests/upstream/tst_upstream_rxmer_design
 [RXMER-OVERLAY-E](../../checklist.md#task-rxmer-overlay-e)
 
 Executed: `local/qa/bin/python tools/validation/sw_qa.py focused` — exit 0 — 3 centralized gates passed. The Qt gate passed 734 Rust and 641 QML cases, with two opt-in Rust jobs ignored. Native Linux wheel checks passed in both directions. See the [scientific and native review evidence](validation.md#configured-modulation-in-the-rxmer-designers).
+
+### Shared Shannon reference
+
+Both Designers, DS Profile Performance, US IUC Performance and its comparison view
+use the same Rust capacity bound for the gross modulation loading of a data cell.
+An ideal complex AWGN channel has spectral efficiency $b = \log_2(1+S/N)$.
+At 35 dB RxMER, a 16-QAM step stays at 11.76 dB even when it is the only
+checked modulation. The bound omits coding overhead and receiver margin.
+Gaps represent carriers without a positive data loading. The comparison uses
+each run's original loading. QML controls selection, labels and pixel mapping.
+See the [architecture](../../../architecture.md#rxmer-designer-modulation-overlays),
+[acceptance](validation.md#shannon-minimum-overlay) and
+[MIT digital communications notes, chapter 3](https://ocw.mit.edu/courses/6-451-principles-of-digital-communication-ii-spring-2005/cc4381c9d29759cab78daa5bd1405664_chap_3.pdf).

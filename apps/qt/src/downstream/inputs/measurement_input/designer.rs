@@ -576,6 +576,7 @@ impl Session {
                 }
             }
         }
+        after["db_range"] = json!([low, high]);
         after["y_ticks"]=json!((0..=DESIGNER_METRIC_TICK_INTERVALS).map(|tick|json!({"x":f64::from(tick)/f64::from(DESIGNER_METRIC_TICK_INTERVALS),"label":format!("{:.1}",high-f64::from(tick)/f64::from(DESIGNER_METRIC_TICK_INTERVALS)*(high-low))})).collect::<Vec<_>>());
         // Keep a bounded exact cursor trace alongside the peak/range drawing buckets.
         after["original_db"] = json!(&baseline.frame().mer_db[window.clone()]);

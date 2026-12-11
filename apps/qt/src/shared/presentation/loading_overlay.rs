@@ -51,7 +51,7 @@ fn row(id: u8, marks: Vec<u8>, legend: &mut Value) -> Value {
             } else {
                 format!("{}-QAM", 1u32 << bits)
             };
-            legend[key] = json!({"label":label,"bits":bits});
+            legend[key] = json!({"label":label,"bits":bits,"shannon_db":merlin::common::minimum_snr_db(bits)});
         }
     }
     json!({"id":id,"bins":String::from_utf8(marks).expect("ASCII loading categories")})
@@ -178,4 +178,15 @@ pub(crate) fn upstream(simulation: &Simulation, envelope: &str) -> Value {
     };
     json!({"coverage_note":coverage_note,"profiles":rows,"selected":us.selected_profile().iuc(),"categories":categories,
         "first_bin":0,"origin_hz":origin,"spacing_hz":mode.spacing_hz()})
+}
+
+/// Ideal capacity reference for the scheduled positive loading at a retained upstream carrier.
+pub(crate) fn scheduled_floor(
+    bin: &merlin::upstream::IucCarrierPerformance,
+) -> Option<merlin::common::ShannonSnrDb> {
+    if bin.allocation == merlin::upstream::IucAllocation::Allocated {
+        bin.loading.and_then(merlin::common::minimum_snr_db)
+    } else {
+        None
+    }
 }

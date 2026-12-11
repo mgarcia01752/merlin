@@ -47,6 +47,7 @@ Pane {
         function comparisonFixture(token, spacing) {
             return {session_id:"4",run_token:token,run_id:token,iuc:13,loading:[4],spacing_hz:spacing,
                     run_status:"Completed",frequency_hz:[50000000,50050000,50100000],mer_db:[31,null,32],
+                    shannon_spans:[{first:0,last:0,shannon_db:11.7609},{first:2,last:2,shannon_db:11.7609}],
                     reference_db:[32.5,null,32.1],zero_error_hz:[],requested_bits:"8",bit_errors:"0",
                     compared_bits:"8",unverified_bits:"0",ber:0,grants:"1",symbols:"2",frames:"1",duration_ns:"1000",
                     fec:{total_cw:1,clean_cw:1,ccw:0,ufec:0,mean_iterations:0,maximum_iterations:0}}
@@ -89,7 +90,7 @@ Pane {
             compare(history.selected[0].run_token,high)
             compare(history.selected[1].run_token,later)
             compare(history.groups.join(","),"25000,50000")
-            verify(history.hasMeasured && history.hasReference)
+            verify(history.hasMeasured && history.hasReference && history.hasFloors)
             compare(history.firstCurve.mer_db[1],null)
             compare(history.decimal(history.firstCurve.ber), "0")
             history.toggle(history.entries[0])
@@ -102,6 +103,7 @@ Pane {
             history.load(50000,true)
             compare(history.runs.length,2)
             compare(history.plotRuns.length,0)
+            verify(!history.hasFloors)
             verify(findChild(popup,"iucHistoryCompatibility").text.includes("Receiver configuration differs"))
             history.removeEntry(history.entries[0])
             compare(history.selected.length,1)
@@ -147,18 +149,18 @@ Pane {
                 lineTo: (x, y) => path.push(["line", x, y])
             }
             const spans = [
-                {first:40, last:43, allocation:"allocated", loading:8},
-                {first:44, last:45, allocation:"allocated", loading:4},
+                {first:40, last:43, allocation:"allocated", loading:8,shannon_db:24.0654},
+                {first:44, last:45, allocation:"allocated", loading:4,shannon_db:11.7609},
                 {first:46, last:47, allocation:"zero_loaded", loading:null},
                 {first:48, last:48, allocation:"excluded", loading:null},
                 {first:49, last:49, allocation:"unused", loading:null},
                 {first:50, last:50, allocation:"unallocated", loading:null},
-                {first:51, last:51, allocation:"allocated", loading:8}
+                {first:51, last:51, allocation:"allocated", loading:8,shannon_db:24.0654}
             ]
-            popup.carrierPlot.traceLoading(strokes, spans, 40, i => i, bits => bits)
-            compare(path, [["move", 0, 8], ["line", 4, 8], ["line", 4, 4],
-                           ["line", 6, 4], ["line", 6, 0], ["line", 8, 0],
-                           ["move", 11, 8], ["line", 12, 8]])
+            popup.carrierPlot.traceLoading(strokes, spans, 40, i => i, db => db)
+            compare(path, [["move", 0, 24.0654], ["line", 4, 24.0654], ["line", 4, 11.7609],
+                           ["line", 6, 11.7609],
+                           ["move", 11, 24.0654], ["line", 12, 24.0654]])
         }
         function test_context_and_original_carrier_inspection() {
             compare(popup.outcome, "Partial · Cancelled")

@@ -167,6 +167,7 @@ The [simplified OFDMA validation](features/simplified-ofdma/validation.md) recor
 | Designer overlay milestones | Current disposition |
 | --- | --- |
 | [B](checklist.md#task-rxmer-overlay-b) · [C](checklist.md#task-rxmer-overlay-c) · [D](checklist.md#task-rxmer-overlay-d) · [E](checklist.md#task-rxmer-overlay-e) | Accepted locally through the [scientific, persistence and native graphical checks](features/rxmer-designer/validation.md#configured-modulation-in-the-rxmer-designers). |
+| [F](checklist.md#task-rxmer-overlay-f) | Implemented shared-axis Shannon minimum. See the [scoped validation record](features/rxmer-designer/validation.md#shannon-minimum-overlay) for the current disposition. |
 
 ## Repeatable audit
 

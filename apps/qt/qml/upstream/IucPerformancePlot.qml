@@ -27,8 +27,7 @@ Item {
     readonly property int hzPerMhz: 1000000
     readonly property int leftInset: 56
     readonly property int rightInset: comparing ? 20 : 42
-    readonly property int maximumLoading: loadingPalette.modulationLabels.length - 1
-    readonly property int loadingTickStep: 4
+    property bool showFloors: true
     readonly property int loadingLineWidth: 2
     readonly property int topInset: 25
     readonly property int bottomInset: 45
@@ -52,9 +51,8 @@ Item {
         let previousLast = null
         let previousLoading = null
         for (const span of spans) {
-            const loading = span.allocation === "zero_loaded" ? 0 : span.loading
-            if ((span.allocation !== "allocated" && span.allocation !== "zero_loaded")
-                    || !Number.isFinite(loading)) continue
+            const loading = span.shannon_db
+            if (!Number.isFinite(loading)) continue
             const start = edge(span.first - firstCarrier)
             const level = y(loading)
             if (previousLast === null || span.first !== previousLast + 1)
@@ -115,6 +113,7 @@ Item {
         inspected = observed ? observed.first - viewport.start : 0
         canvas.requestPaint()
     }
+    onShowFloorsChanged: canvas.requestPaint()
     onComparisonRunsChanged: canvas.requestPaint()
     onShowReferenceChanged: canvas.requestPaint()
     onSelectedChanged: canvas.requestPaint()
@@ -148,6 +147,10 @@ Item {
                 for (const run of plot.comparisonRuns) extent(run.mer_db)
             } else {
                 extent(v.points)
+            }
+            const floors = plot.comparing ? plot.comparisonRuns.map(run => run.shannon_spans || []) : [v.spans]
+            if (plot.showFloors) {
+                for (const spans of floors) extent(spans.map(span => span.shannon_db))
             }
             if (plot.showReference) extent(v.reference)
             const finite = Number.isFinite(low)
@@ -206,17 +209,16 @@ Item {
                 if (plot.showReference) drawSeries(v.reference, plot.theme.txScatteredPilot)
                 drawSeries(v.points, plot.theme.accent)
             }
-            if (!plot.comparing) {
-                const loadingY = bits => bottom - (bits / plot.maximumLoading) * (bottom - top)
-                ctx.textAlign = "left"
-                ctx.fillStyle = plot.theme.txPlc
-                for (let bits = 0; bits <= plot.maximumLoading; bits += plot.loadingTickStep)
-                    ctx.fillText(String(bits), right + plot.axisGap, loadingY(bits) + plot.tickLabelBaselineOffset)
-                ctx.strokeStyle = plot.theme.txPlc
+            if (plot.showFloors) {
                 ctx.lineWidth = plot.loadingLineWidth
-                ctx.beginPath()
-                plot.traceLoading(ctx, v.spans, v.start, edge, loadingY)
-                ctx.stroke()
+                ctx.setLineDash([plot.referenceDashPixels, plot.referenceDashPixels])
+                for (let index = 0; index < floors.length; ++index) {
+                    ctx.strokeStyle = plot.comparing ? plot.comparisonColor(plot.comparisonRuns[index]) : plot.theme.txPlc
+                    ctx.beginPath()
+                    plot.traceLoading(ctx, floors[index], v.start, edge, y)
+                    ctx.stroke()
+                }
+                ctx.setLineDash([])
             }
             for (const span of v.spans) {
                 const begin = edge(span.first - v.start), end = edge(span.last - v.start + 1)

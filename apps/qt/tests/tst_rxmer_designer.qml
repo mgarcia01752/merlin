@@ -76,6 +76,21 @@ Pane {
             verify(controls.selected(3))
             controls.toggle(3, false)
         }
+        function test_shannon_minima_use_the_same_db_scale_as_35_db_rxmer() {
+            const view = {first_hz:0, first_bin:0, count:4, spacing_hz:25000, db_range:[34,36]}
+            const controls = {selected:id=>true, profiles:[{id:5,bins:"qqXX"},{id:13,bins:"XXhh"}],
+                inventory:{origin_hz:0,first_bin:0,spacing_hz:25000,
+                    categories:{q:{shannon_db:4.7712},h:{shannon_db:11.7609},X:{label:"Excluded"}}}}
+            const axis = Loading.scale(view,controls)
+            compare(axis.levels.length,2)
+            verify(axis.low <= 4.7712 && axis.high >= 36)
+            verify(Loading.fraction(35,axis) < Loading.fraction(11.7609,axis))
+            verify(Loading.fraction(11.7609,axis) < Loading.fraction(4.7712,axis))
+            controls.selected = id => id === 13
+            compare(Loading.scale(view,controls).levels.length,1)
+            view.count = 2
+            compare(Loading.scale(view,controls),null)
+        }
         function test_overlay_inspection_joins_exact_physical_centers_and_breaks_at_holes() {
             const inventory = {origin_hz:400000000, first_bin:10, spacing_hz:50000,
                 categories:{g:{bits:6,label:"64-QAM"},X:{label:"Excluded"},Z:{label:"Zero loaded"}}}

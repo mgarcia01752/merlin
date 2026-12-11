@@ -98,11 +98,13 @@ Both Spectrum analyzers open in **dBmV/Hz**. Select **Linear** to inspect the sa
 
 Start with a measured capture or choose a flat RxMER level. Vary the average level and seeded per-carrier spread on a new flat baseline. Upstream also allows seeded variation on loaded readings. Apply tilt, an LTE-style ingress notch or echo-spaced ripple to shape the per-carrier noise target. To simulate a physical echo, change the complex channel response. Run the edited case to inspect PLC, NCP and data-profile decoding downstream, or IUC performance upstream.
 
+Both Designers plot each selected profile’s ideal Shannon minimum on the RxMER dB axis. The upstream example shows how close the loaded capture comes to each IUC’s reference across the channel.
+
 | Downstream RxMER input | Upstream RxMER input |
 | :---: | :---: |
 | [<img src="docs/images/workbench/downstream-rxmer-input-dark.png" alt="Downstream saved capture and effective RxMER curve with the PLC marked" width="430">](docs/user/channel-measurements.md#rxmer-captures) | [<img src="docs/images/workbench/upstream-rxmer-input-dark.png" alt="Embedded CMTS RxMER across the upstream channel before Start" width="430">](docs/user/upstream-workbench.md#view-the-projects-rxmer) |
 | **Downstream RxMER Designer** | **Upstream RxMER Designer** |
-| [<img src="docs/images/workbench/rxmer-designer-dark.png" alt="Downstream Designer with imported RxMER and selectable OFDM profile loading" width="430">](docs/user/measurement-inputs/rxmer-designer.md) | [<img src="docs/images/workbench/upstream-rxmer-designer-loaded-dark.png" alt="Loaded 25 kHz CMTS RxMER with random variation and five advertised IUC overlays" width="430">](docs/user/upstream/synthetic-rxmer.md#upstream-rxmer-designer) |
+| [<img src="docs/images/workbench/rxmer-designer-dark.png" alt="Imported downstream RxMER and the 24.07 dB Shannon minimum for the selected 256-QAM profile" width="430">](docs/user/measurement-inputs/rxmer-designer.md) | [<img src="docs/images/workbench/upstream-rxmer-designer-loaded-dark.png" alt="Loaded 25 kHz CMTS RxMER and the Shannon minima for five IUCs on the same dB axis" width="430">](docs/user/upstream/synthetic-rxmer.md#upstream-rxmer-designer) |
 
 ## Measurements and demos
 

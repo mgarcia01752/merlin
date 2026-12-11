@@ -43,6 +43,7 @@ ColumnLayout {
     } : {start:0, count:0, total:0, frequencies:[], points:[], reference:[], spans:[]}
     readonly property bool hasRf: !!firstCurve && firstCurve.frequency_hz.some(value => value !== null)
     readonly property bool hasMeasured: hasRf && plotRuns.some(run => run.mer_db.some(value => value !== null) || run.zero_error_hz?.length)
+    readonly property bool hasFloors: hasRf && plotRuns.some(run => run.shannon_spans?.length)
     readonly property bool hasReference: hasRf && viewport.reference.some(value => value !== null)
     property alias showReference: reference.checked
     readonly property alias resultsList: table
@@ -171,6 +172,7 @@ ColumnLayout {
         }
         Label { text: history.selected.length + " selected / " + history.entries.length + " retained"; color: history.theme.muted }
         Item { Layout.fillWidth: true }
+        CheckBox { id: floors; text: "Shannon minimum"; checked: true; enabled: history.hasFloors; palette.windowText: history.theme.text }
         CheckBox {
             id: reference
             text: "Configured RxMER"
@@ -217,7 +219,8 @@ ColumnLayout {
         IucPerformancePlot {
             id: plot
             anchors.fill: parent
-            visible: history.hasMeasured || history.hasReference && reference.checked
+            visible: history.hasMeasured || history.hasReference && reference.checked || history.hasFloors && floors.checked
+            showFloors: floors.checked
             viewport: history.viewport
             theme: history.theme
             loadingPalette: loading

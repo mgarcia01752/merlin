@@ -15,12 +15,12 @@ ColumnLayout {
     required property var theme
     property var viewport: ({points: [], x_ticks: [], y_ticks: []})
     property LoadingOverlayControls overlay: null
-    readonly property var modulationLevels: Loading.levels(overlay)
-    readonly property int rightMargin: modulationLevels.length ? 75 : 18
+    readonly property var shannonScale: Loading.scale(viewport, overlay)
+    readonly property int rightMargin: shannonScale !== null ? 75 : 18
     readonly property var preferences: overlay?.preferences
     readonly property bool originalVisible: overlay?.showOriginal ?? true
     readonly property bool designedVisible: overlay?.showDesigned ?? true
-    onModulationLevelsChanged: canvas.requestPaint()
+    onShannonScaleChanged: canvas.requestPaint()
     onPreferencesChanged: canvas.requestPaint()
     onOriginalVisibleChanged: canvas.requestPaint()
     onDesignedVisibleChanged: canvas.requestPaint()
@@ -32,7 +32,7 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         Label { text: chart.viewport.axis_label || "Measurement"; color: theme.muted; font.pixelSize: 12; Layout.fillWidth: true }
-        Label { visible: chart.modulationLevels.length > 0; text: "Modulation"; color: theme.muted; font.pixelSize: 12 }
+        Label { visible: chart.shannonScale !== null; text: "Shannon minimum (dB)"; color: theme.muted; font.pixelSize: 12 }
     }
     Canvas {
         id: canvas; objectName: "measurementChart"
@@ -50,7 +50,7 @@ ColumnLayout {
             if (width <= 0 || height <= 0) { return }
             ctx.fillStyle = chart.theme.background; ctx.fillRect(0, 0, canvas.width, canvas.height)
             ctx.font = "11px sans-serif"; ctx.lineWidth = 1
-            for (const tick of chart.viewport.y_ticks || []) {
+            for (const tick of chart.shannonScale?.ticks || chart.viewport.y_ticks || []) {
                 const y = top + (tick.x ?? tick.y) * height
                 ctx.strokeStyle = chart.theme.line; ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(left + width, y); ctx.stroke()
                 ctx.fillStyle = chart.theme.muted; ctx.textAlign = "right"; ctx.fillText(tick.label, left - 6, y + 4)
@@ -70,16 +70,22 @@ ColumnLayout {
                 ctx.fillStyle = chart.theme.muted; ctx.textAlign = "left"
                 ctx.fillText(band.label, Math.min(left + band.first * width + 3, left + width - 25), top + 12)
             }
-            Loading.draw(ctx, chart.viewport, chart.overlay, chart.modulationLevels, left, top, width, height)
+            Loading.draw(ctx, chart.viewport, chart.overlay, chart.shannonScale, left, top, width, height)
+            // The native viewport expresses both MER curves on its original normalized dB range.
+            const measuredY = normalized => {
+                if (!chart.shannonScale) return top + normalized * height
+                const [low, high] = chart.viewport.db_range
+                return top + height * Loading.fraction(high - normalized * (high - low), chart.shannonScale)
+            }
             // Both curves use Rust's shared axis; the original is a dashed muted trace.
             ctx.strokeStyle = chart.theme.muted; ctx.lineWidth = 1; ctx.setLineDash([4,4])
             let comparisonPrevious = null
             for (const point of (chart.originalVisible ? chart.viewport.comparison || [] : [])) {
                 if (point.y === null || point.minimum_y === null) {comparisonPrevious=null;continue}
-                const x=left+point.x*width, y=top+point.y*height
-                ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,top+point.minimum_y*height);ctx.stroke()
+                const x=left+point.x*width, y=measuredY(point.y)
+                ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,measuredY(point.minimum_y));ctx.stroke()
                 if (comparisonPrevious && !comparisonPrevious.gap && !point.gap) {
-                    ctx.beginPath();ctx.moveTo(left+comparisonPrevious.x*width,top+comparisonPrevious.y*height);ctx.lineTo(x,y);ctx.stroke()
+                    ctx.beginPath();ctx.moveTo(left+comparisonPrevious.x*width,measuredY(comparisonPrevious.y));ctx.lineTo(x,y);ctx.stroke()
                 }
                 comparisonPrevious=point
             }
@@ -88,12 +94,12 @@ ColumnLayout {
             let previous = null
             for (const point of (chart.designedVisible ? chart.viewport.points || [] : [])) {
                 if (point.y === null || point.minimum_y === null) { previous = null; continue }
-                const x = left + point.x * width, y = top + point.y * height
+                const x = left + point.x * width, y = measuredY(point.y)
                 ctx.strokeStyle = chart.pointColor(point)
-                ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, top + point.minimum_y * height); ctx.stroke()
+                ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, measuredY(point.minimum_y)); ctx.stroke()
                 if (previous && !previous.gap && !point.gap && previous.role === point.role) {
-                    ctx.beginPath(); ctx.moveTo(left + previous.x * width, top + previous.y * height)
-                    if (chart.viewport.step) { ctx.lineTo(x, top + previous.y * height) }
+                    ctx.beginPath(); ctx.moveTo(left + previous.x * width, measuredY(previous.y))
+                    if (chart.viewport.step) { ctx.lineTo(x, measuredY(previous.y)) }
                     ctx.lineTo(x, y); ctx.stroke()
                 }
                 const marker = chart.viewport.step ? 3 : 2

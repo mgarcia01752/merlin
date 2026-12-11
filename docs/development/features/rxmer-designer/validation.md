@@ -218,3 +218,48 @@ exercise visibility, draft isolation and native control behavior.
 | Qt Rust and application boundary | 734 passed, 0 failed. Two opt-in artifact generation/consumption jobs were ignored by the standard runner. Formatting, the scientific dependency boundary and warnings-denied Qt Clippy passed. |
 | Centralized SW-QA, `local/qa/bin/python tools/validation/sw_qa.py focused` | All three gates passed. The complete Qt QML suite passed 641 cases, with zero failures or skips. |
 | Native desktop and visual review | Optimized Linux Qt build passed. Inspected ten native captures, including a zoom into actual MainModulation/SkipModulation steps. |
+
+## Shannon minimum overlay
+
+[RXMER-OVERLAY-F](../../checklist.md#task-rxmer-overlay-f) covers both Designers,
+DS Profile Performance and current and historical US IUC Performance. The native
+DSP function is available as `merlin::common::minimum_snr_db` in Rust and
+`merlin.common.minimum_snr_db` in Python. QML receives dB values for the
+scheduled cells and converts them to pixel positions.
+
+Executed: `scripts/cargo-local.sh test --locked -p merlin-dsp shannon` — exit 0 — one numerical reference test passed.
+The native reference matched independent values for QPSK, 16-QAM and 256-QAM,
+and returned no finite floor for zero bits.
+
+Executed: `qmltestrunner` on the downstream Designer, upstream Designer and
+IUC Performance suites — 25, 31 and 10 passed respectively. The shared-scale
+fixture keeps the 35 dB trace above 4.77 and 11.76 dB, clips at gaps and retains
+only checked loading in the visible viewport. History selection and incompatible
+runs exercise the corresponding overlay visibility.
+
+Executed: `scripts/cargo-local.sh test --locked -p docsis-ofdm-fec --features high-level-api --test api_full_loop_observations performance_retains` — exit 0,
+two tests passed. The nine `api_profile_capture` tests also passed. These cover
+native downstream loading, bounded carrier selection and independently observed
+receiver values. Six native Python Designer admission and capture checks passed.
+
+Executed: `tools/python/build_wheel.py` in Ubuntu 24.04, followed by a clean
+Python 3.12 wheel installation and `test_namespaces.py` — exit 0, nine passed.
+The installed `cp312-abi3-linux_x86_64` wheel reproduced the three numerical
+references and zero-loading behavior, with all three namespaces available.
+
+Executed: the native Qt history test `historical_runs_keep_original_reports_and_release_only_on_project_replacement_or_request` — exit 0. Each retained run's step intervals were compared to its frozen, per-carrier Rust allocation, including gaps. Centralized `sw_qa.py focused --lint-checker` passed all 14 checks, including Clippy, Qt's dependency boundary, Python typing, lint and ARC. The optimized desktop built successfully.
+
+The refreshed [downstream mixed profile](../../../images/workbench/rxmer-designer-skip-loading.png),
+[upstream flat 35 dB example](../../../images/workbench/upstream-rxmer-designer-cmts-default-dark.png),
+[loaded upstream capture](../../../images/workbench/upstream-rxmer-designer-loaded-dark.png) and
+[light-theme receiver measurement](../../../images/workbench/upstream-iuc-mer-lines-light.png)
+were inspected in native Qt. On the selected receiver carrier the actual MER
+reads 40.68 dB and the ideal 16-QAM reference reads 11.76 dB. This revision
+changes the analytical display; it does not select a modulation or alter FEC.
+
+The native 50 kHz history review reproduced all five independent 1 MiB IUC
+results. The five plotted history rows matched their source reports for MER,
+FEC, compared bits and BER. The [comparison](../../../images/workbench/upstream-iuc-comparison-dark.png)
+and [individual receiver frames](../profile-performance/full-width-validation.md#inspect-the-50-khz-receiver-frames)
+show those runs. The subsequent Save As automation stopped before the native
+picker opened, so this run provides no new save/reopen evidence.

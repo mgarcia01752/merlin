@@ -163,7 +163,7 @@ or the [IUC 13 workbench](../../../../examples/workbench/upstream/full-width-iuc
 and select **Start**. Open **CMTS Receiver → IUC Performance** after completion.
 Both send 1 MiB with the same synthetic CMTS RxMER input (32 dB target mean,
 −4 dB tilt), 237 minislots and pilot pattern 1. Enable **Configured RxMER
-reference** to overlay the input in purple on the receiver's post-equalization MER in teal.
+reference** to overlay the input in purple on the receiver's post-equalization MER in teal. The dashed loading reference uses the same dB axis. It sits at 33.11 dB for IUC 9 (2048-QAM) and 11.76 dB for IUC 13 (16-QAM).
 
 | IUC 9 · 2048-QAM | IUC 13 · 16-QAM |
 | --- | --- |

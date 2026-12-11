@@ -136,6 +136,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
         execution::validate_execution_policy,
         module
     )?)?;
+    module.add_function(wrap_pyfunction!(references::minimum_snr_db, module)?)?;
     module.add_function(wrap_pyfunction!(execution::payload_policy, module)?)?;
     quantities::register(module)?;
     admission::register(module)?;

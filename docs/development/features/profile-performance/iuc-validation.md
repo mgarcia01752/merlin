@@ -158,3 +158,5 @@ Scope: this instrument reads existing terminal measurements and extends the upst
 [Official checklist](../../checklist.md#task-iuc-perf-view).
 
 Executed: `qmltestrunner -input apps/qt/tests/upstream/tst_iuc_performance.qml` — exit 0 — 10 passed. The step-path regression checks mixed loading, zero loading, and gaps at excluded, unused and unallocated carriers. Inspected native Qt captures from the 50 kHz mixed workbench at 960 × 640 and the 25 kHz configured reference in the light theme. The right axis shows bits/cell and the left axis shows dB. [Current single-run capture](../../../images/workbench/upstream-iuc-mer-lines-light.png).
+
+The [shared Shannon minimum revision](../rxmer-designer/validation.md#shannon-minimum-overlay) supersedes the bits-per-cell axis recorded above.

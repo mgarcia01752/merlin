@@ -10,6 +10,7 @@ pub mod complex;
 mod error;
 pub mod prbs15;
 pub mod qam;
+pub mod shannon;
 pub mod spectrum;
 pub mod transform;
 pub mod types;

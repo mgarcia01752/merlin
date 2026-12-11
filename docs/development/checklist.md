@@ -5023,3 +5023,13 @@ The reviewed source/API plan does not establish implementation acceptance.
   Tests: [verification](features/rxmer-designer/design.md#modulation-overlay-owners).
   Acceptance: Verify isolation, original bytes, navigation, native layouts, regressions and guides.
   Evidence: [overlay record](features/rxmer-designer/design.md#modulation-overlay-owners), [validation](features/rxmer-designer/design.md#modulation-overlay-milestone-e).
+
+<a id="task-rxmer-overlay-f"></a>
+- [x] **RXMER-OVERLAY-F** Compare RxMER with the gross-loading Shannon minimum.
+  Requirements: [REQ-RXMER-OVERLAY](../requirements.md#req-rxmer-overlay), [REQ-IUC-PERF-03](../requirements.md#req-iuc-perf-03).
+  Architecture: [Designer overlays](../architecture.md#rxmer-designer-modulation-overlays).
+  Dependencies: [RXMER-OVERLAY-E](#task-rxmer-overlay-e).
+  Implementation: [Rust projection](../../apps/qt/src/shared/presentation/loading_overlay.rs), [shared chart](../../apps/qt/qml/shared/instruments/MeasurementPlot.qml).
+  Tests: [physical alignment](../../apps/qt/tests/tst_rxmer_designer.qml).
+  Acceptance: Verify the QPSK and 16-QAM step heights against a 35 dB measurement, gaps and independent checks in both Designers, DS and US performance and historical comparisons.
+  Evidence: [Shannon minimum review](features/rxmer-designer/validation.md#shannon-minimum-overlay).

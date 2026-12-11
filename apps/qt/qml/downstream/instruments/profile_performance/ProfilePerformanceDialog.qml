@@ -128,7 +128,7 @@ WorkbenchDialog {
         RowLayout {
             Layout.fillWidth: true; spacing: 24
             Label { text: "━  Receiver MER"; color: dialog.theme.dark ? "#79b8ff" : "#2563b9" }
-            Label { text: "━  Ideal Profile Minimum"; color: dialog.theme.dark ? "#45cf83" : "#187344" }
+            Label { text: "━  Shannon minimum (dB)"; color: dialog.theme.dark ? "#45cf83" : "#187344" }
             Label { text: "▰  PLC"; color: dialog.theme.dark ? "#f2bd40" : "#946a08"; visible: (dialog.viewport.bands || []).length>0 }
             Item { Layout.fillWidth: true }
             Label { text:dialog.display.undetected || ""; color: dialog.theme.muted }

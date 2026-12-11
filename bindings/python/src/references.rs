@@ -6,6 +6,14 @@
 use crate::{api, controller::PyMerlin, error, object_from_json};
 use merlin::common::qam::{ConstellationOrder, DecisionSegment, ReferenceAmplitude, SymbolLabel};
 use pyo3::prelude::*;
+/// Ideal AWGN Shannon minimum in dB for the gross bits per data cell; zero has no finite bound.
+#[pyfunction]
+pub(crate) fn minimum_snr_db(
+    bits_per_cell: merlin::common::qam::BitsPerSymbol,
+) -> Option<merlin::common::ShannonSnrDb> {
+    merlin::common::minimum_snr_db(bits_per_cell)
+}
+
 fn transport_error(cause: serde_json::Error) -> api::ApiError {
     api::ApiError::new(api::ErrorCode::InvalidInput, cause.to_string())
 }

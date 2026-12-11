@@ -32,7 +32,7 @@ The same analyzer opens from **CMTS Receiver → RX QAM**. This 50 kHz full-widt
 
 ## IUC Performance
 
-Open **CMTS Receiver → IUC Performance** after a completed run or a stopped run with receiver results. The measured carrier curve, IUC loading line and decoder details all refer to the transmitted IUC in that run. For measurement definitions and API access see [Read IUC Performance](recovery.md#read-iuc-performance).
+Open **CMTS Receiver → IUC Performance** after a completed run or a stopped run with receiver results. The measured carrier curve, Shannon minimum for the scheduled loading and decoder details all refer to the transmitted IUC in that run. For measurement definitions and API access see [Read IUC Performance](recovery.md#read-iuc-performance).
 
 ## Spectrum
 

@@ -6,6 +6,8 @@
 from . import ErrorCode as ErrorCode
 from . import RunControl as RunControl
 from .types import (
+    BitsPerCell,
+    MerDecibels,
     ExecutionPolicy,
     PayloadPolicy,
     PayloadUnit,
@@ -92,3 +94,8 @@ class SpectrumCalibration:
     def levels(self, density: float) -> SpectralLevels: ...
 
 __all__: list[str]
+
+
+def minimum_snr_db(bits_per_cell: BitsPerCell) -> MerDecibels | None:
+    """Return the ideal AWGN bound in dB for gross loading, or None for zero."""
+    ...

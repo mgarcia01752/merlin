@@ -55,6 +55,15 @@ class NamespaceImports(unittest.TestCase):
         self.assertIsNone(missing.exception.field)
         self.assertIsNone(missing.exception.offset)
 
+    def test_loading_shannon_minimum(self) -> None:
+        """The shared native reference reports a gross AWGN floor for each positive loading."""
+        self.assertIsNone(common.minimum_snr_db(domain_types.BitsPerCell(0)))
+        for bits, expected in [(2, 4.7712125472), (4, 11.7609125906), (8, 24.0654018043)]:
+            floor = common.minimum_snr_db(domain_types.BitsPerCell(bits))
+            self.assertIsNotNone(floor)
+            assert floor is not None
+            self.assertAlmostEqual(floor, expected, places=8)
+
     def test_cmts_draft_and_transmitter_admission(self) -> None:
         """Check new, restored, and invalid identities through the native Rust admission."""
         tx = downstream.TransmissionConfiguration()

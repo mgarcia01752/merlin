@@ -46,7 +46,7 @@ flowchart LR
   their independent transmitted reference. Linear signal/error powers are
   accumulated before conversion to dB. These samples include payload/NCP/filler
   on data-region carriers; pilots and PLC are excluded.
-- **Green — Ideal Profile Minimum:** the profile's ideal Shannon reference,
+- **Green — Shannon minimum (dB):** the profile's ideal Shannon reference,
   `10 log10(2^bits − 1)`, including captured pilot/PLC reference dips. It is not
   a normative DOCSIS receiver requirement.
   Use DPD's View Profile window for the separate bit-loading view.
@@ -82,7 +82,9 @@ This keeps sweep memory bounded without silently showing mismatched snapshots.
 The optional configured-RxMER reference trace and a plot export action are not
 part of this view.
 
-![Receiver profile performance](../images/workbench/receiver-profile-performance-dark.png)
+The [flat 4096-QAM workbench](../../examples/workbench/downstream/cl-192mhz-8mhz-notch/baseline.merlin.json) shows the ideal data-carrier reference at 36.12 dB. The native Qt capture shows 1,050 corrected and 223 clean codewords. The linked historical Python run recorded 1,057 corrected. Compare the receiver curve with the [8 MHz notch run](../../examples/workbench/downstream/cl-192mhz-8mhz-notch/README.md).
+
+![Profile 3 receiver MER and the Shannon reference on the flat 4096-QAM channel](../images/workbench/receiver-profile-performance-dark.png)
 
 Results and zoom are transient. Saving a WB stores inputs and run mode, not the
 completed result collection. Changing accepted inputs clears stale results.

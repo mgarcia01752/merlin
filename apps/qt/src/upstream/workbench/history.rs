@@ -191,6 +191,16 @@ fn detail(entry: &IucHistoryEntry, can_overlay: bool) -> Value {
     let has_reference = performance.rxmer_reference.is_some();
     let frequencies: Vec<_> = projection.iter().map(|bin| bin.frequency_hz).collect();
     let mer: Vec<_> = projection.iter().map(|bin| bin.mer_db).collect();
+    // Consecutive equal floors share one graphical segment, preserving physical holes.
+    let mut floors: Vec<Value> = Vec::new();
+    for group in projection.chunk_by(|a, b| {
+        a.carrier + 1 == b.carrier && a.allocation == b.allocation && a.loading == b.loading
+    }) {
+        let first = &group[0];
+        if let Some(db) = crate::shared::presentation::loading_overlay::scheduled_floor(first) {
+            floors.push(json!({"first":first.carrier, "last":group[group.len()-1].carrier, "shannon_db":db}));
+        }
+    }
     let reference: Vec<_> = projection
         .iter()
         .filter(|_| has_reference)
@@ -215,7 +225,7 @@ fn detail(entry: &IucHistoryEntry, can_overlay: bool) -> Value {
             "playback_symbol":source.playback_symbol.to_string(),
             "source_ids":source.source_ids.iter().map(u64::to_string).collect::<Vec<_>>()
         })),
-        "frequency_hz":frequencies,"mer_db":mer,"reference_db":reference,"zero_error_hz":zero_error
+        "frequency_hz":frequencies,"shannon_spans":floors,"mer_db":mer,"reference_db":reference,"zero_error_hz":zero_error
     });
     if let (Some(row), Value::Object(values)) = (row.as_object_mut(), values) {
         row.extend(values);
@@ -259,6 +269,21 @@ mod tests {
             .iter()
             .zip(&originals)
         {
+            let spans = row["shannon_spans"].as_array().unwrap();
+            assert!(!spans.is_empty());
+            for carrier in &original.carriers {
+                let index = u64::try_from(carrier.carrier).unwrap();
+                let actual = spans.iter().find(|span| {
+                    span["first"].as_u64().unwrap() <= index
+                        && index <= span["last"].as_u64().unwrap()
+                });
+                let expected =
+                    crate::shared::presentation::loading_overlay::scheduled_floor(carrier);
+                assert_eq!(
+                    actual.and_then(|span| span["shannon_db"].as_f64()),
+                    expected
+                );
+            }
             assert_eq!(row["run_id"], original.run_id.to_string());
             assert_eq!(row["fec"], json!(original.fec));
             assert_eq!(row["ber"], json!(original.verification.ber));
