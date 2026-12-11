@@ -4985,14 +4985,14 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [overlay record](features/rxmer-designer/design.md#modulation-overlay-owners).
 
 <a id="task-rxmer-overlay-b"></a>
-- [ ] **RXMER-OVERLAY-B** Native overlay projections.
+- [x] **RXMER-OVERLAY-B** Native overlay projections.
   Requirements: [REQ-RXMER-OVERLAY](../requirements.md#req-rxmer-overlay).
   Architecture: [Designer overlays](../architecture.md#rxmer-designer-modulation-overlays).
   Dependencies: [RXMER-OVERLAY-A](#task-rxmer-overlay-a).
   Implementation: [owner](../../apps/qt/src/bridge/rxmer_designer.rs).
   Tests: [verification](features/rxmer-designer/design.md#modulation-overlay-owners).
   Acceptance: Check original bin coordinates, grids, holes, mixed loading and bounded projection.
-  Evidence: [overlay record](features/rxmer-designer/design.md#modulation-overlay-owners).
+  Evidence: [validation](features/rxmer-designer/design.md#modulation-overlay-milestone-b).
 
 <a id="task-rxmer-overlay-c"></a>
 - [ ] **RXMER-OVERLAY-C** Downstream Designer overlays.

@@ -234,3 +234,9 @@ Implementation and local validation are complete; see [validation](validation.md
 The downstream profile catalog exposes resolved source frames, identifiers, grid and per-carrier roles. The current downstream Designer requires an accepted profile even for its synthetic baseline. A standalone baseline therefore needs a real measurement grid or an explicit independent grid. Upstream configuration exposes original minislot starts, width and loading for every advertised IUC. The existing upstream Designer already supports an independent flat grid. Post-run performance views depend on receiver observations and cannot supply a pre-run inventory. Both directions already project before/after measurements into MeasurementPlot. Keep visibility outside the workbench document and use each direction's existing admission path. No PHY algorithm or wire parser changes are required.
 
 Executed: `git diff --check` — exit 0 — passed. Reviewed the native profile catalog, upstream minislot and CMTS grid, both Designer bridge paths and MeasurementPlot. Projection, interaction, persistence and native screenshot acceptance remain pending.
+
+### Modulation overlay milestone B
+
+[RXMER-OVERLAY-B](../../checklist.md#task-rxmer-overlay-b)
+
+Executed: `scripts/cargo-local.sh test --release --manifest-path apps/qt/Cargo.toml --locked modulation_overlay` — exit 0 — both native adapter tests passed. Compared the per-bin projection with the accepted DS catalog and upstream minislot owner. A changed upstream RF origin disabled the overlay. The optimized desktop build also passed.

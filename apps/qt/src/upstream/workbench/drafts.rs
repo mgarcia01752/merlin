@@ -333,6 +333,16 @@ impl Model {
             } else {
                 fields::designer_template(None)?
             };
+            if let Some(controller) = self.controller.as_ref().filter(|_| self.current()) {
+                let envelope = fields.presentation["values"]["field/0"]
+                    .as_str()
+                    .unwrap_or_default();
+                fields.presentation["options"]["loading_overlay"] = controller
+                    .inspect(|simulation| {
+                        crate::shared::presentation::loading_overlay::upstream(simulation, envelope)
+                    })
+                    .map_err(|error| format!("{error:?}"))?;
+            }
             fields.presentation["options"]["read_only"] =
                 (measured && loaded_rxmer_id.is_none()).into();
             fields

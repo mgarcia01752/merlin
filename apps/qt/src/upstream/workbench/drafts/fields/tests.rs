@@ -542,3 +542,45 @@ fn a_late_bad_field_rolls_back_earlier_valid_edits_and_unavailable_indices_do_no
     .is_err());
     assert_eq!(serde_json::to_value(document).unwrap(), before);
 }
+
+#[test]
+fn modulation_overlay_preserves_every_advertised_physical_slot_and_rejects_wrong_grid() {
+    let simulation = fixture();
+    let fields = designer_template(Some(&simulation)).unwrap();
+    let envelope = fields.presentation["values"]["field/0"].as_str().unwrap();
+    let project = |text| crate::shared::presentation::loading_overlay::upstream(&simulation, text);
+    let overlay = project(envelope);
+    let config = &simulation.configuration().unwrap().us_configuration;
+    assert_eq!(overlay["selected"], config.selected_profile().iuc());
+    for profile in config.profiles() {
+        let row = overlay["profiles"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|r| r["id"] == profile.iuc())
+            .unwrap();
+        let marks = row["bins"].as_str().unwrap().as_bytes();
+        assert_eq!(marks.len(), config.waveform().numerology().fft_len());
+        for &bin in config.excluded() {
+            assert_eq!(marks[bin], b'X');
+        }
+        for slot in profile.minislots() {
+            let end = slot.first_carrier + config.waveform().numerology().carriers_per_minislot();
+            for &mark in &marks[slot.first_carrier..end] {
+                let category = &overlay["categories"][char::from(mark).to_string()];
+                if slot.loading == 0 {
+                    assert_eq!(category["label"], "Zero loaded");
+                } else {
+                    assert_eq!(category["bits"], slot.loading);
+                }
+            }
+        }
+    }
+    let mut wrong: Value = serde_json::from_str(envelope).unwrap();
+    wrong["request"]["subcarrier_zero_hz"] = json!(1);
+    assert!(crate::shared::presentation::loading_overlay::upstream(
+        &simulation,
+        &wrong.to_string()
+    )["profiles"]
+        .is_null());
+}

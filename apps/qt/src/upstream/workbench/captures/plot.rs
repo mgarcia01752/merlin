@@ -277,6 +277,8 @@ pub(in crate::upstream::workbench) fn scalar_series_view(
         .collect();
     Ok(
         json!({"points":points,"comparison":comparison,"x_ticks":x_ticks,"y_ticks":y_ticks,"bands":[],
+        "first_bin":physical_first + first,"first_hz":frequencies_hz.map(|hz| hz[first]),
+        "spacing_hz":frequencies_hz.and_then(|hz| hz.get(1).map(|second| second - hz[0])),
         "start":first,"count":count,"total":total,"maximum_count":MAX_CAPTURE_PLOT_POINTS,"axis_label":axis_label,
         "frequency_label":axis,
         "summary":format!("Records {}–{} of {total}; {plane}{}",first+1,first+count,

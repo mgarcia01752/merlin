@@ -500,6 +500,9 @@ impl Session {
             }
         }
         after["y_ticks"]=json!((0..=DESIGNER_METRIC_TICK_INTERVALS).map(|tick|json!({"x":f64::from(tick)/f64::from(DESIGNER_METRIC_TICK_INTERVALS),"label":format!("{:.1}",high-f64::from(tick)/f64::from(DESIGNER_METRIC_TICK_INTERVALS)*(high-low))})).collect::<Vec<_>>());
+        after["first_bin"] = json!(usize::from(grid.first_subcarrier_index) + start);
+        after["first_hz"] = json!(grid.frequency(start).map_err(|error| error.to_string())?);
+        after["spacing_hz"] = json!(grid.spacing_hz);
         after["comparison"] = before["points"].clone();
         super::plc::annotate(&mut after, grid, Some(&self.profile));
         let rules = [
@@ -584,6 +587,30 @@ mod tests {
         )
         .unwrap();
         (session, editors.measurements)
+    }
+    #[test]
+    fn modulation_overlay_preserves_loading_and_masks_for_every_source_bin() {
+        let (session, _) = fixture();
+        let overlay = crate::shared::presentation::loading_overlay::downstream(
+            &session.catalog,
+            &session.profile,
+        );
+        for row in overlay["profiles"].as_array().unwrap() {
+            let frame = session
+                .catalog
+                .frame(row["id"].as_u64().unwrap() as u8)
+                .unwrap();
+            let marks = row["bins"].as_str().unwrap().as_bytes();
+            assert_eq!(marks.len(), frame.assignments.len());
+            for (mark, assignment) in marks.iter().zip(&frame.assignments) {
+                let bits = &overlay["categories"][char::from(*mark).to_string()]["bits"];
+                if assignment.carrier_type == merlin::downstream::ProfileCarrierRole::Data {
+                    assert_eq!(bits, &json!(assignment.bit_loading));
+                } else {
+                    assert!(bits.is_null());
+                }
+            }
+        }
     }
     #[test]
     fn random_variation_requires_flat_and_survives_envelope_roundtrip() {
