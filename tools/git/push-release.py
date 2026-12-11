@@ -3,7 +3,7 @@
 # Copyright 2026 RAVEN contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-"""Validate, version, tag and atomically push a DOCSIS OFDM Channel Sim release."""
+"""Validate, version, tag and atomically push a MERLIN release."""
 import argparse
 from pathlib import Path
 import shlex
@@ -188,7 +188,7 @@ def release(options: argparse.Namespace) -> None:
                 and not ((options.force or options.resume) and published_head)):
             raise RuntimeError(f'HEAD is a release commit without its tag; review and create v{current}, then use --tag v{current}')
     ensure_checkout(starting_commit, initial_status)
-    print(f'DOCSIS OFDM Channel Sim {current} -> {version}; master; tag {tag}', flush=True)
+    print(f'MERLIN {current} -> {version}; master; tag {tag}', flush=True)
     if options.dry_run:
         print('Dry run: no cleanup, bump, checks, commit, tag or push performed')
         return
@@ -233,7 +233,7 @@ def release(options: argparse.Namespace) -> None:
         if (git('rev-parse', 'HEAD^{tree}').stdout.strip() != candidate_tree
                 or git('rev-parse', 'HEAD^').stdout.strip() != starting_commit):
             raise RuntimeError('Release commit differs from the validated candidate; no tag or push performed')
-        git('tag', '-a', tag, release_commit, '-m', f'DOCSIS OFDM Channel Sim {version}')
+        git('tag', '-a', tag, release_commit, '-m', f'MERLIN {version}')
         tag_object = git('rev-parse', tag_ref).stdout.strip()
     else:
         release_commit = starting_commit

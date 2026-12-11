@@ -1,6 +1,6 @@
 ---
 name: scientific-testing
-description: Add or review codec, DSP, profile evaluation and interoperability tests in DOCSIS OFDM Channel Sim. Use for signal-processing changes, input-format contracts and OEM/ODM-neutral capture fixtures.
+description: Add or review codec, DSP, profile evaluation and interoperability tests in MERLIN. Use for signal-processing changes, input-format contracts and OEM/ODM-neutral capture fixtures.
 ---
 
 # Simulation testing

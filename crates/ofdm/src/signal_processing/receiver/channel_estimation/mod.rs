@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 DOCSIS OFDM Channel Sim contributors
+ * Copyright 2026 MERLIN contributors
  * SPDX-License-Identifier: Apache-2.0
  */
 //! Receiver Channel Estimation (CH-EST-RX): independent pilot LS and bounded history.

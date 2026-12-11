@@ -135,6 +135,8 @@ esac
         self.assertNotEqual(commit, self.start)
         self.assertEqual(self.git('status', '--porcelain').stdout, '')
         self.assertEqual(self.git('cat-file', '-t', 'v0.1.1').stdout.strip(), 'tag')
+        self.assertEqual(self.git('tag', '-l', 'v0.1.1', '--format=%(contents:subject)').stdout.strip(),
+                         'MERLIN 0.1.1')
         self.assertEqual(self.git('rev-parse', 'v0.1.1^{commit}', remote=True).stdout.strip(), commit)
         self.assertEqual(self.git('rev-parse', 'master', remote=True).stdout.strip(), commit)
         result = self.run_helper(*args)

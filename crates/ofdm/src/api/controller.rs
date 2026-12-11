@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 DOCSIS OFDM Channel Sim contributors
+ * Copyright 2026 MERLIN contributors
  * SPDX-License-Identifier: Apache-2.0
  */
 //! Independent collections, complete static batch preparation and bounded execution.

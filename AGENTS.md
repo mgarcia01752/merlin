@@ -1,4 +1,4 @@
-# DOCSIS OFDM Channel Sim
+# MERLIN
 
 ## Additive engineering workflow
 
@@ -53,7 +53,7 @@ changeable-source claims scoped through the workflow's
 
 ## Repository scope and implementation
 
-DOCSIS OFDM Channel Sim is a standalone DOCSIS simulation
+MERLIN is a standalone DOCSIS simulation
 library and CLI. Work exclusively in this repository unless scope is changed.
 For Qt framework reuse, inspect pinned RAVEN upstream source and provenance;
 all modifications remain in MERLIN. Use RAVEN as the upstream project name.

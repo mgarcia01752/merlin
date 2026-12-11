@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 DOCSIS OFDM Channel Sim contributors
+ * Copyright 2026 MERLIN contributors
  * SPDX-License-Identifier: Apache-2.0
  */
 //! MULPI I25 §6.2.1.3 and6.4.1: X.25 header CRC and Ethernet message FCS.

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 DOCSIS OFDM Channel Sim contributors
+ * Copyright 2026 MERLIN contributors
  * SPDX-License-Identifier: Apache-2.0
  */
 //! PHY I20 sections7.5.4.3.2 and7.5.5.2.2, PDF117/122–123: non-shortened mixed words.

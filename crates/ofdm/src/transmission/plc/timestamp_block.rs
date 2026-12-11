@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 DOCSIS OFDM Channel Sim contributors
+ * Copyright 2026 MERLIN contributors
  * SPDX-License-Identifier: Apache-2.0
  */
 //! MULPI I25 §6.5.2/Table75: timestamp block header0x10 and CRC-24-D.

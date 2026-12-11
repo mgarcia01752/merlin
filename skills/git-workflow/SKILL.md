@@ -1,6 +1,6 @@
 ---
 name: git-workflow
-description: Prepare commits and guarded pushes for DOCSIS OFDM Channel Sim using its local helpers, including change inspection and the required pre-push validation gate.
+description: Prepare commits and guarded pushes for MERLIN using its local helpers, including change inspection and the required pre-push validation gate.
 ---
 
 # Git workflow

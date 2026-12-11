@@ -1,4 +1,6 @@
-# DOCSIS OFDM Channel Sim architecture
+# MERLIN architecture
+
+<a id="docsis-ofdm-channel-sim-architecture"></a>
 
 This is the maintained architecture for this repository. The
 [implementation checklist](development/checklist.md) records completed work,

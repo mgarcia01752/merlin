@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 #
-# Copyright 2026 DOCSIS OFDM Channel Sim contributors
+# Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: Apache-2.0
 #
 """Build native CLI deliverables from an already tested, matching-version binary."""

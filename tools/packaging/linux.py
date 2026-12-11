@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 #
-# Copyright 2026 DOCSIS OFDM Channel Sim contributors
+# Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: Apache-2.0
 #
 """Native Debian CLI package; build on the oldest supported Linux baseline."""
@@ -35,7 +35,7 @@ def build(payload: Path, output: Path, scratch: Path) -> None:
     (control / "control").write_text(
         f"Package: merlin-ofdm\nVersion: {version()}\nArchitecture: {arch}\n"
         "Section: science\nPriority: optional\n"
-        "Maintainer: DOCSIS OFDM Channel Sim contributors\n"
+        "Maintainer: MERLIN contributors\n"
         "Depends: libc6 (>= 2.39), libgcc-s1\n"
         "Description: MERLIN single-channel DOCSIS OFDM simulation CLI\n"
         " Rust OFDM, BCH/LDPC and measurement-driven channel experiments.\n",

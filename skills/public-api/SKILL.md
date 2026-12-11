@@ -1,6 +1,6 @@
 ---
 name: public-api
-description: Design and review DOCSIS OFDM Channel Sim public Rust APIs so standalone tools and optional Python bindings can share the same simulation core. Use when adding or changing public simulation models, operations, errors, job interfaces or saved-workbench JSON contracts.
+description: Design and review MERLIN public Rust APIs so standalone tools and optional Python bindings can share the same simulation core. Use when adding or changing public simulation models, operations, errors, job interfaces or saved-workbench JSON contracts.
 ---
 
 # Public simulation API
@@ -33,7 +33,7 @@ One native Python distribution has real import-only `merlin.downstream`,
 backed by one `_native` extension. Preserve old Rust imports and root
 `merlin.Simulation`; require installed-wheel imports and Rust/native parity.
 
-DOCSIS OFDM Channel Sim owns a standalone Rust simulation core. The native Qt
+MERLIN owns a standalone Rust simulation core. The native Qt
 interface and optional Python package must call the same algorithms. The canonical Basic Rust API lives under `crates/ofdm/src/api`; the optional
 `bindings/python` adapter calls it directly, independently of Qt and the CLI.
 

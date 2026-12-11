@@ -3,9 +3,9 @@ name: docsis-signal-processing
 description: Implement or review MERLIN downstream OFDM and explicitly scoped upstream OFDMA signal-processing/FEC work using pinned PHY evidence, safe Rust algorithms and explicit support states.
 ---
 
-# DOCSIS OFDM Channel Sim simulation scope
+# MERLIN simulation scope
 
-- DOCSIS OFDM Channel Sim is standalone and DOCSIS-centric. Prioritize downstream OFDM functionality.
+- MERLIN is standalone and DOCSIS-centric. Prioritize downstream OFDM functionality.
   Preserve the implemented downstream engine and its Qt/native Python adapters.
   Upstream runtime integration remains separate from migrated skill guidance;
   follow the user's explicit scope and reviewed architecture before source migration.

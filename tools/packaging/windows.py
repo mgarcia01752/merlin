@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 #
-# Copyright 2026 DOCSIS OFDM Channel Sim contributors
+# Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: Apache-2.0
 #
 """WiX3 native CLI installer with stable component identities and PATH cleanup."""
@@ -36,7 +36,7 @@ def build(payload: Path, output: Path, scratch: Path) -> None:
     root = ET.Element(f"{{{NS}}}Wix")
     product = element(root, "Product", Id="*", Name="MERLIN OFDM CLI",
                       Language="1033", Version=version(),
-                      Manufacturer="DOCSIS OFDM Channel Sim contributors", UpgradeCode=UPGRADE_CODE)
+                      Manufacturer="MERLIN contributors", UpgradeCode=UPGRADE_CODE)
     element(product, "Package", InstallerVersion="500", Compressed="yes", InstallScope="perMachine", Platform="x64")
     element(product, "MajorUpgrade", DowngradeErrorMessage="A newer MERLIN version is installed.")
     element(product, "MediaTemplate", EmbedCab="yes")

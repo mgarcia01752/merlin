@@ -1,6 +1,6 @@
 ---
 name: toolkit-release
-description: Prepare DOCSIS OFDM Channel Sim three-component version bumps, release tags and guarded push commands. Use only for this repository's version and release workflow.
+description: Prepare MERLIN three-component version bumps, release tags and guarded push commands. Use only for this repository's version and release workflow.
 ---
 
 # Toolkit release workflow

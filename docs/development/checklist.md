@@ -1,6 +1,6 @@
 # Implementation checklist
 
-This is the official progress and TODO list for DOCSIS OFDM Channel Sim. Read it
+This is the official progress and TODO list for MERLIN. Read it
 with the [architecture](../architecture.md) and the concise
 [development status](status.md). The [development workspace](README.md) links
 ongoing plans and historical feature records. Update both when adding a stage,

@@ -3,7 +3,7 @@ name: coding-style
 description: Apply MERLIN coding conventions when writing or reviewing project-owned code, including strict Python typing, Rust domain types, public-function documentation, multiline branches and SPDX headers.
 ---
 
-# DOCSIS OFDM Channel Sim coding style
+# MERLIN coding style
 
 For architecture/requirements/task links and a path/symbol-level semantic reuse
 audit, apply [development-workflow](../development-workflow/SKILL.md). Existing
@@ -794,12 +794,12 @@ Rust, JavaScript and TypeScript:
 
 ```rust
 /*
- * Copyright 2026 DOCSIS OFDM Channel Sim contributors
+ * Copyright 2026 MERLIN contributors
  * SPDX-License-Identifier: Apache-2.0
  */
 ```
 
-Preserve original copyrights and all third-party notices. Use the actual
+Use **MERLIN contributors** for a MERLIN project credit. Preserve original copyrights and all third-party notices. Use the actual
 creation year for new files. Place the banner before module docs,
 attributes or imports. Use the file language's valid comment syntax (for example,
 CSS supports the same multiline block banner).
@@ -809,7 +809,7 @@ Shell/Python executable scripts retain the shebang on the first line:
 ```bash
 #!/usr/bin/env bash
 #
-# Copyright 2026 DOCSIS OFDM Channel Sim contributors
+# Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: Apache-2.0
 #
 ```

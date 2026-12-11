@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 DOCSIS OFDM Channel Sim contributors
+ * Copyright 2026 MERLIN contributors
  * SPDX-License-Identifier: Apache-2.0
  * Extracted from MERLIN waveform/transform.rs at
  * 37be29ec2d536a96a504211fd49b20152e5555cb.
