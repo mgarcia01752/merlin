@@ -110,7 +110,7 @@ fn controller_slot_rejection_returns_original_and_actual_preparation_aliases_kee
             })
             .unwrap();
         let before = budget.usage();
-        let Err((original, message)) = Pending::run(controller, budget.clone()) else {
+        let Err((original, message)) = Pending::run(controller, budget.clone(), None) else {
             panic!("Exact fixed slot pressure must reject before worker publication");
         };
         controller = original;
@@ -133,7 +133,7 @@ fn controller_slot_rejection_returns_original_and_actual_preparation_aliases_kee
     // preflight. This reaches the original target boundary without a guessed
     // closure layout or an earlier transport rejection.
     let mut pressure = None;
-    let pending = match Pending::run_with(controller, budget.clone(), |task| {
+    let pending = match Pending::run_with(controller, budget.clone(), None, |task| {
         pressure = Some(
             budget
                 .reserve_resources(RetainedResources {

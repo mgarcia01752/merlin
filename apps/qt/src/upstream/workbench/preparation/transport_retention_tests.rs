@@ -50,7 +50,7 @@ fn channel_and_slot_rejection_return_same_idle_controller_without_scientific_pre
                 }
             })
             .unwrap();
-        let Err((returned, error)) = Pending::run(controller, budget.clone()) else {
+        let Err((returned, error)) = Pending::run(controller, budget.clone(), None) else {
             panic!("Actual channel must reject before preparation dispatch")
         };
         assert!(!error.is_empty());

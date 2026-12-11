@@ -197,3 +197,18 @@ Executed: `scripts/qt-desktop.sh build` and native Linux Qt/X11 review with `--e
 Both tabs opened Plan / Progress from the footer and reported the native 1,500-byte plan. The paired project's downstream run and the [ideal 50 kHz upstream project](../../../../examples/workbench/upstream/ideal-50khz/workbench.merlin.json) each transmitted and compared 12,000 meaningful bits with zero errors. The original zero-error probe also ran against the paired upstream project and rejected its result. That project embeds the [full-width IUC 9 input](../../../../examples/workbench/upstream/full-width-iuc-performance/50khz/master.merlin.json) byte for byte. Running that same source with `Project.upstream_simulation()`, `payload_policy(1500, "bytes")` and `run_with_control` in native Python produced 12,000 transmitted and compared bits with 130 errors. The native desktop case `upstream-paired-iuc9-details-dark` passed against those three counts and captured its result popup.
 
 Scope: Linux source-checkout validation covers the changed Qt presentation, native adapters and both existing planners. Full workspace, new Python wheels, Windows installer and hosted CI suites were outside this focused desktop change. The public simulation API, PHY algorithms and persisted project schema have no changes.
+
+## Checked upstream IUCs
+
+[WB-US-IUC-BATCH-01](../../checklist.md#task-wb-us-iuc-batch-01) uses the existing
+native per-IUC admission, retained receiver history and terminal events.
+
+Executed: `qmltestrunner -input apps/qt/tests/shell/tst_upstream_simulation_setup.qml` — exit 0 — eight cases passed. Mouse and keyboard selected individual IUCs. The shared-total preview exposed both member plans. An empty selection disabled Preview and Apply.
+
+Executed: `scripts/cargo-local.sh test --manifest-path apps/qt/Cargo.toml --release --locked upstream::workbench::simulation_setup::tests` — exit 0 — eight tests passed. The full-width 50 kHz example advertised five selectable IUCs. Actual native receivers on IUCs 9 and 13 independently compared 51 and 50 bits in shared mode and 101 each in per-IUC mode. Stop during preparation cleared the remaining queue. A one-bit shared total across two IUCs was rejected on the 25 kHz example.
+
+An installed local Linux cp312-abi3 wheel admitted both saved scopes through `merlin.common.Project`. Its JSON writer preserved the selection, and its existing single-session upstream receiver compared the scheduled IUC's 51 or 101 bits, respectively.
+
+The batch regression wrote each selection with the desktop Save As operation and opened it in a fresh desktop model. The checked set, scope and original 101-bit request survived. Seventeen project regressions passed across the basic-project, project and configuration-edit suites, including legacy projects and combined direction files. The shared shell, IUC Performance, upstream instrument and spectrum QML suites passed 22, 10, 26 and 8 cases respectively.
+
+The [native setup capture](../../../images/workbench/upstream-simulation-setup-dark.png) was inspected at 1600 × 900. All five eligible IUCs, the shared-total selection, the payload unit and the dialog actions fit without clipping. Seven transport-retention and six fixed-retention cases passed. Focused SW-QA lint passed all 12 checks and the functional ARC range audit reported zero errors.

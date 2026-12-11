@@ -52,6 +52,7 @@ pub(crate) struct ProjectSource {
 }
 /// Idle scientific source and its directional spectrum settings.
 struct ScientificSource {
+    iuc_run_selection: Option<merlin::common::IucRunSelection>,
     spectrum_analyzer: merlin::upstream::SpectrumSettings,
     session: super::SharedSession,
 }
@@ -73,7 +74,10 @@ impl UpstreamController {
     /// serialization/byte limits. Existing results and original inputs survive.
     pub fn project_document(&self) -> Result<Vec<u8>, String> {
         self.inspect_with_source(|simulation, measured| {
-            encode_scientific(simulation, measured, self.spectrum_analyzer)
+            encode_selection(
+                encode_scientific(simulation, measured, self.spectrum_analyzer)?,
+                self.iuc_run_selection,
+            )
         })
         .map_err(|error| format!("{error:?}"))?
     }
@@ -90,6 +94,7 @@ impl UpstreamController {
         Ok(ProjectSource {
             originals: None,
             scientific: Some(ScientificSource {
+                iuc_run_selection: self.iuc_run_selection,
                 spectrum_analyzer: self.spectrum_analyzer,
                 session: std::sync::Arc::clone(&self.session),
             }),
@@ -137,6 +142,7 @@ impl super::PreparedSession {
     /// Serializes this prepared scientific source before publishing a measured drop.
     pub(crate) fn original_project(&self) -> Result<Vec<u8>, String> {
         ScientificSource {
+            iuc_run_selection: self.iuc_run_selection,
             spectrum_analyzer: self.spectrum_analyzer,
             session: self.session.clone(),
         }
@@ -152,13 +158,16 @@ impl ScientificSource {
             .simulation
             .as_ref()
             .ok_or("Upstream scientific session is busy.")?;
-        encode_scientific(
-            simulation,
-            storage
-                .measured_source
-                .as_ref()
-                .map(|source| source.value().as_ref()),
-            self.spectrum_analyzer,
+        encode_selection(
+            encode_scientific(
+                simulation,
+                storage
+                    .measured_source
+                    .as_ref()
+                    .map(|source| source.value().as_ref()),
+                self.spectrum_analyzer,
+            )?,
+            self.iuc_run_selection,
         )
     }
 }
@@ -219,3 +228,17 @@ fn encode_scientific(
 #[cfg(test)]
 #[path = "source_tests.rs"]
 mod tests;
+
+/// Adds the run selection only for projects saved with an explicit checked set.
+fn encode_selection(
+    bytes: Vec<u8>,
+    selection: Option<merlin::common::IucRunSelection>,
+) -> Result<Vec<u8>, String> {
+    let Some(selection) = selection else {
+        return Ok(bytes);
+    };
+    merlin::common::Project::from_bytes(&bytes)
+        .and_then(|p| p.with_iuc_run_selection(selection))
+        .map(|p| p.original_document().to_vec())
+        .map_err(|e| e.to_string())
+}

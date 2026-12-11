@@ -397,7 +397,7 @@ fn target_preparation_fallback_restores_controller_and_same_completed_report() {
     // target preflight and detailed error admission must both reject afterward.
     let mut pressure = None;
     let controller = model.controller.take().unwrap();
-    let pending = Pending::run_with(controller, budget.clone(), |task| {
+    let pending = Pending::run_with(controller, budget.clone(), None, |task| {
         pressure = Some(
             budget
                 .reserve_resources(RetainedResources {

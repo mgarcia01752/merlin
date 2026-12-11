@@ -59,6 +59,17 @@ pub mod bridge {
             identity: &QString,
         ) -> QString;
 
+        /// Prepares a checked subset using per-IUC or shared-total payload.
+        #[qinvokable]
+        fn checked_simulation_setup(
+            self: Pin<&mut UpstreamSession>,
+            mask: i32,
+            shared: bool,
+            entry: &QString,
+            apply: bool,
+            identity: &QString,
+        ) -> QString;
+
         /// Returns this popup's own preview, completion and diagnostic.
         #[qinvokable]
         fn simulation_setup_status(self: &UpstreamSession) -> QString;
@@ -405,6 +416,40 @@ impl bridge::UpstreamSession {
         QString::from(
             model
                 .simulation_setup(iuc, &entry.to_string(), apply, &expected)
+                .err()
+                .unwrap_or_default(),
+        )
+    }
+
+    /// Submits bounded IUC selection and exact payload entry against the opening session.
+    pub fn checked_simulation_setup(
+        mut self: core::pin::Pin<&mut Self>,
+        mask: i32,
+        shared: bool,
+        entry: &QString,
+        apply: bool,
+        identity: &QString,
+    ) -> QString {
+        let mut owner = self.as_mut().rust_mut();
+        let expected = crate::shell::presentation::identity(
+            owner
+                .application
+                .snapshot(crate::shell::Direction::Upstream)
+                .key,
+        );
+        if identity != &QString::from(expected.as_str())
+            || entry.len() > crate::shared::presentation::execution::MAX_ENTRY_BYTES as isize
+        {
+            return QString::from("Stale or oversized upstream setup request.");
+        }
+        let Some(model) = owner.ensure_model() else {
+            return QString::from(
+                crate::shared::presentation::constants::RUNTIME_MODEL_ADMISSION_MESSAGE,
+            );
+        };
+        QString::from(
+            model
+                .checked_setup(mask, shared, &entry.to_string(), apply, &expected)
                 .err()
                 .unwrap_or_default(),
         )
@@ -1122,7 +1167,7 @@ impl bridge::UpstreamSession {
                 crate::shared::presentation::constants::RUNTIME_MODEL_ADMISSION_MESSAGE,
             );
         };
-        QString::from(model.start().err().unwrap_or_default())
+        QString::from(model.start_checked().err().unwrap_or_default())
     }
 
     /// Toggles the existing public upstream pause/resume control.

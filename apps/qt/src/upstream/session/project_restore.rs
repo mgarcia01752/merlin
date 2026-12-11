@@ -22,6 +22,7 @@ struct ProjectEnvelope {
 /// Selects the input member needed to restore the session's source.
 #[derive(Deserialize)]
 struct ProjectContents {
+    iuc_run_selection: Option<merlin::common::IucRunSelection>,
     input: ProjectInput,
 }
 
@@ -107,6 +108,12 @@ impl PreparedSession {
         };
         let mut prepared = Self::retain_simulation(simulation, budget, inventory, source)
             .map_err(|error| format!("{error:?}"))?;
+        if let Some(selection) = envelope.contents.iuc_run_selection {
+            if selection.checked_mask & !prepared.transmit_iuc.available_mask() != 0 {
+                return Err("Saved run selection includes an unavailable IUC.".into());
+            }
+            prepared.iuc_run_selection = Some(selection);
+        }
         prepared.spectrum_analyzer = project.spectrum_analyzer();
         Ok(prepared)
     }

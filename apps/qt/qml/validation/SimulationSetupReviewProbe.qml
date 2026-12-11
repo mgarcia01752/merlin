@@ -73,13 +73,13 @@ Timer {
               "accepted state changed: " + JSON.stringify(observed))
     }
     function visiblePolicy(iuc, value, unit) {
-        check(selector && Number(selector.currentValue) === iuc, "incorrect displayed IUC")
+        check(selector && !!(setup.checkedMask & (1 << iuc)), "incorrect displayed IUC")
         check(editor.modeField.currentText === "Payload" && editor.amountInput.text === String(value)
               && editor.unitField.currentText.toLowerCase() === unit.toLowerCase(), "wrong displayed policy: "
               + editor.modeField.currentText + " / " + editor.amountInput.text + " / " + editor.unitField.currentText)
     }
     function edit(bits, unit) {
-        Actions.select(selector, selector.indexOfValue(cleanIuc))
+        Actions.onlyIuc(setup, cleanIuc)
         Actions.enterPayload(editor, bits, unit)
     }
     function readOnly(state) {
@@ -149,7 +149,7 @@ Timer {
                 next("keyboardOpen")
             } else if (stage === "keyboardOpen" && setup.opened && Date.now() - since >= settleMs) {
                 visiblePolicy(originalIuc, 1, "MiB")
-                check(selector.count === 5, "master profile inventory")
+                check(setup.inventory.choices.length === 5, "master profile inventory")
                 check(!Array.from(controls.children).some(child => child.objectName === "upstreamTransmitIuc"), "inline IUC remains")
                 image("", "tab")
             } else if (stage === "tab") {

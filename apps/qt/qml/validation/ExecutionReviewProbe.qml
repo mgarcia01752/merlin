@@ -89,6 +89,7 @@ Timer {
 
     /** Exercise the same selectors and submission path as the main workbench. */
     function submitAmount(panel, value, unit) {
+        if (!downstream) Actions.onlyIuc(mainWindow.runControls.setupPopup, host.upstreamState.transmit_iuc.selected)
         Actions.enterPayload(panel, value, unit)
         Actions.setupAction(mainWindow.runControls, "simulationApply")
     }
@@ -121,14 +122,16 @@ Timer {
                     }
                     const linear = scenario.includes("linear")
                     const plot = Actions.popupItem(sa,"saSpectrumPlot")
+                    if (!(Math.abs(sa.viewport.rbw_hz - 30000) < 0.01)) throw new Error("Wrong default downstream RBW")
+                    if (scenario.includes("details")) {
+                        Actions.item(plot, "spectrumRbw").activated(1)
+                        if (!(Math.abs(sa.viewport.rbw_hz - 60000) < 0.01)) throw new Error("Downstream RBW did not change")
+                    }
                     Actions.click(Actions.item(sa.footer,"saDetails"), "Details")
                     if (linear) Actions.click(Actions.popupItem(plot.detailsPopup, "spectrumLinearScale"), "Linear")
                     if (Actions.popupItem(plot.detailsPopup, "spectrumDbmvScale").checked === linear)
                         throw new Error("Wrong downstream scale")
-                    if (!(Math.abs(sa.viewport.rbw_hz - 30000) < 0.01)) throw new Error("Wrong default downstream RBW")
                     if (scenario.includes("details")) {
-                        Actions.popupItem(plot.detailsPopup, "spectrumRbw").activated(1)
-                        if (!(Math.abs(sa.viewport.rbw_hz - 60000) < 0.01)) throw new Error("Downstream RBW did not change")
                         Actions.popupItem(plot.detailsPopup, "spectrumWindow").activated(1)
                         if (!sa.viewport.summary.includes("Hamming")) throw new Error("Downstream window did not change")
                         Actions.popupItem(plot.detailsPopup,"spectrumWindow").activated(plot.windowKeys.indexOf("kaiser"))

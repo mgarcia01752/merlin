@@ -128,7 +128,7 @@ pub(crate) fn estimate_windowed(
 ) -> Result<PowerSpectrum, SimulationError> {
     if samples.len() < plan.window_samples() {
         return Err(invalid(
-            "Too few contiguous samples for this RBW. Select a wider RBW in Details.",
+            "Too few contiguous samples for this RBW. Select a wider resolution bandwidth.",
         ));
     }
     let (density, averages) = plan

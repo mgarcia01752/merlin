@@ -32,7 +32,7 @@ The same analyzer opens from **CMTS Receiver → RX QAM**. This 50 kHz full-widt
 
 ## IUC Performance
 
-Open **CMTS Receiver → IUC Performance** after a completed run or a stopped run with receiver results. The measured carrier curve, loading strip and decoder details all refer to the transmitted IUC in that run. For measurement definitions and API access see [Read IUC Performance](recovery.md#read-iuc-performance).
+Open **CMTS Receiver → IUC Performance** after a completed run or a stopped run with receiver results. The measured carrier curve, IUC loading line and decoder details all refer to the transmitted IUC in that run. For measurement definitions and API access see [Read IUC Performance](recovery.md#read-iuc-performance).
 
 ## Spectrum
 
@@ -44,7 +44,7 @@ FFT length, sample rate, original first sample, window and units.
 Open **Details** and select **dBmV** or **Linear** in either Workbench. The default dBmV view shows power spectral density in dBmV/Hz. Linear shows the same bins in mV²/Hz. The grid includes the voltage reference. Upstream uses 1 mV RMS per normalized amplitude unit. Downstream uses the configured CMTS transmitter reference when available and the same 1 mV RMS simulator reference otherwise. Switching scales keeps the current tap, zoom and cursor. A zero-power bin appears at zero on Linear and as a gap on dBmV. Channel power is a separate, integrated reading. Scroll, drag or use the chart keyboard navigation to request original frequency-bin windows.
 
 A configured tap can lack enough retained samples, especially in a partial run.
-That state stays unavailable. To retain additional supported taps or samples,
+With the default Hann window, 30, 60 and 120 kHz RBW require 5,120, 2,560 and 1,280 consecutive samples respectively from one grant at 102.4 MS/s. Choose a wider **Resolution bandwidth (RBW)** above the graph to use a shorter recording. The retained-point limit is shared equally among enabled taps. To retain additional supported taps or samples,
 load a configuration with explicit `retained_taps` and `retained_points` settings;
 viewing cannot reconstruct discarded history.
 

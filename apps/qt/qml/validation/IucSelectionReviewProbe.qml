@@ -81,10 +81,10 @@ Timer {
                        "transmit selector unavailable")
         const actual = inventory.choices.map(choice => Number(choice.iuc))
         review.require(JSON.stringify(actual) === JSON.stringify(expectedIucs)
-                       && selector.count === actual.length, "advertised inventory changed")
+                       && selector.children.length >= actual.length, "advertised inventory changed")
         for (let index = 0; index < actual.length; index++) {
             const choice = inventory.choices[index]
-            review.require(choice.available && choice.label && selector.textAt(index) === choice.label,
+            review.require(choice.available && choice.label && Actions.item(selector,"transmitIuc" + choice.iuc).text === choice.label,
                            "unusable advertised IUC " + actual[index])
         }
         oldGeneration = String(state.generation)
@@ -94,7 +94,7 @@ Timer {
             advance("accepted")
             return
         }
-        if (Number(inventory.selected) !== targetIuc) Actions.select(selector, actual.indexOf(targetIuc))
+        Actions.onlyIuc(controls.setupPopup, targetIuc)
         Actions.setupAction(controls, "simulationPreview")
         advance("preview")
     }
@@ -143,18 +143,17 @@ Timer {
                 draftPlan = setup.draftPlan
                 review.require(Number(draftPlan.policy.requested_bits) === review.requestedBits, "wrong preview policy")
                 if (position === 0 || position === 1) {
-                    selector.popup.open()
+                    // Checkboxes are visible directly in Simulation Setup.
                     advance("selectorImage")
                 } else {
                     advance("applyDraft")
                 }
-            } else if (stage === "selectorImage" && Date.now() - since >= settleMs && selector.popup.opened) {
+            } else if (stage === "selectorImage" && Date.now() - since >= settleMs && setup.opened) {
                 capture(position === 0 ? "" : "light-compact", "closeSelector")
             } else if (stage === "closeSelector") {
-                selector.popup.close()
                 advance("applyDraft")
             } else if (stage === "applyDraft") {
-                const changed = Number(state.transmit_iuc.selected) !== targetIuc
+                const changed = setup.didEdit
                 Actions.setupAction(controls, changed ? "simulationApply" : "simulationSetupCancel")
                 advance("accepted")
             } else if (stage === "accepted") {

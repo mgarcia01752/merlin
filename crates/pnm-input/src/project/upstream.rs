@@ -11,12 +11,37 @@ use crate::{common::constants::MAX_MEASURED_EXPERIMENT_BYTES, upstream::Measured
 use docsis_ofdma::api;
 use serde::{Deserialize, Serialize};
 
+/// Specifies how a desktop run distributes its payload across checked upstream profiles.
+#[derive(Debug, Copy, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum IucPayloadScope {
+    /// Each checked IUC transmits the full requested amount.
+    #[default]
+    PerIuc,
+    /// The checked IUCs divide the requested meaningful bits in ascending code order.
+    SharedTotal,
+}
+
+/// Saves the desktop IUC selection and its original total or per-IUC execution intent.
+#[derive(Debug, Copy, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct IucRunSelection {
+    /// Each set bit selects the IUC with the corresponding DOCSIS code.
+    pub checked_mask: u16,
+    /// Interpretation of the exact meaningful bit count.
+    pub payload_scope: IucPayloadScope,
+    /// Original user request before splitting it into per-IUC scientific runs.
+    pub policy: merlin_api::ExecutionPolicy,
+}
+
 /// Holds an upstream source, execution settings and receiver observation budget.
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct UpstreamContents {
     #[serde(default, skip_serializing_if = "api::SpectrumSettings::is_default")]
     pub(super) spectrum_analyzer: api::SpectrumSettings,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) iuc_run_selection: Option<IucRunSelection>,
     input: Input,
     options: Options,
     receiver_observations: Observations,
@@ -106,6 +131,7 @@ impl UpstreamContents {
         let options = simulation.options();
         let policy = simulation.receiver_observation_policy().info();
         Ok(Self {
+            iuc_run_selection: None,
             spectrum_analyzer: Default::default(),
             input: Input::BasicOfdma(Box::new(BasicInput::capture(simulation)?)),
             options: Options {
@@ -135,6 +161,17 @@ impl UpstreamContents {
     /// # Errors
     /// Preserves source, association, execution-budget and observation-policy failures.
     pub(super) fn simulation(&self) -> Result<(api::Simulation, usize), ProjectError> {
+        if let Some(selection) = self.iuc_run_selection {
+            if selection.checked_mask == 0
+                || (selection.payload_scope == IucPayloadScope::SharedTotal
+                    && selection
+                        .policy
+                        .requested_bits()
+                        .is_some_and(|bits| bits < u64::from(selection.checked_mask.count_ones())))
+            {
+                return Err(invalid("Invalid checked IUC payload selection"));
+            }
+        }
         let options = api::ExperimentOptions {
             execution_policy: self.options.execution_policy,
             grants: self.options.grants,

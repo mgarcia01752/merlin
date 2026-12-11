@@ -33,8 +33,13 @@ impl Model {
         if !self.current() {
             return crate::upstream::transmit_iuc::Inventory::default().display(false);
         }
-        self.transmit_iuc
-            .display(self.ensure_transmit_iuc_idle().is_ok())
+        let mut view = self
+            .transmit_iuc
+            .display(self.ensure_transmit_iuc_idle().is_ok());
+        let selection = self.batch_selection();
+        view["checked_mask"] = selection.mask.into();
+        view["payload_scope"] = serde_json::json!(selection.scope);
+        view
     }
 
     /// Stages a synthetic single-CM transmitting IUC without advancing the source.

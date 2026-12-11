@@ -14,7 +14,7 @@ import time
 from full_width_review import (
     KEY_SETTLE_SECONDS, PICKER_TITLES, ROOT, X11_CURRENT_TIME, X11_REVERT_TO_PARENT, write_json,
 )
-from iuc_selection_review import MEASUREMENTS, PNG_SIGNATURE, PROJECTS, decoded_project, digest, read, require
+from iuc_selection_review import MEASUREMENTS, PNG_SIGNATURE, PROJECTS, decoded_project, digest, expected_selection, read, require
 from native_review_session import session
 
 SETUP_DEADLINE_SECONDS = 5 * 60
@@ -102,7 +102,7 @@ def run(spacing: int, output: Path, binary: Path) -> None:
             require(first[field] == replay[field], f"reopened scientific result changed: {field}")
         require(first["app_session"] != replay["app_session"] and first["scientific_run"] != replay["scientific_run"],
                 "reopen reused the original run")
-        target = decoded_project(PROJECTS / f"{spacing}khz/iuc-13.merlin.json")
+        target = expected_selection(PROJECTS / f"{spacing}khz/iuc-13.merlin.json", CLEAN_IUC)
         target["contents"]["options"]["execution_policy"]["requested_bits"] = ADJUSTED_BITS
         require(decoded_project(saved) == target, "Save As changed other scientific configuration")
         receipt["saved_sha256"] = digest(saved)

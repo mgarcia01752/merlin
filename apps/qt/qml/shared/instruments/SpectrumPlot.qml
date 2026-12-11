@@ -51,6 +51,7 @@ ColumnLayout {
         }
     }
     property bool adjustableRbw: false
+    property bool rbwControlEnabled: true
     readonly property int defaultRbwHz: 30000
     readonly property int hertzPerKilohertz: 1000
     property int requestedRbwHz: defaultRbwHz
@@ -123,18 +124,6 @@ ColumnLayout {
                 }
                 ConfigurationRow {
                     theme: chart.theme
-                    parameter: qsTr("Requested bandwidth")
-                    unit: "kHz"
-                    visible: chart.adjustableRbw
-                    ComboBox {
-                        objectName: "spectrumRbw"
-                        model: [30, 60, 120]
-                        currentIndex: model.indexOf(chart.requestedRbwHz / chart.hertzPerKilohertz)
-                        onActivated: function(index) { chart.rbwRequested(model[index] * chart.hertzPerKilohertz,chart.requestedWindow) }
-                    }
-                }
-                ConfigurationRow {
-                    theme: chart.theme
                     parameter: qsTr("Display scale")
                     visible: chart.hasDensityScales
                     RowLayout {
@@ -189,9 +178,7 @@ ColumnLayout {
                 }
                 Repeater {
                     model: Object.entries(chart.metadata).filter(([key]) =>
-                        !(key === "bin_spacing_hz" && chart.viewport.window_calibration?.fft_bin_spacing_hz != null)
-                        && !(key === "requested_rbw_hz" && chart.adjustableRbw
-                            && chart.metadata[key] === chart.requestedRbwHz))
+                        !(key === "bin_spacing_hz" && chart.viewport.window_calibration?.fft_bin_spacing_hz != null))
                     DetailRow {
                         required property var modelData
                         readonly property string key: modelData[0]
@@ -212,10 +199,28 @@ ColumnLayout {
         text: chart.axisTitle
         color: chart.theme.muted
     }
-    Label {
-        visible: chart.viewport.rbw_hz > 0
-        text: visible ? qsTr("RBW %1 kHz").arg(Number((chart.viewport.rbw_hz / chart.hertzPerKilohertz).toFixed(3))) : ""
-        color: chart.theme.text
+    RowLayout {
+        visible: chart.adjustableRbw || chart.viewport.rbw_hz > 0
+        Label {
+            visible: chart.adjustableRbw
+            text: qsTr("Resolution bandwidth (RBW)")
+            color: chart.theme.text
+        }
+        ComboBox {
+            objectName: "spectrumRbw"
+            visible: chart.adjustableRbw
+            enabled: chart.rbwControlEnabled
+            Accessible.name: qsTr("Resolution bandwidth in kilohertz")
+            model: [30, 60, 120]
+            displayText: qsTr("%1 kHz").arg(currentText)
+            currentIndex: model.indexOf(chart.requestedRbwHz / chart.hertzPerKilohertz)
+            onActivated: function(index) { chart.rbwRequested(model[index] * chart.hertzPerKilohertz, chart.requestedWindow) }
+        }
+        Label {
+            visible: chart.viewport.rbw_hz > 0
+            text: visible ? qsTr("Achieved: %1 kHz").arg(Number((chart.viewport.rbw_hz / chart.hertzPerKilohertz).toFixed(3))) : ""
+            color: chart.theme.muted
+        }
     }
     Rectangle {
         Layout.fillWidth: true; Layout.fillHeight: true

@@ -6,7 +6,7 @@ import QtQuick
 import QtQuick.Controls
 import "../shared/components"
 
-// One pixel transform serves the native MER series and original modulation strip.
+// One pixel transform serves the native MER series and scheduled IUC loading line.
 Item {
     id: plot
     required property var theme
@@ -26,11 +26,13 @@ Item {
         physicalIndex >= span.first && physicalIndex <= span.last) || null
     readonly property int hzPerMhz: 1000000
     readonly property int leftInset: 56
-    readonly property int rightInset: 20
+    readonly property int rightInset: comparing ? 20 : 42
+    readonly property int maximumLoading: loadingPalette.modulationLabels.length - 1
+    readonly property int loadingTickStep: 4
+    readonly property int loadingLineWidth: 2
     readonly property int topInset: 25
-    readonly property int bottomInset: 65
-    readonly property int stripGap: 7
-    readonly property int stripHeight: 11
+    readonly property int bottomInset: 45
+    readonly property int axisGap: 7
     readonly property int tickIntervals: 4
     readonly property int labelSize: 12
     readonly property int tickLabelBaselineOffset: 2
@@ -45,13 +47,23 @@ Item {
         return "N/A · No eligible equalized measurement in this carrier span"
     }
 
-    function carrierColor(span) {
-        switch (span.allocation) {
-        case "allocated": return loadingPalette.loadingColor(span.loading)
-        case "zero_loaded": return loadingPalette.loadingColor(0)
-        case "unused": return theme.statusAttention
-        case "excluded": return theme.statusError
-        default: return theme.line
+    // Use the original inclusive carrier spans. Join only adjacent scheduled cells.
+    function traceLoading(ctx, spans, firstCarrier, edge, y) {
+        let previousLast = null
+        let previousLoading = null
+        for (const span of spans) {
+            const loading = span.allocation === "zero_loaded" ? 0 : span.loading
+            if ((span.allocation !== "allocated" && span.allocation !== "zero_loaded")
+                    || !Number.isFinite(loading)) continue
+            const start = edge(span.first - firstCarrier)
+            const level = y(loading)
+            if (previousLast === null || span.first !== previousLast + 1)
+                ctx.moveTo(start, level)
+            else if (loading !== previousLoading)
+                ctx.lineTo(start, level)
+            ctx.lineTo(edge(span.last - firstCarrier + 1), level)
+            previousLast = span.last
+            previousLoading = loading
         }
     }
     function loadingLabel(span) {
@@ -151,18 +163,18 @@ Item {
                 ctx.fillRect(left, tickY, right - left, 1)
                 ctx.textAlign = "right"
                 ctx.fillStyle = plot.theme.muted
-                if (finite) ctx.fillText((low + f * (high - low)).toFixed(1), left - plot.stripGap, tickY + plot.tickLabelBaselineOffset)
+                if (finite) ctx.fillText((low + f * (high - low)).toFixed(1), left - plot.axisGap, tickY + plot.tickLabelBaselineOffset)
                 const index = Math.round(f * (v.count - 1))
                 ctx.textAlign = tick === 0 ? "left" : tick === plot.tickIntervals ? "right" : "center"
-                ctx.fillText(v.first_hz == null ? String(v.start + index) : plot.mhz(v.frequencies[index]), x(index), bottom + plot.stripHeight + plot.stripGap * 3 + plot.labelSize)
+                ctx.fillText(v.first_hz == null ? String(v.start + index) : plot.mhz(v.frequencies[index]), x(index), bottom + plot.axisGap + plot.labelSize)
             }
             ctx.textAlign = "center"
             ctx.fillText(v.first_hz == null ? "Physical carrier index" : "Carrier center frequency (MHz)",
-                (left + right) / 2, height - plot.stripGap)
+                (left + right) / 2, height - plot.axisGap)
             if (v.spans.some(span => span.mer_state === "zero_error") ||
                     plot.comparisonRuns.some(run => (run.zero_error_hz || []).length > 0)) {
                 ctx.textAlign = "right"
-                ctx.fillText("+∞", left - plot.stripGap, top - plot.labelSize)
+                ctx.fillText("+∞", left - plot.axisGap, top - plot.labelSize)
             }
             function drawSeries(values, color) {
                 ctx.strokeStyle = color
@@ -194,10 +206,20 @@ Item {
                 if (plot.showReference) drawSeries(v.reference, plot.theme.txScatteredPilot)
                 drawSeries(v.points, plot.theme.accent)
             }
+            if (!plot.comparing) {
+                const loadingY = bits => bottom - (bits / plot.maximumLoading) * (bottom - top)
+                ctx.textAlign = "left"
+                ctx.fillStyle = plot.theme.txPlc
+                for (let bits = 0; bits <= plot.maximumLoading; bits += plot.loadingTickStep)
+                    ctx.fillText(String(bits), right + plot.axisGap, loadingY(bits) + plot.tickLabelBaselineOffset)
+                ctx.strokeStyle = plot.theme.txPlc
+                ctx.lineWidth = plot.loadingLineWidth
+                ctx.beginPath()
+                plot.traceLoading(ctx, v.spans, v.start, edge, loadingY)
+                ctx.stroke()
+            }
             for (const span of v.spans) {
                 const begin = edge(span.first - v.start), end = edge(span.last - v.start + 1)
-                ctx.fillStyle = plot.carrierColor(span)
-                ctx.fillRect(begin, bottom + plot.stripGap, end - begin, plot.stripHeight)
                 if (span.mer_state === "zero_error") {
                     ctx.fillStyle = plot.theme.accent
                     ctx.fillRect(begin, top - plot.labelSize - plot.zeroErrorLineHeight, end - begin, plot.zeroErrorLineHeight)
@@ -205,14 +227,14 @@ Item {
             }
             if (!plot.comparing) {
                 ctx.fillStyle = plot.theme.muted
-                ctx.fillRect(x(plot.selected), top, 1, bottom + plot.stripGap + plot.stripHeight - top)
+                ctx.fillRect(x(plot.selected), top, 1, bottom - top)
             }
             if (plot.missingReason) {
                 ctx.textAlign = "center"
                 const cx = (left + right) / 2, cy = (top + bottom) / 2
-                const messageWidth = ctx.measureText(plot.missingReason).width + plot.stripGap * 2
+                const messageWidth = ctx.measureText(plot.missingReason).width + plot.axisGap * 2
                 ctx.fillStyle = plot.theme.background
-                ctx.fillRect(cx - messageWidth / 2, cy - plot.labelSize, messageWidth, plot.labelSize + plot.stripGap)
+                ctx.fillRect(cx - messageWidth / 2, cy - plot.labelSize, messageWidth, plot.labelSize + plot.axisGap)
                 ctx.fillStyle = plot.theme.muted
                 ctx.fillText(plot.missingReason, cx, cy)
             }
@@ -226,7 +248,7 @@ Item {
         leftMargin: plot.leftInset
         rightMargin: plot.rightInset
         topMargin: plot.topInset
-        bottomMargin: plot.bottomInset - plot.stripGap - plot.stripHeight
+        bottomMargin: plot.bottomInset
         visible: !plot.comparing
         activeFocusOnTab: visible
         Accessible.name: "Receiver MER and IUC modulation loading"

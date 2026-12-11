@@ -183,6 +183,8 @@ WorkbenchDialog {
                 visible: !dialog.decoderDetails
                 Rectangle { width: dialog.gutter * 2; height: 3; color: dialog.theme.accent }
                 Note { text: "Actual · reference-aided, equalized data and complementary cells"; color: dialog.theme.text }
+                Rectangle { width: dialog.gutter * 2; height: 2; color: dialog.theme.txPlc }
+                Note { text: "IUC " + dialog.display(dialog.snapshot.iuc) + " loading · bits/cell (right)"; color: dialog.theme.txPlc }
                 CheckBox {
                     checked: dialog.showReference
                     objectName: "iucPerformanceReference"
@@ -218,21 +220,6 @@ WorkbenchDialog {
                 loadingPalette: loadingColors
                 showReference: dialog.showReference
                 onRangeRequested: (first, count) => dialog.requestRange(first, count, true)
-            }
-            Flow {
-                visible: !dialog.decoderDetails
-                Layout.fillWidth: true
-                spacing: dialog.gutter
-                Note { text: "IUC loading"; font.bold: true; color: dialog.theme.text }
-                Repeater {
-                    model: dialog.snapshot.legend || []
-                    delegate: Row {
-                        required property var modelData
-                        spacing: 3
-                        Rectangle { width: dialog.gutter; height: dialog.gutter; anchors.verticalCenter: parent.verticalCenter; color: chart.carrierColor(parent.modelData) }
-                        Note { text: chart.loadingLabel(parent.modelData) }
-                    }
-                }
             }
             Note {
                 visible: !dialog.decoderDetails && !!chart.selectedSpan

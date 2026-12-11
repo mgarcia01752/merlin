@@ -9,7 +9,7 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 
 // The DOCSIS IUC is a four-bit interval usage code. Fixed inline slots retain no heap owner.
-const IUC_CODEPOINTS: usize = 16;
+pub(super) const IUC_CODEPOINTS: usize = 16;
 
 /// Records a transmit profile's availability and modulation assignment.
 #[derive(Clone, Copy)]
@@ -135,6 +135,13 @@ impl Inventory {
             .copied()
             .flatten()
             .is_some_and(|choice| choice.available)
+    }
+
+    /// Bit mask of admissible four-bit codes in the current assignment.
+    pub(super) fn available_mask(&self) -> u16 {
+        (0..IUC_CODEPOINTS as u8)
+            .filter(|&iuc| self.available(iuc))
+            .fold(0, |mask, iuc| mask | (1 << iuc))
     }
 
     /// Projects the ordered choices with their current lifecycle editability.

@@ -60,11 +60,16 @@ pub(super) fn project(report: &BatchReport, request: SpectrumRequest) -> Result<
         {
             let mut unavailable = common::unavailable(display, error)?;
             unavailable["metadata"]["reason"] = field.into();
-            unavailable["message"] = format!(
-                "RX spectrum needs a longer contiguous recording for {} kHz RBW. Select a wider RBW in Details.",
-                settings.rbw_hz / 1000
-            )
-            .into();
+            unavailable["message"] = if field == "spectrum.unretained_tap" {
+                "This run did not retain RX input samples. Enable the RxInput tap and run again."
+                    .into()
+            } else {
+                format!(
+                    "Too few consecutive RX samples for {} kHz RBW. Select a wider bandwidth or retain more RX samples and run again.",
+                    settings.rbw_hz / 1000
+                )
+                .into()
+            };
             return Ok(unavailable);
         }
         Err(error) => return common::unavailable(display, error),

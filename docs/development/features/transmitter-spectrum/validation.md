@@ -137,3 +137,11 @@ Native Ubuntu review opened the [single downstream Workbench](../../../../exampl
 Executed: `qmltestrunner -input apps/qt/tests/tst_spectrum_plot.qml` — exit 0 — eight cases passed, including the calibration grid, exact string identity, duplicate bin-spacing suppression, Kaiser controls and scale changes. The downstream Workbench analyzer navigation case also passed.
 
 Executed: `python3 apps/qt/tests/cmts_receiver_review.py 50k-13 docs/development/local/ui-review/cmts-return-grid` — exit 0 — actual Spectrum Details displayed a 30 kHz Hann acquisition, 6,250 Hz FFT bin spacing and an effective noise bandwidth of 30,000 Hz. The reviewed PNG is `cmts-receiver-50k-13-rx_input-details.png` in that run directory.
+
+### Main-panel RBW
+
+[Official checklist](../../checklist.md#task-wb-spectrum-rbw-01).
+
+Executed: `qmltestrunner -input apps/qt/tests/upstream/tst_upstream_instruments.qml` — exit 0 — 26 passed. With a short RX recording, the main-panel selector requested 60 kHz for the original tap and run while Details stayed closed.
+
+Executed: `qmltestrunner -input apps/qt/tests/tst_spectrum_plot.qml` — exit 0 — 8 passed.

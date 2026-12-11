@@ -122,7 +122,7 @@ Timer {
             } else if (stage === "choices" && setup.opened) {
                 const selector = Actions.popupItem(setup,"upstreamTransmitIuc")
                 if (!selector?.enabled) return
-                Actions.select(selector, us.transmit_iuc.choices.findIndex(row => row.iuc === 13))
+                Actions.onlyIuc(setup, 13)
                 Actions.setupAction(controls,"simulationPreview")
                 advance("preview")
             } else if (stage === "preview" && setup.draftPlan && !setup.pending) {

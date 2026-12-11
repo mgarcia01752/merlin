@@ -9,8 +9,12 @@ use crate::upstream::PreparedSession;
 use merlin::common::{ExecutionPlan, Project};
 use serde_json::{json, Value};
 
+/// Indexed native allocation previews for the finite DOCSIS IUC inventory.
+pub(super) type IucPlans = [Option<ExecutionPlan>; crate::upstream::transmit_iuc::IUC_CODEPOINTS];
+
 /// Couples a calculated execution plan to any session prepared for Apply.
 pub(super) struct Candidate {
+    pub(super) iuc_plans: IucPlans,
     pub(super) plan: ExecutionPlan,
     pub(super) session: Option<PreparedSession>,
 }
@@ -107,7 +111,11 @@ impl Model {
                 } else {
                     None
                 };
-                Ok(reservation.retain(Candidate { plan, session }))
+                Ok(reservation.retain(Candidate {
+                    plan,
+                    session,
+                    iuc_plans: Default::default(),
+                }))
             },
         );
         match query {
@@ -190,7 +198,10 @@ impl Model {
             .as_ref()
             .filter(|(owner, _)| *owner == key)
             .map(|(_, plan)| plan);
-        let accepted = self.current().then_some(self.transmit_iuc.policy).flatten();
+        let accepted = self
+            .current()
+            .then_some(self.batch_policy.or(self.transmit_iuc.policy))
+            .flatten();
         let progress = self
             .controller
             .as_ref()

@@ -112,6 +112,27 @@ and [standalone Rust reference](../../../examples/api/rust/run_project.rs).
 
 [Run the full-width upstream experiment from a standalone Rust or installed Python application](third-party-upstream.md) covers both programmatic configuration and loading a saved workbench.
 
+## Upstream checked IUCs
+
+Executable upstream projects can carry an optional `contents.iuc_run_selection`.
+`checked_mask` is a 16-bit mask indexed by IUC code. For example, 8704 selects
+IUC 9 and IUC 13. `payload_scope` is `per_iuc` or `shared_total`. `policy`
+stores the original allocation or exact payload request. The ordinary
+`options.execution_policy` remains the single-run policy for the saved transmitting IUC.
+An absent selection opens with every available IUC checked and per-IUC payload.
+For example, this saved selection requests 51 bits for IUC 9 and 50 bits for IUC 13.
+
+```json
+{
+  "checked_mask": 8704,
+  "payload_scope": "shared_total",
+  "policy": { "mode": "payload", "requested_bits": 101 }
+}
+```
+
+The desktop sequences the checked IUCs. Rust and Python
+`Project.upstream_simulation` consumers open the saved scheduled IUC as one session.
+
 ## Combined Workbench
 
 Open the [paired example](../../../examples/workbench/combined/ds-us-full-workbench.merlin.json) with **File → Open**. Both tabs receive a configured session. Start either direction from its tab. Downstream verification is in PRBS-RX. Upstream results are in CMTS Receiver → IUC Performance. Change the transmitting IUC in upstream Simulation Setup.

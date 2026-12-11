@@ -228,8 +228,9 @@ impl Pending {
     pub(super) fn run(
         controller: UpstreamController,
         budget: RetentionBudget,
+        job: Option<super::iuc_batch::Job>,
     ) -> Result<Self, (UpstreamController, String)> {
-        Self::run_with(controller, budget, |task| {
+        Self::run_with(controller, budget, job, |task| {
             std::thread::Builder::new()
                 .name("merlin-upstream-target".into())
                 .spawn(move || run_task(task))
@@ -255,6 +256,7 @@ impl Pending {
     pub(super) fn run_with(
         controller: UpstreamController,
         budget: RetentionBudget,
+        job: Option<super::iuc_batch::Job>,
         start: impl FnOnce(AdmittedTask) -> std::io::Result<()>,
     ) -> Result<Self, (UpstreamController, String)> {
         let reservation = match budget.reserve_resources(RetainedResources {
@@ -278,17 +280,22 @@ impl Pending {
                         .value()
                         .lock()
                         .unwrap_or_else(|error| error.into_inner());
-                    slot.as_ref()
-                        .expect("Preparation owns its accepted controller")
-                        .prepare_run()
-                        .map_err(|error| error_text(format!("{error:?}")))
-                        .map_err(|message| {
-                            WorkerFailure::admit_with_fallback(
-                                message.into(),
-                                &budget,
-                                WORKER_FAILURE_ADMISSION_MESSAGE,
-                            )
-                        })
+                    let controller = slot
+                        .as_ref()
+                        .expect("Preparation owns its accepted controller");
+                    match job {
+                        Some(job) => job.prepare(controller, &budget),
+                        None => controller
+                            .prepare_run()
+                            .map_err(|error| error_text(format!("{error:?}"))),
+                    }
+                    .map_err(|message| {
+                        WorkerFailure::admit_with_fallback(
+                            message.into(),
+                            &budget,
+                            WORKER_FAILURE_ADMISSION_MESSAGE,
+                        )
+                    })
                 };
                 let _ = delivery.send(target);
             })?;

@@ -4,7 +4,7 @@
  */
 //! Tentative and accepted plans for the single upstream Simulation Setup editor.
 use super::{
-    execution_control::{planning_error, Candidate},
+    execution_control::{planning_error, Candidate, IucPlans},
     preparation::{query::controller_query, Pending},
     transmit_iuc::prepare_selection,
     Model,
@@ -39,8 +39,11 @@ impl Purpose {
 pub(super) struct Editor {
     owner: Option<SessionKey>,
     plan: Option<ExecutionPlan>,
+    iuc_plans: IucPlans,
     error: WorkerFailure,
     applied: bool,
+    selection: Option<super::iuc_batch::Selection>,
+    total_policy: Option<ExecutionPolicy>,
 }
 
 impl Model {
@@ -98,6 +101,7 @@ impl Model {
         purpose: Purpose,
     ) -> Result<(), String> {
         let controller = self.controller.take().ok_or("Upstream session is busy.")?;
+        let selection = self.setup_selection;
         let query = controller_query(
             controller,
             self.application.budget().clone(),
@@ -109,6 +113,7 @@ impl Model {
                         ..Default::default()
                     })
                     .map_err(|error| format!("{error:?}"))?;
+                let mut iuc_plans = IucPlans::default();
                 let (plan, mut session, change_policy_only) = controller
                     .inspect_with_source(|simulation, measured| {
                         let config = simulation
@@ -116,6 +121,23 @@ impl Model {
                             .ok_or("Configure the upstream workbench first.")?;
                         let accepted = simulation.options().execution_policy;
                         let proposed = policy.unwrap_or(accepted);
+                        if let Some(selection) = selection {
+                            for id in selection.iucs().filter(|id| *id != iuc) {
+                                let share = selection.policy(id, proposed)?;
+                                let member =
+                                    if id == config.us_configuration.selected_profile().iuc() {
+                                        simulation
+                                            .execution_plan(share)
+                                            .map_err(|e| planning_error(e, share))?
+                                    } else {
+                                        prepare_selection(simulation, measured, id, share, budget)?
+                                            .execution_plan()?
+                                    };
+                                iuc_plans[usize::from(id)] = Some(member);
+                            }
+                        }
+                        let proposed = selection
+                            .map_or(Ok(proposed), |selection| selection.policy(iuc, proposed))?;
                         if config.us_configuration.selected_profile().iuc() == iuc {
                             let plan = simulation
                                 .execution_plan(proposed)
@@ -142,7 +164,14 @@ impl Model {
                         Some(plan.policy),
                     )?);
                 }
-                Ok(reservation.retain(Candidate { plan, session }))
+                if selection.is_some() {
+                    iuc_plans[usize::from(iuc)] = Some(plan);
+                }
+                Ok(reservation.retain(Candidate {
+                    plan,
+                    session,
+                    iuc_plans,
+                }))
             },
         );
         match query {
@@ -157,6 +186,8 @@ impl Model {
                 if purpose.is_setup() {
                     self.setup = Editor {
                         owner: Some(expected),
+                        selection,
+                        total_policy: policy,
                         ..Default::default()
                     };
                 } else {
@@ -198,16 +229,43 @@ impl Model {
                 ));
             }
             let plan = candidate.value().plan;
+            let iuc_plans = candidate.value().iuc_plans;
             if purpose == Purpose::Apply {
+                let selection = self.setup.selection;
+                let total_policy = self.setup.total_policy;
+                let updates_science = candidate.value().session.is_some();
+                let saved = selection.zip(total_policy).map(|(s, policy)| {
+                    merlin::common::IucRunSelection {
+                        checked_mask: s.mask,
+                        payload_scope: s.scope,
+                        policy,
+                    }
+                });
+                if !updates_science
+                    && self
+                        .controller
+                        .as_ref()
+                        .is_some_and(|owner| owner.iuc_run_selection != saved)
+                {
+                    self.application
+                        .mark_project_dirty(Direction::Upstream)
+                        .map_err(|error| self.admit_error(format!("{error:?}")))?;
+                }
                 self.adopt_execution(expected, candidate, purpose)?;
+                if let Some(controller) = self.controller.as_mut() {
+                    controller.iuc_run_selection = saved;
+                }
+                self.checked_iucs = selection;
+                self.batch_policy = selection.and(total_policy);
             }
-            Ok(plan)
+            Ok((plan, iuc_plans))
         });
         match result {
-            Ok(plan) => {
+            Ok((plan, iuc_plans)) => {
                 self.setup = Editor {
                     owner: self.key,
                     plan: Some(plan),
+                    iuc_plans,
                     applied: purpose == Purpose::Apply,
                     ..Default::default()
                 };
@@ -242,7 +300,18 @@ impl Model {
             .is_some_and(|owner| self.application.snapshot(Direction::Upstream).key == owner);
         let pending = !self.preparation_cancelled
             && matches!(self.pending,Some(Pending::Execution{purpose,..}) if purpose.is_setup());
-        json!({"pending":pending,"error":self.setup.error.message(),"plan":self.setup.plan.as_ref().filter(|_| current).map(plan_display),"applied":current && self.setup.applied})
+        let plans: Vec<_> = self
+            .setup
+            .iuc_plans
+            .iter()
+            .enumerate()
+            .filter_map(|(iuc, plan)| {
+                let mut row = plan_display(plan.as_ref().filter(|_| current)?);
+                row["iuc"] = iuc.into();
+                Some(row)
+            })
+            .collect();
+        json!({"iuc_plans":plans,"pending":pending,"error":self.setup.error.message(),"plan":self.setup.plan.as_ref().filter(|_| current).map(plan_display),"applied":current && self.setup.applied})
     }
 }
 

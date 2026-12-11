@@ -17,6 +17,7 @@ pub use error::ProjectError;
 use serde::{Deserialize, Serialize};
 use std::{io::Read, path::Path, sync::Arc};
 use upstream::UpstreamContents;
+pub use upstream::{IucPayloadScope, IucRunSelection};
 
 /// Scientific direction of one independently saved project.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -268,6 +269,21 @@ impl Project {
             }
             Contents::Downstream(_) => document["spectrum_analyzer"] = value,
         }
+        Self::from_bytes(crate::upstream::bounded_json(&document, MAX_WORKBENCH_BYTES)?.as_bytes())
+    }
+
+    /// Records an upstream desktop run selection while preserving the admitted scientific input.
+    /// The underlying single-run policy represents the allocation for the project's scheduled IUC.
+    pub fn with_iuc_run_selection(&self, selection: IucRunSelection) -> Result<Self, ProjectError> {
+        if !matches!(&self.contents, Contents::Upstream(_)) {
+            return Err(invalid(
+                "IUC selection requires an executable upstream member",
+            ));
+        }
+        let mut document: serde_json::Value =
+            serde_json::from_slice(self.original_document()).map_err(malformed)?;
+        document["contents"]["iuc_run_selection"] =
+            serde_json::to_value(selection).map_err(malformed)?;
         Self::from_bytes(crate::upstream::bounded_json(&document, MAX_WORKBENCH_BYTES)?.as_bytes())
     }
 

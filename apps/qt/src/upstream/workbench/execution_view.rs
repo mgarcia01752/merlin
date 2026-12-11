@@ -81,6 +81,21 @@ impl Model {
                 String::new(),
             )
         };
+        let status = if let Some(active) = self
+            .batch_queue
+            .as_ref()
+            .filter(|q| q.selection.mask.count_ones() > 1)
+        {
+            let dispatched = active.selection.mask & !active.remaining;
+            let current = dispatched.ilog2();
+            format!(
+                "{status} · IUC {current} ({}/{})",
+                dispatched.count_ones(),
+                active.selection.mask.count_ones()
+            )
+        } else {
+            status.to_owned()
+        };
         let mut verification = match &self.report {
             Some((token, report)) => report_presentation(
                 report.value(),

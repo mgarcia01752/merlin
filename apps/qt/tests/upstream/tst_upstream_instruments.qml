@@ -485,6 +485,26 @@ Pane {
             verify(spectrum.pending && !spectrum.actionsEnabled);
         }
 
+        function test_main_rbw_recovers_short_recording_without_details() {
+            openSpectrum()
+            const value = projection("spectrum", "short-recording")
+            value.snapshot.status = "unavailable"
+            value.snapshot.selection.tap = "RxInput"
+            value.snapshot.choices.taps = [{value:"RxInput", label:"RxInput", available:false}]
+            host.instrumentState = value
+            const plot = child(spectrum, "upstreamSpectrumPlot")
+            const rbw = findChild(plot, "spectrumRbw")
+            verify(!plot.detailsPopup.visible)
+            verify(!spectrum.displayable && !spectrum.tapAvailable())
+            verify(rbw.visible && rbw.enabled)
+            rbw.forceActiveFocus()
+            keyClick(Qt.Key_Down)
+            tryCompare(spectrumSpy, "count", 1)
+            compare(spectrumSpy.signalArguments[0][1].tap, "RxInput")
+            compare(spectrumSpy.signalArguments[0][1].spectrum_analyzer, {rbw_hz:60000, window:"hann"})
+            verify(!plot.detailsPopup.visible)
+        }
+
         function test_spectrum_tap_and_refresh_preserve_backend_coordinates() {
             openSpectrum();
             const taps = child(spectrum, "upstreamSpectrumTap");

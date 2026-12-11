@@ -15,8 +15,7 @@ TX Output can generate its independent preview; **Run simulation** regenerates
 that preview from frozen source settings. This does not start the full closed
 loop. Opening the SA while the main run is busy never starts another preview.
 
-Choose **Details**, immediately to the left of **Close**, to select a window, change bandwidth or
-switch between dBmV and Linear. Both directions start at **30 kHz RBW**.
+Use **Resolution bandwidth (RBW)** above the graph to change bandwidth. Open **Details**, next to **Close**, to select a window or switch between dBmV and Linear. Both directions start at **30 kHz RBW**.
 The **Window function** dropdown offers eight periodic tapers. **Hann** is the default. **Kaiser** adds an editable beta field. Each change reanalyzes the available time samples. See [window names and JSON examples](#saved-analyzer-settings). The plot shows the achieved RBW for the selected window. The Details grid separates settings, calibration and observation metadata, including the sample rate, FFT size,
 averaging, voltage reference and acquisition plane. Upstream also gives the
 run and grant identity. Close Details to return to the same trace.

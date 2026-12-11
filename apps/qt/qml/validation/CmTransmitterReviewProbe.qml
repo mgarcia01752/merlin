@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 import QtQuick
+import "NativeReviewControls.js" as Actions
 
 // Explicit desktop checkpoint over an actual opened upstream project and retained run.
 Timer {
@@ -51,6 +52,7 @@ Timer {
                 mainWindow.width = scenario.includes("narrow") ? mainWindow.minimumWidth : desktopWidth
                 mainWindow.height = scenario.includes("narrow") ? mainWindow.minimumHeight : desktopHeight
                 theme.dark = !scenario.includes("light")
+                if (!Actions.readyForScheduledIuc(mainWindow.runControls, state)) return
                 check(host.runAction("start", "upstream", host.presentation.upstreamIdentity), "Start failed")
                 phase = "run"
             } else if (phase === "run" && state.has_result && state.can_start) {

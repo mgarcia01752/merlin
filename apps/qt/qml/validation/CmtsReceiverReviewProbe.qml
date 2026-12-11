@@ -227,9 +227,11 @@ Timer {
                 snapshot("before-start", () => {
                     receiver.close()
                     mainWindow.width = desktopWidth
-                    check(host.runAction("start", "upstream", host.presentation.upstreamIdentity), "Start refused")
-                    phase = "run"
+                    phase = "selectRun"
                 })
+            } else if (phase === "selectRun" && Actions.readyForScheduledIuc(mainWindow.runControls, state)) {
+                check(host.runAction("start", "upstream", host.presentation.upstreamIdentity), "Start refused")
+                phase = "run"
             } else if (phase === "run") {
                 if (partial && !stopRequested && state.progress && Number(state.progress.completed_grants) > 0) {
                     check(host.runAction("stop", "upstream", host.presentation.upstreamIdentity), "Stop refused")
@@ -325,12 +327,12 @@ Timer {
             } else if (phase === "fullSpan" && instrument.displayable && instrument.snapshot.viewport.start === 0) {
                 check(instrument.snapshot.viewport.count === instrument.snapshot.viewport.total, "Incomplete restored spectrum")
                 const plot = Actions.popupItem(instrument, "upstreamSpectrumPlot")
-                Actions.click(Actions.item(instrument.footer, "upstreamSpectrumDetails"), "Details")
-                Actions.popupItem(plot.detailsPopup,"spectrumRbw").activated(1)
+                Actions.item(plot,"spectrumRbw").activated(1)
                 phase = "changedSpectrumRbw"
             } else if (phase === "changedSpectrumRbw" && instrument.displayable && instrument.snapshot.metadata.requested_rbw_hz === 60000) {
                 check(Math.abs(instrument.snapshot.viewport.rbw_hz - 60000) < 0.01, "RBW did not change")
                 const plot = Actions.popupItem(instrument,"upstreamSpectrumPlot")
+                Actions.click(Actions.item(instrument.footer, "upstreamSpectrumDetails"), "Details")
                 Actions.popupItem(plot.detailsPopup,"spectrumWindow").activated(1)
                 phase = "changedSpectrumWindow"
             } else if (phase === "changedSpectrumWindow" && instrument.displayable && instrument.snapshot.metadata.analysis_window === "Hamming") {

@@ -333,3 +333,134 @@ fn simulation_setup_admits_pair_when_changing_only_the_iuc_would_exceed_the_samp
         PAYLOAD_BITS
     );
 }
+
+#[test]
+fn checked_iucs_run_both_scopes_with_distinct_native_receiver_results() {
+    for (shared, expected) in [(true, [51, 50]), (false, [101, 101])] {
+        let (_, mut model) = open_master("50khz");
+        let before = model.key.unwrap();
+        assert_eq!(
+            model.batch_selection().iucs().collect::<Vec<_>>(),
+            [9, 10, 11, 12, 13]
+        );
+        let mask = (1 << 9) | (1 << 13);
+        let entry = r#"{"mode":"payload","value":"101","unit":"bits"}"#;
+        model
+            .checked_setup(mask, shared, entry, true, &identity(before))
+            .unwrap();
+        drain(&mut model);
+        assert_eq!(
+            model.simulation_setup_status()["applied"],
+            true,
+            "{}",
+            model.simulation_setup_status()
+        );
+        assert_eq!(model.execution_status()["policy"]["requested_bits"], "101");
+        let original = model
+            .controller
+            .as_ref()
+            .unwrap()
+            .project_document()
+            .unwrap();
+        let directory = crate::upstream::workbench::tests::Directory::new();
+        let saved = directory.0.join("checked-iucs.merlin.json");
+        model.save_project(Some(saved.clone())).unwrap();
+        drain(&mut model);
+        assert_eq!(model.project_state()["status"], "saved");
+        let app = ApplicationSessions::desktop().unwrap();
+        let mut reopened = Model::new(app.clone()).unwrap();
+        reopened
+            .open_project(
+                saved,
+                app.snapshot(Direction::Upstream),
+                ReplacePermission::RequireClean,
+            )
+            .unwrap();
+        drain(&mut reopened);
+        assert_eq!(reopened.batch_selection().mask, mask as u16);
+        assert_eq!(
+            reopened.batch_selection().scope,
+            model.batch_selection().scope
+        );
+        assert_eq!(
+            reopened.execution_status()["policy"]["requested_bits"],
+            "101"
+        );
+        let plans = model.simulation_setup_status();
+        for (row, bits) in plans["iuc_plans"].as_array().unwrap().iter().zip(expected) {
+            assert_eq!(row["policy"]["requested_bits"], bits.to_string());
+        }
+        assert_eq!(plans["iuc_plans"].as_array().unwrap().len(), 2);
+        model.start_checked().unwrap();
+        wait_for(|| model.poll()["busy"] == false);
+        assert_eq!(model.error.message(), "");
+        assert_eq!(model.history_count(), 2);
+        let session_id = before.session.to_string();
+        let entries = model
+            .history_request(
+                "list",
+                &json!({"session_id":session_id,"selection":[]}).to_string(),
+            )
+            .unwrap();
+        let ids: Vec<_> = entries["entries"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|row| json!({"session_id":session_id,"run_token":row["run_token"]}))
+            .collect();
+        let comparison = model
+            .history_request(
+                "compare",
+                &json!({"session_id":session_id,"selection":ids}).to_string(),
+            )
+            .unwrap();
+        for (iuc, bits) in [9, 13].into_iter().zip(expected) {
+            let run = comparison["runs"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|row| row["iuc"] == iuc)
+                .unwrap();
+            assert_eq!(run["requested_bits"], bits.to_string());
+            assert_eq!(run["compared_bits"], bits.to_string());
+        }
+        assert_eq!(
+            original,
+            model
+                .controller
+                .as_ref()
+                .unwrap()
+                .project_document()
+                .unwrap()
+        );
+        model.start_checked().unwrap();
+        model.stop().unwrap();
+        drain(&mut model);
+        assert_eq!(model.history_count(), 2);
+        assert!(model.batch_queue.is_none());
+    }
+}
+
+#[test]
+fn checked_iucs_reject_empty_unavailable_and_too_short_totals() {
+    let (_, mut model) = open_master("25khz");
+    let key = identity(model.key.unwrap());
+    let mask = (1 << 9) | (1 << 13);
+    assert!(model.checked_setup(0, true, PAYLOAD, true, &key).is_err());
+    assert!(model.checked_setup(1, true, PAYLOAD, true, &key).is_err());
+    model
+        .checked_setup(
+            mask,
+            true,
+            r#"{"mode":"payload","value":"1","unit":"bits"}"#,
+            true,
+            &key,
+        )
+        .unwrap();
+    drain(&mut model);
+    assert!(model.simulation_setup_status()["error"]
+        .as_str()
+        .unwrap()
+        .contains("one bit"));
+    assert!(model.checked_iucs.is_none());
+}

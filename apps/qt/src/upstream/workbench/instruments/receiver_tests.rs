@@ -290,7 +290,10 @@ fn transmitter_capture_cannot_populate_missing_receiver_taps() {
     .unwrap();
     assert_eq!(psd["status"], "unavailable");
     assert_eq!(psd["metadata"]["reason"], "spectrum.unretained_tap");
-    assert!(psd["message"].as_str().unwrap().contains("30 kHz RBW"));
+    assert!(psd["message"]
+        .as_str()
+        .unwrap()
+        .contains("did not retain RX input samples"));
     assert_eq!(psd["viewport"]["points"], json!([]));
     let equalized = super::qam::project(&report, receiver::equalized_request(&report)).unwrap();
     assert_eq!(equalized["selection"]["tap"], "RxEqualized");

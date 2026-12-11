@@ -25,8 +25,8 @@ Pane {
         property string immediateError: ""
         function execution_status() { return JSON.stringify(Object.assign({policy:policy,plans:[]},reply)) }
         function execution_control(entry, apply) { return JSON.stringify({pending:true}) }
-        function simulation_setup(iuc, entry, apply, identity) {
-            request = {iuc:iuc,entry:JSON.parse(entry),apply:apply,origin:identity}
+        function checked_simulation_setup(mask, shared, entry, apply, identity) {
+            request = {mask:mask,shared:shared,entry:JSON.parse(entry),apply:apply,origin:identity}
             return immediateError
         }
         function simulation_setup_status() { return JSON.stringify(reply) }
@@ -93,17 +93,17 @@ Pane {
             const iuc = findChild(popup.contentItem,"upstreamTransmitIuc")
             compare(fields.amountInput.text,"1")
             compare(fields.unitField.currentText,"MiB")
-            compare(iuc.currentValue,9)
+            compare(popup.checkedMask, (1 << 9) | (1 << 13))
             verify(fields.amountInput.visible && fields.unitField.visible && fields.modeField.visible)
-            iuc.forceActiveFocus(Qt.TabFocusReason)
-            keyClick(Qt.Key_Down)
-            compare(popup.selectedIuc,13)
+            findChild(iuc, "transmitIuc9").forceActiveFocus(Qt.TabFocusReason)
+            keyClick(Qt.Key_Space)
+            compare(popup.checkedMask, 1 << 13)
             compare(api.request,null)
             fields.amountInput.text = "2"
             fields.edit()
             api.reply = {pending:true}
             mouseClick(findChild(popup.footer,"simulationPreview"))
-            compare(api.request,{iuc:13,entry:{mode:"payload",value:"2",unit:"mib"},apply:false,origin:popup.identity})
+            compare(api.request,{mask:1 << 13,shared:false,entry:{mode:"payload",value:"2",unit:"mib"},apply:false,origin:popup.identity})
             verify(popup.pending)
             api.reply = {pending:false,plan:{grants:12,frames:12,symbols:24,codewords:30,capacity_bits:"17000000",duration_ns:"3000"}}
             popup.pollSetup()
@@ -111,7 +111,7 @@ Pane {
             mouseClick(findChild(popup.footer,"simulationSetupCancel"))
             tryCompare(popup,"visible",false)
             openSetup()
-            compare(iuc.currentValue,9)
+            compare(popup.checkedMask, (1 << 9) | (1 << 13))
             compare(fields.amountInput.text,"1")
             compare(popup.draftPlan,null)
             fields.modeField.currentIndex = 0
@@ -119,7 +119,34 @@ Pane {
             api.reply = {applied:true,pending:false}
             mouseClick(findChild(popup.footer,"simulationApply"))
             tryCompare(popup,"visible",false)
-            compare(api.request,{iuc:9,entry:{mode:"allocation"},apply:true,origin:popup.identity})
+            compare(api.request,{mask:(1 << 9) | (1 << 13),shared:false,entry:{mode:"allocation"},apply:true,origin:popup.identity})
+        }
+        function test_shared_total_preview_and_empty_selection() {
+            openSetup()
+            const scope = findChild(popup.contentItem, "payloadScope")
+            scope.currentIndex = 1
+            scope.activated(1)
+            api.reply = {pending:true}
+            mouseClick(findChild(popup.footer, "simulationPreview"))
+            verify(api.request.shared)
+            const plan = {grants:1,frames:2,symbols:12,codewords:1,capacity_bits:"128",duration_ns:"24"}
+            api.reply = {pending:false,iuc_plans:[Object.assign({iuc:9}, plan), Object.assign({iuc:13}, plan)]}
+            popup.pollSetup()
+            const selector = findChild(popup.contentItem, "setupPreviewProfile")
+            verify(selector.visible)
+            compare(popup.draftPlan.iuc, 9)
+            selector.currentIndex = 1
+            compare(popup.draftPlan.iuc, 13)
+            for (const id of [9, 13]) {
+                const box = findChild(popup.contentItem, "transmitIuc" + id)
+                tryVerify(() => box.visible && box.enabled && box.height > 0)
+                waitForRendering(box)
+                mouseClick(box, box.indicator.x + box.indicator.width / 2, box.height / 2)
+                tryCompare(box, "checked", false)
+            }
+            compare(popup.checkedMask, 0)
+            verify(!findChild(popup.footer, "simulationApply").enabled)
+            verify(!findChild(popup.footer, "simulationPreview").enabled)
         }
         function test_downstream_grid_preview_cancel_apply_and_locked_inspection() {
             popup.direction = "downstream"
@@ -169,7 +196,7 @@ Pane {
             verify(!findChild(popup.footer,"simulationPreview").enabled)
             popup.state = Object.assign(configured(), {busy:true,progress:{status:"Paused"}})
             compare(popup.editor.amountInput.text,"1")
-            compare(popup.acceptedSummary(),"IUC 9 · 2048-QAM · 1 MiB")
+            compare(popup.acceptedSummary(),"IUC 9, IUC 13 · 1 MiB per IUC")
         }
     }
 }

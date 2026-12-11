@@ -49,6 +49,16 @@ def decoded_project(path: Path) -> ReviewRecord:
     return document
 
 
+def expected_selection(path: Path, iuc: int) -> ReviewRecord:
+    """Add the explicitly checked profile to the independently configured reference project."""
+    project = decoded_project(path)
+    project["contents"]["iuc_run_selection"] = {
+        "checked_mask": 1 << iuc, "payload_scope": "per_iuc",
+        "policy": project["contents"]["options"]["execution_policy"],
+    }
+    return project
+
+
 def verify_run(report: ReviewRecord, identity: ReviewRecord, original: ReviewRecord, reference: list[float | None]) -> ReviewRecord:
     """Compare native planning and measured receiver observations with the original standalone IUC fixture."""
     actual = {key: int(value) for key, value in report["execution"].items()}
@@ -182,7 +192,7 @@ def run(spacing: int, output: Path, binary: Path, history: bool = False) -> None
             require(len(receipt["pickers"]) == len(targets), "missing native file action")
             require(digest(project) == source_digest, "original project changed")
             # The original IUC 13 fixture independently specifies the entire selected, measured project.
-            expected = decoded_project(PROJECTS / f"{spacing}khz/iuc-13.merlin.json")
+            expected = expected_selection(PROJECTS / f"{spacing}khz/iuc-13.merlin.json", IUC_SERIES[-1])
             require(decoded_project(saved) == expected, "Save As changed project data beyond selection and assignment")
             receipt["saved_sha256"] = digest(saved)
             receipt["success"] = True

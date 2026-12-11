@@ -121,7 +121,7 @@ Timer {
                 advance("setupEdit")
             } else if (stage === "setupEdit" && setup.opened) {
                 const selector = Actions.popupItem(setup, "upstreamTransmitIuc")
-                Actions.select(selector, selector.indexOfValue(13))
+                Actions.onlyIuc(setup, 13)
                 Actions.enterPayload(controls.executionEditor, 512, "kib")
                 Actions.setupAction(controls,"simulationApply")
                 advance("setupAccepted")

@@ -84,13 +84,17 @@ Timer {
                 mainWindow.height = scenario.includes("minimum") ? mainWindow.minimumHeight : desktopHeight
                 theme.dark = !scenario.includes("light")
                 expect(host.selectDirection("upstream"), "Upstream selection refused")
-                if (fullWidth && scenario.includes("raw-input")) {
+                if (scenario === "checked-iuc-setup") {
+                    Actions.openSetup(mainWindow.runControls)
+                    stage = "checked-setup"
+                } else if (fullWidth && scenario.includes("raw-input")) {
                     expect(view.openSection("rxmer"), "RxMER block could not be opened")
                     stage = "input-block"
                 } else if (scenario.includes("disabled")) {
                     view.openSection("receiver")
                     stage = "receiver"
                 } else {
+                    if (!Actions.readyForScheduledIuc(mainWindow.runControls, state)) return
                     if (fullWidth) {
                         const controls = mainWindow.runControls
                         const start = Array.from(controls.children).find(item => item.objectName === "directionStart")
@@ -101,6 +105,15 @@ Timer {
                     }
                     stage = "run"
                 }
+            } else if (stage === "checked-setup" && mainWindow.runControls.setupPopup.opened) {
+                const setup = mainWindow.runControls.setupPopup
+                expect(setup.checkedChoices.length === setup.inventory.choices.filter(row => row.available).length, "Missing initial check")
+                const scope = Actions.popupItem(setup, "payloadScope")
+                Actions.select(scope, scope.find("Shared total"))
+                settled = Date.now()
+                stage = "setup-image"
+            } else if (stage === "setup-image" && Date.now() - settled > settleMs) {
+                capture({scenario:scenario, shared:mainWindow.runControls.setupPopup.sharedPayload})
             } else if (stage === "input-block" && view.sectionDialogs.rxmer.opened) {
                 expect(view.openCapture("rxmer"), "Original capture inspector could not be opened")
                 stage = "input-picker"

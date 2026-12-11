@@ -174,7 +174,8 @@ WorkbenchDialog {
             viewport: dialog.displayable ? dialog.snapshot.viewport || dialog.emptyViewport : dialog.emptyViewport
             zoomEnabled: dialog.actionsEnabled
             windowCatalog: (dialog.snapshot.choices || {}).window_catalog || ({})
-            adjustableRbw: dialog.actionsEnabled
+            adjustableRbw: true
+            rbwControlEnabled: dialog.actionsEnabled
             requestedRbwHz: (dialog.selection.spectrum_analyzer || {}).rbw_hz || defaultRbwHz
             requestedWindow: Math.max(0, windowKeys.indexOf((dialog.selection.spectrum_analyzer || {}).window || "hann"))
             Connections {

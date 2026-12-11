@@ -64,7 +64,7 @@ pub mod common {
     };
     #[cfg(feature = "native-input")]
     pub use pnm_input::project::{
-        CombinedProject, Project, ProjectCollectionInfo, ProjectDirection, ProjectError,
-        COMBINED_PROJECT_SCHEMA_VERSION,
+        CombinedProject, IucPayloadScope, IucRunSelection, Project, ProjectCollectionInfo,
+        ProjectDirection, ProjectError, COMBINED_PROJECT_SCHEMA_VERSION,
     };
 }

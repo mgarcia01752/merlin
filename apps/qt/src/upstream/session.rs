@@ -69,6 +69,7 @@ pub(crate) struct MeasuredInputInfo {
 
 /// Off-GUI admitted scientific session, carrying a backend-derived ownership charge.
 pub struct PreparedSession {
+    pub(crate) iuc_run_selection: Option<merlin::common::IucRunSelection>,
     pub(crate) spectrum_analyzer: merlin::upstream::SpectrumSettings,
     /// Accepted residual input presence for the canvas while the worker owns the session.
     pub(crate) uses_rxmer: bool,
@@ -83,6 +84,8 @@ pub struct PreparedSession {
 /// Not cloneable: Start consumes this report reservation. Dropping an unused or
 /// rejected preparation releases its target while keeping other owners charged.
 pub struct PreparedRun {
+    // A variant runs with its own scientific source while keeping the original admission identity.
+    variant_owner: Option<SharedSession>,
     key: SessionKey,
     owner: SharedSession,
     backend_limit: RetainedFootprint,
@@ -164,6 +167,7 @@ struct Active {
 /// transport and DTO owners need separate host charges. The canonical host already
 /// admits its fixed session, gate and accounting pointees.
 pub struct UpstreamController {
+    pub(crate) iuc_run_selection: Option<merlin::common::IucRunSelection>,
     pub(crate) spectrum_analyzer: merlin::upstream::SpectrumSettings,
     key: SessionKey,
     // Immutable admission route; available even while the scientific owner runs.
@@ -411,6 +415,7 @@ impl PreparedSession {
             measured_source,
         })));
         Ok(Self {
+            iuc_run_selection: None,
             spectrum_analyzer: Default::default(),
             uses_rxmer,
             transmit_iuc,
@@ -489,6 +494,7 @@ impl UpstreamController {
         }
         Ok(Self {
             key,
+            iuc_run_selection: prepared.iuc_run_selection,
             spectrum_analyzer: prepared.spectrum_analyzer,
             measured_input: prepared.measured_input,
             active: None,
@@ -593,11 +599,23 @@ impl UpstreamController {
             .reserve_resources(resources)
             .map_err(AdmissionError::Retention)?;
         Ok(PreparedRun {
+            variant_owner: None,
             key: self.key,
             owner: Arc::clone(&self.session),
             backend_limit,
             reservation,
         })
+    }
+
+    /// Reserves a separately admitted IUC run against the original controller identity.
+    pub(crate) fn prepare_variant(
+        &self,
+        session: PreparedSession,
+    ) -> Result<PreparedRun, AdmissionError> {
+        let variant = Self::new(self.key, session).map_err(AdmissionError::Controller)?;
+        let mut target = variant.prepare_run()?;
+        target.variant_owner = Some(std::mem::replace(&mut target.owner, self.session.clone()));
+        Ok(target)
     }
 
     /// Dispatches the existing public bounded run using its pre-reserved target.
@@ -655,10 +673,11 @@ impl UpstreamController {
                 let PreparedRun {
                     key: _,
                     owner,
+                    variant_owner,
                     backend_limit,
                     reservation,
                 } = prepared;
-                let mut session = RunningSession::take(owner)
+                let mut session = RunningSession::take(variant_owner.unwrap_or(owner))
                     .map_err(|error| RunFailure::admit(error, &budget))?;
                 let report = session
                     .simulation

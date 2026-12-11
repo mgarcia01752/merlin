@@ -18,6 +18,7 @@ mod grid_view;
 mod history;
 mod instrument_view;
 mod instruments;
+mod iuc_batch;
 mod measured_view;
 mod observation_policy;
 mod preparation;
@@ -92,6 +93,10 @@ pub(crate) struct Model {
     instrument_sequence: u64,
     project: project::Files,
     execution_plan: Option<(SessionKey, merlin::common::ExecutionPlan)>,
+    batch_policy: Option<merlin::common::ExecutionPolicy>,
+    checked_iucs: Option<iuc_batch::Selection>,
+    setup_selection: Option<iuc_batch::Selection>,
+    batch_queue: Option<iuc_batch::Queue>,
     setup: simulation_setup::Editor,
     rxmer_export: Option<configured_rxmer_export::Completion>,
 
@@ -143,6 +148,10 @@ impl Model {
             instrument_sequence: 0,
             project: project::Files::default(),
             execution_plan: None,
+            batch_policy: None,
+            checked_iucs: None,
+            setup_selection: None,
+            batch_queue: None,
             setup: Default::default(),
             rxmer_export: None,
             _fixed_guard: fixed_guard,
@@ -190,7 +199,12 @@ impl Model {
     /// Unit after staging; Poll reports eventual admission and scientific progress.
     /// # Errors
     /// Global Busy, stale/unconfigured or preparing states preserve previous results.
+    #[cfg(test)]
     pub(crate) fn start(&mut self) -> Result<(), String> {
+        self.start_job(None)
+    }
+
+    fn start_job(&mut self, job: Option<iuc_batch::Job>) -> Result<(), String> {
         if self.pending.is_some() || self.is_running() || self.application.active().is_some() {
             return Err("Another simulation or preparation is active.".into());
         }
@@ -200,7 +214,7 @@ impl Model {
         let Some(controller) = self.controller.take() else {
             return Err("Apply an upstream configuration before starting.".into());
         };
-        match Pending::run(controller, self.application.budget().clone()) {
+        match Pending::run(controller, self.application.budget().clone(), job) {
             Ok(pending) => self.pending = Some(pending),
             Err((controller, error)) => {
                 self.controller = Some(controller);
@@ -240,6 +254,7 @@ impl Model {
     /// # Errors
     /// Missing/stale ownership cannot cancel another direction or replacement session.
     pub(crate) fn stop(&mut self) -> Result<(), String> {
+        self.batch_queue = None;
         // A dispatched atomic Save may already have replaced its destination.
         // Never suppress that successful completion or claim it was cancelled.
         if matches!(self.pending.as_ref(), Some(Pending::ProjectSaved { .. })) {
@@ -270,6 +285,7 @@ impl Model {
         if let Some(prepared) = self.pending.as_ref().and_then(Pending::poll) {
             self.pending = None;
             if let Err(error) = self.adopt_prepared(prepared) {
+                self.batch_queue = None;
                 self.error = error;
             }
         }
@@ -321,7 +337,20 @@ impl Model {
                         }
                     }
                 }
-                let _ = self.application.finish(terminal.into_lease());
+                let completed = matches!(terminal.status(), WorkerStatus::Completed)
+                    && self.error.message().is_empty()
+                    && self.current()
+                    && self.report.as_ref().is_some_and(|(t, r)| {
+                        *t == terminal.token() && r.value().status == RunStatus::Completed
+                    });
+                let finished = self.application.finish(terminal.into_lease()).is_ok();
+                if completed && finished {
+                    if let Err(error) = self.next_checked() {
+                        self.error = self.admit_error(error);
+                    }
+                } else {
+                    self.batch_queue = None;
+                }
             }
             Some(Err(error)) => self.error = self.admit_error(format!("{error:?}")),
             _ => {}
@@ -587,6 +616,20 @@ impl Model {
     fn install_edited_session(&mut self, key: SessionKey, mut candidate: PreparedSession) {
         if let Some(current) = self.controller.as_ref() {
             candidate.spectrum_analyzer = current.spectrum_analyzer;
+            if candidate.iuc_run_selection.is_none() {
+                candidate.iuc_run_selection = current.iuc_run_selection.filter(|saved| {
+                    let selection = iuc_batch::Selection {
+                        mask: saved.checked_mask,
+                        scope: saved.payload_scope,
+                    };
+                    selection.mask & !candidate.transmit_iuc.available_mask() == 0
+                        && candidate.transmit_iuc.selected.is_some_and(|iuc| {
+                            selection.mask & (1 << iuc) != 0
+                                && selection.policy(iuc, saved.policy).ok()
+                                    == candidate.transmit_iuc.policy
+                        })
+                });
+            }
         }
         self.install_session(key, Some(candidate));
         self.report = None;
@@ -598,6 +641,13 @@ impl Model {
     }
 
     fn install_session(&mut self, key: SessionKey, session: Option<PreparedSession>) {
+        let saved = session.as_ref().and_then(|s| s.iuc_run_selection);
+        self.batch_policy = saved.map(|s| s.policy);
+        self.checked_iucs = saved.map(|s| iuc_batch::Selection {
+            mask: s.checked_mask,
+            scope: s.payload_scope,
+        });
+        self.batch_queue = None;
         self.wizard_state = Default::default();
         self.setup = Default::default();
         self.rxmer_export = None;

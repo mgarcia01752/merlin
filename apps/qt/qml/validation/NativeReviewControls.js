@@ -50,3 +50,30 @@ function setupAction(controls, name) {
 function openProgress(controls, upstream) {
     click(item(controls, "directionPlanProgress"), "Plan / Progress")
 }
+
+// Exercise the same checked subset an engineer uses to run a single-IUC comparison.
+function onlyIuc(setup, target) {
+    const choices = setup.inventory.choices
+    for (const row of choices) {
+        const button = popupItem(setup, "transmitIuc" + row.iuc)
+        if (row.available && button.checked !== (row.iuc === target)) {
+            button.toggle()
+            setup.checkIuc(row.iuc, button.checked)
+        }
+    }
+}
+
+// Single-profile scientific checkpoints explicitly select the fixture's scheduled IUC.
+function readyForScheduledIuc(controls, state) {
+    const inventory = state.transmit_iuc
+    const code = inventory.selected
+    if (controls.setupPopup.pending || state.busy) return false
+    if (inventory.checked_mask === (1 << code)) return !controls.setupPopup.visible
+    if (!controls.setupPopup.opened) {
+        if (!controls.setupPopup.visible) openSetup(controls)
+        return false
+    }
+    onlyIuc(controls.setupPopup, code)
+    setupAction(controls, "simulationApply")
+    return false
+}

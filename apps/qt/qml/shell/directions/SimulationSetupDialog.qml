@@ -33,12 +33,19 @@ WorkbenchDialog {
     readonly property bool readOnly: !configured || applicationBusy || !!state.application_busy
     readonly property var inventory: state.transmit_iuc
     readonly property bool pending: submittedPreview || submittedApply
-    readonly property var draftPlan: upstream ? preview.value : (preview.value?.[Math.max(0, profile.currentIndex)] ?? null)
+    readonly property var draftPlan: Array.isArray(preview.value) ? preview.value[Math.max(0, profile.currentIndex)] : preview.value
     readonly property alias editor: policyFields
-    readonly property bool didEdit: (upstream && selectedIuc !== inventory?.selected) || editor.edited
+    readonly property bool didEdit: (upstream && (checkedMask !== acceptedMask || sharedPayload !== (inventory?.payload_scope === "shared_total"))) || editor.edited
     property bool submittedPreview: false
     property bool submittedApply: false
-    property int selectedIuc: -1
+    readonly property int acceptedMask: inventory?.checked_mask ?? (inventory?.choices || []).reduce((mask, row) => row.available ? mask | (1 << row.iuc) : mask, 0)
+    property int checkedMask: 0
+    property bool sharedPayload: false
+    readonly property var checkedChoices: (inventory?.choices || []).filter(row => checkedMask & (1 << row.iuc))
+    function checkIuc(code, checked) {
+        checkedMask = checked ? checkedMask | (1 << code) : checkedMask & ~(1 << code)
+        preview.clear()
+    }
     property string origin: ""
     signal errorReported(string diagnostic)
     signal policyAccepted()
@@ -51,17 +58,17 @@ WorkbenchDialog {
         const policy = editor.snapshot.policy
         if (!configured) return upstream ? qsTr("Configure the upstream channel to choose a transmitting IUC.") : qsTr("Configure the downstream receiver to edit execution settings.")
         if (!policy || (upstream && !selected)) return title
-        const prefix = upstream ? selected.label + " · " : ""
+        const prefix = upstream ? (inventory.choices || []).filter(row => acceptedMask & (1 << row.iuc)).map(row => "IUC " + row.iuc).join(", ") + " · " : ""
         if (policy.mode === "allocation") return prefix + qsTr("Configured allocation")
         const amount = editor.displayAmount(policy.requested_bits)
-        return prefix + amount.text + " " + editor.unitField.textAt(amount.unit)
+        return prefix + amount.text + " " + editor.unitField.textAt(amount.unit) + (upstream ? inventory.payload_scope === "shared_total" ? qsTr(" total") : qsTr(" per IUC") : "")
     }
 
     function restoreFields() {
         editor.refresh()
         editor.loadAcceptedFields(editor.snapshot.policy)
-        selectedIuc = inventory?.selected ?? -1
-        iuc.currentIndex = (inventory?.choices ?? []).findIndex(choice => choice.iuc === selectedIuc)
+        checkedMask = acceptedMask
+        sharedPayload = inventory?.payload_scope === "shared_total"
         preview.clear()
     }
 
@@ -76,7 +83,7 @@ WorkbenchDialog {
     function submit(apply) {
         if (readOnly || pending || origin !== identity || !editor.presentationCoverage.textAdmitted) return
         const entry = JSON.stringify(editor.policyEntry())
-        const error = upstream ? backend.simulation_setup(selectedIuc, entry, apply, origin)
+        const error = upstream ? backend.checked_simulation_setup(checkedMask, sharedPayload, entry, apply, origin)
             : JSON.parse(backend.execution_setup(entry, apply)).error
         if (error) {
             preview.clear()
@@ -103,7 +110,7 @@ WorkbenchDialog {
             policyAccepted()
             close()
         } else if (!apply) {
-            const receipt = upstream ? result.plan : result.draft_plans
+            const receipt = upstream ? (result.iuc_plans?.length > 1 ? result.iuc_plans : result.plan) : result.draft_plans
             if (receipt && !preview.replace(receipt)) theme.presentationAdmissionRejected = true
         }
     }
@@ -111,7 +118,7 @@ WorkbenchDialog {
     onIdentityChanged: if (visible && origin !== identity && !submittedApply) reject()
     onReadOnlyChanged: if (visible && readOnly && !submittedApply) restoreFields()
     onOpened: {
-        const firstField = upstream && iuc.enabled ? iuc : editor.modeField
+        const firstField = upstream && iuc.enabled && choices.count ? choices.itemAt(0) : editor.modeField
         if (firstField.enabled) firstField.forceActiveFocus(Qt.TabFocusReason)
     }
     onAboutToHide: {
@@ -131,32 +138,36 @@ WorkbenchDialog {
             color: setup.theme.accent
             font.bold: true
         }
-        ComboBox {
+        Flow {
             id: iuc
-            visible: setup.upstream
             objectName: "upstreamTransmitIuc"
-            Accessible.name: qsTr("Transmit IUC")
-            Layout.fillWidth: true
-            textRole: "label"
-            valueRole: "iuc"
-            model: setup.inventory?.choices ?? []
+            visible: setup.upstream
             enabled: !setup.readOnly && !setup.pending && !!setup.inventory?.editable
-            displayText: currentIndex >= 0 ? currentText : qsTr("No configured profile")
-            delegate: ItemDelegate {
-                required property var modelData
-                required property int index
-                width: iuc.popup.width
-                text: modelData.label
-                enabled: modelData.available
-                highlighted: iuc.highlightedIndex === index
-            }
-            onActivated: function(index) {
-                const row = model[index]
-                if (enabled && row?.available) {
-                    setup.selectedIuc = row.iuc
-                    preview.clear()
+            Layout.fillWidth: true
+            Repeater {
+                id: choices
+                model: setup.inventory?.choices || []
+                CheckBox {
+                    required property var modelData
+                    objectName: "transmitIuc" + modelData.iuc
+                    text: modelData.label
+                    enabled: modelData.available
+                    checked: !!(setup.checkedMask & (1 << modelData.iuc))
+                    onToggled: setup.checkIuc(modelData.iuc, checked)
                 }
-                currentIndex = model.findIndex(choice => choice.iuc === setup.selectedIuc)
+            }
+        }
+        ConfigurationRow {
+            visible: setup.upstream && setup.editor.modeField.currentIndex !== 0
+            Layout.fillWidth: true
+            theme: setup.theme
+            parameter: qsTr("Payload amount")
+            ComboBox {
+                objectName: "payloadScope"
+                model: [qsTr("Per checked IUC"), qsTr("Shared total")]
+                currentIndex: setup.sharedPayload ? 1 : 0
+                enabled: !setup.readOnly && !setup.pending && setup.checkedChoices.length > 1
+                onActivated: index => { setup.sharedPayload = index === 1; preview.clear() }
             }
         }
         Label {
@@ -200,11 +211,12 @@ WorkbenchDialog {
         }
         ComboBox {
             id: profile
-            visible: !setup.upstream && count > 1
+            objectName: "setupPreviewProfile"
+            visible: count > 1
             Accessible.name: qsTr("Preview profile")
-            model: setup.upstream ? [] : setup.previewOwner.value || []
-            textRole: "profile_id"
-            displayText: qsTr("Profile %1").arg(currentText)
+            model: Array.isArray(setup.previewOwner.value) ? setup.previewOwner.value : []
+            textRole: setup.upstream ? "iuc" : "profile_id"
+            displayText: setup.upstream ? qsTr("IUC %1").arg(currentText) : qsTr("Profile %1").arg(currentText)
         }
         Label {
             visible: !!setup.draftPlan
@@ -215,7 +227,7 @@ WorkbenchDialog {
                 ? qsTr("Profile %1 · %2 payload placement symbols · %3 codewords\nCapacity %4 bits · Payload placement %5 ns")
                     .arg(setup.draftPlan.profile_id).arg(setup.draftPlan.symbols).arg(setup.draftPlan.codewords)
                     .arg(setup.draftPlan.capacity_bits).arg(setup.draftPlan.duration_ns)
-                : qsTr("%1 grants · %2 frames · %3 symbols · %4 codewords\nCapacity %5 bits · Physical duration %6 ns")
+                : qsTr("%1 grants · %2 frames · %3 symbols · %4 codewords\nCapacity %5 bits · Physical duration %6 ns").concat(setup.draftPlan.policy?.requested_bits ? qsTr(" · Requested %1 bits").arg(setup.draftPlan.policy?.requested_bits) : "")
                 .arg(setup.draftPlan.grants).arg(setup.draftPlan.frames).arg(setup.draftPlan.symbols)
                 .arg(setup.draftPlan.codewords).arg(setup.draftPlan.capacity_bits).arg(setup.draftPlan.duration_ns)
         }
@@ -225,14 +237,14 @@ WorkbenchDialog {
         applyObjectName: "simulationApply"
         cancelObjectName: "simulationSetupCancel"
         cancelText: setup.readOnly ? qsTr("Close") : qsTr("Cancel")
-        applyEnabled: !setup.readOnly && !setup.pending && setup.didEdit
+        applyEnabled: !setup.readOnly && !setup.pending && (!setup.upstream || setup.checkedMask !== 0) && setup.didEdit
         onApplied: setup.submit(true)
         onCancelled: setup.reject()
         WorkbenchActionButton {
             theme: setup.theme
             objectName: "simulationPreview"
             text: qsTr("Preview")
-            enabled: !setup.readOnly && !setup.pending
+            enabled: !setup.readOnly && !setup.pending && (!setup.upstream || setup.checkedMask !== 0)
             onClicked: setup.submit(false)
         }
     }

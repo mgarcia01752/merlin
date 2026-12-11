@@ -140,6 +140,26 @@ Pane {
             popup.carrierPlot.traceCarriers(strokes, [null, Infinity, NaN], center, edge, ordinate)
             compare(path, [])
         }
+        function test_scheduled_loading_steps_and_gaps() {
+            const path = []
+            const strokes = {
+                moveTo: (x, y) => path.push(["move", x, y]),
+                lineTo: (x, y) => path.push(["line", x, y])
+            }
+            const spans = [
+                {first:40, last:43, allocation:"allocated", loading:8},
+                {first:44, last:45, allocation:"allocated", loading:4},
+                {first:46, last:47, allocation:"zero_loaded", loading:null},
+                {first:48, last:48, allocation:"excluded", loading:null},
+                {first:49, last:49, allocation:"unused", loading:null},
+                {first:50, last:50, allocation:"unallocated", loading:null},
+                {first:51, last:51, allocation:"allocated", loading:8}
+            ]
+            popup.carrierPlot.traceLoading(strokes, spans, 40, i => i, bits => bits)
+            compare(path, [["move", 0, 8], ["line", 4, 8], ["line", 4, 4],
+                           ["line", 6, 4], ["line", 6, 0], ["line", 8, 0],
+                           ["move", 11, 8], ["line", 12, 8]])
+        }
         function test_context_and_original_carrier_inspection() {
             compare(popup.outcome, "Partial · Cancelled")
             compare(popup.ratio(popup.verification.ber), "N/A")

@@ -1084,8 +1084,8 @@ implementation. None earned graphical acceptance.
   Dependencies: IUC-PERF-NAV.
   Implementation: [instrument dialog](../../apps/qt/qml/upstream/UpstreamIucPerformanceDialog.qml), [carrier plot](../../apps/qt/qml/upstream/IucPerformancePlot.qml).
   Tests: [receiver navigation and presentation](../../apps/qt/tests/upstream/tst_iuc_performance.qml).
-  Acceptance: Verify carrier inspection, available configured references, distinct FEC and source outcomes, both themes and minimum window.
-  Evidence: [validation](features/profile-performance/iuc-validation.md#view).
+  Acceptance: Verify the single-run IUC step line against original carrier spans, including modulation transitions, zero loading and allocation gaps. Verify carrier inspection, available configured references, distinct FEC and source outcomes, both themes and minimum window.
+  Evidence: [validation](features/profile-performance/iuc-validation.md#view), [scheduled IUC loading line](features/profile-performance/iuc-validation.md#scheduled-iuc-loading-line).
 
 <a id="task-iuc-perf-accept"></a>
 - [x] **IUC-PERF-ACCEPT** Validate IUC Performance with real receiver runs.
@@ -1331,9 +1331,9 @@ implementation. None earned graphical acceptance.
   Dependencies: [WB-SPECTRUM-SCALE-01](#task-wb-spectrum-scale-01).
   Implementation: [owner map and current behavior](features/transmitter-spectrum/design.md#shared-hann-rbw).
   Tests: [downstream PSD](../../crates/ofdm/tests/waveform_spectrum.rs), [upstream retained PSD](../../crates/ofdma/src/instruments/spectrum.rs), [shared plot](../../apps/qt/tests/tst_spectrum_plot.qml), [planned API and desktop cases](features/transmitter-spectrum/design.md#shared-hann-rbw).
-  Acceptance: Exercise the default and another supported RBW on both sample clocks and PHY numerologies. Compare achieved bandwidth, tone and integrated power against independent vectors. Verify tap identity, error handling, existing API compatibility and both rendered Details dialogs. Check window selection and power normalization for each supported taper. Verify footer order, popup dismissal and absence of inline acquisition metadata.
+  Acceptance: Exercise the main-panel RBW selector with Details closed and an insufficient recording. Exercise the default and another supported RBW on both sample clocks and PHY numerologies. Compare achieved bandwidth, tone and integrated power against independent vectors. Verify tap identity, error handling, existing API compatibility and both rendered Details dialogs. Check window selection and power normalization for each supported taper. Verify footer order, popup dismissal and absence of inline acquisition metadata.
   Revision: 2026-12-10. Verify labelled calibration and acquisition grids.
-  Evidence: [details grid](features/transmitter-spectrum/validation.md#spectrum-details-grid), [Acceptance cases and pending execution](features/transmitter-spectrum/design.md#shared-hann-rbw) (planning record). [Native DSP, Python and desktop acquisition results](features/transmitter-spectrum/validation.md#workbench-spectrum-acquisition).
+  Evidence: [main-panel RBW](features/transmitter-spectrum/validation.md#main-panel-rbw), [details grid](features/transmitter-spectrum/validation.md#spectrum-details-grid), [Acceptance cases and pending execution](features/transmitter-spectrum/design.md#shared-hann-rbw) (planning record). [Native DSP, Python and desktop acquisition results](features/transmitter-spectrum/validation.md#workbench-spectrum-acquisition).
 
 <a id="task-wb-spectrum-scale-01"></a>
 - [x] **WB-SPECTRUM-SCALE-01** Select linear or simulator-referenced dBmV spectrum density.
@@ -1365,6 +1365,17 @@ implementation. None earned graphical acceptance.
   Tests: [native transactions](../../apps/qt/src/upstream/workbench/simulation_setup_tests.rs), [shell controls](../../apps/qt/tests/shell/tst_shell_host.qml), [setup keyboard and draft](../../apps/qt/tests/shell/tst_upstream_simulation_setup.qml), [native desktop review](../../apps/qt/tests/simulation_setup_review.py).
   Acceptance: Verify empty-start disablement, enablement on admitted configurations and new workbenches, joint Preview/Cancel/Apply, invalid input, busy and paused inspection, live progress, receiver identity and Save As/Open at both full-width numerologies. Inspect native compact/light and desktop/dark rendering with keyboard navigation.
   Evidence: [Joint draft, lifecycle, project and native UI acceptance](features/simulation-control/validation.md#upstream-simulation-setup). User implementation review remains open.
+
+<a id="task-wb-us-iuc-batch-01"></a>
+- [x] **WB-US-IUC-BATCH-01** Run the checked upstream IUCs in order.
+  Requirements: [REQ-WB-US-IUC-BATCH-01](../requirements.md#req-wb-us-iuc-batch-01).
+  Architecture: [Upstream Simulation Setup](../architecture.md#upstream-simulation-setup).
+  Dependencies: [WB-US-CONTROLS-01](#task-wb-us-controls-01).
+  Implementation: [bounded run queue](../../apps/qt/src/upstream/workbench/iuc_batch.rs), [setup transaction](../../apps/qt/src/upstream/workbench/simulation_setup.rs), [project metadata](../../crates/pnm-input/src/project/upstream.rs), [checkboxes](../../apps/qt/qml/shell/directions/SimulationSetupDialog.qml).
+  Tests: [native runs](../../apps/qt/src/upstream/workbench/simulation_setup_tests.rs), [Qt controls](../../apps/qt/tests/shell/tst_upstream_simulation_setup.qml).
+  Acceptance: Verify default selection, subset, both payload scopes, exact odd-bit division, receiver history, cancellation and project restoration.
+  Evidence: [checked upstream IUCs](features/simulation-control/validation.md#checked-upstream-iucs).
+
 
 <a id="task-wb-us-iuc-select-01"></a>
 - [ ] **WB-US-IUC-SELECT-01** Select one advertised IUC directly on the upstream workbench.
