@@ -334,8 +334,6 @@ dependencies = [
 [[package]]
 name = "cxx-qt-build"
 version = "0.7.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "23a7884708e645dc34a2c475bd8c505a2ffeb7c9cb0843f5c580c002c939ea30"
 dependencies = [
  "cc",
  "codespan-reporting 0.11.1",

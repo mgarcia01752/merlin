@@ -258,3 +258,23 @@ On December 6, 2026, at revision `d53cf377`, Windows and preflight started at
 The warm job took 7m 31s less. These branch runs exercised the native build,
 picker, Clippy, Rust and QML checks. MSI packaging and publication retain their
 existing tag gates. Timing a complete release requires a new release tag.
+
+## Windows build and QML diagnostics
+
+[UI-MSI-04](../../checklist.md#task-ui-msi-04) · [Windows delivery](../../../architecture.md#ui-msi-01-windows-desktop-delivery).
+The [v0.8.4 Windows job](https://github.com/mgarcia01752/merlin/actions/runs/48722146093/job/149771001615)
+passed 724 Rust tests and failed on the Workbench Profiles tab. It also recorded
+MSVC LNK4044 for the duplicate GNU archive flag, four Qt focus warnings, and an
+upload warning for an MSI report after packaging was skipped.
+
+The lifecycle test dismisses each file feedback dialog before opening another
+modal, waits for the tab layout and uses keyboard activation to exercise the real
+Profiles tab. It still verifies Apply, Cancel and the accepted profile IDs.
+Contextual help releases keyboard focus when its diagnostic clears. The Windows
+job uploads QML diagnostics on failure and requires the MSI report after its
+producer succeeds.
+
+Executed: `qmltestrunner -input apps/qt/tests/tst_workbench.qml Workbench::test_workbench_configuration_lifecycle_and_profile_selection Workbench::test_receiver_retained_filters_response_soft_and_fec_navigation` — exit 0 — both interaction tests passed on Qt 6.8.3 offscreen without the earlier focus warnings.
+Executed: `qmltestrunner -input apps/qt/tests/shell/tst_shell_host.qml DirectionShellHost::test_admitted_contextual_status_keeps_keyboard_help_and_activity` — exit 0 — keyboard FAQ activation and focus removal passed.
+Executed: `python -m unittest discover -s tools/packaging -p 'test_*.py'` — exit 0 — 27 packaging checks passed. The seven source-verification tests passed and the locked Windows-target Cargo graph resolves the reviewed CXX-Qt build helper.
+Executed: `qmltestrunner -input apps/qt/tests` — exit 0 — all 642 cases passed with Fusion and software rendering on Linux offscreen, with zero QML warnings. The workflow passed actionlint using the existing Ubuntu 26.04 label exception. Native MSVC validation of the local change requires a run at the corrected revision.

@@ -26,8 +26,15 @@ Label {
     textFormat: Text.PlainText
     wrapMode: Text.WordWrap
     color: hasHelp ? theme.statusAttention : theme.muted
-    focusPolicy: hasHelp ? Qt.TabFocus : Qt.NoFocus
-    activeFocusOnTab: hasHelp
+    // Release focus before removing the link from the keyboard tab chain.
+    function updateHelpFocus() {
+        if (!hasHelp && activeFocus) {
+            focus = false
+        }
+        focusPolicy = hasHelp ? Qt.TabFocus : Qt.NoFocus
+    }
+    focusPolicy: Qt.NoFocus
+    onHasHelpChanged: updateHelpFocus()
     font.underline: hasHelp && (hover.containsMouse || activeFocus)
     Accessible.role: hasHelp ? Accessible.Link : Accessible.StaticText
     Accessible.name: text

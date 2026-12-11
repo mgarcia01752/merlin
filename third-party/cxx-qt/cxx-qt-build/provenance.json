@@ -1,0 +1,67 @@
+{
+  "upstream_project": "CXX-Qt",
+  "repository": "https://github.com/KDAB/cxx-qt",
+  "package": "cxx-qt-build",
+  "version": "0.7.3",
+  "revision": "72c2c93026501436d9a2e17a64a9a1dce31abd0e",
+  "crate_sha256": "23a7884708e645dc34a2c475bd8c505a2ffeb7c9cb0843f5c580c002c939ea30",
+  "import_date": "2026-12-11",
+  "license": "MIT OR Apache-2.0",
+  "copyright": "Klar\u00e4lvdalens Datakonsult AB and contributors as credited in the source files.",
+  "purpose": "Generate native Rust/Qt bridges and register the Workbench QML module at build time.",
+  "compatibility": "Matches the desktop CXX-Qt 0.7.3 dependency family and Qt 6.8.3.",
+  "modifications": [
+    "Skip the redundant GNU-style archive linker argument for MSVC targets in src/lib.rs. cc::Build continues to link the archive."
+  ],
+  "update_procedure": "Follow the component README when changing the desktop CXX-Qt version.",
+  "files": [
+    {
+      "path": "Cargo.toml",
+      "sha256": "80113f9668c9452741fea5bdb1751d4466a200e6f0aad04ecf20103e9708f126"
+    },
+    {
+      "path": "src/cfg_evaluator.rs",
+      "sha256": "46888419ef853c44fd07a31358f9d1bba9ef0256809858092900f1e6449cc88b"
+    },
+    {
+      "path": "src/dependencies.rs",
+      "sha256": "68367e7eeb15ad23e113966e99239fc181eec29f7162df65f4cf49dae825ddb5"
+    },
+    {
+      "path": "src/diagnostics.rs",
+      "sha256": "8cdc883ccd5b85f0fba1a9e323c4e31a511b3c3b29940d6a812ba3b4507edc92"
+    },
+    {
+      "path": "src/dir.rs",
+      "sha256": "d631851edd0d1b1eed1254b03dddf40d7fbc500942bed0ffb93c46c57c8acf2c"
+    },
+    {
+      "path": "src/lib.rs",
+      "sha256": "0ed38717e51c51f1efa077430ccf94224b89e226e9e48b327de6b4cf8f24214b",
+      "upstream_sha256": "c548fe92dd60a60538e13179c5f73e3456384be44a35f63bb3915e3eebfebaf0"
+    },
+    {
+      "path": "src/opts.rs",
+      "sha256": "c43cd7704a304698408d7759aa3a1424e77dfc00a3ae2f14233f848cc1031c93"
+    },
+    {
+      "path": "src/qml_modules.rs",
+      "sha256": "196b033c8be9c19dce8fdaf06633d2f0e81e1ac2553f7540bbc62feb2a2f0112"
+    },
+    {
+      "path": "src/std_types_qt5.cpp",
+      "sha256": "98708a55781f6f55553a3f08862034d59f90f9f5b00323748662f1b59208606b"
+    },
+    {
+      "path": "LICENSE-MIT.txt",
+      "sha256": "b85dcd3e453d05982552c52b5fc9e0bdd6d23c6f8e844b984a88af32570b0cc0"
+    },
+    {
+      "path": "LICENSE-APACHE.txt",
+      "sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff"
+    }
+  ],
+  "local_files": [
+    "README.md"
+  ]
+}

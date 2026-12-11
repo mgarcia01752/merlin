@@ -7,6 +7,7 @@ version, file hashes and local adaptations.
 | Upstream project | Component | Used by MERLIN for | License and provenance |
 | --- | --- | --- | --- |
 | [RAVEN](https://github.com/PyPNMApps/raven) | [PNM](raven/pnm/README.md) | Parsing measurement files and compiling QAM decision boundaries | [Apache-2.0](raven/pnm/LICENSES/Apache-2.0.txt) · [NOTICE](raven/pnm/NOTICE) · [Pinned source and version](raven/pnm/provenance.json) |
+| [CXX-Qt](https://github.com/KDAB/cxx-qt) | [cxx-qt-build](cxx-qt/cxx-qt-build/README.md) | Native Workbench build and QML registration | [Licenses, revision and adaptations](cxx-qt/cxx-qt-build/provenance.json) |
 
 ## Adding or migrating a component
 

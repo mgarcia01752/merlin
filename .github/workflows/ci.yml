@@ -277,12 +277,12 @@ jobs:
       - name: Validate adapter, QML and native UI build
         run: ./scripts/windows/qt-desktop.ps1 check
       - name: Retain Windows QML diagnostics
-        if: always()
+        if: success() || hashFiles('dist/windows-qml-logs/**') != ''
         uses: actions/upload-artifact@v6
         with:
           name: merlin-windows-qml-evidence
           path: dist/windows-qml-logs/
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
       - name: Configure WiX 3.14.1
         if: env.TEST_WINDOWS_MSI == 'true'
@@ -305,15 +305,16 @@ jobs:
           path: local/release-sources
           key: qt-notices-windows-${{ hashFiles('tools/development/qt_sdk.py', 'tools/packaging/qt_notices.py') }}
       - name: Build and package Windows desktop MSI
+        id: package-msi
         if: env.TEST_WINDOWS_MSI == 'true'
         run: ./scripts/windows/qt-desktop.ps1 package
       - name: Retain Windows packaging report
-        if: always() && env.TEST_WINDOWS_MSI == 'true'
+        if: steps.package-msi.outcome == 'success'
         uses: actions/upload-artifact@v6
         with:
           name: merlin-windows-packaging-evidence
           path: dist/windows-desktop-report.json
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
       - uses: actions/upload-artifact@v6
         if: env.TEST_WINDOWS_MSI == 'true'

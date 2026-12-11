@@ -3799,7 +3799,7 @@ validation are complete; the user guide includes the current dark capture.
   Implementation: [Windows Qt runner](../../scripts/windows/qt-desktop.ps1).
   Tests: [font discovery](../../apps/qt/tests/tst_workbench.qml), [notch geometry](../../apps/qt/tests/tst_rxmer_designer.qml), [spectrum labels](../../apps/qt/tests/tst_spectrum_plot.qml) and [capture footer](../../apps/qt/tests/upstream/tst_upstream_captures.qml).
   Acceptance: Discover an installed font in the test process, retain failure diagnostics and exercise the original layout assertions.
-  Evidence: [offscreen font discovery](features/windows-desktop/validation.md#offscreen-font-discovery).
+  Evidence: [offscreen font discovery](features/windows-desktop/validation.md#offscreen-font-discovery) and [Windows build and QML diagnostics](features/windows-desktop/validation.md#windows-build-and-qml-diagnostics).
 
 
 <a id="task-ui-msi-05"></a>

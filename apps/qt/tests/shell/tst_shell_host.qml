@@ -517,6 +517,8 @@ Item {
                 identity:metadata.downstreamIdentity}])
             controls.diagnostic=null
             tryCompare(progress,"hasHelp",false)
+            compare(progress.activeFocus, false)
+            compare(progress.activeFocusOnTab, false)
             compare(progress.activityTooltip,"Original progress age")
         }
     }

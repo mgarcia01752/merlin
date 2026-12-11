@@ -4887,7 +4887,7 @@ change only the view, and capture/recipe edits retain zoom. See the
 
 ### UI-MSI-01: Windows desktop delivery
 
-The [UI-MSI-04](requirements.md#ds-ui-msi-04) offscreen QML runner reads installed Windows fonts for layout and plotting checks. Font discovery is verified inside the rendering process.
+The [UI-MSI-04](requirements.md#ds-ui-msi-04) offscreen QML runner reads installed Windows fonts for layout and plotting checks. Font discovery is verified inside the rendering process. The Qt workspace links the generated bridge archive through Cargo on MSVC. The [pinned build helper](../third-party/cxx-qt/cxx-qt-build/README.md) preserves GNU archive ordering on Linux. The packaging report is a required output of successful Windows packaging.
 
 Windows x64 adds a Qt desktop MSI alongside the Ubuntu desktop and Linux CLI.
 For release tags and explicit pre-release MSI reviews, the Windows build job

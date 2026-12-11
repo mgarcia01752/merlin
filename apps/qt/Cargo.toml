@@ -33,3 +33,6 @@ cc = "=1.11.1"
 cxx-gen = "=0.7.195"
 cxx-qt-build = "=0.7.3"
 qt-build-utils = "=0.7.3"
+
+[patch.crates-io]
+cxx-qt-build = { path = "../../third-party/cxx-qt/cxx-qt-build" }
