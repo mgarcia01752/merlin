@@ -10,6 +10,7 @@ use serde_json::{json, Value};
 
 /// Single-byte graphical category. Each byte indexes one original physical bin.
 const EXCLUDED: u8 = b'X';
+const GUARD: u8 = b'G';
 const UNUSED: u8 = b'U';
 const ZERO: u8 = b'Z';
 const PILOT: u8 = b'P';
@@ -29,6 +30,7 @@ fn legend() -> Value {
     for (mark, name) in [
         (EXCLUDED, "Excluded"),
         (UNUSED, "Unused"),
+        (GUARD, "Fixed guard"),
         (ZERO, "Zero loaded"),
         (PILOT, "Continuous pilot"),
         (PLC, "PLC"),
@@ -111,9 +113,28 @@ pub(crate) fn upstream(simulation: &Simulation, envelope: &str) -> Value {
     {
         return json!({"diagnostic":"The source and CMTS have different CM identities or carrier grids. Select a matching configuration."});
     }
+    // UCD guard and exclusion roles are shared by all advertised IUCs.
+    let inspection = simulation
+        .inspect_profile(us.selected_profile().iuc())
+        .and_then(|profile| profile.to_json())
+        .ok()
+        .and_then(|text| serde_json::from_str::<Value>(&text).ok());
+    let Some(spans) = inspection
+        .as_ref()
+        .and_then(|report| report["spans"].as_array())
+    else {
+        return json!({"diagnostic":"CMTS carrier roles are unavailable. Check the accepted configuration."});
+    };
     let mut mask = vec![UNUSED; mode.fft_len()];
-    for &bin in us.excluded() {
-        mask[bin] = EXCLUDED;
+    for span in spans {
+        let role = match span["role"].as_str() {
+            Some("fixed_guard") => GUARD,
+            Some("excluded") => EXCLUDED,
+            _ => continue,
+        };
+        if let (Some(first), Some(last)) = (span["first"].as_u64(), span["last"].as_u64()) {
+            mask[first as usize..=last as usize].fill(role);
+        }
     }
     let mut categories = legend();
     let mut rows = Vec::new();
@@ -123,13 +144,38 @@ pub(crate) fn upstream(simulation: &Simulation, envelope: &str) -> Value {
             for mark in
                 &mut marks[slot.first_carrier..slot.first_carrier + mode.carriers_per_minislot()]
             {
-                if *mark != EXCLUDED {
+                if *mark == UNUSED {
                     *mark = loading(slot.loading);
                 }
             }
         }
         rows.push(row(profile.iuc(), marks, &mut categories));
     }
-    json!({"profiles":rows,"selected":us.selected_profile().iuc(),"categories":categories,
+    let first = request["first_active_subcarrier"].as_u64();
+    let values = &request["values"];
+    let count = values["count"].as_u64().or_else(|| {
+        values["readings_db"]
+            .as_array()
+            .map(|values| values.len() as u64)
+    });
+    let coverage = first
+        .zip(count)
+        .and_then(|(first, count)| first.checked_add(count).map(|end| first..end));
+    let covered = |bin: &usize| {
+        coverage
+            .as_ref()
+            .is_some_and(|span| span.contains(&(*bin as u64)))
+    };
+    let mut eligible = mask
+        .iter()
+        .enumerate()
+        .filter_map(|(bin, role)| (*role == UNUSED).then_some(bin));
+    let partial = coverage.is_some() && eligible.any(|bin| !covered(&bin));
+    let coverage_note = if partial {
+        "Partial RxMER coverage of the configured channel."
+    } else {
+        ""
+    };
+    json!({"coverage_note":coverage_note,"profiles":rows,"selected":us.selected_profile().iuc(),"categories":categories,
         "first_bin":0,"origin_hz":origin,"spacing_hz":mode.spacing_hz()})
 }

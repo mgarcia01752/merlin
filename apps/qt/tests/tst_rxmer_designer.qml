@@ -8,6 +8,7 @@ import QtQuick.Layouts
 import QtTest
 import "fixtures"
 import "../qml/shared/theme"
+import "../qml/shared/instruments/LoadingOverlay.js" as Loading
 import "../qml/downstream/measurements"
 Pane {
     id:window;width:1240;height:820;visible:true
@@ -64,13 +65,31 @@ Pane {
             verify(controls.selected(1))
             verify(!controls.selected(3))
             const initial = dialog.document()
-            controls.toggle(3, true)
+            const third = findChild(controls, "loadingOverlayCheck3")
+            verify(third)
+            mouseClick(third)
+            tryVerify(() => controls.selected(3))
             verify(controls.selected(3))
             compare(dialog.document(), initial)
             dialog.close()
             verify(dialog.openChecked())
             verify(controls.selected(3))
             controls.toggle(3, false)
+        }
+        function test_overlay_inspection_joins_exact_physical_centers_and_breaks_at_holes() {
+            const inventory = {origin_hz:400000000, first_bin:10, spacing_hz:50000,
+                categories:{g:{bits:6,label:"64-QAM"},X:{label:"Excluded"},Z:{label:"Zero loaded"}}}
+            const controls = {inventory:inventory,profiles:[{id:3,bins:"gXZg"}],prefix:"Profile",
+                selected:id=>id===3}
+            const view = {count:5,first_bin:10,first_hz:400500000,spacing_hz:50000,
+                original_db:[41,null,35,30,null],designed_db:[40,null,36,29,null]}
+            verify(Loading.inspect(view,controls,0).includes("400.5000 MHz · Original 41.00 dB · Designed 40.00 dB · Profile 3 64-QAM"))
+            verify(Loading.inspect(view,controls,1).includes("Original unavailable · Designed unavailable · Profile 3 Excluded"))
+            verify(Loading.inspect(view,controls,2).endsWith("Profile 3 Zero loaded"))
+            verify(Loading.inspect(view,controls,3).includes("400.6500 MHz"))
+            verify(Loading.inspect(view,controls,4).endsWith("Outside coverage"))
+            verify(!Loading.aligned(Object.assign({},view,{first_hz:401000000}),inventory))
+            verify(!Loading.aligned(Object.assign({},view,{spacing_hz:25000}),inventory))
         }
         function test_retained_edit_text_preserves_exact_json_numeric_errors() {
             // Independent invalid-input anchors; these must reach Rust as the same

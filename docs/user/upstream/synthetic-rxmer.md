@@ -199,3 +199,17 @@ refused. A failed write can leave a new incomplete folder; success appears only
 after both files are written. Closing the editor does not delete written files.
 Workbench Save retains applied materialized values for Rust/Python use; save the
 exported sidecar separately to preserve the editing recipe and CMTS file metadata.
+
+### Inspect IUC modulation while editing RxMER
+
+Under **OFDMA IUC Profiles**, check one or more advertised IUCs to show their
+configured modulation before a simulation. The scheduled IUC is checked on
+first use. Checking another IUC leaves assignment, scheduling and the draft
+unchanged. Use **Full Span** or zoom to compare default loading and minislot
+overrides. Gaps indicate physical resources without payload modulation. Hover
+over a carrier to distinguish excluded, unused and zero-loaded resources.
+
+Use the separate RxMER and modulation axes. **Original RxMER** and **Designed
+RxMER** independently control the loaded-source and edited traces. Original
+measurement bytes and metadata are preserved. A standalone design remains
+editable without a CMTS profile overlay.

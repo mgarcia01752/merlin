@@ -179,6 +179,17 @@ Timer {
                 if (controls.profiles.length < 2) { fail("Expected multiple configured profiles"); return }
                 for (const row of controls.profiles) controls.toggle(row.id, true)
             }
+            if (downstream && scenario.includes("-skip-zoom-")) {
+                // Find the first actual adjacent loading transition in the selected profile.
+                const inventory = controls.inventory
+                const bins = controls.profiles.find(row => row.id === inventory.selected).bins
+                const first = Array.from(bins).findIndex((mark, index) => index > 0
+                    && inventory.categories[mark]?.bits && inventory.categories[bins[index-1]]?.bits
+                    && mark !== bins[index-1])
+                if (first < 0) { fail("No mixed loading transition found"); return }
+                const reviewCarrierCount = 20
+                popup.setWindow(Math.max(0, first - Math.floor(reviewCarrierCount/2)), reviewCarrierCount)
+            }
             const selected = controls.profiles.filter(row => controls.selected(row.id)).map(row => row.id)
             if (!selected.length && !scenario.includes("-standalone-")) { fail("No configured overlay visible"); return }
             console.info("Designer overlay review", JSON.stringify({selected:selected, advertised:controls.profiles.length,

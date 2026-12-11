@@ -620,14 +620,15 @@ WorkbenchDialog {
             ColumnLayout {
                 Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumWidth: 0
                 spacing: dialog.fieldSpacing
+                LoadingOverlayControls {
+                    id: overlayControls; theme: dialog.theme; Layout.fillWidth: true
+                    heading: "OFDMA IUC Profiles"; prefix: "IUC"
+                    inventory: dialog.currentDraft ? dialog.draft.options?.loading_overlay : null
+                    imported: dialog.loadedSource
+                }
                 RowLayout {
                     Layout.fillWidth: true
-                    Label {
-                        objectName: "usDesignerLegend"
-                        Layout.fillWidth: true; wrapMode: Text.WordWrap
-                        color: dialog.theme.accent
-                        text: dialog.loadedSource ? "Loaded input ┄   Designed ━" : "Baseline ┄   Designed ━"
-                    }
+                    Item { Layout.fillWidth: true }
                     WorkbenchActionButton {
                         objectName: "usDesignerFullSpan"; theme: dialog.theme
                         text: "Full Span"; enabled: !!dialog.visiblePlot && !dialog.busy
@@ -635,7 +636,7 @@ WorkbenchDialog {
                     }
                 }
                 MeasurementPlot {
-                    objectName: "usDesignerPlot"
+                    objectName: "usDesignerPlot"; overlay: overlayControls
                     Layout.minimumWidth: 0; Layout.fillWidth: true; Layout.fillHeight: true
                     Layout.preferredHeight: dialog.plotHeight
                     theme: dialog.theme

@@ -70,6 +70,7 @@ ColumnLayout {
                 ctx.fillStyle = chart.theme.muted; ctx.textAlign = "left"
                 ctx.fillText(band.label, Math.min(left + band.first * width + 3, left + width - 25), top + 12)
             }
+            Loading.draw(ctx, chart.viewport, chart.overlay, chart.modulationLevels, left, top, width, height)
             // Both curves use Rust's shared axis; the original is a dashed muted trace.
             ctx.strokeStyle = chart.theme.muted; ctx.lineWidth = 1; ctx.setLineDash([4,4])
             let comparisonPrevious = null
@@ -99,7 +100,6 @@ ColumnLayout {
                 ctx.fillStyle = chart.pointColor(point); ctx.fillRect(x - marker / 2, y - marker / 2, marker, marker)
                 previous = point
             }
-            Loading.draw(ctx, chart.viewport, chart.overlay, chart.modulationLevels, left, top, width, height)
         }
         ChartNavigation {
             anchors.fill: parent
@@ -123,6 +123,6 @@ ColumnLayout {
         Label { anchors.centerIn: parent; visible: !(chart.viewport.points || []).length; text: chart.viewport.error || "Select an input to view"; color: theme.muted; width: parent.width - 50; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter }
     }
     Label { text: chart.viewport.frequency_label || "Frequency (MHz)"; color: theme.muted; font.pixelSize: 11; Layout.alignment: Qt.AlignHCenter }
-    Label { text: chart.viewport.overlay_status || ""; visible: text.length > 0; color: theme.muted; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+    Label { text: chart.viewport.overlay_status || chart.overlay?.inventory?.coverage_note || ""; visible: text.length > 0; color: theme.muted; Layout.fillWidth: true; wrapMode: Text.WordWrap }
     Label { text: chart.readout || chart.viewport.summary || ""; color: theme.text; font.pixelSize: 11; Layout.fillWidth: true; wrapMode: chart.overlay ? Text.WordWrap : Text.NoWrap; elide: chart.overlay ? Text.ElideNone : Text.ElideRight }
 }

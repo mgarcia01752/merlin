@@ -562,7 +562,7 @@ fn modulation_overlay_preserves_every_advertised_physical_slot_and_rejects_wrong
         let marks = row["bins"].as_str().unwrap().as_bytes();
         assert_eq!(marks.len(), config.waveform().numerology().fft_len());
         for &bin in config.excluded() {
-            assert_eq!(marks[bin], b'X');
+            assert!(matches!(marks[bin], b'X' | b'G'));
         }
         for slot in profile.minislots() {
             let end = slot.first_carrier + config.waveform().numerology().carriers_per_minislot();
@@ -576,6 +576,13 @@ fn modulation_overlay_preserves_every_advertised_physical_slot_and_rejects_wrong
             }
         }
     }
+    assert_eq!(overlay["coverage_note"], "");
+    let mut partial: Value = serde_json::from_str(envelope).unwrap();
+    partial["request"]["values"]["count"] = json!(1);
+    assert!(project(&partial.to_string())["coverage_note"]
+        .as_str()
+        .unwrap()
+        .contains("Partial"));
     let mut wrong: Value = serde_json::from_str(envelope).unwrap();
     wrong["request"]["subcarrier_zero_hz"] = json!(1);
     assert!(crate::shared::presentation::loading_overlay::upstream(

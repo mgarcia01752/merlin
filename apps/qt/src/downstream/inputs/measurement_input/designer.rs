@@ -534,7 +534,8 @@ impl Session {
             .preview(viewport)
             .map_err(AdmissionError::classified)?
             .view;
-        let window = after.start..after.start + after.count;
+        let start = after.start;
+        let window = start..start + after.count;
         // Reproject both normalized curves onto a common range from original dB values.
         let mut before = serde_json::to_value(before).map_err(|error| error.to_string())?;
         let mut after = serde_json::to_value(after).map_err(|error| error.to_string())?;
@@ -594,9 +595,9 @@ impl Session {
                 && p.key.grid.zero_frequency_hz == grid.zero_frequency_hz
                 && p.key.grid.spacing_hz == grid.spacing_hz
         });
-        let low = grid.frequency(start).map_err(|e| e.to_string())?;
+        let low = grid.frequency(0).map_err(|e| e.to_string())?;
         let last = grid
-            .frequency(start + after["count"].as_u64().unwrap() as usize - 1)
+            .frequency(grid.sample_count - 1)
             .map_err(|e| e.to_string())?;
         let mut status = "";
         if let Some(profile) = profile {
@@ -612,6 +613,8 @@ impl Session {
                 status = "The source and profile have no overlapping RF coverage.";
             } else if low < first_hz || last > last_hz {
                 status = "Partial profile coverage within this measurement.";
+            } else if low > first_hz || last < last_hz {
+                status = "Partial RxMER coverage of the configured channel.";
             }
         }
         after["overlay_compatible"] = json!(compatible);
@@ -725,6 +728,65 @@ mod tests {
                     assert!(bits.is_null());
                 }
             }
+        }
+    }
+    #[test]
+    fn modulation_overlay_projects_both_wizard_numerologies() {
+        use merlin::downstream::{
+            inputs::profile_export, CmtsDesign, SubcarrierSpacing, TransmissionSettings,
+        };
+        for (spacing, hz) in [
+            (SubcarrierSpacing::Khz25, 25_000),
+            (SubcarrierSpacing::Khz50, 50_000),
+        ] {
+            let settings = TransmissionSettings {
+                subcarrier_spacing: spacing,
+                ..Default::default()
+            };
+            let design = CmtsDesign::default();
+            let bytes = profile_export::encode_profiles(
+                &design.build_profiles(&settings).unwrap(),
+                design.epoch,
+            )
+            .unwrap();
+            let capture = NamedCapture::new("wizard.bin", bytes).unwrap();
+            let catalog =
+                merlin::downstream::inputs::CaptureLoader::profile_capture(&capture).unwrap();
+            let active = catalog.frame(design.profile_id).unwrap();
+            let projection =
+                crate::shared::presentation::loading_overlay::downstream(&catalog, active);
+            assert_eq!(projection["spacing_hz"], hz);
+            assert_eq!(
+                projection["profiles"][0]["bins"].as_str().unwrap().len(),
+                active.key.grid.sample_count
+            );
+        }
+    }
+    #[test]
+    fn modulation_overlay_keeps_imported_measurements_when_profile_coverage_changes() {
+        let (mut session, _) = fixture();
+        session.request.source = "imported".into();
+        let baseline = session.preview(&session.request, 1).unwrap();
+        assert_eq!(baseline["overlay_compatible"], true);
+        let accepted = session.configuration.as_ref().unwrap().profile.clone();
+        for (change, expected) in [
+            ("shorter", true),
+            ("origin", false),
+            ("spacing", false),
+            ("channel", false),
+        ] {
+            let mut profile = accepted.as_ref().clone();
+            match change {
+                "shorter" => profile.key.grid.sample_count -= 1,
+                "origin" => profile.key.grid.zero_frequency_hz += 1,
+                "spacing" => profile.key.grid.spacing_hz *= 2,
+                _ => profile.key.channel_id ^= 1,
+            }
+            session.configuration.as_mut().unwrap().profile = Arc::new(profile);
+            let preview = session.preview(&session.request, 1).unwrap();
+            assert_eq!(preview["overlay_compatible"], expected);
+            assert!(!preview["overlay_status"].as_str().unwrap().is_empty());
+            assert_eq!(preview["original_db"], baseline["original_db"]);
         }
     }
     #[test]

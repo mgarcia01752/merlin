@@ -4992,7 +4992,7 @@ The reviewed source/API plan does not establish implementation acceptance.
   Implementation: [owner](../../apps/qt/src/bridge/rxmer_designer.rs).
   Tests: [verification](features/rxmer-designer/design.md#modulation-overlay-owners).
   Acceptance: Check original bin coordinates, grids, holes, mixed loading and bounded projection.
-  Evidence: [validation](features/rxmer-designer/design.md#modulation-overlay-milestone-b).
+  Evidence: [overlay record](features/rxmer-designer/design.md#modulation-overlay-owners), [validation](features/rxmer-designer/design.md#modulation-overlay-milestone-b).
 
 <a id="task-rxmer-overlay-c"></a>
 - [x] **RXMER-OVERLAY-C** Downstream Designer overlays.
@@ -5002,17 +5002,17 @@ The reviewed source/API plan does not establish implementation acceptance.
   Implementation: [owner](../../apps/qt/qml/downstream/measurements/RxmerDesignerDialog.qml).
   Tests: [verification](features/rxmer-designer/design.md#modulation-overlay-owners).
   Acceptance: Check independent profiles and original/designed visibility on imported and synthetic sources.
-  Evidence: [validation](features/rxmer-designer/design.md#modulation-overlay-milestone-c).
+  Evidence: [overlay record](features/rxmer-designer/design.md#modulation-overlay-owners), [validation](features/rxmer-designer/design.md#modulation-overlay-milestone-c).
 
 <a id="task-rxmer-overlay-d"></a>
-- [ ] **RXMER-OVERLAY-D** Upstream Designer overlays.
+- [x] **RXMER-OVERLAY-D** Upstream Designer overlays.
   Requirements: [REQ-RXMER-OVERLAY](../requirements.md#req-rxmer-overlay).
   Architecture: [Designer overlays](../architecture.md#rxmer-designer-modulation-overlays).
   Dependencies: [RXMER-OVERLAY-C](#task-rxmer-overlay-c).
   Implementation: [owner](../../apps/qt/qml/upstream/UpstreamRxmerDesignerDialog.qml).
   Tests: [verification](features/rxmer-designer/design.md#modulation-overlay-owners).
   Acceptance: Check scheduled and unscheduled IUCs at both spacings with disjoint physical spans.
-  Evidence: [overlay record](features/rxmer-designer/design.md#modulation-overlay-owners).
+  Evidence: [overlay record](features/rxmer-designer/design.md#modulation-overlay-owners), [validation](features/rxmer-designer/design.md#modulation-overlay-milestone-d).
 
 <a id="task-rxmer-overlay-e"></a>
 - [ ] **RXMER-OVERLAY-E** Integrated Designer acceptance.

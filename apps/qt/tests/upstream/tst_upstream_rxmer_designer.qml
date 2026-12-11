@@ -85,7 +85,7 @@ Pane {
                 values:{kind:"flat",mer_db:35,count:8,missing_subcarriers:[130]},range_policy:"reject"}
             return {section:"rxmerDesigner",token:"upstream-draft/fixture",can_apply:true,outcome:"editing",error:"",
                 values:{"field/0":JSON.stringify({format:"merlin.upstream.rxmer-design",schema_version:1,request:request,recipe:{}})},
-                options:{carrier_spacings_khz:[25,50],designer_limits:{scalar_characters:window.fixtureTextCharacters,
+                options:{loading_overlay:{selected:5, profiles:[{id:5,bins:"ii"},{id:13,bins:"gg"}], categories:{i:{bits:8,label:"256-QAM"},g:{bits:6,label:"64-QAM"}}},carrier_spacings_khz:[25,50],designer_limits:{scalar_characters:window.fixtureTextCharacters,
                     metadata_characters:window.fixtureTextCharacters,maximum_value_edits:2,request_bytes:window.fixtureRequestCharacters,
                     maximum_random_standard_deviation_db:2,maximum_absolute_tilt_db:10,
                     maximum_ripple_peak_to_peak_db:9,maximum_notch_depth_db:15,maximum_frequency_hz:4294967295,
@@ -121,6 +121,16 @@ Pane {
         function control(name) { const item=findChild(popup,name);verify(item !== null,name);return item }
         function typeText(text) { for (const character of text) { keyClick(character.charCodeAt(0)) } }
 
+        function test_overlay_visibility_preserves_source_and_draft() {
+            const controls = control("loadingOverlayControls")
+            const original = popup.currentRequest
+            verify(controls.selected(5))
+            verify(!controls.selected(13))
+            controls.toggle(13, true)
+            verify(controls.selected(5) && controls.selected(13))
+            compare(popup.currentRequest,original)
+            compare(fixtureHost.previewRequests,0)
+        }
         function test_physical_cmts_request_and_no_plc_actions() {
             const design = JSON.parse(popup.currentRequest)
             compare(design.request.subcarrier_spacing_khz,25)
@@ -335,7 +345,7 @@ Pane {
             verify(control("usDesignerCount").readOnly)
             verify(control("usDesignerZeroHz").readOnly)
             compare(control("usDesignerReadings").text,"")
-            verify(control("usDesignerLegend").text.includes("Loaded input"))
+            verify(control("loadingOverlayControls").imported)
             compare(control("usDesignerEditScope").currentText,"This source")
 
             const first = control("usDesignerEditFirst"), last = control("usDesignerEditLast")
@@ -504,7 +514,7 @@ Pane {
             surface.height = originalHeight
         }
         function checkPlotBounds() {
-            const plot = control("usDesignerPlot"), legend = control("usDesignerLegend")
+            const plot = control("usDesignerPlot"), legend = control("loadingOverlayControls")
             const fullSpan = control("usDesignerFullSpan"), settings = control("usDesignerEffectsScroll")
             const content = popup.contentItem
             const top = plot.mapToItem(content,0,0)

@@ -246,3 +246,9 @@ Executed: `scripts/cargo-local.sh test --release --manifest-path apps/qt/Cargo.t
 [RXMER-OVERLAY-C](../../checklist.md#task-rxmer-overlay-c)
 
 Executed: `qmltestrunner -input apps/qt/tests/tst_rxmer_designer.qml` — exit 0 — 23 QML checks passed. The optimized native Designer suite passed 37 cases, including independent flat/imported sources and original bytes. Inspected native captures of the imported four-profile project, the eight-profile synthetic project and its mixed MainModulation/SkipModulation assignments with all profiles selected.
+
+### Modulation overlay milestone D
+
+[RXMER-OVERLAY-D](../../checklist.md#task-rxmer-overlay-d)
+
+Executed: `qmltestrunner -input apps/qt/tests/upstream/tst_upstream_rxmer_designer.qml` — exit 0 — 31 upstream checks passed. Reviewed one and multiple IUCs, imported 25/50 kHz measurements and the minimum window at 150% scaling. Three native projection/association checks and 24 downstream QML checks passed. Full desktop regression belongs to milestone E.
