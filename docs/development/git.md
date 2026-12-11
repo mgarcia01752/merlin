@@ -20,6 +20,8 @@ tools/git/git-save.sh --commit-msg "Feature: Describe the complete change
 - Tests: Record actual validation"
 ```
 
+A plain save skips tests and lint. Add `--test` to run applicable tests, `--lint-checker` for applicable static checks, or both flags for the complete focused SW-QA. Core Rust changes select the workspace suite when tests are requested. A requested check failure stops the save before staging.
+
 Save creates a local commit only. It does not push or bump a version. Initial
 commits work in a new repository once Git author identity is configured.
 
@@ -155,6 +157,18 @@ resuming; the only pending edits must be the original version bump and generated
 previews without writes or validation execution; explicit `--skip-test` retains
 its existing meaning. After a release commit/tag exists, use `--tag vX.Y.Z`
 instead. Ordinary push and `--force` retain their existing clean-tree guards.
+
+## Optional debug cleanup on Linux
+
+Add `--clean-debug` to a branch or tag push to reclaim verified inactive Cargo
+debug test outputs in this checkout before validation. Cleanup runs after Git
+preflight, before any version bump. The cleaner lists protected or active
+outputs it skips. An inspection or deletion failure stops the push. A release
+dry run leaves files in place. Each retry requires its own opt-in.
+Two wider alternatives are `--clean-debug-build` for complete recognized debug
+build trees and `--force-clean-all` for eligible debug, release, editor and user
+caches. Pick one cleanup flag. Choose the standalone command to name extra
+target or environment paths. See [the preview and patch commands](commands.md#disk-cleanup).
 
 ## Quick local tests
 

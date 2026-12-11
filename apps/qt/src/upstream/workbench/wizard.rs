@@ -171,6 +171,7 @@ fn review_performance(source: &merlin::upstream::Simulation) -> Result<Value, St
     Ok(
         json!({"coded_bps":preview.estimated_coded_bps(),"elapsed_bps":preview.estimated_schedule_bps(),"payload_bps":preview.estimated_payload_bps(),"source_bits":preview.source_bits.to_string(),
               "tx_samples":preview.scheduled_samples.to_string(),"rx_samples":preview.received_samples.to_string(),
+              "frame_symbol_limits":wave.frame_symbol_limits(),
               "frame_ns":ns(frame_samples),"grant_ns":preview.scheduled_samples.checked_div(grants).map(ns),
               "grant_samples":tx_per_grant,"frame_samples":frame_samples,"details":details,
               "leading":guards.leading,"trailing":guards.trailing,"tail":wave.rolloff(),
@@ -413,6 +414,7 @@ mod tests {
         let identity = model.wizard(r#"{"action":"open"}"#).unwrap()["identity"].clone();
         let view = checked(&mut model, &identity, MIXED).unwrap();
         assert_eq!(view["profile"]["spacing_hz"], 25_000);
+        assert_eq!(view["performance"]["frame_symbol_limits"], json!([6, 18]));
         assert!(action(&mut model, "apply", &identity, &(MIXED.to_owned() + " ")).is_err());
         action(&mut model, "apply", &identity, MIXED).unwrap();
         let accepted = host.snapshot(Direction::Upstream);

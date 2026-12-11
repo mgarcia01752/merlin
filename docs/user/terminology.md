@@ -53,6 +53,7 @@ See the [workbench](workbench.md), [source editor](source-input.md) and
 | Interleaver depth | How many OFDM-symbol periods the time interleaver spreads cells across. More depth increases its delayed history and the drain needed at the end. |
 | Interleaver drain / Draining | Flushes delayed cells through the interleaver/deinterleaver after the observation and queued-payload completion. The receiver can still recover original payloads while observation-symbol count stays fixed. See [details](#interleaver-drain). |
 | Interleaving | Reorders bits or cells to spread localized impairments. Bit interleaving and time/frequency cell interleaving operate on different objects. |
+| Minislot override | A frequency range where one upstream IUC uses a chosen modulation and pilot pattern in place of its defaults. See the [upstream CMTS wizard](upstream/configuration.md#upstream-cmts-wizard). |
 | OFDM | Orthogonal Frequency Division Multiplexing: many orthogonal subcarriers transmitted together. |
 | OFDM symbol | One time step containing the subcarriers together. Its transmitted waveform includes the useful FFT interval and the configured cyclic prefix/window treatment. |
 | Pilot | A known reference signal used for tasks such as tracking and channel estimation. Continuous and scattered pilots occupy different patterns. |

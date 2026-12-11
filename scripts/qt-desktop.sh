@@ -12,7 +12,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
 ACTION="${1:-run}"
 if [[ "${ACTION}" == --help ]]; then
-  echo 'Usage: scripts/qt-desktop.sh [run|build|run-debug|build-debug|check|lock]'
+  echo 'Usage: scripts/qt-desktop.sh [run|build|run-debug|build-debug|check|test|lint|lock]'
   echo 'run/build use optimized release mode; debug builds require an explicit action.'
   echo 'Set QT_SDK_DIR to Qt 6.8.3 gcc_64; default: local/qt/6.8.3/gcc_64.'
   exit 0
@@ -46,10 +46,13 @@ esac
 case "${ACTION}" in
   lock) "${CARGO[@]}" generate-lockfile --manifest-path "${MANIFEST}" ;;
   build|build-debug) "${CARGO[@]}" build --manifest-path "${MANIFEST}" "${BUILD_PROFILE[@]}" --locked ;;
-  check)
-    python3 "${PROJECT_DIR}/tools/validation/qt_api_boundary.py"
-    "${CARGO[@]}" fmt --manifest-path "${MANIFEST}" -- --check
-    "${CARGO[@]}" clippy --manifest-path "${MANIFEST}" --all-targets --locked -- -D warnings
+  check|lint|test)
+    if [[ "${ACTION}" != test ]]; then
+      python3 "${PROJECT_DIR}/tools/validation/qt_api_boundary.py"
+      "${CARGO[@]}" fmt --manifest-path "${MANIFEST}" -- --check
+      "${CARGO[@]}" clippy --manifest-path "${MANIFEST}" --all-targets --locked -- -D warnings
+    fi
+    if [[ "${ACTION}" == lint ]]; then exit 0; fi
     "${CARGO[@]}" test --manifest-path "${MANIFEST}" --locked
     "${CARGO[@]}" build --manifest-path "${MANIFEST}" --locked
     mkdir -p "${PROJECT_DIR}/docs/development/local/visual-workspace"
@@ -88,5 +91,5 @@ for message in map(json.loads, sys.stdin):
     fi
     exec "$executable"
     ;;
-  *) echo 'Expected run, build, run-debug, build-debug, check or lock.' >&2; exit 2 ;;
+  *) echo 'Expected run, build, run-debug, build-debug, check, test, lint or lock.' >&2; exit 2 ;;
 esac

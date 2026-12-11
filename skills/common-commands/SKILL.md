@@ -16,9 +16,12 @@ Distinguish launch-only commands from builds/tests, cleanup previews from apply,
 and preparing a Git command from executing it. Do not add unrelated workflows
 or infer permission to run a documented command.
 
-For desktop/VM recipes, discover current DISPLAY/XAUTHORITY instead of storing
-an expiring session path. Identify generated local launchers as optional;
-provide a tracked-helper or direct-executable alternative for fresh checkouts.
+For desktop/VM recipes, give the installed package launcher first and the tracked
+development helper for source changes. Both commands must work from any
+directory with their stated prerequisites. Resolve installed examples through
+the package or its file picker. Use the registered checkout root for source
+examples. Keep generated wrappers optional and let the launcher discover the
+runtime and current display credentials.
 For disk cleanup, follow the [cleanup skill](../disk-cleanup/SKILL.md), retain
 preview as the first command and keep any removal explicitly scoped.
 

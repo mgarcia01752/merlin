@@ -14,6 +14,9 @@ Pane {
     visible: true
     PresentationBudget { id: budget; maximumBytes: 1000000; maximumEntries: 10000; maximumViews: 96; maximumOpen: 12 }
     Theme { id: colors; presentationBackendFactory: budget.createAdapter }
+    ThemePalette { targetControl: app.Window.window; theme: colors }
+    ThemePalette { targetControl: app; theme: colors }
+    ThemePalette { targetControl: wizard; theme: colors }
     QtObject {
         id: fake
         property int applications: 0
@@ -26,7 +29,7 @@ Pane {
                 channel:{},iuc_profiles:[{iuc:13}],simulation:{selected_iuc:13}})})
             if (request.action === "check") return '{"pending":true}'
             if (request.action === "poll") return reject ? '{"error":"Invalid frame length"}' :
-                '{"profile":{"fft_bins":0,"assigned_iucs":[13],"advertised_iucs":[13]},"symbols":6,"selected_iuc":13,"viewed_iuc":13}'
+                '{"profile":{"spacing_hz":25000,"fft_bins":0,"assigned_iucs":[13],"advertised_iucs":[13]},"bandwidth_hz":24000000,"performance":{"frame_symbol_limits":[6,18]},"symbols":6,"selected_iuc":13,"viewed_iuc":13}'
             if (request.action === "apply") applications++
             return '{}'
         }
@@ -36,6 +39,65 @@ Pane {
         name: "UpstreamCmtsNavigation"
         when: windowShown
         function action(name) { return findChild(wizard.footer, name) }
+        function test_grant_help() {
+            verify(wizard.openChecked())
+            tryCompare(wizard, "opened", true)
+            wizard.page = 4
+            const original = JSON.stringify(wizard.recipe)
+            for (const [name, meaning] of [["framesPerGrantRow", "one scheduled opportunity"],
+                                           ["grantCountRow", "total scheduled frames"]]) {
+                const row = findChild(wizard.contentItem, name)
+                const label = findChild(row, "parameterHelpLabel")
+                const editor = row.editor
+                waitForRendering(editor)
+                mouseMove(label, 10, 10)
+                tryCompare(label.ToolTip.toolTip, "text", row.parameterHelp)
+                tryCompare(label.ToolTip.toolTip, "visible", true)
+                verify(row.parameterHelp.includes(meaning))
+                compare(editor.Accessible.description, row.parameterHelp)
+                mouseMove(editor, 10, 10)
+                tryCompare(editor, "hovered", true)
+                tryCompare(editor.ToolTip, "visible", true)
+                mouseMove(app, 1, 1)
+                editor.forceActiveFocus(Qt.TabFocusReason)
+                tryCompare(editor.ToolTip.toolTip, "visible", true)
+            }
+            compare(JSON.stringify(wizard.recipe), original)
+            verify(!wizard.dirty)
+            wizard.close()
+        }
+        function test_override_help() {
+            verify(wizard.openChecked())
+            tryCompare(wizard, "opened", true)
+            wizard.page = 3
+            const button = findChild(wizard.contentItem, "minislotOverrideHelpButton")
+            verify(button.visible)
+            waitForRendering(button)
+            mouseMove(button, 10, 10)
+            tryCompare(button.ToolTip.toolTip, "visible", true)
+            verify(button.ToolTip.text.includes("whole eligible minislots"))
+            const dialog = findChild(wizard, "minislotOverrideHelp")
+            mouseClick(button)
+            tryCompare(dialog, "opened", true)
+            keyClick(Qt.Key_Escape)
+            tryCompare(dialog, "visible", false)
+            wizard.recipe = {channel:{subcarrier_spacing_khz:25}, iuc_profiles:[
+                {iuc:13,frequency_overrides:[{lower_frequency_hz:62800000, upper_frequency_hz:66800000,
+                                               modulation:"64qam", pilot_pattern:9}]}], simulation:{selected_iuc:13}}
+            const draft = JSON.stringify(wizard.recipe)
+            const end = findChild(wizard.contentItem, "endFrequency")
+            verify(end.visible)
+            end.forceActiveFocus(Qt.TabFocusReason)
+            verify(end.ToolTip.text.includes("Exclusive"))
+            button.forceActiveFocus(Qt.TabFocusReason)
+            keyClick(Qt.Key_Space)
+            tryCompare(dialog, "opened", true)
+            keyClick(Qt.Key_Escape)
+            tryCompare(dialog, "visible", false)
+            compare(JSON.stringify(wizard.recipe), draft)
+            verify(!wizard.dirty)
+            wizard.close()
+        }
         function test_pattern_choices_preserve_other_profiles() {
             wizard.openChecked()
             tryCompare(wizard, "opened", true)
@@ -63,6 +125,24 @@ Pane {
             tryCompare(wizard, "page", 1)
             next.clicked()
             compare(wizard.page, 2)
+            const helpButton = findChild(wizard.contentItem, "frameSymbolsHelpButton")
+            verify(helpButton.enabled)
+            waitForRendering(helpButton)
+            mouseMove(helpButton, 10, 10)
+            tryCompare(helpButton.ToolTip.toolTip, "visible", true)
+            verify(helpButton.ToolTip.text.includes("consecutive OFDMA symbols"))
+            mouseClick(helpButton)
+            const help = findChild(wizard, "frameSymbolsHelp")
+            tryCompare(help, "opened", true)
+            compare(findChild(help.contentItem, "frameSymbolsAllowedRange").text, "6–18")
+            keyClick(Qt.Key_Escape)
+            tryCompare(help, "visible", false)
+            helpButton.forceActiveFocus(Qt.TabFocusReason)
+            keyClick(Qt.Key_Space)
+            tryCompare(help, "opened", true)
+            keyClick(Qt.Key_Escape)
+            tryCompare(help, "visible", false)
+            verify(next.enabled)
             const prior = wizard.checked
             wizard.setField(wizard.recipe.channel, "symbols_per_frame", 0)
             verify(!next.enabled)

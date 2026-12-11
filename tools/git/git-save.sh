@@ -12,17 +12,20 @@ set -euo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(cd -- "${SCRIPT_DIR}/../.." && pwd)"
 COMMIT_MSG=""
+QA_OPTIONS=()
 
 # Print command usage to stdout without changing repository state.
 # Arguments are unused unless described above; failures stop this script.
 usage() {
   cat <<'EOF'
-Usage: git-save.sh --commit-msg <message>
+Usage: git-save.sh --commit-msg <message> [--test] [--lint-checker]
 
 Stage all changes in the project and create a Git commit.
 
 Options:
   --commit-msg <message>  Required commit subject.
+  --test                  Run applicable tests before saving.
+  --lint-checker          Run applicable static checks before saving.
   -h, --help              Show this help and exit.
 
 Example:
@@ -69,6 +72,10 @@ while [[ $# -gt 0 ]]; do
       COMMIT_MSG="$2"
       shift 2
       ;;
+    --test|--lint-checker)
+      QA_OPTIONS+=("$1")
+      shift
+      ;;
     -h|--help)
       usage
       exit 0
@@ -86,11 +93,14 @@ fi
 
 reject_nested_skill_checkouts
 python3 "${PROJECT_DIR}/tools/python/update_integration_doc.py" --write
-QA_PYTHON="${PROJECT_DIR}/local/qa/bin/python"
-if [[ ! -x "${QA_PYTHON}" ]]; then
-  QA_PYTHON=python3
+if (( ${#QA_OPTIONS[@]} )); then
+  QA_PYTHON="${PROJECT_DIR}/local/qa/bin/python"
+  if [[ ! -x "${QA_PYTHON}" ]]; then
+    QA_PYTHON=python3
+  fi
+  echo "Running requested commit checks: ${QA_OPTIONS[*]}"
+  "${QA_PYTHON}" "${PROJECT_DIR}/tools/validation/sw_qa.py" focused "${QA_OPTIONS[@]}"
 fi
-"${QA_PYTHON}" "${PROJECT_DIR}/tools/validation/sw_qa.py" focused
 git -C "${PROJECT_DIR}" add --all
 
 if git -C "${PROJECT_DIR}" ls-files --stage -- \

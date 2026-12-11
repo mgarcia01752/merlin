@@ -28,7 +28,7 @@ report_push_time() {
 # Arguments are unused unless described above; failures stop this script.
 usage() {
   cat <<'EOF'
-Usage: git-push.sh [MODE] [--dry-run] [--force] [--skip-test] [--resume] [--test-quick]
+Usage: git-push.sh [MODE] [--dry-run] [--force] [--skip-test] [--resume] [--test-quick] [CLEANUP]
 
 Modes (choose one):
   --master, --branch  Push main/master only (also the default).
@@ -40,6 +40,9 @@ Modes (choose one):
   --force             Allow a bump from an already published clean HEAD.
   --skip-test         Omit local Rust tests/smokes; retain other checks.
   --resume            Resume an exact interrupted bump; rerun checks.
+  --clean-debug-build Clean eligible whole Cargo debug build trees (Linux).
+  --force-clean-all   Clean eligible debug, release, editor and user caches (Linux).
+  --clean-debug       Remove inactive Cargo debug test outputs before validation (Linux).
   --test-quick        Run representative tests; omit named sweep cases.
 
 Release modes require clean master, matching VERSION metadata and origin.
@@ -73,6 +76,7 @@ DRY_RUN=0
 FORCE_RELEASE=0
 SKIP_TEST=0
 TEST_QUICK=0
+CLEANUP_MODE=""
 RESUME_RELEASE=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -95,6 +99,9 @@ while [[ $# -gt 0 ]]; do
     --dry-run) DRY_RUN=1 ;;
     --force) FORCE_RELEASE=1 ;;
     --skip-test) SKIP_TEST=1 ;;
+    --clean-debug|--clean-debug-build|--force-clean-all)
+      [[ -z "$CLEANUP_MODE" ]] || die "Choose only one cleanup mode"
+      CLEANUP_MODE="$1" ;;
     --test-quick) TEST_QUICK=1 ;;
     --resume) RESUME_RELEASE=1 ;;
     -h|--help) usage; exit 0 ;;
@@ -125,6 +132,9 @@ if [[ ${#RELEASE_ARGS[@]} -gt 0 ]]; then
   fi
   if [[ "$TEST_QUICK" == 1 ]]; then
     RELEASE_ARGS+=(--test-quick)
+  fi
+  if [[ -n "$CLEANUP_MODE" ]]; then
+    RELEASE_ARGS+=("$CLEANUP_MODE")
   fi
   if [[ "$FORCE_RELEASE" == 1 ]]; then
     RELEASE_ARGS+=(--force)
@@ -184,6 +194,14 @@ validation_scope="full"
 if [[ -n "${remote_base}" ]]; then
   validation_scope="$(python3 "${SCRIPT_DIR}/docs_only.py" \
     --root "${PROJECT_DIR}" --base "${remote_base}" --head "${validated_commit}")"
+fi
+if [[ -n "$CLEANUP_MODE" ]]; then
+  echo "Pre-push cleanup: $CLEANUP_MODE"
+  if [[ "$CLEANUP_MODE" == --clean-debug ]]; then
+    CLEANUP_MODE=--debug-test-outputs-only
+  fi
+  python3 -B "${PROJECT_DIR}/tools/maintenance/disk_cleanup.py" \
+    --repo "${PROJECT_DIR}" "$CLEANUP_MODE" --apply
 fi
 if [[ "${validation_scope}" == "docs" ]]; then
   echo "Documentation-only outgoing commits; skipping local build/test checks."

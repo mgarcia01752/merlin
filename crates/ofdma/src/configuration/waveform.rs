@@ -144,6 +144,35 @@ impl Waveform {
     /// Ordinary upstream rolloff lengths in samples, in UCD TLV 27 code order.
     pub const ROLLOFF_SAMPLE_COUNTS: &[usize] = &[0, 32, 64, 96, 128, 160, 192, 224];
 
+    // PHY I20 Table 51 groups channels by their encompassed bandwidth.
+    fn symbol_range(
+        numerology: Numerology,
+        bandwidth_hz: merlin_dsp::types::rf::ChannelBandwidthHz,
+    ) -> std::ops::RangeInclusive<usize> {
+        const MIDDLE_BAND_HZ: u32 = 48_000_000;
+        const WIDE_BAND_HZ: u32 = 72_000_000;
+        const MIN_SYMBOLS: usize = 6;
+        // Each pair gives the 25 kHz and 50 kHz maxima in Table 51 order.
+        let (max_25_khz, max_50_khz) = match bandwidth_hz {
+            WIDE_BAND_HZ.. => (9, 18),
+            MIDDLE_BAND_HZ.. => (12, 24),
+            _ => (18, 36),
+        };
+        let maximum = match numerology {
+            Numerology::Khz25 => max_25_khz,
+            Numerology::Khz50 => max_50_khz,
+        };
+        MIN_SYMBOLS..=maximum
+    }
+
+    /// Returns the inclusive symbols-per-frame bounds for this admitted channel.
+    ///
+    /// The spacing and encompassed bandwidth select the PHY I20 Table 51 row.
+    pub fn frame_symbol_limits(&self) -> [usize; 2] {
+        let range = Self::symbol_range(self.numerology, self.bandwidth_hz);
+        [*range.start(), *range.end()]
+    }
+
     /// Validates geometry before allocating a grid or consuming source.
     ///
     /// `prefix`/`rolloff` are exact sample counts; `frame_symbols` is K and
@@ -164,18 +193,7 @@ impl Waveform {
         {
             return Err(invalid("waveform"));
         }
-        let maximum_2k = if bandwidth_hz >= 72_000_000 {
-            18
-        } else if bandwidth_hz >= 48_000_000 {
-            24
-        } else {
-            36
-        };
-        let maximum = match numerology {
-            Numerology::Khz50 => maximum_2k,
-            Numerology::Khz25 => maximum_2k / 2,
-        };
-        if !(6..=maximum).contains(&frame_symbols) {
+        if !Self::symbol_range(numerology, bandwidth_hz).contains(&frame_symbols) {
             return Err(invalid("waveform.frame_symbols"));
         }
         Ok(Self {

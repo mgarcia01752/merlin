@@ -316,5 +316,5 @@ See [docs/development/project-environment.md](docs/development/project-environme
 
 For Python changes, run the [coding-style QA gate](skills/coding-style/SKILL.md#python-software-qa)
 before reporting completion. Development setup supplies the private interpreter.
-The local save helper runs the same focused policy. Release CI inherits the
+A plain local save skips SW-QA. Its optional `--test` and `--lint-checker` flags select the corresponding focused checks. Release CI inherits the
 comprehensive preflight and platform jobs from the Master workflow.

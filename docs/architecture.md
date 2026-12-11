@@ -808,7 +808,7 @@ Python views, so adding a runtime validator would duplicate that contract.
 
 The [development setup helper](../tools/development/python_qa_env.py) owns the private QA environment and reads the same pins as CI.
 The [QA driver](../tools/validation/sw_qa.py) selects local checks from the
-whole candidate commit. CI checks every first-party Python directory.
+whole candidate commit. Local saves opt into tests and static checks independently. The default save refreshes the generated guide, stages the candidate and commits it. CI checks every first-party Python directory.
 Each selected check contributes its exit status. The existing native-wheel,
 scientific, desktop and security jobs retain their platform-specific gates;
 the release workflow consumes the same CI workflow. The driver also validates
@@ -2506,7 +2506,7 @@ Contracts [REQ-WB-US-TEST-01](requirements.md#req-wb-us-test-01), [REQ-WB-US-TES
 
 The public upstream Rust session exposes a read-only configured RxMER query, with an equivalent native Python operation, so consumers can inspect either the effective playback at a symbol or a particular associated source. Both direction blocks open the accepted input on the first click, before execution. The upstream instrument queries the current upstream session through its existing bounded, context-tagged instrument worker. Rust owns physical coordinates, missing readings, units and playback. QML shares the downstream chart and navigation conventions, with matching placement of arrows, labeled fields and full-span control. The two Designers reuse arrow controls and unit-specific step increments beside matching edit fields. PLC controls belong to the downstream view. An independent file inspection or Designer preview keeps its own source. The CMTS Receiver owns post-run observed MER. [Viewer requirement](requirements.md#req-us-rxmer-view-01) · [Delivery](development/checklist.md#task-us-rxmer-view-01).
 
-A blank upstream Designer draft takes its frequency domain from the session’s effective CMTS UCD. The span runs from the first through the last eligible or unused channel carrier, including interior holes. Only bounded, synthetic values are generated. The current MAP grant, selected burst profile, capture length and FFT guard padding cannot shorten or extend that domain. The Designer opens with the full channel in view and Full Span restores it after zoom. The Qt plot uses native carrier centers in MHz when the project provides tuning and physical carrier indices otherwise. Explicit design inputs retain their declared geometry. [Requirement](requirements.md#req-us-rxmer-design-02) · [Acceptance](development/checklist.md#task-us-rxmer-view-01).
+A blank upstream Designer draft takes its frequency domain from the session’s effective CMTS UCD. The span runs from the first through the last eligible or unused channel carrier, including interior holes. Only bounded, synthetic values are generated. The current MAP grant, selected burst profile, capture length and FFT guard padding cannot shorten or extend that domain. The Designer opens with the full channel in view and Full Span restores it after zoom. The Qt plot uses native carrier centers in MHz when the project provides tuning and physical carrier indices otherwise. A configured Designer binds carrier spacing, carrier zero, first carrier, count, channel exclusions and assigned CM MAC to the admitted draft. Preview and Apply validate those coordinates. A standalone design retains editable geometry. A future CM Pre-Eq editor must likewise preserve the configured carrier grid and assigned CM while editing correction coefficients. [Requirement](requirements.md#req-us-rxmer-design-02) · [Acceptance](development/checklist.md#task-us-rxmer-view-01).
 
 ### Editing a loaded upstream RxMER
 
@@ -3399,7 +3399,10 @@ public-API skills carry these reuse and ownership rules into implementation.
 
 The VM is the rendering and interactive review target. Preserve compiled Qt and
 Rust dependency artifacts between iterations and leave the current Qt executable
-ready to run. Rebuild changed modules and relink as needed; do not routinely clean
+ready to run. The Qt package build script selects the pinned Rust toolchain’s LLD
+for the default x86_64 GNU/Linux link and respects explicit linker flags. See the
+[desktop build requirement](requirements.md#ds-ui-build-release-01).
+Rebuild changed modules and relink as needed; do not routinely clean
 build outputs. UI-only work uses Qt-focused checks, with non-Qt compilation/tests
 only when affected shared code or integration makes them necessary. Required
 release/push gates remain intact.
@@ -5176,6 +5179,12 @@ paths and partial failure from successful removal. See the
 [design](development/features/disk-cleanup/design.md),
 [requirement](requirements.md#req-maint-clean-01) and
 [user commands](user/disk-cleanup.md).
+The Git push helper can delegate checkout-local debug test cleanup to this same
+owner after Git preflight and before validation or a release version edit.
+The build-only and all-cache modes reuse this owner for Cargo unit identification,
+process visibility, Cargo locks and previews. All-cache mode also selects the
+existing release, editor and user cache families. Extra targets and environment
+search roots remain explicit.
 The discoverable [cleanup skill](../skills/disk-cleanup/SKILL.md) guides selection,
 preview, preservation and reporting without expanding the user's cleanup scope.
 
@@ -5319,6 +5328,10 @@ The CMTS wizard uses the CableLabs terms **Skip**, **MainModulation** and **Skip
 ## Upstream CMTS wizard
 
 The [seven-page editor](../apps/qt/qml/upstream/UpstreamCmtsWizard.qml) owns the draft. Its [Qt adapter](../apps/qt/src/upstream/workbench/wizard.rs) prepares a detached candidate on a worker through the upstream public API. Rust owns admission, bounded projections and effective configuration. The existing session stays authoritative until Apply. See the [page and owner map](development/features/upstream-cmts-wizard/design.md), [requirement](requirements.md#req-us-cmts-wizard) and [delivery gates](development/checklist.md#us-cmts-wizard).
+
+The Symbol timing page reads the inclusive frame-length limits from the checked Rust waveform. A circular help button opens a read-only grid for that channel. The same PHY rule admits the frame length and supplies its displayed bounds.
+
+The burst-profile editor explains frequency overrides for the IUC being edited. Read-only help uses the same field descriptions as the row editors. The Basic profile builder owns interval and loading validation. On the grants page the labels and scalar editors share help describing the frame count within a grant and the number of grant repetitions. The checked plan remains the source of the total scheduled frame count.
 
 ### Regional upstream wizard planning
 

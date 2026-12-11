@@ -37,6 +37,30 @@ are selected implicitly. Add `--apply` after reviewing the selection.
 `--include-release` discards optimized compiler caches too, so future builds may
 take longer. Leave it out to retain them.
 
+## Clean the debug build tree or all cache families
+
+Use `--clean-debug-build` for whole `target/debug/build` trees with recognized
+Cargo package/unit directories, fingerprints and compiler outputs. A file or
+layout the cleaner cannot identify preserves that tree and appears in the skip
+list. Other debug caches are outside this selection.
+
+Use `--force-clean-all` to combine eligible debug and release compiler caches,
+compiled debug tests, inactive VS Code servers, VSIX downloads and the supported
+user caches. This includes pip and npm download caches and the VS Code C++ index
+in your home directory. Custom Cargo targets and historical Python environments
+are included when you name them with `--target-dir` or `--venv-root`.
+For example, to include the platform-lifecycle test target on a VM where it exists:
+
+```bash
+python3 -B tools/maintenance/disk_cleanup.py --repo . --force-clean-all \
+  --target-dir local/platform-lifecycle/cargo-target
+```
+
+The command previews eligible paths. Add `--apply` to remove them. The cleaner
+rechecks active use, keep paths, Git state and Cargo locks. If a debug build tree
+contains unknown files, all-cache mode still checks individual test binaries in
+that tree. A later build or package download can consume the reclaimed space.
+
 ## Only compiled debug tests
 
 Use `--debug-test-outputs-only` when a Cargo debug build tree contains protected

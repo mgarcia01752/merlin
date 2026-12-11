@@ -1185,11 +1185,11 @@ implementation. None earned graphical acceptance.
 - [x] **US-RXMER-VIEW-01** Show the accepted project input directly in a downstream-style upstream RxMER viewer.
   Requirements: [REQ-US-RXMER-VIEW-01](../requirements.md#req-us-rxmer-view-01), [REQ-US-RXMER-DESIGN-02](../requirements.md#req-us-rxmer-design-02).
   Architecture: [Workbench RxMER input viewers](../architecture.md#workbench-rxmer-input-viewers).
-  Dependencies: WB-US-TEST-06, US-RXMER-DESIGN-01.
+  Dependencies: [WB-US-TEST-06](#task-wb-us-test-06), [US-RXMER-DESIGN-01](#task-us-rxmer-design-01).
   Implementation: [upstream dialog](../../apps/qt/qml/upstream/RxmerDialog.qml), [instrument projection](../../apps/qt/src/upstream/workbench/instruments/rxmer_input.rs), [Designer grid owner](../../apps/qt/src/upstream/workbench/drafts/fields.rs), [Designer layout](../../apps/qt/qml/upstream/UpstreamRxmerDesignerDialog.qml).
   Tests: [input navigation](../../apps/qt/tests/upstream/tst_upstream_rxmer_input.qml), [CMTS grid and exceptions](../../apps/qt/src/upstream/workbench/captures/designer/tests.rs), [installed Python](../../bindings/python/tests/test_configured_rxmer.py), [native viewer review](../../apps/qt/qml/validation/ConfigurationGridProbe.qml).
-  Acceptance: Open both full-width measured projects before Start, exercise the navigation controls and the empty state, verify source values and direction isolation, and inspect real desktop screenshots alongside downstream. Verify blank Designer geometry against the effective CMTS UCD at 25 and 50 kHz, including narrower grants, interior exclusions, initial preview, zoom/reset and explicit overrides.
-  Evidence: [viewer validation](features/upstream-synthetic-rxmer/viewer.md#validation).
+  Acceptance: Open both full-width measured projects before Start, exercise the navigation controls and the empty state, verify source values and direction isolation, and inspect real desktop screenshots alongside downstream. Verify blank Designer geometry against the effective CMTS UCD at 25 and 50 kHz, including narrower grants, interior exclusions, initial preview and zoom/reset. Verify standalone overrides and rejection of changes to a configured grid. Future CM Pre-Eq Designer acceptance must exercise the same ownership rule.
+  Evidence: [viewer validation](features/upstream-synthetic-rxmer/viewer.md#validation) and [configured grid ownership](features/upstream-synthetic-rxmer/viewer.md#configured-grid-ownership).
 
 <a id="task-us-rxmer-edit-01"></a>
 - [x] **US-RXMER-EDIT-01** Preload and edit an accepted upstream RxMER.
@@ -3702,6 +3702,11 @@ validation are complete; the user guide includes the current dark capture.
   00:00:07; keep checks in the development profile. Windows is unverified.
   [Design](features/build-cache/design.md#ui-build-release-01-optimized-normal-desktop-launches).
 
+  Dependencies: none.
+  Implementation: [Qt build script](../../apps/qt/build.rs) and [downstream pilot layout](../../crates/ofdm/src/transmission/layout/physical.rs).
+  Tests: [desktop launcher](../../scripts/qt-desktop.sh) and [CMTS planning tests](../../crates/pnm-input/tests/cmts_wizard.rs).
+  Acceptance: Build and launch the optimized Linux desktop without linker warnings and check the downstream feature variants with warnings denied.
+  Evidence: [Linux linker and feature checks](features/build-cache/design.md#linux-desktop-linker-and-feature-checks).
   Requirements: [UI-BUILD-RELEASE-01](../requirements.md#ds-ui-build-release-01).
 
 
@@ -3937,11 +3942,12 @@ validation are complete; the user guide includes the current dark capture.
 - [x] **PY-SWQA-01** Enforce Python coding standards and mandatory software QA.
   Requirements: [REQ-PY-SWQA-01, including PY-STYLE-01 through PY-STYLE-13 and SW-QA-01 through SW-QA-04](../requirements.md#req-py-swqa-01).
   Architecture: [Python software QA](../architecture.md#python-software-qa).
+  Revision: 2026-12-10. Verify plain saves and independent or combined test/lint options through the [save helper](../../tools/git/git-save.sh) and [Git transaction tests](../../tools/git/tests/test_release.py).
   Dependencies: [PY-TYPES-01](#task-py-types-01).
   Implementation: [QA driver](../../tools/validation/sw_qa.py), [coding standard](../../skills/coding-style/SKILL.md#python-software-qa), [public namespaces](../../bindings/python/python/merlin).
   Tests: [QA orchestration](../../tools/validation/test_sw_qa.py), [installer](../../tools/development/tests/test_setup.py) and [installed namespaces](../../bindings/python/tests/test_namespaces.py).
   Acceptance: Verify check selection, fail-closed tool and lint handling, public exports, native stub compatibility, installed examples and ARC. Record historical diagnostics separately from new ones.
-  Evidence: [Python software QA](features/high-level-api/validation.md#python-software-qa).
+  Evidence: [Python software QA](features/high-level-api/validation.md#python-software-qa), [local save options](features/high-level-api/validation.md#local-save-validation-selection).
 
 <a id="task-py-swqa-02"></a>
 - [x] **PY-SWQA-02** Enforce selective Python lint, report tooling coverage and verify installed typing.
@@ -4636,8 +4642,13 @@ The reviewed source/API plan does not establish implementation acceptance.
   protected data/Git preservation, standalone operation, syntax/style and links.
   Implementation: [portable cleanup script](../../tools/maintenance/disk_cleanup.py).
   Tests: [live file and isolated preview cases](../../tools/development/tests/test_disk_cleanup.py).
+  Push integration: verify opt-in ordering, dry runs and cleanup failure using
+  [branch](../../tools/git/tests/test_push.py) and [release](../../tools/git/tests/test_release.py)
+  fixtures. See [pre-push cleanup](features/disk-cleanup/design.md#optional-pre-push-debug-cleanup).
   The standalone tool and guide must be usable from a single checkout.
-  Evidence: [per-unit debug test output validation](features/disk-cleanup/design.md#per-unit-debug-test-outputs), [shared-runner process visibility](features/disk-cleanup/design.md#shared-runner-process-visibility), [33 passing isolated cases and real preview](features/disk-cleanup/validation.json),
+  Verify whole-build and combined scopes, selective fallback, artifact retention
+  and forwarding through both Git push modes in the same fixtures.
+  Evidence: [pre-push cleanup validation](features/disk-cleanup/design.md#optional-pre-push-debug-cleanup), [per-unit debug test output validation](features/disk-cleanup/design.md#per-unit-debug-test-outputs), [shared-runner process visibility](features/disk-cleanup/design.md#shared-runner-process-visibility), [33 passing isolated cases and real preview](features/disk-cleanup/validation.json),
   syntax/standalone checks, whitespace, feature links and traceability pass. Real
   preview removed nothing; no scientific rebuild was required.
 
@@ -4869,7 +4880,7 @@ The reviewed source/API plan does not establish implementation acceptance.
   Implementation: [owner](../../apps/qt/qml/upstream/UpstreamCmtsWizard.qml).
   Tests: [verification owner](../../apps/qt/tests/tst_upstream_wizard.qml).
   Acceptance: Inspect seven pages with both themes, 150% scaling and dependency invalidation.
-  Evidence: [Native wizard pages](features/upstream-cmts-wizard/design.md#native-wizard-pages).
+  Evidence: [Native wizard pages](features/upstream-cmts-wizard/design.md#native-wizard-pages), [frame length help](features/upstream-cmts-wizard/design.md#frame-length-help) and [minislot override and grant help](features/upstream-cmts-wizard/design.md#minislot-override-and-grant-help).
 
 <a id="task-us-cmts-e"></a>
 - [x] **US-CMTS-E** Apply and persist accepted configuration.

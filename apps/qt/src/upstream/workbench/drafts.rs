@@ -77,6 +77,60 @@ impl Draft {
         self.fields.presentation["options"]["read_only"] == true
     }
 
+    /// Checks a new synthetic source against the channel and CM bound at draft creation.
+    fn check_cmts_rxmer_grid(&self, bytes: &[u8]) -> Result<(), String> {
+        if self.fields.presentation["options"]["initial_grid_from_cmts"] != true {
+            return Ok(());
+        }
+        let baseline = self.fields.presentation["values"]["field/0"]
+            .as_str()
+            .ok_or("Missing accepted CMTS grid.")?;
+        let original: Value = serde_json::from_str(baseline).map_err(|err| err.to_string())?;
+        let edited: Value = serde_json::from_slice(bytes).map_err(|err| err.to_string())?;
+        let basis = &original["request"];
+        let candidate = &edited["request"];
+        for key in [
+            "subcarrier_spacing_khz",
+            "first_active_subcarrier",
+            "subcarrier_zero_hz",
+            "cm_mac",
+        ] {
+            if candidate[key] != basis[key] {
+                return Err(format!(
+                    "The CMTS configuration fixes {key}. Change the upstream configuration first."
+                ));
+            }
+        }
+        let expected = &basis["values"];
+        let supplied = &candidate["values"];
+        let valid = match supplied["kind"].as_str() {
+            Some("flat") => {
+                supplied["count"] == expected["count"]
+                    && supplied["missing_subcarriers"] == expected["missing_subcarriers"]
+            }
+            Some("samples") => supplied["readings_db"].as_array().is_some_and(|readings| {
+                let first = basis["first_active_subcarrier"].as_u64();
+                let gaps = expected["missing_subcarriers"].as_array();
+                expected["count"].as_u64() == Some(readings.len() as u64)
+                    && first.zip(gaps).is_some_and(|(first, gaps)| {
+                        gaps.iter().all(|carrier| {
+                            carrier
+                                .as_u64()
+                                .and_then(|index| index.checked_sub(first))
+                                .and_then(|index| usize::try_from(index).ok())
+                                .and_then(|index| readings.get(index))
+                                .is_some_and(Value::is_null)
+                        })
+                    })
+            }),
+            _ => false,
+        };
+        if !valid {
+            return Err("Use one reading per configured channel carrier and keep the CMTS exclusions missing.".into());
+        }
+        Ok(())
+    }
+
     /// Formats this exact native draft as lossless opaque text.
     /// # Returns
     /// A process-unique token; QML must retain it without parsing or alteration.
@@ -162,6 +216,10 @@ impl Draft {
             )
             .map_err(|error| format!("{error:?}"));
         }
+        if self.section == "rxmerDesigner" {
+            let design = changes["field/0"].as_str().ok_or("Missing RxMER design.")?;
+            self.check_cmts_rxmer_grid(design.as_bytes())?;
+        }
         let mut document = simulation
             .document()
             .ok_or("Load a source configuration before applying edits.")?
@@ -194,14 +252,19 @@ impl Model {
             .as_ref()
             .map(|draft| draft.value())
             .filter(|draft| {
-                draft.loaded_rxmer_id.is_some()
-                    && draft.section == "rxmerDesigner"
+                draft.section == "rxmerDesigner"
                     && draft.base == self.application.snapshot(Direction::Upstream).key
                     && matches!(
                         self.draft_outcome,
                         Outcome::Editing | Outcome::Previewed | Outcome::Rejected
                     )
             });
+        if let Some(draft) = current {
+            draft.check_cmts_rxmer_grid(bytes)?;
+        } else if self.current() {
+            return Err("Reopen the RxMER Designer for the current upstream configuration.".into());
+        }
+        let current = current.filter(|draft| draft.loaded_rxmer_id.is_some());
         let supplied = serde_json::from_slice::<Envelope>(bytes)
             .ok()
             .and_then(|envelope| envelope.source);

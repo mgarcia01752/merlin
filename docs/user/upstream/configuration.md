@@ -52,8 +52,14 @@ configuration** in the parent workspace to bring in a different source.
 The Advanced workspace retains independent canonical settings and measured
 inputs that cannot be represented by a Basic recipe.
 
+On page 3, **Symbols per frame** counts consecutive OFDMA symbols in one upstream frame. For example, 6 makes each frame six symbol periods long. Select the circled **?** beside the field to see your checked subcarrier spacing, encompassed bandwidth and allowed range. Enter any whole number in that range, including either endpoint.
+
 Enter the first included and exclusive upper carrier centers in the channel
 plan. Each exclusion, unused interval or per-IUC override has its own row.
+On **IUC burst profiles**, hover over **Minislot overrides** or select the circled **?**. An override changes the modulation and pilot pattern for whole eligible minislots of the IUC being edited. **First** is included and **End** is excluded. Each range must cover at least one whole eligible minislot and must not overlap another override for that IUC. Other eligible minislots keep the profile defaults.
+
+On **CM assignment and grants**, **Frames per synthetic grant** sets how many consecutive OFDMA frames the CM can transmit in one scheduled opportunity. **Number of grants** sets how many such opportunities the simulator schedules using the selected IUC. For example, 1 grant of 2 frames gives 2 total frames.
+
 Check the timing, advertised IUCs and whole-minislot assignments before
 selecting the transmitting IUC and the number of synthetic grants. Inspecting
 another advertised profile leaves the transmitting IUC unchanged. At **IUC burst profiles**,

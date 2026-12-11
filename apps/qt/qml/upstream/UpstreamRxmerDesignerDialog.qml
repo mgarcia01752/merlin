@@ -69,6 +69,7 @@ WorkbenchDialog {
     readonly property bool loadedSource: loadedSourceId.length > 0
     readonly property bool supportsVariation: loadedSource || sourceMode.currentIndex === 0
     readonly property bool cmtsInitialGrid: currentDraft && draft.options?.initial_grid_from_cmts === true
+    readonly property bool gridReadOnly: loadedSource || cmtsInitialGrid
     readonly property bool previewCurrent: currentDraft && plottedCurrent && !!currentRequest
         && preview.request === currentRequest && !busy && !nativePresentationRejected && !coverage.rejected
     readonly property var visiblePlot: currentDraft ? form.plot : null
@@ -401,19 +402,19 @@ WorkbenchDialog {
                     }
                     ConfigurationRow {
                         theme: dialog.theme; parameter: "Carrier spacing"; unit: "kHz"
-                        ComboBox {id:spacing;objectName:"usDesignerSpacing";Accessible.name:"Carrier spacing in kHz";Layout.fillWidth:true;model:dialog.form.labels.spacings || [];enabled:dialog.fieldsAdmitted && !dialog.loadedSource;onActivated:dialog.refreshRequest()}
+                        ComboBox {id:spacing;objectName:"usDesignerSpacing";Accessible.name:"Carrier spacing in kHz";Layout.fillWidth:true;model:dialog.form.labels.spacings || [];enabled:dialog.fieldsAdmitted && !dialog.gridReadOnly;onActivated:dialog.refreshRequest()}
                     }
                     ConfigurationRow {
                         theme: dialog.theme; parameter: "First physical carrier"
-                        Input {id:first;objectName:"usDesignerFirst";readOnly:dialog.loadedSource;Accessible.name:"First physical carrier"}
+                        Input {id:first;objectName:"usDesignerFirst";readOnly:dialog.gridReadOnly;Accessible.name:"First physical carrier"}
                     }
                     ConfigurationRow {
                         theme: dialog.theme; parameter: "Reading count"
-                        Input {id:count;objectName:"usDesignerCount";enabled:dialog.fieldsAdmitted && (sourceMode.currentIndex === 0 || dialog.loadedSource);readOnly:dialog.loadedSource;Accessible.name:"Reading count"}
+                        Input {id:count;objectName:"usDesignerCount";enabled:dialog.fieldsAdmitted && (sourceMode.currentIndex === 0 || dialog.gridReadOnly);readOnly:dialog.gridReadOnly;Accessible.name:"Reading count"}
                     }
                     ConfigurationRow {
                         theme: dialog.theme; parameter: "Carrier zero"; unit: "Hz"
-                        Input {id:zeroHz;objectName:"usDesignerZeroHz";readOnly:dialog.loadedSource;Accessible.name:"Physical carrier zero frequency in Hz"}
+                        Input {id:zeroHz;objectName:"usDesignerZeroHz";readOnly:dialog.gridReadOnly;Accessible.name:"Physical carrier zero frequency in Hz"}
                     }
                     Label { text: "Starting variation"; color: dialog.theme.accent; font.bold: true }
                     CheckBox {id:randomVariation;objectName:"usDesignerRandom";text:"Random variation";enabled:dialog.fieldsAdmitted && dialog.supportsVariation;onToggled:dialog.refreshRequest()}
@@ -570,7 +571,7 @@ WorkbenchDialog {
                         }
                         ConfigurationRow {
                             theme: dialog.theme; parameter: "CM MAC"
-                            Input {id:cm;objectName:"usDesignerCm";Accessible.name:"CM MAC in hexadecimal"}
+                            Input {id:cm;readOnly:dialog.gridReadOnly;objectName:"usDesignerCm";Accessible.name:"CM MAC in hexadecimal"}
                         }
                         ConfigurationRow {
                             theme: dialog.theme; parameter: "RPD ID"
@@ -602,7 +603,7 @@ WorkbenchDialog {
                         }
                         ConfigurationRow {
                             theme: dialog.theme; parameter: "Missing physical carrier indices (JSON)"; visible: !dialog.loadedSource
-                            Input {id:missing;objectName:"usDesignerMissing";maximumLength:dialog.limits.request_bytes || 0;Accessible.name:"Missing physical carrier indices as JSON"}
+                            Input {id:missing;readOnly:dialog.gridReadOnly;objectName:"usDesignerMissing";maximumLength:dialog.limits.request_bytes || 0;Accessible.name:"Missing physical carrier indices as JSON"}
                         }
                         ConfigurationRow {
                             theme: dialog.theme; parameter: "Explicit readings (JSON)"; unit: "dB"; visible: !dialog.loadedSource
@@ -649,7 +650,7 @@ WorkbenchDialog {
                     text: dialog.loadedSource && dialog.form.basis?.source?.kind === "measured"
                         ? "Apply edits this source and preserves the original capture."
                         : dialog.loadedSource ? "Apply updates this source in the current playback."
-                        : dialog.cmtsInitialGrid ? "Synthetic CMTS probe RxMER · Initial grid from the accepted CMTS configuration."
+                        : dialog.cmtsInitialGrid ? "Carrier grid and CM MAC are set by the CMTS configuration."
                         : "Synthetic CMTS probe RxMER · Capture association is validated separately."
                 }
             }

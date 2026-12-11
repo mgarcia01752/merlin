@@ -166,10 +166,7 @@ When the project has no configured RxMER, the Designer opens with a flat startin
 
 ![Blank Designer initialized from the CMTS channel](../../images/workbench/upstream-rxmer-designer-cmts-default-dark.png)
 
-For a new design, choose **New flat sequence** or **Explicit readings**. Set carrier spacing,
-physical first carrier, reading count and carrier-zero frequency. A configured
-workbench supplies its effective UCD carrier spacing, first carrier, full channel
-count and interior excluded positions as editable defaults. Use **CMTS Metadata and Advanced Inputs** for CCAP/CM/RPD
+For a new design, choose **New flat sequence** or **Explicit readings**. With an accepted channel, the CMTS configuration fixes the spacing, first physical carrier, reading count, carrier-zero frequency, excluded carriers and assigned CM MAC. Change these in the CMTS configuration. You can still edit the RxMER level, per-carrier readings and effects. Explicit readings need one entry per channel position and a null at each excluded carrier. A standalone Designer lets you set your own grid. Use **CMTS Metadata and Advanced Inputs** for CCAP/CM/RPD
 identities, upstream interface, epoch, Pre-Eq flag, averages metadata, missing
 indices and explicit JSON values. MAC/RPD identities use colon-separated hex
 octets; missing readings use JSON `null`. Metadata does not perform averaging or

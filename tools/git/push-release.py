@@ -112,19 +112,23 @@ def resume_candidate(commit: str, part: str) -> tuple[str, str]:
     return current, expected
 
 
-def release(part: str | None, existing_tag: str | None, dry_run: bool, force: bool = False, skip_test: bool = False, resume: bool = False, test_quick: bool = False) -> None:
-    """Prepare a bumped release or push an existing tag at HEAD.
+def prepare_release_checkout(options: argparse.Namespace, commit: str, status: str) -> None:
+    """Check commit identity and, on request, reclaim debug test outputs before the bump."""
+    if options.bump:
+        git('var', 'GIT_AUTHOR_IDENT')
+        git('var', 'GIT_COMMITTER_IDENT')
+    if options.cleanup_mode:
+        print(f'Pre-push cleanup: {options.cleanup_mode}', flush=True)
+        subprocess.run([sys.executable, '-B', str(ROOT / 'tools/maintenance/disk_cleanup.py'),
+                        '--repo', str(ROOT), options.cleanup_mode, '--apply'], cwd=ROOT, check=True)
+    ensure_checkout(commit, status)
 
-    part selects major/minor/patch; existing_tag selects recovery without a bump.
-    force allows a new bump from an already published clean HEAD; it never
-    bypasses validation, pending local release recovery or immutable tag checks.
-    dry_run performs preflight and remote reads but no validation/build or writes
-    to version files, commits, tags or remote refs. Real releases validate the
-    exact candidate tree before committing and atomically uploading both refs.
-    Failures retain local changes/commits/tags and never reset or overwrite refs.
-    skip_test omits local Rust tests/smokes only; hosted checks remain mandatory.
-    resume recognizes an exact unstaged interrupted bump and reruns all selected checks.
-    test_quick omits only the reviewed local sweep cases; full tests stay default.
+
+def release(options: argparse.Namespace) -> None:
+    """Validate an exact release candidate and atomically push its master and tag refs.
+
+    Preview and published releases leave build outputs intact. On failure keep
+    local changes, commits and tags available for explicit recovery.
     """
     if Path(git('rev-parse', '--show-toplevel').stdout.strip()).resolve() != ROOT:
         raise RuntimeError('The release helper must belong to the checkout root')
@@ -132,19 +136,19 @@ def release(part: str | None, existing_tag: str | None, dry_run: bool, force: bo
         raise RuntimeError('Release modes require master, matching the tag CI ancestry rule')
     starting_commit = git('rev-parse', 'HEAD').stdout.strip()
     initial_status = ''
-    if resume:
-        current, initial_status = resume_candidate(starting_commit, part)
+    if options.resume:
+        current, initial_status = resume_candidate(starting_commit, options.bump)
     ensure_checkout(starting_commit, initial_status)
     if git('config', '--bool', '--get', 'remote.origin.mirror', check=False).stdout.strip() == 'true':
         raise RuntimeError('Refusing origin configured as a mirror')
-    if not resume:
+    if not options.resume:
         current = validate((ROOT / 'VERSION').read_text(encoding='utf-8').strip())
         if git('show', 'HEAD:VERSION').stdout.strip() != current or synchronize(ROOT, current):
             raise RuntimeError('Commit consistent VERSION, Cargo manifests and lockfiles before releasing')
         refresh_integration_document()
-    version = validate(existing_tag.removeprefix('v')) if existing_tag else bumped(current, part)
+    version = validate(options.tag.removeprefix('v')) if options.tag else bumped(current, options.bump)
     tag = f'v{version}'
-    if existing_tag and (existing_tag != tag or version != current):
+    if options.tag and (options.tag != tag or version != current):
         raise RuntimeError('Existing tag must be vMAJOR.MINOR.PATCH matching VERSION')
     branch_ref = 'refs/heads/master'
     tag_ref = f'refs/tags/{tag}'
@@ -156,7 +160,7 @@ def release(part: str | None, existing_tag: str | None, dry_run: bool, force: bo
         if git('merge-base', '--is-ancestor', 'FETCH_HEAD', starting_commit, check=False).returncode:
             raise RuntimeError('master is behind or diverged from origin; reconcile it first')
     local_tag = git('show-ref', '--verify', '--hash', tag_ref, check=False)
-    if existing_tag:
+    if options.tag:
         if local_tag.returncode:
             raise RuntimeError(f'Local tag {tag} does not exist; no tag was created')
         tag_object = local_tag.stdout.strip()
@@ -170,30 +174,27 @@ def release(part: str | None, existing_tag: str | None, dry_run: bool, force: bo
     else:
         published_current = refs.get(current_ref + '^{}', refs.get(current_ref))
         published_head = published_current == starting_commit
-        if published_head and not force and not resume:
+        if published_head and not options.force and not options.resume:
             print(f'Nothing to release: HEAD is already published as v{current}')
             return
         local_current = git('rev-parse', '--verify', current_ref + '^{commit}', check=False)
         if (local_current.returncode == 0 and local_current.stdout.strip() == starting_commit
-                and not ((force or resume) and published_head)):
+                and not ((options.force or options.resume) and published_head)):
             raise RuntimeError(f'HEAD is already tagged v{current}; use git-push.sh --tag v{current} instead of bumping again')
         if local_tag.returncode == 0 or tag_ref in refs:
             raise RuntimeError(f'Tag {tag} already exists; never move a release tag')
         if (git('log', '-1', '--format=%s').stdout.strip() in (
                 release_subject(f'v{current}'), f'Feature: Release DOCSIS OFDM Channel Sim v{current}')
-                and not ((force or resume) and published_head)):
+                and not ((options.force or options.resume) and published_head)):
             raise RuntimeError(f'HEAD is a release commit without its tag; review and create v{current}, then use --tag v{current}')
     ensure_checkout(starting_commit, initial_status)
     print(f'DOCSIS OFDM Channel Sim {current} -> {version}; master; tag {tag}', flush=True)
-    if dry_run:
-        print('Dry run: no bump, checks, commit, tag or push performed')
+    if options.dry_run:
+        print('Dry run: no cleanup, bump, checks, commit, tag or push performed')
         return
-    # Confirm identity before changing files. No automatic commit uses unrelated work.
-    if not existing_tag:
-        git('var', 'GIT_AUTHOR_IDENT')
-        git('var', 'GIT_COMMITTER_IDENT')
-        ensure_checkout(starting_commit, initial_status)
-        if resume:
+    prepare_release_checkout(options, starting_commit, initial_status)
+    if not options.tag:
+        if options.resume:
             changes = ['VERSION', *MANIFESTS, *LOCKS, DOCUMENT]
             print(f'Resuming exact {tag} candidate; rerunning selected checks.', flush=True)
         else:
@@ -207,10 +208,10 @@ def release(part: str | None, existing_tag: str | None, dry_run: bool, force: bo
     print('Running local checks on the release candidate...', flush=True)
     check_arguments = []
     test_summary = 'Full local release gate passed'
-    if skip_test:
+    if options.skip_test:
         check_arguments.append('--skip-test')
         test_summary = 'Local checks passed; Rust tests and smokes skipped'
-    elif test_quick:
+    elif options.test_quick:
         check_arguments.append('--test-quick')
         test_summary = 'Quick local release gate passed'
     subprocess.run(['bash', str(ROOT / 'scripts/check-before-push.sh'), *check_arguments],
@@ -221,7 +222,7 @@ def release(part: str | None, existing_tag: str | None, dry_run: bool, force: bo
     if synchronize(ROOT, version):
         raise RuntimeError('Version metadata drifted during validation')
     refresh_integration_document()
-    if not existing_tag:
+    if not options.tag:
         git('add', '--', *changes)
         candidate_tree = git('write-tree').stdout.strip()
         details = ('- Update version metadata and the Python integration guide\n'
@@ -285,6 +286,11 @@ def main() -> None:
     modes.add_argument('--bump', choices=('major', 'minor', 'patch'))
     modes.add_argument('--tag', help='Push an existing matching tag at HEAD without bumping')
     parser.add_argument('--dry-run', action='store_true')
+    cleanup = parser.add_mutually_exclusive_group()
+    for flag, scope in (('--clean-debug', '--debug-test-outputs-only'),
+                        ('--clean-debug-build', '--clean-debug-build'), ('--force-clean-all', '--force-clean-all')):
+        cleanup.add_argument(flag, dest='cleanup_mode', action='store_const', const=scope,
+                             help=f'Run guarded {scope} cleanup before validation (Linux)')
     testing = parser.add_mutually_exclusive_group()
     testing.add_argument('--test-quick', action='store_true',
                          help='Run representative tests; omit reviewed sweep cases')
@@ -300,8 +306,7 @@ def main() -> None:
     if arguments.resume and not arguments.bump:
         parser.error('--resume requires --bump')
     try:
-        release(arguments.bump, arguments.tag, arguments.dry_run, arguments.force,
-                arguments.skip_test, arguments.resume, arguments.test_quick)
+        release(arguments)
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
         hint = ''
         if isinstance(error, (CheckoutChangedError, subprocess.CalledProcessError)):

@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 from pylint_gate import Diagnostic, check_directory, identity
 from python_style import ROOT, inspect_source
-from sw_qa import COVERAGE_POLICY, RUFF_POLICY, changed_paths, checks, execute
+from sw_qa import COVERAGE_POLICY, RUFF_POLICY, CheckScope, changed_paths, checks, execute
 
 
 class QaGateTests(unittest.TestCase):
@@ -55,6 +55,25 @@ class QaGateTests(unittest.TestCase):
             full = next(command for command in commands if "ruff" in command)
             self.assertIn("bindings/python/python/merlin/upstream.pyi", full)
             self.assertTrue(any("coverage" in command and "json" in command for command in commands))
+
+    def test_local_filters_separate_rust_qt_and_python_checks(self) -> None:
+        """A single opt-in selects only its family, including the Qt entry point."""
+        changes = {Path("crates/ofdm/src/lib.rs"), Path("apps/qt/view.qml"),
+                   Path("tools/validation/sw_qa.py")}
+        test = list(checks(changes, False, scope=CheckScope.TEST))
+        lint = list(checks(changes, False, scope=CheckScope.LINT))
+        self.assertIn(["scripts/qt-desktop.sh", "test"], test)
+        self.assertIn(["scripts/qt-desktop.sh", "lint"], lint)
+        self.assertIn(["scripts/test-local.sh", "all"], test)
+        self.assertNotIn(["scripts/test-local.sh", "all"], lint)
+        self.assertTrue(any("coverage" in command for command in test))
+        self.assertFalse(any("coverage" in command for command in lint))
+        shell_edits = {Path("tools/git/git-push.sh")}
+        self.assertTrue(any("unittest" in cmd for cmd in checks(shell_edits, False, scope=CheckScope.TEST)))
+        self.assertFalse(any("unittest" in cmd for cmd in checks(shell_edits, False, scope=CheckScope.LINT)))
+        for tool in ("clippy", "ruff", "mypy"):
+            self.assertTrue(any(tool in command for command in lint))
+            self.assertFalse(any(tool in command for command in test))
 
     def test_ci_and_save_share_policy(self) -> None:
         """CI and the guarded local save must keep invoking the same checked-in driver."""

@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 PROJECT = Path(__file__).resolve().parents[3]
 
@@ -39,6 +40,14 @@ class PushGateTests(unittest.TestCase):
                 'if [[ $# -gt 0 ]]; then printf "%s\\n" "$@" >> "$TRACE"; fi\n'
                 'touch "$STATE"\n'
                 'if [[ "$MODE" == fail ]]; then exit 17; fi\n', encoding="utf-8")
+            cleaner = root / "tools/maintenance/disk_cleanup.py"
+            cleaner.parent.mkdir()
+            cleaner.write_text(
+                'import os, sys\nfrom pathlib import Path\n'
+                'assert sys.argv[1:] == ["--repo", str(Path(__file__).resolve().parents[2]), '
+                'os.environ.get("EXPECTED_CLEANUP", "--debug-test-outputs-only"), "--apply"]\n'
+                'with open(os.environ["TRACE"], "a") as trace: print("clean", file=trace)\n'
+                'sys.exit(13 if os.environ["MODE"] == "clean-fail" else 0)\n')
             git = root / "bin/git"
             git.write_text('''#!/bin/bash
 shift 2
@@ -73,6 +82,22 @@ esac
             if mode not in ("doc-fail",):
                 self.assertTrue((root / "doc-trace").exists())
             return result, trace.read_text() if trace.exists() else ""
+
+    def test_opt_in_debug_cleanup_precedes_checks(self) -> None:
+        """Require explicit cleanup after admission and propagate cleaner failure."""
+        for mode, expected in (('pass', 'clean\nvalidate\n'), ('docs', 'clean\npush ')):
+            result, trace = self.exercise(mode, '--master', '--clean-debug')
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue(trace.startswith(expected))
+        for scope in ('--force-clean-all', '--clean-debug-build'):
+            with patch.dict(os.environ, EXPECTED_CLEANUP=scope):
+                result, trace = self.exercise('pass', scope)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue(trace.startswith('clean\nvalidate\n'))
+        result, trace = self.exercise('clean-fail', '--clean-debug')
+        self.assertEqual((result.returncode, trace), (13, 'clean\n'))
+        result, trace = self.exercise('remote-fail', '--clean-debug')
+        self.assertEqual((result.returncode, trace), (19, ''))
 
     def test_failed_checks_block_push(self) -> None:
         """Propagate validation failure without invoking git push."""

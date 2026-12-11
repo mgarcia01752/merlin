@@ -82,9 +82,7 @@ fn invalid_cancelled_and_stale_designs_keep_the_prior_preview_and_release_charge
     preview(&mut model, &request);
     let source = Arc::clone(&model.designer.as_ref().unwrap().value().source);
     let old_view = model.designer.as_ref().unwrap().value().view.clone();
-    model.preview_rxmer_design(b"{}").unwrap();
-    wait_for(|| model.poll()["preparing"] == false);
-    assert!(!model.error.message().is_empty());
+    assert!(model.preview_rxmer_design(b"{}").is_err());
     assert_eq!(model.designer.as_ref().unwrap().value().view, old_view);
     model.preview_rxmer_design(request.as_bytes()).unwrap();
     model.cancel_rxmer_design();
@@ -343,6 +341,15 @@ fn blank_designer_uses_effective_channel_edges_and_keeps_interior_holes_on_their
             );
             assert!(points[154 - first]["rxmer_db"].is_null());
             assert!(points[370 - first]["rxmer_db"].is_number());
+            let mut readings = vec![json!(34.0); count];
+            let mut samples = envelope.clone();
+            samples["request"]["values"] = json!({"kind":"samples","readings_db":readings});
+            assert!(model
+                .preview_rxmer_design(samples.to_string().as_bytes())
+                .is_err());
+            readings[154 - first..=169 - first].fill(Value::Null);
+            samples["request"]["values"]["readings_db"] = json!(readings);
+            preview(&mut model, &samples.to_string());
         } else {
             assert_eq!(wire["values"]["missing_subcarriers"], json!([]));
         }
@@ -350,42 +357,52 @@ fn blank_designer_uses_effective_channel_edges_and_keeps_interior_holes_on_their
 }
 
 #[test]
-fn explicit_designer_extent_survives_preview_and_reset_restores_the_project_span() {
+fn standalone_extent_is_editable_and_cmts_preview_and_apply_preserve_the_grid() {
     let application = ApplicationSessions::desktop().unwrap();
     let mut blank = Model::new(application.clone()).unwrap();
-    let example: Value = serde_json::from_str(&request(&mut blank)).unwrap();
-    assert_eq!(
-        blank.draft_state()["options"]["initial_grid_from_cmts"],
-        false
-    );
-    assert_eq!(example["request"]["first_active_subcarrier"], 256);
-    assert_eq!(example["request"]["values"]["count"], 1024);
+    let mut example: Value = serde_json::from_str(&request(&mut blank)).unwrap();
+    example["request"]["first_active_subcarrier"] = 160.into();
+    example["request"]["values"]["count"] = 4.into();
+    example["request"]["values"]["missing_subcarriers"] = json!([161]);
+    preview(&mut blank, &example.to_string());
+    assert_eq!(blank.designer_state()["view"]["plot"]["count"], 4);
     drop(blank);
 
     let mut model = configured(application);
     let initial = request(&mut model);
-    let mut envelope: Value = serde_json::from_str(&initial).unwrap();
-    envelope["request"]["first_active_subcarrier"] = 160.into();
-    envelope["request"]["values"]["count"] = 4.into();
-    envelope["request"]["values"]["missing_subcarriers"] = json!([161]);
-    let explicit = envelope.to_string();
-    preview(&mut model, &explicit);
-    let state = model.designer_state();
-    let chart = &state["view"]["plot"];
-    assert_eq!(state["view"]["request"], explicit);
-    assert_eq!(chart["count"], 4);
-    assert_eq!(chart["x_ticks"][0]["label"], "8.000");
-    assert_eq!(
-        chart["x_ticks"].as_array().unwrap().last().unwrap()["label"],
-        "8.150"
-    );
-    assert_eq!(chart["points"][1]["gap"], true);
-
+    preview(&mut model, &initial);
+    let basis: Value = serde_json::from_str(&initial).unwrap();
     let token = model.draft_state()["token"].as_str().unwrap().to_owned();
-    model.cancel_draft(&token).unwrap();
-    let restored: Value = serde_json::from_str(&request(&mut model)).unwrap();
-    assert_eq!(restored["request"]["first_active_subcarrier"], 128);
-    assert_eq!(restored["request"]["values"]["count"], 400);
+    for (path, replacement) in [
+        ("/request/first_active_subcarrier", json!(160)),
+        ("/request/subcarrier_spacing_khz", json!(25)),
+        ("/request/subcarrier_zero_hz", json!(1)),
+        ("/request/cm_mac", json!([1, 2, 3, 4, 5, 6])),
+        ("/request/values/count", json!(4)),
+        ("/request/values/missing_subcarriers", json!([161])),
+        (
+            "/request/values",
+            json!({"kind":"samples","readings_db":[35.0]}),
+        ),
+    ] {
+        let mut edit = basis.clone();
+        *edit.pointer_mut(path).unwrap() = replacement;
+        let changed = edit.to_string();
+        assert!(
+            model.preview_rxmer_design(changed.as_bytes()).is_err(),
+            "{path}"
+        );
+        assert_eq!(model.designer_state()["view"]["request"], initial);
+        model
+            .apply_draft(
+                "rxmerDesigner",
+                &token,
+                &json!({"field/0":changed}).to_string(),
+            )
+            .unwrap();
+        wait_for(|| model.poll()["preparing"] == false);
+        assert_eq!(model.draft_state()["outcome"], "rejected", "{path}");
+    }
 }
 
 #[test]

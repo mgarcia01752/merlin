@@ -23,6 +23,12 @@ python3 -B tools/maintenance/disk_cleanup.py --repo .
 For per-unit Cargo debug test binaries, use `--debug-test-outputs-only` in
 both preview and apply. Adjacent fingerprints and other outputs stay in place.
 
+Use `--clean-debug-build` for a whole recognized debug build tree. When asked
+for all supported cache families, preview `--force-clean-all` and identify its
+release, editor and user cache scopes. Additional target and environment roots
+still require explicit paths. Only a standalone `--apply` or an opted-in real
+push removes eligible outputs.
+
 Use explicit `--keep PATH` for current environments, runtime data and required
 cache-dependent outputs. Additional scopes require explicit options from the
 guide. Only use `--apply` within authorized scope after reviewing the preview;

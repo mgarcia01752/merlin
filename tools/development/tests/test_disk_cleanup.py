@@ -555,6 +555,84 @@ class DebugTestOutputTests(unittest.TestCase):
         self.assertTrue((output.parent / 'fingerprint/test-integration-test-file-picker.json').exists())
         self.assertTrue((self.fixture.repository / 'target/debug/build/compiled.o').exists())
 
+    def test_nextest_preserves_queued_binaries(self) -> None:
+        """Protect waiting tests while nextest is active in this checkout."""
+        output = self.make_test_unit()
+        runner = self.fixture.base / 'cargo-nextest'
+        shutil.copy2('/bin/cat', runner)
+        with subprocess.Popen([runner], cwd=self.fixture.repository, stdin=subprocess.PIPE) as process:
+            try:
+                with owner_processes(process.pid):
+                    with redirect_stdout(io.StringIO()):
+                        result = CLEANUP.main(['--repo', str(self.fixture.repository),
+                                               '--debug-test-outputs-only', '--apply'])
+                self.assertEqual(result, 0)
+                self.assertTrue(output.exists())
+            finally:
+                process.communicate(timeout=5)
+
+    def test_build_only_requires_recognized_outputs(self) -> None:
+        """Clean a complete Cargo unit only after checking its contents and keep paths."""
+        output = self.make_test_unit()
+        build = output.parents[2]
+        (build / 'compiled.o').unlink()
+        other = self.fixture.cache(name='incremental')
+        args = ('--clean-debug-build',)
+        self.assertEqual(self.fixture.invoke(*args), 0)
+        self.assertTrue(output.exists())
+        self.assertEqual(self.fixture.invoke(*args, '--apply', '--keep', output), 0)
+        retained = output / 'notes.txt'
+        retained.write_text('retained work')
+        self.assertEqual(self.fixture.invoke(*args, '--apply'), 0)
+        self.assertTrue(retained.exists())
+        retained.unlink()
+        self.assertEqual(self.fixture.invoke(*args, '--apply'), 0)
+        self.assertFalse(build.exists())
+        self.assertTrue(other.exists())
+
+    def test_force_all_avoids_overlap_and_honors_held_lock(self) -> None:
+        """A complete build tree wins over its tests and removal needs every available Cargo lock."""
+        output = self.make_test_unit()
+        build = output.parents[2]
+        (build / 'compiled.o').unlink()
+        report = self.fixture.repository / 'local/all-scopes.json'
+        with patch.object(Path, 'home', return_value=self.fixture.base / 'isolated-home'):
+            self.assertEqual(self.fixture.invoke('--force-clean-all', '--report', report), 0)
+            self.assertEqual([item['path'] for item in json.loads(report.read_text())['candidates']], [str(build)])
+            fcntl = importlib.import_module('fcntl')
+            with (build.parent / '.cargo-artifact-lock').open('wb') as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                self.assertEqual(self.fixture.invoke('--force-clean-all', '--apply'), 1)
+            self.assertTrue(output.exists())
+            self.assertEqual(self.fixture.invoke('--force-clean-all', '--apply'), 0)
+        self.assertFalse(build.exists())
+
+    def test_combined_scopes_preview_and_apply(self) -> None:
+        """Select all declared families once and preserve evidence beside test outputs."""
+        output = self.make_test_unit()
+        evidence = output.parents[2] / 'review.json'
+        evidence.write_text('{}')
+        release = self.fixture.cache('release')
+        home = self.fixture.base / 'home'
+        pip = home / '.cache/pip'
+        editor = home / '.vscode-server/data/CachedExtensionVSIXs'
+        venv = self.fixture.repository / 'local/old-env'
+        for directory in (pip, editor, venv):
+            directory.mkdir(parents=True)
+        (venv / 'pyvenv.cfg').touch()
+        report = self.fixture.repository / 'local/preview.json'
+        args = ('--force-clean-all', '--venv-root', venv.parent)
+        with patch.object(Path, 'home', return_value=home):
+            self.assertEqual(self.fixture.invoke(*args, '--report', report), 0)
+            paths = [entry['path'] for entry in json.loads(report.read_text())['candidates']]
+            for path in (output, release, pip, editor, venv):
+                self.assertTrue(path.exists())
+                self.assertEqual(paths.count(str(path)), 1)
+            self.assertEqual(self.fixture.invoke(*args, '--apply'), 0)
+        self.assertTrue(evidence.exists())
+        for path in (output, release, pip, editor, venv):
+            self.assertFalse(path.exists())
+
     def test_debug_test_output_refusals(self) -> None:
         """Leave ambiguous, redirected, nested Git and locked test output intact."""
         output = self.make_test_unit()

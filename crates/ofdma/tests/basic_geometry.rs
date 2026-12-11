@@ -96,6 +96,12 @@ fn true_bandwidth_with_internal_holes_controls_frame_symbol_thresholds() {
                     .encompassed_bandwidth_hz,
                 width
             );
+            let waveform = canonical.document().presets[0].channel.waveform().unwrap();
+            assert_eq!(waveform.frame_symbol_limits(), [6, maximum]);
+            for count in [5, 6] {
+                request["channel"]["symbols_per_frame"] = json!(count);
+                assert_eq!(decode(&request).is_ok(), count == 6);
+            }
             request["channel"]["symbols_per_frame"] = json!(maximum + 1);
             let failed = decode(&request).unwrap_err();
             assert_eq!(failed.pointer, "/channel/symbols_per_frame");

@@ -147,6 +147,7 @@ fn main() {
                     "qml/shared/components/WorkbenchDialog.qml",
                     "qml/shared/components/WorkbenchErrorDialog.qml",
                     "qml/shared/components/WorkbenchActionButton.qml",
+                    "qml/shared/components/ContextHelpButton.qml",
                     "qml/shell/WorkbenchEntryDialog.qml",
                     "qml/shared/components/ApplyCancelFooter.qml",
                     "qml/shared/components/ConfigurationRow.qml",
@@ -261,6 +262,16 @@ fn main() {
             module
         })
         .build();
+
+    // CXX-Qt probes system linkers and may pick Gold even when rustc ships LLD.
+    // Emit the final driver selection for the supported Linux desktop target.
+    if std::env::var("TARGET").as_deref() == Ok("x86_64-unknown-linux-gnu")
+        && !std::env::var("CARGO_ENCODED_RUSTFLAGS")
+            .unwrap_or_default()
+            .contains("-fuse-ld")
+    {
+        println!("cargo::rustc-link-arg=-fuse-ld=lld");
+    }
 }
 
 /// Queries and links GTK only for the native Linux presentation helper.

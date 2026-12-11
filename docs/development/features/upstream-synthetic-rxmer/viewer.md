@@ -14,7 +14,7 @@ When no RxMER is loaded, a fresh Designer preview uses the CMTS configuration’
 
 ## Channel extent
 
-A blank draft asks the native session for its effective UCD through `inspect_profile`. The selected IUC identifies the admitted inspection request. The frequency span comes from the UCD channel geometry, independently of the IUC loading and the MAP grant. The Designer’s first physical index, count and missing indices refer to that same grid. Initial preview and Full Span share its endpoints. An explicit shorter design keeps its own extent during preview, zoom and export. New drafts take their defaults from the current project.
+A blank draft asks the native session for its effective UCD through `inspect_profile`. The selected IUC identifies the admitted inspection request. The frequency span comes from the UCD channel geometry, independently of the IUC loading and the MAP grant. The Designer’s first physical index, count and missing indices refer to that same grid. Initial preview and Full Span share its endpoints. A standalone explicit shorter design keeps its own extent during preview, zoom and export. New drafts take their defaults from the current project.
 
 | Saved configuration | First through last carrier | Count | First through last center (MHz) |
 | --- | ---: | ---: | ---: |
@@ -108,3 +108,9 @@ Executed: `python3 tools/validation/qt_api_boundary.py --final` — exit 0 — v
 Executed: `python3 -m unittest discover -s tools/validation -p 'test_*traceability.py'` — exit 0 — 55 traceability tests passed.
 
 This QML change reuses the accepted Rust operation and saved-project contract. Scientific, Python wheel, packaging and release suites are outside its validation scope.
+
+## Configured grid ownership
+
+[US-RXMER-VIEW-01](../../checklist.md#task-us-rxmer-view-01) enforces the [CMTS Designer grid contract](../../../requirements.md#req-us-rxmer-design-02). The native draft supplies the grid and CM identity to preview and application. Loaded captures retain their own source contract. Standalone designs retain explicit geometry.
+
+Executed: `qmltestrunner -input apps/qt/tests/upstream/tst_upstream_rxmer_designer.qml` — exit 0 — all 30 cases passed, including read-only CMTS coordinates, editable level, live curves, loaded capture behavior and Save/Apply request identity.

@@ -45,7 +45,9 @@ class ReleaseTests(unittest.TestCase):
         # The release fixture isolates the commit boundary from project-wide QA.
         qa = self.root / 'tools/validation/sw_qa.py'
         qa.parent.mkdir(parents=True)
-        qa.write_text("import os, sys\nsys.exit(int(os.environ.get('QA_TEST_STATUS', '0')))\n",
+        qa.write_text("import os, sys\nfrom pathlib import Path\n"
+                      "Path(os.environ['RELEASE_TEST_TRACE']).write_text(' '.join(sys.argv[1:]))\n"
+                      "sys.exit(int(os.environ.get('QA_TEST_STATUS', '0')))\n",
                       encoding='utf-8')
         self.prepare_candidate('0.1.0')
         (self.root / 'skills').mkdir()
@@ -63,6 +65,14 @@ case "$RELEASE_TEST_MODE" in
   version-change) echo '# unexpected dependency edit' >> crates/ofdm/Cargo.toml ;;
 esac
 ''')
+        cleaner = self.root / 'tools/maintenance/disk_cleanup.py'
+        cleaner.parent.mkdir()
+        cleaner.write_text(
+            'import os, sys\nfrom pathlib import Path\n'
+            'assert sys.argv[1:] == ["--repo", str(Path.cwd()), os.environ.get("EXPECTED_CLEANUP", "--debug-test-outputs-only"), "--apply"]\n'
+            'with open(os.environ["RELEASE_TEST_TRACE"], "a") as trace:\n'
+            '    print("clean", Path("VERSION").read_text().strip(), file=trace)\n'
+            'sys.exit(13 if os.environ["RELEASE_TEST_MODE"] == "clean-fail" else 0)\n')
         self.git('init', '--initial-branch=master')
         self.git('config', 'user.name', 'Release Test')
         self.git('config', 'user.email', 'release@example.invalid')
@@ -95,12 +105,24 @@ esac
         self.assertEqual(self.git('tag', '--list', remote=True).stdout.strip(), '')
 
     def test_patch_release_and_published_noop(self) -> None:
-        """Validate the bumped tree and publish matching annotated objects once."""
-        result = self.run_helper('--tag-patch')
+        """Validate cleanup admission, ordered release and published retry with real Git objects."""
+        args = ('--tag-patch', '--force-clean-all')
+        self.environment['EXPECTED_CLEANUP'] = '--force-clean-all'
+        result = self.run_helper(*args, '--dry-run')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(self.trace.exists())
+        self.environment['RELEASE_TEST_MODE'] = 'clean-fail'
+        result = self.run_helper(*args)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.trace.read_text(), 'clean 0.1.0\n')
+        self.assertEqual(self.git('status', '--porcelain').stdout, '')
+        self.assert_origin_unchanged()
+        self.environment['RELEASE_TEST_MODE'] = 'pass'
+        result = self.run_helper(*args)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('Push command total time (--tag-patch): ', result.stderr)
         self.assertIn('(exit 0)', result.stderr)
-        self.assertEqual(self.trace.read_text(), '0.1.1\n')
+        self.assertEqual(self.trace.read_text(), 'clean 0.1.0\nclean 0.1.0\n0.1.1\n')
         self.assertEqual((self.root / 'VERSION').read_text(), '0.1.1\n')
         self.assertEqual(synchronize(self.root, '0.1.1'), [])
         self.assertFalse(update(self.root))
@@ -115,10 +137,10 @@ esac
         self.assertEqual(self.git('cat-file', '-t', 'v0.1.1').stdout.strip(), 'tag')
         self.assertEqual(self.git('rev-parse', 'v0.1.1^{commit}', remote=True).stdout.strip(), commit)
         self.assertEqual(self.git('rev-parse', 'master', remote=True).stdout.strip(), commit)
-        result = self.run_helper('--tag-patch')
+        result = self.run_helper(*args)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('Nothing to release', result.stdout)
-        self.assertEqual(self.trace.read_text(), '0.1.1\n')
+        self.assertEqual(self.trace.read_text(), 'clean 0.1.0\nclean 0.1.0\n0.1.1\n')
 
     def publish_baseline(self) -> None:
         """Publish the synthetic baseline so force tests start at a stable tag."""
@@ -588,17 +610,35 @@ esac
         synchronize(self.root, '0.1.1', write=True)
         command = ['bash', str(self.root / 'tools/git/git-save.sh'), '--commit-msg',
                    'Feature: Save synthetic version change']
-        rejected = subprocess.run(command, cwd=self.base, check=False,
-                                  env=dict(self.environment, QA_TEST_STATUS='7'))
-        self.assertEqual(rejected.returncode, 7)
-        self.assertEqual(self.git('rev-parse', 'HEAD').stdout.strip(), self.start)
-        self.assertEqual(self.git('diff', '--cached', '--name-only').stdout, '')
-        result = subprocess.run(
-            command, cwd=self.base, env=self.environment, text=True, capture_output=True)
+        for flags in (['--test'], ['--lint-checker'], ['--lint-checker', '--test']):
+            with self.subTest(flags=flags):
+                rejected = subprocess.run([*command, *flags], cwd=self.base, check=False,
+                                          capture_output=True, env=dict(self.environment, QA_TEST_STATUS='7'))
+                self.assertEqual(rejected.returncode, 7)
+                self.assertEqual(self.trace.read_text(), ' '.join(['focused', *flags]))
+                self.assertEqual(self.git('rev-parse', 'HEAD').stdout.strip(), self.start)
+                self.assertEqual(self.git('diff', '--cached', '--name-only').stdout, '')
+        self.trace.unlink()
+        result = subprocess.run(command, cwd=self.base, env=dict(self.environment, QA_TEST_STATUS='7'),
+                                text=True, capture_output=True)
+        self.assertFalse(self.trace.exists())
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse(update(self.root))
         self.assertEqual(self.git('show', f'HEAD:{DOCUMENT}').stdout,
                          (self.root / DOCUMENT).read_text())
+        self.assert_origin_unchanged()
+
+        self._verify_checked_save()
+
+    def _verify_checked_save(self) -> None:
+        """Run both requested families together before committing a new file."""
+        (self.root / 'addition.txt').write_text('new file\n')
+        result = subprocess.run(['bash', 'tools/git/git-save.sh', '--lint-checker', '--commit-msg',
+                                 'Feature: Save checked fixture', '--test'], cwd=self.root,
+                                env=self.environment, text=True, capture_output=True, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.trace.read_text(), 'focused --lint-checker --test')
+        self.assertEqual(self.git('show', 'HEAD:addition.txt').stdout, 'new file\n')
         self.assert_origin_unchanged()
 
     def test_existing_tag_and_dry_run_reject_stale_committed_guide_without_writes(self) -> None:

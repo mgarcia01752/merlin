@@ -937,3 +937,11 @@ The QA driver measured 77.9% and the Python source auditor 81.0%.
 CI retains the JSON report as `python-tooling-coverage`. Full Rust science and
 Qt suites were outside the scope of this QA-only change.
 Executed: `python3 tools/validation/feature_documentation.py --arc-base 12ba294f` — exit 0 — the accepted checklist item, canonical references and protected history passed the functional change range audit.
+
+## Local save validation selection
+
+[PY-SWQA-01](../../checklist.md#task-py-swqa-01) covers the local save options. The transaction fixture uses a disposable repository and records every invocation of the QA driver. The selection test checks Python, Qt and core Rust routing.
+
+Executed: `local/qa/bin/python -m unittest discover -s tools/validation -p test_sw_qa.py` — exit 0 — 11 checks passed, including independent Python, Qt and Rust routing.
+
+Executed: `PYTHONPATH=tools/git/tests local/qa/bin/python -m unittest test_release.ReleaseTests.test_save_helper_refreshes_guide_in_the_saved_commit` — exit 0 — plain saves skipped the QA driver, requested failures preserved the index and HEAD, and both flags together produced a local commit on success.

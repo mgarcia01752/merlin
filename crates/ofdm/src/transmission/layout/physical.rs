@@ -252,6 +252,7 @@ impl CarrierLayout {
     }
 
     /// Counts the symbols per full pilot cycle for which each static data bin carries a scattered pilot.
+    #[cfg(all(feature = "simulation", feature = "pnm-input"))]
     pub(crate) fn scattered_visits(&self) -> Vec<u64> {
         let mut visits = vec![0; self.static_roles.len()];
         for symbol in 0..PILOT_PERIOD_SYMBOLS {

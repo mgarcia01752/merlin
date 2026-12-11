@@ -164,6 +164,42 @@ WorkbenchDialog {
     }
     onClosed: { call("close"); pending = false; advanceAfterCheck = false; recipe = null; projection.clear(); original = ""; checkedSource = ""; templateSource = ""; template25 = ""; catalog = ({}) }
     WorkbenchErrorDialog { id: warning; theme: wizard.theme }
+    WorkbenchDialog {
+        id: frameHelp
+        objectName: "frameSymbolsHelp"
+        theme: wizard.theme
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: Math.min(440, wizard.width)
+        modal: true
+        focus: true
+        title: qsTr("Symbols per frame")
+        standardButtons: Dialog.Close
+        padding: theme.dialogFooterInset
+        contentItem: ColumnLayout {
+            Label {
+                Layout.fillWidth: true
+                text: frameField.parameterHelp
+                color: wizard.theme.text
+                wrapMode: Text.WordWrap
+            }
+            GridLayout {
+                columns: 2
+                columnSpacing: wizard.theme.dialogFooterInset
+                Label { text: qsTr("Subcarrier spacing"); color: wizard.theme.muted }
+                Label { text: (wizard.checked?.profile?.spacing_hz / 1000) + " kHz"; color: wizard.theme.text }
+                Label { text: qsTr("Encompassed bandwidth"); color: wizard.theme.muted }
+                Label { text: (wizard.checked?.bandwidth_hz / 1000000) + " MHz"; color: wizard.theme.text }
+                Label { text: qsTr("Allowed whole numbers"); color: wizard.theme.text }
+                Label {
+                    objectName: "frameSymbolsAllowedRange"
+                    text: wizard.checked?.performance?.frame_symbol_limits?.join("–") || ""
+                    font.bold: true
+                    color: wizard.theme.accent
+                }
+            }
+        }
+    }
     component ButtonAction: WorkbenchActionButton { theme: wizard.theme }
     component Field: ConfigurationRow {
         id: field
@@ -181,6 +217,13 @@ WorkbenchDialog {
         }
         TextField {
             id: input
+            hoverEnabled: true
+            Accessible.name: field.parameter
+            Accessible.description: field.parameterHelp
+            ToolTip.text: field.parameterHelp
+            ToolTip.delay: wizard.theme.tooltipDelayMs
+            ToolTip.visible: field.parameterHelp.length > 0 && (hovered ||
+                (activeFocus && (focusReason === Qt.TabFocusReason || focusReason === Qt.BacktabFocusReason)))
             text: {
                 const value = field.owner?.[field.keyName] ?? field.fallback
                 return field.frequency && value !== "" ? units.display(value) : String(value)
@@ -309,7 +352,28 @@ WorkbenchDialog {
             ColumnLayout {
                 Choice { values: wizard.catalog.channel?.properties.cyclic_prefix_samples.enum; unit: "samples"; parameter: "Cyclic prefix"; parameterHelp: "Samples prefixed to each transmitted FFT block."; owner: wizard.recipe?.channel; keyName: "cyclic_prefix_samples"; fallback: wizard.checked?.prefix ?? "" }
                 Choice { values: wizard.catalog.channel?.properties.rolloff_samples.enum; unit: "samples"; parameter: "Roll-off"; parameterHelp: "Samples in the transmitted window transition."; owner: wizard.recipe?.channel; keyName: "rolloff_samples"; fallback: wizard.checked?.rolloff ?? "" }
-                Field { parameter: "Symbols per frame"; parameterHelp: "Number of OFDMA symbols in each frame."; owner: wizard.recipe?.channel; keyName: "symbols_per_frame"; fallback: wizard.checked?.symbols ?? "" }
+                Field {
+                    id: frameField
+                    parameter: qsTr("Symbols per frame")
+                    parameterHelp: qsTr("Number of consecutive OFDMA symbols in one upstream frame. A value of 6 makes the frame six symbol periods long.")
+                    owner: wizard.recipe?.channel
+                    keyName: "symbols_per_frame"
+                    fallback: wizard.checked?.symbols ?? ""
+                    unitEditor: Item {
+                        ContextHelpButton {
+                            objectName: "frameSymbolsHelpButton"
+                            theme: wizard.theme
+                            helpText: frameField.parameterHelp
+                            Accessible.name: qsTr("Show allowed symbols per frame")
+                            anchors.left: parent.left
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: height
+                            height: Math.min(parent.height, frameField.minimumRowHeight)
+                            enabled: !!wizard.checked?.performance?.frame_symbol_limits
+                            onClicked: frameHelp.openChecked()
+                        }
+                    }
+                }
                 Item { Layout.fillHeight: true }
             }
             ScrollView {
@@ -377,8 +441,8 @@ WorkbenchDialog {
                     }
                 }
                 Choice { values: wizard.recipe?.iuc_profiles.map(row => row.iuc); unit: ""; parameter: "Scheduled IUC"; parameterHelp: "Assigned burst profile used by this simulated CM."; owner: wizard.recipe?.simulation; keyName: "selected_iuc" }
-                Field { parameter: "Frames per synthetic grant"; parameterHelp: "OFDMA frames covered by each simulator-generated grant."; owner: wizard.recipe?.simulation; keyName: "frames"; fallback: wizard.checked?.frames ?? "" }
-                Field { parameter: "Number of grants"; parameterHelp: "Number of simulator-generated grants for the single scheduled IUC."; owner: wizard.recipe?.simulation; keyName: "grants"; fallback: wizard.checked?.repetitions ?? "" }
+                Field { objectName: "framesPerGrantRow"; parameter: qsTr("Frames per synthetic grant"); parameterHelp: qsTr("How many consecutive OFDMA frames the CM can transmit in one scheduled opportunity."); owner: wizard.recipe?.simulation; keyName: "frames"; fallback: wizard.checked?.frames ?? "" }
+                Field { objectName: "grantCountRow"; parameter: qsTr("Number of grants"); parameterHelp: qsTr("How many transmission opportunities the simulator schedules for the selected IUC. Multiply by frames per grant to get total scheduled frames."); owner: wizard.recipe?.simulation; keyName: "grants"; fallback: wizard.checked?.repetitions ?? "" }
                 Label { Layout.fillWidth: true; wrapMode: Text.Wrap; color: wizard.theme.text
                     text: wizard.checked?.schedule?.plan ? qsTr("Checked schedule · IUC %1 · %2 grants × %3 frames · %4 total frames")
                         .arg(wizard.checked.selected_iuc).arg(wizard.checked.schedule.plan.grants)

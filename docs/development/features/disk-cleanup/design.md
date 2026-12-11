@@ -143,3 +143,26 @@ test executables using the Cargo unit hash and matching test fingerprint. Apply
 rechecks eligibility while holding the profile and available build/artifact locks.
 
 Executed: `python3 -B -m unittest discover -s tools/development/tests -p test_disk_cleanup.py` — exit 0 — all 35 isolated cleanup tests passed.
+
+## Optional pre-push debug cleanup
+
+Under [REQ-MAINT-CLEAN-01](../../../requirements.md#req-maint-clean-01) and
+[MAINT-CLEAN-01](../../checklist.md#task-maint-clean-01), the push wrappers
+delegate to the existing per-unit debug test output cleaner. The flag applies
+only to the current invocation. It runs after Git admission and before version
+edits or build validation. Release previews and already-published release
+no-ops leave the checkout's build outputs intact.
+
+The build-only selection checks the Cargo unit layout before admitting a whole
+debug build tree. In all-cache mode the same inspection falls back to verified
+test outputs if the tree is protected. The all-cache selection enables release,
+editor and user caches. Paths supplied for custom targets and virtual
+environments retain their original scope.
+
+Executed: `local/qa/bin/python -B -m unittest discover -s tools/development/tests -p test_disk_cleanup.py` — exit 0 — 36 Linux cleanup tests passed, including queued test protection during nextest.
+
+Executed: `local/qa/bin/python -B -m unittest discover -s tools/git/tests` — exit 0 — 57 tests passed, including branch and release cleanup, failure before validation or version edits, dry-run preservation and published release retry.
+
+Executed: `local/qa/bin/python -B -m unittest discover -s tools/development/tests -p test_disk_cleanup.py` — exit 0 — 39 tests passed. The build-only and all-cache fixtures covered preview, apply, keep paths, unknown files, Cargo locks, selective fallback and overlapping test units.
+
+Executed: `local/qa/bin/python -B -m unittest discover -s tools/git/tests` — exit 0 — 57 tests passed with both wider scopes on branch pushes and an all-cache patch release against a disposable bare repository.

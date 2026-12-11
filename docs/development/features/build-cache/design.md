@@ -218,3 +218,19 @@ parity or a portable performance guarantee. Normal RUST_LOG was warn, without
 under ignored `docs/development/local/qt-release-default/`. The isolated review
 process was closed without saving/changing the source WB. Windows remains
 unverified for these checks.
+
+## Linux desktop linker and feature checks
+
+[UI-BUILD-RELEASE-01](../../checklist.md#task-ui-build-release-01) covers the
+[desktop build requirement](../../../requirements.md#ds-ui-build-release-01).
+On x86_64 GNU/Linux, the Qt package build script selects the Rust toolchain's
+LLD after CXX-Qt emits its automatic linker choice. An explicit linker choice
+in Cargo's effective Rust flags takes precedence. The downstream pilot-visit
+counter is private to CMTS profile planning and follows its API feature gate.
+Validate the optimized link, cached launcher path and downstream feature builds.
+
+Executed: `scripts/cargo-local.sh clippy -p docsis-ofdm-fec --locked --all-targets -- -D warnings` — exit 0 — the default, `--no-default-features` and `--features high-level-api` configurations all passed with warnings denied.
+
+Executed: `scripts/qt-desktop.sh build` — exit 0 — the GNU/Linux release build passed without warnings. The mixed-loading CMTS bandwidth test also passed with the planner enabled.
+
+Executed: `apps/qt/target/release/merlin-qt --smoke-test` — exit 0 — verified optimized Qt startup offscreen using Fusion. The ordinary run helper also reached the same executable without compiler warnings. The binary's ELF comment identified LLD 23.1.5.

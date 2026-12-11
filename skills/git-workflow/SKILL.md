@@ -10,9 +10,10 @@ edits, with a ready-to-run `tools/git/git-save.sh --commit-msg` command. Review 
 pending scope first and keep every message line within 60 characters. This is
 command preparation only; do not execute a commit or push unless explicitly asked.
 
-The save helper refreshes the generated guide, runs [focused software QA](../coding-style/SKILL.md#python-software-qa)
-and stages the candidate only after checks pass. Development setup provisions
-the checkout-local QA interpreter.
+Provide a plain save command by default. The helper refreshes the generated
+guide and stages all non-ignored changes. Include `--test` or `--lint-checker`
+when requested. Combining both runs [focused software QA](../coding-style/SKILL.md#python-software-qa)
+once before staging. A requested check failure blocks the commit.
 
 Before a commit message, inspect git status --short, git diff --stat, git diff,
 staged changes and every untracked file. git-save stages all non-ignored files.

@@ -253,7 +253,7 @@ Pane {
             verify(popup.openChecked()); tryCompare(popup,"opened",true)
             if (!busy) tryVerify(() => popup.previewCurrent)
         }
-        function test_inherited_cmts_grid_previews_once_without_applying_or_replacing_explicit_edits() {
+        function test_cmts_grid_is_read_only_and_effects_remain_editable() {
             compare(fixtureHost.previewRequests,0)
             reopenCmtsDraft(false,false)
             compare(fixtureHost.previewRequests,1)
@@ -266,13 +266,18 @@ Pane {
             compare(projected.values.count,1920)
             compare(projected.values.missing_subcarriers,[130])
             fixtureHost.upstreamState = Object.assign({},fixtureHost.upstreamState)
+            verify(!control("usDesignerSpacing").enabled)
+            for (const name of ["usDesignerFirst","usDesignerCount","usDesignerZeroHz","usDesignerMissing","usDesignerCm"]) {
+                verify(control(name).readOnly, name)
+            }
             const first = control("usDesignerFirst")
             first.forceActiveFocus(); keyClick(Qt.Key_A,Qt.ControlModifier); typeText("129")
-            verify(!popup.previewCurrent)
-            compare(fixtureHost.previewRequests,1)
+            compare(first.text,"64")
+            setLevel("38")
             tryVerify(() => popup.previewCurrent)
-            compare(fixtureHost.previewRequests,2)
-            compare(JSON.parse(fixtureHost.submitted).request.first_active_subcarrier,129)
+            const updated = JSON.parse(fixtureHost.submitted).request
+            compare(updated.first_active_subcarrier,64)
+            compare(updated.values.mer_db,38)
         }
         function test_live_curve_waits_for_idle_and_honors_edits_close_and_token_data() {
             return [{tag:"idle",change:"none",expected:1}, {tag:"closed",change:"close",expected:0},
@@ -284,15 +289,14 @@ Pane {
             if (data.change === "close") {
                 popup.close(); tryCompare(popup,"visible",false)
             } else if (data.change === "edit") {
-                const first = control("usDesignerFirst")
-                first.forceActiveFocus(); keyClick(Qt.Key_A,Qt.ControlModifier); typeText("129")
+                setLevel("39")
             } else if (data.change === "stale") {
                 fixtureHost.draftState = Object.assign({}, fixtureHost.draftState, {outcome:"stale"})
             }
             fixtureHost.upstreamState = {preparing:false,busy:false}
             if (data.expected) {
                 tryCompare(fixtureHost,"previewRequests",data.expected)
-                if (data.change === "edit") compare(JSON.parse(fixtureHost.submitted).request.first_active_subcarrier,129)
+                if (data.change === "edit") compare(JSON.parse(fixtureHost.submitted).request.values.mer_db,39)
             } else {
                 wait(popup.liveEditDelayMs * 2)
                 compare(fixtureHost.previewRequests,0)

@@ -95,10 +95,15 @@ PROTECTED_SUFFIXES = (
     '.png', '.jpg', '.jpeg', '.csv', '.log', '.json', '.jsonl',
 )
 CARGO_UNIT_HASH = re.compile(r'[0-9a-f]{16}')  # Cargo unit directory and binary suffix.
+CARGO_FINGERPRINT_NAME = re.compile(
+    r'(?:dep-|output-)?(?:lib|bin|example|test-(?:lib|bin|integration-test|example|bench)|'
+    r'build-script|run-build-script)-[\w-]+(?:\.json)?'
+)
+INCREMENTAL_RECORDS = frozenset({'dep-graph.bin', 'query-cache.bin', 'work-products.bin'})
 MAX_TEST_OUTPUT_FILES = 2  # Test executable plus optional Cargo dep-info.
 ELF_MAGIC = b'\x7fELF'  # Linux Executable and Linkable Format signature.
 BUILD_PROGRAMS = frozenset({
-    'cargo', 'rustc', 'rustdoc', 'maturin', 'cmake', 'ninja', 'make', 'cc1',
+    'cargo', 'cargo-nextest', 'rustc', 'rustdoc', 'maturin', 'cmake', 'ninja', 'make', 'cc1',
     'cc1plus', 'qmltestrunner',
 })
 USER_CACHE_PARTS = (('.cache', 'pip'), ('.npm', '_cacache'), ('.cache', 'vscode-cpptools'))
@@ -352,7 +357,7 @@ def _debug_test_outputs(target: Path, repository: Path) -> Iterator[Candidate]:
             examined += 1
             if examined > MAX_SCAN_ENTRIES:
                 raise CleanupError(f'Cargo unit discovery budget exceeded: {build}')
-            if unit.is_symlink() or not CARGO_UNIT_HASH.fullmatch(unit.name):
+            if unit.is_symlink() or not unit.is_dir() or not CARGO_UNIT_HASH.fullmatch(unit.name):
                 continue
             output = unit / 'out'
             fingerprint = unit / 'fingerprint'
@@ -435,6 +440,79 @@ def _check_profile(candidate: Candidate, processes: Processes) -> None:
             raise CleanupError('Compiler/build activity in this repository')
 
 
+def _check_build_entry(build: Path, entry: Path, metadata: os.stat_result) -> None:
+    """Admit recognized regular Cargo unit files and structural directories only."""
+    parts = entry.relative_to(build).parts
+    if len(parts) > 1 and not CARGO_UNIT_HASH.fullmatch(parts[1]):
+        raise CleanupError(f'Unrecognized Cargo unit: {entry}')
+    if len(parts) > 2 and parts[2] not in ('fingerprint', 'out', 'run'):
+        raise CleanupError(f'Unrecognized Cargo unit directory: {entry}')
+    if stat.S_ISDIR(metadata.st_mode) and len(parts) <= 3:
+        return
+    if len(parts) != 4 or not stat.S_ISREG(metadata.st_mode) or metadata.st_uid != os.getuid():
+        raise CleanupError(f'Unrecognized Cargo build entry: {entry}')
+    if parts[2] == 'fingerprint':
+        if entry.name == 'invoked.timestamp' or CARGO_FINGERPRINT_NAME.fullmatch(entry.name):
+            return
+    elif parts[2] == 'run':
+        if entry.name in ('invoked.timestamp', 'stdout', 'stderr', 'root-output'):
+            return
+    elif _compiler_output(entry, parts[1]):
+        return
+    raise CleanupError(f'Unrecognized Cargo build output: {entry}')
+
+
+def _compiler_output(entry: Path, unit_hash: str) -> bool:
+    """Identify compiler outputs from their names, producer records and binary headers."""
+    fingerprints = entry.parent.parent / 'fingerprint'
+    if entry.suffix in ('.rmeta', '.rlib', '.d', '.o') and f'-{unit_hash}' in entry.name:
+        return True
+    if entry.suffix == '.d':
+        producers = {f'{kind}_{entry.stem}' for kind in ('lib', 'bin', 'example')}
+        if entry.stem == 'build_script_build':
+            producers.add('build_script_build_script_build')
+        return any(record.stem.replace('-', '_') in producers for record in fingerprints.glob('*.json'))
+    if entry.suffix == '.rs':
+        return (entry.name in ('private.rs', 'private_test.rs', 'qam_tables.rs', 'qam_references.rs')
+                and (fingerprints / 'run-build-script-build-script-build.json').is_file())
+    return _compiled_binary(entry, fingerprints, unit_hash)
+
+
+def _compiled_binary(entry: Path, fingerprints: Path, unit_hash: str) -> bool:
+    """Check an archive, link output or interrupted codegen object against its Cargo producer."""
+    if entry.suffix in ('.a', '.rlib'):
+        if not (fingerprints / f'lib-{entry.stem.removeprefix("lib")}.json').is_file():
+            return False
+        with entry.open('rb') as stream:
+            return stream.read(8) == b'!<arch>\n'
+    stem = entry.name.split('.')[0].removesuffix('-' + unit_hash)
+    if entry.suffix == '.so':
+        stem = stem.removeprefix('lib')
+    elif entry.suffix and not (entry.name.endswith('.rcgu.o') or entry.suffix.startswith('.tmp')):
+        return False
+    produced = any(record.stem.replace('-', '_').endswith('_' + stem.replace('-', '_'))
+                   for record in fingerprints.glob('*.json'))
+    if not produced:
+        return False
+    with entry.open('rb') as stream:
+        header = stream.read(len(ELF_MAGIC))
+    return header == ELF_MAGIC or (not header and entry.name.endswith('.rcgu.o'))
+
+
+def _protected_entry(candidate: Candidate, entry: Path, metadata: os.stat_result) -> bool:
+    """Distinguish compiler-owned data from retained files during every inspection."""
+    if candidate.kind == 'cargo-build-tree':
+        _check_build_entry(candidate.path, entry, metadata)
+        return False
+    if candidate.kind == 'cargo-incremental' and entry.name in INCREMENTAL_RECORDS:
+        parts = entry.relative_to(candidate.path).parts
+        if len(parts) == 3 and parts[1].startswith('s-') and stat.S_ISREG(metadata.st_mode):
+            return False
+    fingerprint = candidate.kind == 'cargo' and candidate.path.name == '.fingerprint' and entry.suffix.lower() == '.json'
+    return (candidate.repository is not None and not fingerprint and not _installed_payload(candidate, entry)
+            and entry.name.lower().endswith(PROTECTED_SUFFIXES))
+
+
 def _inspect(candidate: Candidate, keep: Sequence[Path], processes: Processes) -> tuple[int, DirectoryIdentity]:
     """Validate one complete candidate; return allocation estimate and inode identity."""
     path = candidate.path
@@ -448,12 +526,8 @@ def _inspect(candidate: Candidate, keep: Sequence[Path], processes: Processes) -
     allocated = path.stat().st_blocks * ALLOCATION_BLOCK_BYTES
     seen = set()
     for entry, metadata in _walk(path):
-        # Cargo fingerprint JSON is build metadata. Other evidence is preserved.
-        fingerprint_json = (candidate.kind == 'cargo' and path.name == '.fingerprint'
-                            and entry.suffix.lower() == '.json')
-        if (candidate.repository and not fingerprint_json and not _installed_payload(candidate, entry)
-                and entry.name.lower().endswith(PROTECTED_SUFFIXES)):
-            raise CleanupError(f'Protected artifact/evidence: {entry.name}')
+        if _protected_entry(candidate, entry, metadata):
+            raise CleanupError(f'Protected artifact/evidence: {entry}')
         identity = (metadata.st_dev, metadata.st_ino)
         if identity not in seen:
             allocated += metadata.st_blocks * ALLOCATION_BLOCK_BYTES
@@ -627,7 +701,12 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--repo', action='append', default=[], help='Git root; repeat to opt into more repositories')
     parser.add_argument('--target-dir', action='append', default=[], help='Additional Cargo target inside a named repository')
-    parser.add_argument('--debug-test-outputs-only', action='store_true',
+    scopes = parser.add_mutually_exclusive_group()
+    scopes.add_argument('--clean-debug-build', action='store_true',
+                        help='Select complete recognized Cargo debug/build trees only')
+    scopes.add_argument('--force-clean-all', action='store_true',
+                        help='Select debug, release, editor and user caches; deletion requires --apply')
+    scopes.add_argument('--debug-test-outputs-only', action='store_true',
                         help='Select only verified Cargo debug test output directories')
     parser.add_argument('--include-release', action='store_true', help='Also remove release compiler caches, retaining executable files')
     parser.add_argument('--venv-root', action='append', default=[], help='Ignored root to search for disposable pyvenv.cfg environments')
@@ -654,19 +733,50 @@ def _options(arguments: Sequence[str] | None) -> argparse.Namespace:
     """Validate the requested cleanup scope before discovering any directories."""
     parser = _parser()
     options = parser.parse_args(arguments)
-    if options.debug_test_outputs_only and (options.include_release or options.editor_caches
-                                            or options.user_caches or options.venv_root):
-        parser.error('--debug-test-outputs-only cannot be combined with other cache families')
+    if options.force_clean_all:
+        options.include_release = options.editor_caches = options.user_caches = True
+    wider = any((options.include_release, options.editor_caches, options.user_caches, options.venv_root))
+    if wider and (options.debug_test_outputs_only or options.clean_debug_build):
+        parser.error('A debug-only selection cannot be combined with other cache families')
     return options
 
 
 def _selected_candidates(options: argparse.Namespace, roots: Sequence[Path], live: Processes) -> list[Candidate]:
-    """Narrow debug build roots to test outputs when requested."""
+    """Select the requested Cargo unit and cache families within the declared roots."""
     candidates = _discover(options, roots, live)
-    if not options.debug_test_outputs_only:
-        return candidates
-    return [output for build in candidates if build.path.name == 'build' and build.repository
-            for output in _debug_test_outputs(build.path.parent.parent, build.repository)]
+    if options.debug_test_outputs_only:
+        return [output for build in candidates if build.path.name == 'build' and build.repository
+                for output in _debug_test_outputs(build.path.parent.parent, build.repository)]
+    selected = []
+    for candidate in candidates:
+        if candidate.lock and candidate.path.name == 'build' and (options.clean_debug_build or options.force_clean_all):
+            selected.append(Candidate(candidate.path, 'cargo-build-tree', candidate.repository, candidate.lock))
+        elif not options.clean_debug_build:
+            if options.force_clean_all and candidate.lock and candidate.path.name == 'incremental':
+                candidate = Candidate(candidate.path, 'cargo-incremental', candidate.repository, candidate.lock)
+            selected.append(candidate)
+    return selected
+
+
+def _eligible_outputs(options: argparse.Namespace, candidates: list[Candidate], keep: Sequence[Path],
+                      live: Processes, report: CleanupReport) -> Iterator[tuple[Candidate, DirectoryIdentity]]:
+    """Inspect each candidate and fall back to eligible test units under a skipped build tree."""
+    for candidate in candidates:
+        try:
+            allocated, identity = _inspect(candidate, keep, live)
+        except (CleanupError, OSError) as error:
+            report['skipped'].append({'path': str(candidate.path), 'reason': str(error)})
+            print(f'Skip: {candidate.path}: {error}')
+            if (options.force_clean_all and candidate.kind == 'cargo-build-tree'
+                    and candidate.path.parent.name == 'debug' and candidate.repository):
+                tests = list(_debug_test_outputs(candidate.path.parent.parent, candidate.repository))
+                yield from _eligible_outputs(options, tests, keep, live, report)
+            continue
+        report['candidates'].append({'path': str(candidate.path), 'kind': candidate.kind,
+                                     'allocated_bytes': allocated})
+        print(f'Would remove {allocated / GIB_BYTES:.2f} GiB: {candidate.path}')
+        yield candidate, identity
+
 
 
 @contextmanager
@@ -674,7 +784,7 @@ def _candidate_lock(candidate: Candidate) -> Iterator[None]:
     """Lock the profile and any split Cargo build and artifact locks for test cleanup."""
     with ExitStack() as locks:
         locks.enter_context(_cargo_lock(candidate.lock))
-        if candidate.kind == 'debug-test-output' and candidate.lock:
+        if candidate.lock:
             for name in ('.cargo-build-lock', '.cargo-artifact-lock'):
                 lock = candidate.lock.with_name(name)
                 if os.path.lexists(lock):
@@ -719,17 +829,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
         live = _processes()
         report['protected_session_helpers_excluded'] = list(live.system_helpers)
         candidates = _selected_candidates(options, roots, live)
-        eligible = []
-        for candidate in candidates:
-            try:
-                allocated, identity = _inspect(candidate, keep, live)
-                eligible.append((candidate, identity))
-                report['candidates'].append({'path': str(candidate.path), 'kind': candidate.kind,
-                                             'allocated_bytes': allocated})
-                print(f'Would remove {allocated / GIB_BYTES:.2f} GiB: {candidate.path}')
-            except (CleanupError, OSError) as error:
-                report['skipped'].append({'path': str(candidate.path), 'reason': str(error)})
-                print(f'Skip: {candidate.path}: {error}')
+        eligible = list(_eligible_outputs(options, candidates, keep, live, report))
         disk_paths = roots + [candidate.path for candidate, _ in eligible]
         report['planned_allocated_bytes'] = sum(entry['allocated_bytes'] for entry in report['candidates'])
         report['disk_before'] = _disk(disk_paths)

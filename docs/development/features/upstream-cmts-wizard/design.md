@@ -168,3 +168,19 @@ Executed: centralized SW-QA via the local save helper — exit 0 — 16 checks, 
 Executed: the optimized Linux wheel was built with the repository packaging helper on Ubuntu 24.04 amd64. Its notices and SHA-256 were validated. In a fresh Ubuntu 24.04 container the wheel passed 291 installed Python cases, every shipped Python example and the public export inventory using the separate native Rust reference processes. The earlier development-profile wheel reached the downstream control's terminal state before a pause in the broader suite. One intermediate check paired the Ubuntu 24.04 wheel with a reference from Ubuntu 22.04 and exposed a floating-point difference in downstream carrier error power. The complete Ubuntu 24.04 run regenerated its own Rust references and exercised the original assertions. An optimized installed-suite attempt also observed completion before an asynchronous upstream cancellation was issued. The fresh installed run repeated the entire suite against the same Ubuntu 24.04 references. Local logs and case identities are in `local/usw-u24-installed-verification/results.json`.
 
 The [native rate owner](../../../../crates/ofdma/src/simulation/request.rs), [installed Python contract](../../../../bindings/python/python/merlin/upstream.pyi) and [Qt dashboard](../../../../apps/qt/qml/upstream/WizardReviewDashboard.qml) share the admitted plan. For source bits *B*, emitted samples *N* and sample rate *f*, estimated PHY payload rate is *Bf/N*. Gross rate uses all scheduled coded positions in the numerator. Whole-schedule rate adds intervening receiver drain to the sample interval. None of these estimates uses the measured post-decoder error count.
+
+## Frame length help
+
+[US-CMTS-D](../../checklist.md#task-us-cmts-d) implements the [wizard requirement](../../../requirements.md#req-us-cmts-wizard). The waveform owner supplies PHY I20 Table 51 bounds for the checked channel. The wizard displays the definition on hover and opens a read-only grid from the question-mark button.
+
+Executed: `scripts/cargo-local.sh test --locked -p docsis-ofdma --test basic_geometry` — exit 0 — four tests passed. The frame-length test checks both spacings at the 48 and 72 MHz transitions, interior exclusions, both endpoints, and rejection outside the allowed range.
+
+Executed: `qmltestrunner -input apps/qt/tests/tst_upstream_wizard.qml` — exit 0 — four cases passed, including hover, opening the help grid by click and keyboard, Escape, unchanged draft and continued navigation. The shared tooltip suite passed all seven cases.
+
+Executed: `scripts/cargo-local.sh test --manifest-path apps/qt/Cargo.toml --locked checked_source_is_exact_and_cancel_preserves_both_directions` — exit 0 — verified the 24 MHz, 25 kHz example projects 6–18 symbols per frame from its real Rust configuration. The Qt fixture render was inspected at `docs/development/local/ui-review/upstream-symbols-per-frame-help.png`.
+
+## Minislot override and grant help
+
+[US-CMTS-D](../../checklist.md#task-us-cmts-d) implements [REQ-US-CMTS-WIZARD](../../../requirements.md#req-us-cmts-wizard). [WizardBands](../../../../apps/qt/qml/upstream/WizardBands.qml) describes the [Basic profile builder](../../../../crates/ofdma/src/configuration/builder/profiles.rs) rules before and after an override is added.
+
+Executed: `qmltestrunner -input apps/qt/tests/tst_upstream_wizard.qml` — exit 0 — six cases passed. The tests open minislot help before adding a row and from the keyboard with a populated row, and exercise grant labels, value hover and keyboard focus without changing the draft. The shared tooltip suite passed seven cases.
