@@ -186,6 +186,8 @@ fn main() {
                     "qml/downstream/instruments/spectrum/SymbolTimingDialog.qml",
                     "qml/downstream/instruments/spectrum/SymbolTimingCharts.qml",
                     "qml/shared/instruments/MeasurementPlot.qml",
+                    "qml/shared/instruments/LoadingOverlayControls.qml",
+                    "qml/shared/instruments/LoadingOverlay.js",
                     "qml/shared/instruments/RxmerFrameControls.qml",
                     "qml/downstream/measurements/RxmerDesignerDialog.qml",
                     "qml/downstream/measurements/RxmerPnmExportDialog.qml",

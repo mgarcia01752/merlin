@@ -79,7 +79,7 @@ fn flat_private_mask_and_imported_session_recipe_storage_are_passive_actual_owne
     )
     .unwrap();
     let mut session = Session::begin(&[rx], profile, catalog).unwrap();
-    let profile_lifetime = Arc::downgrade(&session.profile);
+    let profile_lifetime = Arc::downgrade(&session.configuration.as_ref().unwrap().profile);
     assert!(matches!(
         session.origins[0].record.baseline,
         Baseline::Imported { .. }
@@ -114,8 +114,15 @@ fn independent_session_buffers_preserve_values_and_shared_public_metadata() {
     const EXTRA_TEXT_BYTES: usize = 41;
     let mut session = super::super::admission_tests::fixture();
     let original = session.origins[0].design.original_bytes().to_vec();
-    let profile = count::profile_children(&session.profile).unwrap();
-    let catalog = session.catalog.retained_footprint().unwrap();
+    let profile =
+        count::profile_children(&session.configuration.as_ref().unwrap().profile).unwrap();
+    let catalog = session
+        .configuration
+        .as_ref()
+        .unwrap()
+        .catalog
+        .retained_footprint()
+        .unwrap();
     let request = serde_json::to_value(&session.request).unwrap();
     let record = serde_json::to_value(&session.origins[0].record).unwrap();
 
@@ -181,6 +188,18 @@ fn independent_session_buffers_preserve_values_and_shared_public_metadata() {
         record
     );
     assert_eq!(session.origins[0].design.original_bytes(), original);
-    assert_eq!(count::profile_children(&session.profile).unwrap(), profile);
-    assert_eq!(session.catalog.retained_footprint().unwrap(), catalog);
+    assert_eq!(
+        count::profile_children(&session.configuration.as_ref().unwrap().profile).unwrap(),
+        profile
+    );
+    assert_eq!(
+        session
+            .configuration
+            .as_ref()
+            .unwrap()
+            .catalog
+            .retained_footprint()
+            .unwrap(),
+        catalog
+    );
 }

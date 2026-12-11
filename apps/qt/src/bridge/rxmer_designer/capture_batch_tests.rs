@@ -88,7 +88,12 @@ fn actual_queued_batch_is_charged_until_cancel_or_stale_completion_disposes_it()
         let result = result
             .map(|captures| *captures)
             .map_err(|failure| AdmissionError::from(failure.message()));
-        let result = adopt_to_owner(&mut owner, work, result, Some(&session.profile));
+        let result = adopt_to_owner(
+            &mut owner,
+            work,
+            result,
+            Some(&session.configuration.as_ref().unwrap().profile),
+        );
         if cancelled {
             assert_eq!(result.unwrap()["cancelled"], true);
         } else {
@@ -120,7 +125,7 @@ fn staged_source_guard_survives_target_admission_and_rejection_in_every_dimensio
         super::tests::work(&session, Options::default()),
         Ok(batch(&session, &measuring)),
         &mut model,
-        Some(&session.profile),
+        Some(&session.configuration.as_ref().unwrap().profile),
     )
     .unwrap();
     let target = model.admit(&measuring).unwrap();
@@ -157,7 +162,7 @@ fn staged_source_guard_survives_target_admission_and_rejection_in_every_dimensio
             &mut owner,
             super::tests::work(&session, Options::default()),
             Ok(captures),
-            Some(&session.profile),
+            Some(&session.configuration.as_ref().unwrap().profile),
         )
         .is_err());
         assert!(Arc::ptr_eq(
@@ -175,7 +180,7 @@ fn staged_source_guard_survives_target_admission_and_rejection_in_every_dimensio
         &mut owner,
         super::tests::work(&session, Options::default()),
         Ok(captures),
-        Some(&session.profile),
+        Some(&session.configuration.as_ref().unwrap().profile),
     )
     .unwrap();
     assert_eq!(result["staged"], true);

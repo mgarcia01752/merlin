@@ -36,7 +36,7 @@ Pane {
         function designer_export_cancel(){}
         // Independent fixture anchors for the public limits report; no production fallback.
         property var limits: ({minimum_mer_db:-30,maximum_mer_db:120,maximum_captures:256,maximum_values:4000000,maximum_value_edits:32,maximum_random_standard_deviation_db:20,maximum_absolute_tilt_db:60,maximum_ripple_peak_to_peak_db:60,maximum_notch_depth_db:60,minimum_echo_distance_metres:0.001,maximum_echo_distance_metres:10000})
-        function designer_begin(){return JSON.stringify({limits:limits,imported_count:50,first_hz:640000000,last_hz:827000000,spacing_hz:25000,request:{source:"imported",capture_count:50,baseline_db:48,recipe:{random_variation:null,tilt:null,ripple:null,notch:null,edits:[]}}})}
+        function designer_begin(){return JSON.stringify({loading_overlay:{selected:1, profiles:[{id:1,bins:"ii"},{id:3,bins:"gg"}], categories:{i:{bits:8,label:"256-QAM"},g:{bits:6,label:"64-QAM"}}},limits:limits,imported_count:50,first_hz:640000000,last_hz:827000000,spacing_hz:25000,request:{source:"imported",capture_count:50,baseline_db:48,recipe:{random_variation:null,tilt:null,ripple:null,notch:null,edits:[]}}})}
         function designer_preview(document,position,start,count){lastRequest=JSON.parse(document);return JSON.stringify({points:[{x:0,y:0.2,minimum_y:0.2,gap:false}],comparison:[{x:0,y:0.1,minimum_y:0.1,gap:false}],bands:[{first:0.4,last:0.41,label:"PLC"}],start:count ? start:0,count:count || 7481,total:7481,plc_view:{start:4000,count:80},plc_summary:"PLC first–last: 740.000–740.375 MHz · 16 carriers",axis_label:"RxMER (dB)",summary:"Capture "+position,timeline:[]})}
         function designer_stage(document,options){lastRequest=JSON.parse(document);pending=true;return JSON.stringify({running:true})}
         function designer_poll(){pending=false;return JSON.stringify({running:false,cancelled:true})}
@@ -57,6 +57,20 @@ Pane {
                                                        flick.contentY+center.y-flick.height/2))
                 return false
             })
+        }
+        function test_modulation_overlay_checkboxes_are_independent_of_the_recipe() {
+            verify(dialog.openChecked())
+            const controls = findChild(dialog, "loadingOverlayControls")
+            verify(controls.selected(1))
+            verify(!controls.selected(3))
+            const initial = dialog.document()
+            controls.toggle(3, true)
+            verify(controls.selected(3))
+            compare(dialog.document(), initial)
+            dialog.close()
+            verify(dialog.openChecked())
+            verify(controls.selected(3))
+            controls.toggle(3, false)
         }
         function test_retained_edit_text_preserves_exact_json_numeric_errors() {
             // Independent invalid-input anchors; these must reach Rust as the same

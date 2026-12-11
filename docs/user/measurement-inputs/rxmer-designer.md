@@ -4,7 +4,7 @@ This guide describes the **Downstream** Designer. The
 [Upstream RxMER Designer](../upstream/synthetic-rxmer.md#upstream-rxmer-designer)
 uses CMTS file metadata and OFDMA grids; it has no PLC region or PLC controls.
 
-Open **RxMER → RxMER Designer** after applying a modulation profile. Start from
+Open **RxMER → RxMER Designer**. With an accepted profile, start from
 loaded captures or choose **New flat sequence**. The flat sequence uses the exact
 profile grid and keeps excluded carriers unavailable. Its profile epoch is only
 an association anchor; it is not a measured acquisition time.
@@ -208,3 +208,18 @@ existing MER, collection/value/edit, variation, tilt/ripple/notch and echo-dista
 bounds, with units in the field names. It starts no design or simulation and
 changes no validation rule. Returned native dictionaries are independent copies.
 The Designer collection-value ceiling is separate from playback and UI budgets.
+
+### Compare configured profiles with RxMER
+
+Open **RxMER Designer** and check the desired **OFDM Profiles**. The selected
+transmit profile is visible initially. Use the right-hand modulation scale to
+inspect each profile's resolved loading. The left scale gives RxMER in dB.
+Protected and excluded carriers interrupt the modulation line. Zoom to inspect
+alternating MainModulation and SkipModulation carriers. Hover over a carrier
+to read its identity, original and designed RxMER, and the selected loadings.
+The original and designed checkboxes control their traces independently.
+
+A standalone flat design uses the default synthetic downstream grid. Opening
+an imported source preserves its own grid and original data. Incompatible CM,
+channel or tuning identities suppress the affected overlay. Apply in the
+measurement editor still performs the normal association checks before use.

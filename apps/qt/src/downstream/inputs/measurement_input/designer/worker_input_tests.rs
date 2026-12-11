@@ -18,7 +18,7 @@ const EXTRA_SELECTED_SLOTS: usize = 7;
 fn request_source_and_recipe_spare_capacity_exclude_fixed_root_and_preserve_values() {
     let session = super::admission_tests::fixture();
     let mut request = session.request.clone();
-    let grid = &session.profile.key.grid;
+    let grid = &session.configuration.as_ref().unwrap().profile.key.grid;
 
     // One valid full-grid edit uses the fixture's existing baseline value;
     // this metadata query never materializes it or changes original captures.

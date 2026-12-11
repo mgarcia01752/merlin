@@ -38,7 +38,7 @@ fn actual_generation_error_stays_admitted_after_inputs_drop_until_queue_collecti
         .err()
         .expect("Cancelled generation rejects")
         .message;
-    let profile = Arc::downgrade(&session.value().profile);
+    let profile = Arc::downgrade(&session.value().configuration.as_ref().unwrap().profile);
     let worker_budget = budget.clone();
     let (sender, receiver) = mpsc::sync_channel(DESIGNER_CAPTURE_QUEUE_CAPACITY);
     std::thread::spawn(move || {
@@ -75,7 +75,14 @@ fn actual_request_and_selection_reject_without_replacing_independent_old_owners(
     let selected = session.hashes.clone();
     let snapshot = SelectionSnapshot {
         hashes: session.hashes.clone(),
-        profile_hash: session.profile.source.sha256.clone(),
+        profile_hash: session
+            .configuration
+            .as_ref()
+            .unwrap()
+            .profile
+            .source
+            .sha256
+            .clone(),
         options: Options {
             selected_captures: Some(selected.clone()),
             ..Default::default()
@@ -100,7 +107,14 @@ fn actual_request_and_selection_reject_without_replacing_independent_old_owners(
     assert!(admit_request(session.request.clone(), &budget).is_err());
     assert!(SelectionSnapshot {
         hashes: session.hashes.clone(),
-        profile_hash: session.profile.source.sha256.clone(),
+        profile_hash: session
+            .configuration
+            .as_ref()
+            .unwrap()
+            .profile
+            .source
+            .sha256
+            .clone(),
         options: snapshot.value().options.clone(),
         imported: true,
     }
@@ -129,7 +143,7 @@ fn detached_generation_keeps_actual_request_and_source_until_cancelled_thread_co
     let session = source.admit(&budget).unwrap();
     let request = admit_request(session.value().request.clone(), &budget).unwrap();
     let before = budget.usage();
-    let profile = Arc::downgrade(&session.value().profile);
+    let profile = Arc::downgrade(&session.value().configuration.as_ref().unwrap().profile);
     let cancel = Arc::new(AtomicBool::new(false));
     let worker_cancel = Arc::clone(&cancel);
     let worker_budget = budget.clone();

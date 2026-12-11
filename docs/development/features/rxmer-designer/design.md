@@ -240,3 +240,9 @@ Executed: `git diff --check` — exit 0 — passed. Reviewed the native profile 
 [RXMER-OVERLAY-B](../../checklist.md#task-rxmer-overlay-b)
 
 Executed: `scripts/cargo-local.sh test --release --manifest-path apps/qt/Cargo.toml --locked modulation_overlay` — exit 0 — both native adapter tests passed. Compared the per-bin projection with the accepted DS catalog and upstream minislot owner. A changed upstream RF origin disabled the overlay. The optimized desktop build also passed.
+
+### Modulation overlay milestone C
+
+[RXMER-OVERLAY-C](../../checklist.md#task-rxmer-overlay-c)
+
+Executed: `qmltestrunner -input apps/qt/tests/tst_rxmer_designer.qml` — exit 0 — 23 QML checks passed. The optimized native Designer suite passed 37 cases, including independent flat/imported sources and original bytes. Inspected native captures of the imported four-profile project, the eight-profile synthetic project and its mixed MainModulation/SkipModulation assignments with all profiles selected.

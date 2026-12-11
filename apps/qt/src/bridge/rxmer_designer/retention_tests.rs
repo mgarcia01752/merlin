@@ -63,7 +63,7 @@ fn rejected_gui_replacement_and_worker_copy_keep_the_same_original_session_in_al
     let session = super::tests::fixture().0;
     let expected = serde_json::to_value(&session.request).unwrap();
     let hashes = session.hashes.clone();
-    let original_profile = Arc::clone(&session.profile);
+    let original_profile = Arc::clone(&session.configuration.as_ref().unwrap().profile);
     owner.replace_designer(session).unwrap();
     let before = budget.usage();
     for dimension in [Dimension::Payload, Dimension::Entries, Dimension::Roots] {
@@ -77,7 +77,10 @@ fn rejected_gui_replacement_and_worker_copy_keep_the_same_original_session_in_al
         let retained = owner.designer.as_ref().unwrap().value();
         assert_eq!(serde_json::to_value(&retained.request).unwrap(), expected);
         assert_eq!(retained.hashes, hashes);
-        assert!(Arc::ptr_eq(&retained.profile, &original_profile));
+        assert!(Arc::ptr_eq(
+            &retained.configuration.as_ref().unwrap().profile,
+            &original_profile
+        ));
         assert_eq!(budget.usage(), full);
         drop(reservation);
         assert_eq!(budget.usage(), before);
@@ -97,7 +100,7 @@ fn actual_worker_session_survives_gui_replacement_cancel_and_owner_destruction_u
     owner.replace_designer(super::tests::fixture().0).unwrap();
     let work = owner.designer_copy().unwrap();
     let work_charge = work.fixture_reserved_resources();
-    let old_profile = Arc::downgrade(&work.value().profile);
+    let old_profile = Arc::downgrade(&work.value().configuration.as_ref().unwrap().profile);
     let expected = serde_json::to_value(&work.value().request).unwrap();
     let cancel = Arc::new(AtomicBool::new(false));
     let worker_cancel = Arc::clone(&cancel);
@@ -157,8 +160,14 @@ fn generation_and_export_copies_are_independent_admitted_inputs_with_unchanged_p
         export.value().preview(&export.value().request, 1).unwrap(),
         expected
     );
-    assert!(Arc::ptr_eq(&source.profile, &generation.value().profile));
-    assert!(Arc::ptr_eq(&source.profile, &export.value().profile));
+    assert!(Arc::ptr_eq(
+        &source.configuration.as_ref().unwrap().profile,
+        &generation.value().configuration.as_ref().unwrap().profile
+    ));
+    assert!(Arc::ptr_eq(
+        &source.configuration.as_ref().unwrap().profile,
+        &export.value().configuration.as_ref().unwrap().profile
+    ));
     let total = budget.usage();
     assert_eq!(
         total.payload_bytes,

@@ -590,12 +590,18 @@ WorkbenchDialog {
             }
             ColumnLayout {
                 Layout.fillWidth:true;Layout.fillHeight:true
+                LoadingOverlayControls {
+                    id: overlayControls; theme: dialog.theme; Layout.fillWidth: true
+                    heading: "OFDM Profiles"; prefix: "Profile"
+                    inventory: dialog.information.loading_overlay
+                    imported: source.currentIndex === 0
+                }
                 RowLayout {
-                    Label {text:"Original ┄  Designed ━  PLC ▰";color:theme.accent;Layout.fillWidth:true}
+                    Item {Layout.fillWidth:true}
                     WorkbenchActionButton {theme:dialog.theme;objectName:"designerZoomPlc";text:"Zoom to PLC";enabled:!!dialog.viewport.plc_view && !dialog.working;onClicked:dialog.setWindow(dialog.viewport.plc_view.start,dialog.viewport.plc_view.count)}
                     WorkbenchActionButton {theme:dialog.theme;objectName:"designerFullSpan";text:"Full Span";enabled:!dialog.working;onClicked:dialog.setWindow(0,0)}
                 }
-                MeasurementPlot {theme:dialog.theme;viewport:dialog.viewport;Layout.fillWidth:true;Layout.fillHeight:true;onViewportRequested:function(start,count){dialog.setWindow(start,count)} }
+                MeasurementPlot {theme:dialog.theme;overlay:overlayControls;viewport:dialog.viewport;Layout.fillWidth:true;Layout.fillHeight:true;onViewportRequested:function(start,count){dialog.setWindow(start,count)} }
                 Label {text:dialog.viewport.plc_summary || "";color:theme.muted;font.pixelSize:11;Layout.fillWidth:true}
                 RowLayout {
                     Label {text:progressLabels.value ? progressLabels.value.preview : "";color:theme.text}

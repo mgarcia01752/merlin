@@ -17,6 +17,7 @@ Timer {
     readonly property bool designer: scenario.includes("-designer-")
     readonly property bool rxmerInput: scenario.includes("-rxmer-input-")
     readonly property bool emptyInput: rxmerInput && scenario.includes("-empty-")
+    property bool overlayReviewed: false
     property bool effectsRequested: false
     property var initialSpan: null
     property bool resetRequested: false
@@ -164,6 +165,25 @@ Timer {
         if (theme.dark !== !scenario.includes("light")) {
             theme.dark = !scenario.includes("light")
             settled = 0
+            return
+        }
+        if (designer && scenario.includes("-overlay-") && !overlayReviewed) {
+            const controls = namedChild(popup.contentItem, "loadingOverlayControls")
+            if (!controls) return
+            if (downstream && scenario.includes("-synthetic-")) {
+                const source = namedChild(popup.contentItem, "designerSource")
+                source.currentIndex = 1
+                popup.refresh()
+            }
+            if (scenario.includes("-multi-")) {
+                if (controls.profiles.length < 2) { fail("Expected multiple configured profiles"); return }
+                for (const row of controls.profiles) controls.toggle(row.id, true)
+            }
+            const selected = controls.profiles.filter(row => controls.selected(row.id)).map(row => row.id)
+            if (!selected.length && !scenario.includes("-standalone-")) { fail("No configured overlay visible"); return }
+            console.info("Designer overlay review", JSON.stringify({selected:selected, advertised:controls.profiles.length,
+                original:controls.showOriginal, designed:controls.showDesigned, imported:controls.imported}))
+            overlayReviewed = true
             return
         }
         if (++settled < layoutSettlePolls) return

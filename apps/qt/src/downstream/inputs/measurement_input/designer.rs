@@ -66,12 +66,21 @@ pub(crate) struct Request {
     pub baseline_db: f64,
     pub recipe: RxmerRecipe,
 }
+/// Accepted profile identity and catalog used to seed a configured Designer session.
+#[derive(Clone)]
+pub(crate) struct ConfiguredSource {
+    pub profile: Arc<CapturedProfile>,
+    pub catalog: ProfileCapture,
+}
+
 /// Keeps the selected profile, input identities and active design request together.
 #[derive(Clone)]
 pub(crate) struct Session {
     pub hashes: Vec<String>,
-    pub profile: Arc<CapturedProfile>,
-    pub catalog: ProfileCapture,
+    pub configuration: Option<ConfiguredSource>,
+    independent_key: Option<ScenarioKey>,
+    independent_epoch: u32,
+    imported_values: usize,
     origins: Vec<Origin>,
     pub request: Request,
 }
@@ -144,7 +153,7 @@ fn admit(record: &Record) -> Result<RxMerDesign, AdmissionError> {
 }
 
 fn materialize(record: Record) -> Result<Capture, AdmissionError> {
-    let design = admit(&record)?;
+    let design = admit(&record).map_err(|e| e.message)?;
     capture(record, design)
 }
 /// Detects and validates a native designer envelope before the ordinary PNM decoder.
@@ -180,37 +189,61 @@ impl Session {
     /// # Returns
     /// Immutable session and bounded controls; differing recipes reset to original data.
     /// # Errors
-    /// Rejects non-RxMER inputs or profile/grid mismatches.
+    /// Rejects malformed baselines or an inconsistent profile/catalog pair.
     pub(crate) fn begin(
         captures: &[Capture],
         profile: Arc<CapturedProfile>,
         catalog: ProfileCapture,
     ) -> Result<Self, String> {
         profile_source(Some(profile.as_ref()), Some(&catalog))?;
+        Self::open(captures, Some(ConfiguredSource { profile, catalog }))
+    }
+
+    /// Opens the editor on original observations or an explicitly synthetic standalone grid.
+    pub(crate) fn open(
+        captures: &[Capture],
+        configuration: Option<ConfiguredSource>,
+    ) -> Result<Self, String> {
+        let nominal = merlin::downstream::CmtsDesign::default();
+        let independent_key = if configuration.is_none() {
+            Some(if let Some(input) = captures.first() {
+                input.key().clone()
+            } else {
+                ScenarioKey {
+                    mac_address: nominal.mac_address,
+                    channel_id: nominal.channel_id,
+                    grid: nominal
+                        .grid(&merlin::downstream::TransmissionSettings::default())
+                        .map_err(|e| e.to_string())?,
+                }
+            })
+        } else {
+            None
+        };
+        let independent_epoch = captures
+            .first()
+            .map(Capture::epoch)
+            .unwrap_or(nominal.epoch);
         let mut origins = Vec::new();
         for (index, capture) in captures.iter().enumerate() {
             let origin = if let Some(origin) = &capture.designer {
                 (**origin).clone()
             } else {
-                let input = NamedCapture::new(&capture.name, capture.original.as_ref().clone())
-                    .map_err(|cause| cause.message().to_owned())?;
-                let design = RxMerDesign::imported_capture(
-                    &catalog,
-                    profile.profile_id,
-                    &input,
-                    RxmerRecipe::default(),
-                    RxMerDesignPosition::new(index + 1, captures.len())
-                        .map_err(|cause| cause.message().to_owned())?,
-                )
-                .map_err(|cause| cause.message().to_owned())?;
-                let record = serde_json::from_slice(design.original_bytes())
-                    .map_err(|cause| cause.to_string())?;
+                let record = Record {
+                    merlin_rxmer_designer: 1,
+                    baseline: Baseline::Imported {
+                        original: crate::downstream::workbench::project_file::encode(
+                            &capture.name,
+                            &capture.original,
+                        ),
+                    },
+                    recipe: RxmerRecipe::default(),
+                    capture_index: index + 1,
+                    capture_count: captures.len(),
+                };
+                let design = admit(&record).map_err(|error| error.message)?;
                 Origin { record, design }
             };
-            origin
-                .design
-                .check_capture(&catalog, profile.profile_id)
-                .map_err(|cause| cause.message().to_owned())?;
             origins.push(origin);
         }
         let common = origins.first().filter(|first| {
@@ -258,8 +291,15 @@ impl Session {
                 .iter()
                 .map(|capture| capture.hash.clone())
                 .collect(),
-            profile,
-            catalog,
+            configuration,
+            independent_key,
+            independent_epoch,
+            imported_values: captures
+                .iter()
+                .try_fold(0usize, |sum, capture| {
+                    sum.checked_add(capture.key().grid.sample_count)
+                })
+                .ok_or("Original collection size overflowed.")?,
             origins,
             request,
         })
@@ -313,6 +353,23 @@ impl Session {
         self.clone().admit(budget)
     }
 
+    /// Returns the default flat baseline grid for this editing session.
+    pub(crate) fn key(&self) -> &ScenarioKey {
+        match &self.configuration {
+            Some(source) => &source.profile.key,
+            None => self
+                .independent_key
+                .as_ref()
+                .expect("independent Designer grid"),
+        }
+    }
+    /// Original profile digest used to guard asynchronous staging against a configuration change.
+    pub(crate) fn profile_hash(&self) -> &str {
+        self.configuration
+            .as_ref()
+            .map_or("", |source| source.profile.source.sha256.as_str())
+    }
+
     fn count(&self, request: &Request) -> Result<usize, AdmissionError> {
         if request.source == "imported" && request.recipe.random_variation.is_some() {
             return Err("Random variation requires a new flat sequence.".into());
@@ -325,9 +382,12 @@ impl Session {
         let limits = RxMerDesign::limits();
         if count == 0
             || count > limits.maximum_captures
-            || count
-                .checked_mul(self.profile.key.grid.sample_count)
-                .is_none_or(|values| values > limits.maximum_values)
+            || (if request.source == "imported" {
+                Some(self.imported_values)
+            } else {
+                count.checked_mul(self.key().grid.sample_count)
+            })
+            .is_none_or(|values| values > limits.maximum_values)
         {
             return Err("Use 1–256 captures and at most 4,000,000 total values.".into());
         }
@@ -346,12 +406,28 @@ impl Session {
                 .cloned()
                 .ok_or_else(|| "Choose an available original capture.".into());
         }
+        let Some(ConfiguredSource { profile, catalog }) = &self.configuration else {
+            let key = self.key();
+            let record = Record {
+                merlin_rxmer_designer: 1,
+                baseline: Baseline::Flat {
+                    key: key.clone(),
+                    anchor_epoch: self.independent_epoch,
+                    valid: vec![true; key.grid.sample_count],
+                    baseline_db: request.baseline_db,
+                },
+                recipe: RxmerRecipe::default(),
+                capture_index: index + 1,
+                capture_count: request.capture_count,
+            };
+            let design = admit(&record).map_err(|e| e.message)?;
+            return Ok(Origin { record, design });
+        };
         let design = RxMerDesign::flat_capture(
-            &self.catalog,
-            self.profile.profile_id,
+            catalog,
+            profile.profile_id,
             MerDb::new(request.baseline_db).map_err(|cause| cause.message().to_owned())?,
-            CaptureTime::new(self.profile.capture_time)
-                .map_err(|cause| cause.message().to_owned())?,
+            CaptureTime::new(profile.capture_time).map_err(|cause| cause.message().to_owned())?,
             RxmerRecipe::default(),
             RxMerDesignPosition::new(index + 1, request.capture_count)
                 .map_err(|cause| cause.message().to_owned())?,
@@ -484,7 +560,7 @@ impl Session {
             (low - padding, high + padding)
         }
         let (before_bottom, before_top) = limits(&baseline.frame().mer_db[window.clone()]);
-        let (after_bottom, after_top) = limits(&designed.frame().mer_db[window]);
+        let (after_bottom, after_top) = limits(&designed.frame().mer_db[window.clone()]);
         let low = before_bottom.min(after_bottom);
         let high = before_top.max(after_top);
         for (view, (bottom, top)) in [
@@ -500,11 +576,47 @@ impl Session {
             }
         }
         after["y_ticks"]=json!((0..=DESIGNER_METRIC_TICK_INTERVALS).map(|tick|json!({"x":f64::from(tick)/f64::from(DESIGNER_METRIC_TICK_INTERVALS),"label":format!("{:.1}",high-f64::from(tick)/f64::from(DESIGNER_METRIC_TICK_INTERVALS)*(high-low))})).collect::<Vec<_>>());
+        // Keep a bounded exact cursor trace alongside the peak/range drawing buckets.
+        after["original_db"] = json!(&baseline.frame().mer_db[window.clone()]);
+        after["designed_db"] = json!(&designed.frame().mer_db[window]);
         after["first_bin"] = json!(usize::from(grid.first_subcarrier_index) + start);
         after["first_hz"] = json!(grid.frequency(start).map_err(|error| error.to_string())?);
         after["spacing_hz"] = json!(grid.spacing_hz);
         after["comparison"] = before["points"].clone();
-        super::plc::annotate(&mut after, grid, Some(&self.profile));
+        let profile = self
+            .configuration
+            .as_ref()
+            .map(|source| source.profile.as_ref());
+        let measured_key = &baseline.frame().key;
+        let compatible = profile.is_some_and(|p| {
+            p.key.mac_address == measured_key.mac_address
+                && p.key.channel_id == measured_key.channel_id
+                && p.key.grid.zero_frequency_hz == grid.zero_frequency_hz
+                && p.key.grid.spacing_hz == grid.spacing_hz
+        });
+        let low = grid.frequency(start).map_err(|e| e.to_string())?;
+        let last = grid
+            .frequency(start + after["count"].as_u64().unwrap() as usize - 1)
+            .map_err(|e| e.to_string())?;
+        let mut status = "";
+        if let Some(profile) = profile {
+            let pg = &profile.key.grid;
+            let first_hz = pg.frequency(0).map_err(|e| e.to_string())?;
+            let last_hz = pg
+                .frequency(pg.sample_count - 1)
+                .map_err(|e| e.to_string())?;
+            if !compatible {
+                status =
+                    "CM identity, channel or carrier grid differs. Select a matching CMTS profile.";
+            } else if last < first_hz || low > last_hz {
+                status = "The source and profile have no overlapping RF coverage.";
+            } else if low < first_hz || last > last_hz {
+                status = "Partial profile coverage within this measurement.";
+            }
+        }
+        after["overlay_compatible"] = json!(compatible);
+        after["overlay_status"] = json!(status);
+        super::plc::annotate(&mut after, grid, profile.filter(|_| compatible));
         let rules = [
             ("Tilt", request.recipe.tilt.as_ref().map(|rule| &rule.scope)),
             (
@@ -592,11 +704,14 @@ mod tests {
     fn modulation_overlay_preserves_loading_and_masks_for_every_source_bin() {
         let (session, _) = fixture();
         let overlay = crate::shared::presentation::loading_overlay::downstream(
-            &session.catalog,
-            &session.profile,
+            &session.configuration.as_ref().unwrap().catalog,
+            &session.configuration.as_ref().unwrap().profile,
         );
         for row in overlay["profiles"].as_array().unwrap() {
             let frame = session
+                .configuration
+                .as_ref()
+                .unwrap()
                 .catalog
                 .frame(row["id"].as_u64().unwrap() as u8)
                 .unwrap();
@@ -611,6 +726,20 @@ mod tests {
                 }
             }
         }
+    }
+    #[test]
+    fn standalone_designer_preserves_imported_source_and_supports_an_independent_flat_grid() {
+        let (_, model) = fixture();
+        let session = Session::open(&model.draft_rx, None).unwrap();
+        let preview = session.preview(&session.request, 1).unwrap();
+        assert_eq!(preview["overlay_compatible"], false);
+        assert_eq!(session.key(), model.draft_rx[0].key());
+        let blank = Session::open(&[], None).unwrap();
+        let preview = blank.preview(&blank.request, 1).unwrap();
+        assert!(preview["points"]
+            .as_array()
+            .is_some_and(|points| !points.is_empty()));
+        assert_eq!(preview["overlay_compatible"], false);
     }
     #[test]
     fn random_variation_requires_flat_and_survives_envelope_roundtrip() {
@@ -656,8 +785,12 @@ mod tests {
         .unwrap();
         assert_eq!(imported.hash, result[0].hash);
         assert_eq!(imported.decoded_hash, result[0].decoded_hash);
-        let reopened =
-            Session::begin(&result, session.profile.clone(), session.catalog.clone()).unwrap();
+        let reopened = Session::begin(
+            &result,
+            session.configuration.as_ref().unwrap().profile.clone(),
+            session.configuration.as_ref().unwrap().catalog.clone(),
+        )
+        .unwrap();
         assert_eq!(reopened.request.recipe, request.recipe);
         let repeated = reopened
             .build(
@@ -709,8 +842,12 @@ mod tests {
                 frame.mer_db.iter().flatten().next_back(),
                 Some(&expected_last_db)
             );
-            current =
-                Session::begin(&result, current.profile.clone(), current.catalog.clone()).unwrap();
+            current = Session::begin(
+                &result,
+                current.configuration.as_ref().unwrap().profile.clone(),
+                current.configuration.as_ref().unwrap().catalog.clone(),
+            )
+            .unwrap();
         }
         assert_eq!(*model.draft_rx[0].original, *original_bytes);
     }
@@ -723,7 +860,7 @@ mod tests {
             baseline_db: 48.0,
             recipe: Default::default(),
         };
-        let grid = &session.profile.key.grid;
+        let grid = &session.configuration.as_ref().unwrap().profile.key.grid;
         request.recipe.notch = Some(merlin::downstream::inputs::Notch {
             scope: merlin::downstream::inputs::CaptureScope::Range {
                 first: 10,
@@ -751,7 +888,10 @@ mod tests {
             .build(&request, &AtomicBool::new(false), &completed)
             .unwrap()
             .remove(0);
-        assert_eq!(capture.key(), &session.profile.key);
+        assert_eq!(
+            capture.key(),
+            &session.configuration.as_ref().unwrap().profile.key
+        );
         let Measurement::Rxmer(frame) = &capture.measurement else {
             panic!()
         };
@@ -847,8 +987,28 @@ mod tests {
         let zoom = session.preview_window(&request, 1, start, count).unwrap();
         assert_eq!(zoom["start"], start);
         assert_eq!(zoom["count"], count);
-        assert!(count < session.profile.key.grid.sample_count);
-        assert!(start + count <= session.profile.key.grid.sample_count);
+        assert!(
+            count
+                < session
+                    .configuration
+                    .as_ref()
+                    .unwrap()
+                    .profile
+                    .key
+                    .grid
+                    .sample_count
+        );
+        assert!(
+            start + count
+                <= session
+                    .configuration
+                    .as_ref()
+                    .unwrap()
+                    .profile
+                    .key
+                    .grid
+                    .sample_count
+        );
         let width = |view: &Value| {
             view["bands"][0]["last"].as_f64().unwrap() - view["bands"][0]["first"].as_f64().unwrap()
         };
@@ -859,7 +1019,17 @@ mod tests {
             zoom["x_ticks"][0]["label"],
             format!(
                 "{:.3}",
-                f64::from(session.profile.key.grid.frequency(start).unwrap()) / 1e6
+                f64::from(
+                    session
+                        .configuration
+                        .as_ref()
+                        .unwrap()
+                        .profile
+                        .key
+                        .grid
+                        .frequency(start)
+                        .unwrap()
+                ) / 1e6
             )
         );
         assert!(session.preview_window(&request, 1, usize::MAX, 2).is_err());
@@ -887,9 +1057,19 @@ mod tests {
         assert_eq!(frames.len(), 2);
         assert_eq!(
             frames[0].key.grid.sample_count,
-            session.profile.key.grid.sample_count
+            session
+                .configuration
+                .as_ref()
+                .unwrap()
+                .profile
+                .key
+                .grid
+                .sample_count
         );
-        assert_eq!(frames[0].capture_time, session.profile.capture_time);
+        assert_eq!(
+            frames[0].capture_time,
+            session.configuration.as_ref().unwrap().profile.capture_time
+        );
         let summary = merlin::downstream::inputs::rxmer_export::preflight(
             &frames,
             merlin::downstream::inputs::rxmer_export::RangePolicy::Reject,

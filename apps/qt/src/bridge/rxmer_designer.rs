@@ -70,21 +70,21 @@ impl bridge::MeasurementInputs {
                 return Err("Wait for the previous Designer operation to stop.".into());
             }
             let inputs = crate::downstream::workbench::session::snapshot(&self.rust().context);
-            let profile = inputs
-                .profile
-                .as_ref()
-                .ok_or("Apply a modulation profile before opening RxMER Designer.")?;
-            let session = Session::begin(
-                &self.rust().model.draft_rx,
-                Arc::new(profile.clone()),
-                inputs
-                    .profile_capture
-                    .as_ref()
-                    .ok_or("Apply the original modulation-profile capture.")?
-                    .clone(),
-            )?;
-            let grid = &session.profile.key.grid;
-            let value = json!({"loading_overlay":crate::shared::presentation::loading_overlay::downstream(&session.catalog,&session.profile),"request":session.request,"imported_count":session.hashes.len(),"first_hz":grid.frequency(0).map_err(|error|error.to_string())?,"last_hz":grid.frequency(grid.sample_count-1).map_err(|error|error.to_string())?,"spacing_hz":grid.spacing_hz,"limits":merlin::downstream::inputs::RxMerDesign::limits()});
+            let configuration = inputs.profile.clone().zip(inputs.profile_capture.clone());
+            let session = match configuration {
+                Some((profile, catalog)) => {
+                    Session::begin(&self.rust().model.draft_rx, Arc::new(profile), catalog)?
+                }
+                None => Session::open(&self.rust().model.draft_rx, None)?,
+            };
+            let overlay = session.configuration.as_ref().map(|source| {
+                crate::shared::presentation::loading_overlay::downstream(
+                    &source.catalog,
+                    &source.profile,
+                )
+            });
+            let grid = &session.key().grid;
+            let value = json!({"loading_overlay":overlay,"request":session.request,"imported_count":session.hashes.len(),"first_hz":grid.frequency(0).map_err(|error|error.to_string())?,"last_hz":grid.frequency(grid.sample_count-1).map_err(|error|error.to_string())?,"spacing_hz":grid.spacing_hz,"limits":merlin::downstream::inputs::RxMerDesign::limits()});
             self.as_mut().rust_mut().replace_designer(session)?;
             Ok(value)
         })();
@@ -162,7 +162,7 @@ impl bridge::MeasurementInputs {
             let selection = Box::new(
                 worker_inputs::SelectionSnapshot {
                     hashes: session.value().hashes.clone(),
-                    profile_hash: session.value().profile.source.sha256.clone(),
+                    profile_hash: session.value().profile_hash().to_owned(),
                     options,
                     imported: request.value().source == "imported",
                 }
@@ -317,9 +317,7 @@ fn adopt(
         .collect::<Vec<_>>();
     let selection = work.selection.value();
     if current != selection.hashes
-        || profile
-            .as_ref()
-            .is_none_or(|profile| profile.source.sha256 != selection.profile_hash)
+        || profile.map_or("", |p| p.source.sha256.as_str()) != selection.profile_hash
     {
         return Err("Inputs changed during design; reopen Designer and retry.".into());
     }
@@ -401,7 +399,14 @@ mod tests {
         let selection = Box::new(
             worker_inputs::SelectionSnapshot {
                 hashes: session.hashes.clone(),
-                profile_hash: session.profile.source.sha256.clone(),
+                profile_hash: session
+                    .configuration
+                    .as_ref()
+                    .unwrap()
+                    .profile
+                    .source
+                    .sha256
+                    .clone(),
                 options,
                 imported: true,
             }
@@ -469,7 +474,7 @@ mod tests {
             work(&session, options),
             Ok(batch(captures)),
             &mut model,
-            Some(&session.profile),
+            Some(&session.configuration.as_ref().unwrap().profile),
         )
         .unwrap();
         assert_eq!(
@@ -489,7 +494,7 @@ mod tests {
             work(&session, Options::default()),
             Ok(batch(captures)),
             &mut model,
-            Some(&session.profile)
+            Some(&session.configuration.as_ref().unwrap().profile)
         )
         .is_err());
         assert_eq!(model.draft_rx[0].hash, previous);
@@ -510,12 +515,12 @@ mod tests {
             work,
             Ok(batch(captures.clone())),
             &mut model,
-            Some(&session.profile),
+            Some(&session.configuration.as_ref().unwrap().profile),
         )
         .unwrap();
         assert_eq!(result.metadata["cancelled"], true);
         assert_eq!(model.draft_rx[0].hash, session.hashes[0]);
-        let mut profile = (*session.profile).clone();
+        let mut profile = (*session.configuration.as_ref().unwrap().profile).clone();
         profile.source.sha256 = "f".repeat(64);
         assert!(adopt(
             super::tests::work(&session, Options::default()),

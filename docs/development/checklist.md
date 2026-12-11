@@ -4995,14 +4995,14 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [validation](features/rxmer-designer/design.md#modulation-overlay-milestone-b).
 
 <a id="task-rxmer-overlay-c"></a>
-- [ ] **RXMER-OVERLAY-C** Downstream Designer overlays.
+- [x] **RXMER-OVERLAY-C** Downstream Designer overlays.
   Requirements: [REQ-RXMER-OVERLAY](../requirements.md#req-rxmer-overlay).
   Architecture: [Designer overlays](../architecture.md#rxmer-designer-modulation-overlays).
   Dependencies: [RXMER-OVERLAY-B](#task-rxmer-overlay-b).
   Implementation: [owner](../../apps/qt/qml/downstream/measurements/RxmerDesignerDialog.qml).
   Tests: [verification](features/rxmer-designer/design.md#modulation-overlay-owners).
   Acceptance: Check independent profiles and original/designed visibility on imported and synthetic sources.
-  Evidence: [overlay record](features/rxmer-designer/design.md#modulation-overlay-owners).
+  Evidence: [validation](features/rxmer-designer/design.md#modulation-overlay-milestone-c).
 
 <a id="task-rxmer-overlay-d"></a>
 - [ ] **RXMER-OVERLAY-D** Upstream Designer overlays.

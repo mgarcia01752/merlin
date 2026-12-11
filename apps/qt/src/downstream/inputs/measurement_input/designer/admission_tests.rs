@@ -111,15 +111,15 @@ fn actual_clone_overlap_and_old_profile_alias_keep_each_session_charge_until_fin
     let source_charge = resources(source.value());
     assert_eq!(source.fixture_reserved_resources(), source_charge);
     assert_eq!(budget.usage(), source_charge);
-    let profile_lifetime = Arc::downgrade(&source.value().profile);
+    let profile_lifetime = Arc::downgrade(&source.value().configuration.as_ref().unwrap().profile);
 
     let current = source.value().clone_admitted(&budget).unwrap();
     let current_charge = resources(current.value());
     assert_eq!(current.fixture_reserved_resources(), current_charge);
     assert_eq!(budget.usage(), plus(source_charge, current_charge));
     assert!(Arc::ptr_eq(
-        &source.value().profile,
-        &current.value().profile
+        &source.value().configuration.as_ref().unwrap().profile,
+        &current.value().configuration.as_ref().unwrap().profile
     ));
     assert_eq!(current.value().hashes, source.value().hashes);
     assert_eq!(originals(current.value()), original_bytes);
@@ -175,10 +175,14 @@ fn every_positive_clone_dimension_rejects_without_losing_source_bytes_or_ownersh
         };
         let reservation = budget.reserve_resources(pressure).unwrap();
         let full = budget.usage();
-        let profile_aliases = Arc::strong_count(&source.value().profile);
+        let profile_aliases =
+            Arc::strong_count(&source.value().configuration.as_ref().unwrap().profile);
         assert!(source.value().clone_admitted(&budget).is_err());
         assert_eq!(budget.usage(), full);
-        assert_eq!(Arc::strong_count(&source.value().profile), profile_aliases);
+        assert_eq!(
+            Arc::strong_count(&source.value().configuration.as_ref().unwrap().profile),
+            profile_aliases
+        );
         assert_eq!(source.value().retained_resources().unwrap(), metadata);
         assert_eq!(source.value().hashes, hashes);
         assert_eq!(originals(source.value()), original_bytes);

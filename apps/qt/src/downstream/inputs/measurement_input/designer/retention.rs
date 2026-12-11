@@ -87,8 +87,10 @@ pub(super) fn origin_resources(origin: &Origin) -> Result<RetainedResources, Str
 pub(super) fn session_resources(session: &Session) -> Result<RetainedResources, String> {
     let Session {
         hashes,
-        profile,
-        catalog,
+        configuration,
+        independent_key,
+        independent_epoch: _,
+        imported_values: _,
         origins,
         request,
     } = session;
@@ -106,24 +108,29 @@ pub(super) fn session_resources(session: &Session) -> Result<RetainedResources, 
             },
         )?;
     }
-    count::append(
-        &mut total,
-        RetainedResources {
-            payload_bytes: size_of::<SourceProfileFrame>(),
-            shared_roots: 1,
-            ..Default::default()
-        },
-    )?;
-    count::append(&mut total, count::profile_children(profile)?)?;
-    count::append(
-        &mut total,
-        count::public_children(
-            catalog
-                .retained_footprint()
-                .map_err(|error| error.message().to_owned())?,
-            size_of::<ProfileCapture>(),
-        )?,
-    )?;
+    if let Some(super::ConfiguredSource { profile, catalog }) = configuration {
+        count::append(
+            &mut total,
+            RetainedResources {
+                payload_bytes: size_of::<SourceProfileFrame>(),
+                shared_roots: 1,
+                ..Default::default()
+            },
+        )?;
+        count::append(&mut total, count::profile_children(profile)?)?;
+        count::append(
+            &mut total,
+            count::public_children(
+                catalog
+                    .retained_footprint()
+                    .map_err(|error| error.message().to_owned())?,
+                size_of::<ProfileCapture>(),
+            )?,
+        )?;
+    }
+    if let Some(key) = independent_key {
+        count::append(&mut total, count::key_children(key))?;
+    }
     count::append(&mut total, count::vector_storage(origins)?)?;
     for origin in origins {
         count::append(&mut total, origin_children(origin)?)?;

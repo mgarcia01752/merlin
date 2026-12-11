@@ -144,7 +144,7 @@ pub(super) fn prepare(
             };
             let pnm_error = pnm_check.as_ref().err().map(|error| error.to_string());
             let summary = pnm_check.map_or(Value::Null, |summary| json!(summary));
-            let context = json!({"designer":request,"first_capture":selection.first,"last_capture":selection.last,"baseline_sha256":worker_session.value().hashes,"profile_sha256":worker_session.value().profile.source.sha256});
+            let context = json!({"designer":request,"first_capture":selection.first,"last_capture":selection.last,"baseline_sha256":worker_session.value().hashes,"profile_sha256":worker_session.value().configuration.as_ref().map(|source|&source.profile.source.sha256)});
             let prepared = Prepared {
                 frames,
                 policy,
