@@ -223,3 +223,10 @@ A standalone flat design uses the default synthetic downstream grid. Opening
 an imported source preserves its own grid and original data. Incompatible CM,
 channel or tuning identities suppress the affected overlay. Apply in the
 measurement editor still performs the normal association checks before use.
+
+
+In this wizard-created profile, the selected span alternates 1024-QAM and
+64-QAM. At full span, several adjacent carriers can fall in the same pixel.
+Zoom into the band to inspect each step and its original carrier center.
+
+![Downstream Designer zoomed to adjacent MainModulation and SkipModulation carriers](../../images/workbench/rxmer-designer-skip-loading.png)

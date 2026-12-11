@@ -180,3 +180,41 @@ On Ubuntu 22.04.5 x86_64, Rust 1.85.1 and Qt 6.8.3:
 The initial check caught an outdated three-bundle inventory assertion, now
 updated for WB-CL-01; the final check above passes. Full simulation workspace
 suite and Windows runtime were not run for this change. No commit or push made.
+
+## Configured modulation in the RxMER Designers
+
+The [canonical requirement](../../../requirements.md#req-rxmer-overlay) covers
+both pre-run Designers. The following inputs exercise the normal native
+Workbench, including its original measurement and configuration owners.
+
+| Native review | Input and observation |
+| --- | --- |
+| Downstream imported | [Multi-capture project](../../../../examples/workbench/downstream/multi-rxmer-2/workbench.merlin.json). Independent original and designed traces share the RF axis with the selected configured profile. |
+| Downstream synthetic and skip loading | A native wizard project with eight profiles and a 490–520 MHz span alternating 1024-QAM and 64-QAM. Full-channel screenshots show one checked profile in dark mode and eight in light mode. |
+| Standalone Designer | Opened a downstream workbench without an accepted CMTS profile. The flat source remains available and the graph shows how to enable overlays. |
+| Upstream synthetic | [Mixed 50 kHz](../../../../examples/workbench/upstream/basic-mixed-50khz/workbench.merlin.json) and [ideal 25 kHz](../../../../examples/workbench/upstream/ideal-25khz/workbench.merlin.json). IUC 5 alone and IUCs 5 and 13 together, including physical gaps and live impairment changes. |
+| Upstream imported | [50 kHz project](../../../../examples/workbench/upstream/synthetic-rxmer-50khz/workbench.merlin.json) in dark mode and [25 kHz project](../../../../examples/workbench/upstream/synthetic-rxmer-25khz/workbench.merlin.json) at the minimum window size with 150% scaling in light mode. |
+| Upstream original and modified | [Full-width 25 kHz project](../../../../examples/workbench/upstream/full-width-iuc-performance/25khz/master.merlin.json). Native random variation applied to the loaded source with all five advertised IUCs visible. |
+
+Full-resolution local captures and native review logs are under
+`docs/development/local/ui-review/rxmer-overlay/`. The compact review used a 960 × 640 logical window at 150% scaling. The light-theme harness logged theme-property warnings in the background Workbench StageChip during startup. Both native Designers rendered and the review completed. At full span, alternating
+adjacent carriers can occupy less than one screen pixel. Zoom into the band to
+separate the individual steps. Pilot, excluded and zero-loaded carriers interrupt
+payload loading, and the cursor identifies their roles.
+
+The [Rust projection tests](../../../../apps/qt/src/upstream/workbench/drafts/fields/tests.rs)
+and [downstream Designer tests](../../../../apps/qt/src/downstream/inputs/measurement_input/designer.rs)
+exercise the accepted inventories. The [downstream QML tests](../../../../apps/qt/tests/tst_rxmer_designer.qml)
+and [upstream QML tests](../../../../apps/qt/tests/upstream/tst_upstream_rxmer_designer.qml)
+exercise visibility, draft isolation and native control behavior.
+
+
+| Focused scientific and API checks | Result |
+| --- | --- |
+| `scripts/cargo-local.sh test --locked -p docsis-ofdma --test iuc_performance` | 7 passed, including mixed 25/50 kHz, zero loading and disjoint carrier spans. |
+| `scripts/cargo-local.sh test --locked -p docsis-ofdm-fec --features high-level-api --test api_profile_capture` | 9 passed, including source grid, profile identity, roles and bounded viewports. The default-feature invocation selected zero cases. |
+| Installed native Python wheel, `test_designer_admission.py` and `test_upstream_rxmer_capture.py` | 5 downstream and 2 upstream passed. These tests used the installed Linux wheel and the native upstream reference report. |
+| Designer QML, both directions | 24 downstream and 31 upstream checks passed, including independent selections, recipe preservation and cursor readout at a missing carrier. |
+| Qt Rust and application boundary | 734 passed, 0 failed. Two opt-in artifact generation/consumption jobs were ignored by the standard runner. Formatting, the scientific dependency boundary and warnings-denied Qt Clippy passed. |
+| Centralized SW-QA, `local/qa/bin/python tools/validation/sw_qa.py focused` | All three gates passed. The complete Qt QML suite passed 641 cases, with zero failures or skips. |
+| Native desktop and visual review | Optimized Linux Qt build passed. Inspected ten native captures, including a zoom into actual MainModulation/SkipModulation steps. |

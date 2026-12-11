@@ -166,7 +166,7 @@ The [simplified OFDMA validation](features/simplified-ofdma/validation.md) recor
 
 | Designer overlay milestones | Current disposition |
 | --- | --- |
-| [B](checklist.md#task-rxmer-overlay-b) · [C](checklist.md#task-rxmer-overlay-c) · [D](checklist.md#task-rxmer-overlay-d) · [E](checklist.md#task-rxmer-overlay-e) | Pending projection, desktop integration and graphical acceptance. |
+| [B](checklist.md#task-rxmer-overlay-b) · [C](checklist.md#task-rxmer-overlay-c) · [D](checklist.md#task-rxmer-overlay-d) · [E](checklist.md#task-rxmer-overlay-e) | Accepted locally through the [scientific, persistence and native graphical checks](features/rxmer-designer/validation.md#configured-modulation-in-the-rxmer-designers). |
 
 ## Repeatable audit
 

@@ -4989,7 +4989,7 @@ The reviewed source/API plan does not establish implementation acceptance.
   Requirements: [REQ-RXMER-OVERLAY](../requirements.md#req-rxmer-overlay).
   Architecture: [Designer overlays](../architecture.md#rxmer-designer-modulation-overlays).
   Dependencies: [RXMER-OVERLAY-A](#task-rxmer-overlay-a).
-  Implementation: [owner](../../apps/qt/src/bridge/rxmer_designer.rs).
+  Implementation: [Rust projection](../../apps/qt/src/shared/presentation/loading_overlay.rs), [Designer bridge](../../apps/qt/src/bridge/rxmer_designer.rs).
   Tests: [verification](features/rxmer-designer/design.md#modulation-overlay-owners).
   Acceptance: Check original bin coordinates, grids, holes, mixed loading and bounded projection.
   Evidence: [overlay record](features/rxmer-designer/design.md#modulation-overlay-owners), [validation](features/rxmer-designer/design.md#modulation-overlay-milestone-b).
@@ -5015,11 +5015,11 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [overlay record](features/rxmer-designer/design.md#modulation-overlay-owners), [validation](features/rxmer-designer/design.md#modulation-overlay-milestone-d).
 
 <a id="task-rxmer-overlay-e"></a>
-- [ ] **RXMER-OVERLAY-E** Integrated Designer acceptance.
+- [x] **RXMER-OVERLAY-E** Integrated Designer acceptance.
   Requirements: [REQ-RXMER-OVERLAY](../requirements.md#req-rxmer-overlay).
   Architecture: [Designer overlays](../architecture.md#rxmer-designer-modulation-overlays).
   Dependencies: [RXMER-OVERLAY-D](#task-rxmer-overlay-d).
   Implementation: [owner](../../apps/qt/qml/shared/instruments/MeasurementPlot.qml).
   Tests: [verification](features/rxmer-designer/design.md#modulation-overlay-owners).
   Acceptance: Verify isolation, original bytes, navigation, native layouts, regressions and guides.
-  Evidence: [overlay record](features/rxmer-designer/design.md#modulation-overlay-owners).
+  Evidence: [overlay record](features/rxmer-designer/design.md#modulation-overlay-owners), [validation](features/rxmer-designer/design.md#modulation-overlay-milestone-e).

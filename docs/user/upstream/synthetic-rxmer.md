@@ -156,11 +156,11 @@ There is no PLC shading, PLC zoom or downstream modulation-profile prerequisite.
 
 When the project contains an RxMER, the Designer opens on its actual readings. A single source opens directly. When several sources contribute to playback, first select the individual source you want to edit in the RxMER viewer. The original source ID, physical grid and missing bins stay bound to the design.
 
-![Seeded random variation on the associated 25 kHz CMTS source](../../images/workbench/upstream-rxmer-designer-loaded-dark.png)
+![Seeded random variation on the loaded 25 kHz CMTS source with IUCs 9 through 13 overlaid](../../images/workbench/upstream-rxmer-designer-loaded-dark.png)
 
 Enable an effect, type a value or use its step arrows. The solid curve updates automatically after a short pause in typing. For an exact carrier or frequency band, enter the bounds and replacement level, then choose **Add value edit** or **Update value edit**. **Apply** uses the edited source in this workbench. Other sources keep their original playback order and timing. Save the workbench to reopen the edit later. The measured project keeps its original capture bytes and records the derivative separately. **Cancel** discards the draft.
 
-![Live tilt applied to the selected source in the Designer](../../images/workbench/upstream-rxmer-designer-dark.png)
+![Live random variation and tilt on a 50 kHz synthetic source with IUC 5 and IUC 13 loading](../../images/workbench/upstream-rxmer-designer-dark.png)
 
 When the project has no configured RxMER, the Designer opens with a flat starting level across the entire CMTS channel. **Full Span** restores those endpoints after zooming. The Basic example below includes unused carriers and an interior exclusion. The gap remains visible.
 

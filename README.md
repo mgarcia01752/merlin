@@ -102,7 +102,7 @@ Start with a measured capture or choose a flat RxMER level. Vary the average lev
 | :---: | :---: |
 | [<img src="docs/images/workbench/downstream-rxmer-input-dark.png" alt="Downstream saved capture and effective RxMER curve with the PLC marked" width="430">](docs/user/channel-measurements.md#rxmer-captures) | [<img src="docs/images/workbench/upstream-rxmer-input-dark.png" alt="Embedded CMTS RxMER across the upstream channel before Start" width="430">](docs/user/upstream-workbench.md#view-the-projects-rxmer) |
 | **Downstream RxMER Designer** | **Upstream RxMER Designer** |
-| [<img src="docs/images/workbench/rxmer-designer-dark.png" alt="Downstream Designer with effect value fields, step arrows and frequency preview" width="430">](docs/user/measurement-inputs/rxmer-designer.md) | [<img src="docs/images/workbench/upstream-rxmer-designer-loaded-dark.png" alt="Random variation applied to the loaded 25 kHz CMTS RxMER across 3,792 carrier positions" width="430">](docs/user/upstream/synthetic-rxmer.md#upstream-rxmer-designer) |
+| [<img src="docs/images/workbench/rxmer-designer-dark.png" alt="Downstream Designer with imported RxMER and selectable OFDM profile loading" width="430">](docs/user/measurement-inputs/rxmer-designer.md) | [<img src="docs/images/workbench/upstream-rxmer-designer-loaded-dark.png" alt="Loaded 25 kHz CMTS RxMER with random variation and five advertised IUC overlays" width="430">](docs/user/upstream/synthetic-rxmer.md#upstream-rxmer-designer) |
 
 ## Measurements and demos
 

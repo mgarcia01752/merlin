@@ -252,3 +252,9 @@ Executed: `qmltestrunner -input apps/qt/tests/tst_rxmer_designer.qml` — exit 0
 [RXMER-OVERLAY-D](../../checklist.md#task-rxmer-overlay-d)
 
 Executed: `qmltestrunner -input apps/qt/tests/upstream/tst_upstream_rxmer_designer.qml` — exit 0 — 31 upstream checks passed. Reviewed one and multiple IUCs, imported 25/50 kHz measurements and the minimum window at 150% scaling. Three native projection/association checks and 24 downstream QML checks passed. Full desktop regression belongs to milestone E.
+
+### Modulation overlay milestone E
+
+[RXMER-OVERLAY-E](../../checklist.md#task-rxmer-overlay-e)
+
+Executed: `local/qa/bin/python tools/validation/sw_qa.py focused` — exit 0 — 3 centralized gates passed. The Qt gate passed 734 Rust and 641 QML cases, with two opt-in Rust jobs ignored. Native Linux wheel checks passed in both directions. See the [scientific and native review evidence](validation.md#configured-modulation-in-the-rxmer-designers).
