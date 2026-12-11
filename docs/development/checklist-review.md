@@ -164,6 +164,10 @@ The [simplified OFDMA validation](features/simplified-ofdma/validation.md) recor
 | Wizard task | Current disposition |
 | --- | --- |
 
+| Designer overlay milestones | Current disposition |
+| --- | --- |
+| [B](checklist.md#task-rxmer-overlay-b) · [C](checklist.md#task-rxmer-overlay-c) · [D](checklist.md#task-rxmer-overlay-d) · [E](checklist.md#task-rxmer-overlay-e) | Pending projection, desktop integration and graphical acceptance. |
+
 ## Repeatable audit
 
 Use the existing official checklist and requirement register as owners. The backfill retains the original marks and coverage gaps at its historical revision. Current acceptance and dated superseding receipts belong to the owning checklist item. The full-document validator traverses local Markdown links and anchors, the historical routes, task/requirement return links and the current dispositions. The integration validator also checks the pinned source inventory, implementation evidence and OFCFG contracts. Presence of a record alone cannot establish the scientific result recorded in it.

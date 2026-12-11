@@ -4973,3 +4973,53 @@ The reviewed source/API plan does not establish implementation acceptance.
   Tests: [verification](../../tools/validation/feature_documentation.py).
   Acceptance: Inspect screenshots and verify user instructions.
   Evidence: [enhancement record](features/upstream-cmts-wizard/design.md#regional-channel-and-review-enhancements), [validation evidence](features/upstream-cmts-wizard/design.md#user-guide-and-fec-acknowledgments).
+
+<a id="task-rxmer-overlay-a"></a>
+- [x] **RXMER-OVERLAY-A** Reuse assessment and ARC.
+  Requirements: [REQ-RXMER-OVERLAY](../requirements.md#req-rxmer-overlay).
+  Architecture: [Designer overlays](../architecture.md#rxmer-designer-modulation-overlays).
+  Dependencies: [RXMER-DESIGN-01](#task-rxmer-design-01).
+  Implementation: [owner](../../docs/development/features/rxmer-designer/design.md).
+  Tests: [verification](features/rxmer-designer/design.md#modulation-overlay-owners).
+  Acceptance: Audit both accepted configuration owners, association, plot and persistence boundaries.
+  Evidence: [overlay record](features/rxmer-designer/design.md#modulation-overlay-owners).
+
+<a id="task-rxmer-overlay-b"></a>
+- [ ] **RXMER-OVERLAY-B** Native overlay projections.
+  Requirements: [REQ-RXMER-OVERLAY](../requirements.md#req-rxmer-overlay).
+  Architecture: [Designer overlays](../architecture.md#rxmer-designer-modulation-overlays).
+  Dependencies: [RXMER-OVERLAY-A](#task-rxmer-overlay-a).
+  Implementation: [owner](../../apps/qt/src/bridge/rxmer_designer.rs).
+  Tests: [verification](features/rxmer-designer/design.md#modulation-overlay-owners).
+  Acceptance: Check original bin coordinates, grids, holes, mixed loading and bounded projection.
+  Evidence: [overlay record](features/rxmer-designer/design.md#modulation-overlay-owners).
+
+<a id="task-rxmer-overlay-c"></a>
+- [ ] **RXMER-OVERLAY-C** Downstream Designer overlays.
+  Requirements: [REQ-RXMER-OVERLAY](../requirements.md#req-rxmer-overlay).
+  Architecture: [Designer overlays](../architecture.md#rxmer-designer-modulation-overlays).
+  Dependencies: [RXMER-OVERLAY-B](#task-rxmer-overlay-b).
+  Implementation: [owner](../../apps/qt/qml/downstream/measurements/RxmerDesignerDialog.qml).
+  Tests: [verification](features/rxmer-designer/design.md#modulation-overlay-owners).
+  Acceptance: Check independent profiles and original/designed visibility on imported and synthetic sources.
+  Evidence: [overlay record](features/rxmer-designer/design.md#modulation-overlay-owners).
+
+<a id="task-rxmer-overlay-d"></a>
+- [ ] **RXMER-OVERLAY-D** Upstream Designer overlays.
+  Requirements: [REQ-RXMER-OVERLAY](../requirements.md#req-rxmer-overlay).
+  Architecture: [Designer overlays](../architecture.md#rxmer-designer-modulation-overlays).
+  Dependencies: [RXMER-OVERLAY-C](#task-rxmer-overlay-c).
+  Implementation: [owner](../../apps/qt/qml/upstream/UpstreamRxmerDesignerDialog.qml).
+  Tests: [verification](features/rxmer-designer/design.md#modulation-overlay-owners).
+  Acceptance: Check scheduled and unscheduled IUCs at both spacings with disjoint physical spans.
+  Evidence: [overlay record](features/rxmer-designer/design.md#modulation-overlay-owners).
+
+<a id="task-rxmer-overlay-e"></a>
+- [ ] **RXMER-OVERLAY-E** Integrated Designer acceptance.
+  Requirements: [REQ-RXMER-OVERLAY](../requirements.md#req-rxmer-overlay).
+  Architecture: [Designer overlays](../architecture.md#rxmer-designer-modulation-overlays).
+  Dependencies: [RXMER-OVERLAY-D](#task-rxmer-overlay-d).
+  Implementation: [owner](../../apps/qt/qml/shared/instruments/MeasurementPlot.qml).
+  Tests: [verification](features/rxmer-designer/design.md#modulation-overlay-owners).
+  Acceptance: Verify isolation, original bytes, navigation, native layouts, regressions and guides.
+  Evidence: [overlay record](features/rxmer-designer/design.md#modulation-overlay-owners).
