@@ -19,13 +19,20 @@ user's requested scope. Preserve prior accepted constraints when the task evolve
 
 ## Local AI prompt queue
 
-When starting or resuming implementation, check `docs/development/ai-prompts/`
-directly for pending prompt files. Git ignores this directory. A request to
-process the queue covers each pending prompt. For a request scoped to one
-task, apply only prompts within that scope. A planning-only or skill-only
-request leaves the queue pending.
+| Directory | Role |
+| --- | --- |
+| `docs/development/ai-prompts/` | Inbox. Place original prompt files here. |
+| `docs/development/local/ai-prompts/` | Active processing directory. Work from the copies here. |
 
-Read the leading decimal digits of each filename as its sequence number.
+Git ignores both directories. When starting or resuming authorized queue work,
+check both directories directly. Create the active directory if needed and
+copy each in-scope inbox file into it under the same filename. Leave the
+original in place. Resume an existing working copy without overwriting it or
+counting its inbox original as a second task. A request to process the queue
+covers all pending prompts. A request scoped to one task covers only matching
+prompts. Planning-only and skill-only requests leave both directories untouched.
+
+In the active directory, read the leading decimal digits of each filename as its sequence number.
 Process numbered files in ascending numeric order, including `0000` as zero.
 Process files without a leading number last. Use filename order to break ties
 and to order the unnumbered files.
