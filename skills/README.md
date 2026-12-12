@@ -10,6 +10,7 @@ and `.claude/skills/`. All of these skills are available in this checkout.
 | Task | Canonical skill |
 | --- | --- |
 | Architecture, requirements, dependency checklist, semantic reuse | [development-workflow](development-workflow/SKILL.md) |
+| Implement queued local AI prompts in filename sequence | [Local AI prompt queue](development-workflow/SKILL.md#local-ai-prompt-queue) |
 | Review another session's staged, unstaged, untracked or committed work | [external-change-review](external-change-review/SKILL.md) |
 | Source ownership, conventions, notices and material reuse | [coding-style](coding-style/SKILL.md) |
 | Maintain recurring user commands and their quick reference | [common-commands](common-commands/SKILL.md) |

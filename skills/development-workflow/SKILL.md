@@ -1,6 +1,6 @@
 ---
 name: development-workflow
-description: Plan MERLIN changes through architecture, requirements and dependency-ordered tasks; audit semantic reuse and reconcile acceptance evidence. Use for feature planning or changes to existing owners.
+description: Plan MERLIN changes through architecture, requirements and dependency-ordered tasks. Use for feature planning, changes to existing owners, or implementing queued development prompts.
 ---
 
 # MERLIN development workflow
@@ -16,6 +16,23 @@ still needs an explicit boundary and dependency justification.
 Planning produces reviewable design, requirements and tasks. It does not authorize
 source migration, installation, commits or publication. Continue only within the
 user's requested scope. Preserve prior accepted constraints when the task evolves.
+
+## Local AI prompt queue
+
+When starting or resuming implementation, check `docs/development/ai-prompts/`
+directly for pending prompt files. Git ignores this directory. A request to
+process the queue covers each pending prompt. For a request scoped to one
+task, apply only prompts within that scope. A planning-only or skill-only
+request leaves the queue pending.
+
+Read the leading decimal digits of each filename as its sequence number.
+Process numbered files in ascending numeric order, including `0000` as zero.
+Process files without a leading number last. Use filename order to break ties
+and to order the unnumbered files.
+
+For each prompt, check the existing checklist and validation evidence before
+implementing outstanding work through the normal ARC workflow. Keep the
+prompt files local and record implementation evidence in the owning task.
 
 ## Architecture before implementation
 

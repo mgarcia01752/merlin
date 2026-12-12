@@ -8,6 +8,7 @@ target/
 # Project-local toolchains, private development inputs and release staging.
 /local/
 /docs/development/local/
+/docs/development/ai-prompts/
 /dist/
 /artifacts/
 
