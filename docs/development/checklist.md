@@ -5107,10 +5107,11 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [Frequency-selective impairments](features/fec-benchmark/design.md#frequency-selective-impairments).
 
 <a id="task-fec-bench-h"></a>
-- [ ] **FEC-BENCH-H** Publication and integrated acceptance.
+- [x] **FEC-BENCH-H** Publication and integrated acceptance.
   Requirements: [REQ-FEC-BENCH-01](../requirements.md#req-fec-bench-01).
   Architecture: [Scientific benchmark](../architecture.md#scientific-fec-impairment-benchmark).
   Dependencies: [FEC-BENCH-F](#task-fec-bench-f), [FEC-BENCH-G](#task-fec-bench-g).
   Implementation: [Methodology and production owners](features/fec-benchmark/design.md#reuse-and-measurement-ownership).
   Tests: [Sampling and evidence](features/fec-benchmark/design.md#sampling-and-evidence).
   Acceptance: Reproduce published figures from measured data, verify native consumers and SW-QA and resolve all mandatory matrix gaps.
+  Evidence: [Publication and integrated validation](features/fec-benchmark/design.md#publication-and-integrated-validation).

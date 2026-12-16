@@ -106,9 +106,19 @@ Both Designers plot each selected profile’s ideal Shannon minimum on the RxMER
 | **Downstream RxMER Designer** | **Upstream RxMER Designer** |
 | [<img src="docs/images/workbench/rxmer-designer-dark.png" alt="Imported downstream RxMER and the 24.07 dB Shannon minimum for the selected 256-QAM profile" width="430">](docs/user/measurement-inputs/rxmer-designer.md) | [<img src="docs/images/workbench/upstream-rxmer-designer-loaded-dark.png" alt="Loaded 25 kHz CMTS RxMER and the Shannon minima for five IUCs on the same dB axis" width="430">](docs/user/upstream/synthetic-rxmer.md#upstream-rxmer-designer) |
 
-## Measurements and demos
+## Scientific Validation & FEC Performance
 
-[Scientific FEC benchmark methodology and delivery status](docs/development/features/fec-benchmark/design.md)
+How much noise can a profile tolerate before decoded bits change? MERLIN’s [benchmark](docs/development/features/fec-benchmark/design.md) runs real downstream BCH/LDPC and upstream LDPC encoding and decoding. The curves show post-FEC bit errors, corrected and failed words, and decoder iterations at 25 and 50 kHz.
+
+| [Downstream OFDM · Profile noise vs BER](docs/development/features/fec-benchmark/design.md#downstream-flat-characterization) | [Upstream OFDMA · IUC noise vs BER](docs/development/features/fec-benchmark/design.md#upstream-flat-characterization) |
+| :---: | :---: |
+| [<img src="docs/development/features/fec-benchmark/data/v1/downstream.png" width="410" alt="Measured downstream profile performance at ten QAM orders">](docs/development/features/fec-benchmark/data/v1/downstream.png) | [<img src="docs/development/features/fec-benchmark/data/v1/upstream.png" width="410" alt="Measured IUC 5 performance with eleven different loadings">](docs/development/features/fec-benchmark/data/v1/upstream.png) |
+
+The 2,792 flat-noise trials establish a [versioned baseline](docs/development/features/fec-benchmark/design.md#versioned-baseline). [Fast regression](docs/development/features/fec-benchmark/design.md#fast-scientific-regression) replays selected cases to catch changes in receiver behavior. The [frequency-selective experiments](docs/development/features/fec-benchmark/design.md#frequency-selective-impairments) show how changing modulation across a notch affects errors and capacity. [Physical echo tests](docs/development/features/fec-benchmark/design.md#physical-echoes-and-compensation) measure the effect of compensation separately.
+
+[Methodology](docs/development/features/fec-benchmark/design.md#experiment-matrix) · [Statistical confidence](docs/development/features/fec-benchmark/design.md#confidence-and-reading-the-plots) · [Reproduce the results](docs/development/features/fec-benchmark/design.md#flat-sweep-reproduction) · [Limitations and hardware correlation](docs/development/features/fec-benchmark/design.md#scientific-limitations)
+
+## Measurements and demos
 
 | Reproducible experiment | Recorded receiver outcome |
 | --- | --- |

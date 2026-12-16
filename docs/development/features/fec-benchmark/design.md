@@ -166,6 +166,31 @@ The inventory varies signed tilt (6 and 12 dB), ripple (6 and 16 dB peak-to-peak
 
 These are fixed-payload comparisons. Requested bits divided by planned time gives 1,339.48 Mbit/s downstream and 108.18 Mbit/s upstream, excluding startup and drain. These rates describe scheduled payload, not verified goodput. Downstream's four-word plan fits one symbol in both cases, while the native profile's uncoded useful-symbol rate falls from 1,882.00 to 1,818.45 Mbit/s. Upstream grant capacity decreases even when duration stays constant. One seed per paired case demonstrates sensitivity and cannot establish a population error probability.
 
+### Decoder results for the plotted grids
+
+Each row uses 56,928 compared bits. The mean includes zero-iteration decisions and words that reached the iteration limit. The complete histograms are in the [receiver reports](data/v1/impairments/cases.json).
+
+| Grid | Post-FEC BER | Corrected | Failed / total | Mean LDPC iterations |
+| --- | ---: | ---: | ---: | ---: |
+| downstream-alternate | 0 | 4 | 0 / 4 | 2.50 |
+| downstream-flat | 0 | 4 | 0 / 4 | 1.00 |
+| downstream-notch15 | 0 | 4 | 0 / 4 | 3.00 |
+| downstream-protected | 0 | 4 | 0 / 4 | 1.75 |
+| downstream-random5-41 | 0 | 4 | 0 / 4 | 2.00 |
+| downstream-regions-notch | 0.009872 | 1 | 3 / 4 | 44.00 |
+| downstream-ripple16 | 0 | 4 | 0 / 4 | 2.50 |
+| downstream-tilt+12 | 0.02568 | 0 | 4 / 4 | 50.00 |
+| downstream-tilt-12 | 0.02503 | 0 | 4 / 4 | 50.00 |
+| upstream-flat | 0 | 0 | 0 / 10 | 0.00 |
+| upstream-notch15 | 0.007729 | 0 | 6 / 10 | 30.00 |
+| upstream-protected | 0.000931 | 0 | 4 / 6 | 33.33 |
+| upstream-random5-41 | 0.0006148 | 0 | 8 / 10 | 40.00 |
+| upstream-regions-notch | 0.008028 | 0 | 6 / 6 | 50.00 |
+| upstream-ripple16 | 0.000527 | 1 | 7 / 10 | 35.10 |
+| upstream-tilt+12 | 0.01293 | 0 | 10 / 10 | 50.00 |
+| upstream-tilt-12 | 0 | 0 | 0 / 10 | 0.00 |
+| upstream-zero-slot | 0.0008432 | 0 | 4 / 6 | 33.33 |
+
 ### Physical echoes and compensation
 
 ![Measured receiver bit errors and uncorrectable words for each of the 60 experiments](data/v1/impairments/outcomes.png)
@@ -214,3 +239,27 @@ Executed: `local/qa/bin/python tools/validation/sw_qa.py scientific-fast --nativ
 Executed: `docs/development/local/fec-benchmark/native-env/bin/python -B tools/validation/sw_qa.py scientific-fast` — exit 0 — all four checks passed via the same invocation used in the installed-wheel job. Master and Release share that job. This local run establishes the Linux consumer path only.
 
 Executed: `local/qa/bin/python tools/validation/sw_qa.py focused` — exit 0 — all 17 checks passed, covering 369 tests across eight groups, Ruff, Pylint with no new diagnostics, both mypy gates and coverage reporting.
+
+## Scientific limitations
+
+The experiment tests whether increasing noise changes decoder convergence and independently verified recovery under fixed resource assignments. More robust loading can improve recovery at a capacity cost. Physical echoes test whether compensation can reduce residual channel error. Neither noise shaping nor the gross Shannon reference models a measured plant. The curves characterize MERLIN's receivers at the stated iteration budgets, acquisition settings and finite PRBS15 samples. They cannot establish field thresholds, CM or CMTS compliance, a universal IUC ranking or rare-event BER. Correlation with hardware requires an independent dataset, matched test points and calibration. Multiple-reflection tunnels and exhaustive hardware comparisons remain separate work.
+
+The [coding reference](../../../reference/coding-mode.md) identifies the applicable CableLabs sources. The [attributions](../../../../NOTICE) cover Daniel Estévez’s ldpc-toolbox and the AFF3CT-derived BCH algorithms. Neither project independently certified these results.
+
+## Publication and integrated validation
+
+[FEC-BENCH-H](../../checklist.md#task-fec-bench-h) · [README](../../../../README.md#scientific-validation--fec-performance) · [Flat reproduction](#flat-sweep-reproduction) · [Shaped inputs and physical echoes](#frequency-selective-impairments) · [Fast regression](#fast-scientific-regression)
+
+Version 1 contains 2,792 flat trials and 60 impairment cases. Summed trial time was 1,982.04 seconds excluding setup, retries, plotting and repeatability checks. The published files occupy about 3.1 MiB. The optimized build used Rust 1.100.1 on Ubuntu 24.04. The Linux x86-64 VM has eight logical CPUs on an Intel Core i7-13700HX. Warm Python 3.12.16 measurements include the Ubuntu 22.04.5 development host. This adds no platform support commitment. One warm fast run plus the measured wheel build would take about 176 seconds excluding setup.
+
+**Resource controls.** Each invocation uses one active native worker. To vary parallelism, schedule disjoint direction or order batches in separate processes and use independent destinations. For example, limit a batch with `(ulimit -v 2097152 && ulimit -f 16384 && timeout 2h python tools/testing/fec_benchmark/characterize.py run --direction downstream --output docs/development/local/fec-ds-bounded)` in Bash on Linux. This sets a 2 GiB address-space limit and a 16 MiB per-file ceiling. Size these for the local runtime. A forced stop requires checking partial files and resuming only verified checkpoints. Flat selection accepts at most 4,096 points per invocation. Use `--bits` and `--seed` for payload and repetition budgets. The published policy disables downstream word retention and requests only the upstream equalized tap. Each report retains bounded summaries and optional grid files. A change in observation policy requires a distinct driver identity and fresh checkpoints.
+
+Executed: `scripts/cargo-local.sh fmt --all -- --check` — exit 0 — formatting passed.
+
+Executed: `scripts/cargo-local.sh clippy --release --locked --offline -j 2 -p fec-codec -p docsis-ofdm-fec -p docsis-ofdma --lib -- -D warnings` — exit 0 — all three scientific libraries passed.
+
+Executed: `scripts/cargo-local.sh test --release --locked --offline -j 2 -p docsis-ofdm-fec -p docsis-ofdma --test qam_slicing --test qam_soft_index --test qam256_coding_loop --test api_full_loop --test closed_loop --test waveform_loop --test api_soft_observations --test matched_metrics -- --test-threads=2` — exit 0 — 56 tests passed. The full-loop API target selected no cases without its feature.
+
+Executed: `scripts/cargo-local.sh test --release --locked --offline -j 2 -p docsis-ofdm-fec --features high-level-api --test api_full_loop -- --test-threads=2` — exit 0 — 15 full-loop tests passed. An earlier attempt with only `simulation,pnm-input` could not compile the feature-dependent constants. That partial feature combination remains unverified. Together with the [25 independent controls](#native-runner-validation), 96 Rust tests passed.
+
+Executed: `local/doc-plots/bin/python tools/testing/fec_benchmark/plot_impairments.py docs/development/features/fec-benchmark/data/v1/impairments OUTPUT` — exit 0 — verified byte-identical input and outcome figures in a fresh directory. Repeated the flat plot command for each published CSV and verified both images byte-for-byte with `cmp`. Inspected all four images. The plots use measured values with analytical references identified separately. No Qt changes or additional platform builds were required.
