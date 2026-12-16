@@ -73,6 +73,40 @@ def download_source(module: str) -> tuple[Path, QtSource]:
                   'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
 
 
+def references(source: tarfile.TarFile, member: tarfile.TarInfo, members: dict[str, tarfile.TarInfo]) -> set[str]:
+    """Resolve all referenced terms and author credits within the module archive."""
+    selected: set[str] = set()
+    # Qt attribution sources permit literal newlines inside strings.
+    stream = source.extractfile(member)
+    if stream is None:
+        raise ValueError(f'Missing Qt attribution contents: {member.name}')
+    with stream:
+        data = json.load(stream, strict=False)
+    entries = data if isinstance(data, list) else [data]
+    for entry in entries:
+        files = []
+        for field in ('LicenseFile', 'LicenseFiles', 'CopyrightFile'):
+            field_value = entry.get(field, [])
+            files.extend([field_value] if isinstance(field_value, str) else field_value)
+        for filename in files:
+            candidate = str(PurePosixPath(member.name).parent / filename)
+            # Normalize referenced ../ paths without extracting a tree.
+            parts: list[str] = []
+            for part in PurePosixPath(candidate).parts:
+                if part == '..':
+                    if not parts:
+                        raise ValueError('Escaping Qt notice path')
+                    parts.pop()
+                elif part != '.':
+                    parts.append(part)
+            candidate = '/'.join(parts)
+            if candidate in members:
+                selected.add(candidate)
+            else:
+                raise ValueError(f'Missing referenced Qt license: {candidate}')
+    return selected
+
+
 def qt_notices(destination: Path) -> None:
     """Copy Qt license/attribution files and referenced third-party notices.
 
@@ -95,37 +129,13 @@ def qt_notices(destination: Path) -> None:
             members = {item.name: item for item in source.getmembers() if item.isfile()}
             selected = set()
             for name, member in members.items():
+                relative_parts = PurePosixPath(name).parts
                 basename = PurePosixPath(name).name.lower()
-                if basename.startswith(('license', 'licence', 'copying', 'notice')) or basename == 'qt_attribution.json':
+                if (basename.split('.')[0].split('-')[0] in ('license', 'licence', 'copying', 'notice')
+                        or 'LICENSES' in relative_parts or basename == 'qt_attribution.json'):
                     selected.add(name)
                 if basename == 'qt_attribution.json':
-                    # Qt attribution sources permit literal newlines inside strings.
-                    stream = source.extractfile(member)
-                    if stream is None:
-                        raise ValueError(f'Missing Qt attribution contents: {name}')
-                    with stream:
-                        data = json.load(stream, strict=False)
-                    entries = data if isinstance(data, list) else [data]
-                    for entry in entries:
-                        files = entry.get('LicenseFile', [])
-                        if isinstance(files, str):
-                            files = [files]
-                        for filename in files:
-                            candidate = str(PurePosixPath(name).parent / filename)
-                            # Normalize referenced ../ paths without extracting a tree.
-                            parts: list[str] = []
-                            for part in PurePosixPath(candidate).parts:
-                                if part == '..':
-                                    if not parts:
-                                        raise ValueError('Escaping Qt notice path')
-                                    parts.pop()
-                                elif part != '.':
-                                    parts.append(part)
-                            candidate = '/'.join(parts)
-                            if candidate in members:
-                                selected.add(candidate)
-                            else:
-                                raise ValueError(f'Missing referenced Qt license: {candidate}')
+                    selected.update(references(source, member, members))
             for name in sorted(selected):
                 relative = PurePosixPath(name)
                 if relative.is_absolute() or '..' in relative.parts:

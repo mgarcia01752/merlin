@@ -10,7 +10,7 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
-from notices import collect_notices
+from notices import collect_notices, stage_inventory
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -56,6 +56,7 @@ def stage(binary: Path, destination: Path) -> Path:
     resources.mkdir(parents=True)
     for name in ("LICENSE", "NOTICE", "README.md", "VERSION"):
         shutil.copy2(ROOT / name, resources / name)
+    stage_inventory(ROOT, resources)
     # Preserve the adapted codec's complete MIT notice alongside Apache licensing.
     shutil.copy2(ROOT / "crates/fec-codec/LICENSE-MIT", resources / "fec-codec-LICENSE-MIT")
     qam_destination=resources / "crates/ofdm/resources/qam-table"

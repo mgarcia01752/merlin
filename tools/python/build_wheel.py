@@ -17,7 +17,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[2]
 BINDING = ROOT / "bindings/python"
 sys.path.insert(0, str(ROOT / "tools/packaging"))
-from notices import collect_notices
+from notices import collect_notices, stage_inventory
 
 
 def build_command(interpreter: str, binding: Path, output: Path, host: str) -> list[str]:
@@ -148,6 +148,7 @@ def main() -> None:
             raise ValueError("Refuse redirected generated notices")
         shutil.rmtree(destination)
     prepare_notices(ROOT, destination, BINDING / "Cargo.toml")
+    stage_inventory(ROOT, destination)
     for source, name in (
         ("LICENSE", "MERLIN-LICENSE"), ("NOTICE", "MERLIN-NOTICE"),
         ("crates/fec-codec/LICENSE-MIT", "fec-codec-LICENSE-MIT"),

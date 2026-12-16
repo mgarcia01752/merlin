@@ -4608,6 +4608,12 @@ the component provenance, top-level licenses and nested resource notices into ea
 
 [REQ-CI-VENDOR-01](requirements.md#req-ci-vendor-01) · [CI-VENDOR-01](development/checklist.md#task-ci-vendor-01).
 
+### Consolidated third-party notices
+
+The [inventory design](development/features/security-checks/design.md#distribution-notice-inventory) extends the Cargo and Qt notice collectors. Locked dependency graphs identify source and build scope. Reviewed legal files preserve component-specific terms, copyright and exceptions. The root inventory and its text appendix travel beside the CLI, wheel and desktop notices. Product-specific manifests and deployed files remain authoritative for each target. No optional SDK, development tool or target-only dependency becomes a shipped runtime by appearing in the index.
+
+[REQ-CI-NOTICE-01](requirements.md#req-ci-notice-01) · [CI-NOTICE-01](development/checklist.md#task-ci-notice-01).
+
 ### FEC Monitor presentation (UI-FEC-02)
 
 The receiver FEC provider constructs bounded per-profile snapshots during the

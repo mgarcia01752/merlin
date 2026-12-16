@@ -81,7 +81,8 @@ class PackageTests(unittest.TestCase):
                 run.return_value.stdout = f"ofdm-fec {version()}\n"
                 payload = stage(binary, root / "payload")
             resources = payload / "share/merlin"
-            for name in ("LICENSE", "NOTICE", "fec-codec-LICENSE-MIT", "examples/cli/awgn.json", "crates/ofdm/resources/qam-table/NOTICE",
+            for name in ("THIRD_PARTY_NOTICES.md", "THIRD_PARTY_QT.md", "THIRD_PARTY_LICENSES.md",
+                         "LICENSE", "NOTICE", "fec-codec-LICENSE-MIT", "examples/cli/awgn.json", "crates/ofdm/resources/qam-table/NOTICE",
                          "examples/cli/upstream/us-50khz.json", "examples/cli/upstream/us-25khz.json",
                          "examples/measurements/upstream/measured/capture-driven.json",
                          "docs/user/upstream/cli.md", "docs/user/python/upstream.md"):

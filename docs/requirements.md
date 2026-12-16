@@ -1943,6 +1943,13 @@ Delivery: [CI-VENDOR-01](development/checklist.md#task-ci-vendor-01).
 Implementation: [decoder verifier](../tools/development/check_sources.py), [notice collector](../tools/packaging/notices.py).
 Acceptance: [source identity, consumer builds and package notice verification](development/features/security-checks/design.md#vendored-source-layout).
 
+#### REQ-CI-NOTICE-01
+
+The [consolidated inventory](architecture.md#consolidated-third-party-notices) shall identify all locked third-party packages, direct and transitive roles, original attributions, licenses, pinned sources, modifications, platform constraints and build-only inputs. Generation must reuse existing collectors, retain full applicable legal texts, detect missing, stale or misclassified records and supplement the existing product notice bundles without changing licensing or runtime dependencies.
+
+Delivery: [CI-NOTICE-01](development/checklist.md#task-ci-notice-01).
+Implementation and acceptance: [locked sources, packaging and negative tests](development/features/security-checks/design.md#distribution-notice-inventory).
+
 #### REQ-SEC-URL-01
 
 The Qt locked dependency graph MUST use the patched `url` 2.5.9 release, retain

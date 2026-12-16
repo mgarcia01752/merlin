@@ -256,3 +256,38 @@ testing policy, the
 [scoped validation workflow](../../../../skills/development-workflow/SKILL.md#validate-and-reconcile)
 and the existing [parallel runner](../parallel-local-tests/design.md). The Qt
 integration branch's additional planning documents are not merged by this review.
+
+## Distribution notice inventory
+
+[CI-NOTICE-01](../../checklist.md#task-ci-notice-01) · [REQ-CI-NOTICE-01](../../../requirements.md#req-ci-notice-01) · [Architecture](../../../architecture.md#consolidated-third-party-notices)
+
+The Cargo collector owns source selection and reviewed fallbacks. Qt notice collection owns the four SDK source bundles. The inventory generator joins the five locked source graphs, vendored provenance, source-specific notices, Python build and development pins and platform records. Check the complete publication against its sources before changing the reviewed inventory. Shipping code stages the reviewed documents offline. The native CLI, desktop and Python packaging paths retain their existing license collectors, checksums and smoke checks.
+
+### Review and regeneration
+
+The [component index](../../../../THIRD_PARTY_NOTICES.md) and its two linked text appendices are generated. Maintain the [overview](../../../../tools/packaging/resources/inventory/overview.md.in), the original legal files and the reviewed sources in the same directory. Check versions, upstream revisions, license expressions, owners, modified files and changes to distribution scope before updating the publication. Never replace a missing notice with an inferred license. The [graph reader](../../../../tools/packaging/license_graph.py) checks archive digests across the five locks. The [publisher](../../../../tools/packaging/license_inventory.py) checks the Python pins, Qt archive identities, vendored notices and output hashes.
+
+Run from the checkout with the development interpreter. The first command needs no SDK, registry or network. For a full comparison, first fetch each locked workspace with `scripts/cargo-local.sh fetch --locked --manifest-path PATH` using the root, Qt, Python, external Rust example and vendored PNM manifests. The collector reuses the four Qt source archives in `local/release-sources` and downloads missing tags. Review the source archive digests in `qt.json` before accepting an update.
+
+```bash
+local/qa/bin/python tools/packaging/license_inventory.py verify
+local/qa/bin/python tools/packaging/license_inventory.py check
+```
+
+After an intentional source update, use `local/qa/bin/python tools/packaging/license_inventory.py write`, review all three generated files and `publication.json`, then repeat both checks and the affected packaging tests. The source overview, content-addressed texts and component-specific credits must travel together. Git preserves whitespace in the supplied terms. The desktop About notice identifies the installed index. Source checkouts include all three documents. No separate Python source distribution is published by this workflow.
+
+### Local verification at 0.8.4
+
+Executed: `local/qa/bin/python tools/packaging/license_inventory.py check` — exit 0 — regeneration matched all three documents. The five lockfiles contributed 118 core, 200 desktop, 120 wheel, 112 example and 27 PNM registry identities before deduplication. The union has 219 versions, 32 with direct edges and 187 transitive only. One inactive cxx tool comes from the lock and its verified source archive. The other 218 appear in Cargo metadata.
+
+Executed: `local/qa/bin/python tools/development/check_sources.py` — exit 0 — the vendored decoder source passed its integrity checks. The rendered Markdown contained 219 Rust rows, 4 Qt module rows with 68 distinct attribution IDs, and 29 Python tool rows. The two appendices retained 180 and 153 distinct text entries respectively. GitHub-Flavored Markdown rendering preserved all 13 README tables and prior links. The 111 distinct README links and local inventory references were checked for internal targets.
+
+Executed: `local/qa/bin/python -m unittest discover -s tools/packaging` — exit 0 — 35 tests passed, including missing text, incorrect version, missing attribution, stale input and output, invalid reference, wrong distribution scope, Qt file lists and actual WiX file authoring with a fixture executable.
+
+Executed: `local/qa/bin/python tools/python/build_wheel.py --release --out docs/development/local/license-inventory/wheel` — exit 0 — the Ubuntu 24.04 build produced a cp312-abi3 Linux x86-64 wheel. Archive inspection verified its extension, metadata, three exact documents and 94 product notice records.
+
+Executed: `local/qa/bin/python tools/packaging/package.py --output docs/development/local/license-inventory/cli-archive` — exit 0 — the Linux CLI archive passed SHA-256 verification and matched all three published files. The CLI and shared desktop staging paths retained their own Cargo manifests with 93 and 168 records respectively. Local Qt 6.8.3 deployment scanned the QML imports and staged 41 libraries including ICU and 10 plugins. These are observations of the local payload. The actual installed closure depends on the target.
+
+The inventory distinguishes credits for adaptations and reference data from package counts. It cannot establish redistribution rights for the proprietary Microsoft CRT or the Apple SDK question in the inactive objc2 notice. Qt records without a separate version use their source module revision and path. Native Windows installation, hosted packaging and a new installed desktop lifecycle were outside this local check. No simulation or FEC behavior changed.
+
+Executed: `local/qa/bin/python tools/validation/sw_qa.py focused` — exit 0 — all 11 checks passed including 25 Python packaging and 35 native packaging tests, lint with no new findings, both type gates, traceability and documentation. A separate offline Cargo metadata check with `--filter-platform x86_64-pc-windows-msvc` collected 173 desktop and 96 wheel records, including vendored components. The Windows check verifies target dependency notices and WiX authoring only.

@@ -12,3 +12,10 @@
 
 # Scientific manifests verify exact trial bytes across operating systems.
 /docs/development/features/fec-benchmark/data/** -text
+
+# Verify consolidated notices byte-for-byte on Windows and Linux.
+/THIRD_PARTY_*.md -text
+# Embedded upstream terms preserve their original spaces and final blank lines.
+/THIRD_PARTY_LICENSES.md whitespace=-blank-at-eol,-blank-at-eof
+/THIRD_PARTY_QT.md whitespace=-blank-at-eol,-blank-at-eof
+/tools/packaging/resources/inventory/*.txt whitespace=-blank-at-eol,-blank-at-eof

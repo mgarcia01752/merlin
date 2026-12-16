@@ -47,3 +47,6 @@ RAVEN Qt working tree, inspected read-only on 2026-11-11. GPL-3.0-only
 notices remain in the shared RxmerFrameControls.qml and the downstream
 MeasurementPlaybackControls.qml wrapper. Source SHA-256 and adaptation
 are recorded in docs/development/features/rxmer-selection/design.md.
+
+The desktop distribution includes the consolidated source inventory in
+notices/THIRD_PARTY_NOTICES.md beside the product-specific Cargo and Qt notices.

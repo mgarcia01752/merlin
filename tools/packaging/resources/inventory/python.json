@@ -1,0 +1,283 @@
+{
+  "Jinja2": {
+    "version": "3.1.6",
+    "license": "BSD-3-Clause",
+    "author": "Pallets",
+    "summary": "A very fast and expressive template engine.",
+    "files": {
+      "Jinja2-LICENSE.txt": "3b49dcee4105eb37bac10faf1be260408fe85d252b8e9df2e0979fc1e094437b"
+    }
+  },
+  "MarkupSafe": {
+    "version": "3.0.4",
+    "license": "BSD-3-Clause",
+    "author": "Pallets",
+    "summary": "Safely add untrusted strings to HTML/XML markup.",
+    "files": {
+      "MarkupSafe-LICENSE.txt": "489a8e1108509ed98a37bb983e11e0f7e1d31f0bd8f99a79c8448e7ff37d07ea"
+    }
+  },
+  "Pygments": {
+    "version": "2.21.0",
+    "license": "BSD-2-Clause",
+    "author": "Georg Brandl <georg@python.org>",
+    "summary": "Pygments is a syntax highlighting package written in Python.",
+    "files": {
+      "Pygments-AUTHORS.txt": "71a83872ad82f57be692cf827e048e2cd51d45169cfa1ea3f28706d97a872c0f",
+      "Pygments-LICENSE.txt": "a9d66f1d526df02e29dce73436d34e56e8632f46c275bbdffc70569e882f9f17"
+    }
+  },
+  "Sphinx": {
+    "version": "8.1.3",
+    "license": "BSD-2-Clause",
+    "author": "Georg Brandl <georg@python.org>",
+    "summary": "Python documentation generator",
+    "files": {
+      "Sphinx-LICENSE.rst.txt": "b8bd9eb4bf4925a0cb788aacd479bb64daa8e00b2830eff75a2173bdcdb3baed"
+    }
+  },
+  "alabaster": {
+    "version": "1.0.0",
+    "license": "BSD-3-Clause",
+    "author": "Jeff Forcier, Kenneth Reitz and Armin Ronacher",
+    "summary": "A light, configurable Sphinx theme",
+    "files": {
+      "alabaster-LICENSE.rst.txt": "8253f0abaad05a7dee1a08a43705ac2de1f73bd7d44cfe01010ecc104cc42851"
+    }
+  },
+  "aqtinstall": {
+    "version": "3.3.0",
+    "license": "MIT",
+    "author": "Hiroshi Miura <miurahr@linux.com>",
+    "summary": "Another unofficial Qt installer",
+    "files": {
+      "aqtinstall-LICENSE.txt": "68c568bbd39857324bb8bb736c82b9eb63b44d52597f76b3f1804384e6f24c6c"
+    }
+  },
+  "babel": {
+    "version": "2.18.0",
+    "license": "BSD-3-Clause",
+    "author": "Armin Ronacher",
+    "summary": "Internationalization utilities",
+    "files": {
+      "babel-LICENSE.txt": "86bad5758c7859ba06251f8f12eee885eca31369923dfb2b87a7c13c3634d870"
+    }
+  },
+  "certifi": {
+    "version": "2026.10.23",
+    "license": "MPL-2.0",
+    "author": "Kenneth Reitz",
+    "summary": "Python package for providing Mozilla's CA Bundle.",
+    "files": {
+      "certifi-LICENSE.txt": "e93716da6b9c0d5a4a1df60fe695b370f0695603d21f6f83f053e42cfc10caf7"
+    }
+  },
+  "charset-normalizer": {
+    "version": "3.5.2",
+    "license": "MIT",
+    "author": "\"Ahmed R. TAHRI\" <tahri.ahmed@proton.me>",
+    "summary": "The Real First Universal Charset Detector. Open, modern and actively maintained alternative to Chardet.",
+    "files": {
+      "charset-normalizer-LICENSE.txt": "6d0d41bfe170ac6c7dc248c9a63e254d0fb45a60d50a8257d0af92c6e249b887"
+    }
+  },
+  "coverage": {
+    "version": "7.13.1",
+    "license": "Apache-2.0",
+    "author": "Ned Batchelder and 248 others",
+    "summary": "Code coverage measurement for Python",
+    "files": {
+      "coverage-LICENSE.txt": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+    }
+  },
+  "docutils": {
+    "version": "0.21.2",
+    "license": "Mixed terms in COPYING.txt",
+    "author": "David Goodger <goodger@python.org>",
+    "summary": "Docutils -- Python Documentation Utilities",
+    "files": {
+      "docutils-BSD-2-Clause.txt": "b8f3b31a2f4312401fe4122fe932a333ec0d7e47d849c02da0404e8048fe74d0",
+      "docutils-COPYING.txt": "534edf7641abde69fc500f228c09751812c0589815eef0c082bc6ba317d646ac",
+      "docutils-ZPL-2-1.txt": "3e671db11df687516cc1db5b3d65e4aa383eaca3c20cea3faf53a0f7335d0a3c",
+      "docutils-gpl-3-0.txt": "e6037104443f9a7829b2aa7c5370d0789a7bda3ca65a0b904cdc0c2e285d9195"
+    },
+    "source": "https://files.pythonhosted.org/packages/ae/ed/aefcc8cd0ba62a0560c3c18c33925362d46c6075480bfa4df87b28e169a9/docutils-0.21.2.tar.gz",
+    "sha256": "3a6b18732edf182daa3cd12775bbb338cf5691468f91eeeb109deff6ebfa986f"
+  },
+  "idna": {
+    "version": "3.20",
+    "license": "BSD-3-Clause",
+    "author": "Kim Davies <kim+pypi@gumleaf.org>",
+    "summary": "Internationalized Domain Names in Applications (IDNA)",
+    "files": {
+      "idna-LICENSE.md.txt": "1a9a4f0e3d479a27240ddd59a9137a66ab4a0f9dfdc8ca6188cc0bfd85187f04"
+    }
+  },
+  "imagesize": {
+    "version": "2.0.1",
+    "license": "MIT",
+    "author": "Yoshiki Shibukawa <yoshiki@shibu.jp>",
+    "summary": "Get image size from headers (BMP/PNG/JPEG/JPEG2000/GIF/TIFF/SVG/Netpbm/WebP/AVIF/HEIC/HEIF)",
+    "files": {
+      "imagesize-LICENSE.rst.txt": "d0659c2767a164c2bf2736ee9f7bb619e0f165c89a962839de53fd5f77f62f4e"
+    }
+  },
+  "matplotlib": {
+    "version": "3.10.8",
+    "license": "Matplotlib license and retained notices",
+    "author": "John D. Hunter, Michael Droettboom",
+    "summary": "Python plotting package",
+    "files": {
+      "matplotlib-LICENSE.txt": "dbb9ad7495a83b0f2f48c94b06e23020587d82f8d1492dcb717fb1ebc2f86c18"
+    }
+  },
+  "maturin": {
+    "version": "1.16.0",
+    "license": "MIT OR Apache-2.0",
+    "author": "konstin <konstin@mailbox.org>",
+    "summary": "Build and publish crates with pyo3, cffi and uniffi bindings as well as rust binaries as python packages",
+    "files": {
+      "maturin-license-apache.txt": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+      "maturin-license-mit.txt": "ea7882c559733766ad08343bde1d1ec80a4967c03a738fb8e0058ef6289f7b7c"
+    }
+  },
+  "mypy": {
+    "version": "1.18.2",
+    "license": "MIT",
+    "author": "Jukka Lehtosalo <jukka.lehtosalo@iki.fi>",
+    "summary": "Optional static typing for Python",
+    "files": {
+      "mypy-LICENSE.txt": "de341f6e031d021aab9eb27bdf713cc6fb844dee832ef3bcd4688bff5517220b"
+    }
+  },
+  "packaging": {
+    "version": "26.3",
+    "license": "Apache-2.0 OR BSD-2-Clause",
+    "author": "Donald Stufft <donald@stufft.io>",
+    "summary": "Core utilities for Python packages",
+    "files": {
+      "packaging-LICENSE.txt": "cad1ef5bd340d73e074ba614d26f7deaca5c7940c3d8c34852e65c4909686c48",
+      "packaging-LICENSE.APACHE.txt": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "packaging-LICENSE.BSD.txt": "b70e7e9b742f1cc6f948b34c16aa39ffece94196364bc88ff0d2180f0028fac5"
+    }
+  },
+  "pylint": {
+    "version": "3.3.9",
+    "license": "GPL-2.0-or-later",
+    "author": "Python Code Quality Authority <code-quality@python.org>",
+    "summary": "python code static checker",
+    "files": {
+      "pylint-LICENSE.txt": "f97b14080de8b8490d60eb3d620ebc419943e0779466d1dd0d5d6f68fe195dcd"
+    }
+  },
+  "requests": {
+    "version": "2.34.2",
+    "license": "Apache-2.0",
+    "author": "Kenneth Reitz <me@kennethreitz.org>",
+    "summary": "Python HTTP for Humans.",
+    "files": {
+      "requests-LICENSE.txt": "09e8a9bcec8067104652c168685ab0931e7868f9c8284b66f5ae6edae5f1130b",
+      "requests-NOTICE.txt": "f5110972dedad2b4e9d314518daf3b7d72d6e02e499acd802181de6f74571dcc"
+    }
+  },
+  "ruff": {
+    "version": "0.14.10",
+    "license": "MIT",
+    "author": "\"Astral Software Inc.\" <hey@astral.sh>",
+    "summary": "An extremely fast Python linter and code formatter, written in Rust.",
+    "files": {
+      "ruff-LICENSE.txt": "2597d854122b77ddc71971564ca2350a37608575ce324adc5650a2b2051c8f18"
+    }
+  },
+  "snowballstemmer": {
+    "version": "3.1.1",
+    "license": "BSD-3-Clause",
+    "author": "Snowball Developers",
+    "summary": "This package provides 36 stemmers for 34 languages generated from Snowball algorithms.",
+    "files": {
+      "snowballstemmer-COPYING.txt": "880802872ce34f313df826e96131b1b147dcfa09c76fc82129f25503a922a678"
+    }
+  },
+  "sphinxcontrib-applehelp": {
+    "version": "2.0.0",
+    "license": "BSD-2-Clause",
+    "author": "Georg Brandl <georg@python.org>",
+    "summary": "sphinxcontrib-applehelp is a Sphinx extension which outputs Apple help books",
+    "files": {
+      "sphinxcontrib-applehelp-LICENCE.rst.txt": "445e28ceb62ff34619a7031148aea9fce3560dc55fd8e15a719614b1fb8b956a"
+    },
+    "source": "https://files.pythonhosted.org/packages/ba/6e/b837e84a1a704953c62ef8776d45c3e8d759876b4a84fe14eba2859106fe/sphinxcontrib_applehelp-2.0.0.tar.gz",
+    "sha256": "2f29ef331735ce958efa4734873f084941970894c6090408b079c61b2e1c06d1"
+  },
+  "sphinxcontrib-devhelp": {
+    "version": "2.0.0",
+    "license": "BSD-2-Clause",
+    "author": "Georg Brandl <georg@python.org>",
+    "summary": "sphinxcontrib-devhelp is a sphinx extension which outputs Devhelp documents",
+    "files": {
+      "sphinxcontrib-devhelp-LICENCE.rst.txt": "c166b04a478c94b74910f162c63867359671d2cedd766e9a873c4db8eb40f64c"
+    },
+    "source": "https://files.pythonhosted.org/packages/f6/d2/5beee64d3e4e747f316bae86b55943f51e82bb86ecd325883ef65741e7da/sphinxcontrib_devhelp-2.0.0.tar.gz",
+    "sha256": "411f5d96d445d1d73bb5d52133377b4248ec79db5c793ce7dbe59e074b4dd1ad"
+  },
+  "sphinxcontrib-htmlhelp": {
+    "version": "2.1.0",
+    "license": "BSD-2-Clause",
+    "author": "Georg Brandl <georg@python.org>",
+    "summary": "sphinxcontrib-htmlhelp is a sphinx extension which renders HTML help files",
+    "files": {
+      "sphinxcontrib-htmlhelp-LICENCE.rst.txt": "dccf210bbbdda1b97caff8333a45bd8a7621f32b6f8b1d13a748f24a4e5d99d3"
+    },
+    "source": "https://files.pythonhosted.org/packages/43/93/983afd9aa001e5201eab16b5a444ed5b9b0a7a010541e0ddfbbfd0b2470c/sphinxcontrib_htmlhelp-2.1.0.tar.gz",
+    "sha256": "c9e2916ace8aad64cc13a0d233ee22317f2b9025b9cf3295249fa985cc7082e9"
+  },
+  "sphinxcontrib-jsmath": {
+    "version": "2.0.0",
+    "license": "BSD-2-Clause",
+    "author": "Georg Brandl <georg@python.org>",
+    "summary": "sphinxcontrib-jsmath is a sphinx extension which renders displayed maths in HTML via JavaScript",
+    "files": {
+      "sphinxcontrib-jsmath-LICENCE.rst.txt": "d8c25e2e8478ccd32b18375eb3a57c584d31048fe0c23c55905c64c8af6774a9"
+    }
+  },
+  "sphinxcontrib-qthelp": {
+    "version": "2.0.0",
+    "license": "BSD-2-Clause",
+    "author": "Georg Brandl <georg@python.org>",
+    "summary": "sphinxcontrib-qthelp is a sphinx extension which outputs QtHelp documents",
+    "files": {
+      "sphinxcontrib-qthelp-LICENCE.rst.txt": "27b1953612e4740d49737ff7dfe12c11aa9151da8e7f4a8224b5247d07a37695"
+    },
+    "source": "https://files.pythonhosted.org/packages/68/bc/9104308fc285eb3e0b31b67688235db556cd5b0ef31d96f30e45f2e51cae/sphinxcontrib_qthelp-2.0.0.tar.gz",
+    "sha256": "4fe7d0ac8fc171045be623aba3e2a8f613f8682731f9153bb2e40ece16b9bbab"
+  },
+  "sphinxcontrib-serializinghtml": {
+    "version": "2.0.0",
+    "license": "BSD-2-Clause",
+    "author": "Georg Brandl <georg@python.org>",
+    "summary": "sphinxcontrib-serializinghtml is a sphinx extension which outputs \"serialized\" HTML files (json and pickle)",
+    "files": {
+      "sphinxcontrib-serializinghtml-LICENCE.rst.txt": "3684cbcc712af8e969688e1d63fcf14d97c24422da92cf15f77f25859e15f2f5"
+    },
+    "source": "https://files.pythonhosted.org/packages/3b/44/6716b257b0aa6bfd51a1b31665d1c205fb12cb5ad56de752dfa15657de2f/sphinxcontrib_serializinghtml-2.0.0.tar.gz",
+    "sha256": "e9d912827f872c029017a53f0ef2180b327c3f7fd23c87229f7a8e8b70031d4d"
+  },
+  "tomli": {
+    "version": "2.5.0",
+    "license": "MIT",
+    "author": "Taneli Hukkinen <hukkin@users.noreply.github.com>",
+    "summary": "A lil' TOML parser",
+    "files": {
+      "tomli-LICENSE.txt": "b80816b0d530b8accb4c2211783790984a6e3b61922c2b5ee92f3372ab2742fe"
+    }
+  },
+  "urllib3": {
+    "version": "2.8.0",
+    "license": "MIT",
+    "author": "Andrey Petrov <andrey.petrov@shazow.net>",
+    "summary": "HTTP library with thread-safe connection pooling, file post, and more.",
+    "files": {
+      "urllib3-LICENSE.txt": "130e3a64d5fdd5d096a752694634a7d9df284469de86e5732100268041e3d686"
+    }
+  }
+}

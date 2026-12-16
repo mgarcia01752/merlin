@@ -1,0 +1,70 @@
+# MERLIN — Third-Party Notices
+
+This index covers locked sources, adapted code, example data and engineering tools. For a particular binary, use its shipped notice manifest and runtime files. An entry here alone does not establish that a library was linked. MERLIN’s reusable code uses Apache-2.0. The Qt application uses GPL-3.0-only. Third-party material retains its own terms.
+
+Generated from reviewed sources by `tools/packaging/license_inventory.py`. Edit the overview template and retained records, then regenerate. Repository paths below are relative to the source root. The linked text appendices accompany this index in packages.
+
+## Contents
+
+[Scientific libraries](#scientific-libraries-and-fec) · [Adaptations](#adapted-scientific-implementations) · [Vendored source](#vendored-source-components) · [Rust](#rust-dependencies) · [Python](#python-bindings-and-dependencies) · [Qt](#qt-and-desktop-components) · [Platform runtimes](#platform-runtime-components) · [Reference data](#scientific-reference-resources) · [Development](#development-and-build-dependencies) · [Notices](#license-texts-and-additional-notices)
+
+## Scientific Libraries and FEC
+
+### ldpc-toolbox 0.10.1
+
+Daniel Estévez’s [Rust LDPC implementation](https://github.com/daniestevez/ldpc-toolbox/tree/62b02cef2df8c6a3b74843d5b4d1947715fbf78d) supplies the codec directly. The locked source corresponds to revision `62b02cef2df8c6a3b74843d5b4d1947715fbf78d`. The [registry inventory](#rust-dependencies) preserves MIT OR Apache-2.0, both texts and the numerical, FFT and random generation dependencies.
+
+## Adapted Scientific Implementations
+
+### AFF3CT
+
+The [historical source](https://github.com/aff3ct/aff3ct/tree/0e8ecda8191cec97a6fe86a56de0d957b63b3b04) supplied BCH algorithms. MERLIN replaced the earlier C++ adapter with a safe Rust implementation. No AFF3CT runtime is required. Copyright (c) 2017-2026 aff3ct. The codec declares `Apache-2.0 AND MIT`. Retain `crates/fec-codec/LICENSE-MIT` with distributions.
+
+### RAVEN
+
+[RAVEN](https://github.com/PyPNMApps/raven/tree/5fbd5561f3e06b73486546b5ffa520279080a5eb) contributors supplied Apache-2.0 profile models, constellation MER routines and engineering scripts. The GPL-3.0-only presentation, bootstrap and updater adaptations are covered separately by `apps/qt/NOTICE`. Some adaptations used a working tree based on this revision. The source notices identify the differences. Earlier MERLIN upstream PHY work is first-party history.
+
+## Vendored Source Components
+
+- RAVEN PNM 0.3.6 at `5fbd5561f3e06b73486546b5ffa520279080a5eb` supplies the Apache-2.0 decoder and geometry resources. The retained manifest under `third-party/raven/pnm` identifies individual changes and the nested PyPNM notices. The standalone logging companion is source scope.
+- [KDAB CXX-Qt](https://github.com/KDAB/cxx-qt/tree/72c2c93026501436d9a2e17a64a9a1dce31abd0e) 0.7.3, MIT OR Apache-2.0. The retained `third-party/cxx-qt/cxx-qt-build` build helper omits a redundant GNU archive flag for MSVC. CXX and other CXX-Qt crates are in the Rust table.
+
+## Rust Dependencies
+
+Credits follow the published package metadata and notice files. Where a manifest omits an author list, consult its retained copyright statements. The inherited MIT/Apache-2.0 spelling is preserved. The termination macro uses the repository-wide MIT file from its locked peer. Approved source texts supplement missing crate notices for codespan-reporting, CXX-Qt and wasip2. The objc2 family’s own notice raises an Apple SDK rights question. Its inactive Apple edges do not authorize an Apple distribution. Standard texts supplement those declarations and the r-efi AUTHORS terms. No choice of license is made for the reader.
+
+@CARGO@
+
+## Python Bindings and Dependencies
+
+The native Python wheel uses the PyO3 packages identified by Wheel above. It includes MERLIN’s Python modules and typing information. No Python runtime package dependency is declared. Maturin builds the extension. The wheel requires neither Maturin nor Qt at runtime.
+
+## Qt and Desktop Components
+
+The Ubuntu builder scans QML imports, Qt libraries, platform backends, image formats, icon engines and XCB integration plugins. Windows uses the MSVC SDK deployment tool. Only the deployed closure ships. The following upstream records include examples, tools, fonts, icons and conditional features in the four source modules. Some entries have no separate upstream version. Their precise source identity is the enclosing module tag and the recorded path. Embedded copyright records are linked in full. The Qt module terms include commercial alternatives and open-source options. SDK licensing remains separate from MERLIN’s desktop license.
+
+@QT@
+
+## Platform Runtime Components
+
+- Ubuntu amd64 uses the pinned [ICU 73.2 notice](https://github.com/unicode-org/icu/blob/release-73-2/icu4c/LICENSE) for the SDK closure. Host libraries resolved through system packages remain system dependencies.
+- Windows x64 stages the application-local Microsoft VC143 CRT from Visual Studio 2022. Microsoft Corporation retains its rights. The builder’s [redistribution terms](https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution) govern these proprietary files. The package contains the runtime notice. Windows system DLLs stay on the host.
+- The [WiX 3.14.1 installer UI](https://github.com/wixtoolset/wix3/tree/wix3141rtm) retains the .NET Foundation and contributors’ MS-RL notice. MERLIN adds a desktop shortcut dialog. This applies to the MSI. There is no Windows CLI or portable release target.
+
+## Scientific Reference Resources
+
+### PyPNM
+
+PyPNM - Proactive Network Maintenance Toolkit. Copyright (c) 2025 Maurice Garcia. [QAM tables](https://github.com/PyPNMApps/PyPNM/tree/82bbf79fe04a0b5e766dc3eb4d5ca2004008bca9) arrived via RAVEN. Retain their LICENSE and NOTICE, including for embedded tables. Sanitized downstream captures, derived stress examples and decoder fixtures have individual provenance and notices. The synthetic MERLIN experiments retain their own credits. CableLabs specifications and extracts remain under their respective rights. Private PDFs are excluded. MERLIN artwork and workbench screenshots are project assets. The installed desktop uses host fonts.
+
+## Development and Build Dependencies
+
+The pins below cover the QA and documentation requirements, Qt installer, wheel builder and benchmark plotting tool. Their development environments and incidental transitive tools are not packaged with MERLIN. The source text governs when metadata has no single SPDX expression.
+
+@PYTHON@
+
+## License Texts and Additional Notices
+
+The [full texts](THIRD_PARTY_LICENSES.md) and [Qt appendix](THIRD_PARTY_QT.md) share byte-equivalent text after line-ending normalization. Each linked record preserves its source-specific terms. Keep the original LICENSE, NOTICE, SPDX headers and provenance files.
+
+@LOCAL@

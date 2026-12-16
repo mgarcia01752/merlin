@@ -7,7 +7,7 @@
 from pathlib import Path
 import shutil
 from common import ROOT, copy_tree
-from notices import collect_notices
+from notices import collect_notices, stage_inventory
 from qt_notices import qt_notices
 
 
@@ -31,6 +31,7 @@ def populate(payload: Path) -> None:
     shutil.copy2(ROOT / 'docs/architecture.md', files / 'docs/architecture.md')
     notices = payload / 'notices'
     notices.mkdir()
+    stage_inventory(ROOT, notices)
     for source, name in [('apps/qt/LICENSE', 'LICENSE-GPL-3.0'), ('LICENSE', 'LICENSE-Apache-2.0'),
                          ('apps/qt/NOTICE', 'NOTICE'), ('crates/fec-codec/LICENSE-MIT', 'fec-codec-LICENSE-MIT')]:
         shutil.copy2(ROOT / source, notices / name)

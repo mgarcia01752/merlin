@@ -13,6 +13,7 @@ import subprocess
 import sys
 
 from common import ROOT, version
+from notices import NOTICE_DOCUMENTS
 
 sys.path.insert(0, str(ROOT / 'tools/validation'))
 from feature_documentation import markdown_audit
@@ -86,6 +87,8 @@ def validate(prefix: Path, scratch: Path) -> None:
         for relative in [bundle['workbench'], *bundle.get('companions', [])]:
             subprocess.run([str(executable), '--check-workbench', str(examples / relative)],
                            env=environment, check=True, timeout=30)
+    for name in NOTICE_DOCUMENTS:
+        assert (payload / 'notices' / name).read_bytes() == (ROOT / name).read_bytes()
     assert (payload / 'notices/LICENSE-GPL-3.0').is_file()
     assert (payload / 'notices/qt/qt-source-provenance.json').is_file()
     assert (prefix / 'usr/share/icons/hicolor/256x256/apps/merlin.png').is_file()
@@ -108,7 +111,8 @@ def validate(prefix: Path, scratch: Path) -> None:
     print('Desktop resources, all workbenches, ELF closure and offline UI passed.')
 
 
-if __name__ == '__main__':
+def main() -> None:
+    """Check either the installed product or an extracted package."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--deb', type=Path)
     parser.add_argument('--output', type=Path)
@@ -126,5 +130,9 @@ if __name__ == '__main__':
         prefix = arguments.output.resolve() / 'root'
         subprocess.run(['dpkg-deb', '--extract', str(arguments.deb), str(prefix)], check=True)
         fields = subprocess.check_output(['dpkg-deb', '--field', str(arguments.deb), 'Package', 'Version', 'Architecture'], text=True)
-        assert f'Package: merlin\n' in fields and f'Version: {version()}\n' in fields and 'Architecture: amd64' in fields, fields
+        assert 'Package: merlin\n' in fields and f'Version: {version()}\n' in fields and 'Architecture: amd64' in fields, fields
         validate(prefix, arguments.output.resolve())
+
+
+if __name__ == '__main__':
+    main()

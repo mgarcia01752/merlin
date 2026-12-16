@@ -155,11 +155,11 @@ MERLIN’s [Agent Skills](skills/README.md) give coding assistants project-speci
 | [RAVEN](https://github.com/PyPNMApps/raven) | PNM decoding, scientific profile models, constellation MER calculations and Qt workbench infrastructure. |
 | [PyPNM - Proactive Network Maintenance Toolkit](https://github.com/PyPNMApps/PyPNM) | QAM reference tables preserved through RAVEN. See the [original acknowledgment](crates/ofdm/resources/qam-table/NOTICE). |
 
-## License
+## Licensing and Third-Party Notices
 
 | Component | License or notice |
 | --- | --- |
 | MERLIN signal-processing libraries and tooling | [Apache-2.0](LICENSE) |
 | FEC codec, including the adapted BCH implementation | `Apache-2.0 AND MIT` · [AFF3CT BCH notice](crates/fec-codec/LICENSE-MIT) |
 | Qt desktop application | [GPL-3.0-only](apps/qt/LICENSE) |
-| Third-party components | Each retains its own license. See [NOTICE](NOTICE) for attribution and provenance. |
+| Third-party components | [Consolidated inventory and full license texts](THIRD_PARTY_NOTICES.md) · [Original attributions](NOTICE). Each component retains its own license. |

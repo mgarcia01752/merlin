@@ -20,6 +20,7 @@ import unittest
 import xml.etree.ElementTree as ET
 from unittest.mock import patch
 from common import ROOT, version
+from notices import NOTICE_DOCUMENTS, stage_inventory
 from asset_names import asset_name
 from windows_desktop import ARTWORK, NS, UPGRADE_CODE, author, identifier, package, smoke
 
@@ -67,13 +68,13 @@ class WindowsDesktopTests(unittest.TestCase):
         self.assertIn(artifact, release)
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            package = root / 'dist/download' / artifact
-            package.mkdir(parents=True)
+            artifact_dir = root / 'dist/download' / artifact
+            artifact_dir.mkdir(parents=True)
             name = asset_name('desktop', version(), 'windows', 'amd64', 'msi')
-            msi = package / name
+            msi = artifact_dir / name
             contents = b'Windows installer fixture'
             digest = hashlib.sha256(contents).hexdigest()
-            (package / 'SHA256SUMS').write_text(f'{digest}  {name}\n', encoding='ascii')
+            (artifact_dir / 'SHA256SUMS').write_text(f'{digest}  {name}\n', encoding='ascii')
             _, script, *args = shlex.split(command)
             verify = [sys.executable, str(ROOT / script), *args]
             destination = root / 'dist/windows-desktop'
@@ -94,11 +95,16 @@ class WindowsDesktopTests(unittest.TestCase):
             (payload / 'qml').mkdir(parents=True)
             (payload / 'merlin-qt.exe').write_bytes(b'synthetic executable')
             (payload / 'qml/Module.dll').write_bytes(b'synthetic module')
+            (payload / "notices").mkdir()
+            stage_inventory(ROOT, payload / "notices")
             first = author(payload, root / 'first.wxs', '0.2.0')
             (payload / 'a.txt').write_text('new file', encoding='ascii')
             second = author(payload, root / 'second.wxs', '0.2.1')
             original = ET.parse(first)
             updated = ET.parse(second)
+            shipped = {Path(node.attrib['Source']) for node in original.findall('.//w:File', NAMESPACE)}
+            for name in NOTICE_DOCUMENTS:
+                self.assertIn(payload / 'notices' / name, shipped)
             for relative in ('merlin-qt.exe', 'qml/Module.dll'):
                 query = f".//w:Component[@Id='{identifier(Path(relative))}']"
                 self.assertEqual(original.find(query, NAMESPACE).attrib,
@@ -173,14 +179,14 @@ class WindowsDesktopTests(unittest.TestCase):
                     patch('windows_desktop.subprocess.run', side_effect=run), \
                     patch('windows_desktop.subprocess.check_output', side_effect=check_output), \
                     patch('windows_desktop.populate', side_effect=populate), \
-                    patch('windows_desktop.smoke') as smoke:
+                    patch('windows_desktop.smoke') as smoke_check:
                 artifact = package(binary, root / 'sdk', crt, output)
             self.assertEqual({p.name for p in output.iterdir()}, {artifact.name, 'SHA256SUMS'})
             self.assertEqual(artifact.name, asset_name('desktop', __import__('common').version(), 'windows', 'amd64', 'msi'))
             self.assertIn('--qmldir', calls[0])
             self.assertTrue((root / 'assets-stage/msvcp140.dll').is_file())
             self.assertTrue((root / 'assets-stage/notices/wix-ui-LICENSE.txt').is_file())
-            smoke.assert_called_once()
+            smoke_check.assert_called_once()
             self.assertIn(hashlib.sha256(artifact.read_bytes()).hexdigest(), (output / 'SHA256SUMS').read_text())
 
     def test_smoke_uses_windows_environment_keys_and_rejects_qml_errors(self) -> None:

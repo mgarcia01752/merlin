@@ -3323,6 +3323,16 @@ validation are complete; the user guide includes the current dark capture.
 
 [Design](features/workbench-configuration/design.md).
 
+<a id="task-ci-notice-01"></a>
+- [x] **CI-NOTICE-01** Maintain a consolidated license inventory and distribution notices.
+  Requirements: [REQ-CI-NOTICE-01](../requirements.md#req-ci-notice-01).
+  Architecture: [consolidated third-party notices](../architecture.md#consolidated-third-party-notices).
+  Dependencies: [CI-VENDOR-01](#task-ci-vendor-01).
+  Implementation: [Cargo collector](../../tools/packaging/notices.py), [Qt collector](../../tools/packaging/qt_notices.py) and [distribution inventory](features/security-checks/design.md#distribution-notice-inventory).
+  Tests: [collector checks](../../tools/packaging/test_notices.py), [inventory verification](../../tools/packaging/test_license_inventory.py) and [MSI authoring](../../tools/packaging/test_windows_desktop.py).
+  Acceptance: verify all locks and retained notices, deterministic regeneration, rejection of altered sources and package scope, staged contents, README links and focused QA.
+  Evidence: [distribution notice validation](features/security-checks/design.md#distribution-notice-inventory).
+
 <a id="task-ui-dialog-actions-01"></a>
 - [x] **UI-DIALOG-ACTIONS-01** Share lower-right Apply then Cancel actions
   across all nine draft editors; simplify labels and preserve cancellation.

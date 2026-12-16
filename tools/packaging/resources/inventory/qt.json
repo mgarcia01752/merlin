@@ -1,0 +1,26 @@
+[
+  {
+    "module": "qtbase",
+    "version": "6.8.3",
+    "source": "https://codeload.github.com/qt/qtbase/tar.gz/refs/tags/v6.8.3",
+    "sha256": "cea5c8f2c20d9cbd684f8a402721e63b87a2886e906f6ec7e0f7e1ff69c83206"
+  },
+  {
+    "module": "qtdeclarative",
+    "version": "6.8.3",
+    "source": "https://codeload.github.com/qt/qtdeclarative/tar.gz/refs/tags/v6.8.3",
+    "sha256": "e5e0d67236bf0a436f0dda6363c7a31085c9a8147f92f817c3fa817186a5a151"
+  },
+  {
+    "module": "qtshadertools",
+    "version": "6.8.3",
+    "source": "https://codeload.github.com/qt/qtshadertools/tar.gz/refs/tags/v6.8.3",
+    "sha256": "b6c6cf0006476a219f8f3494ae0f356c8ca98cdd6be43dd9b105d7bea17d0ea0"
+  },
+  {
+    "module": "qtsvg",
+    "version": "6.8.3",
+    "source": "https://codeload.github.com/qt/qtsvg/tar.gz/refs/tags/v6.8.3",
+    "sha256": "fb53da582e98d23cbf6e8bedb71efb60720e61a982d31a741742c543e2f3838d"
+  }
+]
