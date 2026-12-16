@@ -5087,13 +5087,14 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [Versioned baseline](features/fec-benchmark/design.md#versioned-baseline).
 
 <a id="task-fec-bench-f"></a>
-- [ ] **FEC-BENCH-F** Fast scientific regression.
+- [x] **FEC-BENCH-F** Fast scientific regression.
   Requirements: [REQ-FEC-BENCH-01](../requirements.md#req-fec-bench-01).
   Architecture: [Scientific benchmark](../architecture.md#scientific-fec-impairment-benchmark).
   Dependencies: [FEC-BENCH-E](#task-fec-bench-e).
   Implementation: [Methodology and production owners](features/fec-benchmark/design.md#reuse-and-measurement-ownership).
   Tests: [Sampling and evidence](features/fec-benchmark/design.md#sampling-and-evidence).
   Acceptance: Exercise failure, transition and reliable regions. Detect injected discrepancies and record warm runtime in SW-QA.
+  Evidence: [Fast scientific regression](features/fec-benchmark/design.md#fast-scientific-regression).
 
 <a id="task-fec-bench-g"></a>
 - [x] **FEC-BENCH-G** Frequency-selective and physical impairments.

@@ -299,6 +299,8 @@ def main() -> None:
         run([str(executable), '-I', '-B', '-m', 'pip', 'install', '--no-index', '--no-deps', str(wheel)],
             output, environment, 'install', report['commands'], cwd=output)
         run_public_examples(executable, output, environment, report['commands'])
+        run([str(executable), '-B', str(ROOT / 'tools/validation/sw_qa.py'), 'scientific-fast'],
+            output, environment, 'scientific-fast', report['commands'])
         tests = run([str(executable), '-I', '-X', 'utf8', '-B', '-m', 'unittest', 'discover', '-s',
                      str(ROOT / 'bindings/python/tests'), '-v', '--failfast'], output, environment,
                     INSTALLED_SUITE_LABEL, report['commands'], cwd=output)

@@ -185,16 +185,30 @@ def execute(commands: Iterable[Command]) -> int:
     return int(failures > 0)
 
 
+def scientific_checks(executable: str, fast: bool) -> Iterable[Command]:
+    """Exercise the installed wheel against measured references without launching a sweep."""
+    drivers = ["controls", "replay", "sensitivity"]
+    if fast:
+        drivers.append("shaped_replay")
+    for driver in drivers:
+        yield [executable, "-B", f"tools/testing/fec_benchmark/{driver}.py"]
+
+
 def main() -> int:
     """Run focused commit QA or the shared portion of the complete CI/release matrix."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("focused", "ci", "compile"))
+    parser.add_argument("mode", choices=("focused", "ci", "compile", "scientific-smoke", "scientific-fast"))
+    parser.add_argument("--native-python", help="Interpreter with the installed MERLIN wheel for scientific checks")
     parser.add_argument("--test", action="store_true", help="Select tests in focused mode")
     parser.add_argument("--lint-checker", action="store_true", help="Select static checks in focused mode")
     args = parser.parse_args()
     mode = args.mode
     if mode != "focused" and (args.test or args.lint_checker):
         parser.error("validation selection applies to focused mode only")
+    if mode in ("scientific-smoke", "scientific-fast"):
+        return execute(scientific_checks(args.native_python or PYTHON, mode == "scientific-fast"))
+    if args.native_python:
+        parser.error("--native-python applies to scientific modes only")
     scope = CheckScope.BOTH
     if args.test != args.lint_checker:
         scope = CheckScope.TEST if args.test else CheckScope.LINT

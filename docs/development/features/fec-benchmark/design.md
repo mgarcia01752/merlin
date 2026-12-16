@@ -191,3 +191,26 @@ Executed: `python tools/testing/fec_benchmark/characterize.py run --output docs/
 Executed: `python tools/testing/fec_benchmark/replay.py` — exit 0 — all 12 flat regression anchors passed after extracting shared setup and counting. The original flat checkpoint hashes remain tied to their recorded runner revision. Use fresh paths for a different driver revision.
 
 Executed: `local/qa/bin/python tools/validation/sw_qa.py focused` — exit 0 — all eight checks passed.
+
+## Fast scientific regression
+
+[FEC-BENCH-F](../../checklist.md#task-fec-bench-f) · [SW-QA](../../../../tools/validation/sw_qa.py) · [Installed-wheel gate](../../../../tools/testing/native_api.py) · [Impairment replay](../../../../tools/testing/fec_benchmark/shaped_replay.py) · [Defect controls](../../../../tools/testing/fec_benchmark/sensitivity.py)
+
+Run from the checkout root with the interpreter containing the optimized MERLIN wheel. Both modes accept `--native-python PATH` if the wheel lives in a separate environment.
+
+```bash
+python tools/validation/sw_qa.py scientific-smoke
+python tools/validation/sw_qa.py scientific-fast
+```
+
+Smoke runs the independent controls, all 12 [flat reference cases](#versioned-baseline) and six defect probes. Fast also verifies the pinned impairment report and 18 grid files, then replays eight 50 kHz cases per direction. These cover both tilt signs, ripple, a central notch with and without a more robust allocation, seeded variation, mixed regions and a compensated echo. The [inventory](../../../../tools/testing/fec_benchmark/characterize.py) selects cases explicitly. Inputs and counters must match exactly. Observed MER uses the same tolerance as the flat cases. A trial mismatch prints its identity and reproduction command. Use a new output directory for each investigation.
+
+The installed-wheel job runs fast checks automatically. Neither ordinary development nor CI runs the extended characterization. Timings below cover one worker on the eight-vCPU development VM with a warm installed Linux x86-64 wheel. The separate optimized wheel build took about 157 seconds.
+
+Executed: `local/qa/bin/python tools/validation/sw_qa.py scientific-smoke --native-python docs/development/local/fec-benchmark/native-env/bin/python` — exit 0 — three checks passed in 5.17 seconds. All six perturbations of private report copies were detected, covering doubled noise power, a wrong comparison denominator, a changed word category, incorrect loading, failed lifecycle and false recovery. These exercises test the acceptance logic without modifying the engine.
+
+Executed: `local/qa/bin/python tools/validation/sw_qa.py scientific-fast --native-python docs/development/local/fec-benchmark/native-env/bin/python` — exit 0 — four checks passed in 19.41 seconds with 75,224 KiB maximum resident size, including 16 impairment cases in 13.37 seconds.
+
+Executed: `docs/development/local/fec-benchmark/native-env/bin/python -B tools/validation/sw_qa.py scientific-fast` — exit 0 — all four checks passed via the same invocation used in the installed-wheel job. Master and Release share that job. This local run establishes the Linux consumer path only.
+
+Executed: `local/qa/bin/python tools/validation/sw_qa.py focused` — exit 0 — all 17 checks passed, covering 369 tests across eight groups, Ruff, Pylint with no new diagnostics, both mypy gates and coverage reporting.

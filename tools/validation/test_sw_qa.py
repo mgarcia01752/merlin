@@ -12,11 +12,19 @@ from unittest.mock import patch
 
 from pylint_gate import Diagnostic, check_directory, identity
 from python_style import ROOT, inspect_source
-from sw_qa import COVERAGE_POLICY, RUFF_POLICY, CheckScope, changed_paths, checks, execute
+from sw_qa import COVERAGE_POLICY, RUFF_POLICY, CheckScope, changed_paths, checks, execute, scientific_checks
 
 
 class QaGateTests(unittest.TestCase):
     """Exercise the same check planner and execution path used by CI and git-save."""
+
+    def test_scientific_modes_use_the_installed_wheel_without_extended_sweeps(self) -> None:
+        """Protect both flat and shaped acceptance while keeping characterization explicit."""
+        for fast in (False, True):
+            commands = list(scientific_checks("installed-python", fast))
+            self.assertTrue(all(command[:2] == ["installed-python", "-B"] for command in commands))
+            expected = ["controls", "replay", "sensitivity"] + (["shaped_replay"] if fast else [])
+            self.assertEqual([Path(command[-1]).stem for command in commands], expected)
 
     def test_python_tools_are_required_in_both_modes(self) -> None:
         """Changing Python and running comprehensive preflight select every static tool."""
