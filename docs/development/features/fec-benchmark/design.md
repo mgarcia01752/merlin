@@ -38,3 +38,32 @@ Pilot runs using the existing optimized CLI on the development VM checked the re
 Executed: `python3 -m unittest discover -s tools/validation -p 'test_*traceability.py'` — exit 0 — 55 traceability tests passed.
 
 Executed: `python3 tools/validation/feature_documentation.py --arc-base c0d35ce0` — exit 0 — verified the functional range with zero errors and 15,239 documentation links.
+
+## Native execution and resume
+
+[FEC-BENCH-B](../../checklist.md#task-fec-bench-b) uses the [point runner](../../../../tools/testing/fec_benchmark/run.py) with the installed native Python wheel. From the repository root, use the Python interpreter that owns the wheel:
+
+```bash
+python tools/testing/fec_benchmark/run.py run --direction downstream upstream \
+  --spacing 25 50 --order 256 --db 35 --seed 41 --bits 14232 \
+  --output docs/development/local/fec-benchmark/current-smoke
+```
+
+Each invocation admits the exact payload separately for every selected point. The receiver runs one point at a time with a 60-second native active-time budget and at most 50 LDPC iterations. Ctrl+C requests cooperative cancellation. Repeating the same command verifies the input and result digests and skips completed points. A cancelled, timed-out, rejected or corrupted point stops resume. Preserve that directory and use another output directory to retry it. Decoder nonconvergence within a completed run is a scientific outcome. Record it alongside the actual independently compared bits.
+
+The report records the native extension digest, distribution version, runner sources, upstream input template, noise seed, payload length, iteration histogram, terminal status, measured MER and counts. Source PRBS15 uses seed 1 in both directions. Upstream MER pools the reference and error energies from actual matched, equalized data and complementary cells. Downstream uses the native full-loop report. Coarse survey selection is available through [sweep.py](../../../../tools/testing/fec_benchmark/sweep.py). Its offsets from the Shannon reference select input levels for measurement.
+
+Prototype verification used the previously installed 0.8.3 distribution. At 35 dB and 256-QAM all four direction/spacing combinations compared 14,232 bits with zero errors. Rerunning the same command verified four checkpoints. Both native controls cancelled before first comparison. These measurements are runner-development evidence. The current-build checks below supersede that prototype for runner acceptance.
+
+
+## Native runner validation
+
+[FEC-BENCH-B](../../checklist.md#task-fec-bench-b) used the optimized 0.8.4 Linux x86-64 wheel built at scientific source revision `322203dc`, SHA-256 `8ac51dc4b9c78227aa34145740651203952682d0d3c703a165acccd6c167227f`. The [native adapters](../../../../tools/testing/fec_benchmark/native_points.py) use the public Rust engines through the Python extension. Single-grant upstream results use the Rust matched-data MER directly. For multi-grant reports the driver pools the Rust instrument's whole-run reference and error energies before taking their ratio. A failed PLC or NCP decode remains a measured acquisition failure with its own diagnostic and empty denominators when no payload was compared. Invalid requests, cancellation and timeouts interrupt a sweep.
+
+Executed: `python tools/testing/fec_benchmark/controls.py` — exit 0 — verified eight 42 dB high-quality controls at 16 and 1024-QAM, both spacings and directions, independent constellation labels and energy, gross QPSK reference, noise-power normalization, exact recovered payloads and cancellation. The 12% power tolerance checks a single finite realization against the input target and detects a factor-of-two quadrature error.
+
+Executed: `python tools/testing/fec_benchmark/run.py run --direction downstream upstream --spacing 25 50 --order 256 --db 35 --seed 41 --bits 14232 --output docs/development/local/fec-benchmark/current-smoke` — exit 0 — verified four acquisitions and four subsequent resume hits. Observed MER was 35.049 and 35.043 dB downstream and 34.929 and 34.913 dB upstream in spacing order. All four compared 14,232 bits without errors. The downstream run used one full payload word at each spacing. The scheduled upstream grants contained seven and five decisions respectively.
+
+Executed: `scripts/cargo-local.sh test --release --locked -j 2 -p fec-codec -p docsis-ofdm-fec -p docsis-ofdma --test normative --test statistics --test shortening_correction --test qam_mapping --test prbs_source --test channel_power` — exit 0 — 25 tests passed in the Ubuntu 24.04 build environment, including independent parity, correction, PRBS, channel power and both native modulation test sets.
+
+Executed: `local/qa/bin/python -m unittest discover -s tools/testing -p test_fec_benchmark.py` — exit 0 — three [checkpoint tests](../../../../tools/testing/test_fec_benchmark.py) passed for altered inputs and results, failed or partial observations, exclusive publication and independent BER denominators.

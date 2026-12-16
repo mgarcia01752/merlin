@@ -5047,13 +5047,14 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [Methodology review](features/fec-benchmark/design.md#methodology-review).
 
 <a id="task-fec-bench-b"></a>
-- [ ] **FEC-BENCH-B** Native execution and resumable reports.
+- [x] **FEC-BENCH-B** Native execution and resumable reports.
   Requirements: [REQ-FEC-BENCH-01](../requirements.md#req-fec-bench-01).
   Architecture: [Scientific benchmark](../architecture.md#scientific-fec-impairment-benchmark).
   Dependencies: [FEC-BENCH-A](#task-fec-bench-a).
   Implementation: [Methodology and production owners](features/fec-benchmark/design.md#reuse-and-measurement-ownership).
   Tests: [Sampling and evidence](features/fec-benchmark/design.md#sampling-and-evidence).
   Acceptance: Execute both directions, verify configuration and result identities, cancellation, resume, failure classification and native Python parity.
+  Evidence: [Native runner validation](features/fec-benchmark/design.md#native-runner-validation).
 
 <a id="task-fec-bench-c"></a>
 - [ ] **FEC-BENCH-C** Downstream flat RxMER characterization.
