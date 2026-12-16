@@ -8,7 +8,7 @@ import math
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
-from typing import Literal, NewType, TypedDict
+from typing import Literal, NamedTuple, NewType, TypedDict
 
 import merlin.downstream as ds
 import merlin.upstream as us
@@ -57,30 +57,53 @@ class Point:
     requested_bits: int
 
 
+class DownstreamChannel(NamedTuple):
+    """Accepted physical channel model and its distinct receiver estimation policy."""
+    model: ds.ChannelConfiguration
+    receiver: str
+
+
 def run_downstream(point: Point, control: ds.FullLoopControl) -> Counts:
     """Build a reproducible CMTS profile and measure its full BCH/LDPC waveform loop."""
+    tx, design = downstream_design(point)
+    profile = materialize_profile(tx, design)
+    capture = ds.RxMerDesign.flat(profile, ds.MerDb(point.rxmer_db), ds.CaptureTime(ASSOCIATION_EPOCH)).materialize()
+    request = downstream_request(point, tx, profile, capture, DownstreamChannel(ds.ChannelConfiguration(), "supplied_channel"))
+    result = downstream_counts(request.run(control))
+    result["configuration"].update(grid=profile.grid, allocation=profile.summary(), plan=request.execution_plan())
+    return result
+
+
+def downstream_design(point: Point) -> tuple[ds.TransmissionConfiguration, dict[str, object]]:
+    """Select the native spacing and initialize deterministic CMTS identity and loading."""
     tx_settings = json.loads(ds.TransmissionConfiguration().to_json())
     tx_settings["subcarrier_spacing"] = str(point.spacing_khz * HZ_PER_KHZ)
     tx = ds.TransmissionConfiguration.from_json(json.dumps(tx_settings).encode())
     design = json.loads(tx.synthetic_cmts_draft())
     design.update(mac_address=BENCHMARK_MAC, epoch=ASSOCIATION_EPOCH, base=f"Qam{point.order}")
+    return tx, design
+
+
+def materialize_profile(tx: ds.TransmissionConfiguration, design: dict[str, object]) -> ds.DPD:
+    """Admit an exported CMTS profile through the production PNM decoder."""
     generated = tx.design_cmts(json.dumps(design).encode()).dpd
     epoch = ds.CaptureTime(ASSOCIATION_EPOCH)
     # Encoding and reading the original supplies the explicit capture epoch for admission.
-    profile = ds.DPD.from_bytes("synthetic-benchmark", generated.to_pnm_bytes(epoch), ds.ProfileId(PROFILE_ID))
-    capture = ds.RxMerDesign.flat(profile, ds.MerDb(point.rxmer_db), epoch).materialize()
+    return ds.DPD.from_bytes("synthetic-benchmark", generated.to_pnm_bytes(epoch), ds.ProfileId(PROFILE_ID))
+
+
+def downstream_request(point: Point, tx: ds.TransmissionConfiguration, profile: ds.DPD,
+                       capture: ds.RxMer, channel: DownstreamChannel) -> ds.FullLoopRequest:
+    """Share the same duration, PRBS, iteration and payload controls across impairments."""
     sequence = ds.MeasurementSequence(profile, tx, [capture], ds.MeasurementSequenceOptions())
     options = ds.FullLoopOptions.from_json(json.dumps({
-        "duration_ms": DURATION_MS, "max_iterations": LDPC_ITERATION_LIMIT,
+        "receiver_mode": channel.receiver, "duration_ms": DURATION_MS, "max_iterations": LDPC_ITERATION_LIMIT,
         "max_runtime_ms": NATIVE_TIMEOUT_MS, "noise_seed": point.seed,
         "constellation": None, "protected_constellation": None, "max_retained_words": 0,
     }).encode())
     request = ds.Simulation.prepare_full_loop(tx, profile, ds.SourceInput.prbs15(ds.PrbsSeed(SOURCE_SEED)),
-                                              sequence, ds.ChannelConfiguration(), options=options)
-    request = request.with_execution_policy({"mode": "payload", "requested_bits": point.requested_bits})
-    result = downstream_counts(request.run(control))
-    result["configuration"].update(grid=profile.grid, allocation=profile.summary(), plan=request.execution_plan())
-    return result
+                                              sequence, channel.model, options=options)
+    return request.with_execution_policy({"mode": "payload", "requested_bits": point.requested_bits})
 
 
 def downstream_counts(observation: ds.FullLoopResult) -> Counts:
@@ -110,12 +133,14 @@ def downstream_counts(observation: ds.FullLoopResult) -> Counts:
                   other_overhead_bits=summary["execution"]["other_overhead_bits"])
 
 
-def upstream_session(point: Point, examples: Path) -> us.Simulation:
+def upstream_session(point: Point, examples: Path, overrides: tuple[dict[str, object], ...] = ()) -> us.Simulation:
     """Prepare the accepted UCD, burst allocation and physical impairment for the requested payload."""
     recipe = json.loads((examples / f"basic-uniform-{point.spacing_khz}khz.json").read_bytes())
     loading = "qpsk" if point.order == 4 else f"{point.order}qam"
     burst = next(item for item in recipe["iuc_profiles"] if item["iuc"] == SCHEDULED_IUC)
     burst["default_modulation"] = loading
+    if overrides:
+        burst["frequency_overrides"] = overrides
     basic = us.BasicOfdmaConfiguration.from_json(json.dumps(recipe).encode())
     document = json.loads(basic.document().to_json())
     simulation = document["simulation"]
@@ -141,6 +166,11 @@ def run_upstream(point: Point, examples: Path, control: us.RunControl) -> Counts
     """Collect whole-run LDPC outcomes and pair-weighted MER across the scheduled carriers."""
     session = upstream_session(point, examples)
     report = session.run_with_control(control)
+    return upstream_counts(point, report)
+
+
+def upstream_counts(point: Point, report: us.BatchReport) -> Counts:
+    """Read the whole-run report without substituting retained sample counters."""
     fft_len = UPSTREAM_SAMPLE_RATE_HZ // (point.spacing_khz * HZ_PER_KHZ)
     native = json.loads(report.to_json())
     execution = native["execution"]

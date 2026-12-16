@@ -5096,13 +5096,14 @@ The reviewed source/API plan does not establish implementation acceptance.
   Acceptance: Exercise failure, transition and reliable regions. Detect injected discrepancies and record warm runtime in SW-QA.
 
 <a id="task-fec-bench-g"></a>
-- [ ] **FEC-BENCH-G** Frequency-selective and physical impairments.
+- [x] **FEC-BENCH-G** Frequency-selective and physical impairments.
   Requirements: [REQ-FEC-BENCH-01](../requirements.md#req-fec-bench-01).
   Architecture: [Scientific benchmark](../architecture.md#scientific-fec-impairment-benchmark).
   Dependencies: [FEC-BENCH-B](#task-fec-bench-b).
   Implementation: [Methodology and production owners](features/fec-benchmark/design.md#reuse-and-measurement-ownership).
   Tests: [Sampling and evidence](features/fec-benchmark/design.md#sampling-and-evidence).
   Acceptance: Publish matched loading, throughput and error measurements across noise shapes, loading overrides and admitted echo and correction modes.
+  Evidence: [Frequency-selective impairments](features/fec-benchmark/design.md#frequency-selective-impairments).
 
 <a id="task-fec-bench-h"></a>
 - [ ] **FEC-BENCH-H** Publication and integrated acceptance.

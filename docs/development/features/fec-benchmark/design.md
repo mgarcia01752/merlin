@@ -141,3 +141,53 @@ Executed: `python tools/testing/fec_benchmark/baseline.py` — exit 0 — verifi
 Executed: `python tools/testing/fec_benchmark/replay.py` — exit 0 — verified all 12 measured cases on the installed optimized wheel in 3.424 seconds. Downstream 256-QAM uses 22, 24 and 36 dB. Upstream 64-QAM uses 17, 19 and 30 dB. Each uses both 25 and 50 kHz, seed 41 and 14,232 meaningful bits.
 
 Executed: `local/qa/bin/python tools/validation/sw_qa.py focused` — exit 0 — all eight checks passed, including 21 tooling tests and no new lint findings.
+
+## Frequency-selective impairments
+
+[FEC-BENCH-G](../../checklist.md#task-fec-bench-g) · [Scenario inventory](../../../../tools/testing/fec_benchmark/scenarios.py) · [Native adapters](../../../../tools/testing/fec_benchmark/impairments.py) · [All 60 reports](data/v1/impairments/cases.json)
+
+![Native RxMER Designer grids, resource gaps and analytical gross loading references](data/v1/impairments/inputs.png)
+
+**Downstream grids** · [alternate](data/v1/impairments/downstream-alternate.json.gz) · [flat](data/v1/impairments/downstream-flat.json.gz) · [notch15](data/v1/impairments/downstream-notch15.json.gz) · [protected](data/v1/impairments/downstream-protected.json.gz) · [random5-41](data/v1/impairments/downstream-random5-41.json.gz) · [regions-notch](data/v1/impairments/downstream-regions-notch.json.gz) · [ripple16](data/v1/impairments/downstream-ripple16.json.gz) · [tilt+12](data/v1/impairments/downstream-tilt+12.json.gz) · [tilt-12](data/v1/impairments/downstream-tilt-12.json.gz)
+
+**Upstream grids** · [flat](data/v1/impairments/upstream-flat.json.gz) · [notch15](data/v1/impairments/upstream-notch15.json.gz) · [protected](data/v1/impairments/upstream-protected.json.gz) · [random5-41](data/v1/impairments/upstream-random5-41.json.gz) · [regions-notch](data/v1/impairments/upstream-regions-notch.json.gz) · [ripple16](data/v1/impairments/upstream-ripple16.json.gz) · [tilt+12](data/v1/impairments/upstream-tilt+12.json.gz) · [tilt-12](data/v1/impairments/upstream-tilt-12.json.gz) · [zero-slot](data/v1/impairments/upstream-zero-slot.json.gz)
+
+Each trial compares 56,928 meaningful PRBS15 bits using noise seed 41. The blue trace is the actual Designer input. Orange points are the Rust gross-loading Shannon reference. Gray ticks indicate non-payload resources. The last row shows alternate physical assignments downstream and one zero-loaded minislot upstream. The upstream tilt is defined across the full FFT. The displayed occupied subset spans only part of the slope. For example, the −12 dB setting runs from 40.566 to 37.758 dB on the active upstream envelope. A positive setting starts from the lower baseline to reverse the full-grid endpoints.
+
+The inventory varies signed tilt (6 and 12 dB), ripple (6 and 16 dB peak-to-peak with different spacings), random deviation (2 and 5 dB with seeds 41 and 73) and notch depth (8 and 15 dB), width, edge and location. It includes a central notch, a band boundary and a high-frequency edge. The three-region cases use 4096, 1024 and 256-QAM in the named regions. A synthetic notch represents reduced RxMER without modeling an interfering waveform.
+
+| 15 dB center notch | Bit errors | Failed / total words | Planned capacity (bits) | Planned duration (µs) |
+| --- | ---: | ---: | ---: | ---: |
+| DS uniform 1024-QAM | 0 | 0 / 4 | 56,928 | 42.5 |
+| DS 256-QAM center | 0 | 0 / 4 | 56,928 | 42.5 |
+| US uniform 1024-QAM | 440 | 6 / 10 | 88,992 | 526.25 |
+| US 256-QAM center | 53 | 4 / 6 | 86,400 | 526.25 |
+| US center and zero-loaded minislot | 48 | 4 / 6 | 84,512 | 526.25 |
+
+These are fixed-payload comparisons. Requested bits divided by planned time gives 1,339.48 Mbit/s downstream and 108.18 Mbit/s upstream, excluding startup and drain. These rates describe scheduled payload, not verified goodput. Downstream's four-word plan fits one symbol in both cases, while the native profile's uncoded useful-symbol rate falls from 1,882.00 to 1,818.45 Mbit/s. Upstream grant capacity decreases even when duration stays constant. One seed per paired case demonstrates sensitivity and cannot establish a population error probability.
+
+### Physical echoes and compensation
+
+![Measured receiver bit errors and uncorrectable words for each of the 60 experiments](data/v1/impairments/outcomes.png)
+
+For downstream, R uses supplied-channel compensation and C uses MERLIN channel estimation (MCE). Both retain the flat 35 dB target. The 512-sample prefix minus 128 samples of roll-off gives an ideal 384-sample guard. With a −20 dBc echo at 128 samples the MCE residual ranged from −0.214 to +0.217 dB and all four words corrected. At 512 samples all four failed with either receiver. The 512-sample echo extends beyond the usable guard.
+
+For upstream, the physical experiments remove synthetic RxMER entirely. R uses unity pre-equalization. C supplies a first-reflection correction from the native transfer of an opposite-sign echo, normalized by Rust over non-excluded carriers. This is a controlled fixture with known propagation, independent of the receiver's pilot estimate. At 128 samples and −20 dBc, the physical response ranged from −0.915 to +0.828 dB. The composite response narrowed to −0.131 through +0.043 dB. Measured MER improved from 20.012 to 36.883 dB and errors fell from 7,813 to zero. At −12 dBc the same correction left 6,762 errors. The maximum tested upstream delay was 192 samples, within the channel's 256-tap limit and beyond the 128-sample usable guard. A zero-delay row denotes unity with no echo. Near-perfect noiseless MER is limited by numerical precision.
+
+**Reproduce impairment evidence**
+
+Run the [collector](../../../../tools/testing/fec_benchmark/characterize.py) with the installed wheel and the [figure generator](../../../../tools/testing/fec_benchmark/plot_impairments.py) with Matplotlib. Use `list` to inspect cases and `--direction upstream --case protected` for a single case. Resume by repeating `run` in the same directory. Export only a complete collection to a new destination.
+
+```bash
+p=tools/testing/fec_benchmark
+out=docs/development/local/fec-benchmark/impairment-reproduction
+python "$p/characterize.py" run --output "$out/raw"
+python "$p/characterize.py" archive --source "$out/raw" --output "$out/data"
+MPLBACKEND=Agg python "$p/plot_impairments.py" "$out/data" "$out/plots"
+```
+
+Executed: `python tools/testing/fec_benchmark/characterize.py run --output docs/development/local/fec-benchmark/candidates` — exit 0 — verified all 60 cases on resume after two directional batches, 39.10 seconds summed trial time. Initial probes rejected pilot pattern 1 on a zero-loaded slot and an over-limit upstream echo. The final fixtures use pattern 0 and admitted delays. String keys preserve mixed-loading identity through JSON. Verified all 1,271 alternating downstream data assignments in the span, eight zero-loaded upstream carriers, 18 compressed carrier inventories, all comparison denominators and both rendered figures.
+
+Executed: `python tools/testing/fec_benchmark/replay.py` — exit 0 — all 12 flat regression anchors passed after extracting shared setup and counting. The original flat checkpoint hashes remain tied to their recorded runner revision. Use fresh paths for a different driver revision.
+
+Executed: `local/qa/bin/python tools/validation/sw_qa.py focused` — exit 0 — all eight checks passed.

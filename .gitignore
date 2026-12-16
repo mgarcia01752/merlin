@@ -84,3 +84,6 @@ __pycache__/
 *.rar
 *.whl
 *.egg
+
+# Reviewed native Designer inputs used to reproduce the published FEC figures.
+!/docs/development/features/fec-benchmark/data/v1/impairments/*.json.gz
