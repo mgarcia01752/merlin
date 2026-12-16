@@ -1,0 +1,3278 @@
+{
+  "builds": {
+    "d2c33141b78f9693c56a133769406073e694c4735f914b505db700bfed76555c": {
+      "adapters_sha256": "e18a66ddf9ad92283aeebfd718eba4ec712fd664409cbe53ba6ca939ea368477",
+      "checks_sha256": "d01f3aff6972966a0d869889c527d27fe786555f432b6ed220205c593f20f290",
+      "distribution": "0.8.4",
+      "driver_sha256": "87a15a1208c5290c66ef731f475a20adb3ed69cf42c9d28e66a568a2dba784ed",
+      "engine_sha256": "e128843d4429bae27af35374ff2758b47a902e4e14fafe34b4a553433317872e"
+    }
+  },
+  "configurations": {
+    "04c87b8a7955f438f2c112f470095277e7591a8a1e38fe6e9d6a08244521bb19": {
+      "iuc": 5,
+      "loading": [
+        7
+      ],
+      "loading_digest": "7951cbb4bb06cbfa9aadd6fc779a3bd5754f756c3de39bb1ef58050b258afdcc",
+      "minislots": 56,
+      "pilots": [
+        1
+      ],
+      "plan": {
+        "capacity_bits": 30592,
+        "codewords": 5,
+        "coding_padding_bits": 4,
+        "duration_ns": 263125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 12,
+        "transport_padding_bits": 16360
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz50",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 14400,
+          "information_offset": 14400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 32400,
+          "information_bits": 840,
+          "information_offset": 28800,
+          "transmitted_bits": 1120
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 33520,
+          "information_bits": 420,
+          "information_offset": 29640,
+          "transmitted_bits": 700
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 34220,
+          "information_bits": 536,
+          "information_offset": 30060,
+          "transmitted_bits": 816
+        }
+      ]
+    },
+    "0f160036f8c137059bfff76e5931e3c9e7bac90173cd9517928664e5169b30fa": {
+      "iuc": 5,
+      "loading": [
+        6
+      ],
+      "loading_digest": "e2d0f7070eb3221f1b2f1c09685ca8fafc2f25e3059edf2b3745703b6ce3521d",
+      "minislots": 56,
+      "pilots": [
+        8
+      ],
+      "plan": {
+        "capacity_bits": 54952,
+        "codewords": 4,
+        "coding_padding_bits": 0,
+        "duration_ns": 503125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 12,
+        "transport_padding_bits": 26488
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz25",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 14400,
+          "information_offset": 14400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 32400,
+          "information_bits": 14400,
+          "information_offset": 28800,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 48600,
+          "information_bits": 11752,
+          "information_offset": 43200,
+          "transmitted_bits": 13552
+        }
+      ]
+    },
+    "15611615f9fdc63bca1d1bcec69abf6b97f91dd0a616d256122efd10461a6a9d": {
+      "iuc": 5,
+      "loading": [
+        2
+      ],
+      "loading_digest": "ff934680f666b3988740254e07ef95d83d9168ef12c400aca946ce1eac761e5e",
+      "minislots": 56,
+      "pilots": [
+        1
+      ],
+      "plan": {
+        "capacity_bits": 16480,
+        "codewords": 4,
+        "coding_padding_bits": 8,
+        "duration_ns": 526250,
+        "frames": 4,
+        "grants": 2,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 24,
+        "transport_padding_bits": 2248
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz50",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_medium",
+          "coded_offset": 0,
+          "information_bits": 5040,
+          "information_offset": 0,
+          "transmitted_bits": 5940
+        },
+        {
+          "code": "upstream_medium",
+          "coded_offset": 5940,
+          "information_bits": 3204,
+          "information_offset": 5040,
+          "transmitted_bits": 4104
+        }
+      ]
+    },
+    "16d61b3b561382c40750eaa91b764e31606a0c59f57a39170c91cbb373cf5808": {
+      "iuc": 5,
+      "loading": [
+        8
+      ],
+      "loading_digest": "64aefcfd1e97c6a166bb1a10246825c7e9cdee80c357352f4eb5fe4512e3985b",
+      "minislots": 56,
+      "pilots": [
+        1
+      ],
+      "plan": {
+        "capacity_bits": 35112,
+        "codewords": 5,
+        "coding_padding_bits": 4,
+        "duration_ns": 263125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 12,
+        "transport_padding_bits": 6648
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz50",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 14400,
+          "information_offset": 14400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_medium",
+          "coded_offset": 32400,
+          "information_bits": 5040,
+          "information_offset": 28800,
+          "transmitted_bits": 5940
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 38340,
+          "information_bits": 840,
+          "information_offset": 33840,
+          "transmitted_bits": 1120
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 39460,
+          "information_bits": 436,
+          "information_offset": 34680,
+          "transmitted_bits": 716
+        }
+      ]
+    },
+    "1779546f959350fc067e895d0cf672122e8a1c43a86b6201edfa46329f949a93": {
+      "iuc": 5,
+      "loading": [
+        11
+      ],
+      "loading_digest": "4fc4cf8e9565ec8f161407cf6c7d625907b72cc23d84de446706adf48efcfab7",
+      "minislots": 56,
+      "pilots": [
+        8
+      ],
+      "plan": {
+        "capacity_bits": 101640,
+        "codewords": 8,
+        "coding_padding_bits": 0,
+        "duration_ns": 503125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 12,
+        "transport_padding_bits": 73176
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz25",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 14400,
+          "information_offset": 14400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 32400,
+          "information_bits": 14400,
+          "information_offset": 28800,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 48600,
+          "information_bits": 14400,
+          "information_offset": 43200,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 64800,
+          "information_bits": 14400,
+          "information_offset": 57600,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 81000,
+          "information_bits": 14400,
+          "information_offset": 72000,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 97200,
+          "information_bits": 14400,
+          "information_offset": 86400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 113400,
+          "information_bits": 840,
+          "information_offset": 100800,
+          "transmitted_bits": 1120
+        }
+      ]
+    },
+    "1d2ab3c7ccdfcbdaca0f1c589d1ad5517e3483a30acd9c08056bc2dcdaa8f0f6": {
+      "iuc": 5,
+      "loading": [
+        4
+      ],
+      "loading_digest": "060e74e54eb3ab908815c5aa9385f8abf9a93ba900cbcca36cabfcd9f0fb338b",
+      "minislots": 56,
+      "pilots": [
+        8
+      ],
+      "plan": {
+        "capacity_bits": 36016,
+        "codewords": 6,
+        "coding_padding_bits": 0,
+        "duration_ns": 503125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 12,
+        "transport_padding_bits": 7552
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz25",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 14400,
+          "information_offset": 14400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_medium",
+          "coded_offset": 32400,
+          "information_bits": 5040,
+          "information_offset": 28800,
+          "transmitted_bits": 5940
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 38340,
+          "information_bits": 840,
+          "information_offset": 33840,
+          "transmitted_bits": 1120
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 39460,
+          "information_bits": 840,
+          "information_offset": 34680,
+          "transmitted_bits": 1120
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 40580,
+          "information_bits": 496,
+          "information_offset": 35520,
+          "transmitted_bits": 776
+        }
+      ]
+    },
+    "21926c2a2785758cea7c8a09013cbb2e969c4150d8631c62e6c127816f46333c": {
+      "iuc": 5,
+      "loading": [
+        4
+      ],
+      "loading_digest": "060e74e54eb3ab908815c5aa9385f8abf9a93ba900cbcca36cabfcd9f0fb338b",
+      "minislots": 56,
+      "pilots": [
+        8
+      ],
+      "plan": {
+        "capacity_bits": 36016,
+        "codewords": 6,
+        "coding_padding_bits": 0,
+        "duration_ns": 503125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 12,
+        "transport_padding_bits": 21784
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz25",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 14400,
+          "information_offset": 14400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_medium",
+          "coded_offset": 32400,
+          "information_bits": 5040,
+          "information_offset": 28800,
+          "transmitted_bits": 5940
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 38340,
+          "information_bits": 840,
+          "information_offset": 33840,
+          "transmitted_bits": 1120
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 39460,
+          "information_bits": 840,
+          "information_offset": 34680,
+          "transmitted_bits": 1120
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 40580,
+          "information_bits": 496,
+          "information_offset": 35520,
+          "transmitted_bits": 776
+        }
+      ]
+    },
+    "237130d2035639bb8bb32ad26361f027ef42484871d3a2e75f5aa10a904e9077": {
+      "iuc": 5,
+      "loading": [
+        2
+      ],
+      "loading_digest": "625c9a89875476dc342a3ef930614f3cef2569d7b9b635fcf073a3ad4d32da23",
+      "minislots": 56,
+      "pilots": [
+        8
+      ],
+      "plan": {
+        "capacity_bits": 18096,
+        "codewords": 2,
+        "coding_padding_bits": 0,
+        "duration_ns": 503125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 12,
+        "transport_padding_bits": 3864
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz25",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_medium",
+          "coded_offset": 16200,
+          "information_bits": 3696,
+          "information_offset": 14400,
+          "transmitted_bits": 4596
+        }
+      ]
+    },
+    "2843aa58d736fc324538430c29e11971e3d28d81c5d0b24fb0afb70a600d6d2f": {
+      "iuc": 5,
+      "loading": [
+        5
+      ],
+      "loading_digest": "446ca3e602db1674f2146cd3ec3d0b641f45c7b40caad1ced93362d75bcdef82",
+      "minislots": 56,
+      "pilots": [
+        1
+      ],
+      "plan": {
+        "capacity_bits": 42432,
+        "codewords": 10,
+        "coding_padding_bits": 0,
+        "duration_ns": 526250,
+        "frames": 4,
+        "grants": 2,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 24,
+        "transport_padding_bits": 13968
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz50",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_medium",
+          "coded_offset": 16200,
+          "information_bits": 5040,
+          "information_offset": 14400,
+          "transmitted_bits": 5940
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 22140,
+          "information_bits": 840,
+          "information_offset": 19440,
+          "transmitted_bits": 1120
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 23260,
+          "information_bits": 420,
+          "information_offset": 20280,
+          "transmitted_bits": 700
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 23960,
+          "information_bits": 516,
+          "information_offset": 20700,
+          "transmitted_bits": 796
+        }
+      ]
+    },
+    "30de8511f8d1ab3f02586863b1402776700b60257eb0aba604eb3ee324e724a9": {
+      "iuc": 5,
+      "loading": [
+        6
+      ],
+      "loading_digest": "e2d0f7070eb3221f1b2f1c09685ca8fafc2f25e3059edf2b3745703b6ce3521d",
+      "minislots": 56,
+      "pilots": [
+        8
+      ],
+      "plan": {
+        "capacity_bits": 54952,
+        "codewords": 4,
+        "coding_padding_bits": 0,
+        "duration_ns": 503125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 12,
+        "transport_padding_bits": 40720
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz25",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 14400,
+          "information_offset": 14400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 32400,
+          "information_bits": 14400,
+          "information_offset": 28800,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 48600,
+          "information_bits": 11752,
+          "information_offset": 43200,
+          "transmitted_bits": 13552
+        }
+      ]
+    },
+    "31898e8a61a610d9033ae7ad910ebcd9cf2553759bd61f49e716359fcd83257f": {
+      "iuc": 5,
+      "loading": [
+        6
+      ],
+      "loading_digest": "14bfef02e4d95362db094e700b3fa3d4ab5fe856d85e8cf2bd326709fb4f83ac",
+      "minislots": 56,
+      "pilots": [
+        1
+      ],
+      "plan": {
+        "capacity_bits": 52592,
+        "codewords": 4,
+        "coding_padding_bits": 0,
+        "duration_ns": 526250,
+        "frames": 4,
+        "grants": 2,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 24,
+        "transport_padding_bits": 24128
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz50",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 11896,
+          "information_offset": 14400,
+          "transmitted_bits": 13696
+        }
+      ]
+    },
+    "33496ebcc5d9588db3bb8de93133d0f902fb58b4903693dd509d3b5687c71dc7": {
+      "iuc": 5,
+      "loading": [
+        8
+      ],
+      "loading_digest": "b92add0fd39551619b436743123a74ad80610a64096b4f11b544b09e3daa4376",
+      "minislots": 56,
+      "pilots": [
+        8
+      ],
+      "plan": {
+        "capacity_bits": 73624,
+        "codewords": 7,
+        "coding_padding_bits": 0,
+        "duration_ns": 503125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 12,
+        "transport_padding_bits": 45160
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz25",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 14400,
+          "information_offset": 14400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 32400,
+          "information_bits": 14400,
+          "information_offset": 28800,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 48600,
+          "information_bits": 14400,
+          "information_offset": 43200,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 64800,
+          "information_bits": 14400,
+          "information_offset": 57600,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 81000,
+          "information_bits": 840,
+          "information_offset": 72000,
+          "transmitted_bits": 1120
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 82120,
+          "information_bits": 784,
+          "information_offset": 72840,
+          "transmitted_bits": 1064
+        }
+      ]
+    },
+    "39821ae8ec7c91f5f0e3fb81fd647ea6cc73a08744967784da84a199e2d9e99b": {
+      "iuc": 5,
+      "loading": [
+        2
+      ],
+      "loading_digest": "ff934680f666b3988740254e07ef95d83d9168ef12c400aca946ce1eac761e5e",
+      "minislots": 56,
+      "pilots": [
+        1
+      ],
+      "plan": {
+        "capacity_bits": 32960,
+        "codewords": 8,
+        "coding_padding_bits": 16,
+        "duration_ns": 1052500,
+        "frames": 8,
+        "grants": 4,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 48,
+        "transport_padding_bits": 4496
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz50",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_medium",
+          "coded_offset": 0,
+          "information_bits": 5040,
+          "information_offset": 0,
+          "transmitted_bits": 5940
+        },
+        {
+          "code": "upstream_medium",
+          "coded_offset": 5940,
+          "information_bits": 3204,
+          "information_offset": 5040,
+          "transmitted_bits": 4104
+        }
+      ]
+    },
+    "3f030172772955017e3ec7cf035044012a9eb324313b7ec05114300222166b73": {
+      "iuc": 5,
+      "loading": [
+        5
+      ],
+      "loading_digest": "446ca3e602db1674f2146cd3ec3d0b641f45c7b40caad1ced93362d75bcdef82",
+      "minislots": 56,
+      "pilots": [
+        1
+      ],
+      "plan": {
+        "capacity_bits": 21216,
+        "codewords": 5,
+        "coding_padding_bits": 0,
+        "duration_ns": 263125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 12,
+        "transport_padding_bits": 6984
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz50",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_medium",
+          "coded_offset": 16200,
+          "information_bits": 5040,
+          "information_offset": 14400,
+          "transmitted_bits": 5940
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 22140,
+          "information_bits": 840,
+          "information_offset": 19440,
+          "transmitted_bits": 1120
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 23260,
+          "information_bits": 420,
+          "information_offset": 20280,
+          "transmitted_bits": 700
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 23960,
+          "information_bits": 516,
+          "information_offset": 20700,
+          "transmitted_bits": 796
+        }
+      ]
+    },
+    "455a80a427b908ce2b93bd4e6d0a91f2b0f8e30d5c94f1c43e42b6afb23a2a33": {
+      "iuc": 5,
+      "loading": [
+        7
+      ],
+      "loading_digest": "7951cbb4bb06cbfa9aadd6fc779a3bd5754f756c3de39bb1ef58050b258afdcc",
+      "minislots": 56,
+      "pilots": [
+        1
+      ],
+      "plan": {
+        "capacity_bits": 30592,
+        "codewords": 5,
+        "coding_padding_bits": 4,
+        "duration_ns": 263125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 12,
+        "transport_padding_bits": 2128
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz50",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 14400,
+          "information_offset": 14400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 32400,
+          "information_bits": 840,
+          "information_offset": 28800,
+          "transmitted_bits": 1120
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 33520,
+          "information_bits": 420,
+          "information_offset": 29640,
+          "transmitted_bits": 700
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 34220,
+          "information_bits": 536,
+          "information_offset": 30060,
+          "transmitted_bits": 816
+        }
+      ]
+    },
+    "4fc708e6be1751e8bee58345725df5e4ab6927c71292da86498082fe5a0e196b": {
+      "iuc": 5,
+      "loading": [
+        4
+      ],
+      "loading_digest": "1678fa6290b4a90876873e88a9b68ccdd0b16395e2bb06bdb208e4bb47d8ee75",
+      "minislots": 56,
+      "pilots": [
+        1
+      ],
+      "plan": {
+        "capacity_bits": 17152,
+        "codewords": 2,
+        "coding_padding_bits": 0,
+        "duration_ns": 263125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 12,
+        "transport_padding_bits": 2920
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz50",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_medium",
+          "coded_offset": 16200,
+          "information_bits": 2752,
+          "information_offset": 14400,
+          "transmitted_bits": 3652
+        }
+      ]
+    },
+    "50a7844bc970f7538b8950fdd0a71fa6bbf8c2271d3861235214688d98f84e3c": {
+      "iuc": 5,
+      "loading": [
+        11
+      ],
+      "loading_digest": "4fc4cf8e9565ec8f161407cf6c7d625907b72cc23d84de446706adf48efcfab7",
+      "minislots": 56,
+      "pilots": [
+        8
+      ],
+      "plan": {
+        "capacity_bits": 101640,
+        "codewords": 8,
+        "coding_padding_bits": 0,
+        "duration_ns": 503125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 12,
+        "transport_padding_bits": 87408
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz25",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 14400,
+          "information_offset": 14400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 32400,
+          "information_bits": 14400,
+          "information_offset": 28800,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 48600,
+          "information_bits": 14400,
+          "information_offset": 43200,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 64800,
+          "information_bits": 14400,
+          "information_offset": 57600,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 81000,
+          "information_bits": 14400,
+          "information_offset": 72000,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 97200,
+          "information_bits": 14400,
+          "information_offset": 86400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 113400,
+          "information_bits": 840,
+          "information_offset": 100800,
+          "transmitted_bits": 1120
+        }
+      ]
+    },
+    "57809278f6c02af64d4f02bed3c6ef27a2812f6bdc96171a21c111abb89ac644": {
+      "iuc": 5,
+      "loading": [
+        11
+      ],
+      "loading_digest": "a62f1d78537552e1b414d999e2eab93847cb2185193e98a093aa8ca3c934c390",
+      "minislots": 56,
+      "pilots": [
+        1
+      ],
+      "plan": {
+        "capacity_bits": 49016,
+        "codewords": 5,
+        "coding_padding_bits": 0,
+        "duration_ns": 263125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 12,
+        "transport_padding_bits": 34784
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz50",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 14400,
+          "information_offset": 14400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 32400,
+          "information_bits": 14400,
+          "information_offset": 28800,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_medium",
+          "coded_offset": 48600,
+          "information_bits": 5040,
+          "information_offset": 43200,
+          "transmitted_bits": 5940
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 54540,
+          "information_bits": 776,
+          "information_offset": 48240,
+          "transmitted_bits": 1056
+        }
+      ]
+    },
+    "5bea535317e2b121fc4660c802e7d0354c526ce4b4eef6e9f0dc91f67fde5363": {
+      "iuc": 5,
+      "loading": [
+        11
+      ],
+      "loading_digest": "a62f1d78537552e1b414d999e2eab93847cb2185193e98a093aa8ca3c934c390",
+      "minislots": 56,
+      "pilots": [
+        1
+      ],
+      "plan": {
+        "capacity_bits": 49016,
+        "codewords": 5,
+        "coding_padding_bits": 0,
+        "duration_ns": 263125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 12,
+        "transport_padding_bits": 20552
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz50",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 14400,
+          "information_offset": 14400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 32400,
+          "information_bits": 14400,
+          "information_offset": 28800,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_medium",
+          "coded_offset": 48600,
+          "information_bits": 5040,
+          "information_offset": 43200,
+          "transmitted_bits": 5940
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 54540,
+          "information_bits": 776,
+          "information_offset": 48240,
+          "transmitted_bits": 1056
+        }
+      ]
+    },
+    "67be9f053c6cf4abd043373109f92b9b7df659c9cca6816ba60b8dc130c26494": {
+      "iuc": 5,
+      "loading": [
+        4
+      ],
+      "loading_digest": "1678fa6290b4a90876873e88a9b68ccdd0b16395e2bb06bdb208e4bb47d8ee75",
+      "minislots": 56,
+      "pilots": [
+        1
+      ],
+      "plan": {
+        "capacity_bits": 34304,
+        "codewords": 4,
+        "coding_padding_bits": 0,
+        "duration_ns": 526250,
+        "frames": 4,
+        "grants": 2,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 24,
+        "transport_padding_bits": 5840
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz50",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_medium",
+          "coded_offset": 16200,
+          "information_bits": 2752,
+          "information_offset": 14400,
+          "transmitted_bits": 3652
+        }
+      ]
+    },
+    "6d1dd90fb136b47e038dcc02ce8e63afc78703bb9cc8489b58880ab0e779aff6": {
+      "iuc": 5,
+      "loading": [
+        6
+      ],
+      "loading_digest": "14bfef02e4d95362db094e700b3fa3d4ab5fe856d85e8cf2bd326709fb4f83ac",
+      "minislots": 56,
+      "pilots": [
+        1
+      ],
+      "plan": {
+        "capacity_bits": 26296,
+        "codewords": 2,
+        "coding_padding_bits": 0,
+        "duration_ns": 263125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 12,
+        "transport_padding_bits": 12064
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz50",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 11896,
+          "information_offset": 14400,
+          "transmitted_bits": 13696
+        }
+      ]
+    },
+    "79c40aa8361925eebfcc7bff3b66593345de6f23365ebb6799b3160f65ca4272": {
+      "iuc": 5,
+      "loading": [
+        7
+      ],
+      "loading_digest": "44a4aa39600866f58c76ffd6d48b362695214529cd880c61d22abe1e029cffe4",
+      "minislots": 56,
+      "pilots": [
+        8
+      ],
+      "plan": {
+        "capacity_bits": 64008,
+        "codewords": 7,
+        "coding_padding_bits": 0,
+        "duration_ns": 503125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 12,
+        "transport_padding_bits": 49776
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz25",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 14400,
+          "information_offset": 14400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 32400,
+          "information_bits": 14400,
+          "information_offset": 28800,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 48600,
+          "information_bits": 14400,
+          "information_offset": 43200,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_medium",
+          "coded_offset": 64800,
+          "information_bits": 5040,
+          "information_offset": 57600,
+          "transmitted_bits": 5940
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 70740,
+          "information_bits": 840,
+          "information_offset": 62640,
+          "transmitted_bits": 1120
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 71860,
+          "information_bits": 528,
+          "information_offset": 63480,
+          "transmitted_bits": 808
+        }
+      ]
+    },
+    "7b1870b03bcbf54b91f40f1549ac8d22a0212f0225235604a25cbdadbd670e3a": {
+      "iuc": 5,
+      "loading": [
+        9
+      ],
+      "loading_digest": "a42726558ab2227f78adebbcc2cc4b2136ce743c08549ae255f4d866f4eef158",
+      "minislots": 56,
+      "pilots": [
+        1
+      ],
+      "plan": {
+        "capacity_bits": 39912,
+        "codewords": 3,
+        "coding_padding_bits": 4,
+        "duration_ns": 263125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 12,
+        "transport_padding_bits": 11448
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz50",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 14400,
+          "information_offset": 14400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 32400,
+          "information_bits": 11116,
+          "information_offset": 28800,
+          "transmitted_bits": 12916
+        }
+      ]
+    },
+    "7b994de556db632f7f383f276ec5095e648a0bed02c53ae580fc7a1356fac85e": {
+      "iuc": 5,
+      "loading": [
+        3
+      ],
+      "loading_digest": "77f5f46544f53866766e7a32dac28007fa95eff6efb5415fa78ca635d87ced5e",
+      "minislots": 56,
+      "pilots": [
+        8
+      ],
+      "plan": {
+        "capacity_bits": 54944,
+        "codewords": 4,
+        "coding_padding_bits": 8,
+        "duration_ns": 1006250,
+        "frames": 4,
+        "grants": 2,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 24,
+        "transport_padding_bits": 26480
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz25",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 13076,
+          "information_offset": 14400,
+          "transmitted_bits": 14876
+        }
+      ]
+    },
+    "848cb8df63ae9e7ae31953db9a296f1dfd4b8f996ecfa61c0617366272c5d160": {
+      "iuc": 5,
+      "loading": [
+        9
+      ],
+      "loading_digest": "a16cb902f5124b82c41d70f53de7c9cf5357ef9ee15e3c58322b339a7477f777",
+      "minislots": 56,
+      "pilots": [
+        8
+      ],
+      "plan": {
+        "capacity_bits": 82896,
+        "codewords": 6,
+        "coding_padding_bits": 4,
+        "duration_ns": 503125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 12,
+        "transport_padding_bits": 68664
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz25",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 14400,
+          "information_offset": 14400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 32400,
+          "information_bits": 14400,
+          "information_offset": 28800,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 48600,
+          "information_bits": 14400,
+          "information_offset": 43200,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 64800,
+          "information_bits": 14400,
+          "information_offset": 57600,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 81000,
+          "information_bits": 10900,
+          "information_offset": 72000,
+          "transmitted_bits": 12700
+        }
+      ]
+    },
+    "856928f74bb92e6d6b6722b2b72bc06b8904f43c5b710313fc8e2a66c6e4e1b8": {
+      "iuc": 5,
+      "loading": [
+        3
+      ],
+      "loading_digest": "78a6864202438cb143183c3cef61d8d13ac9d21289435efc7b1adc63909f9283",
+      "minislots": 56,
+      "pilots": [
+        1
+      ],
+      "plan": {
+        "capacity_bits": 39432,
+        "codewords": 3,
+        "coding_padding_bits": 12,
+        "duration_ns": 789375,
+        "frames": 6,
+        "grants": 3,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 36,
+        "transport_padding_bits": 10968
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz50",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 13148,
+          "information_offset": 0,
+          "transmitted_bits": 14948
+        }
+      ]
+    },
+    "8b5f29ed85f209a2d9f2b3d83b7047d1fee79bd2c8c0841ce6ced77c7b4893a1": {
+      "iuc": 5,
+      "loading": [
+        9
+      ],
+      "loading_digest": "a42726558ab2227f78adebbcc2cc4b2136ce743c08549ae255f4d866f4eef158",
+      "minislots": 56,
+      "pilots": [
+        1
+      ],
+      "plan": {
+        "capacity_bits": 39912,
+        "codewords": 3,
+        "coding_padding_bits": 4,
+        "duration_ns": 263125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 12,
+        "transport_padding_bits": 25680
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz50",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 14400,
+          "information_offset": 14400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 32400,
+          "information_bits": 11116,
+          "information_offset": 28800,
+          "transmitted_bits": 12916
+        }
+      ]
+    },
+    "9a590941932b296fd92de2d5fbdf9c54cac0e9f67977b84f5380196efe2dd554": {
+      "iuc": 5,
+      "loading": [
+        5
+      ],
+      "loading_digest": "ad63f84b86f7f627371e166379f665cb91c0adb7dad2fa22e9da93a4e453db79",
+      "minislots": 56,
+      "pilots": [
+        8
+      ],
+      "plan": {
+        "capacity_bits": 45392,
+        "codewords": 6,
+        "coding_padding_bits": 4,
+        "duration_ns": 503125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 12,
+        "transport_padding_bits": 31160
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz25",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 14400,
+          "information_offset": 14400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 32400,
+          "information_bits": 14400,
+          "information_offset": 28800,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 48600,
+          "information_bits": 840,
+          "information_offset": 43200,
+          "transmitted_bits": 1120
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 49720,
+          "information_bits": 840,
+          "information_offset": 44040,
+          "transmitted_bits": 1120
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 50840,
+          "information_bits": 516,
+          "information_offset": 44880,
+          "transmitted_bits": 796
+        }
+      ]
+    },
+    "9ea0ba23e8e149a1ab1fa6f6e391ac2363169f30fd59a94149850cea2e063d25": {
+      "iuc": 5,
+      "loading": [
+        12
+      ],
+      "loading_digest": "48ab0058b28f0a0e1660d69f0febc0fcd090782a3034d5a015e1552b2c1a57e1",
+      "minislots": 56,
+      "pilots": [
+        1
+      ],
+      "plan": {
+        "capacity_bits": 53536,
+        "codewords": 4,
+        "coding_padding_bits": 0,
+        "duration_ns": 263125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 12,
+        "transport_padding_bits": 39304
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz50",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 14400,
+          "information_offset": 14400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 32400,
+          "information_bits": 14400,
+          "information_offset": 28800,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 48600,
+          "information_bits": 10336,
+          "information_offset": 43200,
+          "transmitted_bits": 12136
+        }
+      ]
+    },
+    "b4ade7f5ea366ca23cda6e1d30ebabd7da962dadde758f2aa8349af2b62070a5": {
+      "iuc": 5,
+      "loading": [
+        12
+      ],
+      "loading_digest": "a94c913a91f03262e4aac73d8ee84b71791a877e2fec74c2e540585c08ff1564",
+      "minislots": 56,
+      "pilots": [
+        8
+      ],
+      "plan": {
+        "capacity_bits": 110848,
+        "codewords": 9,
+        "coding_padding_bits": 0,
+        "duration_ns": 503125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 12,
+        "transport_padding_bits": 96616
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz25",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 14400,
+          "information_offset": 14400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 32400,
+          "information_bits": 14400,
+          "information_offset": 28800,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 48600,
+          "information_bits": 14400,
+          "information_offset": 43200,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 64800,
+          "information_bits": 14400,
+          "information_offset": 57600,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 81000,
+          "information_bits": 14400,
+          "information_offset": 72000,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 97200,
+          "information_bits": 14400,
+          "information_offset": 86400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_medium",
+          "coded_offset": 113400,
+          "information_bits": 5040,
+          "information_offset": 100800,
+          "transmitted_bits": 5940
+        },
+        {
+          "code": "upstream_medium",
+          "coded_offset": 119340,
+          "information_bits": 5008,
+          "information_offset": 105840,
+          "transmitted_bits": 5908
+        }
+      ]
+    },
+    "b4c9271f470ccfcbad5bbd1276fc1c993bd7420eb5d0c47e6a629c8022567ab0": {
+      "iuc": 5,
+      "loading": [
+        5
+      ],
+      "loading_digest": "ad63f84b86f7f627371e166379f665cb91c0adb7dad2fa22e9da93a4e453db79",
+      "minislots": 56,
+      "pilots": [
+        8
+      ],
+      "plan": {
+        "capacity_bits": 45392,
+        "codewords": 6,
+        "coding_padding_bits": 4,
+        "duration_ns": 503125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 12,
+        "transport_padding_bits": 16928
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz25",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 14400,
+          "information_offset": 14400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 32400,
+          "information_bits": 14400,
+          "information_offset": 28800,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 48600,
+          "information_bits": 840,
+          "information_offset": 43200,
+          "transmitted_bits": 1120
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 49720,
+          "information_bits": 840,
+          "information_offset": 44040,
+          "transmitted_bits": 1120
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 50840,
+          "information_bits": 516,
+          "information_offset": 44880,
+          "transmitted_bits": 796
+        }
+      ]
+    },
+    "b68256ef2f5562ca553308518fd8e9058ca7bc5a6acabfb9ef9d2a4702497767": {
+      "iuc": 5,
+      "loading": [
+        7
+      ],
+      "loading_digest": "44a4aa39600866f58c76ffd6d48b362695214529cd880c61d22abe1e029cffe4",
+      "minislots": 56,
+      "pilots": [
+        8
+      ],
+      "plan": {
+        "capacity_bits": 64008,
+        "codewords": 7,
+        "coding_padding_bits": 0,
+        "duration_ns": 503125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 12,
+        "transport_padding_bits": 35544
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz25",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 14400,
+          "information_offset": 14400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 32400,
+          "information_bits": 14400,
+          "information_offset": 28800,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 48600,
+          "information_bits": 14400,
+          "information_offset": 43200,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_medium",
+          "coded_offset": 64800,
+          "information_bits": 5040,
+          "information_offset": 57600,
+          "transmitted_bits": 5940
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 70740,
+          "information_bits": 840,
+          "information_offset": 62640,
+          "transmitted_bits": 1120
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 71860,
+          "information_bits": 528,
+          "information_offset": 63480,
+          "transmitted_bits": 808
+        }
+      ]
+    },
+    "b806d327072a1045957f4ada88037bec32adb5b6aaeb664b9f308aae42725aaa": {
+      "iuc": 5,
+      "loading": [
+        10
+      ],
+      "loading_digest": "2261b29ad02f692af0ab16f299589b4cc16d1ad329810b6c3806607c0badb0ee",
+      "minislots": 56,
+      "pilots": [
+        1
+      ],
+      "plan": {
+        "capacity_bits": 44496,
+        "codewords": 5,
+        "coding_padding_bits": 0,
+        "duration_ns": 263125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 12,
+        "transport_padding_bits": 30264
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz50",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 14400,
+          "information_offset": 14400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 32400,
+          "information_bits": 14400,
+          "information_offset": 28800,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 48600,
+          "information_bits": 840,
+          "information_offset": 43200,
+          "transmitted_bits": 1120
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 49720,
+          "information_bits": 456,
+          "information_offset": 44040,
+          "transmitted_bits": 736
+        }
+      ]
+    },
+    "c2edf0ff7a3fffc5d78af88a6310693ba1cccb883b8c588e15812a092e84045d": {
+      "iuc": 5,
+      "loading": [
+        3
+      ],
+      "loading_digest": "77f5f46544f53866766e7a32dac28007fa95eff6efb5415fa78ca635d87ced5e",
+      "minislots": 56,
+      "pilots": [
+        8
+      ],
+      "plan": {
+        "capacity_bits": 27472,
+        "codewords": 2,
+        "coding_padding_bits": 4,
+        "duration_ns": 503125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 12,
+        "transport_padding_bits": 13240
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz25",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 13076,
+          "information_offset": 14400,
+          "transmitted_bits": 14876
+        }
+      ]
+    },
+    "c6743179414da76c1235500136f7fb3cba9739e0bc61c9744f5573cddd137556": {
+      "iuc": 5,
+      "loading": [
+        10
+      ],
+      "loading_digest": "1dbe2d8f07aaba627f752dbd9da223162c7012c947dc96fb5b92805521deacf2",
+      "minislots": 56,
+      "pilots": [
+        8
+      ],
+      "plan": {
+        "capacity_bits": 92232,
+        "codewords": 8,
+        "coding_padding_bits": 4,
+        "duration_ns": 503125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 12,
+        "transport_padding_bits": 63768
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz25",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 14400,
+          "information_offset": 14400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 32400,
+          "information_bits": 14400,
+          "information_offset": 28800,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 48600,
+          "information_bits": 14400,
+          "information_offset": 43200,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 64800,
+          "information_bits": 14400,
+          "information_offset": 57600,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 81000,
+          "information_bits": 14400,
+          "information_offset": 72000,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_medium",
+          "coded_offset": 97200,
+          "information_bits": 5040,
+          "information_offset": 86400,
+          "transmitted_bits": 5940
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 103140,
+          "information_bits": 796,
+          "information_offset": 91440,
+          "transmitted_bits": 1076
+        }
+      ]
+    },
+    "cc725488ae197cf8cd228843e6c5e02e72f71c1e062cf04eb0d155821a6219a1": {
+      "iuc": 5,
+      "loading": [
+        10
+      ],
+      "loading_digest": "1dbe2d8f07aaba627f752dbd9da223162c7012c947dc96fb5b92805521deacf2",
+      "minislots": 56,
+      "pilots": [
+        8
+      ],
+      "plan": {
+        "capacity_bits": 92232,
+        "codewords": 8,
+        "coding_padding_bits": 4,
+        "duration_ns": 503125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 12,
+        "transport_padding_bits": 78000
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz25",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 14400,
+          "information_offset": 14400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 32400,
+          "information_bits": 14400,
+          "information_offset": 28800,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 48600,
+          "information_bits": 14400,
+          "information_offset": 43200,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 64800,
+          "information_bits": 14400,
+          "information_offset": 57600,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 81000,
+          "information_bits": 14400,
+          "information_offset": 72000,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_medium",
+          "coded_offset": 97200,
+          "information_bits": 5040,
+          "information_offset": 86400,
+          "transmitted_bits": 5940
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 103140,
+          "information_bits": 796,
+          "information_offset": 91440,
+          "transmitted_bits": 1076
+        }
+      ]
+    },
+    "cca9ee8bd000d53f6c1a08dfbefb675f59809b0bb1cc4c60bd98cec3ef8828f6": {
+      "iuc": 5,
+      "loading": [
+        3
+      ],
+      "loading_digest": "78a6864202438cb143183c3cef61d8d13ac9d21289435efc7b1adc63909f9283",
+      "minislots": 56,
+      "pilots": [
+        1
+      ],
+      "plan": {
+        "capacity_bits": 26288,
+        "codewords": 2,
+        "coding_padding_bits": 8,
+        "duration_ns": 526250,
+        "frames": 4,
+        "grants": 2,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 24,
+        "transport_padding_bits": 12056
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz50",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 13148,
+          "information_offset": 0,
+          "transmitted_bits": 14948
+        }
+      ]
+    },
+    "cde8ac24635b0a8ad333277cb4d6181b4aae4c61321a2e28b3cc23e11bad65c2": {
+      "iuc": 5,
+      "loading": [
+        9
+      ],
+      "loading_digest": "a16cb902f5124b82c41d70f53de7c9cf5357ef9ee15e3c58322b339a7477f777",
+      "minislots": 56,
+      "pilots": [
+        8
+      ],
+      "plan": {
+        "capacity_bits": 82896,
+        "codewords": 6,
+        "coding_padding_bits": 4,
+        "duration_ns": 503125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 12,
+        "transport_padding_bits": 54432
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz25",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 14400,
+          "information_offset": 14400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 32400,
+          "information_bits": 14400,
+          "information_offset": 28800,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 48600,
+          "information_bits": 14400,
+          "information_offset": 43200,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 64800,
+          "information_bits": 14400,
+          "information_offset": 57600,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 81000,
+          "information_bits": 10900,
+          "information_offset": 72000,
+          "transmitted_bits": 12700
+        }
+      ]
+    },
+    "cdeb5c9b6730a725dab44877bae49bd539664ac592b4714cda15fab87999a5dd": {
+      "iuc": 5,
+      "loading": [
+        10
+      ],
+      "loading_digest": "2261b29ad02f692af0ab16f299589b4cc16d1ad329810b6c3806607c0badb0ee",
+      "minislots": 56,
+      "pilots": [
+        1
+      ],
+      "plan": {
+        "capacity_bits": 44496,
+        "codewords": 5,
+        "coding_padding_bits": 0,
+        "duration_ns": 263125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 12,
+        "transport_padding_bits": 16032
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz50",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 14400,
+          "information_offset": 14400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 32400,
+          "information_bits": 14400,
+          "information_offset": 28800,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 48600,
+          "information_bits": 840,
+          "information_offset": 43200,
+          "transmitted_bits": 1120
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 49720,
+          "information_bits": 456,
+          "information_offset": 44040,
+          "transmitted_bits": 736
+        }
+      ]
+    },
+    "d95e6d3829927086c3db52371e245b512121e44ad46ca343ea475644f30ea43b": {
+      "iuc": 5,
+      "loading": [
+        8
+      ],
+      "loading_digest": "b92add0fd39551619b436743123a74ad80610a64096b4f11b544b09e3daa4376",
+      "minislots": 56,
+      "pilots": [
+        8
+      ],
+      "plan": {
+        "capacity_bits": 73624,
+        "codewords": 7,
+        "coding_padding_bits": 0,
+        "duration_ns": 503125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 12,
+        "transport_padding_bits": 59392
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz25",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 14400,
+          "information_offset": 14400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 32400,
+          "information_bits": 14400,
+          "information_offset": 28800,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 48600,
+          "information_bits": 14400,
+          "information_offset": 43200,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 64800,
+          "information_bits": 14400,
+          "information_offset": 57600,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 81000,
+          "information_bits": 840,
+          "information_offset": 72000,
+          "transmitted_bits": 1120
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 82120,
+          "information_bits": 784,
+          "information_offset": 72840,
+          "transmitted_bits": 1064
+        }
+      ]
+    },
+    "ea85a58b23cf12813474632bbb6b13ce914a2214257a19342319967630eb41cd": {
+      "iuc": 5,
+      "loading": [
+        8
+      ],
+      "loading_digest": "64aefcfd1e97c6a166bb1a10246825c7e9cdee80c357352f4eb5fe4512e3985b",
+      "minislots": 56,
+      "pilots": [
+        1
+      ],
+      "plan": {
+        "capacity_bits": 35112,
+        "codewords": 5,
+        "coding_padding_bits": 4,
+        "duration_ns": 263125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 12,
+        "transport_padding_bits": 20880
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz50",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 14400,
+          "information_offset": 14400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_medium",
+          "coded_offset": 32400,
+          "information_bits": 5040,
+          "information_offset": 28800,
+          "transmitted_bits": 5940
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 38340,
+          "information_bits": 840,
+          "information_offset": 33840,
+          "transmitted_bits": 1120
+        },
+        {
+          "code": "upstream_short",
+          "coded_offset": 39460,
+          "information_bits": 436,
+          "information_offset": 34680,
+          "transmitted_bits": 716
+        }
+      ]
+    },
+    "f58c06a35ce710359f55b3b48e2b756a433903d5748fd7c9d956e7b05c50efdc": {
+      "iuc": 5,
+      "loading": [
+        12
+      ],
+      "loading_digest": "a94c913a91f03262e4aac73d8ee84b71791a877e2fec74c2e540585c08ff1564",
+      "minislots": 56,
+      "pilots": [
+        8
+      ],
+      "plan": {
+        "capacity_bits": 110848,
+        "codewords": 9,
+        "coding_padding_bits": 0,
+        "duration_ns": 503125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 12,
+        "transport_padding_bits": 82384
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz25",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 14400,
+          "information_offset": 14400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 32400,
+          "information_bits": 14400,
+          "information_offset": 28800,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 48600,
+          "information_bits": 14400,
+          "information_offset": 43200,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 64800,
+          "information_bits": 14400,
+          "information_offset": 57600,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 81000,
+          "information_bits": 14400,
+          "information_offset": 72000,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 97200,
+          "information_bits": 14400,
+          "information_offset": 86400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_medium",
+          "coded_offset": 113400,
+          "information_bits": 5040,
+          "information_offset": 100800,
+          "transmitted_bits": 5940
+        },
+        {
+          "code": "upstream_medium",
+          "coded_offset": 119340,
+          "information_bits": 5008,
+          "information_offset": 105840,
+          "transmitted_bits": 5908
+        }
+      ]
+    },
+    "f8269c90887513ad11a4bd4028d7d9afccbd43b6c89133a40a41c783ce1b91e1": {
+      "iuc": 5,
+      "loading": [
+        2
+      ],
+      "loading_digest": "625c9a89875476dc342a3ef930614f3cef2569d7b9b635fcf073a3ad4d32da23",
+      "minislots": 56,
+      "pilots": [
+        8
+      ],
+      "plan": {
+        "capacity_bits": 36192,
+        "codewords": 4,
+        "coding_padding_bits": 0,
+        "duration_ns": 1006250,
+        "frames": 4,
+        "grants": 2,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 24,
+        "transport_padding_bits": 7728
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz25",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_medium",
+          "coded_offset": 16200,
+          "information_bits": 3696,
+          "information_offset": 14400,
+          "transmitted_bits": 4596
+        }
+      ]
+    },
+    "fe8c70ffc45c7ee57d0a4ce607e4972bc3b1e663d29a73c0c9d020f16836f45b": {
+      "iuc": 5,
+      "loading": [
+        12
+      ],
+      "loading_digest": "48ab0058b28f0a0e1660d69f0febc0fcd090782a3034d5a015e1552b2c1a57e1",
+      "minislots": 56,
+      "pilots": [
+        1
+      ],
+      "plan": {
+        "capacity_bits": 53536,
+        "codewords": 4,
+        "coding_padding_bits": 0,
+        "duration_ns": 263125,
+        "frames": 2,
+        "grants": 1,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 12,
+        "transport_padding_bits": 25072
+      },
+      "profile_id": 5,
+      "receiver": {
+        "estimator": "FrameFlatLs",
+        "iterations": 50,
+        "power_floor": 1e-12,
+        "variance": 0.02
+      },
+      "waveform": {
+        "bandwidth_hz": 24000000,
+        "frame_symbols": 6,
+        "numerology": "Khz50",
+        "prefix": 192,
+        "rolloff": 64
+      },
+      "words": [
+        {
+          "code": "upstream_long",
+          "coded_offset": 0,
+          "information_bits": 14400,
+          "information_offset": 0,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 16200,
+          "information_bits": 14400,
+          "information_offset": 14400,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 32400,
+          "information_bits": 14400,
+          "information_offset": 28800,
+          "transmitted_bits": 16200
+        },
+        {
+          "code": "upstream_long",
+          "coded_offset": 48600,
+          "information_bits": 10336,
+          "information_offset": 43200,
+          "transmitted_bits": 12136
+        }
+      ]
+    }
+  },
+  "direction": "upstream",
+  "templates": {
+    "25": "fb298d5cd443423b2163f0d2017ce5e58256efff3ad7a390d2d4ffb3a8d8c1cb",
+    "50": "ebc9f76f060d182ebf80f1b0399eeb6c97ac6cb51d2004fb6d0acac8b895025e"
+  }
+}

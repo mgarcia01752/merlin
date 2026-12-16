@@ -109,3 +109,19 @@ Executed: `python tools/testing/fec_benchmark/sweep.py --direction downstream --
 Executed: `python tools/testing/fec_benchmark/refine.py --direction downstream --coarse docs/development/local/fec-benchmark/current-downstream --output docs/development/local/fec-benchmark/fine-downstream` — exit 0 — verified 800 refined points, 40 native plans, per-point counts and inspected the generated figure. The original coarse inventory and confirmed repeats selected identical regions.
 
 Executed: `local/qa/bin/python tools/validation/sw_qa.py focused` — exit 0 — eight checks passed including 21 tooling tests, counter, uncertainty and quantile controls, Ruff, mypy and Pylint.
+
+## Upstream flat characterization
+
+[FEC-BENCH-D](../../checklist.md#task-fec-bench-d) · [Trials](data/v1/upstream.csv) · [Statistics](data/v1/upstream-summary.csv) · [Native configurations](data/v1/upstream.json) · [Reproduction and confidence](#flat-sweep-reproduction)
+
+![Upstream IUC 5 BER, word outcomes, iterations, matched MER and recovery intervals at 25 and 50 kHz](data/v1/upstream.png)
+
+IUC 5 identifies the scheduled profile. Each trial changes its actual loading on the [25 kHz](../../../../examples/cli/upstream/basic-uniform-25khz.json) or [50 kHz](../../../../examples/cli/upstream/basic-uniform-50khz.json) grid. The 44 plans cover QPSK through 4096-QAM including odd bit loads, 56 minislots, 6 symbols per frame, the admitted pilots, two payload budgets and short, medium and long LDPC words. The native word inventory records transmitted and information lengths for shortened as well as full words. The frame-flat least-squares receiver uses a fixed variance of 0.02 and a 50-iteration limit.
+
+At 25 kHz and 64-QAM, seed 41 gave 498 errors in 14,232 bits at 17 dB. All four words reached 50 iterations. At 19 dB all four corrected in three or four iterations with no errors. At 30 dB all four were clean. The corresponding measured MERs were 16.873, 18.878 and 29.891 dB.
+
+All 1,432 trials completed, comparing 31,993,536 meaningful bits. Of 7,620 decisions, 2,773 were clean, 1,970 corrected and 2,877 uncorrectable. In 86 runs at least one word failed while the compared payload showed no errors. Scheduled words include capacity beyond the requested payload. Neither count alone establishes complete recovery. No corrected words appeared for 512, 2048 or 4096-QAM in this sample. These are finite receiver observations. The sweep does not establish an absence of coding gain. Observed minus configured MER ranged from −0.376 to +0.531 dB. Total recorded time was 1,146.51 seconds.
+
+Executed: `python tools/testing/fec_benchmark/sweep.py --direction upstream --bits 14232 --seed 41 73 --output docs/development/local/fec-benchmark/current-upstream` — exit 0 — verified 616 coarse points and each actual native loading.
+
+Executed: `python tools/testing/fec_benchmark/refine.py --direction upstream --coarse docs/development/local/fec-benchmark/current-upstream --output docs/development/local/fec-benchmark/fine-upstream` — exit 0 — verified 816 refined trials in disjoint order batches, 44 grant plans and their denominators. Inspected the generated figure and matched its selected regions to actual trials.

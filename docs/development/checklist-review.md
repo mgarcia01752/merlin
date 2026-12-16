@@ -169,7 +169,7 @@ The [simplified OFDMA validation](features/simplified-ofdma/validation.md) recor
 | [B](checklist.md#task-rxmer-overlay-b) · [C](checklist.md#task-rxmer-overlay-c) · [D](checklist.md#task-rxmer-overlay-d) · [E](checklist.md#task-rxmer-overlay-e) | Accepted locally through the [scientific, persistence and native graphical checks](features/rxmer-designer/validation.md#configured-modulation-in-the-rxmer-designers). |
 | [F](checklist.md#task-rxmer-overlay-f) | Implemented shared-axis Shannon minimum. See the [scoped validation record](features/rxmer-designer/validation.md#shannon-minimum-overlay) for the current disposition. |
 
-Scientific FEC benchmark milestones [D](checklist.md#task-fec-bench-d), [E](checklist.md#task-fec-bench-e), [F](checklist.md#task-fec-bench-f), [G](checklist.md#task-fec-bench-g), [H](checklist.md#task-fec-bench-h) are pending production-run evidence at their respective gates. See the [benchmark methodology](features/fec-benchmark/design.md).
+Scientific FEC benchmark milestones [E](checklist.md#task-fec-bench-e), [F](checklist.md#task-fec-bench-f), [G](checklist.md#task-fec-bench-g), [H](checklist.md#task-fec-bench-h) are pending production-run evidence at their respective gates. See the [benchmark methodology](features/fec-benchmark/design.md).
 
 ## Repeatable audit
 

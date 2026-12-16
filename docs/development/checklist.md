@@ -5067,13 +5067,14 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [Downstream flat characterization](features/fec-benchmark/design.md#downstream-flat-characterization).
 
 <a id="task-fec-bench-d"></a>
-- [ ] **FEC-BENCH-D** Upstream flat RxMER characterization.
+- [x] **FEC-BENCH-D** Upstream flat RxMER characterization.
   Requirements: [REQ-FEC-BENCH-01](../requirements.md#req-fec-bench-01).
   Architecture: [Scientific benchmark](../architecture.md#scientific-fec-impairment-benchmark).
   Dependencies: [FEC-BENCH-B](#task-fec-bench-b).
   Implementation: [Methodology and production owners](features/fec-benchmark/design.md#reuse-and-measurement-ownership).
   Tests: [Sampling and evidence](features/fec-benchmark/design.md#sampling-and-evidence).
   Acceptance: Run both spacings and each admitted loading, covering code families and shortening. Publish counted LDPC and BER results with grant geometry.
+  Evidence: [Upstream flat characterization](features/fec-benchmark/design.md#upstream-flat-characterization).
 
 <a id="task-fec-bench-e"></a>
 - [ ] **FEC-BENCH-E** Versioned scientific baselines.
