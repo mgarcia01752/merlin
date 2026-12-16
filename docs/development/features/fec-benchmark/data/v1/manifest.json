@@ -1,0 +1,73 @@
+{
+  "acceptance": {
+    "configuration_digest": "exact",
+    "elapsed_seconds": "informational",
+    "fixed_seed_counters": "exact",
+    "observed_mer_absolute_db": 1e-08,
+    "uncertainty": "95% Wilson by independent run and payload budget"
+  },
+  "archive_revision": "386a24b11ec43e8f365909838b9e26e8fa435189",
+  "build": {
+    "build_os": "Ubuntu 24.04",
+    "cargo_lock_sha256": "fe890561232add57b8641fb234a58d101fb72edb852f6ff45714ac157a71c4ee",
+    "profile": "release",
+    "python": "3.12.16",
+    "runtime_os": [
+      "Ubuntu 24.04",
+      "Ubuntu 22.04.5"
+    ],
+    "rust": "1.100.1",
+    "target": "Linux x86_64",
+    "version": "0.8.4",
+    "wheel_sha256": "8ac51dc4b9c78227aa34145740651203952682d0d3c703a165acccd6c167227f"
+  },
+  "controls": {
+    "cm_pre_eq": "unity",
+    "decoder": "ldpc-toolbox 0.10.1 HLPhif64",
+    "downstream_fec": "BCH + LDPC",
+    "iteration_limit": 50,
+    "noise": "flat synthetic RxMER",
+    "response": "unity",
+    "source": "PRBS15",
+    "source_seed": 1,
+    "timeout_ms": 60000,
+    "trial_schema": 1,
+    "upstream_basic_schema": 1,
+    "upstream_fec": "short / medium / long LDPC, see words per grant"
+  },
+  "engine_revision": "322203dc7c3699f4252288639341317cd2ad3b10",
+  "envelope": 1,
+  "files": {
+    "downstream-summary.csv": "9cd593c5610c7d9510f9142ad26c913cfd06c6bb8302418673109318242b9ef3",
+    "downstream.csv": "c7b9766461697763db82950240cf5f03c85574ebeeeecf31b34d76c77ebed3a9",
+    "downstream.json": "8f48b82ca701241692a7f03e714bdf4c069bc45f1dd2f9d7b95c987d0a7f7c7d",
+    "downstream.png": "751857dac1904d08c3ffef002b6fa4ed86e56d1a2fe073faf24ffa5f3b3f837a",
+    "upstream-summary.csv": "722723663ca28509557007798d9a8db306f6eb79dfa969fbca5c4c2ca14e57b0",
+    "upstream.csv": "0ab3a582822395feaf5474c3316e9f6348a7f8085eb4af199cc67ce07a9562c0",
+    "upstream.json": "ed9f25dc44ae709bda83f89e65e3b3ecf8ae080c42dddb14c3104a0d9b9b0af3",
+    "upstream.png": "98a2081f9a305823ed008c9bedc9c7c7c0562759dca558e12818343b9f5b3262"
+  },
+  "format": 1,
+  "id": "MERLIN-FEC-flat-v1",
+  "limits": [
+    "Finite independently seeded runs, conditional payload BER",
+    "No hardware correlation or independent pre-FEC bit observations",
+    "Scope limited to recorded receivers, grids and resource plans"
+  ],
+  "methodology": 1,
+  "runner_revision": "777018508f8f7abbc2e6a1c393c8e02c209b914d",
+  "selection": {
+    "downstream/25/Correction": "7dfa3505c19f7842965d1ccfdf641d8306f1f1f591d6a008c482db507a25ffb4",
+    "downstream/25/Failure": "a853308ae302d4489cf8f99e79588e99d2440ba056662f374718944c543dc4eb",
+    "downstream/25/Reliable": "ad628fc230bd8bb4c90e3ea4fd0f891cee0cc80da66319e8fc41d8280257f21f",
+    "downstream/50/Correction": "a2e40852215e48c60cccbbac32c8a938e9ed714e07c81aad3b83db79c60527f1",
+    "downstream/50/Failure": "4a224b786d6a29ef695645d65ddf4738b6d912e5aa15ccd418772bb82cd96237",
+    "downstream/50/Reliable": "6e6088ed674ee662579580f0ae2f2cc1c7b8c3e6b45852b1766fa7a1e5b089c3",
+    "upstream/25/Correction": "7312d7f637d4c77023d000170a1f9912193c974d7bd381b710f8f146cbb75454",
+    "upstream/25/Failure": "e9a9cce607be29da40f9e31f80aacdce4b59359e2c582ac9d50dedbb37d3b15a",
+    "upstream/25/Reliable": "7034e3f61ee5258514775e6c3bde7c63f463ce7a673434fd970be460856eec08",
+    "upstream/50/Correction": "7448971f1f96b2ea4fd6d2b25c0aaaf7ffb360f4cddc43765eb3ea36601c78b0",
+    "upstream/50/Failure": "0932fb752030b67ffc1443941cbb085f4d4dc019a35d28f54593a9af27d0cfeb",
+    "upstream/50/Reliable": "dff67fe0b93f02275ca70a4704207c9aabb21698c31f3beb6a1fd8bccbb2b4a5"
+  }
+}

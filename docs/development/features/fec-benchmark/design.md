@@ -125,3 +125,19 @@ All 1,432 trials completed, comparing 31,993,536 meaningful bits. Of 7,620 decis
 Executed: `python tools/testing/fec_benchmark/sweep.py --direction upstream --bits 14232 --seed 41 73 --output docs/development/local/fec-benchmark/current-upstream` — exit 0 — verified 616 coarse points and each actual native loading.
 
 Executed: `python tools/testing/fec_benchmark/refine.py --direction upstream --coarse docs/development/local/fec-benchmark/current-upstream --output docs/development/local/fec-benchmark/fine-upstream` — exit 0 — verified 816 refined trials in disjoint order batches, 44 grant plans and their denominators. Inspected the generated figure and matched its selected regions to actual trials.
+
+## Versioned baseline
+
+[FEC-BENCH-E](../../checklist.md#task-fec-bench-e) · [MERLIN-FEC-flat-v1 manifest](data/v1/manifest.json) · [Verifier](../../../../tools/testing/fec_benchmark/baseline.py) · [Installed-wheel replay](../../../../tools/testing/fec_benchmark/replay.py)
+
+The archive SHA identifies the source of the measured tables. Each CSV record contains a hash of the compiled engine and driver inputs via its input digest, a native configuration key and a result digest. Verification reconstructs every trial key and full native report from the compact tables, including the omitted zero iteration bins. Byte-level checks include both statistical tables and both figures. Preserve LF and exact binary content on checkout. Runtime is informational.
+
+The fixed-seed replay compares the full native plan, decoder histogram, lifecycle, source counts and all category counts exactly. An absolute MER tolerance of 1e-8 dB allows floating-point reduction order and math-library rounding. This is far below the quarter-dB input step and covers the observed host differences. Independent-seed confidence intervals apply to the extended series only. A fresh seed cannot substitute for a fixed-seed replay.
+
+To propose a change, keep v1 intact. Run the [reproduction commands](#flat-sweep-reproduction) into a new candidate, document the scientific reason, set the new revision and hashes and review the selected anchors. Compare the archives with `python tools/testing/fec_benchmark/baseline.py --compare PATH_TO_CANDIDATE`. Review each changed point and any new envelope in ARC before accepting a separately committed version. Neither verification nor regression writes baseline files.
+
+Executed: `python tools/testing/fec_benchmark/baseline.py` — exit 0 — verified eight files, 2,792 input and result identities and 12 regression anchors. Comparing the archive to itself reported zero changed points.
+
+Executed: `python tools/testing/fec_benchmark/replay.py` — exit 0 — verified all 12 measured cases on the installed optimized wheel in 3.424 seconds. Downstream 256-QAM uses 22, 24 and 36 dB. Upstream 64-QAM uses 17, 19 and 30 dB. Each uses both 25 and 50 kHz, seed 41 and 14,232 meaningful bits.
+
+Executed: `local/qa/bin/python tools/validation/sw_qa.py focused` — exit 0 — all eight checks passed, including 21 tooling tests and no new lint findings.

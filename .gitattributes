@@ -9,3 +9,6 @@
 /examples/cli/upstream/**/*.json -text
 # Preserve hash-verified upstream source, fixture and legal bytes on every checkout.
 /third-party/*/*/** -text
+
+# Scientific manifests verify exact trial bytes across operating systems.
+/docs/development/features/fec-benchmark/data/** -text

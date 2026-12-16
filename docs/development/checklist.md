@@ -5077,13 +5077,14 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [Upstream flat characterization](features/fec-benchmark/design.md#upstream-flat-characterization).
 
 <a id="task-fec-bench-e"></a>
-- [ ] **FEC-BENCH-E** Versioned scientific baselines.
+- [x] **FEC-BENCH-E** Versioned scientific baselines.
   Requirements: [REQ-FEC-BENCH-01](../requirements.md#req-fec-bench-01).
   Architecture: [Scientific benchmark](../architecture.md#scientific-fec-impairment-benchmark).
   Dependencies: [FEC-BENCH-C](#task-fec-bench-c), [FEC-BENCH-D](#task-fec-bench-d).
   Implementation: [Methodology and production owners](features/fec-benchmark/design.md#reuse-and-measurement-ownership).
   Tests: [Sampling and evidence](features/fec-benchmark/design.md#sampling-and-evidence).
   Acceptance: Verify input and output digests and independently reproduce accepted results before selecting regression points.
+  Evidence: [Versioned baseline](features/fec-benchmark/design.md#versioned-baseline).
 
 <a id="task-fec-bench-f"></a>
 - [ ] **FEC-BENCH-F** Fast scientific regression.
