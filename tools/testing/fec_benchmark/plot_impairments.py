@@ -10,6 +10,8 @@ from importlib import import_module
 import json
 from pathlib import Path
 
+from plot_theme import Theme
+
 plt = import_module("matplotlib.pyplot")
 # Native grid tuples contain frequency, optional Designer value, loading and role.
 Grid = list[tuple[int, float | None, int | None, str]]
@@ -28,7 +30,7 @@ def read_grid(path: Path, checksum: str) -> Grid:
     return json.loads(gzip.decompress(data))
 
 
-def plot_inputs(folder: Path, target: Path) -> None:
+def plot_inputs(folder: Path, target: Path, theme: Theme) -> None:
     """Plot Designer values and native gross references without joining resource gaps."""
     archive = json.loads((folder / "cases.json").read_bytes())
     figure, axes = plt.subplots(len(NAMES) + 1, 2, figsize=(14, 19), sharex="col", sharey=True)
@@ -36,12 +38,11 @@ def plot_inputs(folder: Path, target: Path) -> None:
         extra = {"alternate": "Main / Skip"} if not column else {"zero-slot": "Zero-loaded minislot"}
         for index, (name, title) in enumerate({**NAMES, **extra}.items()):
             key = f"{direction}-{name}"
-            record = archive[key]
-            rows = read_grid(folder / (key + ".json.gz"), record["grid"])
+            rows = read_grid(folder / (key + ".json.gz"), archive[key]["grid"])
             if column:
                 rows = [row for row in rows if 58 <= row[0] / HZ_PER_MHZ < 82]
             axis = axes[index, column]
-            draw_grid(axis, rows, record["result"]["gross_shannon_db"])
+            draw_grid(axis, rows, archive[key]["result"]["gross_shannon_db"], theme)
             axis.set_title(title, fontsize=11, loc="left", pad=4)
             if not column:
                 axis.set_ylabel("dB")
@@ -54,30 +55,30 @@ def plot_inputs(folder: Path, target: Path) -> None:
     plt.close(figure)
 
 
-def draw_grid(axis: object, rows: Grid, gross: dict[str, float]) -> None:
+def draw_grid(axis: object, rows: Grid, gross: dict[str, float], theme: Theme) -> None:
     """Use distinct markers for interleaved loading and preserve unavailable quantities."""
     x = [row[0] / HZ_PER_MHZ for row in rows]
-    axis.plot(x, [row[1] for row in rows], color="#135f90", linewidth=0.9, label="Native RxMER target")
-    axis.scatter(x, [gross.get(str(row[2])) for row in rows], s=2, color="#da6419", label="Gross Shannon reference")
+    axis.plot(x, [row[1] for row in rows], color=theme.ink("#135f90", "#51d6bf"), linewidth=0.9, label="Native RxMER target")
+    axis.scatter(x, [gross.get(str(row[2])) for row in rows], s=2, color=theme.ink("#da6419", "#f3cb56"), label="Gross Shannon reference")
     axis.scatter([row[0] / HZ_PER_MHZ for row in rows if not row[2]],
-                 [12 for row in rows if not row[2]], marker="|", s=25, color="#777777", label="No payload loading")
+                 [12 for row in rows if not row[2]], marker="|", s=25, color=theme.ink("#777777", "#c6d6e8"), label="No payload loading")
     axis.set_ylim(10, 62)
     axis.set_xlim(x[0], x[-1])
     axis.grid(alpha=0.18)
 
 
-def plot_results(folder: Path, target: Path) -> None:
+def plot_results(folder: Path, target: Path, theme: Theme) -> None:
     """Show each completed experiment and its observed counts without invented log floors."""
     archive = json.loads((folder / "cases.json").read_bytes())
     figure, axes = plt.subplots(1, 4, figsize=(15, 12))
     for column, direction in enumerate(DIRECTIONS):
         values = {k.removeprefix(direction + "-"): r["result"]["counts"] for k, r in archive.items()
                   if k.startswith(direction + "-")}
-        labels = list(values)
         for offset, field in enumerate(("bit_errors", "ufec")):
             axis = axes[2 * column + offset]
             counts = [record[field] for record in values.values()]
-            axis.barh([label.replace("_compensated", " C").replace("_reference", " R").replace("echo", "E ").replace("_", " / ") for label in labels], counts, color=("#226e9e", "#bd5520")[offset], height=0.52)
+            axis.barh([label.replace("_compensated", " C").replace("_reference", " R").replace("echo", "E ").replace("_", " / ") for label in values],
+                      counts, color=(theme.ink("#226e9e", "#55bce8"), theme.ink("#bd5520", "#ffac65"))[offset], height=0.52)
             axis.invert_yaxis()
             axis.set_xscale("symlog", linthresh=1)
             axis.set_xlim(0, max(counts) * (5 if offset else 48))
@@ -101,13 +102,16 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--theme", choices=[item.value for item in Theme], default=Theme.LIGHT.value)
     args = parser.parse_args()
+    theme = Theme(args.theme)
     args.output.mkdir(exist_ok=True, parents=True)
     for name, draw in (("inputs", plot_inputs), ("outcomes", plot_results)):
         path = args.output / (name + ".png")
         if path.exists():
             parser.error(f"Choose a new destination for {path}")
-        draw(args.folder, path)
+        with plt.rc_context(theme.settings()):
+            draw(args.folder, path, theme)
 
 
 if __name__ == "__main__":

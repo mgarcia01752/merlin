@@ -5125,3 +5125,13 @@ The reviewed source/API plan does not establish implementation acceptance.
   Tests: [Sampling and evidence](features/fec-benchmark/design.md#sampling-and-evidence).
   Acceptance: Reproduce published figures from measured data, verify native consumers and SW-QA and resolve all mandatory matrix gaps.
   Evidence: [Publication and integrated validation](features/fec-benchmark/design.md#publication-and-integrated-validation).
+
+<a id="task-fec-bench-theme"></a>
+- [x] **FEC-BENCH-THEME** Publish system-aware BER reports.
+  Requirements: [REQ-FEC-BENCH-01](../requirements.md#req-fec-bench-01).
+  Architecture: [Scientific benchmark](../architecture.md#scientific-fec-impairment-benchmark).
+  Dependencies: [FEC-BENCH-H](#task-fec-bench-h).
+  Implementation: [Plot theme](../../tools/testing/fec_benchmark/plot_theme.py), [README](../../README.md#scientific-validation--fec-performance) and [report](features/fec-benchmark/design.md#report-display-and-test-system).
+  Tests: [Report checks](features/fec-benchmark/design.md#report-display-and-test-system).
+  Acceptance: Verify system theme selection, readable plots, preserved light files and measured inputs, and unchanged results in both directions.
+  Evidence: [Theme and data verification](features/fec-benchmark/design.md#report-display-and-test-system).

@@ -2667,6 +2667,8 @@ The following IDs identify the [original manual IUC requirements](development/fe
 <a id="req-fec-bench-01"></a>
 **REQ-FEC-BENCH-01** The [benchmark](architecture.md#scientific-fec-impairment-benchmark) shall measure downstream profile and upstream IUC error performance with the production receivers, independently compared payloads, reproducible configurations and independent-seed uncertainty. Publish measured characterization at both spacings, versioned statistical baselines and a bounded regression suite. See the [measurement contract](development/features/fec-benchmark/design.md) and milestones [A](development/checklist.md#task-fec-bench-a), [B](development/checklist.md#task-fec-bench-b), [C](development/checklist.md#task-fec-bench-c), [D](development/checklist.md#task-fec-bench-d), [E](development/checklist.md#task-fec-bench-e), [F](development/checklist.md#task-fec-bench-f), [G](development/checklist.md#task-fec-bench-g), [H](development/checklist.md#task-fec-bench-h).
 
+The [published reports](development/checklist.md#task-fec-bench-theme) shall follow the reader’s light or dark color preference, retain a light fallback and direct image links, and identify the benchmark system. Presentation changes must preserve the measured evidence and original baseline hashes.
+
 ## Unified Qt Workbench requirements
 
 These are new UI-phase obligations at accepted backend checkpoint `23f63c9`.

@@ -94,11 +94,49 @@ Each acquired coarse run must exercise at least one word and each refinement at 
 
 At each configured level the upper panels pool measured counts across both budgets, weight iterations by completed decisions and show the arithmetic mean of per-run observed MER in dB. Colored ticks beneath the log scale show zero observed errors. The bottom panels isolate coarse payload recovery, counting incomplete comparisons or any erroneous bit as failure. The vertical marks identify the [fixed regression inputs](../../../../tools/testing/fec_benchmark/selection.py). The reports expose no independent full-run pre-FEC source-bit comparison. The graphs therefore show post-FEC BER only.
 
+## Report display and test system
+
+The plots follow the reader’s light or dark preference in compatible viewers. Open either full-size version below each figure. Both use the same recorded trials, carrier grids, axes and confidence intervals. The original light PNGs remain in the [versioned manifest](data/v1/manifest.json). The [plot theme](../../../../tools/testing/fec_benchmark/plot_theme.py) changes colors only.
+
+| Benchmark environment | Recorded configuration |
+| --- | --- |
+| System | Linux x86-64 VM · 8 logical CPUs · Intel Core i7-13700HX |
+| Engine | MERLIN 0.8.4 · Rust 1.100.1 · optimized release build |
+| Build and execution | Built on Ubuntu 24.04 · ran on Ubuntu 24.04 and the Ubuntu 22.04.5 development host |
+| Native Python | CPython 3.12.16 · one simulation worker per invocation |
+
+To reproduce the dark plots from the published inputs, use Matplotlib 3.10.8 and a fresh output directory. Omit `--theme dark` for the original light plots.
+
+```bash
+p=tools/testing/fec_benchmark
+data=docs/development/features/fec-benchmark/data/v1
+out=$(mktemp -d docs/development/local/ber-XXXXXX)
+export MPLBACKEND=Agg
+for direction in downstream upstream
+do
+  python "$p/plot.py" "$data/$direction.csv" "$out/$direction.png" --theme dark
+done
+python "$p/plot_impairments.py" "$data/impairments" "$out/impairments" --theme dark
+```
+
+[FEC-BENCH-THEME](../../checklist.md#task-fec-bench-theme) · [REQ-FEC-BENCH-01](../../../requirements.md#req-fec-bench-01).
+
+Executed: `local/qa/bin/python tools/testing/fec_benchmark/baseline.py` — exit 0 — verified all 2,792 archived identities and 12 selected cases. Reproducing all four figures in light mode matched the original PNGs byte for byte. A second dark rendering from the same files matched each dark PNG. No new simulation or baseline update was needed.
+
+Executed: `local/qa/bin/python docs/development/local/fec-benchmark/test-display.py` — exit 0 — verified both README plots and all four report figures in Chrome with light and dark preferences. The local review used rendered GitHub-Flavored Markdown, checked each selected image URL and natural width, then captured the charts for visual inspection. Repeat by opening the README and report in both color modes and checking the full-size links, legend colors, log-scale zero markers and confidence bars. Hosted rendering was not tested.
+
+Executed: `local/qa/bin/python tools/validation/sw_qa.py focused` — exit 0 — 10 checks passed including 21 tooling tests, Ruff, Pylint, both type checks and documentation traceability.
+
 ## Downstream flat characterization
 
 [FEC-BENCH-C](../../checklist.md#task-fec-bench-c) · [Trials](data/v1/downstream.csv) · [Statistics](data/v1/downstream-summary.csv) · [Native configurations](data/v1/downstream.json)
 
-![Profile 0 BER, corrected and failed word rates, LDPC iterations, observed MER and recovery intervals at both spacings](data/v1/downstream.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="data/v1/dark/downstream.png">
+  <img src="data/v1/downstream.png" alt="Profile 0 BER, corrected and failed word rates, LDPC iterations, observed MER and recovery intervals at both spacings">
+</picture>
+
+Full size · [Dark](data/v1/dark/downstream.png) · [Light](data/v1/downstream.png)
 
 At 25 kHz, 256-QAM and noise seed 41, moving from 22 to 24 dB reduced errors from 554 to zero in 14,232 compared bits. The failed word reached 50 iterations. The corrected word took six. At 36 dB the clean word needed no iterations. These three observed MERs were 22.049, 24.049 and 36.049 dB with supplied-channel compensation.
 
@@ -114,7 +152,12 @@ Executed: `local/qa/bin/python tools/validation/sw_qa.py focused` — exit 0 —
 
 [FEC-BENCH-D](../../checklist.md#task-fec-bench-d) · [Trials](data/v1/upstream.csv) · [Statistics](data/v1/upstream-summary.csv) · [Native configurations](data/v1/upstream.json) · [Reproduction and confidence](#flat-sweep-reproduction)
 
-![Upstream IUC 5 BER, word outcomes, iterations, matched MER and recovery intervals at 25 and 50 kHz](data/v1/upstream.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="data/v1/dark/upstream.png">
+  <img src="data/v1/upstream.png" alt="Upstream IUC 5 BER, word outcomes, iterations, matched MER and recovery intervals at 25 and 50 kHz">
+</picture>
+
+Full size · [Dark](data/v1/dark/upstream.png) · [Light](data/v1/upstream.png)
 
 IUC 5 identifies the scheduled profile. Each trial changes its actual loading on the [25 kHz](../../../../examples/cli/upstream/basic-uniform-25khz.json) or [50 kHz](../../../../examples/cli/upstream/basic-uniform-50khz.json) grid. The 44 plans cover QPSK through 4096-QAM including odd bit loads, 56 minislots, 6 symbols per frame, the admitted pilots, two payload budgets and short, medium and long LDPC words. The native word inventory records transmitted and information lengths for shortened as well as full words. The frame-flat least-squares receiver uses a fixed variance of 0.02 and a 50-iteration limit.
 
@@ -146,7 +189,12 @@ Executed: `local/qa/bin/python tools/validation/sw_qa.py focused` — exit 0 —
 
 [FEC-BENCH-G](../../checklist.md#task-fec-bench-g) · [Scenario inventory](../../../../tools/testing/fec_benchmark/scenarios.py) · [Native adapters](../../../../tools/testing/fec_benchmark/impairments.py) · [All 60 reports](data/v1/impairments/cases.json)
 
-![Native RxMER Designer grids, resource gaps and analytical gross loading references](data/v1/impairments/inputs.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="data/v1/dark/impairments/inputs.png">
+  <img src="data/v1/impairments/inputs.png" alt="Native RxMER Designer grids, resource gaps and analytical gross loading references">
+</picture>
+
+Full size · [Dark](data/v1/dark/impairments/inputs.png) · [Light](data/v1/impairments/inputs.png)
 
 **Downstream grids** · [alternate](data/v1/impairments/downstream-alternate.json.gz) · [flat](data/v1/impairments/downstream-flat.json.gz) · [notch15](data/v1/impairments/downstream-notch15.json.gz) · [protected](data/v1/impairments/downstream-protected.json.gz) · [random5-41](data/v1/impairments/downstream-random5-41.json.gz) · [regions-notch](data/v1/impairments/downstream-regions-notch.json.gz) · [ripple16](data/v1/impairments/downstream-ripple16.json.gz) · [tilt+12](data/v1/impairments/downstream-tilt+12.json.gz) · [tilt-12](data/v1/impairments/downstream-tilt-12.json.gz)
 
@@ -193,7 +241,12 @@ Each row uses 56,928 compared bits. The mean includes zero-iteration decisions a
 
 ### Physical echoes and compensation
 
-![Measured receiver bit errors and uncorrectable words for each of the 60 experiments](data/v1/impairments/outcomes.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="data/v1/dark/impairments/outcomes.png">
+  <img src="data/v1/impairments/outcomes.png" alt="Measured receiver bit errors and uncorrectable words for each of the 60 experiments">
+</picture>
+
+Full size · [Dark](data/v1/dark/impairments/outcomes.png) · [Light](data/v1/impairments/outcomes.png)
 
 For downstream, R uses supplied-channel compensation and C uses MERLIN channel estimation (MCE). Both retain the flat 35 dB target. The 512-sample prefix minus 128 samples of roll-off gives an ideal 384-sample guard. With a −20 dBc echo at 128 samples the MCE residual ranged from −0.214 to +0.217 dB and all four words corrected. At 512 samples all four failed with either receiver. The 512-sample echo extends beyond the usable guard.
 
@@ -250,7 +303,7 @@ The [coding reference](../../../reference/coding-mode.md) identifies the applica
 
 [FEC-BENCH-H](../../checklist.md#task-fec-bench-h) · [README](../../../../README.md#scientific-validation--fec-performance) · [Flat reproduction](#flat-sweep-reproduction) · [Shaped inputs and physical echoes](#frequency-selective-impairments) · [Fast regression](#fast-scientific-regression)
 
-Version 1 contains 2,792 flat trials and 60 impairment cases. Summed trial time was 1,982.04 seconds excluding setup, retries, plotting and repeatability checks. The published files occupy about 3.1 MiB. The optimized build used Rust 1.100.1 on Ubuntu 24.04. The Linux x86-64 VM has eight logical CPUs on an Intel Core i7-13700HX. Warm Python 3.12.16 measurements include the Ubuntu 22.04.5 development host. This adds no platform support commitment. One warm fast run plus the measured wheel build would take about 176 seconds excluding setup.
+Version 1 contains 2,792 flat trials and 60 impairment cases. Summed trial time was 1,982.04 seconds excluding setup, retries, plotting and repeatability checks. The original evidence occupies about 3.1 MiB before the additional dark figures. See the [test system](#report-display-and-test-system) for the build and runtime environments. This adds no platform support commitment. One warm fast run plus the measured wheel build would take about 176 seconds excluding setup.
 
 **Resource controls.** Each invocation uses one active native worker. To vary parallelism, schedule disjoint direction or order batches in separate processes and use independent destinations. For example, limit a batch with `(ulimit -v 2097152 && ulimit -f 16384 && timeout 2h python tools/testing/fec_benchmark/characterize.py run --direction downstream --output docs/development/local/fec-ds-bounded)` in Bash on Linux. This sets a 2 GiB address-space limit and a 16 MiB per-file ceiling. Size these for the local runtime. A forced stop requires checking partial files and resuming only verified checkpoints. Flat selection accepts at most 4,096 points per invocation. Use `--bits` and `--seed` for payload and repetition budgets. The published policy disables downstream word retention and requests only the upstream equalized tap. Each report retains bounded summaries and optional grid files. A change in observation policy requires a distinct driver identity and fresh checkpoints.
 

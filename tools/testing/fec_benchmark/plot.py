@@ -12,6 +12,7 @@ from statistics import mean
 from importlib import import_module
 from typing import Protocol
 
+from plot_theme import DARK_SERIES, Theme
 from selection import REGIONS, REGRESSION_BITS, SELECTIONS
 from statistics_report import interval
 
@@ -89,7 +90,7 @@ def load_series(source: Path) -> dict[tuple[int, int], Series]:
     return dict(output)
 
 
-def draw_confidence(axis: object, source: Path, spacing: int) -> None:
+def draw_confidence(axis: object, source: Path, spacing: int, theme: Theme) -> None:
     """Show run-level recovery risk with 95% Wilson intervals for the regression loading."""
     chosen = SELECTIONS[source.stem]
     groups = defaultdict(list)
@@ -101,11 +102,11 @@ def draw_confidence(axis: object, source: Path, spacing: int) -> None:
                                                       row["compared_bits"] != row["requested_bits"])
     for level, failures in sorted(groups.items()):
         low, high = interval(sum(failures), len(failures))
-        axis.vlines(level, low, high, color="#4787ac", linewidth=2)
-        axis.plot(level, mean(failures), "o", color="#103452", markersize=4)
+        axis.vlines(level, low, high, color=theme.ink("#4787ac", "#55bce8"), linewidth=2)
+        axis.plot(level, mean(failures), "o", color=theme.ink("#103452", "#eff9ff"), markersize=4)
     for label, level in zip(REGIONS, chosen[1:]):
-        axis.axvline(level, linestyle=":", color="#bf4e20", alpha=0.85)
-        axis.text(level, 1.06, label, ha="center", fontsize=8, color="#983c16")
+        axis.axvline(level, linestyle=":", color=theme.ink("#bf4e20", "#ffac65"), alpha=0.85)
+        axis.text(level, 1.06, label, ha="center", fontsize=8, color=theme.ink("#983c16", "#ffca89"))
     axis.set_xlim(min(groups) - 1, max(groups) + 1)
     axis.set_ylim(-0.08, 1.23)
     axis.set_yticks([0, 0.5, 1])
@@ -113,11 +114,17 @@ def draw_confidence(axis: object, source: Path, spacing: int) -> None:
     axis.set_xlabel("Configured flat RxMER (dB)")
 
 
-def render(source: Path, output: Path) -> None:
+def series_color(theme: Theme, index: int, count: int) -> object:
+    """Keep a loading's trace and legend color consistent across the two spacings."""
+    if theme is Theme.DARK:
+        return DARK_SERIES[index]
+    return plt.get_cmap("turbo")((index + 0.5) / count)
+
+
+def render(source: Path, output: Path, theme: Theme = Theme.LIGHT) -> None:
     """Draw direction-specific panels with zero observations outside the logarithmic scale."""
     series = load_series(source)
     orders = sorted({order for _, order in series})
-    colors = plt.get_cmap("turbo")
     levels = [x for points in series.values() for x, _ in points]
     figure, panels = plt.subplots(len(METRICS) + 1, 2, figsize=(14, 18))
     for column, spacing in enumerate((25, 50)):
@@ -125,7 +132,7 @@ def render(source: Path, output: Path) -> None:
         for metric, label in enumerate(METRICS):
             axis = panels[metric, column]
             for index, order in enumerate(orders):
-                draw_series(axis, metric, series[spacing, order], colors((index + 0.5) / len(orders)), order)
+                draw_series(axis, metric, series[spacing, order], series_color(theme, index, len(orders)), order)
             if column == 0:
                 axis.set_ylabel(label)
             axis.grid(alpha=0.2)
@@ -133,7 +140,7 @@ def render(source: Path, output: Path) -> None:
             if metric == 0:
                 axis.tick_params(axis="x", pad=13)
         panels[-2, column].set_xlabel("Configured flat RxMER (dB)")
-        draw_confidence(panels[-1, column], source, spacing)
+        draw_confidence(panels[-1, column], source, spacing, theme)
     panels[-1, 0].set_ylabel(f"{SELECTIONS[source.stem].order}-QAM recovery failure\n95% Wilson interval")
     figure.suptitle(TITLES[source.stem], fontsize=19, y=0.985, fontweight="bold")
     figure.legend(*panels[0, 0].get_legend_handles_labels(), ncol=6, loc="upper center", bbox_to_anchor=(0.5, 0.962), frameon=False)
@@ -149,10 +156,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--theme", choices=[item.value for item in Theme], default=Theme.LIGHT.value)
     args = parser.parse_args()
+    theme = Theme(args.theme)
     if args.output.exists():
         parser.error("Choose a new plot destination")
-    render(args.source, args.output)
+    with plt.rc_context(theme.settings()):
+        render(args.source, args.output, theme)
 
 
 if __name__ == "__main__":
