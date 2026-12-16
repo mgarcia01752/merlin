@@ -43,6 +43,8 @@ Two independent Rust engines simulate the physical layer. **Downstream OFDM** se
 
 Install the desktop workbench with the [Ubuntu DEB](docs/user/install/ubuntu-desktop.md) or [Windows MSI](docs/user/install/windows.md) from the [release assets](https://github.com/mgarcia01752/merlin/releases). For the CLI or library, see [Getting started](docs/user/getting-started.md) and the [CLI examples](examples/cli/README.md).
 
+For source builds, the checkout includes the licensed PNM decoder and its tests. Builds use locked dependencies and run independently of other project checkouts. The canonical version is in [VERSION](VERSION).
+
 Embed the same engines in PMA, PNM or engineering tools through the Rust facade or native Python distribution. Both expose separate downstream and upstream namespaces. [Rust API](docs/reference/public-api.md) · [Python API](docs/user/python/README.md) · [Paired examples](examples/api/README.md) · [Standalone upstream client](docs/user/api/third-party-upstream.md)
 
 RAVEN’s **OFDM Profile Performance** workspace takes downstream modulation-profile and RxMER captures plus optional channel estimation. It runs each selected profile through MERLIN’s Rust engine and reports FEC outcomes, BER and LDPC iterations. [RAVEN](https://github.com/PyPNMApps/raven) · [Profile Performance guide](https://github.com/PyPNMApps/raven/blob/master/docs/ui/measurements/ofdm-profile-performance/README.md)
@@ -130,14 +132,34 @@ These are finite runs with specific loading, impairment and decoder settings. Th
 
 ## Documentation
 
-Use your own AI coding tool with MERLIN’s [Agent Skills](skills/README.md). For example, ask it to adapt a [paired Rust/Python example](examples/api/README.md) to your captures and trace the BER denominator to its implementation and test. The [DOCSIS PHY topic map](skills/docsis-phy-3-1-i20/references/topic-map.md), [architecture](docs/architecture.md), [requirements](docs/requirements.md) and [acceptance checklist](docs/development/checklist.md) give it project-specific sources to check.
+| Resource | What you’ll find |
+| --- | --- |
+| [Documentation index](docs/README.md) | User guides, scientific references and development records |
+| [Examples](examples/README.md) | Runnable downstream and upstream experiments, workbench projects and measurement inputs |
+| [Rust API](docs/reference/public-api.md) and [Python API](docs/user/python/README.md) | Simulation interfaces and [paired examples](examples/api/README.md) |
+| [DOCSIS 3.1 PHY topic map](skills/docsis-phy-3-1-i20/references/topic-map.md) | Physical-layer topics mapped to specification sections |
+| [Architecture](docs/architecture.md) | Processing stages and the modules that own them |
+| [Requirements](docs/requirements.md) | Engineering requirements for each supported feature |
+| [Development checklist](docs/development/checklist.md) | Implementation status and acceptance evidence |
 
-The [documentation index](docs/README.md) and [examples index](examples/README.md) cover both directions. The checkout includes the licensed PNM decoder and its tests. Builds use locked dependencies and can run independently of other project checkouts. The canonical version is in [VERSION](VERSION).
+## AI-Assisted Engineering
 
-The signal-processing libraries and tooling use Apache-2.0. The Qt application uses
-[GPL-3.0-only](apps/qt/LICENSE). MERLIN uses Daniel Estévez’s
-[ldpc-toolbox](https://github.com/daniestevez/ldpc-toolbox) directly for Rust LDPC.
-The safe-Rust BCH implementation preserves algorithm provenance from
-[AFF3CT](https://github.com/aff3ct/aff3ct) and runs independently of its C++ binary.
-See [LICENSE](LICENSE), [NOTICE](NOTICE) and the
-[AFF3CT notice](crates/fec-codec/LICENSE-MIT).
+MERLIN’s [Agent Skills](skills/README.md) give coding assistants project-specific guidance on DOCSIS signal processing, public APIs and validation. Use them with your preferred assistant to adapt a paired Rust/Python example to your captures or design a reproducible OFDM or OFDMA experiment. When interpreting FEC results, ask the assistant to trace the reported BER to the code that counts compared bits and the test that verifies it.
+
+## Scientific Acknowledgments
+
+| Project | Contribution to MERLIN |
+| --- | --- |
+| [ldpc-toolbox](https://github.com/daniestevez/ldpc-toolbox) by Daniel Estévez | Rust LDPC encoding and decoding used directly by the FEC library. |
+| [AFF3CT](https://github.com/aff3ct/aff3ct) | BCH algorithms adapted into safe Rust. MERLIN runs the BCH codec independently of the AFF3CT C++ runtime. |
+| [RAVEN](https://github.com/PyPNMApps/raven) | PNM decoding, scientific profile models, constellation MER calculations and Qt workbench infrastructure. |
+| [PyPNM - Proactive Network Maintenance Toolkit](https://github.com/PyPNMApps/PyPNM) | QAM reference tables preserved through RAVEN. See the [original acknowledgment](crates/ofdm/resources/qam-table/NOTICE). |
+
+## License
+
+| Component | License or notice |
+| --- | --- |
+| MERLIN signal-processing libraries and tooling | [Apache-2.0](LICENSE) |
+| FEC codec, including the adapted BCH implementation | `Apache-2.0 AND MIT` · [AFF3CT BCH notice](crates/fec-codec/LICENSE-MIT) |
+| Qt desktop application | [GPL-3.0-only](apps/qt/LICENSE) |
+| Third-party components | Each retains its own license. See [NOTICE](NOTICE) for attribution and provenance. |
