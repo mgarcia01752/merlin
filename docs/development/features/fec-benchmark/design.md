@@ -67,3 +67,45 @@ Executed: `python tools/testing/fec_benchmark/run.py run --direction downstream 
 Executed: `scripts/cargo-local.sh test --release --locked -j 2 -p fec-codec -p docsis-ofdm-fec -p docsis-ofdma --test normative --test statistics --test shortening_correction --test qam_mapping --test prbs_source --test channel_power` — exit 0 — 25 tests passed in the Ubuntu 24.04 build environment, including independent parity, correction, PRBS, channel power and both native modulation test sets.
 
 Executed: `local/qa/bin/python -m unittest discover -s tools/testing -p test_fec_benchmark.py` — exit 0 — three [checkpoint tests](../../../../tools/testing/test_fec_benchmark.py) passed for altered inputs and results, failed or partial observations, exclusive publication and independent BER denominators.
+
+## Flat sweep reproduction
+
+Use the installed native 0.8.4 wheel from the [runner validation](#native-runner-validation) or build that revision using the [wheel workflow](../../build.md). Run from the checkout with Python 3.12 and Matplotlib 3.10.8. Use a fresh ignored output path. Repeat the two simulation commands to resume. The [exporter](../../../../tools/testing/fec_benchmark/summarize.py), [statistics](../../../../tools/testing/fec_benchmark/statistics_report.py) and [plotter](../../../../tools/testing/fec_benchmark/plot.py) refuse existing destinations.
+
+```bash
+set -e
+p=tools/testing/fec_benchmark
+out=docs/development/local/fec-benchmark/reproduction
+for direction in downstream upstream
+do
+  python "$p/sweep.py" --direction "$direction" --bits 14232 --seed 41 73 --output "$out/coarse-$direction"
+  python "$p/refine.py" --direction "$direction" --coarse "$out/coarse-$direction" --output "$out/fine-$direction"
+  python "$p/summarize.py" --direction "$direction" --inputs "$out/coarse-$direction" "$out/fine-$direction" --output "$out/data"
+  python "$p/statistics_report.py" "$out/data/$direction.csv" "$out/data/$direction-summary.csv"
+  MPLBACKEND=Agg python "$p/plot.py" "$out/data/$direction.csv" "$out/data/$direction.png"
+done
+```
+
+### Confidence and reading the plots
+
+The survey uses 14 configured levels per loading and spacing. Round the gross Shannon reference plus offsets from −4 through +8 and +12 dB to quarter dB. Two independent noise seeds probe each level with 14,232 meaningful bits. For every grid, [refinement](../../../../tools/testing/fec_benchmark/refine.py) uses the highest observed level with an uncorrectable word and offsets of −0.5, 0, +0.5 and +1 dB. Add half a dB above the last correction when available and distinct. Run eight fresh seeds with 28,464 bits at each refinement level.
+
+Each acquired coarse run must exercise at least one word and each refinement at least two. A missed acquisition counts as a recovery failure with no BER measurement. The target is to bracket a failure and a successful decode on every grid. Stop after these fixed budgets even when zero errors occur. At roughly a second per trial, this resolves large changes near the transition while keeping the inventory reproducible. It cannot certify rare-event rates. For zero failed runs the one-sided 95% upper bound is 77.64% for two runs and 31.23% for eight. Use the summary CSV for per-budget run counts, Wilson intervals, one-sided limits, actual BER denominators and nearest-rank iteration quantiles. Reused seeds across levels support paired comparisons, never additional replicates at one level.
+
+At each configured level the upper panels pool measured counts across both budgets, weight iterations by completed decisions and show the arithmetic mean of per-run observed MER in dB. Colored ticks beneath the log scale show zero observed errors. The bottom panels isolate coarse payload recovery, counting incomplete comparisons or any erroneous bit as failure. The vertical marks identify the [fixed regression inputs](../../../../tools/testing/fec_benchmark/selection.py). The reports expose no independent full-run pre-FEC source-bit comparison. The graphs therefore show post-FEC BER only.
+
+## Downstream flat characterization
+
+[FEC-BENCH-C](../../checklist.md#task-fec-bench-c) · [Trials](data/v1/downstream.csv) · [Statistics](data/v1/downstream-summary.csv) · [Native configurations](data/v1/downstream.json)
+
+![Profile 0 BER, corrected and failed word rates, LDPC iterations, observed MER and recovery intervals at both spacings](data/v1/downstream.png)
+
+At 25 kHz, 256-QAM and noise seed 41, moving from 22 to 24 dB reduced errors from 554 to zero in 14,232 compared bits. The failed word reached 50 iterations. The corrected word took six. At 36 dB the clean word needed no iterations. These three observed MERs were 22.049, 24.049 and 36.049 dB with supplied-channel compensation.
+
+The 1,360 trials cover ten orders from 16 through 16384-QAM and both spacings. The receiver compared 30,342,624 bits across 1,339 acquired runs. **21 PLC acquisition failures** had no comparison. Of 2,132 words, 389 were clean, 822 corrected and 921 uncorrectable. All 921 failed both LDPC and BCH. Each grid showed correction and failure. Measured MER minus input ranged from −0.133 to +0.069 dB. Total recorded trial time was 796.43 seconds, excluding setup and repeats.
+
+Executed: `python tools/testing/fec_benchmark/sweep.py --direction downstream --bits 14232 --seed 41 73 --output docs/development/local/fec-benchmark/verified-downstream` — exit 0 — verified 560 coarse points. Repeated 224 early trials to keep one driver identity. All discrete fields agreed. Six measured MER values differed by less than 1e-10 dB across runtimes.
+
+Executed: `python tools/testing/fec_benchmark/refine.py --direction downstream --coarse docs/development/local/fec-benchmark/current-downstream --output docs/development/local/fec-benchmark/fine-downstream` — exit 0 — verified 800 refined points, 40 native plans, per-point counts and inspected the generated figure. The original coarse inventory and confirmed repeats selected identical regions.
+
+Executed: `local/qa/bin/python tools/validation/sw_qa.py focused` — exit 0 — eight checks passed including 21 tooling tests, counter, uncertainty and quantile controls, Ruff, mypy and Pylint.

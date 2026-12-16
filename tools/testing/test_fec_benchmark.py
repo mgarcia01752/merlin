@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 from fec_benchmark.checkpoints import Counts, identity, load_checkpoint, publish, verify_counts
+from fec_benchmark.statistics_report import aggregate
 
 
 class CheckpointTests(unittest.TestCase):
@@ -61,3 +62,32 @@ class CheckpointTests(unittest.TestCase):
         counts["total_cw"] = 2
         with self.assertRaisesRegex(ValueError, "categories"):
             verify_counts(counts, 4)
+
+
+class SamplingTests(unittest.TestCase):
+    """Keep correlated bits, codewords and independent run outcomes distinct."""
+
+    def test_zero_bounds_and_missing_acquisition(self) -> None:
+        """Zero observations cannot imply impossible failure, and missing BER is not zero."""
+        good = {"seed": "1", "requested_bits": "7", "compared_bits": "7", "bit_errors": "0",
+                "clean_cw": "1", "ccw": "0", "ufec": "0", "total_cw": "1",
+                "iterations": "0=1", "ldpc_failures": "0"}
+        failed = dict(good, seed="2", compared_bits="0", clean_cw="0", total_cw="0", iterations="")
+        self.assertAlmostEqual(aggregate([good])["zero_failure_upper"], 0.95)
+        self.assertIsNone(aggregate([failed])["ber"])
+        mixed = aggregate([good, failed])
+        self.assertEqual((mixed["failed_runs"], mixed["no_comparison"], mixed["ber"]), (1, 1, 0.0))
+        self.assertAlmostEqual(mixed["wilson_low"], 0.0945312, places=6)
+        with self.assertRaisesRegex(ValueError, "Repeated"):
+            aggregate([good, good])
+
+    def test_pooled_denominators_and_iteration_quantiles(self) -> None:
+        """Count words by histogram multiplicity and pool errors over actual compared bits."""
+        row = {"seed": "1", "requested_bits": "15", "compared_bits": "15", "bit_errors": "0",
+               "clean_cw": "9", "ccw": "1", "ufec": "0", "total_cw": "10",
+               "iterations": "0=9 50=1", "ldpc_failures": "0"}
+        summary = aggregate([row, dict(row, seed="2", compared_bits="5", bit_errors="1")])
+        self.assertEqual(summary["ber"], 0.05)
+        self.assertEqual((summary["median"], summary["p95"], summary["mean"]), (0, 50, 5))
+        with self.assertRaisesRegex(ValueError, "Histogram"):
+            aggregate([dict(row, iterations="0=1")])

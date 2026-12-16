@@ -1,0 +1,2935 @@
+{
+  "builds": {
+    "d2c33141b78f9693c56a133769406073e694c4735f914b505db700bfed76555c": {
+      "adapters_sha256": "e18a66ddf9ad92283aeebfd718eba4ec712fd664409cbe53ba6ca939ea368477",
+      "checks_sha256": "d01f3aff6972966a0d869889c527d27fe786555f432b6ed220205c593f20f290",
+      "distribution": "0.8.4",
+      "driver_sha256": "87a15a1208c5290c66ef731f475a20adb3ed69cf42c9d28e66a568a2dba784ed",
+      "engine_sha256": "e128843d4429bae27af35374ff2758b47a902e4e14fafe34b4a553433317872e"
+    }
+  },
+  "configurations": {
+    "09a1a358d13eeb301d255605c9378b181714871159804b25b626147fcc5daa71": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 7600,
+        "data_bits_per_useful_symbol": 67752,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 7528,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 16,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 1693800000
+      },
+      "grid": {
+        "first_subcarrier_index": 296,
+        "sample_count": 7600,
+        "spacing_hz": 25000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        9
+      ],
+      "loading_digest": "841a589db0bec7f296daf1c4331cd73ee8514b8717ca0634f429774a446619c2",
+      "plan": {
+        "capacity_bits": 28464,
+        "codewords": 2,
+        "coding_padding_bits": 0,
+        "duration_ns": 42500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 1,
+        "transport_padding_bits": 0
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "25000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "0b9f47efa36df9ba673a68df0e4a0a678ef7b2976edba7ac861c32b2d882548c": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 3800,
+        "data_bits_per_useful_symbol": 48568,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 3736,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 8,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 2428400000
+      },
+      "grid": {
+        "first_subcarrier_index": 148,
+        "sample_count": 3800,
+        "spacing_hz": 50000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        13
+      ],
+      "loading_digest": "4839e8c74b5f89431c9a406475f0fdea36578738346f663b79cee29c49bd2e45",
+      "plan": {
+        "capacity_bits": 14232,
+        "codewords": 1,
+        "coding_padding_bits": 0,
+        "duration_ns": 22500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 1,
+        "transport_padding_bits": 11
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "50000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "13dc20d54f375f2f8344c8cdba322399d3124860ea06ae3917e0fe9f7e5006fb": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 3800,
+        "data_bits_per_useful_symbol": 14944,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 3736,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 8,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 747200000
+      },
+      "grid": {
+        "first_subcarrier_index": 148,
+        "sample_count": 3800,
+        "spacing_hz": 50000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        4
+      ],
+      "loading_digest": "ed52f398d97134b5c9d570f616a956926e30fc982f195f3cc5a4584d9746a3b3",
+      "plan": {
+        "capacity_bits": 28464,
+        "codewords": 2,
+        "coding_padding_bits": 0,
+        "duration_ns": 67500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 3,
+        "transport_padding_bits": 0
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "50000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "1930f36b3356a9b8ac30bfee8c59be5abb6d6456c814f5633bd798e8efb911cb": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 7600,
+        "data_bits_per_useful_symbol": 67752,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 7528,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 16,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 1693800000
+      },
+      "grid": {
+        "first_subcarrier_index": 296,
+        "sample_count": 7600,
+        "spacing_hz": 25000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        9
+      ],
+      "loading_digest": "841a589db0bec7f296daf1c4331cd73ee8514b8717ca0634f429774a446619c2",
+      "plan": {
+        "capacity_bits": 14232,
+        "codewords": 1,
+        "coding_padding_bits": 0,
+        "duration_ns": 42500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 1,
+        "transport_padding_bits": 0
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "25000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "1cc5f7cf88d8205c2c6eece776a820b80dcf48cb60c1fd5babda03b3a0593d49": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 3800,
+        "data_bits_per_useful_symbol": 22416,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 3736,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 8,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 1120800000
+      },
+      "grid": {
+        "first_subcarrier_index": 148,
+        "sample_count": 3800,
+        "spacing_hz": 50000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        6
+      ],
+      "loading_digest": "c1c059967feaba140fe83e6464c4a753f920d7e93847f0a252fced8ceec9d1d2",
+      "plan": {
+        "capacity_bits": 14232,
+        "codewords": 1,
+        "coding_padding_bits": 0,
+        "duration_ns": 22500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 1,
+        "transport_padding_bits": 0
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "50000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "24a7a01cc141cf796fff5616437a868f2e64e775ece1c96d6388bb13c2e7f122": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 7600,
+        "data_bits_per_useful_symbol": 97864,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 7528,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 16,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 2446600000
+      },
+      "grid": {
+        "first_subcarrier_index": 296,
+        "sample_count": 7600,
+        "spacing_hz": 25000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        13
+      ],
+      "loading_digest": "423eb41f613b47f45f74f47ab24e86e8840fab27506cfdba6bfb5723b831bb49",
+      "plan": {
+        "capacity_bits": 14232,
+        "codewords": 1,
+        "coding_padding_bits": 0,
+        "duration_ns": 42500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 1,
+        "transport_padding_bits": 11
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "25000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "31d9a5f657a47ad8120c7e14bb6cef3bf413d11c9a629b8eeb62634ee054d018": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 3800,
+        "data_bits_per_useful_symbol": 33624,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 3736,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 8,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 1681200000
+      },
+      "grid": {
+        "first_subcarrier_index": 148,
+        "sample_count": 3800,
+        "spacing_hz": 50000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        9
+      ],
+      "loading_digest": "711172cab5e6691b1db78c10c6482105a15434f43c1dd94cf613b0793006fb37",
+      "plan": {
+        "capacity_bits": 28464,
+        "codewords": 2,
+        "coding_padding_bits": 0,
+        "duration_ns": 22500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 1,
+        "transport_padding_bits": 0
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "50000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "330e136cca17f1d879706bdeb79a34402ee27560ae3b03a7924c4701944d3044": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 7600,
+        "data_bits_per_useful_symbol": 105392,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 7528,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 16,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 2634800000
+      },
+      "grid": {
+        "first_subcarrier_index": 296,
+        "sample_count": 7600,
+        "spacing_hz": 25000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        14
+      ],
+      "loading_digest": "5569e8ca81b99e5229054227de9424cfaac851c7c10d3aee41180c972a62759e",
+      "plan": {
+        "capacity_bits": 14232,
+        "codewords": 1,
+        "coding_padding_bits": 0,
+        "duration_ns": 42500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 1,
+        "transport_padding_bits": 12
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "25000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "352aa0440eed974315a18b1d055f8def3c4ed4e3523a556e3508534431c777ec": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 3800,
+        "data_bits_per_useful_symbol": 29888,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 3736,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 8,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 1494400000
+      },
+      "grid": {
+        "first_subcarrier_index": 148,
+        "sample_count": 3800,
+        "spacing_hz": 50000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        8
+      ],
+      "loading_digest": "2d0271e40aa74a1d426179caf54cdc22eba04219d0c2913d25606de112eb2579",
+      "plan": {
+        "capacity_bits": 28464,
+        "codewords": 2,
+        "coding_padding_bits": 0,
+        "duration_ns": 45000,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 2,
+        "transport_padding_bits": 0
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "50000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "391c5e3c23c21e13b12ba95f1e4867b312826d502995db7dd7e08ba184858836": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 3800,
+        "data_bits_per_useful_symbol": 37360,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 3736,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 8,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 1868000000
+      },
+      "grid": {
+        "first_subcarrier_index": 148,
+        "sample_count": 3800,
+        "spacing_hz": 50000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        10
+      ],
+      "loading_digest": "d698a65a995a842e89eba0a29c460c8796e467625a0cbe4649bf88ff0d9e0bb7",
+      "plan": {
+        "capacity_bits": 28464,
+        "codewords": 2,
+        "coding_padding_bits": 0,
+        "duration_ns": 22500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 1,
+        "transport_padding_bits": 0
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "50000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "3a6078de4cbbaa96176e5f6291a738b4a32bce844628c1531a5b3a85b9ea9397": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 3800,
+        "data_bits_per_useful_symbol": 44832,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 3736,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 8,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 2241600000
+      },
+      "grid": {
+        "first_subcarrier_index": 148,
+        "sample_count": 3800,
+        "spacing_hz": 50000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        12
+      ],
+      "loading_digest": "de5913809be89276df421aba8ce6f31404becfe8a9dd2c6eca9e8a7e8f1e4475",
+      "plan": {
+        "capacity_bits": 28464,
+        "codewords": 2,
+        "coding_padding_bits": 0,
+        "duration_ns": 22500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 1,
+        "transport_padding_bits": 0
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "50000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "3eb3cf9183737ada1df27f3ef163ce39827cd5ebce49a9032763b64341d9b781": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 7600,
+        "data_bits_per_useful_symbol": 82808,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 7528,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 16,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 2070200000
+      },
+      "grid": {
+        "first_subcarrier_index": 296,
+        "sample_count": 7600,
+        "spacing_hz": 25000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        11
+      ],
+      "loading_digest": "10036b0b210b691a6218b2795088643dd763129db7246bd4872fc18523a6fe9d",
+      "plan": {
+        "capacity_bits": 14232,
+        "codewords": 1,
+        "coding_padding_bits": 0,
+        "duration_ns": 42500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 1,
+        "transport_padding_bits": 3
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "25000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "4688262f7d34525ff10f80cc909e60548572064c65ea33aedeb3c9c431dc5539": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 3800,
+        "data_bits_per_useful_symbol": 29888,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 3736,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 8,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 1494400000
+      },
+      "grid": {
+        "first_subcarrier_index": 148,
+        "sample_count": 3800,
+        "spacing_hz": 50000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        8
+      ],
+      "loading_digest": "2d0271e40aa74a1d426179caf54cdc22eba04219d0c2913d25606de112eb2579",
+      "plan": {
+        "capacity_bits": 14232,
+        "codewords": 1,
+        "coding_padding_bits": 0,
+        "duration_ns": 22500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 1,
+        "transport_padding_bits": 0
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "50000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "48770c08c5bdb574354a6b4d480f1b4cc8e5939030c195674ae81519f795b1d6": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 3800,
+        "data_bits_per_useful_symbol": 41096,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 3736,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 8,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 2054800000
+      },
+      "grid": {
+        "first_subcarrier_index": 148,
+        "sample_count": 3800,
+        "spacing_hz": 50000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        11
+      ],
+      "loading_digest": "9cc2192c69ea192b6860a3026ec68f849f599614b608388e24ddc413fff4a9d8",
+      "plan": {
+        "capacity_bits": 14232,
+        "codewords": 1,
+        "coding_padding_bits": 0,
+        "duration_ns": 22500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 1,
+        "transport_padding_bits": 3
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "50000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "49c74d3c03182aaaf1c5ac0e30e1b8f7d47e852139a5ecb25710b87bb9ce4127": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 7600,
+        "data_bits_per_useful_symbol": 75280,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 7528,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 16,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 1882000000
+      },
+      "grid": {
+        "first_subcarrier_index": 296,
+        "sample_count": 7600,
+        "spacing_hz": 25000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        10
+      ],
+      "loading_digest": "cdf79b4281bc4b23e636067c4e45170ca53b012a3678efc7c0fe8084805de433",
+      "plan": {
+        "capacity_bits": 14232,
+        "codewords": 1,
+        "coding_padding_bits": 0,
+        "duration_ns": 42500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 1,
+        "transport_padding_bits": 0
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "25000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "4a45a0718c76654874a9a55c1c1b137c122eeb56bd042a1a0950b83ed2c8cf72": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 3800,
+        "data_bits_per_useful_symbol": 37360,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 3736,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 8,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 1868000000
+      },
+      "grid": {
+        "first_subcarrier_index": 148,
+        "sample_count": 3800,
+        "spacing_hz": 50000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        10
+      ],
+      "loading_digest": "d698a65a995a842e89eba0a29c460c8796e467625a0cbe4649bf88ff0d9e0bb7",
+      "plan": {
+        "capacity_bits": 14232,
+        "codewords": 1,
+        "coding_padding_bits": 0,
+        "duration_ns": 22500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 1,
+        "transport_padding_bits": 0
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "50000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "4e5df474d44eb0e2914da444c189ca92f640e1b431f49f5e4257f1a678e9d984": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 3800,
+        "data_bits_per_useful_symbol": 26152,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 3736,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 8,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 1307600000
+      },
+      "grid": {
+        "first_subcarrier_index": 148,
+        "sample_count": 3800,
+        "spacing_hz": 50000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        7
+      ],
+      "loading_digest": "2e699cccb2c946adae04d5540273fcebd49db1098af638c1269c65eb4cd4245c",
+      "plan": {
+        "capacity_bits": 14232,
+        "codewords": 1,
+        "coding_padding_bits": 0,
+        "duration_ns": 22500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 1,
+        "transport_padding_bits": 5
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "50000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "5211975736139c60b47bbf40db5c821893b770229b8f41adab3e90d4b8bfcae9": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 7600,
+        "data_bits_per_useful_symbol": 105392,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 7528,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 16,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 2634800000
+      },
+      "grid": {
+        "first_subcarrier_index": 296,
+        "sample_count": 7600,
+        "spacing_hz": 25000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        14
+      ],
+      "loading_digest": "5569e8ca81b99e5229054227de9424cfaac851c7c10d3aee41180c972a62759e",
+      "plan": {
+        "capacity_bits": 28464,
+        "codewords": 2,
+        "coding_padding_bits": 0,
+        "duration_ns": 42500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 1,
+        "transport_padding_bits": 24
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "25000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "574928ffba822c67b015fc7b4e90c0b44a17be599cf27fe4fde26771052834fc": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 7600,
+        "data_bits_per_useful_symbol": 52696,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 7528,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 16,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 1317400000
+      },
+      "grid": {
+        "first_subcarrier_index": 296,
+        "sample_count": 7600,
+        "spacing_hz": 25000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        7
+      ],
+      "loading_digest": "bee7d7662869dba5a496e746fcab38543b86cad0ef95bccfdfdad8799e4b9401",
+      "plan": {
+        "capacity_bits": 28464,
+        "codewords": 2,
+        "coding_padding_bits": 0,
+        "duration_ns": 42500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 1,
+        "transport_padding_bits": 10
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "25000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "635ea386f6ce18f7e9b5479bcdf7b3db3c6e07bed447df6230cf5505966e54fc": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 7600,
+        "data_bits_per_useful_symbol": 52696,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 7528,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 16,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 1317400000
+      },
+      "grid": {
+        "first_subcarrier_index": 296,
+        "sample_count": 7600,
+        "spacing_hz": 25000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        7
+      ],
+      "loading_digest": "bee7d7662869dba5a496e746fcab38543b86cad0ef95bccfdfdad8799e4b9401",
+      "plan": {
+        "capacity_bits": 14232,
+        "codewords": 1,
+        "coding_padding_bits": 0,
+        "duration_ns": 42500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 1,
+        "transport_padding_bits": 5
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "25000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "691dc1ffb54855611755da5d00cfe5ab46b7fb102fcf9be997888e9686eccf6c": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 3800,
+        "data_bits_per_useful_symbol": 52304,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 3736,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 8,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 2615200000
+      },
+      "grid": {
+        "first_subcarrier_index": 148,
+        "sample_count": 3800,
+        "spacing_hz": 50000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        14
+      ],
+      "loading_digest": "73fd2a01ac661f7261492dad63bad6281c1fc07869e234c0b6e1da32d1930012",
+      "plan": {
+        "capacity_bits": 28464,
+        "codewords": 2,
+        "coding_padding_bits": 0,
+        "duration_ns": 22500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 1,
+        "transport_padding_bits": 24
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "50000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "6d28358a43a422a6c37298e17523705842cb7ead9057fe6e382e70d3c519981f": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 3800,
+        "data_bits_per_useful_symbol": 26152,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 3736,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 8,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 1307600000
+      },
+      "grid": {
+        "first_subcarrier_index": 148,
+        "sample_count": 3800,
+        "spacing_hz": 50000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        7
+      ],
+      "loading_digest": "2e699cccb2c946adae04d5540273fcebd49db1098af638c1269c65eb4cd4245c",
+      "plan": {
+        "capacity_bits": 28464,
+        "codewords": 2,
+        "coding_padding_bits": 0,
+        "duration_ns": 45000,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 2,
+        "transport_padding_bits": 10
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "50000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "75587a669a3d1d7ddfb1b7f896403616c8756eb7ec19f185f44b381126f39ced": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 3800,
+        "data_bits_per_useful_symbol": 33624,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 3736,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 8,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 1681200000
+      },
+      "grid": {
+        "first_subcarrier_index": 148,
+        "sample_count": 3800,
+        "spacing_hz": 50000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        9
+      ],
+      "loading_digest": "711172cab5e6691b1db78c10c6482105a15434f43c1dd94cf613b0793006fb37",
+      "plan": {
+        "capacity_bits": 14232,
+        "codewords": 1,
+        "coding_padding_bits": 0,
+        "duration_ns": 22500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 1,
+        "transport_padding_bits": 0
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "50000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "86f9b92e80deb6af6b3ce5833e2a45db5d3b35fa9d3ebb44070793b1c312f068": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 7600,
+        "data_bits_per_useful_symbol": 60224,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 7528,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 16,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 1505600000
+      },
+      "grid": {
+        "first_subcarrier_index": 296,
+        "sample_count": 7600,
+        "spacing_hz": 25000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        8
+      ],
+      "loading_digest": "ab4426a2e2f41180ab6963f50b6471415be9d0e95ef0b3cb68fbb7689008b2b9",
+      "plan": {
+        "capacity_bits": 28464,
+        "codewords": 2,
+        "coding_padding_bits": 0,
+        "duration_ns": 42500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 1,
+        "transport_padding_bits": 0
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "25000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "887f84a5c26a9ffe5b5da1cbe08ab1f59f75767e14d6d17872520dd79ea9e10a": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 7600,
+        "data_bits_per_useful_symbol": 97864,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 7528,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 16,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 2446600000
+      },
+      "grid": {
+        "first_subcarrier_index": 296,
+        "sample_count": 7600,
+        "spacing_hz": 25000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        13
+      ],
+      "loading_digest": "423eb41f613b47f45f74f47ab24e86e8840fab27506cfdba6bfb5723b831bb49",
+      "plan": {
+        "capacity_bits": 28464,
+        "codewords": 2,
+        "coding_padding_bits": 0,
+        "duration_ns": 42500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 1,
+        "transport_padding_bits": 22
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "25000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "932435ec7f03d3108b16c0e0a3354c5260c584123de1c3b681b95d82a010bcff": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 7600,
+        "data_bits_per_useful_symbol": 45168,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 7528,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 16,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 1129200000
+      },
+      "grid": {
+        "first_subcarrier_index": 296,
+        "sample_count": 7600,
+        "spacing_hz": 25000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        6
+      ],
+      "loading_digest": "cd4c65e1e8d22e4354e28139d4f9b26244e98f1516dc73115d72e8c9fba4f6f8",
+      "plan": {
+        "capacity_bits": 14232,
+        "codewords": 1,
+        "coding_padding_bits": 0,
+        "duration_ns": 42500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 1,
+        "transport_padding_bits": 0
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "25000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "a3b35e3e1f27ed829644e1cc303ad1dd3fce7f8ca323490c421e52bb19d1774e": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 3800,
+        "data_bits_per_useful_symbol": 48568,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 3736,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 8,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 2428400000
+      },
+      "grid": {
+        "first_subcarrier_index": 148,
+        "sample_count": 3800,
+        "spacing_hz": 50000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        13
+      ],
+      "loading_digest": "4839e8c74b5f89431c9a406475f0fdea36578738346f663b79cee29c49bd2e45",
+      "plan": {
+        "capacity_bits": 28464,
+        "codewords": 2,
+        "coding_padding_bits": 0,
+        "duration_ns": 22500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 1,
+        "transport_padding_bits": 22
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "50000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "aa5c23a06607695f0a266892d8ff99551d82fc57b8b019dfabab331becb3947e": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 7600,
+        "data_bits_per_useful_symbol": 82808,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 7528,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 16,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 2070200000
+      },
+      "grid": {
+        "first_subcarrier_index": 296,
+        "sample_count": 7600,
+        "spacing_hz": 25000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        11
+      ],
+      "loading_digest": "10036b0b210b691a6218b2795088643dd763129db7246bd4872fc18523a6fe9d",
+      "plan": {
+        "capacity_bits": 28464,
+        "codewords": 2,
+        "coding_padding_bits": 0,
+        "duration_ns": 42500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 1,
+        "transport_padding_bits": 6
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "25000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "b1b280cafdc3f951b997c3320b8f860f1a7bd4043ea6d977c75d647d3e767a4f": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 3800,
+        "data_bits_per_useful_symbol": 52304,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 3736,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 8,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 2615200000
+      },
+      "grid": {
+        "first_subcarrier_index": 148,
+        "sample_count": 3800,
+        "spacing_hz": 50000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        14
+      ],
+      "loading_digest": "73fd2a01ac661f7261492dad63bad6281c1fc07869e234c0b6e1da32d1930012",
+      "plan": {
+        "capacity_bits": 14232,
+        "codewords": 1,
+        "coding_padding_bits": 0,
+        "duration_ns": 22500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 1,
+        "transport_padding_bits": 12
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "50000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "c5c7f5c77b2433d87f1e442c1cae1f48e61888990197d08b43cb96e8887322c4": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 7600,
+        "data_bits_per_useful_symbol": 30112,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 7528,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 16,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 752800000
+      },
+      "grid": {
+        "first_subcarrier_index": 296,
+        "sample_count": 7600,
+        "spacing_hz": 25000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        4
+      ],
+      "loading_digest": "8a62fc9041b2b19afbf57c518dab1d6e2b0de8e8b5b34e14fda03063407a2c49",
+      "plan": {
+        "capacity_bits": 28464,
+        "codewords": 2,
+        "coding_padding_bits": 0,
+        "duration_ns": 85000,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 2,
+        "transport_padding_bits": 0
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "25000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "c6b9e1d2159329a66875a1d3ee00757ce800e04153a189d9478e527e6f1b2d2a": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 3800,
+        "data_bits_per_useful_symbol": 41096,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 3736,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 8,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 2054800000
+      },
+      "grid": {
+        "first_subcarrier_index": 148,
+        "sample_count": 3800,
+        "spacing_hz": 50000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        11
+      ],
+      "loading_digest": "9cc2192c69ea192b6860a3026ec68f849f599614b608388e24ddc413fff4a9d8",
+      "plan": {
+        "capacity_bits": 28464,
+        "codewords": 2,
+        "coding_padding_bits": 0,
+        "duration_ns": 22500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 1,
+        "transport_padding_bits": 6
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "50000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "c8612a7dfa46c2989b6ab57e8643d3207edea471e9c9e542677e438cb972b88b": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 3800,
+        "data_bits_per_useful_symbol": 22416,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 3736,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 8,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 1120800000
+      },
+      "grid": {
+        "first_subcarrier_index": 148,
+        "sample_count": 3800,
+        "spacing_hz": 50000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        6
+      ],
+      "loading_digest": "c1c059967feaba140fe83e6464c4a753f920d7e93847f0a252fced8ceec9d1d2",
+      "plan": {
+        "capacity_bits": 28464,
+        "codewords": 2,
+        "coding_padding_bits": 0,
+        "duration_ns": 45000,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 2,
+        "transport_padding_bits": 0
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "50000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "ce0f8a180e692df7408fec87175e428fe578fa57cda94153541101fb32b6c834": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 7600,
+        "data_bits_per_useful_symbol": 45168,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 7528,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 16,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 1129200000
+      },
+      "grid": {
+        "first_subcarrier_index": 296,
+        "sample_count": 7600,
+        "spacing_hz": 25000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        6
+      ],
+      "loading_digest": "cd4c65e1e8d22e4354e28139d4f9b26244e98f1516dc73115d72e8c9fba4f6f8",
+      "plan": {
+        "capacity_bits": 28464,
+        "codewords": 2,
+        "coding_padding_bits": 0,
+        "duration_ns": 42500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 1,
+        "transport_padding_bits": 0
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "25000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "d0789054cc7ae37c827118640aa4dbd480944c6d0c69e07af781b5325b311ffe": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 7600,
+        "data_bits_per_useful_symbol": 90336,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 7528,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 16,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 2258400000
+      },
+      "grid": {
+        "first_subcarrier_index": 296,
+        "sample_count": 7600,
+        "spacing_hz": 25000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        12
+      ],
+      "loading_digest": "6cfacc58e10761499b66d807649983b5e79e2723b3c9e71117abacd99d30f886",
+      "plan": {
+        "capacity_bits": 14232,
+        "codewords": 1,
+        "coding_padding_bits": 0,
+        "duration_ns": 42500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 1,
+        "transport_padding_bits": 0
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "25000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "d158374c8157395a476ecdf1aa8f3f681041e53c06a8e24d33a3e8e5ffe9718d": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 7600,
+        "data_bits_per_useful_symbol": 90336,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 7528,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 16,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 2258400000
+      },
+      "grid": {
+        "first_subcarrier_index": 296,
+        "sample_count": 7600,
+        "spacing_hz": 25000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        12
+      ],
+      "loading_digest": "6cfacc58e10761499b66d807649983b5e79e2723b3c9e71117abacd99d30f886",
+      "plan": {
+        "capacity_bits": 28464,
+        "codewords": 2,
+        "coding_padding_bits": 0,
+        "duration_ns": 42500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 1,
+        "transport_padding_bits": 0
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "25000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "d52a71d8cf2fca41f1d294e6e20472de069911bea44f5f134f6cb612e77e0337": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 3800,
+        "data_bits_per_useful_symbol": 44832,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 3736,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 8,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 2241600000
+      },
+      "grid": {
+        "first_subcarrier_index": 148,
+        "sample_count": 3800,
+        "spacing_hz": 50000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        12
+      ],
+      "loading_digest": "de5913809be89276df421aba8ce6f31404becfe8a9dd2c6eca9e8a7e8f1e4475",
+      "plan": {
+        "capacity_bits": 14232,
+        "codewords": 1,
+        "coding_padding_bits": 0,
+        "duration_ns": 22500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 1,
+        "transport_padding_bits": 0
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "50000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "d603da3220166a01c388e1b5415742b69cb63d93075837d8fedf90ee3e22e703": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 7600,
+        "data_bits_per_useful_symbol": 60224,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 7528,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 16,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 1505600000
+      },
+      "grid": {
+        "first_subcarrier_index": 296,
+        "sample_count": 7600,
+        "spacing_hz": 25000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        8
+      ],
+      "loading_digest": "ab4426a2e2f41180ab6963f50b6471415be9d0e95ef0b3cb68fbb7689008b2b9",
+      "plan": {
+        "capacity_bits": 14232,
+        "codewords": 1,
+        "coding_padding_bits": 0,
+        "duration_ns": 42500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 1,
+        "transport_padding_bits": 0
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "25000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "df620fbde045fad80a7930399b27eebd92c05be548624a79228c721c1094b71c": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 7600,
+        "data_bits_per_useful_symbol": 75280,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 7528,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 16,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 1882000000
+      },
+      "grid": {
+        "first_subcarrier_index": 296,
+        "sample_count": 7600,
+        "spacing_hz": 25000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        10
+      ],
+      "loading_digest": "cdf79b4281bc4b23e636067c4e45170ca53b012a3678efc7c0fe8084805de433",
+      "plan": {
+        "capacity_bits": 28464,
+        "codewords": 2,
+        "coding_padding_bits": 0,
+        "duration_ns": 42500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 28464
+        },
+        "symbols": 1,
+        "transport_padding_bits": 0
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "25000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "ebf24f5c7026832aabc5e0dead51b56d8e5d2e639a4086bdcbe0c5576927149d": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 7600,
+        "data_bits_per_useful_symbol": 30112,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 7528,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 16,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 752800000
+      },
+      "grid": {
+        "first_subcarrier_index": 296,
+        "sample_count": 7600,
+        "spacing_hz": 25000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        4
+      ],
+      "loading_digest": "8a62fc9041b2b19afbf57c518dab1d6e2b0de8e8b5b34e14fda03063407a2c49",
+      "plan": {
+        "capacity_bits": 14232,
+        "codewords": 1,
+        "coding_padding_bits": 0,
+        "duration_ns": 42500,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 1,
+        "transport_padding_bits": 0
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "25000",
+        "time_interleaver_depth": 16
+      }
+    },
+    "f9e03d104b70cdbb4461f34dc9a472682e763cfeb3a01e6dc7f1bbf96f018ac4": {
+      "allocation": {
+        "capacity_complete": true,
+        "capture_time": 1,
+        "carrier_count": 3800,
+        "data_bits_per_useful_symbol": 14944,
+        "origin": "Captured",
+        "profile_id": 0,
+        "role_counts": [
+          {
+            "count": 3736,
+            "kind": "data"
+          },
+          {
+            "count": 56,
+            "kind": "continuous_pilot"
+          },
+          {
+            "count": 8,
+            "kind": "plc"
+          },
+          {
+            "count": 0,
+            "kind": "exclusion"
+          },
+          {
+            "count": 0,
+            "kind": "zero_bit_loaded"
+          },
+          {
+            "count": 0,
+            "kind": "reserved"
+          },
+          {
+            "count": 0,
+            "kind": "unknown"
+          }
+        ],
+        "uncoded_data_capacity_bps": 747200000
+      },
+      "grid": {
+        "first_subcarrier_index": 148,
+        "sample_count": 3800,
+        "spacing_hz": 50000,
+        "zero_frequency_hz": 400000000
+      },
+      "loading": [
+        4
+      ],
+      "loading_digest": "ed52f398d97134b5c9d570f616a956926e30fc982f195f3cc5a4584d9746a3b3",
+      "plan": {
+        "capacity_bits": 14232,
+        "codewords": 1,
+        "coding_padding_bits": 0,
+        "duration_ns": 45000,
+        "frames": null,
+        "grants": null,
+        "policy": {
+          "mode": "payload",
+          "requested_bits": 14232
+        },
+        "symbols": 2,
+        "transport_padding_bits": 0
+      },
+      "receiver": "supplied_channel",
+      "transmission": {
+        "cyclic_prefix_samples": 512,
+        "occupied_bandwidth_hz": 192000000,
+        "roll_off_samples": 128,
+        "subcarrier_spacing": "50000",
+        "time_interleaver_depth": 16
+      }
+    }
+  },
+  "direction": "downstream",
+  "templates": {}
+}

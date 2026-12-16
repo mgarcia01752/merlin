@@ -5057,13 +5057,14 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [Native runner validation](features/fec-benchmark/design.md#native-runner-validation).
 
 <a id="task-fec-bench-c"></a>
-- [ ] **FEC-BENCH-C** Downstream flat RxMER characterization.
+- [x] **FEC-BENCH-C** Downstream flat RxMER characterization.
   Requirements: [REQ-FEC-BENCH-01](../requirements.md#req-fec-bench-01).
   Architecture: [Scientific benchmark](../architecture.md#scientific-fec-impairment-benchmark).
   Dependencies: [FEC-BENCH-B](#task-fec-bench-b).
   Implementation: [Methodology and production owners](features/fec-benchmark/design.md#reuse-and-measurement-ownership).
   Tests: [Sampling and evidence](features/fec-benchmark/design.md#sampling-and-evidence).
   Acceptance: Run 25 and 50 kHz for every executable uniform loading, refine the measured waterfall and publish counted BCH/LDPC and BER results.
+  Evidence: [Downstream flat characterization](features/fec-benchmark/design.md#downstream-flat-characterization).
 
 <a id="task-fec-bench-d"></a>
 - [ ] **FEC-BENCH-D** Upstream flat RxMER characterization.
