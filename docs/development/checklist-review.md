@@ -169,6 +169,8 @@ The [simplified OFDMA validation](features/simplified-ofdma/validation.md) recor
 | [B](checklist.md#task-rxmer-overlay-b) · [C](checklist.md#task-rxmer-overlay-c) · [D](checklist.md#task-rxmer-overlay-d) · [E](checklist.md#task-rxmer-overlay-e) | Accepted locally through the [scientific, persistence and native graphical checks](features/rxmer-designer/validation.md#configured-modulation-in-the-rxmer-designers). |
 | [F](checklist.md#task-rxmer-overlay-f) | Implemented shared-axis Shannon minimum. See the [scoped validation record](features/rxmer-designer/validation.md#shannon-minimum-overlay) for the current disposition. |
 
+Scientific FEC benchmark milestones [B](checklist.md#task-fec-bench-b), [C](checklist.md#task-fec-bench-c), [D](checklist.md#task-fec-bench-d), [E](checklist.md#task-fec-bench-e), [F](checklist.md#task-fec-bench-f), [G](checklist.md#task-fec-bench-g), [H](checklist.md#task-fec-bench-h) are pending production-run evidence at their respective gates. See the [benchmark methodology](features/fec-benchmark/design.md).
+
 ## Repeatable audit
 
 Use the existing official checklist and requirement register as owners. The backfill retains the original marks and coverage gaps at its historical revision. Current acceptance and dated superseding receipts belong to the owning checklist item. The full-document validator traverses local Markdown links and anchors, the historical routes, task/requirement return links and the current dispositions. The integration validator also checks the pinned source inventory, implementation evidence and OFCFG contracts. Presence of a record alone cannot establish the scientific result recorded in it.

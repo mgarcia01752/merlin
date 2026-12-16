@@ -5033,3 +5033,78 @@ The reviewed source/API plan does not establish implementation acceptance.
   Tests: [physical alignment](../../apps/qt/tests/tst_rxmer_designer.qml).
   Acceptance: Verify the QPSK and 16-QAM step heights against a 35 dB measurement, gaps and independent checks in both Designers, DS and US performance and historical comparisons.
   Evidence: [Shannon minimum review](features/rxmer-designer/validation.md#shannon-minimum-overlay).
+
+## Scientific FEC impairment benchmark
+
+<a id="task-fec-bench-a"></a>
+- [x] **FEC-BENCH-A** Scientific methodology and ARC.
+  Requirements: [REQ-FEC-BENCH-01](../requirements.md#req-fec-bench-01).
+  Architecture: [Scientific benchmark](../architecture.md#scientific-fec-impairment-benchmark).
+  Dependencies: none.
+  Implementation: [Methodology and production owners](features/fec-benchmark/design.md#reuse-and-measurement-ownership).
+  Tests: [Sampling and evidence](features/fec-benchmark/design.md#sampling-and-evidence).
+  Acceptance: Map each observable to an existing production owner and independent control. Verify the matrix, statistical policy and navigation.
+  Evidence: [Methodology review](features/fec-benchmark/design.md#methodology-review).
+
+<a id="task-fec-bench-b"></a>
+- [ ] **FEC-BENCH-B** Native execution and resumable reports.
+  Requirements: [REQ-FEC-BENCH-01](../requirements.md#req-fec-bench-01).
+  Architecture: [Scientific benchmark](../architecture.md#scientific-fec-impairment-benchmark).
+  Dependencies: [FEC-BENCH-A](#task-fec-bench-a).
+  Implementation: [Methodology and production owners](features/fec-benchmark/design.md#reuse-and-measurement-ownership).
+  Tests: [Sampling and evidence](features/fec-benchmark/design.md#sampling-and-evidence).
+  Acceptance: Execute both directions, verify configuration and result identities, cancellation, resume, failure classification and native Python parity.
+
+<a id="task-fec-bench-c"></a>
+- [ ] **FEC-BENCH-C** Downstream flat RxMER characterization.
+  Requirements: [REQ-FEC-BENCH-01](../requirements.md#req-fec-bench-01).
+  Architecture: [Scientific benchmark](../architecture.md#scientific-fec-impairment-benchmark).
+  Dependencies: [FEC-BENCH-B](#task-fec-bench-b).
+  Implementation: [Methodology and production owners](features/fec-benchmark/design.md#reuse-and-measurement-ownership).
+  Tests: [Sampling and evidence](features/fec-benchmark/design.md#sampling-and-evidence).
+  Acceptance: Run 25 and 50 kHz for every executable uniform loading, refine the measured waterfall and publish counted BCH/LDPC and BER results.
+
+<a id="task-fec-bench-d"></a>
+- [ ] **FEC-BENCH-D** Upstream flat RxMER characterization.
+  Requirements: [REQ-FEC-BENCH-01](../requirements.md#req-fec-bench-01).
+  Architecture: [Scientific benchmark](../architecture.md#scientific-fec-impairment-benchmark).
+  Dependencies: [FEC-BENCH-B](#task-fec-bench-b).
+  Implementation: [Methodology and production owners](features/fec-benchmark/design.md#reuse-and-measurement-ownership).
+  Tests: [Sampling and evidence](features/fec-benchmark/design.md#sampling-and-evidence).
+  Acceptance: Run both spacings and each admitted loading, covering code families and shortening. Publish counted LDPC and BER results with grant geometry.
+
+<a id="task-fec-bench-e"></a>
+- [ ] **FEC-BENCH-E** Versioned scientific baselines.
+  Requirements: [REQ-FEC-BENCH-01](../requirements.md#req-fec-bench-01).
+  Architecture: [Scientific benchmark](../architecture.md#scientific-fec-impairment-benchmark).
+  Dependencies: [FEC-BENCH-C](#task-fec-bench-c), [FEC-BENCH-D](#task-fec-bench-d).
+  Implementation: [Methodology and production owners](features/fec-benchmark/design.md#reuse-and-measurement-ownership).
+  Tests: [Sampling and evidence](features/fec-benchmark/design.md#sampling-and-evidence).
+  Acceptance: Verify input and output digests and independently reproduce accepted results before selecting regression points.
+
+<a id="task-fec-bench-f"></a>
+- [ ] **FEC-BENCH-F** Fast scientific regression.
+  Requirements: [REQ-FEC-BENCH-01](../requirements.md#req-fec-bench-01).
+  Architecture: [Scientific benchmark](../architecture.md#scientific-fec-impairment-benchmark).
+  Dependencies: [FEC-BENCH-E](#task-fec-bench-e).
+  Implementation: [Methodology and production owners](features/fec-benchmark/design.md#reuse-and-measurement-ownership).
+  Tests: [Sampling and evidence](features/fec-benchmark/design.md#sampling-and-evidence).
+  Acceptance: Exercise failure, transition and reliable regions. Detect injected discrepancies and record warm runtime in SW-QA.
+
+<a id="task-fec-bench-g"></a>
+- [ ] **FEC-BENCH-G** Frequency-selective and physical impairments.
+  Requirements: [REQ-FEC-BENCH-01](../requirements.md#req-fec-bench-01).
+  Architecture: [Scientific benchmark](../architecture.md#scientific-fec-impairment-benchmark).
+  Dependencies: [FEC-BENCH-B](#task-fec-bench-b).
+  Implementation: [Methodology and production owners](features/fec-benchmark/design.md#reuse-and-measurement-ownership).
+  Tests: [Sampling and evidence](features/fec-benchmark/design.md#sampling-and-evidence).
+  Acceptance: Publish matched loading, throughput and error measurements across noise shapes, loading overrides and admitted echo and correction modes.
+
+<a id="task-fec-bench-h"></a>
+- [ ] **FEC-BENCH-H** Publication and integrated acceptance.
+  Requirements: [REQ-FEC-BENCH-01](../requirements.md#req-fec-bench-01).
+  Architecture: [Scientific benchmark](../architecture.md#scientific-fec-impairment-benchmark).
+  Dependencies: [FEC-BENCH-F](#task-fec-bench-f), [FEC-BENCH-G](#task-fec-bench-g).
+  Implementation: [Methodology and production owners](features/fec-benchmark/design.md#reuse-and-measurement-ownership).
+  Tests: [Sampling and evidence](features/fec-benchmark/design.md#sampling-and-evidence).
+  Acceptance: Reproduce published figures from measured data, verify native consumers and SW-QA and resolve all mandatory matrix gaps.

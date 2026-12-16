@@ -108,6 +108,8 @@ Both Designers plot each selected profile’s ideal Shannon minimum on the RxMER
 
 ## Measurements and demos
 
+[Scientific FEC benchmark methodology and delivery status](docs/development/features/fec-benchmark/design.md)
+
 | Reproducible experiment | Recorded receiver outcome |
 | --- | --- |
 | [Downstream 4096-QAM notch](examples/workbench/downstream/cl-192mhz-8mhz-notch/README.md) | Adding an 8 MHz notch raised corrected codewords from 1,057 to 1,273 out of 1,273 in 10 ms. Both runs had zero post-FEC bit errors. [Recorded comparison](docs/development/features/cl-notch-workbench/design.md) |

@@ -212,3 +212,7 @@ Use the [current platform policy](../../tools/development/platform-support.json)
 [Downstream CMTS configuration wizard](features/downstream-cmts-wizard/design.md)
 
 [Downstream Channel Estimation Designer](features/ds-channel-designer/design.md)
+
+## Scientific FEC impairment benchmark
+
+[Experiment matrix, measurement owners and statistical methodology](features/fec-benchmark/design.md) · [Delivery status](checklist.md#scientific-fec-impairment-benchmark)

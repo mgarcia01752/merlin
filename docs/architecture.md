@@ -5347,3 +5347,7 @@ The downstream Designer reads resolved carrier roles from the accepted profile c
 
 The [Shannon overlay revision](development/checklist.md#task-rxmer-overlay-f) uses the native gross bits per data cell. Rust supplies the ideal bound once per loading. The shared chart fits checked, visible steps and both measurement curves in one dB coordinate system.
 The DS performance report, US performance report, and compatible historical comparison use the same DSP bound. Historical floors follow each frozen run’s scheduled loading and RF coordinates. Pure loading, resource-allocation and pilot maps retain their configuration units.
+
+## Scientific FEC impairment benchmark
+
+[REQ-FEC-BENCH-01](requirements.md#req-fec-bench-01) uses the production downstream channel and upstream scheduled-burst engines to characterize profile and IUC outcomes against configured RxMER. Rust owns impairment synthesis, coding, receiver MER and independent bit comparisons. The benchmark driver owns scenario selection, bounded execution, checkpoints and report collection. Versioned baseline comparison, plotting and routine QA consume those reports. The [methodology and owner map](development/features/fec-benchmark/design.md) and [milestones](development/checklist.md#scientific-fec-impairment-benchmark) distinguish extended characterization from smoke and regression.
