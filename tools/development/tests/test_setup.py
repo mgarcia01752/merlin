@@ -70,6 +70,17 @@ class SetupTests(unittest.TestCase):
         self.assertFalse((self.root / "local").exists())
         self.assertFalse((self.root / "forbidden").exists())
 
+    def test_jammy_checks_dbus_provider(self) -> None:
+        """Check the concrete Jammy package instead of its virtual daemon name."""
+        script = self.root / "scripts/install-development.sh"
+        script.write_text(script.read_text().replace("VERSION_ID=24.04", "VERSION_ID=22.04"))
+        self.command("dpkg-query", "exit 1")
+        plan = self.run_setup("--development", "--dry-run")
+        self.assertEqual(plan.returncode, 0, plan.stderr)
+        self.assertIn("dbus", plan.stdout.split())
+        self.assertNotIn("dbus-daemon", plan.stdout.split())
+        self.assertFalse((self.root / "forbidden").exists())
+
     def test_picker_tools_are_required_in_both_safe_modes(self) -> None:
         """Report missing picker packages without launching Wine or installing software."""
         self.command("dpkg-query", 'case "${!#}" in wine|wine64|msitools|openbox|xdotool|python3-pyatspi|dbus-daemon) exit 1;; esac; printf "install ok installed"')

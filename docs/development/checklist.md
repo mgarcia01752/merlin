@@ -66,6 +66,7 @@ The [current audit and priority review](checklist-review.md#current-checklist-re
   [Architecture](../architecture.md#platform-runtime-lifecycle) ·
   Dependencies: none.
   Implementation: [admission](../../tools/development/platform_policy.py).
+  VM follow-up (2026-12-18) — Verify machine-local 22.04 setup, default rejection, expiry and release rejection.
   Tests: [platform and build contracts](../../tools/development/tests/test_platform_policy.py)
   and [installed and missing development packages](../../tools/development/tests/test_setup.py).
   Acceptance: Verify supported and retired hosts and retained hosted lifecycle receipts.

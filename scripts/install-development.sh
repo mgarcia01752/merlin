@@ -55,6 +55,12 @@ if [[ "$(uname -s)" != Linux || "$(uname -m)" != x86_64 || ! -r /etc/os-release 
 fi
 # shellcheck source=/dev/null
 source /etc/os-release
+# Prefer an existing supported interpreter when Jammy supplies Python 3.10.
+if [[ "${ID:-}" == ubuntu && "${VERSION_ID:-}" == 22.04 ]]; then
+  if [[ -x "${PROJECT_DIR}/local/qa/bin/python3" ]]; then
+    export PATH="${PROJECT_DIR}/local/qa/bin:${PATH}"
+  fi
+fi
 if ! command -v python3 >/dev/null; then
   printf 'Install the Ubuntu python3 package to check the development baseline.\n' >&2
   exit 2
@@ -65,6 +71,10 @@ RUST_VERSION="$(sed -n 's/^channel = "\([^"]*\)"$/\1/p' "${PROJECT_DIR}/rust-too
 if [[ -z "$RUST_VERSION" ]]; then
   printf 'Missing Rust channel in rust-toolchain.toml.\n' >&2
   exit 2
+fi
+DBUS_PACKAGE=dbus-daemon
+if [[ "$VERSION_ID" == 22.04 ]]; then
+  DBUS_PACKAGE=dbus
 fi
 PACKAGES=(
   ca-certificates curl git build-essential cmake ninja-build pkg-config libssl-dev
@@ -80,7 +90,7 @@ PACKAGES=(
   wget file xz-utils unzip zip zstd python3 python3-venv python3-pip python3-pil
   python3-gi gir1.2-gtk-3.0 shellcheck xvfb xauth x11-utils xwayland desktop-file-utils fonts-dejavu-core
   # Exercise the Windows x64 MSI payload and the native GTK picker on a private display.
-  wine wine64 msitools openbox xdotool python3-pyatspi dbus-daemon
+  wine wine64 msitools openbox xdotool python3-pyatspi "$DBUS_PACKAGE"
 )
 MISSING_PACKAGES=()
 for package in "${PACKAGES[@]}"; do

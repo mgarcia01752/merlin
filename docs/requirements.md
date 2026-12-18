@@ -16,7 +16,7 @@ separately accepted UI phase under [UIU-QA-01](development/checklist.md#task-uiu
 **REQ-PLATFORM-LIFECYCLE-01** — Beginning December 7, 2026, new MERLIN
 builds, development setup, packages and deployment shall use the explicit
 [platform policy](../tools/development/platform-support.json). Reject retired
-and unvalidated targets before provisioning. This baseline supersedes earlier Ubuntu and Python target selections for new candidates. Preserve the historical evidence
+and unvalidated targets before provisioning unless an active exception covers the exact development host. The installer rejects Ubuntu 22.04 by default. Only a dated, machine-bound development approval outside the checkout can admit the migrated VM. Release and Python baselines remain unchanged. This baseline supersedes earlier Ubuntu and Python target selections for new candidates. Preserve the historical evidence
 of QA-06, DEV-03, UI-DEB-02, UI-UPDATE-QA-01, API-PY-01, API-WHEEL-01 and
 UBUNTU-COMPAT-01. Their new candidates use the current policy. Hosted
 installation and release evidence is required independently of target selection.

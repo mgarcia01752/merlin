@@ -5240,7 +5240,7 @@ their existing owners. [Admission and recovery design](development/features/pnm-
 
 The [platform policy](../tools/development/platform-support.json) owns the
 development, interpreter and native release baselines. Installers validate
-hosts before mutation. The installed Qt updater accepts baseline packages on
+hosts before mutation. Only development setup may apply a dated Ubuntu exception. The installed Qt updater accepts baseline packages on
 explicitly supported Ubuntu hosts. Native bootstrap declarations that must
 work independently are checked against the policy. Ubuntu setup uses the
 installed binary package names for both apt provisioning and dpkg readiness.

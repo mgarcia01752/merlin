@@ -36,7 +36,7 @@ standalone Python bootstrap, static analysis, runner labels and clean installs.
 Record any explicitly approved exception with project, version, engineering
 justification, scope, owner, obligations, validation, review date and retirement
 condition. An exception requires a reviewed implementation and tests in its
-own scope. No exception is currently authorized. Consumers adopting this
+own scope. The installer rejects Ubuntu 22.04 by default. Only a dated, machine-bound development approval outside the checkout can admit the migrated VM. Release and Python baselines remain unchanged. Consumers adopting this
 policy compare their own revision and declarations, reconcile their own ARC,
 and retain separate evidence for each release.
 

@@ -1,12 +1,14 @@
 # Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: Apache-2.0
 """Validate platform admission and independently declared native compatibility."""
+from datetime import date
 import importlib.util
 import json
 from pathlib import Path
 import re
 import tomllib
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[3]
 POLICY = ROOT / "tools/development/platform-support.json"
@@ -64,6 +66,26 @@ class PlatformPolicyTests(unittest.TestCase):
                                             ("unknown", "not validated")):
                     with self.assertRaisesRegex(ValueError, diagnostic):
                         policy.require_version(family, version)
+
+    def test_development_exception(self) -> None:
+        """Limit the migration exception to its host, purpose and dates."""
+        entry = dict(project="merlin", scope="development", family="ubuntu", version="22.04",
+                     effective="2026-12-18", review="2027-04-30")
+        with patch.object(policy, "local_development_exception", return_value=[]):
+            with self.assertRaisesRegex(ValueError, "retired"):
+                policy.require_version("ubuntu", "22.04", development=True)
+        with (patch.object(policy, "local_development_exception", return_value=[entry]),
+              patch.object(policy, "date", wraps=date) as clock):
+            clock.today.return_value = date(2026, 12, 18)
+            policy.require_version("ubuntu", "22.04", development=True)
+            for family, version in (("ubuntu", "20.04"), ("cpython", "3.10")):
+                with self.assertRaisesRegex(ValueError, "retired"):
+                    policy.require_version(family, version, development=True)
+            with self.assertRaisesRegex(ValueError, "retired"):
+                policy.require_version("ubuntu", "22.04", development=True, release_build=True)
+            clock.today.return_value = date(2027, 5, 1)
+            with self.assertRaisesRegex(ValueError, "retired"):
+                policy.require_version("ubuntu", "22.04", development=True)
 
     def test_native_declarations(self) -> None:
         """Cross-check independent installer, build, typing, ABI and runner declarations."""
