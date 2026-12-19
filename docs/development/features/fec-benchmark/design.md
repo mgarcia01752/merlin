@@ -281,7 +281,7 @@ python tools/validation/sw_qa.py scientific-smoke
 python tools/validation/sw_qa.py scientific-fast
 ```
 
-Smoke runs the independent controls, all 12 [flat reference cases](#versioned-baseline) and six defect probes. Fast also verifies the pinned impairment report and 18 grid files, then replays eight 50 kHz cases per direction. These cover both tilt signs, ripple, a central notch with and without a more robust allocation, seeded variation, mixed regions and a compensated echo. The [inventory](../../../../tools/testing/fec_benchmark/characterize.py) selects cases explicitly. Inputs and counters must match exactly. Observed MER uses the same tolerance as the flat cases. A trial mismatch prints its identity and reproduction command. Use a new output directory for each investigation.
+Smoke runs the independent controls, all 12 [flat reference cases](#versioned-baseline) and six defect probes. Fast also verifies the pinned impairment report and 18 grid files, then replays eight 25 kHz downstream cases and eight 50 kHz upstream cases. These cover both tilt signs, ripple, a central notch with and without a more robust allocation, seeded variation, mixed regions and a compensated echo. The [inventory](../../../../tools/testing/fec_benchmark/characterize.py) selects cases explicitly. Inputs and counters must match exactly except for the [approved cosine rounding rule](#reproduction-before-changes). Observed MER uses the same tolerance as the flat cases. A trial mismatch prints its identity and reproduction command. Use a new output directory for each investigation.
 
 The installed-wheel job runs fast checks automatically. Neither ordinary development nor CI runs the extended characterization. Timings below cover one worker on the eight-vCPU development VM with a warm installed Linux x86-64 wheel. The separate optimized wheel build took about 157 seconds.
 
@@ -316,3 +316,45 @@ Executed: `scripts/cargo-local.sh test --release --locked --offline -j 2 -p docs
 Executed: `scripts/cargo-local.sh test --release --locked --offline -j 2 -p docsis-ofdm-fec --features high-level-api --test api_full_loop -- --test-threads=2` — exit 0 — 15 full-loop tests passed. An earlier attempt with only `simulation,pnm-input` could not compile the feature-dependent constants. That partial feature combination remains unverified. Together with the [25 independent controls](#native-runner-validation), 96 Rust tests passed.
 
 Executed: `local/doc-plots/bin/python tools/testing/fec_benchmark/plot_impairments.py docs/development/features/fec-benchmark/data/v1/impairments OUTPUT` — exit 0 — verified byte-identical input and outcome figures in a fresh directory. Repeated the flat plot command for each published CSV and verified both images byte-for-byte with `cmp`. Inspected all four images. The plots use measured values with analytical references identified separately. No Qt changes or additional platform builds were required.
+
+## Installed replay investigation
+
+[FEC-BENCH-WIN](../../checklist.md#task-fec-bench-win) · [REQ-FEC-BENCH-01](../../../requirements.md#req-fec-bench-01) · [Architecture](../../../architecture.md#scientific-fec-impairment-benchmark)
+
+On 2026-12-18 [Master job 155274685573](https://github.com/mgarcia01752/merlin/actions/runs/50333993133/job/155274685573) at 7ccbe166 passed examples then failed scientific-fast after 6.758 s. Artifact 17244173506 contains only results.json. The workflow omitted scientific-fast.stdout and scientific-fast.stderr. Native tests follow that gate and never started. The aggregate exit cannot identify a driver.
+
+### Reproduction before changes
+
+The Windows cp312-abi3 0.8.4 wheel from artifact 17244511802 matched the job SHA-256 `6d53b13e71031b7d721d983fd0dca9ab487cb034272476c37904d8ccba8ee48e`. With embedded CPython 3.12.10 and Wine 11 x64, SW-QA scientific-fast failed in 6.34 s at shaped_replay.check after the other three drivers passed. This reproduces a failure of that binary. The absent original stderr prevents definitive attribution on the hosted OS.
+
+The first mismatch was downstream-ripple16 at index 113 (410225000 Hz), 41.80052074684983 vs 41.800520746849834 dB. The exact JSON input_grid hash changes before compare_trial runs. Comparing all 16 fast observations independently with v1 isolated 39 downstream ripple16 targets and four each for downstream notch15, protected and regions-notch. All were adjacent binary64 values. Maximum differences were 7.105427357601002e-15 and 3.552713678800501e-15 dB respectively. DS uses 25 kHz and US 50 kHz. All coordinates, roles, loading and discrete results agreed. Maximum observed MER difference was 7.11e-15 dB against 1e-8 dB.
+
+The [native Designer](../../../../crates/ofdm/src/signal_processing/rxmer_designer.rs) evaluates cosine in ripple and tapered notch edges. Rounding the cosine before scaling and adding to 35 dB can move the final result across a rounding midpoint. One step in [32,64) dB is 2^(5−52) dB, equivalent to a relative noise power change of expm1(ln(10) × 2^−47 / 10) ≈ 1.64e-15. The manifest's observed MER limit does not authorize a new input tolerance.
+
+Revision: 2026-12-18. The requester explicitly approved one adjacent binary64 value in either direction for the four downstream cases above, only on cosine-derived targets after reference verification. The [comparison owner](../../../../tools/testing/fec_benchmark/comparison.py) must reject larger deviations and changes to any other field. The [regression tests](../../../../tools/testing/test_fec_benchmark.py) cover these boundaries. No change to archival hashes, receiver tolerances or production code is authorized.
+
+### Local verification and remaining acceptance
+
+The exact hash remains the fast path. On mismatch the replay requires a retained grid, its pinned compressed checksum and its decoded input identity. It compares the ordered rows and uses math.nextafter only on the approved targets. Notch eligibility comes from the already verified recipe's center, width and edge. The receiver comparison always follows successful grid verification. [Native parity](../../../../tools/testing/native_api.py) records OS and architecture alongside wheel hash, interpreter, commands and exits. The [workflow](../../../../.github/workflows/ci.yml) retains the compiler version and both scientific streams. [Artifact tests](../../../../tools/testing/test_native_api.py) failed on the old upload paths. Before correction the adjacent-value fixture failed at 410225000 Hz. After correction all seven benchmark tests and five native runner tests passed, including larger drift, nonfinite and absent targets, wrong fields, wrong direction and flat portions of the notch.
+
+SW-QA used the existing installed Linux cp312-abi3 wheel (SHA-256 in v1 manifest), Python 3.12.16 and checksum-verified Ubuntu Base amd64 userspaces sharing the Ubuntu 22.04 host kernel. The first pair of timings used strict comparison with diagnostics. Each cell records a single wall-clock measurement in seconds.
+
+| Runtime | Smoke before | Smoke after | Fast before | Fast after |
+| --- | ---: | ---: | ---: | ---: |
+| Ubuntu 24.04.5 | 2.485 | 2.428 | 8.287 | 8.273 |
+| Ubuntu 26.04.1 | 2.367 | 2.468 | 8.095 | 8.787 |
+| Windows wheel under Wine | 5.047 | included in fast | 6.339 failed | 14.19 passed |
+
+Fast includes all three smoke drivers. The failed run stopped early, so the wall-time difference includes additional simulations. Five repetitions of decoding, rehashing and checking each of the four affected grids with one synthetic adjacent target per grid averaged 48 ms combined under Wine. The combined successful log occupied about 6 KiB. Exact matches incur no grid decompression. No new baseline storage or runtime dependency is required.
+
+Executed: `local/qa/bin/python tools/testing/fec_benchmark/baseline.py` — exit 0 — 1,360 downstream and 1,432 upstream identities, 12 anchors. Independent verification matched all 60 impairment report hashes and all 18 compressed and decoded grids. All 34 v1 files retained their original SHA-256 hashes. Both plotting drivers rendered four light and four dark PNGs from v1 in 5.58 s, byte-identical to the originals. All six defect probes remained effective. No extended sweep ran.
+
+Executed: `tools/python/smoke_wheel.py` with the same Linux wheel and pinned mypy 1.18.2 — exit 0 — Python 3.12.16, 3.13.18 and 3.14.10 passed on both Ubuntu userspaces. Ubuntu 24.04 times were 2.94, 2.95 and 3.27 s. Ubuntu 26.04 times were 2.88, 2.92 and 3.14 s. The original hosted Ubuntu 24.04 artifact 17245366085 recorded 292 passes and 10.687 s for fast at 7ccbe166. It predates this correction.
+
+Executed: `local/qa/bin/python tools/validation/sw_qa.py focused` — exit 0 — 19 checks in 147.85 s after correcting an anonymous type annotation and registering the outstanding task in [current reconciliation](../../checklist-review.md#current-checklist-reconciliation). The initial audit ran before that registration. All 55 traceability tests passed.
+
+Executed: `local/qa/bin/python tools/validation/sw_qa.py ci` — exit 0 — 23 checks in 157.56 s including installed binding, packaging, integration traceability, documentation, Rust formatting and workspace Clippy. The functional ARC range starts at 7ccbe166. The successful full rerun includes the reconciliation entry missed by the initial run.
+
+Executed: `local/qa/bin/python tools/testing/native_api.py --wheel-dir docs/development/local/fec-benchmark/wheel --output local/win503/parity` — exit 0 — Ubuntu 22.04.5 development host, 462.80 s total. All public examples, installed scientific-fast (8.44 s), 292 installed parity tests (255.69 s) and native inventory passed. This separate host result does not certify either Ubuntu desktop package.
+
+Disposition: Local replay correction verified. The Windows reproduction used an unpacked wheel under Wine. Native Windows acceptance remains open pending an authorized push and successful hosted smoke coverage, scientific-fast, examples, installed Rust/Python parity and Python 3.12–3.14 ABI checks. Inspect both scientific streams on the new run before closing [FEC-BENCH-WIN](../../checklist.md#task-fec-bench-win).

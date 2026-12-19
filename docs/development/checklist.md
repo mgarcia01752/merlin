@@ -5136,3 +5136,13 @@ The reviewed source/API plan does not establish implementation acceptance.
   Tests: [Report checks](features/fec-benchmark/design.md#report-display-and-test-system).
   Acceptance: Verify system theme selection, readable plots, preserved light files and measured inputs, and unchanged results in both directions.
   Evidence: [Theme and data verification](features/fec-benchmark/design.md#report-display-and-test-system).
+
+<a id="task-fec-bench-win"></a>
+- [ ] **FEC-BENCH-WIN** Resolve installed scientific replay failures.
+  Requirements: [REQ-FEC-BENCH-01](../requirements.md#req-fec-bench-01).
+  Architecture: [Scientific benchmark](../architecture.md#scientific-fec-impairment-benchmark).
+  Dependencies: [FEC-BENCH-H](#task-fec-bench-h).
+  Implementation: [Native parity](../../tools/testing/native_api.py), [workflow](../../.github/workflows/ci.yml) and [scientific replay](../../tools/testing/fec_benchmark/shaped_replay.py).
+  Tests: [Scientific checks](../../tools/validation/sw_qa.py) and [reproduction](features/fec-benchmark/design.md#installed-replay-investigation).
+  Acceptance: Preserve v1 identities, receiver tolerances and negative controls. Enforce the approved one-step limit only on the four downstream cosine cases. Require diagnostic streams, smoke, fast and installed parity evidence on supported native hosts.
+  Evidence: [Installed replay investigation](features/fec-benchmark/design.md#installed-replay-investigation).

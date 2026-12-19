@@ -3,6 +3,7 @@
 """Replay measured Designer, loading and echo cases against the versioned receiver evidence."""
 from __future__ import annotations
 
+import gzip
 import json
 import math
 import time
@@ -10,6 +11,7 @@ import time
 from baseline import BASE
 from characterize import FAST, inputs, measured
 from checkpoints import Counts, digest, identity
+from comparison import compare_grid, difference
 from native_points import Direction
 from scenarios import Case, scenarios
 
@@ -25,6 +27,7 @@ def compare_trial(expected: Counts, actual: Counts, tolerance: float) -> None:
         if name == "observed_mer_db" and old is not None and new is not None:
             if math.isclose(old, new, abs_tol=tolerance, rel_tol=0):
                 continue
+            raise ValueError(f"{name}: {difference(old, new, str(tolerance))}")
         if old != new:
             raise ValueError(f"{name}: expected {old}, got {new}")
 
@@ -37,11 +40,20 @@ def check(direction: Direction, case: Case, record: dict[str, object], tolerance
     actual_inputs = inputs(direction, case)
     for key in ("point", "case", "recipe", "template"):
         if actual_inputs[key] != record["inputs"][key]:
-            raise ValueError(f"Changed {key}: {actual_inputs[key]}")
+            raise ValueError(f"Changed {key}: expected {record['inputs'][key]}, got {actual_inputs[key]}")
     observation = measured(direction, case)
     result = observation.result
-    if identity(observation.carriers) != expected["input_grid"]:
-        raise ValueError("Physical coordinates, noise target or modulation changed")
+    candidate = identity(observation.carriers)
+    if candidate != expected["input_grid"]:
+        if not record["grid"]:
+            raise ValueError(f"input_grid: expected {expected['input_grid']}, got {candidate}")
+        key = f"{direction}-{case.name}"
+        path = BASE / "impairments" / f"{key}.json.gz"
+        reference = json.loads(gzip.decompress(path.read_bytes()))
+        if identity(reference) != expected["input_grid"]:
+            raise ValueError("Archived grid does not match the stored input identity")
+        compare_grid(reference, observation.carriers, key, actual_inputs["recipe"].get("notch", {}))
+        print(f"{key}: verified adjacent cosine targets, grid {expected['input_grid']} -> {candidate}")
     try:
         compare_trial(expected["counts"], result, tolerance)
     except ValueError as error:

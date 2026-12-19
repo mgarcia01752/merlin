@@ -527,6 +527,9 @@ jobs:
           path: local/abi3-input
       - name: Exercise all Python examples and independent Rust references
         run: python tools/testing/native_api.py --wheel-dir local/abi3-input --output local/native-api-parity
+      - name: Record the parity compiler
+        if: always() && hashFiles('local/native-api-parity/results.json') != ''
+        run: rustc +1.100.1 -Vv > local/native-api-parity/rustc.txt
       - name: Retain native parity results
         if: always()
         uses: actions/upload-artifact@v6
@@ -534,6 +537,9 @@ jobs:
           name: python-rust-parity-${{ matrix.os }}
           path: |
             local/native-api-parity/results.json
+            local/native-api-parity/scientific-fast.stdout
+            local/native-api-parity/scientific-fast.stderr
+            local/native-api-parity/rustc.txt
             local/native-api-parity/native-tests.stderr
       - name: Retain the independent native reference on parity failure
         if: failure()

@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 import os
+import platform as host_platform
 from pathlib import Path
 import re
 import subprocess
@@ -282,6 +283,7 @@ def main() -> None:
     report = {'status': 'failed', 'commands': [], 'wheel': wheel.name,
               'wheel_sha256': hashlib.sha256(wheel.read_bytes()).hexdigest(),
               'host': sys.platform, 'python': sys.version,
+              'os': host_platform.platform(), 'architecture': host_platform.machine(),
               'scope': 'Installed native MERLIN/direct Rust process parity; no external interoperability claim.'}
     environment = os.environ.copy()
     environment.pop('PYTHONPATH', None)

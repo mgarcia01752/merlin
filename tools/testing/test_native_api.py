@@ -21,6 +21,13 @@ from native_api import (
 
 class NativeApiRunnerTests(unittest.TestCase):
     """Check the inventory of tests accepted by the native wheel runner."""
+    def test_scientific_failure_artifacts(self) -> None:
+        """Keep diagnostics even when the installed suite never starts."""
+        workflow = Path(__file__).resolve().parents[2] / ".github/workflows/ci.yml"
+        parity = workflow.read_text(encoding="utf-8").split("name: python-rust-parity-", 1)[1].split("      - name:", 1)[0]
+        for stream in ("stdout", "stderr"):
+            self.assertIn(f"local/native-api-parity/scientific-fast.{stream}", parity)
+
     def test_complete_runner_supplies_every_optional_and_required_reference(self) -> None:
         """New scientific parity cases must have real Rust sources wired into the full gate."""
         root = Path(__file__).resolve().parents[2]

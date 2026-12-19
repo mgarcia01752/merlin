@@ -11,6 +11,7 @@ from pathlib import Path
 
 from baseline import BASE, DIRECTIONS, selected, trials, verify
 from checkpoints import Counts, digest, identity, verify_counts
+from comparison import difference
 from native_points import Direction, NoiseSeed, Point, QamOrder, RxmerDb
 from run import execute
 from statistics_report import Trial
@@ -28,6 +29,7 @@ def compare_counts(row: Trial, actual: Counts, tolerance: float) -> None:
         if name == "observed_mer_db" and expected and value is not None:
             if math.isclose(float(expected), float(value), rel_tol=0, abs_tol=tolerance):
                 continue
+            raise ValueError(f"{name}: {difference(float(expected), float(value), str(tolerance))}")
         if expected != ("" if value is None else str(value)):
             raise ValueError(f"{name}: expected {expected!r}, got {value!r}")
     if identity(actual["configuration"]) != row["config_id"]:

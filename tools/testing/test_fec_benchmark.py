@@ -2,11 +2,13 @@
 # SPDX-License-Identifier: Apache-2.0
 """Exercise benchmark resume integrity and decoder counter checks without a simulation build."""
 import json
+import math
 import tempfile
 import unittest
 from pathlib import Path
 
 from fec_benchmark.checkpoints import Counts, identity, load_checkpoint, publish, verify_counts
+from fec_benchmark.comparison import compare_grid
 from fec_benchmark.statistics_report import aggregate
 
 
@@ -91,3 +93,32 @@ class SamplingTests(unittest.TestCase):
         self.assertEqual((summary["median"], summary["p95"], summary["mean"]), (0, 50, 5))
         with self.assertRaisesRegex(ValueError, "Histogram"):
             aggregate([dict(row, iterations="0=1")])
+
+
+class GridTests(unittest.TestCase):
+    """Exercise the Windows ripple mismatch without loading a native extension."""
+
+    def test_ripple_target_diagnostic(self) -> None:
+        """Identify the first differing carrier even at one binary64 step."""
+        expected = [[410225000, 41.80052074684983, 10, "data"]]
+        actual = [(410225000, 41.800520746849834, 10, "data")]
+        self.assertNotEqual(identity(expected), identity(actual))
+        with self.assertRaisesRegex(ValueError, "410225000.*target_db.*absolute=.*relative=.*exact"):
+            compare_grid(expected, actual, "upstream-ripple16", {})
+        compare_grid(expected, actual, "downstream-ripple16", {})
+        for row in ((410225000, math.nextafter(actual[0][1], math.inf), 10, "data"),
+                    (410225000, math.nan, 10, "data"), (410225000, None, 10, "data"),
+                    (410225001, actual[0][1], 10, "data"), (410225000, actual[0][1], 8, "data"),
+                    (410225000, actual[0][1], 10, "pilot")):
+            with self.assertRaises(ValueError):
+                compare_grid(expected, [row], "downstream-ripple16", {})
+
+    def test_only_tapered_notch_targets(self) -> None:
+        """Reject drift outside the cosine edge or in another experiment."""
+        notch = {"center_hz": 500000000, "bandwidth_hz": 32000000, "edge_hz": 4000000}
+        for key in ("downstream-notch15", "downstream-protected", "downstream-regions-notch"):
+            compare_grid([[486525000, 24.494383751726442, 10, "data"]], [[486525000, 24.49438375172644, 10, "data"]], key, notch)
+        for frequency in (480000000, 500000000, 512000000):
+            with self.assertRaises(ValueError):
+                compare_grid([[frequency, 35.0, 10, "data"]], [[frequency, math.nextafter(35.0, 0), 10, "data"]],
+                             "downstream-notch15", notch)
