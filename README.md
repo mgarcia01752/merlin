@@ -41,7 +41,15 @@ Two independent Rust engines simulate the physical layer. **Downstream OFDM** se
 
 ## Get started
 
-Install the desktop workbench with the [Ubuntu DEB](docs/user/install/ubuntu-desktop.md) or [Windows MSI](docs/user/install/windows.md) from the [release assets](https://github.com/mgarcia01752/merlin/releases). For the CLI or library, see [Getting started](docs/user/getting-started.md) and the [CLI examples](examples/cli/README.md).
+Choose a distribution from the [release downloads](https://github.com/mgarcia01752/merlin/releases/latest). Each works independently.
+
+| Installation option | Use it for | Installation and examples |
+| --- | --- | --- |
+| **Desktop Application** | Interactive simulation and visualization with bundled Qt | [Ubuntu DEB](docs/user/install/ubuntu-desktop.md) · [Windows MSI](docs/user/install/windows.md) |
+| **Standalone CLI** | Command-line automation and batch processing | [Ubuntu DEB or portable archive](docs/user/install/linux.md) · [CLI examples](examples/cli/README.md) |
+| **API-Only / Headless** | Lightweight integration into your own application without Qt or the CLI | [Python wheel for Ubuntu or Windows](docs/user/python/integration.md) · [Python examples](examples/api/python) · [Rust source integration](docs/user/api/third-party-upstream.md) · [Rust examples](examples/api/rust) |
+
+[Getting started](docs/user/getting-started.md)
 
 For source builds, the checkout includes the licensed PNM decoder and its tests. Builds use locked dependencies and run independently of other project checkouts. The canonical version is in [VERSION](VERSION).
 

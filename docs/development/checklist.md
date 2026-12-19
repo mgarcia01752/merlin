@@ -3464,6 +3464,12 @@ validation are complete; the user guide includes the current dark capture.
   [Design](features/release-asset-names/design.md).
 
   Requirements: [RELEASE-ASSET-01](../requirements.md#ds-release-asset-01).
+  Revision: 2026-12-19. [Release asset identity](../architecture.md#release-asset-identity) applies after native checks and collection.
+  Dependencies: [API-WHEEL-01](#task-api-wheel-01).
+  Implementation: [Generator](../../tools/packaging/release_notes.py), [template](../user/install/release-notes.md), [Release workflow](../../.github/workflows/release.yml) and [README](../../README.md#get-started).
+  Tests: [Packaging](../../tools/packaging/test_packaging.py).
+  Acceptance: Verify deterministic measured downloads, tagged installation and API examples, license links and rejection of missing or corrupted assets.
+  Evidence: [Distribution selection](features/release-asset-names/design.md#distribution-selection).
 
 
 <a id="task-ui-about-01"></a>

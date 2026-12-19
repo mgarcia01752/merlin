@@ -76,10 +76,14 @@ def stage(binary: Path, destination: Path) -> Path:
     return destination
 
 
+def checksum_manifest(assets: list[Path]) -> str:
+    """Return the canonical SHA256SUMS text for a collection of regular files."""
+    return "".join(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n"
+                   for path in sorted(assets))
+
+
 def checksums(output: Path) -> None:
     """Write SHA-256 checksums for the staged regular files."""
-    assets = sorted(path for path in output.iterdir() if path.is_file())
-    contents = "".join(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n"
-                       for path in assets)
+    contents = checksum_manifest([path for path in output.iterdir() if path.is_file()])
     with (output / "SHA256SUMS").open("x", encoding="ascii", newline="\n") as destination:
         destination.write(contents)

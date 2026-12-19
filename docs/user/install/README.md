@@ -1,12 +1,13 @@
 # Install MERLIN
 
-Choose the desktop package for the simulation workbench:
+Choose one distribution for your workflow. Only the desktop workbench includes Qt.
 
 | Platform | Install / uninstall |
 | --- | --- |
 | Ubuntu 24.04 and 26.04 amd64 desktop | [Desktop DEB](ubuntu-desktop.md) |
 | Windows x64 desktop UI | [Desktop MSI](windows.md) |
 | Ubuntu 24.04 and 26.04 x64 CLI | [CLI DEB or portable archive](linux.md) |
+| API-Only / Headless on Ubuntu 24.04 or 26.04 and Windows x64 | [Python wheel](../python/integration.md) · [Rust source integration](../api/third-party-upstream.md) |
 
 Windows native build/MSI/install/repair/shortcut/uninstall checks pass in v0.2.7.
 Interactive Windows 11 and upgrade/downgrade review remain pending. Windows CLI
@@ -14,7 +15,7 @@ assets are excluded.
 macOS delivery remains deferred.
 
 Release inventory includes the Ubuntu desktop and CLI DEBs, Linux CLI archive,
-Windows desktop MSI and `SHA256SUMS`. Publication requires every configured
+Windows desktop MSI, native Python wheels and `SHA256SUMS`. Publication requires every configured
 native/security job to pass. Download the exact asset for your platform from
 [Releases](https://github.com/mgarcia01752/merlin/releases), not a source archive.
 

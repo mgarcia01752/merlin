@@ -1,53 +1,132 @@
-MERLIN includes a native desktop workbench and a separate `ofdm-fec` command-line toolkit.
-Choose the Ubuntu desktop DEB or Windows desktop MSI to run the UI.
-The Linux CLI assets are optional; macOS remains deferred.
+# MERLIN — DOCSIS OFDM/OFDMA Simulation Toolkit
 
-## Release assets
+## Choose Your MERLIN Distribution
 
-| Asset | Purpose |
+Choose one download for your workflow. **Embedding MERLIN in an application?** Download the Python wheel for your OS, or use the [Rust source](#rust-integration).
+
+| Distribution | Use it for | Qt | Download |
+| --- | --- | --- | --- |
+| [Desktop Application](#desktop-installation) | Interactive simulation and visualization | Bundled | @DEB_MB@ Ubuntu · @MSI_MB@ Windows |
+| [Standalone CLI](#standalone-cli-installation) | Scripts, automation and batch jobs | No | @CLI_MB@ DEB · @ARCHIVE_MB@ archive |
+| [API-Only / Headless](#api-only--headless-installation) | Integrating the engines into your own process | No | @LINUX_MB@ Ubuntu · @WINDOWS_MB@ Windows |
+
+## Release Downloads
+
+Download your file and [SHA256SUMS](https://github.com/@REPOSITORY@/releases/download/@TAG@/SHA256SUMS) (@SUM_BYTES@ bytes) into a clean folder. [Verify the checksum](#checksums-and-verification) before installation. Sizes measure download bytes (1 MB = 1,000,000 bytes). Installed storage and memory use vary.
+
+### Ubuntu 24.04 and 26.04 x64
+
+| Installation guide | Download @TAG@ | Bytes |
+| --- | --- | ---: |
+| [Desktop Application](https://github.com/@REPOSITORY@/blob/@TAG@/docs/user/install/ubuntu-desktop.md) | [`@DEB@`](https://github.com/@REPOSITORY@/releases/download/@TAG@/@DEB@) | @DEB_BYTES@ |
+| [Standalone CLI · APT](https://github.com/@REPOSITORY@/blob/@TAG@/docs/user/install/linux.md) | [`@CLI@`](https://github.com/@REPOSITORY@/releases/download/@TAG@/@CLI@) | @CLI_BYTES@ |
+| [Standalone CLI · portable](https://github.com/@REPOSITORY@/blob/@TAG@/docs/user/install/linux.md) | [`@ARCHIVE@`](https://github.com/@REPOSITORY@/releases/download/@TAG@/@ARCHIVE@) | @ARCHIVE_BYTES@ |
+| [API-Only · CPython 3.12–3.14](https://github.com/@REPOSITORY@/blob/@TAG@/docs/user/python/integration.md) | [`@LINUX@`](https://github.com/@REPOSITORY@/releases/download/@TAG@/@LINUX@) | @LINUX_BYTES@ |
+
+### Windows x64
+
+| Installation guide | Download @TAG@ | Bytes |
+| --- | --- | ---: |
+| [Desktop Application](https://github.com/@REPOSITORY@/blob/@TAG@/docs/user/install/windows.md) | [`@MSI@`](https://github.com/@REPOSITORY@/releases/download/@TAG@/@MSI@) | @MSI_BYTES@ |
+| [API-Only · CPython 3.12–3.14](https://github.com/@REPOSITORY@/blob/@TAG@/docs/user/python/integration.md) | [`@WINDOWS@`](https://github.com/@REPOSITORY@/releases/download/@TAG@/@WINDOWS@) | @WINDOWS_BYTES@ |
+
+## API-Only / Headless Installation
+
+The Python wheel is **@UBUNTU_DIFF@ the Ubuntu desktop DEB** and **@WINDOWS_DIFF@ the Windows MSI**. It runs MERLIN's native Rust engines inside your Python process. You need no desktop application, Qt, QML, standalone CLI or separate service.
+
+Use MERLIN in PMA, PNM, scientific and engineering applications to evaluate downstream OFDM modulation profiles or upstream OFDMA IUCs. Load PNM measurements, generate synthetic RxMER, model channel impairments or run saved workbenches. Inspect BER and FEC statistics for downstream BCH and LDPC processing and upstream LDPC processing.
+
+### Python integration
+
+Install `merlin-ofdm` and import `merlin`. One stable ABI wheel per OS supports standard GIL-enabled x64 CPython 3.12, 3.13 and 3.14. CI installs the wheel and runs Python examples on Windows and Ubuntu. Run the commands for your platform from the verified download folder.
+
+**Ubuntu** with Python 3 venv support
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install --no-index --only-binary=:all: ./@LINUX@
+.venv/bin/python -c "import merlin, merlin.downstream, merlin.upstream, merlin.common; print(merlin.__version__)"
+```
+
+**Windows** with PowerShell and a supported Python on PATH
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --no-index --only-binary=:all: .\@WINDOWS@
+.\.venv\Scripts\python.exe -c "import merlin, merlin.downstream, merlin.upstream, merlin.common; print(merlin.__version__)"
+```
+
+[Python Integration Guide](https://github.com/@REPOSITORY@/blob/@TAG@/docs/user/python/integration.md) · [Python API Guide](https://github.com/@REPOSITORY@/blob/@TAG@/docs/user/python/README.md) · [Wheel compatibility and verification](https://github.com/@REPOSITORY@/blob/@TAG@/docs/user/python/releases.md)
+
+### Rust integration
+
+Use the [MERLIN crate](https://github.com/@REPOSITORY@/tree/@TAG@/crates/merlin) from the @TAG@ source tree as a Cargo path dependency. The [standalone consumer manifest](https://github.com/@REPOSITORY@/blob/@TAG@/examples/api/third-party-upstream-rust/Cargo.toml) shows how to enable `native-input`. Adjust the relative path for your project. Rust programs call `merlin::downstream` and `merlin::upstream` directly, without the Python wheel.
+
+### Python API Examples
+
+Keep the matching [example tree](https://github.com/@REPOSITORY@/blob/@TAG@/examples/README.md) and [fixture paths](https://github.com/@REPOSITORY@/blob/@TAG@/examples/api/README.md) together. Download the @TAG@ source for the scripts, PNM binaries and JSON configurations. The wheel alone does not supply the full examples and captures.
+
+| Python example | Purpose |
 | --- | --- |
-| `merlin-desktop_@VERSION@_ubuntu24.04_amd64.deb` | Ubuntu 24.04 and 26.04 desktop, bundled Qt, examples and guides |
-| `merlin-cli_@VERSION@_ubuntu24.04_amd64.deb` | Standalone command-line toolkit installed by APT |
-| `merlin-cli_@VERSION@_linux_amd64.tar.gz` | Portable command-line toolkit; extract and run |
-| `merlin-desktop_@VERSION@_windows_amd64.msi` | Windows x64 desktop UI, private Qt/CRT, examples and guides |
-| `merlin_ofdm-@VERSION@-cp312-abi3-linux_x86_64.whl` | CPython 3.12–3.14 x64 native Rust API for Ubuntu 24.04 and 26.04 |
-| `merlin_ofdm-@VERSION@-cp312-abi3-win_amd64.whl` | CPython 3.12–3.14 x64 native Rust API for Windows |
-| `SHA256SUMS` | Checksums for verifying the downloaded assets |
+| [run_single_capture.py](https://github.com/@REPOSITORY@/blob/@TAG@/examples/api/python/run_single_capture.py) | Simulate one downstream capture |
+| [run_single_capture_cm_chan_est.py](https://github.com/@REPOSITORY@/blob/@TAG@/examples/api/python/run_single_capture_cm_chan_est.py) | Apply a measured channel estimate |
+| [run_all_profiles.py](https://github.com/@REPOSITORY@/blob/@TAG@/examples/api/python/run_all_profiles.py) | Compare downstream modulation profiles |
+| [run_designed_rxmer.py](https://github.com/@REPOSITORY@/blob/@TAG@/examples/api/python/run_designed_rxmer.py) | Design synthetic RxMER impairments |
+| [run_upstream.py](https://github.com/@REPOSITORY@/blob/@TAG@/examples/api/python/run_upstream.py) | Run an upstream OFDMA simulation |
+| [run_third_party_upstream.py](https://github.com/@REPOSITORY@/blob/@TAG@/examples/api/python/run_third_party_upstream.py) | Integrate an external application and inspect IUC performance |
+| [generate_upstream_rxmer.py](https://github.com/@REPOSITORY@/blob/@TAG@/examples/api/python/generate_upstream_rxmer.py) | Generate synthetic CMTS RxMER |
 
-## Ubuntu desktop install or upgrade
+[All Python Examples](https://github.com/@REPOSITORY@/tree/@TAG@/examples/api/python)
 
-From the folder containing this release's downloaded desktop DEB and checksums:
+### Rust examples
+
+[Single capture](https://github.com/@REPOSITORY@/blob/@TAG@/examples/api/rust/run_single_capture.rs) · [All Rust examples](https://github.com/@REPOSITORY@/tree/@TAG@/examples/api/rust) · [Standalone Rust consumer](https://github.com/@REPOSITORY@/tree/@TAG@/examples/api/third-party-upstream-rust) · [Third-party upstream integration](https://github.com/@REPOSITORY@/blob/@TAG@/docs/user/api/third-party-upstream.md) · [Rust API reference](https://github.com/@REPOSITORY@/blob/@TAG@/docs/reference/public-api.md)
+
+## Desktop Installation
+
+**Ubuntu** — From the verified download folder, keep the local path prefix for APT.
+
+```bash
+sudo apt install ./@DEB@
+```
+
+**Windows** — Close MERLIN, run the verified `@MSI@` and launch MERLIN from Start. The desktop shortcut is optional. The MSI is unsigned.
+
+## Standalone CLI Installation
+
+On Ubuntu, choose one method. Install the DEB system-wide with APT, or extract the portable archive into a user-owned directory.
+
+```bash
+sudo apt install ./@CLI@
+ofdm-fec --version
+```
+
+```bash
+tar -xzf @ARCHIVE@
+./@FOLDER@/bin/ofdm-fec --version
+```
+
+## Checksums and Verification
+
+**Ubuntu** — Run this in the download folder and confirm that the exact filename you intend to install reports `OK`.
 
 ```bash
 sha256sum --ignore-missing --check SHA256SUMS
-sudo apt install ./merlin-desktop_@VERSION@_ubuntu24.04_amd64.deb
 ```
 
-Keep `./`: APT needs a local file path. Use the exact downloaded filename.
-[Generic APT installation and update instructions](https://github.com/@REPOSITORY@/blob/@TAG@/docs/user/install/ubuntu-desktop.md).
+**Windows** — In PowerShell, compare the hash of your download with the line for its exact filename in `SHA256SUMS`.
 
-## Windows desktop install or upgrade
+```powershell
+Get-ChildItem -File -Path *.whl, *.msi | Get-FileHash -Algorithm SHA256
+Get-Content .\SHA256SUMS
+```
 
-Download `merlin-desktop_@VERSION@_windows_amd64.msi`, verify its SHA-256 against
-this release's `SHA256SUMS`, close MERLIN and run the MSI. Launch from Start.
-The installer offers an unchecked desktop-shortcut option.
-[Windows installation, repair and removal](https://github.com/@REPOSITORY@/blob/@TAG@/docs/user/install/windows.md).
-Windows CLI assets are not included. The MSI is currently unsigned.
+Stop if the entry is missing or the hash differs. Checksums detect altered downloads but do not authenticate the publisher.
 
-## Standalone CLI
+## Documentation and Licensing
 
-Ubuntu 24.04 and 26.04 x64 is targeted, with CI covering 24.04 and 26.04.
-Desktop DEBs and Python wheels are built on 24.04 and those same assets must
-pass installed checks on 24.04 and 26.04 before publication.
-[CLI installation, upgrade and removal](https://github.com/@REPOSITORY@/blob/@TAG@/docs/user/install/linux.md).
+[Getting started](https://github.com/@REPOSITORY@/blob/@TAG@/docs/user/getting-started.md) · [Release documentation](https://github.com/@REPOSITORY@/blob/@TAG@/README.md)
 
-Packages include public examples, documentation and full license notices.
-Passing CI does not establish DOCSIS device interoperability.
+MERLIN's Rust simulation libraries, Python bindings and standalone CLI use [Apache-2.0](https://github.com/@REPOSITORY@/blob/@TAG@/LICENSE). The FEC codec also carries the [MIT terms for adapted BCH code](https://github.com/@REPOSITORY@/blob/@TAG@/crates/fec-codec/LICENSE-MIT). The Qt desktop application uses [GPL-3.0-only](https://github.com/@REPOSITORY@/blob/@TAG@/apps/qt/LICENSE). Third-party components retain their respective licenses. See [THIRD_PARTY_NOTICES.md](https://github.com/@REPOSITORY@/blob/@TAG@/THIRD_PARTY_NOTICES.md) and [NOTICE](https://github.com/@REPOSITORY@/blob/@TAG@/NOTICE).
 
-## Native Python API
-
-Python wheels are independent of the desktop installers and CLI. Each release
-wheel must pass a fresh-environment installation and the actual single-capture
-API example on its native Ubuntu/Windows runner. See the separate
-[Python wheel release and installation guide](https://github.com/@REPOSITORY@/blob/@TAG@/docs/user/python/releases.md)
-for compatibility, checksums and consumer installation.
+Simulation results do not establish interoperability with physical DOCSIS devices.

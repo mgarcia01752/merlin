@@ -4716,6 +4716,13 @@ canonical metadata and permit only the exact trusted legacy fallback. Signature,
 URL, size, digest, duplicate and installed-package checks remain. Workflow
 installation selects the canonical file rather than every DEB.
 
+Revision: 2026-12-19. [RELEASE-ASSET-01](requirements.md#ds-release-asset-01)
+extends [release notes](development/checklist.md#task-release-asset-01) after collection.
+The generator checks the staged inventory against SHA256SUMS and derives download
+sizes from those same files. The tag checkout supplies installation, example and
+license links. The [delivery guide](development/features/release-asset-names/design.md#distribution-selection)
+keeps desktop, CLI and native Python downloads distinct from Rust source integration.
+
 ### Focused About and dropdown labels (UI-ABOUT-01)
 
 Menu labels use plain text without ellipses, retaining standard shortcuts.

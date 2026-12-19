@@ -4,6 +4,8 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 """Package safety, no-clobber behavior and complete resource ownership."""
+import re
+import shutil
 import tempfile
 import subprocess
 import unittest
@@ -13,6 +15,7 @@ from pathlib import Path
 from unittest.mock import patch
 from common import checksums, copy_tree, stage, version
 from package import package
+from release_notes import render
 
 
 class PackageTests(unittest.TestCase):
@@ -203,10 +206,34 @@ class ReleaseCollectionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 collect(root / 'inputs', root / 'tampered', expected)
 
+
+class ReleaseNotesTests(unittest.TestCase):
+    """Check candidate-specific download instructions without rebuilding packages."""
+
+    def setUp(self) -> None:
+        """Stage six small, independently named packages with unequal platform sizes."""
+        self.assets = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.assets)
+        self.tag = f"v{version()}"
+        self.repository = "example/MERLIN"
+        self.stage_release(version())
+
+    def stage_release(self, release: str) -> None:
+        """Use distinct package sizes to detect comparisons across platforms."""
+        for name, size in (
+            (f"merlin-desktop_{release}_ubuntu24.04_amd64.deb", 100_000),
+            (f"merlin-desktop_{release}_windows_amd64.msi", 200_000),
+            (f"merlin-cli_{release}_ubuntu24.04_amd64.deb", 30_000),
+            (f"merlin-cli_{release}_linux_amd64.tar.gz", 40_000),
+            (f"merlin_ofdm-{release}-cp312-abi3-linux_x86_64.whl", 10_000),
+            (f"merlin_ofdm-{release}-cp312-abi3-win_amd64.whl", 50_000),
+        ):
+            (self.assets / name).write_bytes(b"x" * size)
+        checksums(self.assets)
+
     def test_release_links_use_exact_tag_and_repository(self) -> None:
         """Render release links using the requested repository and exact tag."""
-        from release_notes import render
-        contents = render("example/MERLIN", f"v{version()}")
+        contents = render(self.repository, self.tag, self.assets)
         self.assertNotIn("@VERSION@", contents)
         self.assertIn(f"sudo apt install ./merlin-desktop_{version()}_ubuntu24.04_amd64.deb", contents)
         self.assertIn(f"merlin-cli_{version()}_linux_amd64.tar.gz", contents)
@@ -218,4 +245,85 @@ class ReleaseCollectionTests(unittest.TestCase):
         self.assertNotIn("/docs/user/install/macos.md", contents)
         self.assertIn(f"https://github.com/example/MERLIN/blob/v{version()}/docs/user/install/linux.md", contents)
         with self.assertRaises(ValueError):
-            render("example/MERLIN", "main")
+            render(self.repository, "main", self.assets)
+
+    def test_measured_downloads(self) -> None:
+        """Match sizes to links and recompute only the affected platform reduction."""
+        notes = render(self.repository, self.tag, self.assets)
+        self.assertEqual(notes, render(self.repository, self.tag, self.assets))
+        self.assertIn("90.0% smaller than the Ubuntu desktop DEB", notes)
+        self.assertIn("75.0% smaller than the Windows MSI", notes)
+        self.assertIn("0.10 MB Ubuntu", notes)
+        for path in self.assets.iterdir():
+            self.assertIn(f"https://github.com/{self.repository}/releases/download/{self.tag}/{path.name})", notes)
+            if path.name != "SHA256SUMS":
+                self.assertIn(f"/{path.name}) | {path.stat().st_size:,} |", notes)
+        wheel = next(self.assets.glob("*win_amd64.whl"))
+        wheel.write_bytes(b"y" * 20_000)
+        with self.assertRaisesRegex(ValueError, "checksum mismatch"):
+            render(self.repository, self.tag, self.assets)
+        (self.assets / "SHA256SUMS").unlink()
+        checksums(self.assets)
+        updated = render(self.repository, self.tag, self.assets)
+        self.assertIn("90.0% smaller than the Windows MSI", updated)
+        self.assertIn("0.02 MB Windows", updated)
+        self.assertIn("90.0% smaller than the Ubuntu desktop DEB", updated)
+
+    def test_reject_incomplete_or_unsupported_inventory(self) -> None:
+        """Even a checksummed subset or an extra platform must block publication."""
+        extra = self.assets / "unsupported.zip"
+        extra.write_bytes(b"extra")
+        with self.assertRaises(ValueError):
+            render(self.repository, self.tag, self.assets)
+        extra.unlink()
+        next(self.assets.glob("*.msi")).unlink()
+        (self.assets / "SHA256SUMS").unlink()
+        checksums(self.assets)
+        with self.assertRaises(ValueError):
+            render(self.repository, self.tag, self.assets)
+
+    def test_new_release_references(self) -> None:
+        """Resolve all examples, guides and notices under a different candidate tag."""
+        self.assets = self.assets / "next"
+        self.assets.mkdir()
+        self.stage_release("9.8.7")
+        with patch("release_notes.version", return_value="9.8.7"):
+            notes = render(self.repository, "v9.8.7", self.assets)
+        self.assertNotIn("/master/", notes)
+        self.assertNotIn("macOS", notes)
+        self.assertNotIn("windows_amd64.zip", notes)
+        self.assertNotRegex(notes, r"@[A-Z_]+@")
+        root = Path(__file__).resolve().parents[2]
+        for url in re.findall(r"\]\((https://[^)]+)\)", notes):
+            self.assertTrue(url.startswith("https://github.com/example/MERLIN/"))
+            self.assertIn("/v9.8.7/", url)
+            if "/releases/download/" not in url:
+                self.assertTrue((root / url.split("/v9.8.7/")[1]).exists(), url)
+        for example in ("run_single_capture", "run_single_capture_cm_chan_est", "run_all_profiles",
+                        "run_designed_rxmer", "run_upstream", "run_third_party_upstream", "generate_upstream_rxmer"):
+            self.assertIn(f"/examples/api/python/{example}.py)", notes)
+        for path in ("examples/api/rust", "examples/api/third-party-upstream-rust", "THIRD_PARTY_NOTICES.md",
+                     "apps/qt/LICENSE", "crates/fec-codec/LICENSE-MIT", "NOTICE", "LICENSE"):
+            self.assertIn(f"/v9.8.7/{path})", notes)
+        for platform in ("win_amd64", "linux_x86_64"):
+            self.assertIn(f"merlin_ofdm-9.8.7-cp312-abi3-{platform}.whl", notes)
+        self.assertEqual(notes.count("pip install --no-index --only-binary=:all:"), 2)
+        self.assertIn("tar -xzf merlin-cli_9.8.7_linux_amd64.tar.gz", notes)
+        self.assertIn("## API-Only / Headless Installation", notes)
+        self.assertEqual(notes.count("```") % 2, 0)
+        self.assertEqual(notes.count("| --- | --- | ---: |"), 2)
+
+    def test_reject_empty_and_redirected_packages(self) -> None:
+        """Reject empty or symlinked files even when their contents match the manifest."""
+        archive = next(self.assets.glob("*.tar.gz"))
+        archive.write_bytes(b"")
+        (self.assets / "SHA256SUMS").unlink()
+        checksums(self.assets)
+        with self.assertRaisesRegex(ValueError, "nonempty"):
+            render(self.repository, self.tag, self.assets)
+        archive.unlink()
+        archive.symlink_to(next(self.assets.glob("*.msi")).name)
+        (self.assets / "SHA256SUMS").unlink()
+        checksums(self.assets)
+        with self.assertRaisesRegex(ValueError, "regular"):
+            render(self.repository, self.tag, self.assets)

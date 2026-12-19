@@ -50,6 +50,6 @@ jobs:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
           python3 tools/packaging/release_notes.py --repository "$GITHUB_REPOSITORY" \
-            --tag "$RELEASE_TAG" --output dist/release-notes.md
+            --tag "$RELEASE_TAG" --assets dist/release --output dist/release-notes.md
           gh release create "$RELEASE_TAG" dist/release/* --verify-tag \
             --title "MERLIN $RELEASE_TAG" --notes-file dist/release-notes.md

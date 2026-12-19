@@ -49,11 +49,11 @@ failed jobs or modified checksummed bytes block publication. Existing CodeQL,
 RustSec and application test/package gates remain required. Wheel jobs add no
 Windows CLI package or desktop dependency.
 
-The configured native jobs are not evidence of successful hosted execution.
-Linux local installed-wheel checks pass; Windows runtime and actual release
-asset availability remain unverified until the matching native release job
-succeeds and the resulting wheel is published. The test proves a clean Python
-environment on that runner, not installation on every pristine OS version.
+The installed API jobs run Python examples in a clean environment on Windows
+and Ubuntu. For example, [Windows Server 2022 validation at 40bf58c7](https://github.com/mgarcia01752/merlin/actions/runs/50508985275/job/155851792677)
+passed all 11 examples and 292 installed parity tests. Check the release assets
+for the wheel published for your version. A successful runner test covers that
+environment only.
 
 ## Download, verify and install
 
