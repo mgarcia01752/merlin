@@ -124,7 +124,7 @@ pub fn write_boundaries(points: &[(i16, i16)], scale: f64, output: &mut String) 
             .collect();
         let triangulation = triangulate(&sites);
         assert!(!triangulation.triangles.is_empty());
-        for triangle in triangulation.triangles.chunks_exact(3) {
+        for triangle in triangulation.triangles.as_chunks::<3>().0 {
             for (first, second) in [
                 (triangle[0], triangle[1]),
                 (triangle[1], triangle[2]),

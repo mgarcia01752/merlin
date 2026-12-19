@@ -14,7 +14,7 @@ use super::{
 };
 use crate::common::reader::Reader;
 use crate::{diagnostic::ParseError, pnm::data_type::*};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 /// Decoded measurement retaining its common header and original payload.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -153,7 +153,8 @@ impl HasPnmHeader for CmLatencyRpt<'_> {
     }
 }
 /// Service-flow metadata. Labels remain exact bytes rather than guessed Unicode.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct LatencySummary {
     pub sf_id: ServiceFlowId,
     pub sf_label_bytes: ServiceFlowLabel,
@@ -162,7 +163,8 @@ pub struct LatencySummary {
     pub snapshots: Vec<LatencySnapshot>,
 }
 /// One interval; 64-bit histogram counts are retained without narrowing.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct LatencySnapshot {
     pub snapshot_end_timestamp: CaptureTime,
     pub bin_counts: Vec<PacketCount>,

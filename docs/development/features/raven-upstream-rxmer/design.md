@@ -1,6 +1,8 @@
-# RAVEN-RXMER: authoritative upstream decoder integration
+# RAVEN-RXMER and supported PNM codecs
 
-Status: reviewed integration plan; implementation has not started. The official
+See the [consumer matrix and acceptance evidence](validation.md).
+
+Historical plan. The [2026-12-19 revision](#authoritative-codecs) supersedes the proposed pin and encoder split. The official
 [checklist](../../checklist.md#raven-upstream-rxmer-integration) owns delivery status.
 This plan follows the user's direction to accept RAVEN decoding, rather than
 make RAVEN reproduce MERLIN's provisional parser. No RAVEN files were modified.
@@ -179,3 +181,21 @@ The requested [RAVEN Codex prompt](raven-codex-prompt.md) gives exact symbols,
 wire expectations, bounded consumer cases and reporting rules. It asks for
 targeted confirmation and fixes only for demonstrated failures, not a speculative
 API expansion or a change to imitate MERLIN's former permissive decoder.
+
+## Authoritative codecs
+
+Revision: 2026-12-19. [Architecture](../../../architecture.md#planned-raven-upstream-rxmer-integration) · [REQ-US-RXMER-RAVEN-01](../../../requirements.md#req-us-rxmer-raven-01) · [source independence](../../../requirements.md#req-ci-pnm-01).
+[01](../../checklist.md#task-raven-rxmer-01) covers inventory, [02](../../checklist.md#task-raven-rxmer-02) provenance, [03](../../checklist.md#task-raven-rxmer-03) codec ownership and regression, [04](../../checklist.md#task-raven-rxmer-04) consumer equivalence, resources and acceptance.
+
+The [RAVEN acceptance receipt](https://github.com/PyPNMApps/raven/blob/2e144403e3d52ef47550cef98c986b0f5dc035d8/docs/development/features/pnm-codec/rust/acceptance.json) names untagged 0.8.8 source efb533c429d653f8aaca830b3f5c392eedba0224. The receipt commit changes no core, logging or fixture source. Checked all 44 hashes against the tested baseline with the two documentation entries at the receipt commit. The independent Linux consumer passed PNN4 and PNN105. MERLIN verifies all six families independently. Previous pin 0.3.6 at 5fbd5561f3e06b73486546b5ffa520279080a5eb occupied 865,113 tracked bytes.
+
+| Operation and wire contract | Existing owner and change | Consumer checks |
+| --- | --- | --- |
+| PNN4 1.0 downstream RxMER | CaptureLoader already delegates. Replaced rxmer_export framing with CodecDocument. Preserve quarter-dB octets and unavailable 255. | Profile association, Designer rounding, clamp, missing carriers, public JSON |
+| PNN10 1.0 modulation | Delegated read. Replaced profile_export packet assembly with typed range schemes. | Profile IDs, physical runs, skip schemes and saved selection |
+| PNN2 1.0 channel estimate | Delegated read. No new binary export. Designer responses remain simulation inputs. | Complex scaling, exclusion and receiver settings |
+| PNN105 2.x CMTS RxMER | Replaced upstream/rxmer and synthetic_rxmer wire logic with typed parsing and writing. Keep CCAP padding, nonzero minor, physical offsets and 255 gaps. | Both upstream spacings, checked FFT extent, hold/interpolate and measured edits |
+| PNN6 and PNN7 1.0 current and last update | Use CmUsOfdmaPreEq for headers and signed network-order IQ, s2.13 and s1.14 respectively. No new export. | Bank identity and order, measured playback and lossless source |
+| Major 1 Pre-Eq with nonzero minor | RAVEN requires 1.0. Preserve existing explicit compatibility path only for those minors. | Upstream handoff: specify and test opaque minor retention before removing this exception. Never change the input version. |
+
+RAVEN handles measurement JSON for supported codec documents. MERLIN retains source envelopes, analysis consumers, UCD and ranging messages, RF transforms, sidecars, workbench state and public schema validation. Keep standalone Cargo path resolution, five lockfiles, Apache and PyPNM notices, original tests, developer setup verification and the approved serde_json pin. See the owner map and validation plan above. No new measurement family or API surface.

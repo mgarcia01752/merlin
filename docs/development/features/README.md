@@ -98,7 +98,7 @@ Workbench guides: [channel measurements](../../user/channel-measurements.md),
 
 ## PNM and measurement processing
 
-- **raven-upstream-rxmer**: [planned decoder adoption](raven-upstream-rxmer/design.md), [RAVEN Codex handoff](raven-upstream-rxmer/raven-codex-prompt.md).
+- **raven-upstream-rxmer**: [authoritative PNM integration](raven-upstream-rxmer/design.md), [verification matrix](raven-upstream-rxmer/validation.md), [RAVEN Codex handoff](raven-upstream-rxmer/raven-codex-prompt.md).
 
 - **upstream-synthetic-rxmer**: [generator](upstream-synthetic-rxmer/design.md), [native Designer](upstream-synthetic-rxmer/designer.md).
 

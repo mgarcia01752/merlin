@@ -1,6 +1,8 @@
 {
+  "repository": "https://github.com/PyPNMApps/PyPNM",
   "source": "PyPNM/src/pypnm/support/qam-table",
   "commit": "82bbf79fe04a0b5e766dc3eb4d5ca2004008bca9",
+  "imported_on": "2026-11-04",
   "files": {
     "1024QAM_table.txt": "5fa129396987afce51a3aac5b4a2851cf1637894fa0d8013a7af00bb7133151d",
     "128QAM_table.txt": "47f1b644d7e1df00d181c5b74f1469a38bcd748922275e6f03d7066d17f72f67",
@@ -16,5 +18,9 @@
     "8192QAM_table.txt": "51c5fc26fd065b311a9a7daed9c4334a04665be5652511db570af7870b927ae2",
     "8QAM_table.txt": "6a6a1743b91d1172a5e3ba07bfc296249c6fa287ea1c2b5608ec98e87c32aced",
     "ConstellationScalingFactors.txt": "b20cfd0c588d559e2c9db51bd20e4f098da502f1ac952080ae72ae18b9dce263"
+  },
+  "license_files": {
+    "LICENSE": "507435d71ab5dacd16fd13e968649a1940b72b67faa6381124200ec5d0162ef3",
+    "NOTICE": "067995de122a64cc41a5d561c3c79c1ba0b88f81e965506000d60d66ca3092a7"
   }
 }

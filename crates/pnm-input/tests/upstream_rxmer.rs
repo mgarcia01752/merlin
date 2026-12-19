@@ -208,13 +208,19 @@ fn exact_file_grid_and_empty_observation_boundaries() {
             last
         );
         bytes[290..292].copy_from_slice(&limit.to_be_bytes());
-        reject(&bytes, "InvalidInput", "rxmer.subcarrier_grid", 290);
+        assert_eq!(
+            RxmerCapture::from_pnm(&bytes)
+                .unwrap()
+                .header()
+                .first_active_subcarrier,
+            limit
+        );
         bytes[290..292].copy_from_slice(&last.to_be_bytes());
-        reject(
-            &with_data(bytes, &[255, 255]),
-            "InvalidInput",
-            "rxmer.subcarrier_grid",
-            290,
+        assert_eq!(
+            RxmerCapture::from_pnm(&with_data(bytes, &[255, 255]))
+                .unwrap()
+                .readings_db(),
+            [None, None]
         );
     }
     let empty = with_data(hex(KHZ50), &[]);
@@ -243,11 +249,15 @@ fn raw_minor_flag_identifier_padding_and_original_lifetimes() {
         assert_eq!(capture.original_bytes(), bytes);
     }
     let mut bytes = hex(KHZ50);
-    bytes[14] = 255;
+    for invalid in [255, 1, 127] {
+        bytes[14] = invalid;
+        reject(&bytes, "InvalidInput", "rxmer.ccap_id_encoding", 14);
+    }
+    bytes[14] = b'c';
     bytes[269] = 0xa5;
     bytes[6..14].fill(0);
     let capture = RxmerCapture::from_pnm(&bytes).unwrap();
-    assert_eq!(capture.ccap_id_text(), None);
+    assert_eq!(capture.ccap_id_text(), Some("ccap.example"));
     assert_eq!(capture.header().ccap_id_raw[255], 0xa5);
     assert_eq!(capture.header().capture_time_epoch_seconds, 0);
     assert_eq!(capture.header().if_index, 0);
@@ -257,9 +267,18 @@ fn raw_minor_flag_identifier_padding_and_original_lifetimes() {
     drop(bytes);
     drop(capture);
     assert_eq!(clone.to_json().unwrap(), exported);
-    assert_eq!(clone.original_bytes()[14], 255);
+    assert_eq!(clone.original_bytes()[269], 0xa5);
     let mut bad = clone.original_bytes().to_vec();
     bad[4] = 0;
     assert!(RxmerCapture::from_pnm(&bad).is_err());
     assert_eq!(clone.to_json().unwrap(), exported);
+}
+
+#[test]
+fn frequency_and_physical_index_overflow_are_bounded() {
+    let mut bytes = hex(KHZ50);
+    bytes[286..290].fill(255);
+    reject(&bytes, "ResourceLimit", "sample_frequency_hz", 286);
+    bytes[290..292].fill(255);
+    reject(&bytes, "ResourceLimit", "subcarrier_index", 290);
 }

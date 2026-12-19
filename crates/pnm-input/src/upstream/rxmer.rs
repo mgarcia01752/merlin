@@ -13,7 +13,9 @@ use sha2::{Digest, Sha256};
 use std::sync::Arc;
 
 use super::rxmer_format::*;
-use crate::common::rxmer::{MISSING_VALUE, STEPS_PER_DB};
+use pnm::pnm::parser::{
+    cmts_us_ofdma_rxmer::CmtsUsOfdmaRxMer, parse_limits::ParseLimits, pnm_header::HasPnmHeader,
+};
 
 /// Original major2 file fields, borrowed immutably from a decoded observation.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -66,17 +68,28 @@ fn error(category: CaptureFailure, field: &'static str, offset: usize) -> ApiErr
 fn invalid(field: &'static str, offset: usize) -> ApiError {
     error(CaptureFailure::InvalidInput, field, offset)
 }
-// Callers first admit the complete fixed header, so every numeric read is bounded.
-fn unsigned_short(bytes: &[u8], offset: usize) -> u16 {
-    u16::from_be_bytes([bytes[offset], bytes[offset + 1]])
-}
-fn unsigned_int(bytes: &[u8], offset: usize) -> u32 {
-    u32::from_be_bytes([
-        bytes[offset],
-        bytes[offset + 1],
-        bytes[offset + 2],
-        bytes[offset + 3],
-    ])
+// Preserve existing public diagnostic names and offsets across decoder upgrades.
+fn capture_error(bytes: &[u8], e: pnm::diagnostic::ParseError) -> ApiError {
+    if !bytes.starts_with(&FILE_TYPE) {
+        return error(CaptureFailure::Unsupported, "rxmer.file_type", 0);
+    }
+    match e.field {
+        "file_type" | "header_layout" => error(CaptureFailure::Unsupported, "rxmer.file_type", 0),
+        "format_version" => error(CaptureFailure::Unsupported, "rxmer.major_version", 4),
+        "subcarrier_spacing_khz" => error(
+            CaptureFailure::Unsupported,
+            "rxmer.subcarrier_spacing",
+            e.offset,
+        ),
+        "rxmer_payload" => invalid("rxmer.data_length", 293),
+        "data_length" => super::decoder_error(pnm::diagnostic::ParseError {
+            field: "rxmer.data_length",
+            ..e
+        }),
+        "ccap_id_terminator" => invalid("rxmer.ccap_id_terminator", e.offset),
+        "ccap_id_encoding" => invalid("rxmer.ccap_id_encoding", e.offset),
+        _ => super::decoder_error(e),
+    }
 }
 
 impl RxmerCapture {
@@ -103,76 +116,33 @@ impl RxmerCapture {
         if bytes.len() < HEADER_BYTES {
             return Err(invalid("rxmer.header", bytes.len()));
         }
-        if bytes[..4] != FILE_TYPE {
-            return Err(error(CaptureFailure::Unsupported, "rxmer.file_type", 0));
-        }
-        if bytes[MAJOR_OFFSET] != MAJOR_VERSION {
-            return Err(error(
-                CaptureFailure::Unsupported,
-                "rxmer.major_version",
-                MAJOR_OFFSET,
-            ));
-        }
-        let fft_len = fft_len(bytes[SPACING_OFFSET]).ok_or_else(|| {
-            error(
-                CaptureFailure::Unsupported,
-                "rxmer.subcarrier_spacing",
-                SPACING_OFFSET,
-            )
-        })?;
-        let declared = unsigned_int(bytes, DATA_LENGTH_OFFSET);
-        let count = usize::try_from(declared).map_err(|_| {
-            error(
-                CaptureFailure::ResourceLimit,
-                "rxmer.data_length",
-                DATA_LENGTH_OFFSET,
-            )
-        })?;
-        if count > MAX_DATA_BYTES {
-            return Err(error(
-                CaptureFailure::ResourceLimit,
-                "rxmer.data_length",
-                DATA_LENGTH_OFFSET,
-            ));
-        }
-        // Count is already bounded, so this addition cannot overflow usize.
-        if HEADER_BYTES + count != bytes.len() {
-            return Err(invalid("rxmer.data_length", DATA_LENGTH_OFFSET));
-        }
-        let first = unsigned_short(bytes, FIRST_CARRIER_OFFSET);
-        if usize::from(first) >= fft_len || usize::from(first) + count > fft_len {
-            return Err(invalid("rxmer.subcarrier_grid", FIRST_CARRIER_OFFSET));
-        }
-        if !bytes[CCAP_ID_START..CCAP_ID_END].contains(&0) {
-            return Err(invalid("rxmer.ccap_id_terminator", CCAP_ID_START));
-        }
+        let decoded = CmtsUsOfdmaRxMer::parse(
+            bytes,
+            ParseLimits {
+                max_samples: MAX_DATA_BYTES,
+            },
+        )
+        .map_err(|e| capture_error(bytes, e))?;
+        let meta = decoded.metadata();
         let header = RxmerHeader {
-            major_version: bytes[MAJOR_OFFSET],
-            minor_version: bytes[MINOR_OFFSET],
-            capture_time_epoch_seconds: unsigned_int(bytes, TIME_OFFSET),
-            if_index: unsigned_int(bytes, INTERFACE_OFFSET),
-            ccap_id_raw: bytes[CCAP_ID_START..CCAP_ID_END].to_vec(),
-            rpd_id: bytes[RPD_ID_START..RPD_ID_END]
-                .try_into()
-                .map_err(|_| invalid("rxmer.rpd_id", RPD_ID_START))?,
-            rpd_port: bytes[RPD_PORT_OFFSET],
-            cm_mac: bytes[CM_MAC_START..CM_MAC_END]
-                .try_into()
-                .map_err(|_| invalid("rxmer.cm_mac", CM_MAC_START))?,
-            number_of_averages: unsigned_short(bytes, AVERAGES_OFFSET),
-            pre_eq_on_off: bytes[PRE_EQ_OFFSET],
-            subcarrier_zero_hz: unsigned_int(bytes, ZERO_FREQUENCY_OFFSET),
-            first_active_subcarrier: first,
-            subcarrier_spacing_khz: bytes[SPACING_OFFSET],
-            data_length_bytes: declared,
+            major_version: decoded.format_version().major,
+            minor_version: decoded.format_version().minor,
+            capture_time_epoch_seconds: decoded
+                .capture_time()
+                .ok_or_else(|| invalid("rxmer.capture_time", 6))?,
+            if_index: meta.if_index,
+            ccap_id_raw: meta.ccap_id_raw.to_vec(),
+            rpd_id: meta.rpd_id,
+            rpd_port: meta.rpd_port,
+            cm_mac: meta.cm_mac_address,
+            number_of_averages: meta.number_of_averages,
+            pre_eq_on_off: meta.pre_eq_raw,
+            subcarrier_zero_hz: meta.subcarrier_zero_frequency_hz,
+            first_active_subcarrier: meta.first_active_subcarrier_index,
+            subcarrier_spacing_khz: meta.subcarrier_spacing_khz,
+            data_length_bytes: decoded.raw_values().len() as u32,
         };
-        let readings_db = bytes[HEADER_BYTES..]
-            .iter()
-            .map(|value| match *value {
-                MISSING_VALUE => None,
-                value => Some(f64::from(value) / STEPS_PER_DB),
-            })
-            .collect();
+        let readings_db = decoded.values_db().collect();
         Ok(Self {
             original: Arc::from(bytes),
             header,

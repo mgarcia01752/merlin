@@ -211,7 +211,7 @@ fn admitted_vendor_header_survives_without_synthetic_identity_normalization() {
     // Independent header fixture: 4-byte signature, 2 version bytes and two u32 fields.
     const CCAP_ID_START: usize = 4 + 2 + 2 * 4;
     const MAJOR_MINOR_INDEX: usize = 5;
-    ccap[0] = 0xff; // A valid opaque CCAP identity, without a UTF-8 display string.
+    ccap[0] = b'C'; // Preserve case and opaque bytes following the terminator.
     *ccap.last_mut().unwrap() = 0xa5; // Nonzero padding remains part of the binary identity.
     let mut bytes = original;
     bytes[MAJOR_MINOR_INDEX] = 19; // Accepted vendor minor version.
@@ -222,7 +222,7 @@ fn admitted_vendor_header_survives_without_synthetic_identity_normalization() {
     let export = ConfiguredRxmerExport::from_measured(&plan, plan.rxmer[0].id).unwrap();
     assert_eq!(export.binary(), bytes);
     let metadata = parsed(export.sidecar());
-    assert!(metadata["ccap_id_text"].is_null());
+    assert_eq!(metadata["ccap_id_text"], "Ccap.example");
     assert_eq!(metadata["header"]["ccap_id_raw"], json!(ccap));
     assert_eq!(metadata["header"]["minor_version"], 19);
 }

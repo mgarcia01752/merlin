@@ -61,7 +61,7 @@ fn decode(input: &NamedCapture, kind: u8) -> ApiResult<(NamedCapture, Option<Dec
         Some(DecoderContract {
             revision: 1,
             producer: "pnm-decode".into(),
-            producer_version: "0.3.6".into(),
+            producer_version: "0.8.8".into(),
         }),
     ))
 }
@@ -283,4 +283,28 @@ pub fn save_json(path: impl AsRef<Path>, json: &str) -> ApiResult<()> {
         .open(path)
         .map_err(io_error)?;
     file.write_all(json.as_bytes()).map_err(io_error)
+}
+
+fn encode_downstream(
+    signature: [u8; 4],
+    epoch: u32,
+    measurement: pnm::pnm::codec::model::MeasurementFields,
+) -> Result<Vec<u8>, pnm::diagnostic::ParseError> {
+    use pnm::pnm::{
+        codec::{model::CodecHeader, CodecDocument, CodecLimits},
+        parser::pnm_header::PnmFormatVersion,
+    };
+    CodecDocument {
+        schema_version: 1,
+        header: CodecHeader {
+            signature,
+            format_version: PnmFormatVersion { major: 1, minor: 0 },
+            capture_time: Some(epoch),
+        },
+        measurement,
+    }
+    .to_bytes(CodecLimits {
+        max_binary_bytes: MAX_CAPTURE_BYTES,
+        ..Default::default()
+    })
 }

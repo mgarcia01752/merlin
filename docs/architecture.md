@@ -579,8 +579,7 @@ The [synthetic CMTS RxMER generator](development/features/upstream-synthetic-rxm
 adds bounded, explicitly synthetic CCAP-OSSI files under the existing `pnm-input`
 owner. Its Rust request/artifact and native Python adapter retain provenance;
 generation does not associate observations or start simulation. Shared quarter-dB
-conversion is independent of direction-specific file headers. RAVEN v0.6.0 now
-provides an upstream parser; its adoption below remains planned. The [upstream Designer extension](development/features/upstream-synthetic-rxmer/designer.md)
+conversion is independent of direction-specific file headers. RAVEN 0.8.8 supplies the upstream parser and binary encoder. The [upstream Designer extension](development/features/upstream-synthetic-rxmer/designer.md)
 reuses the generic Rust effect kernel through the PNM owner, preserves explicit
 synthetic provenance, and adds a separate native file-design window without PLC
 controls or a new PHY dependency. The thin existing `UpstreamSession` adapter
@@ -594,16 +593,24 @@ Generator acceptance is [REQ-US-RXMER-SYN-01](requirements.md#req-us-rxmer-syn-0
 through [US-RXMER-SYN-01](development/checklist.md#task-us-rxmer-syn-01).
 
 <a id="planned-raven-upstream-rxmer-integration"></a>
-**Planned RAVEN upstream RxMER integration.** The
+**RAVEN measurement integration.** Revision: 2026-12-19.
+[REQ-US-RXMER-RAVEN-01](requirements.md#req-us-rxmer-raven-01) extends the
+[existing milestones](development/checklist.md#task-raven-rxmer-01) to the
+[six measurement families](development/features/raven-upstream-rxmer/design.md#authoritative-codecs).
+The pinned Rust library owns supported binary formats, wire fields, errors,
+typed captures, codec JSON and lossless reconstruction. MERLIN retains the bounded
+simulation adapter, quantization policy, PHY, CLI contracts and workbench JSON.
+No viewer dependency is permitted. The
 [reviewed adoption plan](development/features/raven-upstream-rxmer/design.md)
 selects RAVEN's public typed Rust parser as the binary authority through the
 existing repository-owned `third-party/raven/pnm` closure. MERLIN retains its owned
 Rust/Python capture contracts, bounded Qt facade consumers, synthetic generator
 and separate measured-plan association. RAVEN validation differences are explicit
 migration changes; do not introduce a permissive decoder fallback or normalize
-original bytes. Before broadening raw observation admission, add checked FFT
-extent validation at association. Source refresh, diagnostics, consumer regression
-and independent-source acceptance remain unchecked under
+original bytes. The association checks FFT extent before copying samples.
+Pre-Eq 1.x with nonzero minor retains a compatibility reader until RAVEN supports it.
+The [verification report](development/features/raven-upstream-rxmer/validation.md)
+records per-consumer execution and open platform gates under
 [REQ-US-RXMER-RAVEN-01](requirements.md#req-us-rxmer-raven-01).
 
 Active feature detail: [upstream capture admission and measured input](development/features/pnm-measurement-inputs/upstream.md).
@@ -3306,8 +3313,8 @@ hints; JSON text (including optional UTF-8 BOM), recognized binary PNM, unsuppor
 text/binary and empty content are distinguished before decoding. Files are bounded
 to 16 MiB. The Qt Rust adapter retains original bytes/hashes and draft/accepted
 input; QML presents bounded rows. Binary conversion uses the repository-owned
-pnm 0.3.6 source under `third-party/raven/pnm`, pinned to source revision
-5fbd5561f3e06b73486546b5ffa520279080a5eb with its original test/license closure.
+pnm 0.8.8 source under `third-party/raven/pnm`, pinned to source revision
+efb533c429d653f8aaca830b3f5c392eedba0224 with its original test/license closure.
 Setup, builds and runtime need no other project repository, source-access token
 or Git source cache. Preserve imported hashes and packaged dependency notices.
 
@@ -4369,7 +4376,7 @@ See [RX guide](user/waveform/rx-acquisition.md) and
 [design and validation](development/features/receiver-acquisition/design.md).
 
 INPUT-02 adds an explicit producer allowlist and contract revision under
-`scenario/pnm_json/contract.rs`. CLI request schema2 requires the pnm-decode0.3.6
+`scenario/pnm_json/contract.rs`. CLI request schema2 requires a pnm-decode 0.3.6 or 0.8.8
 export declaration; legacy schema1 is explicit and unchanged. Shared Rust imports
 retain actual JSON hashes and simulation checks. Ancillary additive display fields
 are allowed, while required field/unit/assignment drift rejects. Preserve the
@@ -4970,7 +4977,7 @@ selection/preflight and owned scoped reports. Scientific processing remains in
 existing engine modules. Only `run` dispatches experiments. Existing CLI and Qt
 paths remain unchanged; neither is a dependency of this high-level API.
 
-`pnm-input` independently calls pinned Apache `pnm` 0.3.6 for supported
+`pnm-input` independently calls pinned Apache `pnm` 0.8.8 for supported
 binary/JSON profile, RxMER and channel-response conversion, with bounded I/O
 and separate original/intermediate provenance. Core `Dpd::profile_ids_from_bytes`
 validates decoded catalogs and returns sorted `ProfileId` values;

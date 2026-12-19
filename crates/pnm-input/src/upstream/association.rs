@@ -356,7 +356,13 @@ impl MeasuredExperiment {
                 .transpose()?
                 .flatten();
             let readings = edited.as_ref().unwrap_or(&captured).readings_db();
-            grid[first..first + readings.len()].copy_from_slice(readings);
+            let end = first
+                .checked_add(readings.len())
+                .filter(|_| first < n)
+                .ok_or_else(|| invalid("measured.rxmer_subcarrier_grid"))?;
+            grid.get_mut(first..end)
+                .ok_or_else(|| invalid("measured.rxmer_subcarrier_grid"))?
+                .copy_from_slice(readings);
             targets.push(SyntheticRxmer::new(us, source.id, grid)?);
         }
         config.rxmer = if targets.is_empty() {

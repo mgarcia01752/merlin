@@ -127,3 +127,22 @@ fn pinned_decoder_and_opaque_minor_profiles_keep_literal_coefficients() {
         }
     }
 }
+
+#[test]
+fn declared_length_diagnostics_are_stable_for_both_pre_eq_families() {
+    for name in ["applied", "last-update"] {
+        let mut original = fixture(name);
+        original[5] = 0;
+        for length in [0u32, 15, 20, u32::MAX] {
+            original[30..34].copy_from_slice(&length.to_be_bytes());
+            assert!(matches!(
+                PreEqCapture::from_pnm(&original),
+                Err(pnm_input::upstream::ApiError::Capture {
+                    field: "pre_eq.data_length",
+                    offset: 30,
+                    category: pnm_input::upstream::CaptureFailure::InvalidInput
+                })
+            ));
+        }
+    }
+}

@@ -1,3 +1,6 @@
+RAVEN
+Copyright 2026 RAVEN contributors
+
 PyPNM - Proactive Network Maintenance Toolkit
 Copyright (c) 2025 Maurice Garcia
 
@@ -9,3 +12,49 @@ file and the LICENSE file, and include the following acknowledgment in a locatio
 appropriate for third-party notices (for example, in documentation, README, or UI credits):
 
   "PyPNM - Proactive Network Maintenance Toolkit"
+
+MERLIN optional FEC engine
+--------------------------
+The optional Rust OFDM FEC and OFDMA IUC adapters use MERLIN
+(docsis-ofdm-fec, docsis-ofdma and pnm-input), licensed Apache-2.0,
+from https://github.com/mgarcia01752/merlin. Retain the upstream notices and
+license texts under LICENSES/merlin when distributing this integration.
+SOURCE.txt identifies the selected tag and exact commit. The preserved NOTICE
+records ldpc-toolbox provenance, AFF3CT-derived BCH algorithm attribution and
+PyPNM QAM resource acknowledgment. The AFF3CT MIT notice is preserved in
+AFF3CT-LICENSE-MIT.txt. MERLIN's separate Qt application is not consumed.
+The retained upstream NOTICE also identifies MORGANA-derived OFDMA and native
+input code and the preserved pnm 0.3.6 decoder. These notices apply when the
+optional upstream/native-input feature is enabled. No upstream Qt app or private
+instructional/specification corpus is consumed.
+These upstream terms do not change RAVEN's component licenses.
+
+Native engineering report Markdown validation
+---------------------------------------------
+pulldown-cmark 0.13.6 (MIT), https://github.com/pulldown-cmark/pulldown-cmark,
+validates report Markdown syntax. Its original notice is retained under
+LICENSES/pulldown-cmark/LICENSE and in generated dependency license inventories.
+
+Native AI credential storage
+----------------------------
+keyring 3.6.3 (MIT OR Apache-2.0), https://github.com/hwchen/keyring-rs,
+provides native OS credential storage. Preserve the original license notices in
+LICENSES/keyring and the generated dependency license inventory.
+
+Channel-estimation collection algorithm reference
+-------------------------------------------------
+Complex snapshot averaging and first-order-edge group delay follow the mathematical
+order described by PyPNM's GroupDelayCalculator at commit
+82bbf79fe04a0b5e766dc3eb4d5ca2004008bca9. The Rust implementation adds explicit
+excluded/zero-response gap handling and has no Python runtime dependency.
+
+Standalone development disk cleanup
+-----------------------------------
+tools/maintenance/disk_cleanup.py and scripts/tests/test_disk_cleanup.py import
+Apache-2.0 maintenance tooling from MERLIN revision
+93b0b953d36f2629266de8b61bff2d48c89ac93c.
+Copyright 2026 MERLIN contributors. Original copyright/SPDX notices are retained.
+Changes: local banner spacing and test discovery/import path only; no scientific
+engine, resources or Qt code is imported by this maintenance tool.
+See docs/development/disk-cleanup-validation.json for per-file provenance and
+LICENSES/Apache-2.0.txt for the applicable license text.

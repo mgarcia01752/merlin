@@ -150,33 +150,18 @@ impl SyntheticRxmerCapture {
             quantize(*mer_db, request.range_policy)
                 .map_err(|_| invalid("synthetic_rxmer.readings_db"))?;
         }
-        let mut bytes = Vec::with_capacity(HEADER_BYTES + count);
-        bytes.extend_from_slice(&FILE_TYPE);
-        bytes.extend_from_slice(&[MAJOR_VERSION, MINOR_VERSION]);
-        bytes.extend_from_slice(&request.capture_time_epoch_seconds.to_be_bytes());
-        bytes.extend_from_slice(&request.if_index.to_be_bytes());
-        bytes.extend_from_slice(request.ccap_id.as_bytes());
-        bytes.resize(CCAP_ID_END, 0);
-        bytes.extend_from_slice(&request.rpd_id);
-        bytes.push(request.rpd_port);
-        bytes.extend_from_slice(&request.cm_mac);
-        bytes.extend_from_slice(&u16::from(request.number_of_averages).to_be_bytes());
-        bytes.push(u8::from(request.pre_eq_enabled));
-        bytes.extend_from_slice(&request.subcarrier_zero_hz.to_be_bytes());
-        bytes.extend_from_slice(&request.first_active_subcarrier.to_be_bytes());
-        bytes.push(request.subcarrier_spacing_khz);
-        bytes.extend_from_slice(&(count as u32).to_be_bytes());
-        Self::encode_readings(request, bytes, first, count, &missing)
+        Self::encode_readings(request, None, first, count, &missing)
     }
 
     /// Encodes values after the declaring synthetic or SHA-bound native header is admitted.
     fn encode_readings(
         request: &SyntheticRxmerRequest,
-        mut bytes: Vec<u8>,
+        original: Option<&super::RxmerHeader>,
         first: usize,
         count: usize,
         missing: &BTreeSet<usize>,
     ) -> ApiResult<Self> {
+        let mut raw_samples = Vec::with_capacity(count);
         let mut conversion = ExportSummary {
             captures: 1,
             samples: count,
@@ -195,13 +180,13 @@ impl SyntheticRxmerCapture {
                 SyntheticRxmerValues::Samples { readings_db } => readings_db[offset],
             };
             let Some(value) = value else {
-                bytes.push(MISSING_VALUE);
+                raw_samples.push(MISSING_VALUE);
                 conversion.missing += 1;
                 continue;
             };
             let encoded = quantize(value, request.range_policy)
                 .map_err(|_| invalid("synthetic_rxmer.readings_db"))?;
-            bytes.push(encoded.byte);
+            raw_samples.push(encoded.byte);
             conversion.clipped += usize::from(value != encoded.bounded_db);
             let rounding = (encoded.decoded_db - encoded.bounded_db).abs();
             conversion.rounded += usize::from(rounding > 0.0);
@@ -210,6 +195,52 @@ impl SyntheticRxmerCapture {
                 .maximum_change_db
                 .max((encoded.decoded_db - value).abs());
         }
+        use pnm::pnm::{
+            codec::{
+                model::{CmtsFields, CodecHeader, MeasurementFields},
+                CodecDocument, CodecLimits,
+            },
+            parser::pnm_header::PnmFormatVersion,
+        };
+        let ccap_id_raw = original.map_or_else(
+            || {
+                let mut id = request.ccap_id.as_bytes().to_vec();
+                id.resize(CCAP_ID_BYTES, 0);
+                id
+            },
+            |h| h.ccap_id_raw.clone(),
+        );
+        let document = CodecDocument {
+            schema_version: 1,
+            header: CodecHeader {
+                signature: FILE_TYPE,
+                format_version: PnmFormatVersion {
+                    major: MAJOR_VERSION,
+                    minor: original.map_or(MINOR_VERSION, |h| h.minor_version),
+                },
+                capture_time: Some(request.capture_time_epoch_seconds),
+            },
+            measurement: MeasurementFields::Cmts(CmtsFields {
+                if_index: request.if_index,
+                ccap_id_raw,
+                rpd_id: request.rpd_id,
+                rpd_port: request.rpd_port,
+                cm_mac_address: request.cm_mac,
+                averages: u16::from(request.number_of_averages),
+                pre_eq_raw: u8::from(request.pre_eq_enabled),
+                zero_frequency_hz: request.subcarrier_zero_hz,
+                first_subcarrier_index: request.first_active_subcarrier,
+                spacing_khz: request.subcarrier_spacing_khz,
+                raw_samples,
+            }),
+        };
+        let bytes = document
+            .to_bytes(CodecLimits {
+                max_binary_bytes: MAX_FILE_BYTES,
+                max_samples: MAX_DATA_BYTES,
+                ..Default::default()
+            })
+            .map_err(super::decoder_error)?;
         Ok(Self {
             request: request.clone(),
             capture: RxmerCapture::from_pnm(&bytes)?,

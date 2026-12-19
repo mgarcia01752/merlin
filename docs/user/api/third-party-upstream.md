@@ -2,6 +2,17 @@
 
 Use `merlin::upstream` in Rust or `merlin.upstream` in Python. Both return an owned scientific report. The desktop can be closed throughout. To repeat an engineer’s accepted experiment, open the saved project. To construct a new experiment, use the public Basic builder, measured-input admission and execution options.
 
+## Capture compatibility
+
+MERLIN includes the RAVEN Rust codec. Both clients can read CMTS RxMER
+(PNN105 major 2) and current or last-update CM Pre-Eq (PNN6 and PNN7).
+RxMER preserves unavailable carrier positions and all CCAP identity bytes.
+Text before the terminating NUL must be valid UTF-8 without controls.
+A capture can be inspected even when its carrier range falls outside the
+simulation FFT. Measured configuration checks the full extent at 25 or 50 kHz.
+The RxMER Designer exports PNM. Pre-Eq source envelopes preserve existing
+measurements. They do not synthesize new coefficient files.
+
 ## Run the supplied clients
 
 Both clients accept the same arguments. Run the following from a MERLIN source distribution with the supported Rust toolchain and a Python virtual environment containing the corresponding native wheel. The shell variables below point to inputs in that distribution. The clients themselves accept ordinary caller-provided paths and run from any directory.

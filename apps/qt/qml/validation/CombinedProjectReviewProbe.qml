@@ -98,7 +98,7 @@ Timer {
                 host.downstreamView.verificationPopup.close()
                 host.selectDirection("upstream")
                 advance("usStart")
-            } else if (stage === "usStart" && start("upstream")) {
+            } else if (stage === "usStart" && Actions.readyForScheduledIuc(controls, us) && start("upstream")) {
                 advance("usRun")
             } else if (stage === "usRun" && us.result && !us.busy && !us.application_busy) {
                 host.upstreamView.openSection("receiver")
@@ -108,6 +108,7 @@ Timer {
                 advance("instrument")
             } else if (stage === "instrument" && instrument.opened && instrument.matched && Date.now()-since > settleMs) {
                 const s = instrument.snapshot
+                console.info("MERLIN_COMBINED_OBSERVED", JSON.stringify({iuc:s.iuc, bits:s.verification.compared_source_bits, errors:s.verification.bit_errors, reference:!!s.rxmer_reference, status:s.run_status, ufec:s.fec.ufec}))
                 require(s.iuc === targetIuc && s.verification.compared_source_bits === fullPayloadBits && s.rxmer_reference, "Wrong scientific result")
                 require(instrument.envelope.run === us.result.run && instrument.envelope.session_token === host.presentation.upstreamIdentity, "Stale instrument")
                 console.info("MERLIN_COMBINED_US", JSON.stringify({iuc:s.iuc,bits:s.verification.compared_source_bits,errors:s.verification.bit_errors,ufec:s.fec.ufec,spacing:s.spacing_hz,session:instrument.envelope.session_token,run:us.result.run}))
@@ -139,7 +140,9 @@ Timer {
             } else if (stage === "finish" && !mainWindow.combinedSaving) {
                 stop()
                 console.info("MERLIN_COMBINED_COMPLETE",scenario)
-                mainWindow.close()
+                // The single-IUC selection dirties only the isolated alternate review.
+                if (alternate) Qt.exit(0)
+                else mainWindow.close()
             }
         } catch (error) {
             stop()

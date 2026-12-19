@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "dataset_id": "cmts-rxmer-temporal-v1",
+  "source": "Synthetic Rust-generated collection, derived from the reviewed upstream-4k-25khz-36db-v1 baseline; no field captures",
+  "baseline_sha256": "cb8c740e2a71691c7c70d9705ce17c04bdde6c06d8523ae1f84fca3ab9c795be",
+  "generator": "apps/viewer/examples/upstream_fixtures.rs --collection",
+  "compatible_capture_count": 4,
+  "expected_usable_captures": 6,
+  "expected_groups": 3,
+  "expected_duplicates": 1,
+  "expected_unsupported_or_malformed_binaries": 2,
+  "expected_epochs": [
+    1800000000,
+    1800000030,
+    1800000060,
+    1800000090
+  ],
+  "always_unavailable_source_index": 70,
+  "final_frame_additional_missing_indices": [
+    5,
+    1000,
+    2000,
+    3799
+  ],
+  "quarter_db_offsets": [
+    0,
+    1,
+    -1,
+    2
+  ],
+  "files": [
+    {
+      "path": "captures/z-first.bin",
+      "pnm_type": "PNN105",
+      "major": 2,
+      "minor": 0,
+      "capture_time": 1800000000,
+      "byte_count": 4097,
+      "sha256": "955ecf9e295b931145b63a81543e38f2f28aee70cc54a031bb0524d3407cd21d",
+      "expected": "Compatible source; header epoch order, quarter-dB offset and explicit missing positions determine expected results"
+    },
+    {
+      "path": "captures/m-second.bin",
+      "pnm_type": "PNN105",
+      "major": 2,
+      "minor": 0,
+      "capture_time": 1800000030,
+      "byte_count": 4097,
+      "sha256": "dd8e9213ac0c7564eaebd5b754ec8fdc8454d3f9416301f35bb1b1c0aa9ad4fa",
+      "expected": "Compatible source; header epoch order, quarter-dB offset and explicit missing positions determine expected results"
+    },
+    {
+      "path": "captures/n-third.bin",
+      "pnm_type": "PNN105",
+      "major": 2,
+      "minor": 0,
+      "capture_time": 1800000060,
+      "byte_count": 4097,
+      "sha256": "a30bd16bcc145fa24a1d6ad96b19402a458ce6d24688ea5b43d18ddbf5cd20a4",
+      "expected": "Compatible source; header epoch order, quarter-dB offset and explicit missing positions determine expected results"
+    },
+    {
+      "path": "captures/a-last.bin",
+      "pnm_type": "PNN105",
+      "major": 2,
+      "minor": 0,
+      "capture_time": 1800000090,
+      "byte_count": 4097,
+      "sha256": "935556393cb4ea2a887b5569dd76db8eb02c72b97da400d860ee2b38ee608143",
+      "expected": "Compatible source; header epoch order, quarter-dB offset and explicit missing positions determine expected results"
+    },
+    {
+      "path": "captures/incompatible-grid.bin",
+      "pnm_type": "PNN105",
+      "major": 2,
+      "minor": 0,
+      "capture_time": 1800000120,
+      "byte_count": 4096,
+      "sha256": "d01383cc407d51e420ee74f164a8a9c49881c91d543a9a771e7fcfe49506bfc9",
+      "expected": "Separate compatible group: first index 149, 3799 carriers; never silently resample into baseline"
+    },
+    {
+      "path": "captures/different-ccap.bin",
+      "pnm_type": "PNN105",
+      "major": 2,
+      "minor": 0,
+      "capture_time": 1800000150,
+      "byte_count": 4097,
+      "sha256": "04d9125225df27df6517a36ebb13af16cd5fa0ff1cf32c29a1ae2cc31d4309c7",
+      "expected": "Separate source group: other-synthetic-ccap.invalid; never combine solely by modem/interface"
+    },
+    {
+      "path": "captures/wrong-source-pnn4.bin",
+      "pnm_type": "PNN4",
+      "major": 1,
+      "minor": 0,
+      "capture_time": 1800000000,
+      "byte_count": 3828,
+      "sha256": "b76dd94b409137348a1530d359d6d960b02092f4c0eb33559a481554ee903fa5",
+      "expected": "Unsupported for CMTS collection: downstream PNN4"
+    },
+    {
+      "path": "captures/duplicate-first.bin",
+      "pnm_type": "PNN105",
+      "major": 2,
+      "minor": 0,
+      "capture_time": 1800000000,
+      "byte_count": 4097,
+      "sha256": "955ecf9e295b931145b63a81543e38f2f28aee70cc54a031bb0524d3407cd21d",
+      "expected": "Duplicate content; only one observation contributes"
+    },
+    {
+      "path": "captures/truncated-pnn105.bin",
+      "pnm_type": "PNN105",
+      "major": 2,
+      "minor": 0,
+      "capture_time": 1800000000,
+      "byte_count": 4096,
+      "sha256": "b06e4bd5fe77d5d1831f637194a6cd07677d9df64e8684e583363b4c70bbe428",
+      "expected": "Malformed length: skipped with an import diagnostic; never treated as a partial measurement"
+    }
+  ]
+}

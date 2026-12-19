@@ -24,11 +24,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let mut bytes = pnm_fixtures::SPECTRUM.to_vec();
         bytes[CAPTURE_TIME_OFFSET..CAPTURE_TIME_OFFSET + 4]
             .copy_from_slice(&(DEMO_START_EPOCH + frame as u32 * 5).to_be_bytes());
-        for (index, amplitude) in bytes[SPECTRUM_HEADER_BYTES..]
-            .chunks_exact_mut(2)
-            .enumerate()
-        {
-            let base = i32::from(i16::from_be_bytes([amplitude[0], amplitude[1]]));
+        let (amplitudes, _) = bytes[SPECTRUM_HEADER_BYTES..].as_chunks_mut::<2>();
+        for (index, amplitude) in amplitudes.iter_mut().enumerate() {
+            let base = i32::from(i16::from_be_bytes(*amplitude));
             let center = 3500 + frame * 650;
             let distance = index.abs_diff(center);
             let peak = if distance < 450 {

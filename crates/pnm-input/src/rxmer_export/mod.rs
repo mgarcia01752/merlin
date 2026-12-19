@@ -10,10 +10,9 @@ use crate::common::rxmer::{quantize, MISSING_VALUE};
 use docsis_ofdm_fec::scenario::RxMerFrame;
 pub(crate) use files::save_binary_pair;
 pub use files::{save, save_with_format, ExportDestination};
+use pnm::pnm::codec::model::{CarrierGrid, GridSamples, MeasurementFields};
 use serde::{Deserialize, Serialize};
 use std::fmt;
-const HEADER_LENGTH: usize = 28;
-const HEADER_PREFIX: [u8; 6] = [0x50, 0x4e, 0x4e, 0x04, 1, 0];
 /// Maximum collection captures; application limit, not an encoded PNM limit.
 pub const MAX_EXPORT_CAPTURES: usize = 256;
 /// Maximum total original-grid samples admitted by one export.
@@ -156,26 +155,16 @@ pub fn encode(frame: &RxMerFrame, policy: RangePolicy) -> Result<EncodedRxmer, E
             "PNM export requires 25 or 50 kHz spacing.",
         ));
     }
-    let length = u32::try_from(frame.mer_db.len())
-        .map_err(|_| failure("limit", "PNM sample count exceeds u32."))?;
-    let mut bytes = Vec::with_capacity(HEADER_LENGTH + frame.mer_db.len());
-    bytes.extend_from_slice(&HEADER_PREFIX);
-    bytes.extend_from_slice(&frame.capture_time.to_be_bytes());
-    bytes.push(frame.key.channel_id);
-    bytes.extend_from_slice(&frame.key.mac_address);
-    bytes.extend_from_slice(&grid.zero_frequency_hz.to_be_bytes());
-    bytes.extend_from_slice(&grid.first_subcarrier_index.to_be_bytes());
-    bytes.push((grid.spacing_hz / 1000) as u8);
-    bytes.extend_from_slice(&length.to_be_bytes());
+    let mut raw_samples = Vec::with_capacity(frame.mer_db.len());
     let mut summary = ExportSummary {
         captures: 1,
         samples: frame.mer_db.len(),
-        bytes: HEADER_LENGTH + frame.mer_db.len(),
+
         ..Default::default()
     };
     for (index, sample) in frame.mer_db.iter().enumerate() {
         let Some(value) = sample else {
-            bytes.push(MISSING_VALUE);
+            raw_samples.push(MISSING_VALUE);
             summary.missing += 1;
             continue;
         };
@@ -196,8 +185,24 @@ pub fn encode(frame: &RxMerFrame, policy: RangePolicy) -> Result<EncodedRxmer, E
         }
         summary.maximum_rounding_db = summary.maximum_rounding_db.max(rounding);
         summary.maximum_change_db = summary.maximum_change_db.max((decoded - value).abs());
-        bytes.push(encoded);
+        raw_samples.push(encoded);
     }
+    let bytes = crate::encode_downstream(
+        *b"PNN\x04",
+        frame.capture_time,
+        MeasurementFields::RxMer(GridSamples {
+            grid: CarrierGrid {
+                channel_id: frame.key.channel_id,
+                mac_address: frame.key.mac_address,
+                zero_frequency_hz: grid.zero_frequency_hz,
+                first_subcarrier_index: grid.first_subcarrier_index,
+                spacing_khz: (grid.spacing_hz / 1000) as u8,
+            },
+            raw_samples,
+        }),
+    )
+    .map_err(|e| failure("invalid_frame", e.to_string()))?;
+    summary.bytes = bytes.len();
     Ok(EncodedRxmer { bytes, summary })
 }
 /// Serializes a full-grid capture into the existing decoded PNM JSON contract.

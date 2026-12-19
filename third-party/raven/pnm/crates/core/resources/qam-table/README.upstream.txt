@@ -1,7 +1,9 @@
 # PyPNM QAM reference resources
 
-Unmodified tables and scaling factors copied from PyPNM; see provenance.json
-for the source revision and SHA-256 hashes. Retain LICENSE and NOTICE.
+The tables and scaling factors are unchanged PyPNM inputs. The
+[provenance record](provenance.json) identifies the repository, revision, import
+date and SHA-256 of each file. [LICENSE](LICENSE) and [NOTICE](NOTICE) preserve
+the upstream Apache-2.0 terms and attribution.
 
 Rust build.rs validates the supported tables and compiles normalized static
 I/Q lookup arrays into the library. Neither text parsing nor filesystem/database
@@ -20,3 +22,17 @@ halfway thresholds; cross-QAM includes diagonal corner boundaries. A build-only
 Delaunay helper finds neighboring symbols; neither it nor a geometry database
 runs when a capture opens. See the [conversion design](../../../../docs/development/qam-resources.md)
 for formulas, generated output and validation.
+
+## Refreshing the import
+
+Compare the recorded commit with the proposed PyPNM revision. Copy only the
+reviewed tables and scaling file from the upstream QAM directory, together
+with the repository-root LICENSE and NOTICE. Compute the manifest digests
+from that upstream revision and compare them with the local files. Record the
+new revision and import date with the change. Keep generated arrays in the
+Cargo output directory. Run the byte-integrity and QAM geometry checks:
+
+```bash
+python3 -m unittest discover -s tools/ci -p 'test_qam_import.py'
+bash scripts/cargo-local.sh test --locked -p pnm --test test_qam
+```

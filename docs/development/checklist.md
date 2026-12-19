@@ -4608,32 +4608,41 @@ validation are complete; the user guide includes the current dark capture.
 
 ## RAVEN upstream RxMER integration
 
-Plan: [authoritative decoder adoption](features/raven-upstream-rxmer/design.md).
+Revision: 2026-12-19. Include supported binary exports, independent in-memory round trips and six-family verification under the four original milestones. Plan: [authoritative decoder adoption](features/raven-upstream-rxmer/design.md).
 The reviewed source/API plan does not establish implementation acceptance.
 
 <a id="task-raven-rxmer-01"></a>
-- [ ] **RAVEN-RXMER-01** Freeze decoder identity and consumer acceptance vectors.
+- [x] **RAVEN-RXMER-01** Freeze decoder identity and consumer acceptance vectors.
   Requirements: [REQ-US-RXMER-RAVEN-01](../requirements.md#req-us-rxmer-raven-01).
   Dependencies: [CI-SOURCE-01](#task-ci-source-01), [US-RXMER-DESIGN-01](#task-us-rxmer-design-01).
-  Architecture: [planned adoption](../architecture.md#planned-raven-upstream-rxmer-integration).
+  Architecture: [measurement ownership](../architecture.md#planned-raven-upstream-rxmer-integration).
+  Implementation: [source inventory](features/raven-upstream-rxmer/design.md#authoritative-codecs).
+  Tests: [RxMER](../../crates/pnm-input/tests/upstream_rxmer.rs) and [round trips](../../crates/pnm-input/tests/pnm_round_trip.rs).
+  Evidence: [Dependency and consumer verification](features/raven-upstream-rxmer/validation.md#execution).
   Acceptance: verify immutable source and current upstream checks; retain both
   literal-vector sets; record CCAP/frequency/grid/error changes, original ownership
   and exact Rust/Python/Qt consumer expectations. Add targeted runnable-span tests.
 
 <a id="task-raven-rxmer-02"></a>
-- [ ] **RAVEN-RXMER-02** Refresh the coherent repository-owned RAVEN source closure.
+- [x] **RAVEN-RXMER-02** Refresh the coherent repository-owned RAVEN source closure.
   Requirements: [REQ-US-RXMER-RAVEN-01](../requirements.md#req-us-rxmer-raven-01), [REQ-CI-PNM-01](../requirements.md#req-ci-pnm-01).
   Dependencies: [RAVEN-RXMER-01](#task-raven-rxmer-01).
-  Architecture/files: [planned adoption](../architecture.md#planned-raven-upstream-rxmer-integration), [source owner map](features/raven-upstream-rxmer/design.md#exact-owner-and-reuse-map).
-  Acceptance: immutable imported hashes, notices, local version pin/all four locks,
+  Architecture: [measurement ownership](../architecture.md#planned-raven-upstream-rxmer-integration), [source owner map](features/raven-upstream-rxmer/design.md#exact-owner-and-reuse-map).
+  Implementation: [retained library](../../third-party/raven/pnm/README.md).
+  Tests: [RxMER](../../crates/pnm-input/tests/upstream_rxmer.rs) and [round trips](../../crates/pnm-input/tests/pnm_round_trip.rs).
+  Evidence: [Dependency and consumer verification](features/raven-upstream-rxmer/validation.md#execution).
+  Acceptance: immutable imported hashes, notices, local version pin/all five locks,
   complete original decoder tests and affected downstream/Pre-Eq consumers.
   Include the required InvalidField exhaustive mapping in the buildable update.
 
 <a id="task-raven-rxmer-03"></a>
-- [ ] **RAVEN-RXMER-03** Delegate RxMER decoding and bound measured-grid association.
+- [x] **RAVEN-RXMER-03** Delegate RxMER decoding and bound measured-grid association.
   Requirements: [REQ-US-RXMER-RAVEN-01](../requirements.md#req-us-rxmer-raven-01).
   Dependencies: [RAVEN-RXMER-02](#task-raven-rxmer-02).
-  Architecture/files: [planned adoption](../architecture.md#planned-raven-upstream-rxmer-integration), [source owner map](features/raven-upstream-rxmer/design.md#exact-owner-and-reuse-map).
+  Architecture: [measurement ownership](../architecture.md#planned-raven-upstream-rxmer-integration), [source owner map](features/raven-upstream-rxmer/design.md#exact-owner-and-reuse-map).
+  Implementation: [measurement adapters](../../crates/pnm-input/src/lib.rs).
+  Tests: [RxMER](../../crates/pnm-input/tests/upstream_rxmer.rs) and [round trips](../../crates/pnm-input/tests/pnm_round_trip.rs).
+  Evidence: [Dependency and consumer verification](features/raven-upstream-rxmer/validation.md#execution).
   Acceptance: typed RAVEN parsing, owned public/JSON compatibility, explicit
   rejection-policy changes, no competing decoder, unchanged synthetic bytes and
   missing positions; out-of-FFT observations reject before simulation indexing.
@@ -4642,10 +4651,13 @@ The reviewed source/API plan does not establish implementation acceptance.
 - [ ] **RAVEN-RXMER-04** Accept all affected consumers and source independence.
   Requirements: [REQ-US-RXMER-RAVEN-01](../requirements.md#req-us-rxmer-raven-01), [REQ-CI-PNM-01](../requirements.md#req-ci-pnm-01).
   Dependencies: [RAVEN-RXMER-03](#task-raven-rxmer-03).
-  Architecture: [planned adoption](../architecture.md#planned-raven-upstream-rxmer-integration).
+  Architecture: [measurement ownership](../architecture.md#planned-raven-upstream-rxmer-integration).
+  Implementation: [native validation](../../tools/testing/native_api.py).
+  Tests: [RxMER](../../crates/pnm-input/tests/upstream_rxmer.rs) and [round trips](../../crates/pnm-input/tests/pnm_round_trip.rs).
+  Evidence: [Dependency and consumer verification](features/raven-upstream-rxmer/validation.md#execution).
   Acceptance: [three-level validation plan](features/raven-upstream-rxmer/design.md#validation-plan),
   installed Rust/Python parity, actual Qt Designer/export/Apply and saved-WB replay,
-  complete applicable milestone regressions, four-lock audits/notices and extracted
+  complete applicable milestone regressions, five-lock audits/notices and extracted
   clean-source builds without sibling repositories or Git source caches. Reconcile
   guides, API compatibility, checklist and evidence; never infer MERLIN acceptance
   or publication from RAVEN's source-only or hosted results.

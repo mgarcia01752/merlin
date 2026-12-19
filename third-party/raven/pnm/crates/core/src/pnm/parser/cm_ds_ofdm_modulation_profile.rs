@@ -301,7 +301,7 @@ impl Serialize for ProfilesJson<'_> {
         &self,
         serializer: Output,
     ) -> Result<Output::Ok, Output::Error> {
-        use crate::pnm::analysis::modulation_profile::ModulationProfileAnalysis;
+        use crate::pnm::analysis::downstream::modulation_profile::ModulationProfileAnalysis;
         use serde::ser::SerializeSeq;
         #[derive(Serialize)]
         struct ProfileJson<'profile> {

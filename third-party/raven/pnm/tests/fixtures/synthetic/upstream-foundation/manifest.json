@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "dataset_id": "upstream-4k-25khz-36db-v1",
+  "source": "Synthetic, deterministic Rust generation; no customer data or real-device interoperability claim",
+  "generation_seed": 905971536,
+  "generator": "apps/viewer/examples/upstream_fixtures.rs",
+  "cm_mac_address": "00:ca:00:00:00:01",
+  "cmts_mac_address": "00:ca:00:00:00:01",
+  "ccap_id": "synthetic-ccap.invalid",
+  "cm_channel_id": 5,
+  "cmts_if_index": 16909060,
+  "association": "Explicit synthetic dataset mapping only: CM channel 5 is NOT equated with CMTS ifIndex; CCAP FQDN does not encode CMTS MAC",
+  "rpd_id": "00:00:00:00:00:00",
+  "rpd_port": 0,
+  "averages": 25,
+  "pre_eq_raw": 1,
+  "pre_eq_interpretation": "Preserved raw code only; no unverified Boolean/measurement-plane inference",
+  "grid": {
+    "fft_size": 4096,
+    "sampling_rate_hz": 102400000,
+    "zero_frequency_hz": 10000000,
+    "first_subcarrier_index": 148,
+    "last_subcarrier_index": 3947,
+    "spacing_khz": 25,
+    "active_carriers": 3800,
+    "first_frequency_hz": 13700000,
+    "last_frequency_hz": 108675000,
+    "occupied_bandwidth_hz": 95000000
+  },
+  "statistics": {
+    "arithmetic_mean_db": 36.0,
+    "population_standard_deviation_db": 0.75,
+    "raw_center": 144,
+    "raw_squared_offset_sum": 34200,
+    "histogram_counts_by_absolute_offset": [
+      498,
+      479,
+      404,
+      307,
+      216,
+      122,
+      68,
+      33,
+      11,
+      7,
+      4
+    ],
+    "quantization_db": 0.25
+  },
+  "coefficient_response": "A=1; B[k]=1/(1+0.08*exp(-j*2*pi*3*k/4096)), physical k=148..3947; quantize I/Q to nearest encoded step without padding/interpolation; PNN7 is separate S1.14 Set example",
+  "specifications": [
+    {
+      "document": "CM-SP-PHYv3.1-I20-230419",
+      "location": "7.2.5.3; 7.3.2 Table 7, PDF pages 47-48",
+      "evidence_kind": "Clear local layout-preserving text; no new rendered-PDF claim",
+      "source_sha256": "9b3baf641c7fb4309f2999c908d605545a443e6b2d14de73a31a5521d1dc0bb4"
+    },
+    {
+      "document": "CM-SP-CM-OSSIv3.1-I27-250219",
+      "location": "D.2.13 Tables 77/78, PDF pages 189-191; S1.14/S2.13",
+      "evidence_kind": "Clear local text extract; existing core codec field evidence reused",
+      "source_sha256": "c751aabcfd26b2c1a2748f6273dbc92510d8cc0f1695b31e1560e52e251be33e"
+    },
+    {
+      "document": "CM-SP-CCAP-OSSIv3.1-I18-200610",
+      "location": "7.3.2.5; 7.3.5.5 Table 410",
+      "evidence_kind": "Existing reviewed PDF/codec evidence; not CM-OSSI authority for CMTS layout",
+      "source_sha256": "a74611960b377d8f23e9d9929af6c272c671164eba858a087432e7ce66c0d0aa"
+    }
+  ],
+  "files": [
+    {
+      "path": "rxmer-baseline.bin",
+      "pnm_type": "PNN105",
+      "major": 2,
+      "minor": 0,
+      "capture_time": 1800000000,
+      "byte_count": 4097,
+      "sha256": "cb8c740e2a71691c7c70d9705ce17c04bdde6c06d8523ae1f84fca3ab9c795be",
+      "expected": "3800 valid quarter-dB samples; mean 36 dB; population SD 0.75 dB; no intentional frequency tilt/notch"
+    },
+    {
+      "path": "pre-eq-a-current.bin",
+      "pnm_type": "PNN6",
+      "major": 1,
+      "minor": 0,
+      "capture_time": 1800000000,
+      "byte_count": 15234,
+      "sha256": "dc1fc18de2fe28e2632c04e4bccf4341b8e6049b96480b2bac4a9983712dab24",
+      "expected": "Unity correction, exact S2.13 [8192,0] on every carrier"
+    },
+    {
+      "path": "pre-eq-b-current.bin",
+      "pnm_type": "PNN6",
+      "major": 1,
+      "minor": 0,
+      "capture_time": 1800000008,
+      "byte_count": 15234,
+      "sha256": "1e319a9893c612c244abb15cbb81a3ad553e0e40e3d27544b1ce2d9564fe47e2",
+      "expected": "Controlled inverse two-tap correction in S2.13; not measured channel distortion"
+    },
+    {
+      "path": "pre-eq-b-last-update.bin",
+      "pnm_type": "PNN7",
+      "major": 1,
+      "minor": 0,
+      "capture_time": 1800000008,
+      "byte_count": 15234,
+      "sha256": "48ff12c9015f501be1e752592bcaa2c6d0817b7a9ecc266779a99f7aa12e2da7",
+      "expected": "Separate PNN7 S1.14 absolute Set example, newer than A by 8 seconds; mode is not encoded in PNM"
+    }
+  ]
+}

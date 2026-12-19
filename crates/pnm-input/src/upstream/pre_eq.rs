@@ -9,7 +9,12 @@
 use super::{bounded_json, ApiError, ApiResult, CaptureFailure, Iq};
 use pnm::pnm::{
     lib::fixed_point_decoder::{decode_iq, QFormat},
-    parser::{cm_us_ofdma_pre_eq::CmUsOfdmaPreEq, parse_limits::ParseLimits},
+    parser::{
+        cm_us_ofdma_pre_eq::CmUsOfdmaPreEq,
+        parse_limits::ParseLimits,
+        pnm_file_type::{identify, PnmFileKind},
+        pnm_header::HasPnmHeader,
+    },
 };
 use serde::Serialize;
 use sha2::{Digest, Sha256};
@@ -76,18 +81,6 @@ fn u32_at(bytes: &[u8], offset: usize) -> u32 {
         bytes[offset + 3],
     ])
 }
-fn decoder_error(error: pnm::diagnostic::ParseError) -> ApiError {
-    use pnm::diagnostic::ErrorCode;
-    let category = match error.code {
-        ErrorCode::LimitExceeded | ErrorCode::ArithmeticOverflow => CaptureFailure::ResourceLimit,
-        ErrorCode::UnsupportedType
-        | ErrorCode::UnsupportedVersion
-        | ErrorCode::UnsupportedLayout
-        | ErrorCode::UnsupportedDecoder => CaptureFailure::Unsupported,
-        ErrorCode::Truncated | ErrorCode::LengthMismatch => CaptureFailure::InvalidInput,
-    };
-    failure(category, error.field, error.offset)
-}
 impl PreEqCapture {
     /// Decodes one exact major1 bank/update in the explicit MS-octet-first profile.
     ///
@@ -110,9 +103,12 @@ impl PreEqCapture {
         if bytes.len() < HEADER_BYTES {
             return Err(invalid("pre_eq.header", bytes.len()));
         }
-        let kind = match bytes[..4] {
-            [0x50, 0x4e, 0x4e, 6] => PreEqCaptureKind::Applied,
-            [0x50, 0x4e, 0x4e, 7] => PreEqCaptureKind::LastUpdate,
+        let signature = bytes[..4]
+            .try_into()
+            .map_err(|_| invalid("pre_eq.header", bytes.len()))?;
+        let kind = match identify(signature).map(|descriptor| descriptor.kind) {
+            Some(PnmFileKind::UpstreamPreEqualization) => PreEqCaptureKind::Applied,
+            Some(PnmFileKind::UpstreamPreEqualizationLastUpdate) => PreEqCaptureKind::LastUpdate,
             _ => return Err(failure(CaptureFailure::Unsupported, "pre_eq.file_type", 0)),
         };
         if bytes[4] != 1 {
@@ -122,11 +118,46 @@ impl PreEqCapture {
                 4,
             ));
         }
-        let n = match bytes[29] {
-            25 => 4096,
-            50 => 2048,
-            _ => return Err(failure(CaptureFailure::Unsupported, "pre_eq.spacing", 29)),
-        };
+        if bytes[5] == 0 {
+            let decoded = CmUsOfdmaPreEq::parse(bytes, ParseLimits { max_samples: 4096 }).map_err(
+                |error| match error.field {
+                    // Public diagnostics identify the declaring field for any invalid extent.
+                    "data_length" | "values" | "trailing_data" | "sample_count" => {
+                        invalid("pre_eq.data_length", 30)
+                    }
+                    _ => super::decoder_error(error),
+                },
+            )?;
+            let header = PreEqHeader {
+                major_version: decoded.format_version().major,
+                minor_version: decoded.format_version().minor,
+                capture_time_epoch_seconds: decoded
+                    .capture_time()
+                    .ok_or_else(|| invalid("pre_eq.capture_time", 6))?,
+                upstream_channel_id: decoded.channel_id,
+                cm_mac: decoded.mac_address,
+                cmts_mac: decoded.cmts_mac_address,
+                subcarrier_zero_hz: decoded.subcarrier_zero_frequency_hz,
+                first_active_subcarrier: decoded.first_active_subcarrier_index,
+                subcarrier_spacing_khz: decoded.subcarrier_spacing_khz,
+                data_length_bytes: decoded.data_length,
+            };
+            validate_grid(&header)?;
+            let coefficients = decoded
+                .iq()
+                .map(|pair| {
+                    pair.map(|[re, im]| Iq { re, im })
+                        .ok_or(ApiError::AdapterFailure("pre_eq.unexpected_excluded_pair"))
+                })
+                .collect::<ApiResult<Vec<_>>>()?;
+            return Ok(Self {
+                original: Arc::from(bytes),
+                kind,
+                header,
+                coefficients,
+            });
+        }
+        // Only nonzero vendor minors lack a RAVEN parser. Preserve their exact header.
         let length = u32_at(bytes, 30);
         if length > 4096 * 4
             || !length.is_multiple_of(4)
@@ -135,60 +166,45 @@ impl PreEqCapture {
             return Err(invalid("pre_eq.data_length", 30));
         }
         let first = u16::from_be_bytes([bytes[27], bytes[28]]);
-        if usize::from(first) >= n || usize::from(first) + length as usize / 4 > n {
-            return Err(invalid("pre_eq.subcarrier_grid", 27));
-        }
-        let coefficients = if bytes[5] == 0 {
-            // The exact pin accepts version 1.0. Never falsify an opaque minor
-            // to make its header parser accept another original file.
-            let decoded = CmUsOfdmaPreEq::parse(bytes, ParseLimits { max_samples: 4096 })
-                .map_err(decoder_error)?;
-            decoded
-                .iq()
-                .map(|pair| {
-                    pair.map(|[re, im]| Iq { re, im })
-                        .ok_or(ApiError::AdapterFailure("pre_eq.unexpected_excluded_pair"))
-                })
-                .collect::<ApiResult<Vec<_>>>()?
-        } else {
-            let format = match kind {
-                PreEqCaptureKind::Applied => QFormat::S2_13,
-                PreEqCaptureKind::LastUpdate => QFormat::S1_14,
-            };
-            bytes[HEADER_BYTES..]
-                .as_chunks::<4>()
-                .0
-                .iter()
-                .map(|pair| {
-                    let [re, im] = decode_iq(
-                        i16::from_be_bytes([pair[0], pair[1]]),
-                        i16::from_be_bytes([pair[2], pair[3]]),
-                        format,
-                    );
-                    Iq { re, im }
-                })
-                .collect()
+        let format = match kind {
+            PreEqCaptureKind::Applied => QFormat::S2_13,
+            PreEqCaptureKind::LastUpdate => QFormat::S1_14,
         };
+        let coefficients = bytes[HEADER_BYTES..]
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .map(|pair| {
+                let [re, im] = decode_iq(
+                    i16::from_be_bytes([pair[0], pair[1]]),
+                    i16::from_be_bytes([pair[2], pair[3]]),
+                    format,
+                );
+                Iq { re, im }
+            })
+            .collect();
+        let header = PreEqHeader {
+            major_version: bytes[4],
+            minor_version: bytes[5],
+            capture_time_epoch_seconds: u32_at(bytes, 6),
+            upstream_channel_id: bytes[10],
+            cm_mac: bytes[11..17]
+                .try_into()
+                .map_err(|_| invalid("pre_eq.cm_mac", 11))?,
+            cmts_mac: bytes[17..23]
+                .try_into()
+                .map_err(|_| invalid("pre_eq.cmts_mac", 17))?,
+            subcarrier_zero_hz: u32_at(bytes, 23),
+            first_active_subcarrier: first,
+            subcarrier_spacing_khz: bytes[29],
+            data_length_bytes: length,
+        };
+        validate_grid(&header)?;
         Ok(Self {
             original: Arc::from(bytes),
             kind,
+            header,
             coefficients,
-            header: PreEqHeader {
-                major_version: bytes[4],
-                minor_version: bytes[5],
-                capture_time_epoch_seconds: u32_at(bytes, 6),
-                upstream_channel_id: bytes[10],
-                cm_mac: bytes[11..17]
-                    .try_into()
-                    .map_err(|_| invalid("pre_eq.cm_mac", 11))?,
-                cmts_mac: bytes[17..23]
-                    .try_into()
-                    .map_err(|_| invalid("pre_eq.cmts_mac", 17))?,
-                subcarrier_zero_hz: u32_at(bytes, 23),
-                first_active_subcarrier: first,
-                subcarrier_spacing_khz: bytes[29],
-                data_length_bytes: length,
-            },
         })
     }
     /// Imports a lossless source envelope through the original binary decoder.
@@ -294,4 +310,14 @@ impl PreEqCapture {
             1024 * 1024,
         )
     }
+}
+
+fn validate_grid(header: &PreEqHeader) -> ApiResult<()> {
+    let n = super::rxmer_format::fft_len(header.subcarrier_spacing_khz)
+        .ok_or_else(|| failure(CaptureFailure::Unsupported, "pre_eq.spacing", 29))?;
+    let first = usize::from(header.first_active_subcarrier);
+    if first >= n || header.data_length_bytes as usize / 4 > n - first {
+        return Err(invalid("pre_eq.subcarrier_grid", 27));
+    }
+    Ok(())
 }

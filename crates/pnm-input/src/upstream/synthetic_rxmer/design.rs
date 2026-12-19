@@ -113,11 +113,9 @@ impl SyntheticRxmerCapture {
             materialized.values = SyntheticRxmerValues::Samples {
                 readings_db: values,
             };
-            let header_len = capture.original_bytes().len() - capture.raw_readings().len();
-            let raw_header = capture.original_bytes()[..header_len].to_vec();
             Self::encode_readings(
                 &materialized,
-                raw_header,
+                Some(capture.header()),
                 usize::from(materialized.first_active_subcarrier),
                 count,
                 &std::collections::BTreeSet::new(),

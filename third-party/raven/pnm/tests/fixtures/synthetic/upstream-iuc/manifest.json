@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "dataset_id": "upstream-iuc-explicit-25khz-v1",
+  "source": "Synthetic simulation configuration, not captured IUC/UCD/MAP assignments",
+  "merlin_revision": "d01235446557061d7587243eaab303aad099fa88",
+  "setup_sha256": "721825b926dcfc35f58c5090f96991fc0e0c279839b3e4439fd52d4b04d79afa",
+  "generator": "apps/viewer/examples/iuc_performance.rs",
+  "inputs": {
+    "rxmer": "../upstream-foundation/rxmer-baseline.bin",
+    "optional_current_pre_eq": "../upstream-foundation/pre-eq-a-current.bin"
+  },
+  "geometry": {
+    "spacing_hz": 25000,
+    "fft_bins": 4096,
+    "source_first_bin": 148,
+    "source_count": 3800,
+    "explicit_unused_first_bin": 3940,
+    "explicit_unused_count": 8,
+    "scheduled_minislots": 237
+  },
+  "synthetic_iucs": [
+    {
+      "iuc": 12,
+      "modulation": "256-QAM",
+      "pilot_pattern": 8
+    },
+    {
+      "iuc": 13,
+      "modulation": "16-QAM",
+      "pilot_pattern": 8
+    }
+  ],
+  "local_closed_loop_observations": [
+    {
+      "iuc": 12,
+      "compared_source_bits": 156504,
+      "post_fec_bit_errors": 0,
+      "completed_ldpc_words": 11
+    },
+    {
+      "iuc": 13,
+      "compared_source_bits": 77496,
+      "post_fec_bit_errors": 0,
+      "completed_ldpc_words": 7
+    }
+  ],
+  "limitations": [
+    "Original observations are synthetic; no external interoperability or modem-health claim",
+    "Raw PreEq flag interpretation is an explicit synthetic model assumption; actual exporter evidence is still required for real measured input",
+    "Original 3800 readings/coefficients are preserved; final eight carriers are configured unused rather than trimmed or padded",
+    "No installed-demo or native Windows/macOS acceptance in this source milestone"
+  ]
+}

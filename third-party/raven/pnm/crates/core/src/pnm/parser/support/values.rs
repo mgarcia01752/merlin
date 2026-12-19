@@ -4,10 +4,12 @@
  */
 //! Borrowed wire arrays and Serde views; exclusions are PNM interpretation.
 use crate::pnm::{
-    data_type::{CounterValue, IqPair},
+    data_type::{units::QUARTER_DB_PER_DB, CounterValue, IqPair, RxMerDb},
     lib::fixed_point_decoder::{decode_iq, QFormat},
 };
 use serde::{Serialize, Serializer};
+
+const RXMER_UNAVAILABLE: u8 = 0xff;
 
 pub(crate) const IQ_PAIR_BYTES: usize = 4;
 pub(crate) const COUNTER_BYTES: usize = 4;
@@ -27,7 +29,8 @@ impl IqSamples<'_> {
     /// # Returns
     /// Fixed-point real/imaginary pairs or None for configured exclusions.
     pub(crate) fn iq(&self) -> impl Iterator<Item = Option<IqPair>> + '_ {
-        self.bytes.chunks_exact(IQ_PAIR_BYTES).map(|pair| {
+        let (pairs, _) = self.bytes.as_chunks::<IQ_PAIR_BYTES>();
+        pairs.iter().map(|pair| {
             let in_phase = i16::from_be_bytes([pair[0], pair[1]]);
             let quadrature = i16::from_be_bytes([pair[2], pair[3]]);
             if self.excluded_pair
@@ -65,9 +68,8 @@ impl CounterValues<'_> {
     /// # Returns
     /// Counters in original capture order.
     pub(crate) fn values(&self) -> impl Iterator<Item = CounterValue> + '_ {
-        self.0
-            .chunks_exact(COUNTER_BYTES)
-            .map(|bytes| u32::from_be_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]))
+        let (counters, _) = self.0.as_chunks::<COUNTER_BYTES>();
+        counters.iter().copied().map(u32::from_be_bytes)
     }
 }
 impl Serialize for CounterValues<'_> {
@@ -84,5 +86,19 @@ impl Serialize for CounterValues<'_> {
         serializer: Output,
     ) -> Result<Output::Ok, Output::Error> {
         serializer.collect_seq(self.values())
+    }
+}
+
+/// Converts one encoded RxMER sample for both typed iteration and JSON output.
+///
+/// # Arguments
+/// * `raw_value` - Original quarter-dB byte, including the unavailable sentinel.
+/// # Returns
+/// A dB reading or None for unavailable data, without clamping the input.
+pub(crate) fn decode_rxmer_value(raw_value: u8) -> Option<RxMerDb> {
+    if raw_value == RXMER_UNAVAILABLE {
+        None
+    } else {
+        Some(f64::from(raw_value) / QUARTER_DB_PER_DB)
     }
 }

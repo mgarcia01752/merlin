@@ -14,7 +14,7 @@ use super::{
     },
 };
 use crate::common::reader::Reader;
-use crate::pnm::analysis::upstream_pre_equalization::PreEqualizationAnalysis;
+use crate::pnm::analysis::upstream::pre_equalization::PreEqualizationAnalysis;
 use crate::pnm::lib::fixed_point_decoder::QFormat;
 use crate::{diagnostic::ParseError, pnm::data_type::*};
 use serde::{Serialize, Serializer};

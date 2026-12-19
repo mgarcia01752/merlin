@@ -165,3 +165,14 @@ Finish with exact changed paths, commit SHA if one was authorized, executed and
 unexecuted checks with reasons, remaining limitations and any new immutable
 revision MERLIN should pin. Keep source confirmation, local tests, installed
 Python, hosted native checks and release publication distinct.
+
+## Pre-Eq minor versions
+
+2026-12-19 follow-up for RAVEN 0.8.8. The earlier PNN105 parser request is
+historical. Please establish whether PNN6 and PNN7 major 1 may carry opaque
+nonzero minor versions. The current registry requires 1.0. If supported by
+evidence, expose lossless typed parsing and reconstruction retaining the original
+minor and signed s2.13 or s1.14 words, with unsupported major and malformed
+extent tests. Otherwise document the explicit limitation. MERLIN currently
+retains its existing compatibility reader for these minors. See the
+[consumer report](validation.md#execution).

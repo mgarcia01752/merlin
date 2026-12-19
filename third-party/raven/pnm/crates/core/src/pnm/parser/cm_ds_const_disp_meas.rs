@@ -34,7 +34,8 @@ pub struct CmDsConstDispMeas<'input> {
     pub subcarrier_spacing_khz: SubcarrierSpacingKhz,
     pub data_length: DataLengthBytes,
     iq: IqSamples<'input>,
-    pub constellation_analysis: crate::pnm::analysis::constellation::ConstellationAnalysis,
+    pub constellation_analysis:
+        crate::pnm::analysis::downstream::constellation::ConstellationAnalysis,
 }
 impl<'input> CmDsConstDispMeas<'input> {
     /// Parses a complete capture, borrowing its original bytes.
@@ -87,12 +88,12 @@ impl<'input> CmDsConstDispMeas<'input> {
             data_length,
             iq,
             constellation_analysis:
-                crate::pnm::analysis::constellation::ConstellationAnalysis::from_modulation_type(
+                crate::pnm::analysis::downstream::constellation::ConstellationAnalysis::from_modulation_type(
                     actual_modulation_order,
                 ),
         };
         capture.constellation_analysis.mer =
-            crate::pnm::analysis::constellation::mer::from_capture(&capture);
+            crate::pnm::analysis::downstream::constellation::mer::from_capture(&capture);
         Ok(capture)
     }
     /// Serializes the capture directly into bounded pretty JSON.

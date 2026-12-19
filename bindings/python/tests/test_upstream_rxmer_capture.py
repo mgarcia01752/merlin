@@ -45,10 +45,10 @@ class RxmerCaptureTests(unittest.TestCase):
         candidate = bytearray(source)
         candidate[5] = 255
         candidate[285] = 2
-        candidate[14] = 255
+        candidate[290] = 255  # Inspectable beyond the simulation FFT.
         candidate[269] = 165
         capture = upstream.RxmerCapture.from_pnm(bytes(candidate))
-        self.assertIsNone(capture.ccap_id_text())
+        self.assertEqual(capture.ccap_id_text(), "ccap.example")
         self.assertIsNone(capture.pre_eq_enabled())
         self.assertEqual(capture.original_bytes(), bytes(candidate))
         self.assertEqual(json.loads(capture.to_json())["header"]["ccap_id_raw"][-1], 165)
@@ -57,7 +57,8 @@ class RxmerCaptureTests(unittest.TestCase):
             (4, 1, "UnsupportedCapability", "rxmer.major_version", 4),
             (292, 100, "UnsupportedCapability", "rxmer.subcarrier_spacing", 292),
             (296, 7, "InvalidInput", "rxmer.data_length", 293),
-            (290, 255, "InvalidInput", "rxmer.subcarrier_grid", 290),
+            (14, 255, "InvalidInput", "rxmer.ccap_id_encoding", 14),
+            (14, 1, "InvalidInput", "rxmer.ccap_id_encoding", 14),
         ):
             damaged = bytearray(source)
             damaged[offset] = byte

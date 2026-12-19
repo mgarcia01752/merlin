@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "sources": "Authorized unambiguous versioned text extracts for CM formats; existing pinned PDF field matrix for CCAP. No new rendered-PDF inspection is claimed. Byte order corroborated by pinned PyPNM struct formats; latency also by normative HEX example.",
+  "fixtures": [
+    {
+      "file_type": "PNN4",
+      "path": "tests/fixtures/pypnm/tests/files/rxmer.bin",
+      "sha256": "864ba70b0361bd8b4912b55f55e8db72dd7b319b478ce1988103979e0b19c98e",
+      "bytes": 7508,
+      "major": 1,
+      "minor": 0,
+      "evidence": "CM-SP-CM-OSSIv3.1-I27-250219 / CM-SP-CM-OSSIv4.0-I13-260429, Table 68 / Table 101",
+      "provenance": "Sanitized PyPNM capture; existing provenance.json retains upstream revision and original/current hashes. No measurement bytes changed by this task."
+    },
+    {
+      "file_type": "PNN2",
+      "path": "tests/fixtures/pypnm/tests/files/channel_estimation.bin",
+      "sha256": "e06997c3fcc35456ebbec5d03933814f3aebb1e412afe68989850e8c506103e5",
+      "bytes": 29948,
+      "major": 1,
+      "minor": 0,
+      "evidence": "CM-SP-CM-OSSIv3.1-I27-250219 / CM-SP-CM-OSSIv4.0-I13-260429, Table 63 / Table 96",
+      "provenance": "Sanitized PyPNM capture; existing provenance.json retains upstream revision and original/current hashes. No measurement bytes changed by this task."
+    },
+    {
+      "file_type": "PNN3",
+      "path": "tests/fixtures/pypnm/tests/files/const_display.bin",
+      "sha256": "21b818b6a3f1c2604582672b93ab34356978983fafc84a998d344435f96c5d59",
+      "bytes": 32798,
+      "major": 1,
+      "minor": 0,
+      "evidence": "CM-SP-CM-OSSIv3.1-I27-250219 / CM-SP-CM-OSSIv4.0-I13-260429, Table 65 / Table 98",
+      "provenance": "Sanitized PyPNM capture; existing provenance.json retains upstream revision and original/current hashes. No measurement bytes changed by this task."
+    },
+    {
+      "file_type": "PNN5",
+      "path": "tests/fixtures/pypnm/tests/files/histogram.bin",
+      "sha256": "6bc8fcf845655a8d1280214d000a52750c68132d582e3e95618affd3d97384de",
+      "bytes": 1053,
+      "major": 1,
+      "minor": 0,
+      "evidence": "CM-SP-CM-OSSIv3.1-I27-250219 / CM-SP-CM-OSSIv4.0-I13-260429, Table 74 / Table 107",
+      "provenance": "Sanitized PyPNM capture; existing provenance.json retains upstream revision and original/current hashes. No measurement bytes changed by this task."
+    },
+    {
+      "file_type": "PNN6",
+      "path": "tests/fixtures/pypnm/tests/files/us_pre_equalizer_coef.bin",
+      "sha256": "179c15e74bb9565833c5182c2f9dc91da877f2da5313dc393b272cb02082f6d5",
+      "bytes": 7138,
+      "major": 1,
+      "minor": 0,
+      "evidence": "CM-SP-CM-OSSIv3.1-I27-250219 / CM-SP-CM-OSSIv4.0-I13-260429, Table 78 / Table 111",
+      "provenance": "Sanitized PyPNM capture; existing provenance.json retains upstream revision and original/current hashes. No measurement bytes changed by this task."
+    },
+    {
+      "file_type": "PNN7",
+      "path": "tests/fixtures/pypnm/tests/files/us_pre_equalizer_coef_last.bin",
+      "sha256": "93861ed87b6b6a38354354704b87572fb0366f2b0f963eb11c266e9ff878bb28",
+      "bytes": 7138,
+      "major": 1,
+      "minor": 0,
+      "evidence": "CM-SP-CM-OSSIv3.1-I27-250219 / CM-SP-CM-OSSIv4.0-I13-260429, Table 77 / Table 110",
+      "provenance": "Sanitized PyPNM capture; existing provenance.json retains upstream revision and original/current hashes. No measurement bytes changed by this task."
+    },
+    {
+      "file_type": "PNN8",
+      "path": "tests/fixtures/pypnm/tests/files/fec_summary.bin",
+      "sha256": "26f5d3311a9b8f76eadf6787ccdf4722ec344dafcbb67d0d654b06f111ad6ee9",
+      "bytes": 48030,
+      "major": 1,
+      "minor": 0,
+      "evidence": "CM-SP-CM-OSSIv3.1-I27-250219 / CM-SP-CM-OSSIv4.0-I13-260429, Table 71 / Table 104",
+      "provenance": "Sanitized PyPNM capture; existing provenance.json retains upstream revision and original/current hashes. No measurement bytes changed by this task."
+    },
+    {
+      "file_type": "PNN9",
+      "path": "tests/fixtures/pypnm/tests/files/spectrum_analyzer.bin",
+      "sha256": "db6c9e5b38eef9de5b36e25989f7d592191c8626c65e8d0c08c58af511e9a1a4",
+      "bytes": 41511,
+      "major": 1,
+      "minor": 0,
+      "evidence": "CM-SP-CM-OSSIv3.1-I27-250219 / CM-SP-CM-OSSIv4.0-I13-260429, Table 58 / Table 91",
+      "provenance": "Sanitized PyPNM capture; existing provenance.json retains upstream revision and original/current hashes. No measurement bytes changed by this task."
+    },
+    {
+      "file_type": "PNN10",
+      "path": "tests/fixtures/pypnm/tests/files/modulation_profile.bin",
+      "sha256": "bfefd266de98685fe158630c5f98c4a7a57cb22feb55bcdd92012c06135c824a",
+      "bytes": 1881,
+      "major": 1,
+      "minor": 0,
+      "evidence": "CM-SP-CM-OSSIv3.1-I27-250219 / CM-SP-CM-OSSIv4.0-I13-260429, Table 80 / Table 113",
+      "provenance": "Sanitized PyPNM capture; existing provenance.json retains upstream revision and original/current hashes. No measurement bytes changed by this task."
+    },
+    {
+      "file_type": "PNN105",
+      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/golden.bin",
+      "sha256": "c800079a190cb318bdb2be7ad76dbe824720f7edcd23cb09c2442086358ee841",
+      "bytes": 302,
+      "major": 2,
+      "minor": 0,
+      "evidence": "CCAP-OSSIv3.1 I18 Table 410 / CCAP-OSSIv4.0 I02 Table 411; existing rendered-PDF evidence",
+      "provenance": "Explicitly synthetic; constructed independently of the codec encoder from verified field order and literal existing test values; not real-device interoperability."
+    },
+    {
+      "file_type": "LLD01",
+      "path": "tests/fixtures/codec/latency.bin",
+      "sha256": "0bdd3995bca41d1215ea183cdf094c601281607a6bccec7cc694edb660766a2a",
+      "bytes": 94,
+      "major": 1,
+      "minor": 0,
+      "evidence": "CM-OSSIv3.1 I27 Tables 83/84, D.3.3 / CM-OSSIv4.0 I13 Tables 116/117",
+      "provenance": "Explicitly synthetic; constructed independently of the codec encoder from verified field order and literal existing test values; not real-device interoperability."
+    }
+  ]
+}

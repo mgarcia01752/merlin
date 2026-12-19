@@ -162,7 +162,7 @@ MERLIN’s [Agent Skills](skills/README.md) give coding assistants project-speci
 | --- | --- |
 | [ldpc-toolbox](https://github.com/daniestevez/ldpc-toolbox) by Daniel Estévez | Rust LDPC encoding and decoding used directly by the FEC library. |
 | [AFF3CT](https://github.com/aff3ct/aff3ct) | BCH algorithms adapted into safe Rust. MERLIN runs the BCH codec independently of the AFF3CT C++ runtime. |
-| [RAVEN](https://github.com/PyPNMApps/raven) | PNM decoding, scientific profile models, constellation MER calculations and Qt workbench infrastructure. |
+| [RAVEN](https://github.com/PyPNMApps/raven) | PNM decoding and supported binary exports, scientific profile models, constellation MER calculations and Qt workbench infrastructure. |
 | [PyPNM - Proactive Network Maintenance Toolkit](https://github.com/PyPNMApps/PyPNM) | QAM reference tables preserved through RAVEN. See the [original acknowledgment](crates/ofdm/resources/qam-table/NOTICE). |
 
 ## Licensing and Third-Party Notices

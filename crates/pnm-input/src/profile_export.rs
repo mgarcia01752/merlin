@@ -11,8 +11,9 @@ use std::{io::Write, path::Path};
 
 /// Default filename identifies the generated profile when the wire format cannot carry provenance.
 pub const SYNTHETIC_PROFILE_NAME: &str = "synthetic-cmts-modulation-profile.bin";
-const PROFILE_HEADER: &[u8] = b"PNN\x0a\x01\x00";
-const RANGE_SCHEME: u8 = 0;
+use pnm::pnm::codec::model::{
+    CarrierGrid, MeasurementFields, ModulationFields, ProfileFields, SchemeFields,
+};
 
 /// Encodes an admitted synthetic DPD with an explicitly selected association epoch.
 pub fn encode(dpd: &Dpd, epoch: CaptureTime) -> ApiResult<Vec<u8>> {
@@ -45,13 +46,6 @@ pub fn encode_profiles(profiles: &[Dpd], epoch: CaptureTime) -> ApiResult<Vec<u8
         append_profile(&mut records, profile)?;
     }
     let grid = dpd.grid();
-    let mut bytes = PROFILE_HEADER.to_vec();
-    bytes.extend_from_slice(&epoch.to_be_bytes());
-    bytes.push(dpd.key().channel_id);
-    bytes.extend_from_slice(&dpd.key().mac_address);
-    bytes.push(profiles.len() as u8);
-    bytes.extend_from_slice(&grid.zero_frequency_hz.to_be_bytes());
-    bytes.extend_from_slice(&grid.first_subcarrier_index.to_be_bytes());
     let spacing_khz = [SubcarrierSpacing::Khz25, SubcarrierSpacing::Khz50]
         .into_iter()
         .find(|spacing| spacing.frequency_hz() == grid.spacing_hz)
@@ -61,13 +55,24 @@ pub fn encode_profiles(profiles: &[Dpd], epoch: CaptureTime) -> ApiResult<Vec<u8
                 "Unsupported downstream carrier spacing.",
             )
         })?;
-    bytes.push((spacing_khz.frequency_hz() / 1000) as u8);
-    bytes.extend_from_slice(&(records.len() as u32).to_be_bytes());
-    bytes.extend(records);
-    Ok(bytes)
+    crate::encode_downstream(
+        *b"PNN\x0a",
+        epoch,
+        MeasurementFields::Modulation(ModulationFields {
+            grid: CarrierGrid {
+                channel_id: dpd.key().channel_id,
+                mac_address: dpd.key().mac_address,
+                zero_frequency_hz: grid.zero_frequency_hz,
+                first_subcarrier_index: grid.first_subcarrier_index,
+                spacing_khz: (spacing_khz.frequency_hz() / 1000) as u8,
+            },
+            profiles: records,
+        }),
+    )
+    .map_err(|e| ApiError::new(ErrorCode::InvalidInput, e.to_string()))
 }
 
-fn append_profile(records: &mut Vec<u8>, dpd: &Dpd) -> ApiResult<()> {
+fn append_profile(records: &mut Vec<ProfileFields>, dpd: &Dpd) -> ApiResult<()> {
     if dpd.origin() == ProfileOrigin::Captured {
         return Err(ApiError::new(
             ErrorCode::InvalidInput,
@@ -101,18 +106,15 @@ fn append_profile(records: &mut Vec<u8>, dpd: &Dpd) -> ApiResult<()> {
         let count = u16::try_from(group.len()).map_err(|_| {
             ApiError::new(ErrorCode::ResourceLimit, "Range exceeds OSSI wire width.")
         })?;
-        data.extend_from_slice(&[RANGE_SCHEME, code]);
-        data.extend_from_slice(&count.to_be_bytes());
+        data.push(SchemeFields::Range {
+            modulation_code: code,
+            subcarriers: count,
+        });
     }
-    let length = u16::try_from(data.len()).map_err(|_| {
-        ApiError::new(
-            ErrorCode::ResourceLimit,
-            "Encoded profile exceeds its 16-bit length.",
-        )
-    })?;
-    records.push(dpd.profile_id().value());
-    records.extend_from_slice(&length.to_be_bytes());
-    records.extend(data);
+    records.push(ProfileFields {
+        profile_id: dpd.profile_id().value(),
+        schemes: data,
+    });
     Ok(())
 }
 

@@ -10,7 +10,7 @@ use serde::{Deserialize, Serialize};
 /// Decoder compatibility revision implemented by this adapter.
 pub const DECODER_CONTRACT_REVISION: u16 = 1;
 /// Producer releases verified against the checked-in decoded capture fixtures.
-pub const SUPPORTED_DECODER_VERSIONS: &[&str] = &["0.3.6"];
+pub const SUPPORTED_DECODER_VERSIONS: &[&str] = &["0.3.6", "0.8.8"];
 
 /// Caller-declared provenance of all three decoded JSON documents.
 ///
@@ -26,7 +26,7 @@ pub struct DecoderContract {
 impl DecoderContract {
     /// Checks the explicitly declared producer against the verified allowlist.
     /// # Returns
-    /// Unit for contract revision1 and pnm-decode0.3.6.
+    /// Unit for contract revision1 and pnm-decode 0.3.6 or 0.8.8.
     /// # Errors
     /// Rejects unknown revisions, producers or versions without guessing compatibility.
     pub fn validate(&self) -> Result<(), SimulationError> {
@@ -36,7 +36,7 @@ impl DecoderContract {
         {
             return Err(SimulationError::new(
                 "UnsupportedDecoderContract",
-                "Unsupported decoder contract; revision1 requires pnm-decode0.3.6.",
+                "Unsupported decoder contract; revision1 requires pnm-decode 0.3.6 or 0.8.8.",
             ));
         }
         Ok(())

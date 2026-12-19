@@ -134,9 +134,10 @@ impl<'input> CmSpectrumAnalysis<'input> {
     }
 }
 fn amplitudes(bytes: &[u8]) -> impl Iterator<Item = AmplitudeDb> + '_ {
-    bytes.chunks_exact(AMPLITUDE_BYTES).map(|sample| {
-        f64::from(i16::from_be_bytes([sample[0], sample[1]])) / units::HUNDREDTH_DB_PER_DB
-    })
+    let (samples, _) = bytes.as_chunks::<AMPLITUDE_BYTES>();
+    samples
+        .iter()
+        .map(|sample| f64::from(i16::from_be_bytes(*sample)) / units::HUNDREDTH_DB_PER_DB)
 }
 #[derive(Debug, Clone, PartialEq)]
 struct SpectrumSegments<'input> {

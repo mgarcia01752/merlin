@@ -4,3 +4,6 @@
 [workspace]
 members = ["crates/core", "crates/logging", "tests/fixtures"]
 resolver = "2"
+
+[workspace.package]
+rust-version = "1.100.1"

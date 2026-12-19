@@ -16,9 +16,9 @@ script. It remains Apache-2.0, separate from the GPL application.
 Qt and CXX-Qt dependencies retain their own licenses. This development shell
 is not a redistributable Qt SDK bundle or an installed release package.
 
-The DPD input adapter uses RAVEN's Apache-2.0 Rust decoder, pnm 0.3.6.
-MERLIN includes the decoder under third-party/raven/pnm at revision
-5fbd5561f3e06b73486546b5ffa520279080a5eb. Its component license guide,
+The measurement adapter uses RAVEN's Apache-2.0 Rust codec, pnm 0.8.8.
+MERLIN includes the codec under third-party/raven/pnm at revision
+efb533c429d653f8aaca830b3f5c392eedba0224. Its component license guide,
 NOTICE, and per-file provenance accompany the source in that directory.
 The sanitized modulation-profile demo is derived from PyPNM fixtures; see
 examples/measurements/downstream/single-channel/provenance.json and the applicable LICENSE/NOTICE files beside it.

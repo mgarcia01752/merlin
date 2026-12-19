@@ -24,6 +24,18 @@ SPEC.loader.exec_module(SOURCES)
 class RepositorySourceTests(unittest.TestCase):
     """Check real source identities and reject hidden external dependencies."""
 
+    def test_accepted_pnm_revision_and_all_build_graphs(self) -> None:
+        """Require an explicit consumer review for each retained source upgrade."""
+        origin = json.loads((ROOT / "third-party/raven/pnm/provenance.json").read_text())
+        self.assertEqual(origin["revision"], "efb533c429d653f8aaca830b3f5c392eedba0224")
+        self.assertEqual(origin["version"], "0.8.8")
+        for folder in ("", "bindings/python", "apps/qt", "third-party/raven/pnm",
+                       "examples/api/third-party-upstream-rust"):
+            with self.subTest(folder=folder):
+                lock = (ROOT / folder / "Cargo.lock").read_text()
+                self.assertEqual(lock.count('name = "pnm"\nversion = "0.8.8"'), 1)
+                self.assertNotIn('source = "git+', lock)
+
     def test_source_verification_does_not_need_a_cargo_or_git_cache(self) -> None:
         """An empty cache cannot change whether tracked decoder bytes are ready."""
         with tempfile.TemporaryDirectory() as directory:

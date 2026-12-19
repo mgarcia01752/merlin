@@ -30,10 +30,8 @@ struct Header<'a> {
 }
 
 fn signature(bytes: [u8; 4]) -> Option<MeasurementKind> {
-    if bytes == upstream::RXMER_SIGNATURE {
-        return Some(MeasurementKind::UpstreamRxmer);
-    }
     match identify(bytes)?.kind {
+        PnmFileKind::CmtsUpstreamRxMer => Some(MeasurementKind::UpstreamRxmer),
         PnmFileKind::RxMer => Some(MeasurementKind::DownstreamRxmer),
         PnmFileKind::ChannelEstimate => Some(MeasurementKind::ChannelEstimate),
         PnmFileKind::ModulationProfile => Some(MeasurementKind::Profile),

@@ -4,9 +4,10 @@
  */
 //! RxMER version 1.0, based on I27 Table 68 and I13 Table 101 text extracts.
 use super::pnm_header::{HasPnmHeader, PnmHeader};
+use super::support::values::decode_rxmer_value;
 use crate::common::reader::Reader;
 use crate::diagnostic::{ErrorCode, ParseError};
-use crate::pnm::data_type::units::{HZ_PER_KHZ, QUARTER_DB_PER_DB};
+use crate::pnm::data_type::units::HZ_PER_KHZ;
 use crate::pnm::data_type::{
     ChannelId, DataLengthBytes, FrequencyHz, MacAddress, RxMerDb, SubcarrierIdx,
     SubcarrierSpacingKhz,
@@ -15,7 +16,6 @@ use serde::{ser::SerializeStruct, Serialize, Serializer};
 
 const RXMER_ZERO_FREQUENCY_OFFSET: usize = 17;
 const RXMER_LENGTH_OFFSET: usize = 24;
-const RXMER_UNAVAILABLE: u8 = 0xff;
 pub use super::parse_limits::ParseLimits;
 
 /// Decoded RxMER metadata with samples borrowed from the caller.
@@ -180,20 +180,6 @@ impl<'input> CmDsOfdmRxMer<'input> {
         }
         // Nonnegative, monotonic offsets are bounded by the checked final sample.
         Ok((0..sample_count).map(move |index| start_hz + index * spacing_hz))
-    }
-}
-
-/// Converts one encoded RxMER sample for both typed iteration and JSON output.
-///
-/// # Arguments
-/// * `raw_value` - Original quarter-dB byte, including the unavailable sentinel.
-/// # Returns
-/// A dB reading or None for unavailable data, without clamping the input.
-fn decode_rxmer_value(raw_value: u8) -> Option<RxMerDb> {
-    if raw_value == RXMER_UNAVAILABLE {
-        None
-    } else {
-        Some(f64::from(raw_value) / QUARTER_DB_PER_DB)
     }
 }
 

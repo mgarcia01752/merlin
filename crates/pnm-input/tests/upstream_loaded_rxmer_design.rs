@@ -242,7 +242,7 @@ fn measured_edits_export_the_exact_admitted_wire_header_for_opaque_ccap_identiti
     let mut example = parsed(MEASURED_50);
     let original: Vec<u8> = serde_json::from_value(example["rxmer"][0]["bytes"].clone()).unwrap();
     let id = example["rxmer"][0]["id"].as_u64().unwrap();
-    for (prefix, display) in [(&[0xfe, 0x80][..], ""), (&b"Q"[..], "Q"), (&[][..], "")] {
+    for (prefix, display) in [("Δ".as_bytes(), "Δ"), (&b"Q"[..], "Q"), (&[][..], "")] {
         let mut bytes = original.clone();
         let mut raw_id = [0; ID_BYTES];
         raw_id[..prefix.len()].copy_from_slice(prefix);

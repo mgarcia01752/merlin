@@ -2572,15 +2572,21 @@ FFT extent/coverage validation MUST reject incompatible observations before any
 index/copy, preserving accepted sessions. Source licenses/provenance, downstream
 compatibility, independently executed Rust/native Python parity, Qt persistence
 and clean-source independence SHALL pass inside MERLIN before acceptance.
-Architecture: [planned adoption](architecture.md#planned-raven-upstream-rxmer-integration).
+Architecture: [measurement ownership](architecture.md#planned-raven-upstream-rxmer-integration).
 Delivery: [RAVEN-RXMER-01](development/checklist.md#task-raven-rxmer-01),
 [RAVEN-RXMER-02](development/checklist.md#task-raven-rxmer-02),
 [RAVEN-RXMER-03](development/checklist.md#task-raven-rxmer-03),
 [RAVEN-RXMER-04](development/checklist.md#task-raven-rxmer-04).
-Owner/file map, compatibility decisions and planned tests:
+Owner/file map, compatibility decisions and [verification](development/features/raven-upstream-rxmer/validation.md) including the additive INPUT-02 producer allowlist for 0.8.8 and legacy 0.3.6. See the
 [integration design](development/features/raven-upstream-rxmer/design.md).
-Status: planning only; existing [source independence](#req-ci-pnm-01), generator
-and Designer acceptance remains historical evidence, not acceptance of this pin.
+Revision: 2026-12-19. [All supported measurement operations](development/features/raven-upstream-rxmer/design.md#authoritative-codecs)
+shall use accepted public RAVEN codecs where equivalent. Keep existing exports,
+source envelopes, raw bytes, units and simulation limits. Require independent
+golden vectors, in-memory binary fidelity, adapter and simulation equivalence
+and separate native consumer verification. Retain unsupported minor versions
+as explicit compatibility exceptions.
+Prior [source independence](#req-ci-pnm-01), generator and Designer acceptance
+remains historical evidence. The new pin requires its own consumer verification.
 
 ## Simplified OFDMA requirements
 

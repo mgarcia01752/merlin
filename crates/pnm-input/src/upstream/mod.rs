@@ -10,7 +10,6 @@ mod pre_eq;
 mod pre_eq_response;
 mod rxmer;
 mod rxmer_format;
-pub(crate) use rxmer_format::FILE_TYPE as RXMER_SIGNATURE;
 mod source_json;
 mod synthetic_rxmer;
 mod ucd;
@@ -35,4 +34,23 @@ pub use ucd_projection::reassemble_ucd;
 
 pub(crate) fn bounded_json(value: &impl serde::Serialize, maximum: usize) -> ApiResult<String> {
     Ok(pnm::common::json::to_json(value, maximum)?)
+}
+
+fn decoder_error(error: pnm::diagnostic::ParseError) -> ApiError {
+    use pnm::diagnostic::ErrorCode;
+    let category = match error.code {
+        ErrorCode::LimitExceeded | ErrorCode::ArithmeticOverflow => CaptureFailure::ResourceLimit,
+        ErrorCode::UnsupportedType
+        | ErrorCode::UnsupportedVersion
+        | ErrorCode::UnsupportedLayout
+        | ErrorCode::UnsupportedDecoder => CaptureFailure::Unsupported,
+        ErrorCode::InvalidField | ErrorCode::Truncated | ErrorCode::LengthMismatch => {
+            CaptureFailure::InvalidInput
+        }
+    };
+    ApiError::Capture {
+        category,
+        field: error.field,
+        offset: error.offset,
+    }
 }

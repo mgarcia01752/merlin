@@ -15,7 +15,7 @@ use super::{
 };
 use crate::common::reader::Reader;
 use crate::{diagnostic::ParseError, pnm::data_type::*};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 /// Decoded measurement retaining its common header and original payload.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -120,7 +120,8 @@ pub struct FecProfile<'input> {
     codeword_entries: FecRecords<'input>,
 }
 /// One decoded codeword interval. Capture time remains absent in the file header.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct CodewordEntry {
     pub timestamp: CaptureTime,
     pub total_codewords: CounterValue,
@@ -140,7 +141,8 @@ impl FecProfile<'_> {
 struct FecRecords<'input>(&'input [u8]);
 impl FecRecords<'_> {
     fn entries(&self) -> impl Iterator<Item = CodewordEntry> + '_ {
-        self.0.chunks_exact(FEC_RECORD_BYTES).map(|record| {
+        let (records, _) = self.0.as_chunks::<FEC_RECORD_BYTES>();
+        records.iter().map(|record| {
             let counter = |offset| {
                 CounterValue::from_be_bytes([
                     record[offset],
