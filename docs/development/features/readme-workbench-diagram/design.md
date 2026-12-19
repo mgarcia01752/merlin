@@ -129,3 +129,52 @@ integration traceability, generated Python-guide freshness and diff whitespace
 pass. Full simulation, native Qt and wheel suites were not rerun because only
 documentation and unchanged screenshot assets moved or were added. No branch
 merge, application build, release or publication is part of this task.
+
+## Engineering reading paths
+
+[DOC-BRAND-06](../../../requirements.md#doc-brand-06) ·
+[Checklist](../../checklist.md#task-doc-brand-06) ·
+[Architecture](../../../architecture.md#requirements-and-historical-evidence-ownership) ·
+[Documentation ownership](../../checklist.md#doc-org-01)
+
+The [overview](../../../../README.md) leads to a first run. The
+[guide index](../../../README.md) connects the physical stages to the
+[measurement contract](../../../user/measurement-inputs/README.md),
+[scientific interpretation](../../../user/validation/README.md) and
+[paired APIs](../../../user/api/README.md). Keep published experiments and
+their original version, denominators, limitations and reproduction commands
+with the [benchmark](../fec-benchmark/design.md).
+
+Every edited path succeeds the same path at
+`9c97479672f5359fa4652335a2a6c4519fc39ba4` (MERLIN 0.9.0).
+Use `git show 9c97479672f5359fa4652335a2a6c4519fc39ba4:<path>` to read
+the original. No path migration or duplicate snapshot is needed.
+All 43 tracked records under `unified-qt-workbench/agent-handoffs/` and
+the [OFDMA execution history](../simplified-ofdma/execution-history.md)
+have inbound references. They retain decisions, constraints or evidence.
+Keep them in place with their original status. The
+[feature index](../README.md) distinguishes those records from current guidance.
+
+The 2026-12-19 review compared the working tree with the Phase 1 SHA-256
+inventory at the revision above. All 186 standalone images, two HTML previews,
+four embedded PNGs and 178 Mermaid blocks retained their bytes. The 26
+benchmark data files and eight plots stayed unchanged. The two trial CSVs
+contain 1,360 and 1,432 data rows. The impairment inventory has 60 cases.
+Local Chrome rendered the diagrams in both themes and selected the expected
+logos and benchmark plots. KaTeX accepted 101 display equations. These
+checks cover documentation presentation, not a rerun of the science.
+
+Executed: `python3 -m unittest discover -s tools/packaging -p 'test_*.py'` — exit 0 — 39 tests passed, including release links, examples and notice inventory.
+
+Executed: `python3 tools/python/update_integration_doc.py --check` — exit 0 — verified the generated integration guide was current.
+
+Executed: `python3 -m unittest discover -s tools/python -p 'test_*.py'` — exit 0 — 25 Python tooling tests passed.
+
+Executed: `python3 -m unittest discover -s tools/validation -p 'test_*api*.py'` — exit 0 — 46 API validation tests passed.
+
+The local HTML reference cache reported 0.7.1 and was excluded from acceptance.
+The [build guide](../../../reference/api-reference.md) now selects the checkout
+version and a separate Python 3.12 environment. Generator checks do not establish
+a fresh HTML build. Desktop and CLI resources omit the benchmark directory.
+The CLI README references its figures, so an offline copy needs the matching
+source tree. Changing package contents remains separate work.

@@ -35,6 +35,29 @@ used by its finishing worker. Starting another run also needs room for its timin
 history while the previous timing is still retained. If this preparation cannot
 fit, the previous results, timing and configuration stay available.
 
+## Choose an instrument
+
+Start with the [single downstream capture](../../examples/workbench/downstream/single/README.md)
+or the [full-width upstream project](../../examples/workbench/upstream/full-width-iuc-performance/README.md).
+Inspect configured inputs before Start. For measured waveforms and decoded results,
+select a completed run or a partial run with retained observations. An unavailable
+tap means there is no usable observation at that stage.
+
+| Question and instrument | Input, stage and calculation | Example and interpretation |
+| --- | --- | --- |
+| Where do QAM points land? [QAM Analyzer](receiver-workbench.md#calculated-mer) | Select a retained TX or RX stage and loading. Compare matched I/Q errors with reference power for MER and RMS EVM. | [Upstream IUC 11](upstream/instruments.md#qam) shows the 512-QAM boundaries. Zoom leaves the matched sample set unchanged. |
+| Where is the power? [Spectrum Analyzer](spectrum-analyzer.md) | Choose a contiguous sample window at the IFFT, TX output or receiver. The FFT gives power density in mV²/Hz or dBmV/Hz. | Compare the single capture before and after windowing. Integrated channel power and density have different units. |
+| Where is noise concentrated? [RxMER Viewer](channel-measurements.md#rxmer-captures) and [Designer](measurement-inputs/rxmer-designer.md) | Select a capture or create a flat grid. Inspect [linear residual power](impairments/rxmer.md) after seeded variation, tilt, ripple and notch effects. | [8 MHz notch](../../examples/workbench/downstream/cl-192mhz-8mhz-notch/README.md). A designed loss in dB does not reconstruct an interfering waveform. |
+| What response enters the run? [Channel Estimation Viewer and Designer](channel-measurements.md#design-a-complex-channel-response) | Start from unity or a captured complex response. Inspect magnitude and phase before transmission. | Compare the single capture with unity. [Normalized H](impairments/channel-response.md) cannot establish absolute path loss. |
+| What did the receiver estimate? [Channel frequency response](receiver-workbench.md#channel-response-and-echo) | Compare the supplied transfer with [received-pilot estimates](receiver-estimation/mce.md) over supported carriers. | Switch the single project between supplied and pilot modes. Preserve gaps without inventing estimates. |
+| How does delay vary with frequency? [Group delay](upstream/measurements.md#inspect-cm-pre-eq-before-start) | Choose a CM bank and activation symbol. Delay in ns follows the negative phase slope versus angular frequency. | [Ranging updates](../../examples/workbench/upstream/pre-eq-multipart-ranging/README.md) show transmit correction. This trace alone cannot identify plant delay. |
+| Where are reflections? [Impulse response](upstream/response.md) | Select C, H or C×H. Inspect the periodic inverse FFT of the configured transfer. | Compare with [waveform echoes](impairments/waveform-filter.md). Delays can wrap within the transform period. |
+| Which cells carry references? [Pilot Pattern Viewer](upstream/pilot-patterns.md) | Select an IUC and spacing. Read pilot positions from the configured minislot allocation. | Follow the IUC 5 diagram. Confirm reception separately with [actual estimates](upstream/receiver-estimates.md). |
+| Which profile tolerates this channel? [Profile Performance](receiver-profile-performance.md) | Run selected profiles and compare receiver MER with the Shannon reference and actual decoder counters. | Compare loadings on the notch project. Equal duration can give different word counts. The reference is an ideal limit. |
+| Which burst works best? [IUC Performance](upstream/recovery.md#compare-independently-transmitted-iucs) | Compare separately transmitted IUCs using measured MER, duration, compared bits and LDPC iterations. | Use the full-width project. Keep payload budgets visible when comparing error rates. |
+| Did decoding succeed? [FEC Monitor](fec-monitor.md) | Inspect clean, corrected and uncorrectable words and iterations after decoding. | [Stress test](impairments/experiments.md#finding-the-post-fec-error-boundary). A failed word can still have zero observed payload errors. |
+| Did the payload survive? [PRBS-RX and BER](validation/README.md) | Divide independently observed errors by compared bits. Check generated, unverified and compared totals. | [Ideal burst](../../examples/workbench/upstream/ideal-25khz/README.md). Zero compared bits gives no BER. |
+
 ## Presentation limits
 
 If a new plot, selector or help view cannot fit, MERLIN displays **Presentation

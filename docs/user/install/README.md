@@ -9,7 +9,11 @@ Choose one distribution for your workflow. Only the desktop workbench includes Q
 | Ubuntu 24.04 and 26.04 x64 CLI | [CLI DEB or portable archive](linux.md) |
 | API-Only / Headless on Ubuntu 24.04 or 26.04 and Windows x64 | [Python wheel](../python/integration.md) · [Rust source integration](../api/third-party-upstream.md) |
 
-Windows native build/MSI/install/repair/shortcut/uninstall checks pass in v0.2.7.
+Download the package and `SHA256SUMS` from the [same release](https://github.com/mgarcia01752/merlin/releases).
+Compare the exact filename and digest using [sha256sum on Ubuntu](linux.md)
+or [Get-FileHash on Windows](windows.md#install-and-launch) before installation.
+
+**Historical verification.** Windows native build/MSI/install/repair/shortcut/uninstall checks passed in v0.2.7.
 Interactive Windows 11 and upgrade/downgrade review remain pending. Windows CLI
 assets are excluded.
 macOS delivery remains deferred.
@@ -18,6 +22,11 @@ Release inventory includes the Ubuntu desktop and CLI DEBs, Linux CLI archive,
 Windows desktop MSI, native Python wheels and `SHA256SUMS`. Publication requires every configured
 native/security job to pass. Download the exact asset for your platform from
 [Releases](https://github.com/mgarcia01752/merlin/releases), not a source archive.
+
+For offline use, keep a copy of the matching source tree if you need the
+full [engineering index](../../README.md), benchmark plots, development
+evidence or API examples. The standalone CLI includes the examples tree.
+The wheel supplies the native API separately from example files.
 
 Desktop packages include Qt, curated [workbench bundles](../workbench-examples.md),
 documentation and full notices. Native Open starts at the installed examples.

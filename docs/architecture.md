@@ -72,6 +72,15 @@ and MERLIN acceptance are tracked in the unified backend sections below.
 
 ## Requirements and historical evidence ownership
 
+The [engineering index](README.md) connects each signal path to its inputs,
+instruments, [validation](user/validation/README.md) and paired APIs. The
+[public guide requirement](requirements.md#doc-brand-06) keeps release choices
+and first experiments in the overview. Scientific methods, accepted results
+and limitations remain with the original feature owners. Installed guides
+distinguish packaged resources from repository-only evidence.
+[Scope and preservation](development/features/readme-workbench-diagram/design.md#engineering-reading-paths)
+extend the [existing checklist](development/checklist.md#task-doc-brand-06).
+
 The [approved functional documentation organization](development/features/unified-backend/source-review.md#functional-ownership-after-doc-org-01) is delivered by
 [DOC-ORG-01](development/checklist.md#doc-org-01). Active feature records own detailed
 contracts; the three canonical documents and original historical acceptance keep
@@ -3455,8 +3464,9 @@ interaction, ownership and validation. UI-01 remains partially implemented; this
 
 The root README owns the compact product overview and side-by-side downstream
 and upstream workspace previews. The [getting-started guide](user/getting-started.md)
-owns runnable CLI commands and paired Rust/Python namespace examples. Preview
-captions distinguish the separate Qt integration branch from released desktop
+owns runnable CLI commands and paired Rust/Python namespace examples. Under [DOC-BRAND-06](requirements.md#doc-brand-06), current captions
+identify the workspace state and sample project. Earlier previews documented
+the separate Qt integration branch. Check the installation guide for release
 support. See [DOC-BRAND-06](development/features/readme-workbench-diagram/design.md#doc-brand-06-compact-workspaces-and-quick-start).
 
 The updated user sketch adds a separate **OFDM transmission settings** panel.

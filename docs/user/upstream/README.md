@@ -1,6 +1,22 @@
 # Upstream OFDMA
 
-The independent upstream Rust engine has local synthetic backend acceptance:
+**Payload verification ← FEC recovery ← CMTS receiver ← Channel ← CM transmitter ← Source**
+
+Read from right to left in the [upstream workbench](../upstream-workbench.md#cmts-receiver-signal-path).
+Start with the [ideal 25 kHz burst](../../../examples/workbench/upstream/ideal-25khz/README.md).
+This experiment models one PHY channel and an explicit grant. It does not
+schedule network traffic or emulate a complete modem or CMTS.
+
+1. **Allocate the burst.** Check the [channel and UCD](configuration.md), select the interval usage code (IUC) and inspect the synthetic MAP grant. Match its minislots and [pilot pattern](pilot-patterns.md) to the [resource grid](resource-grid.md).
+2. **Transmit from the CM.** Follow continuous PRBS15 through grant packing, LDPC shortening, randomization, QAM and joint time-frequency placement. The [transmitter](transmitter.md) applies CM pre-equalization (C) before IFFT and burst assembly.
+3. **Choose a channel.** Inspect [physical response H and C×H](response.md). The [CMTS RxMER model](channel.md) uses unity C and H without extra sample noise. Study physical echoes and correction in a separate run.
+4. **Receive at the CMTS.** After configured timing and FFT, [received pilots](receiver-estimates.md) estimate the effective channel. Follow equalization, inverse resource visits, [soft QAM metrics](soft-observations.md), derandomization and LDPC recovery.
+5. **Verify the payload.** Check meaningful bits against the independent source. Compare [IUC performance](recovery.md#read-iuc-performance) across separate runs, keeping payload size, duration, coverage and decoder iterations visible.
+
+## Upstream reference
+
+The independent Rust engine has been validated locally with synthetic inputs.
+Use these guides to inspect individual stages.
 
 - [Native workbench scientific instruments](instruments.md).
 - [Configuration and continuous source](configuration.md).

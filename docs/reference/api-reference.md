@@ -23,8 +23,8 @@ From the checkout root, prepare a separate local documentation environment:
 
 ```bash
 cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
-python3 -m venv local/api-docs &&
-PYTHONPATH= local/api-docs/bin/python -m pip install -r tools/python/api-docs-requirements.txt
+python3.12 -m venv local/api-docs-312 &&
+PYTHONPATH= local/api-docs-312/bin/python -m pip install -r tools/python/api-docs-requirements.txt
 ```
 
 Build the current wheel using the [Python setup guide](../user/python/README.md).
@@ -32,13 +32,14 @@ Install that wheel into the documentation environment, then build:
 
 ```bash
 cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
-PYTHONPATH= local/api-docs/bin/python -m pip install --no-index --force-reinstall \
-  local/python-wheels/merlin_ofdm-0.4.0-cp310-cp310-linux_x86_64.whl &&
-PYTHONPATH= local/api-docs/bin/python tools/python/build_api_reference.py
+PYTHONPATH= local/api-docs-312/bin/python -m pip install --no-index --force-reinstall \
+  local/python-wheels/merlin_ofdm-"$(cat VERSION)"-cp312-abi3-linux_x86_64.whl &&
+PYTHONPATH= local/api-docs-312/bin/python tools/python/build_api_reference.py
 ```
 
-The wheel filename shown is the tested development target; use the matching
-current version/interpreter artifact. The helper rejects an installed version
+The example uses the local Ubuntu x64 build. Confirm the exact filename
+from the wheel builder before installing. The original development example
+used `merlin_ofdm-0.4.0-cp310-cp310-linux_x86_64.whl` on CPython 3.10. The helper rejects an installed version
 that differs from checkout `VERSION`. Rebuild and reinstall after binding or
 Rust API changes, even when the version number is unchanged: the Python reference
 documents the installed binary, not uncompiled source edits. `inventory.json`
@@ -100,5 +101,7 @@ cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
 PYTHONPATH= python3 -m unittest discover -s tools/python -p test_api_reference.py -v
 ```
 
-The first validated reference build target is Ubuntu x86_64 with CPython 3.10.
-Other Python versions/operating systems and hosted publication remain unverified.
+The first validated reference build used Ubuntu x86_64 with CPython 3.10.
+That historical environment predates the [current wheel targets](../user/python/releases.md).
+Wheel compatibility alone does not establish a successful reference build on
+other systems or hosted publication.

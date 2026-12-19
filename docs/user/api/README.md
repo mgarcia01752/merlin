@@ -1,5 +1,34 @@
 # MERLIN Basic Rust API
 
+## Choose an operation
+
+Rust owns the scientific calculations. The Python extension and Qt workbench
+use those engines. A [native wheel](../python/integration.md) embeds Rust
+and requires no CLI, Qt, QML, desktop application or separate RAVEN installation.
+Use standard x64 CPython 3.12–3.14 on Windows or Ubuntu 24.04/26.04.
+For Rust, use a [source checkout](../../reference/public-api.md) and the
+[pinned Rust 1.100.1 toolchain](../../../rust-toolchain.toml). The linked source examples
+and [generated Rustdoc and Sphinx references](../../reference/api-reference.md)
+require the matching repository tree.
+
+| Task | Rust | Python |
+| --- | --- | --- |
+| Admit [binary and JSON inputs](input-admission.md) | [Single capture](../../../examples/api/rust/run_single_capture.rs) | [Single capture](../../../examples/api/python/run_single_capture.py) |
+| Generate synthetic CMTS measurements | [Generator](../../../examples/api/rust/generate_upstream_rxmer.rs) | [Generator](../../../examples/api/python/generate_upstream_rxmer.py) |
+| Configure a [downstream run](full-loop.md) | `Simulation::prepare_full_loop` | `Simulation.prepare_full_loop` |
+| Open a [saved downstream project](saved-full-loop.md) | `Workbench::prepare_full_loop` with native-input | `Workbench.prepare_full_loop` |
+| Compare profiles | [Run all profiles](../../../examples/api/rust/run_all_profiles.rs) | [Run all profiles](../../../examples/api/python/run_all_profiles.py) |
+| Run a [third-party OFDMA client](third-party-upstream.md) | [Independent Cargo project](../../../examples/api/third-party-upstream-rust/Cargo.toml) | [Installed wheel client](../../../examples/api/python/run_third_party_upstream.py) |
+| Check IUC results and payload coverage | [Upstream session](../upstream/session.md) and [verification](../upstream/recovery.md) | [Upstream reports](../python/upstream.md) and [decoder views](../upstream/recovery.md) |
+
+Preparing a request or preview leaves the source idle. Start a downstream
+request with `run` and use its control to pause, resume or cancel. Upstream
+offers `run` and `run_with_control`. Read completion state and compared
+bits before interpreting BER. Keep the [example fixtures](../../../examples/api/README.md)
+with their original directory structure.
+
+## Rust input and observation guides
+
 The Basic Rust API configures MERLIN's existing single-channel source → transmitter
 → channel → receiver → independent source comparison. It does not implement a
 second simulator. Loading and preparation never run the experiment; only explicit run methods

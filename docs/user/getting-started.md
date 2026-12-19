@@ -10,6 +10,19 @@
 before installing. A Git tag alone does not establish published packages or
 successful native validation. macOS delivery remains deferred.
 
+**First run.** Open **File → Open → upstream → ideal-25khz → workbench.merlin.json**.
+Press **Start**, then open **PRBS-RX**. Check that the run finished, that all
+meaningful bits were compared and that the error count is zero. The grey
+RxMER input is expected on this [ideal channel](../../examples/workbench/upstream/ideal-25khz/README.md).
+Next, load [synthetic RxMER](../../examples/workbench/upstream/synthetic-rxmer-25khz/README.md)
+and compare the decoder counters. [Continue with worked examples](workbench-examples.md#experiments-in-learning-order).
+
+**Installed CLI.** Use the [Ubuntu installation and verification guide](install/linux.md)
+and [directional requests](../../examples/cli/README.md). Desktop packages
+include workbench and measurement examples. For API clients, CLI examples
+outside the desktop package and benchmark data, use the corresponding release
+source tree. Keep the directory layout so relative fixture paths resolve.
+
 **Design a downstream channel.** On the Downstream tab, open **Configure WorkBench → Create New → CMTS Wizard**. Configure one shared channel, add modulation profiles and export them together as one PNM. [Wizard walkthrough with screenshots](workbench-configuration.md#build-a-downstream-profile-without-a-capture)
 
 **CLI from source:** configure the pinned toolchain using the

@@ -15,8 +15,12 @@
 [![CI status on master](https://img.shields.io/github/actions/workflow/status/mgarcia01752/merlin/ci.yml?branch=master&label=CI&logo=githubactions&logoColor=white)](https://github.com/mgarcia01752/merlin/actions/workflows/ci.yml?query=branch%3Amaster)
 [![Rust 1.100.1](https://img.shields.io/badge/Rust-1.100.1-000000?logo=rust&logoColor=white)](rust-toolchain.toml)
 [![Python 3.12, 3.13 and 3.14](https://img.shields.io/badge/Python-3.12%20%7C%203.13%20%7C%203.14-3776AB?logo=python&logoColor=white)](docs/user/python/integration.md)
-[![Ubuntu 24.04 and 26.04 targets: 24.04, 24.04, 26.04 x64](https://img.shields.io/badge/Ubuntu_LTS-24.04%20%7C%2026.04-E95420?logo=ubuntu&logoColor=white)](docs/development/native-delivery.md)
+[![Ubuntu 24.04 and 26.04 targets: 24.04, 26.04 x64](https://img.shields.io/badge/Ubuntu_LTS-24.04%20%7C%2026.04-E95420?logo=ubuntu&logoColor=white)](docs/development/native-delivery.md)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+
+**Measure it. Model it. Validate it.**
+
+[First simulation](docs/user/getting-started.md) · [Engineering guides](docs/README.md) · [Scientific validation](docs/user/validation/README.md) · [Worked examples](docs/user/workbench-examples.md#experiments-in-learning-order)
 
 MERLIN lets DOCSIS engineers test a deployed modulation profile against measured channel conditions and compare it with a candidate from a profile management application (PMA) before changing a live network.
 
@@ -51,18 +55,16 @@ Choose a distribution from the [release downloads](https://github.com/mgarcia017
 
 [Getting started](docs/user/getting-started.md)
 
-For source builds, the checkout includes the licensed PNM decoder and its tests. Builds use locked dependencies and run independently of other project checkouts. The canonical version is in [VERSION](VERSION).
-
-Embed the same engines in PMA, PNM or engineering tools through the Rust facade or native Python distribution. Both expose separate downstream and upstream namespaces. [Rust API](docs/reference/public-api.md) · [Python API](docs/user/python/README.md) · [Paired examples](examples/api/README.md) · [Standalone upstream client](docs/user/api/third-party-upstream.md)
-
-RAVEN’s **OFDM Profile Performance** workspace takes downstream modulation-profile and RxMER captures plus optional channel estimation. It runs each selected profile through MERLIN’s Rust engine and reports FEC outcomes, BER and LDPC iterations. [RAVEN](https://github.com/PyPNMApps/raven) · [Profile Performance guide](https://github.com/PyPNMApps/raven/blob/master/docs/ui/measurements/ofdm-profile-performance/README.md)
-
-For upstream OFDMA, RAVEN’s **Upstream IUC Performance** workspace runs selected burst profiles through MERLIN using an upstream setup file, a CMTS RxMER capture and optional CM pre-equalization. Use the configured grants or send the same payload size per IUC to compare BER, corrected and uncorrectable codewords, and LDPC iterations. [Upstream IUC Performance guide](https://github.com/PyPNMApps/raven/blob/master/docs/ui/measurements/upstream-iuc-performance/README.md)
+Download the matching `SHA256SUMS` with your package and [verify it before installation](docs/user/install/README.md). The wheel supports standard x64 CPython 3.12–3.14 on Windows and Ubuntu 24.04 or 26.04. The standalone CLI targets Ubuntu. [Run the ideal channel](examples/workbench/upstream/ideal-25khz/README.md) first, then compare it with a measured or synthetic [PNM input](docs/user/measurement-inputs/README.md).
 
 <a id="workbench-overview"></a>
 <a id="downstream-workbench"></a>
 
 ## Workspaces
+
+**[Downstream OFDM](docs/user/simulation/README.md)** · Source → CMTS transmitter → Channel → CM receiver → FEC recovery → Payload verification
+
+**[Upstream OFDMA](docs/user/upstream/README.md)** · Payload verification ← FEC recovery ← CMTS receiver ← Channel ← CM transmitter ← Source
 
 | Downstream | Upstream |
 | :---: | :---: |
@@ -96,6 +98,8 @@ Choose **Check** on any wizard page. Final review validates every profile agains
 
 ## Signal analyzers and RxMER Designer
 
+[Choose an instrument](docs/user/workbench.md#choose-an-instrument) by the question you want to answer. Compare the configured noise or channel response with the receiver observation at the same frequency and stage.
+
 Both Spectrum analyzers open in **dBmV/Hz**. Select **Linear** to inspect the same bins in **mV²/Hz**. Select a screenshot to open its instrument guide.
 
 | Spectrum Analyzer | QAM Analyzer | Channel Response / Echo |
@@ -126,7 +130,7 @@ How much noise can a profile tolerate before decoded bits change? MERLIN’s [be
 
 [Test system](docs/development/features/fec-benchmark/design.md#report-display-and-test-system) · MERLIN 0.8.4 on a Linux x86-64 VM with eight logical CPUs.
 
-The 2,792 flat-noise trials establish a [versioned baseline](docs/development/features/fec-benchmark/design.md#versioned-baseline). [Fast regression](docs/development/features/fec-benchmark/design.md#fast-scientific-regression) replays selected cases to catch changes in receiver behavior. The [frequency-selective experiments](docs/development/features/fec-benchmark/design.md#frequency-selective-impairments) show how changing modulation across a notch affects errors and capacity. [Physical echo tests](docs/development/features/fec-benchmark/design.md#physical-echoes-and-compensation) measure the effect of compensation separately.
+The [2,852 recorded trials](docs/user/validation/README.md) include 60 impairment cases. The 2,792 flat-noise trials establish a [versioned baseline](docs/development/features/fec-benchmark/design.md#versioned-baseline). [Fast regression](docs/development/features/fec-benchmark/design.md#fast-scientific-regression) replays selected cases to catch changes in receiver behavior. The [frequency-selective experiments](docs/development/features/fec-benchmark/design.md#frequency-selective-impairments) show how changing modulation across a notch affects errors and capacity. [Physical echo tests](docs/development/features/fec-benchmark/design.md#physical-echoes-and-compensation) measure the effect of compensation separately.
 
 [Methodology](docs/development/features/fec-benchmark/design.md#experiment-matrix) · [Statistical confidence](docs/development/features/fec-benchmark/design.md#confidence-and-reading-the-plots) · [Reproduce the results](docs/development/features/fec-benchmark/design.md#flat-sweep-reproduction) · [Limitations and hardware correlation](docs/development/features/fec-benchmark/design.md#scientific-limitations)
 
@@ -140,7 +144,21 @@ The 2,792 flat-noise trials establish a [versioned baseline](docs/development/fe
 
 These are finite runs with specific loading, impairment and decoder settings. The linked experiments include the inputs and conditions for reproducing them. [Downstream measurements](examples/measurements/downstream/README.md) · [Upstream measurements](examples/measurements/upstream/README.md) · [Binary RxMER stress fixtures](examples/measurements/downstream/rxmer/fec-stress/README.md)
 
+## Rust and Python integration
+
+For source builds, the checkout includes the licensed PNM decoder and its tests. Builds use locked dependencies and run independently of other project checkouts. The canonical version is in [VERSION](VERSION).
+
+Embed the same engines in PMA, PNM or engineering tools through the Rust facade or native Python distribution. Both expose separate downstream and upstream namespaces. [Rust API](docs/reference/public-api.md) · [Python API](docs/user/python/README.md) · [Paired examples](examples/api/README.md) · [Standalone upstream client](docs/user/api/third-party-upstream.md)
+
+The native Python wheel includes the Rust engine. It needs no Qt, QML, desktop application, standalone CLI or separate RAVEN installation. The [RAVEN Rust codec](docs/user/measurement-inputs/README.md) handles binary measurements inside MERLIN. The independent RAVEN application also uses MERLIN for engineering studies.
+
+RAVEN’s **OFDM Profile Performance** workspace takes downstream modulation-profile and RxMER captures plus optional channel estimation. It runs each selected profile through MERLIN’s Rust engine and reports FEC outcomes, BER and LDPC iterations. [RAVEN](https://github.com/PyPNMApps/raven) · [Profile Performance guide](https://github.com/PyPNMApps/raven/blob/master/docs/ui/measurements/ofdm-profile-performance/README.md)
+
+For upstream OFDMA, RAVEN’s **Upstream IUC Performance** workspace runs selected burst profiles through MERLIN using an upstream setup file, a CMTS RxMER capture and optional CM pre-equalization. Use the configured grants or send the same payload size per IUC to compare BER, corrected and uncorrectable codewords, and LDPC iterations. [Upstream IUC Performance guide](https://github.com/PyPNMApps/raven/blob/master/docs/ui/measurements/upstream-iuc-performance/README.md)
+
 ## Documentation
+
+For the complete guides, plots, source examples and historical evidence, use the [repository](https://github.com/mgarcia01752/merlin) at the matching release tag. Installed resource sets vary by package.
 
 | Resource | What you’ll find |
 | --- | --- |
@@ -154,7 +172,7 @@ These are finite runs with specific loading, impairment and decoder settings. Th
 
 ## AI-Assisted Engineering
 
-MERLIN’s [Agent Skills](skills/README.md) give coding assistants project-specific guidance on DOCSIS signal processing, public APIs and validation. Use them with your preferred assistant to adapt a paired Rust/Python example to your captures or design a reproducible OFDM or OFDMA experiment. When interpreting FEC results, ask the assistant to trace the reported BER to the code that counts compared bits and the test that verifies it.
+Contributors and integrators can use [MERLIN’s Agent Skills](skills/README.md) to adapt paired API examples, design reproducible PHY experiments and trace BER to the compared-bit count and its tests. See [developer resources](docs/README.md#development) for build, review and release guidance.
 
 ## Scientific Acknowledgments
 

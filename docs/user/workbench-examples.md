@@ -46,6 +46,26 @@ upstream LICENSE/NOTICE. See the [source inventory](../../examples/workbench/REA
 
 ![Five compatible RxMER inputs restored from the multi-rxmer WB](../images/workbench/rxmer-capture-configuration-dark.png)
 
+## Experiments in learning order
+
+Open each linked recipe for the complete inputs and steps. Keep the saved
+settings for the first run. Record completion, compared bits, errors and
+codeword counts before changing one variable. The final two exercises use
+the matching source checkout and its fixtures.
+
+| Step and objective | Inputs and action | What to check |
+| --- | --- | --- |
+| 1. Establish an ideal reference | [25 kHz upstream](../../examples/workbench/upstream/ideal-25khz/README.md) → Start → PRBS-RX | Expect full comparison and zero errors. No RxMER file is needed. |
+| 2. Isolate coding | Run the [256-QAM coding loop](qam256-coding-loop.md#run-and-inspect-json) with the seeded inputs. | Compare recovered bits after BCH and LDPC. This exercise omits the RF channel. |
+| 3. Add synthetic noise | Open [synthetic RxMER at 25 kHz](../../examples/workbench/upstream/synthetic-rxmer-25khz/README.md) and inspect the configured curve before Start. | Compare receiver MER and iterations with step 1. Retain the synthetic label. |
+| 4. Localize an impairment | Compare the flat and [8 MHz notch](../../examples/workbench/downstream/cl-192mhz-8mhz-notch/README.md) workbenches at the same loading. | Check affected carriers and corrected words over the recorded duration. |
+| 5. Replay PNM | Load the [single project](../../examples/workbench/downstream/single/README.md) with profile, RxMER and estimate. | Check identities and epochs before interpreting the [recorded inputs](../../examples/measurements/downstream/single-channel/README.md). |
+| 6. Inspect delay | Select a bank in the [Pre-Eq replay](../../examples/workbench/upstream/pre-eq-packed-snapshots/README.md). Inspect phase and group delay. | Compare correction with the configured physical response. Preserve missing carriers. |
+| 7. Compare downstream profiles | [Run every imported profile](receiver-profile-performance.md#run-every-imported-profile) on the same capture. | Compare post-FEC errors with each profile's own bit count. |
+| 8. Compare upstream IUCs | Run the [50 kHz full-width project](../../examples/workbench/upstream/full-width-iuc-performance/README.md) and open Compare IUCs. | Check throughput, duration and decoder outcomes across individual bursts. |
+| 9. Embed the experiment | Run both [standalone clients](api/third-party-upstream.md#run-the-supplied-clients) with the recipe, measurements and saved project. | Compare configuration and verification fields using matching input versions. |
+| 10. Reproduce the benchmark | Follow [the recorded methodology](validation/README.md#scientific-fec-benchmark) using the original seeds and a separate output directory. | Compare identities and confidence limits. Finite trials cannot certify rare-event BER. |
+
 ## Upstream examples
 
 The upstream collection includes `ideal-25khz`, `ideal-50khz`,

@@ -1,5 +1,9 @@
 # macOS install and uninstall
 
+**Historical packaging plan.** macOS delivery is deferred. Use the
+[current distribution list](README.md) for supported downloads.
+The following instructions describe the proposed packages.
+
 Choose `macos-arm64.pkg` for Apple Silicon or `macos-x64.pkg` for Intel.
 The matching portable `.tar.gz` is an alternative. Verify downloads against the
 same release's `SHA256SUMS`:

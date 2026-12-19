@@ -2986,6 +2986,14 @@ integration. It does not mean all the broader product items above are complete.
   Acceptance: visual/image-integrity review, unchanged screenshot hashes,
   resolved documentation links, preserved command/API examples and traceability.
   [Design and evidence](features/readme-workbench-diagram/design.md#doc-brand-06-compact-workspaces-and-quick-start).
+  Implementation: [Overview](../../README.md), [guide index](../README.md) and [validation guide](../user/validation/README.md).
+  Tests: [Documentation audit](../../tools/validation/feature_documentation.py) and [release checks](../../tools/packaging/test_packaging.py).
+  Evidence: [Engineering guide verification](features/readme-workbench-diagram/design.md#engineering-reading-paths).
+  The original acceptance stands. For the v1.0 guide revision, verify both
+  signal paths, native and JSON inputs, example and API routes, scientific
+  denominators, image hashes, rendering, packaging boundaries and historical
+  recovery against the [engineering reading paths](features/readme-workbench-diagram/design.md#engineering-reading-paths).
+  This documentation review does not close [consumer acceptance](#task-raven-rxmer-04).
 
 <a id="task-doc-brand-05"></a>
 - [x] **DOC-BRAND-05** Refresh the native README overview/analyzers, add

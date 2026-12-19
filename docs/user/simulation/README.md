@@ -1,5 +1,25 @@
 # Simulation design guide
 
+## Downstream OFDM signal path
+
+**Source → CMTS transmitter → Channel → CM receiver → FEC recovery → Payload verification**
+
+Open the [single-capture project](../../../examples/workbench/downstream/single/README.md)
+and press **Start**. Follow one profile through the [transmitter](../transmitter-workbench.md)
+and [receiver](../receiver-workbench.md). The original payload reaches the
+independent verifier separately from the decoder.
+
+| Stage | What to follow |
+| --- | --- |
+| Source and coding | Choose [PRBS15 or a file](../source-input.md). Trace [BCH then LDPC](../fec-codec.md), optional [shortening](../fec-shortening/README.md) and [bit ordering](../qam256-coding-loop.md#bit-processing-equations). |
+| CMTS allocation | The [packer](../symbol-packing.md) assigns data, NCP and filler. Follow [randomization and QAM mapping](../payload-transport/assembly.md), [time then frequency interleaving](../cell-interleaving.md), physical [pilots](../pilot-signals.md) and [PLC](../plc-channel.md). |
+| Waveform and channel | Inspect [IFFT, prefix, window and overlap](../waveform/transmitter.md) in the [spectrum analyzer](../spectrum-analyzer.md). In [per-carrier RxMER mode](../impairments/rxmer.md) the residual enters before IFFT. [Continuous echo filtering](../impairments/waveform-filter.md) acts on samples. |
+| CM reception | Follow [acquisition](../waveform/rx-acquisition.md), framing, FFT and [equalization](../waveform/rx-equalization.md). Compare a supplied response with [pilot estimation and MCE](../receiver-estimation/modes.md). MCE estimates decoder noise as well. |
+| Recovery | Received PLC configures the [payload path](../payload-transport/README.md). Reverse frequency then time interleaving. Recover NCP pointers, soft data metrics, inverse randomization and bit order before [LDPC then BCH](../payload-transport/decoder.md). |
+| Verification | Read [Profile Performance](../receiver-profile-performance.md) alongside [compared bits and error counts](../validation/README.md). A missing comparison after acquisition failure gives no BER. |
+
+## Component guides
+
 The component folders under `crates/ofdm/src/simulation/` organize distinct parts of
 an experiment. They are modules with different responsibilities, rather than
 copies of the simulator. Root files coordinate the existing CLI experiment.
@@ -9,14 +29,14 @@ Start with the component you want to understand:
 | Source location | Design guide | Purpose |
 | --- | --- | --- |
 | `source/` | [Payload source](source.md), [PRBS15](prbs.md), [file source](file-source/README.md) | Separate seeded/PRBS input, continuous state and independent comparison truth |
-| `coding_loop/` | [Coding loop](coding-loop.md) | Check noiseless256-QAM encoding and recovery, one codeword at a time |
+| `coding_loop/` | [Coding loop](coding-loop.md) | Check noiseless 256-QAM encoding and recovery, one codeword at a time |
 | `pilots/` | [Pilot signals](pilots.md) | Compose continuous/scattered reference signals for a physical symbol |
 | `plc/` | [PLC transmission and reception](plc.md) | Recover actual PLC messages and build receiver-owned configuration |
 | `waveform/` | [Waveform TX/channel/RX](../waveform/README.md) | Separate sample-domain stages, known-reference receive and bounded actual PLC verification |
 | `channel/` | [Duration-based channel](../channel-runner/README.md) | Duration plan, source-window metrics, bounded cancellable jobs and CLI results |
 | `payload/` | [Actual payload/NCP transport](../payload-transport/README.md) | Continuous TX/RX, received configuration, bounded recovery and waveform proof |
 | `test_points/` | [Stage observations](test-points.md) | Inspect/export bounded selected intermediates without changing simulation state |
-| `config.rs`, `runner.rs`, `results.rs` | [Experiment runner](runner.md) | Validate limits, run the existing16-QAM trials and collect outcomes |
+| `config.rs`, `runner.rs`, `results.rs` | [Experiment runner](runner.md) | Validate limits, run the existing 16-QAM trials and collect outcomes |
 
 These are design guides. Method signatures and binding details belong in the
 separate [public API reference](../../reference/public-api.md).

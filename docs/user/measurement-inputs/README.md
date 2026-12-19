@@ -6,11 +6,44 @@ You can also create one synthetic downstream modulation-profile PNM with up to e
 
 Browse the [downstream OFDM fixtures](../../../examples/measurements/downstream/README.md) for CM RxMER, channel estimates and profiles. For CMTS RxMER and CM Pre-Eq, see the [upstream OFDMA collection](../../../examples/measurements/upstream/README.md).
 
-Ideal/reference simulation needs transmission settings, not PNM captures.
-Measurement-driven operation accepts current `pnm-decode` JSON through an importer for three
-capture types: downstream RxMER, downstream channel estimation and the applied
-downstream modulation profile. Direct Rust callers will use the same typed
-scenario model without a decoder subprocess.
+## Native binary measurements
+
+Ideal runs need only transmission settings. For measured runs, the desktop and
+[native Rust and Python interfaces](../api/input-admission.md) can read supported
+binary captures directly. The bundled **RAVEN Rust library** owns binary
+encoding, decoding and typed codec structures. **MERLIN** checks admission
+and association, models the channel, runs the PHY and reports results.
+No external decoder process or RAVEN application installation is required.
+
+| Capture | What it supplies | What to check |
+| --- | --- | --- |
+| Downstream modulation profile (PNN10) | Bit loading and skipped carriers | Match the applied profile, occupied spectrum and grid. |
+| CM RxMER (PNN4) | [Residual error power](../impairments/rxmer.md) per carrier | Preserve missing readings. Apply the total residual once. |
+| DS channel estimate (PNN2) | [Normalized complex response H](../impairments/channel-response.md) | Keep the supplied response distinct from a receiver estimate derived from pilots. |
+| CMTS OFDMA RxMER (PNN105) | Upstream observations in quarter-dB steps | Associate the UCD, modem, grid and capture interval. A missing reading (255) cannot supply a noise value. |
+| CM current Pre-Eq (PNN6) | Applied s2.13 transmit correction bank | Identify the bank and activation symbol. The bank alone cannot establish physical H. |
+| CM last update (PNN7) | s1.14 update coefficients | Retain the base bank, operation, application status and corresponding probe. |
+
+[Upstream admission](../upstream/measurements.md) separates inspection from
+simulation. Retain original bytes, hashes, timestamps and gaps. For Pre-Eq
+1.x with a nonzero minor, MERLIN uses a bounded compatibility reader and
+preserves the original version. Keep [synthetic CMTS files](../upstream/synthetic-rxmer.md)
+with their provenance sidecars. A binary header alone cannot establish field origin.
+
+Binary export covers supported downstream modulation profiles and RxMER and
+synthetic CMTS RxMER. The [codec checks in the source tree](../../development/features/raven-upstream-rxmer/validation.md#execution)
+reconstruct all six families in memory and compare binary, typed and codec JSON
+round trips. These checks do not imply public export of channel estimates or
+Pre-Eq, or acceptance on every consumer and platform.
+
+## Downstream JSON import
+
+The separate [CLI import path](../impairments/pnm-import.md) takes decoded
+analysis JSON for the three downstream captures. INPUT-02 revision 1 accepts
+declared producers 0.3.6 and 0.8.8. Keep analysis JSON separate from internal
+lossless codec JSON and saved workbench documents. Rust callers can construct
+typed scenarios directly. The diagram illustrates the external conversion
+option and its original uniform 256-QAM example.
 
 ```mermaid
 flowchart LR
