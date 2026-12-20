@@ -16,7 +16,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from implementation_evidence import FIELDS, audit, candidate_revision, compiled_cases, fingerprint, rust_case
+from implementation_evidence import FIELDS, audit, candidate_revision, compiled_cases, fingerprint, rust_case, rust_case_source
 
 
 class Candidate(TypedDict):
@@ -101,6 +101,14 @@ class ImplementationEvidenceTests(unittest.TestCase):
         """Persist the current evidence and execution inputs for this fixture."""
         self.write_json('evidence.json', self.evidence)
         self.write_json('run.json', self.run_receipt)
+
+    def test_compiled_unit_owner_resolves_path_and_inline_modules(self) -> None:
+        """Require the actual Rust module chain for a compiled unit test."""
+        (self.root / "main.rs").write_text('mod nested;', encoding="utf-8")
+        (self.root / "nested.rs").write_text('#[path = "other.rs"]\nmod checks;', encoding="utf-8")
+        (self.root / "other.rs").write_text("mod inner { #[test] fn real() {} }", encoding="utf-8")
+        self.assertEqual(rust_case_source(self.root, "main.rs", "nested::checks::inner::real"), "other.rs")
+        self.assertIsNone(rust_case_source(self.root, "main.rs", "nested::checks::wrong::real"))
 
     def test_complete_working_candidate_and_exact_case(self) -> None:
         """Accept a fully linked, internally consistent synthetic contract."""

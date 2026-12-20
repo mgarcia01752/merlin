@@ -685,6 +685,12 @@ The [CM Pre-Eq viewer](requirements.md#req-us-preeq-view-01) opens from the canv
 
 ### Unified Rust Python and CLI APIs
 
+The [0.9.0 qualification evidence](development/features/high-level-api/qualification.md)
+links [REQ-COM-API-09](requirements.md#req-com-api-09) and
+[INT-API-MAP-01](development/checklist.md#int-api-map-01) to the compiler,
+installed extension and independent Qt test inventories. The validation tools
+resolve source modules without changing facade ownership.
+
 Active feature detail: [paired Rust/Python convergence](development/features/high-level-api/upstream.md).
 
 Delivery gates: [INT-US-LOOP-01](development/checklist.md#int-us-loop-01), [INT-RUST-01](development/checklist.md#int-rust-01), [INT-PY-01](development/checklist.md#int-py-01), [INT-CLI-01](development/checklist.md#int-cli-01).

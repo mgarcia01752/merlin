@@ -69,7 +69,8 @@ Open `local/api-reference/index.html` in a browser. It links to:
 
 The landing page also links to the written guides and runnable examples.
 Generated HTML remains under ignored `local/`; do not commit or publish it.
-The helper reuses the normal Rust target cache, stages rustdoc output beside the
+The helper reuses a separate Cargo cache in `local/api-reference-target` to keep
+source links for the full crate set. It stages rustdoc output beside the
 Python pages and replaces only its own generated documentation directories.
 `--python-only` refreshes Python without rebuilding Rust; any existing Rust pages
 retain their previous content. A standalone Rust rebuild is also available:
@@ -78,7 +79,8 @@ retain their previous content. A standalone Rust rebuild is also available:
 cd "${MERLIN_PROJECT_ROOT:?Load the project environment first}" &&
 RUSTDOCFLAGS="-D warnings" scripts/cargo-local.sh doc \
   -p merlin -p merlin-api -p docsis-ofdm-fec -p docsis-ofdma -p pnm-input \
-  --features high-level-api --no-deps --locked
+  -p merlin-dsp --features high-level-api,merlin/native-input --no-deps --locked \
+  --target-dir local/api-reference-target
 ```
 
 ## Maintain the reference

@@ -1,0 +1,164 @@
+{
+  "source": "6ee5a0f69958cec094b2af3566da913b7c58dce4",
+  "version": "0.9.0",
+  "scope": "Named owner subset of the successful suites for new matrix rows. Prior rows retain their original execution records.",
+  "wheel_sha256": "d84f0d442df1f016a84ec5c0e82d525213c7c30de27211c70f872533f121256a",
+  "runs": [
+    {
+      "command": "scripts/cargo-local.sh test --locked --workspace --lib --tests --no-fail-fast",
+      "exit_code": 0,
+      "suite_passed": 1083,
+      "passed": 18,
+      "cases": [
+        {
+          "test_file": "crates/dsp/src/qam.rs",
+          "qualified_test_case": "reference_and_error_sums_count_distinct_contributions"
+        },
+        {
+          "test_file": "crates/dsp/src/shannon.rs",
+          "qualified_test_case": "gross_data_loading_has_one_awgn_floor_in_both_directions"
+        },
+        {
+          "test_file": "crates/merlin/tests/qam_decision_grid.rs",
+          "qualified_test_case": "display_grid_is_symmetric_and_stops_at_occupied_cross_cells"
+        },
+        {
+          "test_file": "crates/ofdm/tests/api_full_loop_observations.rs",
+          "qualified_test_case": "calibrated_channel_taps_preserve_actual_sources_full_band_power_and_distinct_amplifier_planes"
+        },
+        {
+          "test_file": "crates/ofdm/tests/channel_design.rs",
+          "qualified_test_case": "channel_fit_identity_and_derivative_respect_missing_carriers"
+        },
+        {
+          "test_file": "crates/ofdma/tests/api_qam_views.rs",
+          "qualified_test_case": "pooled_reference_energy_is_independent_of_marker_cap_and_nominal_decision"
+        },
+        {
+          "test_file": "crates/ofdma/tests/basic_configuration.rs",
+          "qualified_test_case": "passive_basic_replacement_keeps_checked_candidate_separate"
+        },
+        {
+          "test_file": "crates/ofdma/tests/basic_configuration.rs",
+          "qualified_test_case": "planned_rate_uses_meaningful_bits_and_exact_emitted_samples"
+        },
+        {
+          "test_file": "crates/ofdma/tests/experiment.rs",
+          "qualified_test_case": "passive_qam_sa_queries_and_retention_leave_all_science_unchanged"
+        },
+        {
+          "test_file": "crates/ofdma/tests/iuc_history.rs",
+          "qualified_test_case": "original_observations_match_in_full_and_budget_rejection_is_atomic"
+        },
+        {
+          "test_file": "crates/ofdma/tests/matched_metrics.rs",
+          "qualified_test_case": "explicit_empty_zero_error_and_literal_twenty_db"
+        },
+        {
+          "test_file": "crates/pnm-input/tests/cmts_wizard.rs",
+          "qualified_test_case": "both_spacings_round_trip_every_assignment_and_setting"
+        },
+        {
+          "test_file": "crates/pnm-input/tests/cmts_wizard.rs",
+          "qualified_test_case": "profile_catalog_round_trips_all_eight_ids_without_combining_their_loadings"
+        },
+        {
+          "test_file": "crates/pnm-input/tests/combined_project.rs",
+          "qualified_test_case": "preserves_both_originals_and_content_identities"
+        },
+        {
+          "test_file": "crates/pnm-input/tests/drop_admission.rs",
+          "qualified_test_case": "compatible_ds_files_in_reverse_order_retain_originals_and_multiple_epochs"
+        },
+        {
+          "test_file": "crates/pnm-input/tests/measured_pre_eq_playback.rs",
+          "qualified_test_case": "correction_view_tracks_source_and_applied_banks_and_original_rf_gaps"
+        },
+        {
+          "test_file": "crates/pnm-input/tests/project_configuration_edits.rs",
+          "qualified_test_case": "edited_public_fields_runtime_overrides_and_exact_originals_survive_both_mode_runs"
+        },
+        {
+          "test_file": "crates/pnm-input/tests/upstream_association.rs",
+          "qualified_test_case": "captured_ucd_and_both_pnm_inputs_drive_actual_loop_with_original_provenance"
+        }
+      ]
+    },
+    {
+      "command": "local/api-docs-312/bin/python tools/testing/native_api.py --wheel-dir local/accept09/wheels --output local/qual09/parity",
+      "exit_code": 0,
+      "suite_passed": 292,
+      "passed": 17,
+      "cases": [
+        {
+          "test_file": "bindings/python/tests/test_channel_design.py",
+          "qualified_test_case": "ChannelDesignTests.test_presets_projection_and_rejection"
+        },
+        {
+          "test_file": "bindings/python/tests/test_combined_project.py",
+          "qualified_test_case": "CombinedProjectTests.test_originals_identity_and_directional_ownership"
+        },
+        {
+          "test_file": "bindings/python/tests/test_combined_project.py",
+          "qualified_test_case": "CombinedProjectTests.test_spectrum_settings_roundtrip_independently"
+        },
+        {
+          "test_file": "bindings/python/tests/test_measured_pre_eq_playback.py",
+          "qualified_test_case": "MeasuredPreEqPlayback.test_measured_run_and_transactional_replacement"
+        },
+        {
+          "test_file": "bindings/python/tests/test_namespaces.py",
+          "qualified_test_case": "NamespaceImports.test_cmts_draft_and_transmitter_admission"
+        },
+        {
+          "test_file": "bindings/python/tests/test_namespaces.py",
+          "qualified_test_case": "NamespaceImports.test_loading_shannon_minimum"
+        },
+        {
+          "test_file": "bindings/python/tests/test_namespaces.py",
+          "qualified_test_case": "NamespaceImports.test_manual_cmts_export_preserves_physical_roles"
+        },
+        {
+          "test_file": "bindings/python/tests/test_qam_decision_grid.py",
+          "qualified_test_case": "DecisionGridTests.test_all_imports_preserve_list_shape_and_iq_order"
+        },
+        {
+          "test_file": "bindings/python/tests/test_upstream_basic.py",
+          "qualified_test_case": "BasicOfdmaTests.test_both_exact_sources_build_independent_canonical_controls_and_recover"
+        },
+        {
+          "test_file": "bindings/python/tests/test_upstream_basic.py",
+          "qualified_test_case": "BasicOfdmaTests.test_detached_candidate_preserves_source_and_matches_apply"
+        },
+        {
+          "test_file": "bindings/python/tests/test_upstream_basic.py",
+          "qualified_test_case": "BasicOfdmaTests.test_pilot_inventory"
+        },
+        {
+          "test_file": "bindings/python/tests/test_upstream_basic.py",
+          "qualified_test_case": "BasicOfdmaTests.test_regional_channel_defaults"
+        },
+        {
+          "test_file": "bindings/python/tests/test_upstream_iuc_history.py",
+          "qualified_test_case": "HistoricalReceiverResults.test_native_rows_are_immutable_and_mismatched_grids_cannot_overlay"
+        },
+        {
+          "test_file": "bindings/python/tests/test_upstream_measured.py",
+          "qualified_test_case": "MeasuredTests.test_actual_capture_driven_rust_python_science_and_provenance"
+        },
+        {
+          "test_file": "bindings/python/tests/test_upstream_operations.py",
+          "qualified_test_case": "OperationConversions.test_calibration_help_defaults_and_required_clock"
+        },
+        {
+          "test_file": "bindings/python/tests/test_upstream_operations.py",
+          "qualified_test_case": "OperationConversions.test_owned_configuration_preview_and_actual_report_field_projections"
+        },
+        {
+          "test_file": "bindings/python/tests/test_upstream_qam_views.py",
+          "qualified_test_case": "UpstreamQamViews.test_pairing_original_coordinates_whole_counts_caps_and_owned_data"
+        }
+      ]
+    }
+  ]
+}

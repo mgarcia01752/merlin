@@ -3,10 +3,10 @@
 Subordinate to [API architecture](../../../architecture.md#unified-rust-python-and-cli-apis),
 [requirements](../../../requirements.md#req-com-api-09) and the
 [official checklist](../../checklist.md#int-rust-01). This is the single operation
-matrix required by master §7. The [full row data](operation-matrix.json) records
+matrix required by master §7. Before release qualification, the [full row data](operation-matrix.json) contained
 692 recorded Rust operations, including two source-checked serialization helpers, and
 651 recorded Python operations across 122 directional and common class exports
-and two module functions. Each row identifies the scientific or conversion
+and two module functions. See the [current counts](#release-qualification-on-090). Each row identifies the scientific or conversion
 owner, exact declaration, requirements and named acceptance cases. The session
 table below summarizes part of this matrix.
 
@@ -156,6 +156,41 @@ roundtrip and retain exact named historical MERLIN component cases. The
 [namespace run records](namespace-test-results.json) retain actual compatibility,
 engine/lifecycle and analysis-only execution. Historical source results are not
 substituted for these MERLIN runs.
+
+## Release qualification on 0.9.0
+
+At `6ee5a0f69958cec094b2af3566da913b7c58dce4`, the historical row check
+passed without live inventories. Comparing both exports exposed 138 missing
+Rust operations, 68 missing native operations, stale domain type spellings,
+updated spectrum defaults and a stale class inventory. Rustdoc also appended
+an information icon to some returns. The [operation rows](operation-matrix.json)
+now retain prior revisions and reflect the compiler and installed package.
+There are 828 visible Rust operations plus two source-checked hidden helpers,
+and 719 Python rows across 128 class exports and nine free functions. A Rust re-export can have
+several public paths. A Python property can compose multiple Rust operations.
+
+[REQ-COM-API-09](../../../requirements.md#req-com-api-09) and
+[INT-API-MAP-01](../../checklist.md#int-api-map-01) govern these mappings.
+The [named owner results](qualification-operations.json) identify the tested
+source, wheel, commands and subset of successful cases used by the new rows.
+The tests exercise their owners. They do not demonstrate every argument
+combination or approve pending visual or implementation reviews.
+
+Build the [API reference](../../../reference/api-reference.md) with the matching
+installed extension. Use locked workspace metadata and nextest JSON discovery
+with `--features merlin/native-input,high-level-api`. Collect separate metadata
+and nextest discovery for `apps/qt/Cargo.toml` in the Qt development environment.
+Use the same QA interpreter and SDK as the [qualification report](qualification.md).
+
+```bash
+q=local/qual09
+python tools/validation/rust_api_inventory.py --docs local/api-reference/rust --output "$q/rust.json"
+PYTHONPATH= local/api-docs-312/bin/python tools/validation/native_api_inventory.py --output "$q/native.json"
+python tools/validation/integration_traceability.py --acceptance \
+  --rust-exports "$q/rust.json" --native-exports "$q/native.json" \
+  --cargo-metadata "$q/metadata.json" --test-catalog "$q/fullcatalog.json" \
+  --qt-cargo-metadata "$q/qtmeta.json" --qt-test-catalog "$q/qtcatalog.json"
+```
 
 ## Subsequent focused extensions
 

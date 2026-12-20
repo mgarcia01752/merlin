@@ -5,7 +5,8 @@
 #
 """Check integration requirement and architecture links in both directions."""
 from __future__ import annotations
-from audit_types import IntegrationInventory
+from audit_types import IntegrationInventory, OperationMatrix
+import implementation_evidence
 import argparse
 import ast
 import hashlib
@@ -245,6 +246,42 @@ def audit(root: Path) -> list[str]:
     return errors
 
 
+def operation_discovery_errors(root: Path, matrix: OperationMatrix, compiled: set[tuple[str, str]],
+                               qt_metadata: Path | None, qt_catalog: Path | None) -> list[str]:
+    """Check active operation tests in the core and independent Qt targets.
+
+    Args:
+        root: MERLIN checkout.
+        matrix: Current public operation contracts.
+        compiled: Active Cargo target and qualified case pairs.
+        qt_metadata: Optional independent Qt workspace metadata.
+        qt_catalog: Matching nextest discovery for Qt.
+    Returns:
+        Failures for missing source-owned tests.
+    """
+    errors = []
+    compiled = compiled.copy()
+    if qt_catalog and qt_metadata:
+        qt = root / 'apps/qt'
+        discovered = implementation_evidence.compiled_cases(qt, json.loads(qt_metadata.read_text()),
+                                    json.loads(qt_catalog.read_text()))
+        compiled.update(('apps/qt/' + path, case) for path, case in discovered)
+    # Only expand exact active Cargo unit tests required by the matrix.
+    required = {locator.split('::', 1)[1] for row in matrix['operations']
+                for locator in row['tests']['rust']}
+    for path, case in tuple(compiled):
+        leaf = case.rsplit('::', 1)[-1]
+        if leaf in required and path.endswith(('/src/lib.rs', '/src/main.rs')):
+            owner = implementation_evidence.rust_case_source(root, path, case)
+            if owner is not None:
+                compiled.add((owner, leaf))
+    for row in matrix['operations']:
+        for locator in row['tests']['rust']:
+            if tuple(locator.split('::', 1)) not in compiled:
+                errors.append(f'{locator}: API acceptance case is not in compiled discovery')
+    return errors
+
+
 def main() -> int:
     """Print audit failures and return a nonzero process status on traceability gaps.
 
@@ -259,7 +296,12 @@ def main() -> int:
     parser.add_argument('--native-exports', type=Path)
     parser.add_argument('--test-catalog', type=Path)
     parser.add_argument('--cargo-metadata', type=Path)
+    parser.add_argument('--qt-test-catalog', type=Path)
+    parser.add_argument('--qt-cargo-metadata', type=Path)
     args = parser.parse_args()
+    if (args.qt_test_catalog or args.qt_cargo_metadata) and not (
+            args.acceptance and args.qt_test_catalog and args.qt_cargo_metadata):
+        parser.error('Qt discovery requires --acceptance and both Qt inputs')
     inputs = (args.rust_exports, args.native_exports, args.test_catalog, args.cargo_metadata)
     if args.acceptance and not all(inputs):
         parser.error('--acceptance requires all four compiler/native/discovery input paths')
@@ -277,12 +319,10 @@ def main() -> int:
                                   json.loads(args.test_catalog.read_text()))
         errors.extend(implementation_audit(root, inventory, compiled))
         errors.extend(validate(root, matrix, json.loads(args.rust_exports.read_text()),
-                               executed_cases(root, catalog['execution_files']),
+                               executed_cases(root, [*catalog['execution_files'], *matrix['executed_records']]),
                                json.loads(args.native_exports.read_text())))
-        for row in matrix['operations']:
-            for locator in row['tests']['rust']:
-                if tuple(locator.split('::', 1)) not in compiled:
-                    errors.append(f'{locator}: API acceptance case is not in compiled discovery')
+        errors.extend(operation_discovery_errors(root, matrix, compiled, args.qt_cargo_metadata,
+                                                 args.qt_test_catalog))
     for error in errors:
         print(error)
     if not errors:

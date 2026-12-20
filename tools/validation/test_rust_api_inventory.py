@@ -12,11 +12,17 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from rust_api_inventory import inventory, main, resolve_reexport_owners
+from rust_api_inventory import inventory, main, resolve_reexport_owners, SymbolPage
 
 
 class RustdocExportTests(unittest.TestCase):
     """Use independent minimal rustdoc shapes to verify public export discovery."""
+
+    def test_return_type_information_icon_is_not_rust_syntax(self) -> None:
+        """Preserve the owned return type without rustdoc disclosure controls."""
+        page = SymbolPage()
+        page.feed('<h4 class="code-header">pub fn original() -&gt; Arc&lt;[u8]&gt; ⓘ</h4>')
+        self.assertEqual(page.headers, [("pub fn original() -> Arc<[u8]>", None)])
 
     def common_facade(self, root: Path) -> tuple[RustInventory, Path, Path, Path]:
         """Prepare a source-less inline facade trait and its original compiler page.

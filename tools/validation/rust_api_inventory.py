@@ -19,6 +19,7 @@ SOURCE_CRATES = {
     "docsis_ofdma": "crates/ofdma",
     "merlin": "crates/merlin",
     "merlin_api": "crates/phy-api",
+    "merlin_dsp": "crates/dsp",
     "pnm_input": "crates/pnm-input",
 }
 API_NAMESPACES = {
@@ -123,7 +124,7 @@ class SymbolPage(HTMLParser):
             self.code = None
             self.code_links = []
         if tag in ("h4", "pre") and self.header is not None:
-            self.headers.append((" ".join("".join(self.header).split()), self.source))
+            self.headers.append((" ".join("".join(self.header).split()).removesuffix(" ⓘ"), self.source))
             self.header = None
 
 

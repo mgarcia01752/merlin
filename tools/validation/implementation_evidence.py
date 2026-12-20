@@ -191,25 +191,52 @@ def rust_case(root: Path, name: str, case: str) -> bool:
     Returns:
         True for an actual function in the exact module path, never a suffix match.
     """
+    return rust_case_source(root, name, case) is not None
+
+
+def rust_case_source(root: Path, name: str, case: str) -> str | None:
+    """Resolve a Cargo target and qualified test to its declaring module.
+
+    Args:
+        root: Checkout containing the Cargo target.
+        name: Repository-relative target path.
+        case: Fully qualified compiled test name.
+    Returns:
+        Exact relative declaration path or None for an unresolved module.
+    """
     path = local_path(root, name)
-    text = rust_code(path.read_text())
+    raw = path.read_text(encoding="utf-8")
+    text = rust_code(raw)
     parts = case.split('::')
     for module in parts[:-1]:
-        # Whole module declaration, e.g. mod tests { or pub mod spectrum;.
-        match = re.search(r'\bmod\s+' + re.escape(module) + r'\s*([;{])', text)
-        if match is None:
-            return False
+        # Match a whole module and its inline or external delimiter.
+        pattern = r'\bmod\s+' + re.escape(module) + r'\s*([;{])'
+        matches = [m for m in re.finditer(pattern, text)
+                   if text[:m.start()].count('{') == text[:m.start()].count('}')]
+        if len(matches) != 1:
+            return None
+        match = matches[0]
         if match[1] == '{':
             text = block(text, match.end() - 1)
-        else:
-            directory = path.parent if path.name in ('lib.rs', 'main.rs', 'mod.rs') else path.with_suffix('')
-            candidates = [directory / (module + '.rs'), directory / module / 'mod.rs']
-            next_path = next((candidate for candidate in candidates if candidate.is_file()), None)
-            if next_path is None:
-                return False
-            path = next_path
-            text = rust_code(path.read_text())
-    return re.search(r'\bfn\s+' + re.escape(parts[-1]) + r'\s*\(', text) is not None
+            raw = raw[match.end():match.end() + len(text)]
+            continue
+        directory = path.parent if path.name in ('lib.rs', 'main.rs', 'mod.rs') else path.with_suffix('')
+        candidates = [directory / (module + '.rs'), directory / module / 'mod.rs']
+        # A sibling #[path = "other.rs"] explicitly overrides Rust's default directory.
+        override = re.search(r'#\[path\s*=\s*"([\w-]+\.rs)"\]\s*$', raw[:match.start()])
+        if override and text[override.start():].startswith('#[path'):
+            candidates = [path.parent / override[1]]
+        files = [candidate for candidate in candidates if candidate.is_file()]
+        if len(files) != 1:
+            return None
+        path = local_path(root, files[0].relative_to(root).as_posix())
+        raw = path.read_text(encoding="utf-8")
+        text = rust_code(raw)
+    # A test nested in a different module cannot satisfy this declaration.
+    pattern = r'\bfn\s+' + re.escape(parts[-1]) + r'\s*\('
+    if any(text[:m.start()].count('{') == text[:m.start()].count('}') for m in re.finditer(pattern, text)):
+        return path.relative_to(root).as_posix()
+    return None
 
 
 def symbol_exists(root: Path, name: str, symbol: str, exports: set[str]) -> bool:

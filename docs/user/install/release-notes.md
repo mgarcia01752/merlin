@@ -10,6 +10,14 @@ Choose one download for your workflow. **Embedding MERLIN in an application?** D
 | [Standalone CLI](#standalone-cli-installation) | Scripts, automation and batch jobs | No | @CLI_MB@ DEB · @ARCHIVE_MB@ archive |
 | [API-Only / Headless](#api-only--headless-installation) | Integrating the engines into your own process | No | @LINUX_MB@ Ubuntu · @WINDOWS_MB@ Windows |
 
+## Engineering workflows
+
+Run the independent downstream OFDM and upstream OFDMA engines with measured PNM inputs or synthetic channels. Compare downstream profiles and upstream IUCs separately. Inspect constellation, spectrum, channel response and RxMER in the [workbench examples](https://github.com/@REPOSITORY@/blob/@TAG@/docs/user/workbench-examples.md).
+
+MERLIN uses the RAVEN PNM library for binary measurement codecs. MERLIN checks measurement association and runs the PHY. Downstream uses BCH and LDPC, upstream uses LDPC. Compare recovered payload bits against the source independently of decoder status. Report the bit count alongside BER and keep acquisition failures separate.
+
+The [scientific validation guide](https://github.com/@REPOSITORY@/blob/@TAG@/docs/user/validation/README.md) links the 2,852 recorded trials, seeds, configuration manifests and replay instructions. These simulations do not establish DOCSIS certification or field performance. See the [Rust and Python examples](https://github.com/@REPOSITORY@/blob/@TAG@/examples/api/README.md) for native integration.
+
 ## Release Downloads
 
 Download your file and [SHA256SUMS](https://github.com/@REPOSITORY@/releases/download/@TAG@/SHA256SUMS) (@SUM_BYTES@ bytes) into a clean folder. [Verify the checksum](#checksums-and-verification) before installation. Sizes measure download bytes (1 MB = 1,000,000 bytes). Installed storage and memory use vary.

@@ -17,10 +17,18 @@ import tempfile
 import unittest
 
 from api_operation_matrix import COLUMNS, executed_cases, validate, validate_native
+from rust_api_inventory import source_owner
 
 
 class OperationMatrixTests(unittest.TestCase):
     """Verify exact signatures, test names and successful execution boundaries."""
+
+    def test_shared_dsp_source_owner(self) -> None:
+        """Map the compiler link on a re-export without accepting unrelated crates."""
+        page = Path("doc/docsis_ofdm_fec/api/struct.DecisionBoundary.html")
+        self.assertEqual(source_owner(page, "../../src/merlin_dsp/qam.rs.html#27"),
+                         "crates/dsp/src/qam.rs")
+        self.assertIsNone(source_owner(page, "../../src/foreign/qam.rs.html#27"))
 
     def setUp(self) -> None:
         """Create one complete contract independent of project matrix generation."""

@@ -16,11 +16,26 @@ import unittest
 from unittest.mock import patch
 
 from api_reference_support import public_exports, public_members, public_operations, sphinx_docstring
-from build_api_reference import native_inventory, validate_pages, reference_entries, generate_sources
+from build_api_reference import link_rust_pages, native_inventory, validate_pages, reference_entries, generate_sources
 
 
 class ApiReferenceTests(unittest.TestCase):
     """Use metadata-only fixtures; never load captures or run an engine job."""
+
+    def test_rustdoc_links_to_hidden_support_source(self) -> None:
+        """Keep hidden support private and point rustdoc users at its actual source."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "src/merlin_api/retention/support.rs.html"
+            source.parent.mkdir(parents=True)
+            source.write_text("source", encoding="utf-8")
+            page = root / "merlin/index.html"
+            page.parent.mkdir()
+            page.write_text('<a href="../merlin_api/retention/support/trait.RetainedPayload.html'
+                            '#tymethod.retained_children">method</a>', encoding="utf-8")
+            link_rust_pages(root)
+            self.assertIn('../src/merlin_api/retention/support.rs.html', page.read_text(encoding="utf-8"))
+            self.assertIn('merlin/index.html', (root / "index.html").read_text(encoding="utf-8"))
 
     def test_discovery_preserves_aliases_without_constructing_objects(self) -> None:
         """Expose every declared class and fail explicitly for new export kinds."""

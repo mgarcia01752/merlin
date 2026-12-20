@@ -290,6 +290,10 @@ architecture owner identifies concrete implementation/test paths and disposition
 
 <a id="int-api-map-01"></a>
 - [x] **INT-API-MAP-01** Finalize the literal unified Rust/Python namespace mapping.
+  Dependencies: [INT-PLAN-01](#int-plan-01).
+  Implementation: [compiler inventory](../../tools/validation/rust_api_inventory.py), [reference generator](../../tools/python/build_api_reference.py) and [acceptance validator](../../tools/validation/integration_traceability.py).
+  Tests: [compiler signatures](../../tools/validation/test_rust_api_inventory.py), [owner resolution](../../tools/validation/test_implementation_evidence.py), [matrix](../../tools/validation/test_api_operation_matrix.py) and [generated links](../../tools/python/test_api_reference.py).
+  Evidence: [0.9.0 qualification](features/high-level-api/qualification.md#public-contract-and-generated-references).
   Requirements: [REQ-COM-API-07](../requirements.md#req-com-api-07), [REQ-COM-API-08](../requirements.md#req-com-api-08), [REQ-COM-API-09](../requirements.md#req-com-api-09).
   Architecture/owners/tests: [API ownership](../architecture.md#unified-rust-python-and-cli-apis).
   Depends on: INT-PLAN-01.

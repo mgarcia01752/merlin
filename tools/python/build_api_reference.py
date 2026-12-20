@@ -209,6 +209,36 @@ def validate_pages(inventory: NativeInventory) -> None:
             raise ValueError(f"Missing searchable reference output: {name}")
 
 
+def link_rust_pages(root: Path) -> None:
+    """Connect the staged rustdoc pages without exposing hidden API items.
+
+    Args:
+        root: Disposable copy of the compiler output with all six crates.
+    Returns:
+        None. Only staged pages change, never source or cached rustdoc.
+    """
+    hidden = "merlin_api/retention/support/trait.RetainedPayload.html"
+    source = "src/merlin_api/retention/support.rs.html"
+    if not (root / source).is_file():
+        raise ValueError("Missing ownership walker source in rustdoc")
+    for page in root.rglob("*.html"):
+        if page.is_relative_to(root / "src"):
+            continue
+        content = page.read_text(encoding="utf-8")
+        linked = content.replace("merlin_api/control/trait.Cancellation.html",
+                                 "merlin_api/trait.Cancellation.html")
+        if not (root / hidden).exists():
+            linked = linked.replace(hidden + '#tymethod.retained_children"', source + '"')
+            linked = linked.replace(hidden + '"', source + '"')
+        if linked != content:
+            page.write_text(linked, encoding="utf-8")
+    index = root / "index.html"
+    if not index.exists():
+        index.write_text('<!doctype html><html lang="en"><meta charset="utf-8">'
+                         '<title>MERLIN Rust</title><a href="merlin/index.html">MERLIN Rust API</a>'
+                         '</html>', encoding="utf-8")
+
+
 def main() -> None:
     """Build strict Rust/Python references with the current interpreter and checkout.
 
@@ -253,10 +283,12 @@ def main() -> None:
         environment["RUSTDOCFLAGS"] = environment.get("RUSTDOCFLAGS", "") + " -D warnings"
         subprocess.run([str(ROOT / "scripts/cargo-local.sh"), "doc", "-p", "docsis-ofdm-fec",
                         "-p", "pnm-input", "-p", "merlin", "-p", "merlin-api",
-                        "-p", "docsis-ofdma", "--features", "high-level-api", "--no-deps",
-                        "--locked", "--target-dir", str(ROOT / "target")],
+                        "-p", "docsis-ofdma", "-p", "merlin-dsp",
+                        "--features", "high-level-api,merlin/native-input", "--no-deps",
+                        "--locked", "--target-dir", str(ROOT / "local/api-reference-target")],
                        cwd=ROOT, env=environment, check=True)
-        shutil.copytree(ROOT / "target/doc", OUTPUT / "rust", dirs_exist_ok=True)
+        shutil.copytree(ROOT / "local/api-reference-target/doc", OUTPUT / "rust", dirs_exist_ok=True)
+        link_rust_pages(OUTPUT / "rust")
     source = generate_sources(inventory)
     subprocess.run([sys.executable, "-m", "sphinx", "-b", "html", "-W", "--keep-going",
                     "-E", str(source), str(OUTPUT / "python")],
