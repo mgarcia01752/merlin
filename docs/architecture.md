@@ -603,6 +603,9 @@ through [US-RXMER-SYN-01](development/checklist.md#task-us-rxmer-syn-01).
 
 <a id="planned-raven-upstream-rxmer-integration"></a>
 **RAVEN measurement integration.** Revision: 2026-12-19.
+[Consumer acceptance](development/features/raven-upstream-rxmer/validation.md#final-consumer-acceptance)
+links the [final milestone](development/checklist.md#task-raven-rxmer-04)
+to the installed interfaces and extracted-source builds.
 [REQ-US-RXMER-RAVEN-01](requirements.md#req-us-rxmer-raven-01) extends the
 [existing milestones](development/checklist.md#task-raven-rxmer-01) to the
 [six measurement families](development/features/raven-upstream-rxmer/design.md#authoritative-codecs).
@@ -4597,6 +4600,10 @@ preference address that path. The `v0.5.1` run verifies successful setup,
 native validation, installed lifecycle and publication across the configured
 targets; see the
 [hosted evidence](development/features/security-checks/design.md#patch-051-hosted-acceptance).
+
+The [v0.9.0 package evidence](development/features/raven-upstream-rxmer/validation.md#final-consumer-acceptance)
+covers the [PNM consumer milestone](development/checklist.md#task-raven-rxmer-04)
+and the independent Rust client lock in addition to the hosted graphs.
 
 [CI-SOURCE-01](development/checklist.md#task-ci-source-01) supplies the pinned RAVEN
 PNM decoder and its licensed test closure under `third-party/raven/pnm` for

@@ -4656,13 +4656,13 @@ The reviewed source/API plan does not establish implementation acceptance.
   missing positions; out-of-FFT observations reject before simulation indexing.
 
 <a id="task-raven-rxmer-04"></a>
-- [ ] **RAVEN-RXMER-04** Accept all affected consumers and source independence.
+- [x] **RAVEN-RXMER-04** Accept all affected consumers and source independence.
   Requirements: [REQ-US-RXMER-RAVEN-01](../requirements.md#req-us-rxmer-raven-01), [REQ-CI-PNM-01](../requirements.md#req-ci-pnm-01).
   Dependencies: [RAVEN-RXMER-03](#task-raven-rxmer-03).
   Architecture: [measurement ownership](../architecture.md#planned-raven-upstream-rxmer-integration).
   Implementation: [native validation](../../tools/testing/native_api.py).
   Tests: [RxMER](../../crates/pnm-input/tests/upstream_rxmer.rs) and [round trips](../../crates/pnm-input/tests/pnm_round_trip.rs).
-  Evidence: [Dependency and consumer verification](features/raven-upstream-rxmer/validation.md#execution).
+  Evidence: [Dependency and consumer verification](features/raven-upstream-rxmer/validation.md#execution). [Final consumer acceptance](features/raven-upstream-rxmer/validation.md#final-consumer-acceptance).
   Acceptance: [three-level validation plan](features/raven-upstream-rxmer/design.md#validation-plan),
   installed Rust/Python parity, actual Qt Designer/export/Apply and saved-WB replay,
   complete applicable milestone regressions, five-lock audits/notices and extracted

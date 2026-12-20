@@ -1910,6 +1910,10 @@ Configuration is not evidence of native Windows execution or published assets.
 
 #### REQ-CI-PNM-01
 
+Revision: 2026-12-19. The standalone Rust client has its own lock, so the
+[consumer acceptance record](development/features/raven-upstream-rxmer/validation.md#final-consumer-acceptance)
+includes that fifth audit alongside hosted package and source verification.
+
 MERLIN setup, builds, tests, packaging and runtime MUST use a repository-owned
 application source closure and MUST NOT require another project repository,
 sibling checkout, source-access credential or warm Git dependency cache.
@@ -2559,6 +2563,11 @@ Tasks: [US-RXMER-DESIGN-API-01](development/checklist.md#task-us-rxmer-design-ap
 Owners, API contracts and acceptance: [design](development/features/upstream-synthetic-rxmer/designer.md).
 
 #### REQ-US-RXMER-RAVEN-01
+
+Revision: 2026-12-19. To distinguish codec fidelity from consumer behavior,
+the [final evidence](development/features/raven-upstream-rxmer/validation.md#final-consumer-acceptance)
+records native Designer exports, independent replay of Qt-saved files and
+platform results separately.
 
 MERLIN SHALL adopt RAVEN's pinned public Rust CMTS RxMER decoder as its binary
 interpretation authority through the existing repository-owned source closure.

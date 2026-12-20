@@ -1,5 +1,7 @@
 # MERLIN — Authoritative RAVEN PNM Integration Status
 
+[Final v0.9.0 consumer decision](#final-consumer-acceptance) · The following v0.8.4 record preserves the original test state.
+
 Revision: 2026-12-19. MERLIN 0.8.4 working tree on master at
 `2f1294b6ce7b151ab4b7009f61909f93cd77ad72` (Documentation: Clarify API-only release downloads).
 No integration commit, tag or publication. [Architecture](../../../architecture.md#planned-raven-upstream-rxmer-integration) · [Requirement](../../../requirements.md#req-us-rxmer-raven-01) · [operation inventory and pin selection](design.md#authoritative-codecs).
@@ -235,3 +237,188 @@ PNN105 and both Pre-Eq golden binaries.
 | DS RxMER | 864ba70b0361bd8b4912b55f55e8db72dd7b319b478ce1988103979e0b19c98e |
 | US 25 kHz measured plan | d5086644b6dd2222857c12dfe67b7d2b5be93cbc39f7df777aabc7276cc928f0 |
 | US 50 kHz measured plan | 3ac802bc33ae1137472d19f728d1be0cd30e267b2dd1926f6db34b4d84ecc374 |
+
+## Final consumer acceptance
+
+2026-12-19 · MERLIN 0.9.0 · [RAVEN-RXMER-04](../../checklist.md#task-raven-rxmer-04)
+· [REQ-US-RXMER-RAVEN-01](../../../requirements.md#req-us-rxmer-raven-01)
+· [REQ-CI-PNM-01](../../../requirements.md#req-ci-pnm-01)
+· [measurement architecture](../../../architecture.md#planned-raven-upstream-rxmer-integration)
+· [CI architecture](../../../architecture.md#shared-master-and-release-validation-ci-consolidate-01)
+
+This review supersedes the open consumer and platform dispositions in the
+[earlier execution record](#execution). Keep that record for the original
+failures, corrections, pin review and partial results. The [validation plan](design.md#validation-plan)
+requires installed Rust/Python parity, actual Qt Designer, export, Apply
+and persistence, milestone regressions, notices, five lock audits and
+independent builds. The [first three milestones](../../checklist.md#task-raven-rxmer-01)
+established the pin, source closure and adapter behavior.
+
+Local tests used 56a15aeeb7baae9e680c19e278bee81d2d2ee8ea, Ubuntu 22.04.5
+x64 development VM, Qt 6.8.3 XCB/Xvfb, Rust 1.100.1, Python 3.12.16,
+PyO3 0.30.1 and Maturin 1.16.0. The 19 files changed since hosted
+9c97479672f5359fa4652335a2a6c4519fc39ba4 were all Markdown.
+The [release run](https://github.com/mgarcia01752/merlin/actions/runs/50543657599)
+passed all 29 jobs. The review checked job and step conclusions from that run.
+The separate Master run skipped release-only installation jobs.
+
+### Six-family verification
+
+Executed: `scripts/cargo-local.sh test --locked -p pnm-input --test pnm_round_trip --test upstream_pre_eq --test upstream_rxmer --test drop_admission` — exit 0 — 27 passed including five round-trip and scientific tests.
+
+For each family the [round-trip tests](../../../../crates/pnm-input/tests/pnm_round_trip.rs)
+require identical original, reconstructed and re-encoded bytes, equal decoded
+structures and an equal typed document after lossless JSON serialization.
+This preserves header versions, precision, metadata and unavailable positions.
+The tests reject truncation and enforce byte budgets. Exact reconstruction
+does not by itself establish correct interpretation. The independent literals,
+negative control and measured replay checks below address that separately.
+
+| Family | Admission and interpretation | Public binary output | Result |
+| --- | --- | --- | --- |
+| DS modulation profile PNN10 | Match profile ID, runs, skipped carriers and grid to the admitted channel | Supported profile schemes | PASS |
+| DS RxMER PNN4 | Quarter-dB values, 255 gaps, epochs and grid. Replayed originals and designed data | Supported RxMER captures | PASS |
+| DS estimate PNN2 | Preserve complex scaling, excluded bins and supplied response. Compare recovered carrier MER and FEC | NOT APPLICABLE | PASS |
+| CMTS OFDMA RxMER PNN105 | Table 410 independent control detects a changed quarter-dB step. Preserve missing 255, padding and grid. Reject out-of-FFT association on both spacings | Synthetic and supported viewer output | PASS |
+| CM current Pre-Eq PNN6 | Signed s2.13 IQ, bank identity, ordering and activation context | NOT APPLICABLE | PASS |
+| CM last update PNN7 | Signed s1.14 IQ, base bank, operation and probe lineage. Reject incompatible replacement | NOT APPLICABLE | PASS |
+
+The [adapter map](design.md#authoritative-codecs) still matches source.
+RAVEN 0.8.8 owns supported binary parsing, writing, typed structures and
+lossless codec JSON. MERLIN owns measurement identity, bounds, association,
+quantization policy, scientific processing, public schemas and results.
+Review of the delegated readers and three writers identified no second
+general-purpose codec. The bounded Pre-Eq 1.x nonzero-minor compatibility
+path remains necessary. Preserve the original version and diagnostic offsets.
+An inspectable empty or all-missing capture does not authorize a run.
+
+### Consumer matrix
+
+| Consumer and coverage | Expected behavior and observed result | Status |
+| --- | --- | --- |
+| Rust native, all six | Reconstructed measured plans agree with originals for both upstream spacings. DS status, carrier reliability, MER and FEC agree. Original bytes retained | PASS |
+| Installed Python, all six | [Prior 292 tests](#consumer-verification) and release parity cover supported imports, errors, exports and examples. Three new saved-file comparisons below agreed with Rust | PASS |
+| Qt, all six | Prior Pre-Eq playback, channel review and [combined simulation](#consumer-verification) remain applicable. New live downstream and upstream export and Apply checks below | PASS |
+| CLI, three DS analysis JSON documents and upstream measured inputs | Extracted CLI imported the single-channel request, inspected golden PNN105 and ran the measured plan with 1,976 compared bits and zero errors | PASS |
+| Saved workbench | Prior combined Save As, Save, reopen and IUC changes retained. New native files reloaded through separate Rust and Python processes | PASS |
+| Native installation | Release DEB, MSI and wheel jobs exercised actual packages on the supported hosts below | PASS |
+| External Rust client | Extracted source, programmatic 25 kHz IUC 13, 8,388,608 meaningful bits compared, zero errors and complete recovery. Saved 50 kHz route [previously exercised](#resources-and-platforms) | PASS |
+| CLI binary reconstruction, desktop project command and codec JSON as a public interchange API | Outside published interfaces | NOT APPLICABLE |
+
+The [PNM guide](../../../user/measurement-inputs/README.md), [JSON importer](../../../user/impairments/pnm-import.md),
+[paired interfaces](../../../user/api/README.md), [external client](../../../user/api/third-party-upstream.md)
+and [install guide](../../../user/install/README.md) agree with the tested
+boundary. INPUT-02 accepts analysis producers 0.3.6 and 0.8.8. Native binary
+admission requires no RAVEN application. No public export was added.
+
+### Native desktop and persistence
+
+Executed: `scripts/qt-desktop.sh build` — exit 0 — verified the optimized Qt application build. Executable SHA-256 5f565155b5fc1f2e40b97e6059531ea36e9c6b8702027733069293ac4b6e567b.
+
+On a private 1440 × 960 X display, load the [single project](../../../../examples/workbench/downstream/single/README.md).
+Open RxMER, inspect the 7,480-carrier capture and profile overlay, enable
+−4 dB high-minus-low tilt, Save → PNM binary, select a new destination,
+then Apply in both dialogs and Start. PRBS-RX displayed Complete, 1,779,000
+compared bits, zero errors and 125 recovered payloads. The session ended by
+termination after observing that result (143). It provides no shutdown claim.
+
+The saved 7,508-byte file had SHA-256
+`ee3ea763b99a92db340b32404999f0bc607e92e5d16a3e4fdf056b2a2099489d`.
+The sidecar identified designed data, the original RxMER hash above, 7,478
+rounded samples, zero clipped or missing. The installed wheel recovered the
+original header and grid, and re-exported identical bytes. Independently,
+for zero-based index i the observed output octets matched
+`floor(original[i] - 16*i/7479 + 0.5)` across the entire grid.
+
+Executed: `xvfb-run -a -s "-noreset -screen 0 1600x900x24" local/accept09/ui/bin/python apps/qt/tests/configured_rxmer_export_review.py 25 local/accept09/checked25 --missing` — exit 0 — passed original, edited, restored and derived capture checks including native picker, collision, gaps and saved provenance.
+
+Executed: `xvfb-run -a -s "-noreset -screen 0 1600x900x24" local/accept09/ui/bin/python apps/qt/tests/configured_rxmer_export_review.py 50 local/accept09/checked50 --missing` — exit 0 — verified the same cases on the second grid.
+
+The first 25 kHz harness attempt failed importing Pillow for screenshots.
+Both retries used the same wheel in a separate review environment with
+Pillow 13.0.0. This is a test-only dependency.
+
+The [native project probe](../../../../apps/qt/qml/validation/ProjectFileProbe.qml)
+ran with the single project, `--project-file-probe` and a fresh
+`--project-file-image` path. A local X11 driver answered 12 actual picker
+requests, including cancellation, rejected replacement and reopen. Protected
+source bytes were unchanged. Set MERLIN_QT_GUI_PROJECT_DIRECTORY to the
+probe output and MERLIN_QT_PROJECT_REFERENCE_DIRECTORY to an empty directory.
+
+Executed: `scripts/cargo-local.sh test --release --locked --manifest-path apps/qt/Cargo.toml actual_gui_project_files_load -- --ignored` — exit 0 — the opt-in [Rust consumer](../../../../apps/qt/src/bridge/workbench_file/project_consumer_tests.rs) passed and produced three references.
+
+Executed: `local/accept09/env/bin/python -I apps/qt/tests/project_api_parity.py --references local/accept09/references --output local/accept09/python-results --native-sha256 ac0241c6fb20a59a00d4467048b1fe9367203effee0336ccbe39dab3f0e0441b` — exit 0 — installed [Python replay](../../../../apps/qt/tests/project_api_parity.py) matched both downstream summaries and upstream configuration, options, measurement provenance and word decisions. The saved upstream case recovered 1,976 bits with zero errors.
+
+Paths under local/ are disposable test outputs. Use fresh destinations and the
+actual installed extension digest for a new build. Fixture regeneration was
+excluded. The earlier [combined project results](#consumer-verification)
+retain the independent IUC 9 and 13 comparisons, including failed words.
+
+### Independent source and licensing
+
+PASS. Extract `git archive 56a15aeeb7baae9e680c19e278bee81d2d2ee8ea`
+into a fresh directory without .git. Start with empty CARGO_HOME and
+GIT_ALLOW_PROTOCOL=file. Use the pinned toolchains on PATH and set
+QT_SDK_DIR to the 6.8.3 gcc_64 SDK. Normal registry downloads were enabled.
+The four builds shared that initially empty registry cache. No Cargo Git
+source directory appeared. The [adapter manifest](../../../../crates/pnm-input/Cargo.toml)
+pins 0.8.8 by local relative path. Build logs resolve pnm inside the extract,
+without a sibling repository, Git checkout or RAVEN desktop installation.
+
+Executed: `python tools/development/check_sources.py` — exit 0 — verified retained [RAVEN source identity](../../../../third-party/raven/pnm/provenance.json) at efb533c429d653f8aaca830b3f5c392eedba0224.
+
+Executed: `python tools/python/build_wheel.py --out "$LOG/wheels"` — exit 0 — verified the extracted ABI3 Linux wheel build. Archive SHA-256 d84f0d442df1f016a84ec5c0e82d525213c7c30de27211c70f872533f121256a. LOG denotes the absolute local/accept09 output root.
+
+Executed: `scripts/cargo-local.sh build --locked --release --manifest-path examples/api/third-party-upstream-rust/Cargo.toml` — exit 0 — verified independent client build.
+
+Executed: `examples/api/third-party-upstream-rust/target/release/merlin-upstream-consumer programmatic examples/api/upstream-full-width/25khz/basic.json examples/measurements/upstream/rxmer/full-width-iuc-performance/25khz 13` — exit 0 — verified complete recovery.
+
+Executed: `scripts/cargo-local.sh build --release --locked -p ofdm-fec-cli` — exit 0 — verified extracted ofdm-fec 0.9.0. Ran import-pnm with [DS JSON](../../../../examples/measurements/downstream/single-channel/import.json), upstream measured with [capture-driven input](../../../../examples/measurements/upstream/measured/capture-driven.json) and upstream rxmer with [golden binary](../../../../third-party/raven/pnm/tests/fixtures/synthetic/cmts-upstream-rxmer/golden.bin).
+
+Executed: `scripts/qt-desktop.sh build` — exit 0 — verified separate extracted source release build in 119.32 s.
+
+Executed: `python tools/packaging/license_inventory.py verify` — exit 0 — verified all 219 locked registry identities and published notices.
+
+Cargo-audit 0.22.2 with `audit --no-fetch --file <lock> --deny unsound --json`
+passed for root, apps/qt, bindings/python, third-party/raven/pnm and
+examples/api/third-party-upstream-rust. The local 1,663-advisory database
+checkout was c5d0516f42507460e57f18636b3dccc07e4344cb. Zero reported
+vulnerabilities in that snapshot. Retain warnings for yanked pin-project-lite
+and unmaintained humantime (the latter absent in the decoder graph).
+The [hosted audit](https://github.com/mgarcia01752/merlin/actions/runs/50543657599/job/155956942647)
+covers four graphs. The separate client audit is local. Apache, MIT, GPL
+desktop and nested PyPNM attribution remain under their original owners.
+
+### Platform and scientific disposition
+
+| Native release environment | Evidence and outcome | Result |
+| --- | --- | --- |
+| Ubuntu 24.04 x64 | [Native tests and CLI](https://github.com/mgarcia01752/merlin/actions/runs/50543657599/job/155958601484), [Qt build and installation](https://github.com/mgarcia01752/merlin/actions/runs/50543657599/job/155956942656), [package compatibility](https://github.com/mgarcia01752/merlin/actions/runs/50543657599/job/155968920453), [installed wheel and Rust parity](https://github.com/mgarcia01752/merlin/actions/runs/50543657599/job/155959777755) | PASS |
+| Ubuntu 26.04 x64 | [Native tests and CLI](https://github.com/mgarcia01752/merlin/actions/runs/50543657599/job/155958601489), [24.04 artifact installation and compatibility](https://github.com/mgarcia01752/merlin/actions/runs/50543657599/job/155968920425) including desktop reinstall and removal | PASS |
+| Windows Server 2022 x64 | [Qt build and QML](https://github.com/mgarcia01752/merlin/actions/runs/50543657599/job/155956942625), [MSI install, repair and uninstall](https://github.com/mgarcia01752/merlin/actions/runs/50543657599/job/155969207533), [installed wheel and Rust parity](https://github.com/mgarcia01752/merlin/actions/runs/50543657599/job/155959777718) | PASS |
+| CPython 3.12, 3.13 and 3.14 | All nine standard stable-ABI installation jobs across the three hosts passed in the [release matrix](https://github.com/mgarcia01752/merlin/actions/runs/50543657599). Full parity jobs use 3.12 | PASS |
+| Windows standalone CLI and deferred macOS delivery | Outside the distribution contract | NOT APPLICABLE |
+
+PREVIOUSLY ACCEPTED. The [scientific record](#scientific-checks) includes
+the workspace and analysis suite, affected reruns, decoder controls and
+CLI tests. Release [preflight](https://github.com/mgarcia01752/merlin/actions/runs/50543657599/job/155956942659)
+and both native Ubuntu jobs ran against the integrated tree. The
+[installed parity runner](../../../../tools/testing/native_api.py) invokes
+scientific-fast and the complete installed tests on Ubuntu and Windows.
+The earlier shared-kernel userspace checks are compatibility evidence only.
+No Wine or cross-build result is counted as native Windows execution.
+
+Executed: `python tools/testing/fec_benchmark/baseline.py` — exit 0 — verified 1,360 downstream and 1,432 upstream identities with 12 regression cases.
+
+Executed: `"$LOG/env/bin/python" -B tools/validation/sw_qa.py scientific-fast` — exit 0 — all four drivers passed on the clean installed wheel, including eight high-quality controls, flat replays, six negative probes and shaped replay.
+
+PASS. The [2,852 trials](../fec-benchmark/design.md#versioned-baseline)
+include 60 impairment cases. No golden outputs, tolerances, fixtures or
+algorithms changed. The replay sampled the existing baseline. No new sweep
+or hardware correlation is claimed.
+
+**RAVEN-RXMER-04 — PASS.** The six supported families and applicable consumer
+contracts meet the existing acceptance criteria. The recorded platform jobs
+close the earlier package gap. Proceed to final v1.0 qualification. This
+decision does not establish interactive Windows 11 or upgrade/downgrade
+acceptance, commercial interoperability or release authorization.
