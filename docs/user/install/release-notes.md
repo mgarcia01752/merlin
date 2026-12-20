@@ -1,5 +1,9 @@
 # MERLIN — DOCSIS OFDM/OFDMA Simulation Toolkit
 
+**v0.9.1 is the final development qualification release before v1.0.** Use the [manual acceptance worksheet](https://github.com/@REPOSITORY@/blob/@TAG@/docs/development/features/high-level-api/acceptance-0.9.1.md) to review native installation, upgrades, saved workbenches and engineering displays. Windows 11 permission and rollback checks, Ubuntu upgrades and user sign-off remain open.
+
+The revised guides make scientific results and reproduction steps easier to find. This patch records RAVEN PNM consumer acceptance and Rust and Python API verification, updates the [Rustdoc and Sphinx reference build](https://github.com/@REPOSITORY@/blob/@TAG@/docs/reference/api-reference.md) and preserves the 2,852-trial baseline. Stable release approval is pending.
+
 ## Choose Your MERLIN Distribution
 
 Choose one download for your workflow. **Embedding MERLIN in an application?** Download the Python wheel for your OS, or use the [Rust source](#rust-integration).

@@ -278,3 +278,5 @@ checks after any material change. Do not point RAVEN at moving master.
 No integration handoff, freeze declaration or publication approval is issued.
 
 **MERLIN is not qualified for v1.0 release.**
+
+[Continue with the v0.9.1 manual acceptance worksheet](acceptance-0.9.1.md).
