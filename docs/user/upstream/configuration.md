@@ -83,6 +83,6 @@ field and leaves the previous checked plot available. **Apply** installs the
 exact checked candidate. **Cancel** leaves the current project intact.
 Use **File → Save As** to keep the recipe and generated configuration together.
 The installed [50 kHz mixed recipe](../../../examples/workbench/upstream/basic-mixed-50khz/basic.json)
-shows the editable source fields. The [CLI example collection](../../../examples/cli/upstream/README.md) is available in the source tree. These two online recipes are pinned to v0.8.1 for reproducibility.
+shows the editable source fields. The desktop installer excludes standalone CLI requests. Browse the [CLI example collection online](https://github.com/mgarcia01752/merlin/blob/v0.9.0/examples/cli/upstream/README.md) or open `examples/cli/upstream/README.md` in the source tree. These two online recipes are pinned to v0.8.1 for reproducibility.
 [25 kHz mixed](https://github.com/mgarcia01752/merlin/blob/v0.8.1/examples/cli/upstream/basic-mixed-25khz.json)
 and [50 kHz uniform](https://github.com/mgarcia01752/merlin/blob/v0.8.1/examples/cli/upstream/basic-uniform-50khz.json).

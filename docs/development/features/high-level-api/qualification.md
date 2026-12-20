@@ -279,4 +279,8 @@ No integration handoff, freeze declaration or publication approval is issued.
 
 **MERLIN is not qualified for v1.0 release.**
 
-[Continue with the v0.9.1 manual acceptance worksheet](acceptance-0.9.1.md).
+The [v0.9.1 desktop check](https://github.com/mgarcia01752/merlin/actions/runs/50571132223/job/156043144152)
+found a link to CLI examples excluded from desktop packages. Publication stopped.
+The [original worksheet](acceptance-0.9.1.md)
+remains with that tag. Use the [v0.9.2 manual acceptance worksheet](acceptance-0.9.2.md)
+for the corrective release. Manual decisions remain open.
