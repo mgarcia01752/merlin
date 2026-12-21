@@ -1,6 +1,6 @@
 # MERLIN — DOCSIS OFDM/OFDMA Simulation Toolkit
 
-**MERLIN v1.0.0** includes the [RAVEN PNM 1.0.0 Rust library](https://github.com/@REPOSITORY@/blob/@TAG@/third-party/raven/pnm/README.md). You can build MERLIN from its source archive without a RAVEN checkout. Existing Rust and Python entry points, saved workbenches and the 2,852-trial scientific baseline are preserved.
+**MERLIN @TAG@** includes the [RAVEN PNM 1.0.0 Rust library](https://github.com/@REPOSITORY@/blob/@TAG@/third-party/raven/pnm/README.md). You can build MERLIN from its source archive without a RAVEN checkout. Existing Rust and Python entry points, saved workbenches and the 2,852-trial scientific baseline are preserved.
 
 For downstream JSON imports, declare the actual `pnm-decode` version. Version 1.0.0 establishes the first supported producer baseline. Re-export pre-release captures with RAVEN PNM 1.0.0. See the [import guide](https://github.com/@REPOSITORY@/blob/@TAG@/docs/user/impairments/pnm-import.md) and [Rustdoc and Sphinx reference build](https://github.com/@REPOSITORY@/blob/@TAG@/docs/reference/api-reference.md).
 
