@@ -26,7 +26,8 @@ upgrade/downgrade checks remain pending. The MSI is unsigned.
 
 The default folder is `C:\Program Files\MERLIN`. Examples live under
 `files\examples\workbench`; Open starts there regardless of the launch folder.
-Store your own workbenches and exports in a writable folder such as Documents.
+Choose **File → Open → combined → ds-us-full-workbench.merlin.json** and press
+**Start** in either tab. Use **Save As** to keep a copy in Documents.
 Full notices are under `notices` in the installation directory.
 
 ## If the MSI does not open

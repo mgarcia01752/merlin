@@ -1,8 +1,8 @@
 # Ubuntu 24.04 and 26.04 desktop installation
 
 The current desktop installer targets **Ubuntu 24.04 and 26.04 x64 (amd64)**. It includes
-the workbench, private Qt runtime, rounded desktop icon, user guides and all three
-runnable example bundles, including channel 193 `multi-rxmer-2`.
+the workbench, private Qt runtime, rounded desktop icon, user guides and ready-to-open
+workbench demos, including channel 193 `multi-rxmer-2`.
 
 ## Get the installer
 
@@ -49,9 +49,9 @@ user. The initial install may need network access to obtain Ubuntu dependencies;
 viewing examples and running simulations work offline after setup. Python, Rust
 and a separately installed Qt SDK are not application prerequisites.
 
-**File → Open** starts in the packaged examples directory. Open one of the
-bundle's `workbench.merlin.json` files. Save your edited WB to a writable personal
-folder; packaged examples are read-only system resources.
+**File → Open** starts in `/usr/lib/merlin/files/examples/workbench`.
+Choose **combined → ds-us-full-workbench.merlin.json** and press **Start**
+in either tab. Use **Save As** to keep a copy in your home folder.
 
 ## Update notification
 

@@ -53,7 +53,15 @@ Choose a distribution from the [release downloads](https://github.com/mgarcia017
 | **Standalone CLI** | Command-line automation and batch processing | [Ubuntu DEB or portable archive](docs/user/install/linux.md) · [CLI examples](examples/cli/README.md) |
 | **API-Only / Headless** | Lightweight integration into your own application without Qt or the CLI | [Python wheel for Ubuntu or Windows](docs/user/python/integration.md) · [Python examples](examples/api/python) · [Rust source integration](docs/user/api/third-party-upstream.md) · [Rust examples](examples/api/rust) |
 
-[Getting started](docs/user/getting-started.md)
+### Open a demo
+
+The Windows and Ubuntu installers include ready-to-open demos. In MERLIN choose **File → Open → combined → ds-us-full-workbench.merlin.json**. Select a direction and press **Start**. Use **Save As** to keep a personal copy.
+
+To download a single demo, right-click a link and choose **Save link as**. Keep the `.merlin.json` extension and open the saved file in MERLIN.
+
+[Downstream single capture](https://github.com/mgarcia01752/merlin/raw/master/examples/workbench/downstream/single/workbench.merlin.json) · [Upstream ideal 25 kHz](https://github.com/mgarcia01752/merlin/raw/master/examples/workbench/upstream/ideal-25khz/workbench.merlin.json) · [Combined downstream and upstream](https://github.com/mgarcia01752/merlin/raw/master/examples/workbench/combined/ds-us-full-workbench.merlin.json)
+
+[All workbench examples](examples/workbench/README.md) · [Getting started](docs/user/getting-started.md)
 
 Download the matching `SHA256SUMS` with your package and [verify it before installation](docs/user/install/README.md). The wheel supports standard x64 CPython 3.12–3.14 on Windows and Ubuntu 24.04 or 26.04. The standalone CLI targets Ubuntu. [Run the ideal channel](examples/workbench/upstream/ideal-25khz/README.md) first, then compare it with a measured or synthetic [PNM input](docs/user/measurement-inputs/README.md).
 

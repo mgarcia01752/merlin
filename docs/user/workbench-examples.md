@@ -1,12 +1,21 @@
 # Open a workbench example
 
+The Windows MSI and Ubuntu DEB install the demos as individual files. Each project
+contains its inputs. Choose **File → Open**, follow a path below and press **Start**.
+
+| Demo | Path from the Open dialog |
+| --- | --- |
+| Downstream with a measured channel | `downstream/single/workbench.merlin.json` |
+| Upstream on an ideal channel | `upstream/ideal-25khz/workbench.merlin.json` |
+| Both directions in one project | `combined/ds-us-full-workbench.merlin.json` |
+
 Native **File → Open** and individual input-file pickers start in the curated
 examples folder. Open a scenario directory and choose `workbench.merlin.json`.
 The main **File → Open** filter is **MERLIN Workbenches (*.merlin.json)**.
 It hides binary captures and metadata JSON while preserving folder navigation.
 The input-block file pickers remain separate.
-Choose **downstream** or **upstream** first. Both folders contain ready-to-open
-projects; the project selects its direction tab automatically.
+A single-direction project selects its direction tab automatically. A combined
+project loads both tabs.
 You can also select that directory's original PNM files in the owning blocks.
 Save/Save As keep the operating system's normal destination selection.
 

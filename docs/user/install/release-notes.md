@@ -14,6 +14,14 @@ Choose one download for your workflow. **Embedding MERLIN in an application?** D
 | [Standalone CLI](#standalone-cli-installation) | Scripts, automation and batch jobs | No | @CLI_MB@ DEB · @ARCHIVE_MB@ archive |
 | [API-Only / Headless](#api-only--headless-installation) | Integrating the engines into your own process | No | @LINUX_MB@ Ubuntu · @WINDOWS_MB@ Windows |
 
+## Open a demo
+
+The desktop installers include the demos as individual files. Choose **File → Open → combined → ds-us-full-workbench.merlin.json**, select a direction and press **Start**. Use **Save As** to keep your changes.
+
+To save just one demo for @TAG@, right-click its link and choose **Save link as**. Keep the `.merlin.json` extension and open it with **File → Open**.
+
+[Downstream single capture](https://github.com/@REPOSITORY@/raw/@TAG@/examples/workbench/downstream/single/workbench.merlin.json) · [Upstream ideal 25 kHz](https://github.com/@REPOSITORY@/raw/@TAG@/examples/workbench/upstream/ideal-25khz/workbench.merlin.json) · [Combined downstream and upstream](https://github.com/@REPOSITORY@/raw/@TAG@/examples/workbench/combined/ds-us-full-workbench.merlin.json)
+
 ## Engineering workflows
 
 Run the independent downstream OFDM and upstream OFDMA engines with measured PNM inputs or synthetic channels. Compare downstream profiles and upstream IUCs separately. Inspect constellation, spectrum, channel response and RxMER in the [workbench examples](https://github.com/@REPOSITORY@/blob/@TAG@/docs/user/workbench-examples.md).
