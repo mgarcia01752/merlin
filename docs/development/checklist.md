@@ -4630,7 +4630,7 @@ The reviewed source/API plan does not establish implementation acceptance.
   Architecture: [measurement ownership](../architecture.md#planned-raven-upstream-rxmer-integration).
   Implementation: [source inventory](features/raven-upstream-rxmer/design.md#authoritative-codecs).
   Tests: [RxMER](../../crates/pnm-input/tests/upstream_rxmer.rs) and [round trips](../../crates/pnm-input/tests/pnm_round_trip.rs).
-  Evidence: [Dependency and consumer verification](features/raven-upstream-rxmer/validation.md#execution).
+  Evidence: [Frozen PNM 1.0.0](features/raven-upstream-rxmer/validation.md#frozen-pnm-100). [Dependency and consumer verification](features/raven-upstream-rxmer/validation.md#execution).
   Acceptance: verify immutable source and current upstream checks; retain both
   literal-vector sets; record CCAP/frequency/grid/error changes, original ownership
   and exact Rust/Python/Qt consumer expectations. Add targeted runnable-span tests.
@@ -4666,7 +4666,7 @@ The reviewed source/API plan does not establish implementation acceptance.
   Architecture: [measurement ownership](../architecture.md#planned-raven-upstream-rxmer-integration).
   Implementation: [native validation](../../tools/testing/native_api.py).
   Tests: [RxMER](../../crates/pnm-input/tests/upstream_rxmer.rs) and [round trips](../../crates/pnm-input/tests/pnm_round_trip.rs).
-  Evidence: [Dependency and consumer verification](features/raven-upstream-rxmer/validation.md#execution). [Final consumer acceptance](features/raven-upstream-rxmer/validation.md#final-consumer-acceptance).
+  Evidence: [Frozen PNM 1.0.0](features/raven-upstream-rxmer/validation.md#frozen-pnm-100). [Dependency and consumer verification](features/raven-upstream-rxmer/validation.md#execution). [Final consumer acceptance](features/raven-upstream-rxmer/validation.md#final-consumer-acceptance).
   Acceptance: [three-level validation plan](features/raven-upstream-rxmer/design.md#validation-plan),
   installed Rust/Python parity, actual Qt Designer/export/Apply and saved-WB replay,
   complete applicable milestone regressions, five-lock audits/notices and extracted

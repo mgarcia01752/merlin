@@ -15,7 +15,7 @@ Currently supported documents are PNN/PNM types4,2,10, format1.0, using range
 profile schemes. Unknown ancillary derived JSON fields are ignored; authoritative
 assignment codes must agree with supplied names, bit loading and carrier roles.
 Other scheme/format encodings reject explicitly. The explicit INPUT-02 producer contract below accepts
-`pnm-decode` versions 0.3.6 and 0.8.8.
+`pnm-decode` versions 0.3.6, 0.8.8 and 1.0.0.
 
 Each JSON input is bounded to16MiB; source grids and expanded scenario work are
 bounded before excessive profile expansion. Lengths, finite numbers, units,
@@ -60,7 +60,7 @@ JSON does not identify its producer version; the adapter cannot authenticate a
 self-declaration. Keep the import request with its resulting scenario. The scenario
 format is unchanged and its hashes still identify the exact input JSON bytes.
 
-Revision 1 supports the existing 0.3.6 exports and RAVEN 0.8.8 analysis JSON.
+Revision 1 supports the existing 0.3.6 exports and RAVEN 0.8.8 and 1.0.0 analysis JSON.
 The lossless RAVEN codec document has a separate schema.
 Unknown producer, producer version or contract revision rejects **before parsing
 captures**. Supporting a later producer requires verifying its exports and updating

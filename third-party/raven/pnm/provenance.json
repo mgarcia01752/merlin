@@ -1,14 +1,14 @@
 {
   "upstream_project": "RAVEN",
-  "import_date": "2026-12-19",
+  "import_date": "2026-12-20",
   "copyright": "RAVEN contributors. PyPNM resources and fixtures retain Maurice Garcia\u2019s copyright and acknowledgments.",
   "purpose": "Typed PNM measurement decoding and reconstruction plus shared QAM decisions.",
-  "compatibility": "Rust 1.100.1, pnm 0.8.8, serde_json 1.0.157, local path only.",
+  "compatibility": "Rust 1.100.1, pnm 1.0.0, serde_json 1.0.157, local path only.",
   "update_procedure": "See the component README section Updating the codec.",
   "repository": "https://github.com/PyPNMApps/raven",
-  "revision": "efb533c429d653f8aaca830b3f5c392eedba0224",
+  "revision": "467eb07405204f45a10c250162337ad592cdaca0",
   "package": "pnm",
-  "version": "0.8.8",
+  "version": "1.0.0",
   "license": "Apache-2.0",
   "local_files": [
     "Cargo.toml",
@@ -17,7 +17,6 @@
   ],
   "scope": "Reusable Rust core, original tests/examples, logging and MAC-sanitized licensed test fixtures. No desktop/UI implementation.",
   "modifications": [
-    "Pin serde_json 1.0.157 in the component manifest to resolve RUSTSEC-2026-0649 and RUSTSEC-2026-0650. The distributed and upstream manifest hashes are retained.",
     "Local independent workspace with Rust 1.100.1. Retain core, logging, fixtures and their original tests without desktop demos.",
     "Adapt README links for the standalone layout and retain each upstream original."
   ],
@@ -39,9 +38,8 @@
     },
     {
       "path": "crates/core/Cargo.toml",
-      "sha256": "6712faac595180e1c4d67c5dbbabc3dda0f7e27c2d6fe13b404243d97807e00b",
-      "git_blob": "80f48bd286177928b2811b14b51e777c0774464c",
-      "upstream_sha256": "1376931618468a07b298f96a15c9e24e37fa3e5c65a5656a12e881d72a0a1d55"
+      "sha256": "bac60014b2e3eb41a934fda4e35f2d863f054212ab76677aeaddee53301711ce",
+      "git_blob": "056fd6cc9305059e41644f9b3d910822547c7f8e"
     },
     {
       "path": "crates/core/build.rs",
@@ -55,7 +53,7 @@
     },
     {
       "path": "crates/core/examples/README.md",
-      "sha256": "7bcc7b28bb50536554aba36c8626d00080bf504e147e9d3df51d5989e27da3e0",
+      "sha256": "d6e8b1474442dffb6fc65662ca416c19408f6567348f5f9ca49e7fcf6bf806a3",
       "git_blob": "7546dfd2bbbfb8cef9548b38996b3421ff946353",
       "upstream_copy": "crates/core/examples/README.upstream.txt",
       "upstream_sha256": "a48500e56934a09eeca399dea7a9e1f62fccf1423e4de399aee251667c5310cc"
@@ -227,7 +225,7 @@
     },
     {
       "path": "crates/core/resources/qam-table/README.md",
-      "sha256": "8229dd1f7564cebee1eff5e6fcf04a1fe970c25d28d505ec4dec0bf05a8bd439",
+      "sha256": "aadcede718f6a344b3fd0401e76effed6a413a3fb4c7772daac549d8887fe008",
       "git_blob": "53e45a95c2cb26ce50137eecf05b5b849d599741",
       "upstream_copy": "crates/core/resources/qam-table/README.upstream.txt",
       "upstream_sha256": "a685a16786338ddce0ad38600f3e80c530adf7f7456ca5979b050d8c9270e28e"
@@ -799,8 +797,8 @@
     },
     {
       "path": "crates/logging/Cargo.toml",
-      "sha256": "7792125e0715de1b55ee90dbde09f0d0f0497c7f3aeff4b4696bb984282144a7",
-      "git_blob": "e7eecc5a0f293da3ab9d2378bcbf229c6a99e791"
+      "sha256": "287544b161dc38be733eac5f556c9166fe317fce0dae48085ed47ae5e8539e2a",
+      "git_blob": "8c0545295f8595d876372944cbf8a2504d7724dc"
     },
     {
       "path": "crates/logging/src/lib.rs",
@@ -809,8 +807,8 @@
     },
     {
       "path": "tests/fixtures/Cargo.toml",
-      "sha256": "09decf823f25a3798d4003ebd8b65892ac1c6eea403317d7908d25467538ecb0",
-      "git_blob": "b8f24cd39829eb5245e39cb1d430322ddc11cfce"
+      "sha256": "88bb3afd6ff26506a2e795661eaa6ae8c4e0037ebb1dfc38c3822862b084f32e",
+      "git_blob": "55372cdbd0927356b76a86bebd6d60d1694a9531"
     },
     {
       "path": "tests/fixtures/codec/golden.json",
@@ -839,7 +837,7 @@
     },
     {
       "path": "tests/fixtures/merlin/cl-192mhz-8mhz-notch/README.md",
-      "sha256": "88a8c8a0c3daefbee936782696772f692ee945e1d3670816d93551c96890acaa",
+      "sha256": "3cbdc59a6478ca45a5726f82a005abe5b0ae182558a5727ebbf95d404dd747f7",
       "git_blob": "d3ec5c5b0e66a8a8e3cc4e5203f52c36fee1dce3",
       "upstream_copy": "tests/fixtures/merlin/cl-192mhz-8mhz-notch/README.upstream.txt",
       "upstream_sha256": "4d37785e390730e18eaf5523f8e12d548b46b15a4fbb993eccc4031374856b84"
@@ -891,7 +889,7 @@
     },
     {
       "path": "tests/fixtures/pypnm/README.md",
-      "sha256": "da52b32959be2e3959e8b58364df9bba101726e654f1153d0badd30a40837fc7",
+      "sha256": "85de43294ab4c068a51891ed8ce8d0157e2aec460fd3ec7ba3976c595a9bc2a0",
       "git_blob": "e0d7f1c32b61ecea035a298199da6bb8af9cd93d",
       "upstream_copy": "tests/fixtures/pypnm/README.upstream.txt",
       "upstream_sha256": "6c40c5fe553185786fb435fc6eb73acddd3ac4fc9fe61eb7d98976c331703a4c"
@@ -953,7 +951,7 @@
     },
     {
       "path": "tests/fixtures/synthetic/cmts-rxmer-collection/README.md",
-      "sha256": "03d06b6c8a122b34dca05d8e1986dac74890ca006fef07836a0aa7549b00aa99",
+      "sha256": "85cb6c41025cffd54dee972510714cb68412957e493339fe94c954dda8669b9d",
       "git_blob": "3fa717b0f307986c16600e1136eb49970f1010b8",
       "upstream_copy": "tests/fixtures/synthetic/cmts-rxmer-collection/README.upstream.txt",
       "upstream_sha256": "96e2638a89a3babf2a748716eacc013c82e97679f37484e37a890361b0184446"
@@ -1010,7 +1008,7 @@
     },
     {
       "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/README.md",
-      "sha256": "80c8ac8d5ad732155d726d992718edb79f25cf21d4c7791aad6342ed533aad2a",
+      "sha256": "aa9ed910b3a95ff0008d5e5865402c8a00418d419c537d54f07abf4ef35a0cbd",
       "git_blob": "9c74b535ee41d751cc547b626779a3336c4b5b80",
       "upstream_copy": "tests/fixtures/synthetic/cmts-upstream-rxmer/README.upstream.txt",
       "upstream_sha256": "3da934b336aee1af54c457b4f5d5d00a12d62eaa7709397dc21e34c136a0193a"
@@ -1112,10 +1110,10 @@
     },
     {
       "path": "tests/fixtures/synthetic/upstream-foundation/README.md",
-      "sha256": "83a5a4907adf9d4a740e97a2a62b3408cf16282a341e3b6ddf7ac4ce49754efd",
-      "git_blob": "9ae6d25c07e81c7b56622101cfc5e6609c5ab9fd",
+      "sha256": "c66aba4596978f89aa25f0b82895bc60951b4cbbb12332ada8f3919fbb69cbe0",
+      "git_blob": "8f9477ff8f0fc785356728a2bd09d20bba309e35",
       "upstream_copy": "tests/fixtures/synthetic/upstream-foundation/README.upstream.txt",
-      "upstream_sha256": "c5be60bef8f0f6c82d2c1ccb1d6534aac9c29b2226ea6224624e961a755ffe80"
+      "upstream_sha256": "9005f792b5632ef8e8bd0a929fb0d455c201df8b57ac7ac2a372377597a1323f"
     },
     {
       "path": "tests/fixtures/synthetic/upstream-foundation/manifest.json",
@@ -1144,7 +1142,7 @@
     },
     {
       "path": "tests/fixtures/synthetic/upstream-iuc/README.md",
-      "sha256": "8b7ef60bb82cf28a6933fe2aae3545413336147b641889a15c3f41133e52c0c3",
+      "sha256": "cfb31f75aeacd8636b0548b935eced3e42d81d4e24d238a9d022b3c92901ed20",
       "git_blob": "a89ff1ccac4a7a182c2647f7666dc69a6a512ddf",
       "upstream_copy": "tests/fixtures/synthetic/upstream-iuc/README.upstream.txt",
       "upstream_sha256": "1a3e6802fb51088355fbe01fb1e6860d278dc0ad3bd95ee5ccd387776b2ffd37"

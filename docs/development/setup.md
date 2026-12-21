@@ -57,14 +57,14 @@ qtsvg, qttools and ICU. The pinned aqtinstall 3.3.0 runs only in the development
 virtual environment under local/qt-tools; no Python sidecar is used by MERLIN.
 
 Downloaded SDKs/toolchains and registry caches live under ignored local/.
-The PNM 0.8.8 codec, its original tests and licensed fixture closure are
+The PNM 1.0.0 codec, its original tests and licensed fixture closure are
 tracked under [third-party/raven/pnm](../../third-party/raven/pnm/README.md). All consumers
 use local Cargo paths, with original source hashes and notices preserved.
 No other project repository, private repository credential or warm Git source
 cache is required. `tools/development/check_sources.py` verifies the imported
 source inventory without network access or writes. Both `--check` and
 `--dry-run` report pinned source readiness. Development setup verifies the
-reviewed source at `efb533c429d653f8aaca830b3f5c392eedba0224` and uses locked
+reviewed source at `467eb07405204f45a10c250162337ad592cdaca0` and uses locked
 dependencies. Rust, wheel, CLI and desktop builds include the native library.
 No separate RAVEN application or Python package is required.
 

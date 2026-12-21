@@ -74,11 +74,13 @@ fn contract_request_version_two_admits_known_exports_and_rejects_unknown_produce
     let legacy = std::fs::read(&output).unwrap();
     std::fs::remove_file(&output).unwrap();
     // An explicitly declared compatible producer must preserve scenario JSON and hashes.
-    request["decoder_contract"]["producer_version"] = serde_json::json!("0.8.8");
-    std::fs::write(&input, serde_json::to_vec(&request).unwrap()).unwrap();
-    assert!(run().status.success());
-    assert_eq!(std::fs::read(&output).unwrap(), legacy);
-    std::fs::remove_file(&output).unwrap();
+    for producer in ["0.8.8", "1.0.0"] {
+        request["decoder_contract"]["producer_version"] = serde_json::json!(producer);
+        std::fs::write(&input, serde_json::to_vec(&request).unwrap()).unwrap();
+        assert!(run().status.success());
+        assert_eq!(std::fs::read(&output).unwrap(), legacy);
+        std::fs::remove_file(&output).unwrap();
+    }
     for (schema, producer) in [(2, "0.3.7"), (1, "0.3.6")] {
         request["schema_version"] = serde_json::json!(schema);
         request["decoder_contract"]["producer_version"] = serde_json::json!(producer);

@@ -1,6 +1,6 @@
 [package]
 name = "pnm-input"
-version = "0.9.2"
+version = "1.0.0"
 edition = "2021"
 rust-version.workspace = true
 license = "Apache-2.0"
@@ -11,7 +11,7 @@ merlin-api = { path = "../phy-api" }
 docsis-ofdma = { path = "../ofdma" }
 base64 = "=0.22.1"
 docsis-ofdm-fec = { path = "../ofdm", features = ["high-level-api"] }
-pnm = { path = "../../third-party/raven/pnm/crates/core", version = "=0.8.8" }
+pnm = { path = "../../third-party/raven/pnm/crates/core", version = "=1.0.0" }
 
 serde = { version = "=1.0.228", features = ["derive"] }
 serde_json = { version = "=1.0.157", features = ["float_roundtrip", "raw_value"] }

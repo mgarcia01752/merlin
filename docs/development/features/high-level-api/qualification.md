@@ -284,3 +284,19 @@ found a link to CLI examples excluded from desktop packages. Publication stopped
 The [original worksheet](acceptance-0.9.1.md)
 remains with that tag. Use the [v0.9.2 manual acceptance worksheet](acceptance-0.9.2.md)
 for the corrective release. Manual decisions remain open.
+
+## MERLIN 1.0.0 candidate
+
+Revision: 2026-12-20. The [frozen PNM verification](../raven-upstream-rxmer/validation.md#frozen-pnm-100)
+updates V1-QUAL-07. The [prior dispositions](#open-checklist-dispositions-and-release-decision)
+continue to apply. Local tests do not close any manual checklist item.
+
+Use the [v0.9.2 worksheet](acceptance-0.9.2.md) as the procedure for a fresh
+record per candidate host. Substitute the actual v1.0.0 candidate artifacts
+and hashes and test upgrades from v0.9.2. Retain the older records separately.
+Windows 11 installation, permission prompts, cancellation, rollback and restart
+behavior, Ubuntu 24.04 and 26.04 upgrades and saved-workbench preservation
+still require evidence. Seven implementation reviews and the Pre-EQ visual
+review remain open. Record the exact revision, host and reviewer before
+sign-off. Hosted validation and approval for publication and RAVEN consumption
+remain pending.

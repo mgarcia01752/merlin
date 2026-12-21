@@ -609,6 +609,14 @@ to the installed interfaces and extracted-source builds.
 [REQ-US-RXMER-RAVEN-01](requirements.md#req-us-rxmer-raven-01) extends the
 [existing milestones](development/checklist.md#task-raven-rxmer-01) to the
 [six measurement families](development/features/raven-upstream-rxmer/design.md#authoritative-codecs).
+Revision: 2026-12-20. For [REQ-US-RXMER-RAVEN-01](requirements.md#req-us-rxmer-raven-01),
+[the frozen source](../third-party/raven/pnm/provenance.json) at
+`467eb07405204f45a10c250162337ad592cdaca0` supersedes the 0.8.8 pin
+throughout this architecture. The adapter declares 1.0.0 for binary conversions.
+INPUT-02 revision 1 also retains the 0.3.6 and 0.8.8 declarations. Only the core
+is a runtime dependency. Logging and fixtures support upstream tests.
+See [consumer checks](development/features/raven-upstream-rxmer/validation.md#frozen-pnm-100).
+
 The pinned Rust library owns supported binary formats, wire fields, errors,
 typed captures, codec JSON and lossless reconstruction. MERLIN retains the bounded
 simulation adapter, quantization policy, PHY, CLI contracts and workbench JSON.

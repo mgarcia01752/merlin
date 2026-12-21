@@ -40,7 +40,7 @@ checksum = "20870f649af7073d53e38067b2a84312175d56ea15217e1b15bc83506ec50afb"
 
 [[package]]
 name = "logging"
-version = "0.8.8"
+version = "1.0.0"
 dependencies = [
  "tracing-subscriber",
 ]
@@ -74,7 +74,7 @@ checksum = "c938015719552d665fd0553b90d96cd7ff58e83e4c061ca99e6bb78865a72752"
 
 [[package]]
 name = "pnm"
-version = "0.8.8"
+version = "1.0.0"
 dependencies = [
  "delaunator",
  "logging",
@@ -86,7 +86,7 @@ dependencies = [
 
 [[package]]
 name = "pnm-fixtures"
-version = "0.8.8"
+version = "1.0.0"
 
 [[package]]
 name = "proc-macro2"

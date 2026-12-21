@@ -61,7 +61,7 @@ fn decode(input: &NamedCapture, kind: u8) -> ApiResult<(NamedCapture, Option<Dec
         Some(DecoderContract {
             revision: 1,
             producer: "pnm-decode".into(),
-            producer_version: "0.8.8".into(),
+            producer_version: "1.0.0".into(),
         }),
     ))
 }

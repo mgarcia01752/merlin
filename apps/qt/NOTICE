@@ -16,9 +16,9 @@ script. It remains Apache-2.0, separate from the GPL application.
 Qt and CXX-Qt dependencies retain their own licenses. This development shell
 is not a redistributable Qt SDK bundle or an installed release package.
 
-The measurement adapter uses RAVEN's Apache-2.0 Rust codec, pnm 0.8.8.
+The measurement adapter uses RAVEN's Apache-2.0 Rust codec, pnm 1.0.0.
 MERLIN includes the codec under third-party/raven/pnm at revision
-efb533c429d653f8aaca830b3f5c392eedba0224. Its component license guide,
+467eb07405204f45a10c250162337ad592cdaca0. Its component license guide,
 NOTICE, and per-file provenance accompany the source in that directory.
 The sanitized modulation-profile demo is derived from PyPNM fixtures; see
 examples/measurements/downstream/single-channel/provenance.json and the applicable LICENSE/NOTICE files beside it.

@@ -1603,55 +1603,6 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## Text 2224b53eb69f1d99
-
-~~~text
-# Local PNM codec source
-
-MERLIN builds its PNM adapter and Qt application against
-`crates/core/Cargo.toml` in this directory. No other repository, checkout,
-repository credential or Git source cache is required. Normal locked registry
-dependencies and development toolchain downloads remain supported.
-
-This is RAVEN's reusable Apache-2.0 library from source revision
-`efb533c429d653f8aaca830b3f5c392eedba0224`, package `pnm` 0.8.8.
-`provenance.json` records the pinned upstream Git blob and distributed SHA-256
-for each file. Source headers and the component license guide use RAVEN’s current
-contributor name. Their `upstream_sha256` records the original file digest.
-The scientific and parser code, test bodies, resource data and nine licensed
-MAC-sanitized fixtures match the pinned revision.
-Upstream readmes have local links/commands adapted, with their original bytes retained
-as `README.upstream.txt` and independently hash-verified. The local workspace
-pins serde_json 1.0.157 for the two advisories documented in the inventory and
-includes the original logging and fixture development dependencies so the
-original tests and examples remain independently usable. Its package versions
-remain upstream versions and are excluded from MERLIN version synchronization.
-
-Contributor attribution, SPDX license identifiers, the full Apache license,
-NOTICE and fixture/table provenance are preserved. No Qt/viewer application
-code was imported. Original example/resource documentation is retained as source
-reference material; MERLIN's maintained guides remain under `docs/`.
-
-Run the original codec tests from MERLIN's root:
-
-```bash
-scripts/cargo-local.sh test --manifest-path third-party/raven/pnm/Cargo.toml --workspace --locked
-```
-
-The local source verifier and packaging notice collector include this dependency.
-Fresh-checkout acceptance must use an empty Cargo source cache with Git repository
-fetching unavailable; warm caches are not independence evidence.
-
-## Updating the codec
-
-Review the proposed upstream release against the revision and local modifications
-in [provenance.json](provenance.json). Compare changed files, licenses and APIs,
-then reapply the documented README, attribution and dependency-pin changes. Preserve original and
-distributed hashes where files differ. Record the new import date and version,
-update the pinned Cargo dependency and lockfiles, and run the source verifier,
-codec tests, native input tests and notice collection for CLI, Python and Qt.
-~~~
-
 ## Text 23860c2a7b5d96b2
 
 ```text
@@ -3798,6 +3749,54 @@ NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
+## Text 3e1210589f14d616
+
+~~~text
+# Local PNM codec source
+
+MERLIN builds its PNM adapter and Qt application against
+`crates/core/Cargo.toml` in this directory. No other repository, checkout,
+repository credential or Git source cache is required. Normal locked registry
+dependencies and development toolchain downloads remain supported.
+
+This is RAVEN's reusable Apache-2.0 library from source revision
+`467eb07405204f45a10c250162337ad592cdaca0`, package `pnm` 1.0.0.
+`provenance.json` records the pinned upstream Git blob and distributed SHA-256
+for each file. The manifests, source headers, component license guide,
+scientific and parser code, test bodies, resource data and nine licensed
+MAC-sanitized fixtures match the pinned revision.
+Upstream readmes have local links/commands adapted, with their original bytes retained
+as `README.upstream.txt` and independently hash-verified. The upstream manifest pins
+serde_json 1.0.157. The local workspace
+includes the original logging and fixture development dependencies so the
+original tests and examples remain independently usable. Its package versions
+remain upstream versions and are excluded from MERLIN version synchronization.
+
+Contributor attribution, SPDX license identifiers, the full Apache license,
+NOTICE and fixture/table provenance are preserved. No Qt/viewer application
+code was imported. Original example/resource documentation is retained as source
+reference material; MERLIN's maintained guides remain under `docs/`.
+
+Run the original codec tests from MERLIN's root:
+
+```bash
+scripts/cargo-local.sh test --manifest-path third-party/raven/pnm/Cargo.toml --workspace --locked
+```
+
+The local source verifier and packaging notice collector include this dependency.
+Fresh-checkout acceptance must use an empty Cargo source cache with Git repository
+fetching unavailable; warm caches are not independence evidence.
+
+## Updating the codec
+
+Review the proposed upstream release against the revision and local modifications
+in [provenance.json](provenance.json). Compare changed files, licenses and APIs,
+then reapply the documented README adaptations. Preserve original and
+distributed hashes where files differ. Record the new import date and version,
+update the pinned Cargo dependency and lockfiles, and run the source verifier,
+codec tests, native input tests and notice collection for CLI, Python and Qt.
+~~~
+
 ## Text 3e671db11df68751
 
 ```text
@@ -3923,1175 +3922,6 @@ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
-```
-
-## Text 43d0c06adaf00930
-
-```text
-{
-  "upstream_project": "RAVEN",
-  "import_date": "2026-12-19",
-  "copyright": "RAVEN contributors. PyPNM resources and fixtures retain Maurice Garcia\u2019s copyright and acknowledgments.",
-  "purpose": "Typed PNM measurement decoding and reconstruction plus shared QAM decisions.",
-  "compatibility": "Rust 1.100.1, pnm 0.8.8, serde_json 1.0.157, local path only.",
-  "update_procedure": "See the component README section Updating the codec.",
-  "repository": "https://github.com/PyPNMApps/raven",
-  "revision": "efb533c429d653f8aaca830b3f5c392eedba0224",
-  "package": "pnm",
-  "version": "0.8.8",
-  "license": "Apache-2.0",
-  "local_files": [
-    "Cargo.toml",
-    "Cargo.lock",
-    "README.md"
-  ],
-  "scope": "Reusable Rust core, original tests/examples, logging and MAC-sanitized licensed test fixtures. No desktop/UI implementation.",
-  "modifications": [
-    "Pin serde_json 1.0.157 in the component manifest to resolve RUSTSEC-2026-0649 and RUSTSEC-2026-0650. The distributed and upstream manifest hashes are retained.",
-    "Local independent workspace with Rust 1.100.1. Retain core, logging, fixtures and their original tests without desktop demos.",
-    "Adapt README links for the standalone layout and retain each upstream original."
-  ],
-  "files": [
-    {
-      "path": "LICENSE",
-      "sha256": "55ce6ed767046f80009a60119b781b55f6b148fa34ada5bf33b86076b31cda6b",
-      "git_blob": "92dcf03081ca6915b5cd83252fb290d3779500e3"
-    },
-    {
-      "path": "LICENSES/Apache-2.0.txt",
-      "sha256": "507435d71ab5dacd16fd13e968649a1940b72b67faa6381124200ec5d0162ef3",
-      "git_blob": "46c536c7bc5198fb5b5d0eb5e6e3dd21cd8d9d05"
-    },
-    {
-      "path": "NOTICE",
-      "sha256": "85957d8f58a266a9b414322e41c036f79bc2d398f73a65d8539a804c8edd4e79",
-      "git_blob": "ab2d7ac1976342a61e2c498ce54fd1bc609ed133"
-    },
-    {
-      "path": "crates/core/Cargo.toml",
-      "sha256": "6712faac595180e1c4d67c5dbbabc3dda0f7e27c2d6fe13b404243d97807e00b",
-      "git_blob": "80f48bd286177928b2811b14b51e777c0774464c",
-      "upstream_sha256": "1376931618468a07b298f96a15c9e24e37fa3e5c65a5656a12e881d72a0a1d55"
-    },
-    {
-      "path": "crates/core/build.rs",
-      "sha256": "08c2ecce3b5270c9c169776bb72518b5c8129782884b396d893d515ceadcbae2",
-      "git_blob": "c8669366549197836a64688faef03f2bedf6bf0c"
-    },
-    {
-      "path": "crates/core/build/qam_boundaries.rs",
-      "sha256": "acfc5d306e8071748256d3ccc4ac55c104a8f796a476cff579dc96b00a36b945",
-      "git_blob": "b52a02cf6f384404f4bdd7db07c848f2f0718539"
-    },
-    {
-      "path": "crates/core/examples/README.md",
-      "sha256": "7bcc7b28bb50536554aba36c8626d00080bf504e147e9d3df51d5989e27da3e0",
-      "git_blob": "7546dfd2bbbfb8cef9548b38996b3421ff946353",
-      "upstream_copy": "crates/core/examples/README.upstream.txt",
-      "upstream_sha256": "a48500e56934a09eeca399dea7a9e1f62fccf1423e4de399aee251667c5310cc"
-    },
-    {
-      "path": "crates/core/examples/channel_estimate_json.rs",
-      "sha256": "5cb887feb8ba798377fb10eea1beb6f474a77acf4350d83d8bc623ad5cd4f526",
-      "git_blob": "1da004b7070734afdee24d78ed3d31555e138939"
-    },
-    {
-      "path": "crates/core/examples/cmts_rxmer.rs",
-      "sha256": "d15b59f91104f23d37e89924065f5d69ddec5f1ddd07d836bb639ad9de7a2f94",
-      "git_blob": "6363f0bfd409bb5fca46dac46dc89df7f8eb5a85"
-    },
-    {
-      "path": "crates/core/examples/cmts_rxmer_fixtures.rs",
-      "sha256": "277ed2c47f378ee4f5ee7a9aa2cb903a7ceda0396b7749dc9d27dd71a08d6471",
-      "git_blob": "b2e8b19db0cf2b3432e46908299db22ec549538b"
-    },
-    {
-      "path": "crates/core/examples/common/mod.rs",
-      "sha256": "79d5faea64882fe4ae490e4685c6bc5148e3132d0c3a5312ed412c3a2d3b0439",
-      "git_blob": "be06c5dcc2ba0bcba28b7b0609c8dc1548cde2ac"
-    },
-    {
-      "path": "crates/core/examples/constellation_json.rs",
-      "sha256": "547e045098335437f291a8ac08daf430367eae1e60bd44ee68846db2073984fb",
-      "git_blob": "7b853d87ddbdf05261b483f4855482a8c145616f"
-    },
-    {
-      "path": "crates/core/examples/fec_summary_json.rs",
-      "sha256": "2d986804587f1f20e3ffe2b60ffe28c89cd278b997e5d602e77ed8082ffc1a36",
-      "git_blob": "d420236f712d1c23faedfdaf1e2f6fed0f00a497"
-    },
-    {
-      "path": "crates/core/examples/generate_spectrum_demo.rs",
-      "sha256": "d4557540762c746c606b1df3ff85bd3d43e11e433dffb58de41b54c512e05967",
-      "git_blob": "5b5360472b545d89db1ef01b00ddf5518f9c390b"
-    },
-    {
-      "path": "crates/core/examples/histogram_json.rs",
-      "sha256": "03446aeaa4660fabd6113ba82c7ba3384106b0d30dd5b450bfb5ef10024aca02",
-      "git_blob": "73fd09c2a39e9be086a6766d37df503848312357"
-    },
-    {
-      "path": "crates/core/examples/latency_json.rs",
-      "sha256": "2b17897ba615ab99c35d2a4003aee0939d67b40411cf8ea2cbd7f89370bde1d8",
-      "git_blob": "dd4e8b901b12a74786eb580722aa8f4e1faaf0a5"
-    },
-    {
-      "path": "crates/core/examples/modulation_profile_json.rs",
-      "sha256": "c15398e3e7f97fc87e0938e7d3ce2eb237c07cd1f0387f9c2c54088c8440440e",
-      "git_blob": "51dd91e3ec8a1c944ee4960a742e264450af4e61"
-    },
-    {
-      "path": "crates/core/examples/pnm_codec.rs",
-      "sha256": "ebab31fdcd227fd3d34d11ef1090a9a3d0401eb8ebe2949aa287b15bf84f6b5d",
-      "git_blob": "3420f219c0631ea101ddb49d74532d5dff38ec24"
-    },
-    {
-      "path": "crates/core/examples/pnm_json.rs",
-      "sha256": "548ee78b126b3f437a4e2ce7024adb329247a49447ca8370ed0a0f35a2a94d15",
-      "git_blob": "955d5d75c2cf238ceb2788ebe9ee42c95c676275"
-    },
-    {
-      "path": "crates/core/examples/rxmer_json.rs",
-      "sha256": "971da2236dda37b4f6b9fdac81bd794a931c6b7340b3cb496612fdc8bc586df8",
-      "git_blob": "016b8cf965bf7fe5da348ef2caf669c63d575d65"
-    },
-    {
-      "path": "crates/core/examples/spectrum_json.rs",
-      "sha256": "eaa8c91035c21de99c4c83fa7abea495e4b3bf86d57a12144fd46ce344930498",
-      "git_blob": "3a3c4f21091a1cd85347ff3a30af20c621e137b4"
-    },
-    {
-      "path": "crates/core/examples/symbol_capture_header_json.rs",
-      "sha256": "446f0c0843dbbc55c2a4edacce24a2c3ff1f342df1f8fa5ea07e07b30bfb77c4",
-      "git_blob": "6a03754b6a0d50d6f0bd95cdfc67360728abcf7c"
-    },
-    {
-      "path": "crates/core/examples/upstream_pre_eq_json.rs",
-      "sha256": "b26c16caa40d1e8c14526419068c22049de75363020f34eea6e803861a0c834d",
-      "git_blob": "55bbebe65c7e3e86cb3efce9a3bdab7ad421f063"
-    },
-    {
-      "path": "crates/core/examples/upstream_pre_eq_last_json.rs",
-      "sha256": "c620e6c3925e1a055a62957d018bc13e85c1141f178f53e6d2e5a4ad6488f491",
-      "git_blob": "d9e56d60ea6eefed0db0cc13d069584ae881bb4e"
-    },
-    {
-      "path": "crates/core/resources/qam-table/1024QAM_table.txt",
-      "sha256": "5fa129396987afce51a3aac5b4a2851cf1637894fa0d8013a7af00bb7133151d",
-      "git_blob": "6471021676b4f17b37e01de7a6bbdda9aa5bcd7d"
-    },
-    {
-      "path": "crates/core/resources/qam-table/128QAM_table.txt",
-      "sha256": "47f1b644d7e1df00d181c5b74f1469a38bcd748922275e6f03d7066d17f72f67",
-      "git_blob": "a0cee508b3e706aba59a2e080d5df9a3076dc4a1"
-    },
-    {
-      "path": "crates/core/resources/qam-table/16384QAM_table.txt",
-      "sha256": "2b372b248a3dc7eded7a5c4ca79d4f85c8620f2ec135920467ca70a4d682e7d0",
-      "git_blob": "e668ce9c452ce0e5bb27a231c61f5d5cd6325199"
-    },
-    {
-      "path": "crates/core/resources/qam-table/16QAM_table.txt",
-      "sha256": "dd6d4a320418ffada704fa7f76192c30ff400427fefe16acb49d16c9dcbd6306",
-      "git_blob": "d4a56c163fdf443b394f7f608509b04efd66d28c"
-    },
-    {
-      "path": "crates/core/resources/qam-table/2048QAM_table.txt",
-      "sha256": "99aa9567c09677f73a27324a1062b984aef89f7f1d06b5cf443c21497942511a",
-      "git_blob": "6e5eaa78afc1d7269585f55bdc4a1ce2fcf61609"
-    },
-    {
-      "path": "crates/core/resources/qam-table/256QAM_table.txt",
-      "sha256": "6572a2c4d0c889ba21c90f7892fe564f6dd0212523867c4a6061b7565811a7ee",
-      "git_blob": "2e9c9aef72a7a18841214a4bb0ec6f980e753a53"
-    },
-    {
-      "path": "crates/core/resources/qam-table/2QAM_table.txt",
-      "sha256": "9edb585543fb9e9b6a2b5c3d7f29b6b2734798001a6ad8732cff8c9b05e8acaf",
-      "git_blob": "0b92efb1cf3c7ea8c304f120154aa2d1f46fcd6a"
-    },
-    {
-      "path": "crates/core/resources/qam-table/4096QAM_table.txt",
-      "sha256": "b875214454063be6dde49b4d6d09b87b20c8cc60c77eacdfc17115751892a6fc",
-      "git_blob": "3b7ab3d3dc15f1260ac713ae1376c9063ecbd6c8"
-    },
-    {
-      "path": "crates/core/resources/qam-table/4QAM_table.txt",
-      "sha256": "52a5f33b03c1c13d0bfc27079128792459c9720d95587ba42a74d6c257fa8280",
-      "git_blob": "271a3f53c6020a8b912965d39080417fee6220b9"
-    },
-    {
-      "path": "crates/core/resources/qam-table/512QAM_table.txt",
-      "sha256": "4f40fb442999ee1435839ba7a94ef9ce70cab4269ce8b921d9fb287317231f77",
-      "git_blob": "58682a92d5a04500e5a68cc9c04fb4673f3bf10b"
-    },
-    {
-      "path": "crates/core/resources/qam-table/64QAM_table.txt",
-      "sha256": "c79f6fedca4542ce6b87371ae541d087ea0b6011442c7f21dd64b8ec8ec5a682",
-      "git_blob": "e625c275d5d32a26b30ce022e141c33b06f86f1b"
-    },
-    {
-      "path": "crates/core/resources/qam-table/8192QAM_table.txt",
-      "sha256": "51c5fc26fd065b311a9a7daed9c4334a04665be5652511db570af7870b927ae2",
-      "git_blob": "4fd5c9949d4201fca724b31af2b77ecbbe84512d"
-    },
-    {
-      "path": "crates/core/resources/qam-table/8QAM_table.txt",
-      "sha256": "6a6a1743b91d1172a5e3ba07bfc296249c6fa287ea1c2b5608ec98e87c32aced",
-      "git_blob": "bddf1e851097bf24713c8c90b5dfb9e32293d052"
-    },
-    {
-      "path": "crates/core/resources/qam-table/ConstellationScalingFactors.txt",
-      "sha256": "b20cfd0c588d559e2c9db51bd20e4f098da502f1ac952080ae72ae18b9dce263",
-      "git_blob": "cdd98b549c7a1b3f1f98ec2bc145b543424e041c"
-    },
-    {
-      "path": "crates/core/resources/qam-table/LICENSE",
-      "sha256": "507435d71ab5dacd16fd13e968649a1940b72b67faa6381124200ec5d0162ef3",
-      "git_blob": "46c536c7bc5198fb5b5d0eb5e6e3dd21cd8d9d05"
-    },
-    {
-      "path": "crates/core/resources/qam-table/NOTICE",
-      "sha256": "067995de122a64cc41a5d561c3c79c1ba0b88f81e965506000d60d66ca3092a7",
-      "git_blob": "cbb41f71b25ad00e85aaefa43b6d7a88a10db8db"
-    },
-    {
-      "path": "crates/core/resources/qam-table/README.md",
-      "sha256": "8229dd1f7564cebee1eff5e6fcf04a1fe970c25d28d505ec4dec0bf05a8bd439",
-      "git_blob": "53e45a95c2cb26ce50137eecf05b5b849d599741",
-      "upstream_copy": "crates/core/resources/qam-table/README.upstream.txt",
-      "upstream_sha256": "a685a16786338ddce0ad38600f3e80c530adf7f7456ca5979b050d8c9270e28e"
-    },
-    {
-      "path": "crates/core/resources/qam-table/provenance.json",
-      "sha256": "eb45a51c30c0a6d6610f6fc831e5979aa79a6e66b51291c34ce35f5990f2c332",
-      "git_blob": "b5b65fb93edd0a5ebade7d19b78d572d3e1e5435"
-    },
-    {
-      "path": "crates/core/src/common/json.rs",
-      "sha256": "6bb8156a00b3dd9fc3a95720646f12a699635e1f1e98a885f8f0f8bb1f10b620",
-      "git_blob": "ea074dc252e8daef2139609b6886f87f6f50bce6"
-    },
-    {
-      "path": "crates/core/src/common/mod.rs",
-      "sha256": "00370822734594c4d534ae150b679ebe922cf7c1dbb514751f6e8439cdd43692",
-      "git_blob": "c7d2659f46765657cc41166171461e5755b6d741"
-    },
-    {
-      "path": "crates/core/src/common/reader.rs",
-      "sha256": "0ec51f1c2f76c314b7887d27f11bdba7c7c8e01e633ed441f03a52fcb7db9dc9",
-      "git_blob": "caf7607e09065176a6b71c8584876fda5c0d4a56"
-    },
-    {
-      "path": "crates/core/src/common/signal_processing/bit_loading/mod.rs",
-      "sha256": "70b93369824fe7040488d8030b665d189d2760d06fa8f07ea46b0bcb4d4be686",
-      "git_blob": "3de2ba610dc3064b937af61138a72ee3ab600c2b"
-    },
-    {
-      "path": "crates/core/src/common/signal_processing/channel_response.rs",
-      "sha256": "c507b37958f50ed47d706744b66f3ef30d4c4bd54f4b5371c6c74d135af1d05a",
-      "git_blob": "93f69d472e3d282287fce5fddd0aba76bc70c848"
-    },
-    {
-      "path": "crates/core/src/common/signal_processing/decision_boundary.rs",
-      "sha256": "b6154cc0b0a1ab99d46c4b8dd19cab79fafec0a35883458ed3e51d0337a1c69f",
-      "git_blob": "c264c22433e0a384d2571b3fc7c4694a1a1affda"
-    },
-    {
-      "path": "crates/core/src/common/signal_processing/mod.rs",
-      "sha256": "11e8364646761d98d46cf3de9b1c286814bbced0cce1cf2f9fdf2550b06a0758",
-      "git_blob": "5af9ca96c98ef1711808417ef40038f5dc1715e0"
-    },
-    {
-      "path": "crates/core/src/common/signal_processing/moving_average.rs",
-      "sha256": "d189aa227f4cd015d1c70fa0f2dae4f40d4e70792808341bf506255ed30d6abb",
-      "git_blob": "af9794df780afcca31cf9c371813bc567cbaf50c"
-    },
-    {
-      "path": "crates/core/src/common/signal_processing/ofdm.rs",
-      "sha256": "9ce6cbb518f498cd4027f3709aafba4ae051f3e0d5dc2c07691c94d0bef8c653",
-      "git_blob": "4af660135359404a04ed7982e08397c6d65a2a0b"
-    },
-    {
-      "path": "crates/core/src/common/signal_processing/pre_equalization/mod.rs",
-      "sha256": "c22f98b9fc08021d8fdbe2d77a15a879e7834f91c914dbfd6491ab5260daa510",
-      "git_blob": "ba1914c494f710a24b37599244950a3f068d10e4"
-    },
-    {
-      "path": "crates/core/src/common/signal_processing/qam.rs",
-      "sha256": "28a3ec444651d144750770dee789861930b889317c36b645f684916e830df20f",
-      "git_blob": "bbafb25e9355579e414818d2e963801dcd75efb4"
-    },
-    {
-      "path": "crates/core/src/common/signal_processing/shannon.rs",
-      "sha256": "3eceab518a1449a4cc02e90cc9095bcc87732d67111caa5ff8483fa5582b136a",
-      "git_blob": "7f44b11c1881d35d9f18b709e77020304a5e18b9"
-    },
-    {
-      "path": "crates/core/src/common/signal_processing/spectrum.rs",
-      "sha256": "6688e141b076a3f979b98edb3716ab3c63a9013633f6c3e872509d18e6eebaf9",
-      "git_blob": "7581da809c137328cf0e8dd794ec30bdeaf0d96b"
-    },
-    {
-      "path": "crates/core/src/common/signal_processing/spectrum_power.rs",
-      "sha256": "a5a55cd853c292c521f54e56e271e975b714b7456cf75b99c9adad4b9f8ba4ff",
-      "git_blob": "d390d1b820a1d8773590b7055684790b81884d59"
-    },
-    {
-      "path": "crates/core/src/diagnostic.rs",
-      "sha256": "245c630278cf1f7ab8ce93e11e79086e190adf8753875741bbcb439cac9a7b8a",
-      "git_blob": "c7896c98604f6962575e4ace17dd1c3453a19644"
-    },
-    {
-      "path": "crates/core/src/lib.rs",
-      "sha256": "6f3dbf95dbfa5e02dde29824812e5d434332f70fa2a233d00e2fe93d959c19de",
-      "git_blob": "1a961b6ad62253ce953e7c56199b1575dad63d4f"
-    },
-    {
-      "path": "crates/core/src/pnm/analysis/channel_estimation/mod.rs",
-      "sha256": "3edb2e984343569aadea62839d474940db1e53d2eae76cf1074b24b2e13c3072",
-      "git_blob": "df3b2453ef2111a85e628958566c47914a225ec7"
-    },
-    {
-      "path": "crates/core/src/pnm/analysis/cmts_upstream_rxmer.rs",
-      "sha256": "3a5018953ce0ae02843734dcf5fb7e7cdbfaadb2beb0ffec3d0707791571ce1c",
-      "git_blob": "1f49404ed583f5b2b890d63ab744e5ffd555a8c6"
-    },
-    {
-      "path": "crates/core/src/pnm/analysis/common/mod.rs",
-      "sha256": "5cb0e1410bf1aab8b5373f7ee448f1e163d6db4d36338ac714531f5d23bfd810",
-      "git_blob": "cb5e76edc1e7595c69da774b630706911809ed96"
-    },
-    {
-      "path": "crates/core/src/pnm/analysis/common/rxmer.rs",
-      "sha256": "7e09b58603aa17f1ada0c2c65c1e8fb39c75b5a951973b3d0166bc91c81de492",
-      "git_blob": "6fb6834e9c98884453d71255cda34248a85dc4f5"
-    },
-    {
-      "path": "crates/core/src/pnm/analysis/common/spectrum/mod.rs",
-      "sha256": "b82bd6ce580ea4e2d0238f2b61832a596b25bdc876a7b9e210d79a8fa8ccd44e",
-      "git_blob": "b64c2571324a880dd617071e1cde9a9478face05"
-    },
-    {
-      "path": "crates/core/src/pnm/analysis/constellation.rs",
-      "sha256": "4138f9ef5474d6acc38422dd1b3af63b1ceaf9dca60a6ccdbb8a9efc10751c4e",
-      "git_blob": "c69635423501bfa161a16c8f2eedc8e44e1877ba"
-    },
-    {
-      "path": "crates/core/src/pnm/analysis/constellation/mer.rs",
-      "sha256": "9f1a2048fae237fecea8446d4471ff58a1d1f0ce06ca81fba005c2708968885b",
-      "git_blob": "291f8176116c30c126617650baae53a4c77c0227"
-    },
-    {
-      "path": "crates/core/src/pnm/analysis/downstream/channel_estimation/mod.rs",
-      "sha256": "083fb197a03ad84830cf00d047d07750b094dd3edb2764f4b47469161e72a690",
-      "git_blob": "dfaf11b925bb7ddde139dfaf511827bcf6a83120"
-    },
-    {
-      "path": "crates/core/src/pnm/analysis/downstream/constellation/mer.rs",
-      "sha256": "51488890a26131976b989bcf3476bab8801f6ad41a45f500ecc4d2906ad1f9a3",
-      "git_blob": "b5eeed39cc0dc0eb9f3ed632db1888d99f577550"
-    },
-    {
-      "path": "crates/core/src/pnm/analysis/downstream/constellation/mod.rs",
-      "sha256": "8f0c64979fac80a163e55d3db14bc082e2cf3b076123e228fc7bcc37aeeea67f",
-      "git_blob": "3dc223360159a61782f2126a7a90950b352c2aa3"
-    },
-    {
-      "path": "crates/core/src/pnm/analysis/downstream/mod.rs",
-      "sha256": "91315ddd291ec190c7d2aa4bbcb792584f7779dc137426d2b97714bf2530a1dc",
-      "git_blob": "bea071ed548476f482b5d26922b82c3d2b0763cc"
-    },
-    {
-      "path": "crates/core/src/pnm/analysis/downstream/modulation_profile.rs",
-      "sha256": "5b770f9ab2b2d1b82ad891eedd620cd4ec2cd3ce604392862f391d11a664a24f",
-      "git_blob": "8b691df45cf4875e24c762fe0bfb0faca2a16fa3"
-    },
-    {
-      "path": "crates/core/src/pnm/analysis/downstream/rxmer/aggregate.rs",
-      "sha256": "da658d131aea1a2a4b7ab388515e8524835d4c79e1b068bf1def106fabd512a4",
-      "git_blob": "f269ef6681fc807f24a78ac0dccb33d5724f381a"
-    },
-    {
-      "path": "crates/core/src/pnm/analysis/downstream/rxmer/mod.rs",
-      "sha256": "e9626dbb83bb80fa28e3f6351beb13bb6d90e9388810749b87578d3893f63a62",
-      "git_blob": "23616bf6011fa815482c544b91b1ee5f545fdb8c"
-    },
-    {
-      "path": "crates/core/src/pnm/analysis/mod.rs",
-      "sha256": "e992779c2c1e98fe0e3860ad36b6dbcdcb0b0b6f1a0f5641876481327065aaff",
-      "git_blob": "83b9be5c1e5c026cc08a21871712497cba76868e"
-    },
-    {
-      "path": "crates/core/src/pnm/analysis/modulation_profile.rs",
-      "sha256": "079012e186946e30fa5f77c8c1890db9d90e2aedfb5fd15a74d62ad9c7e52a22",
-      "git_blob": "b55c90875a71f7887234933587cf3bd4ea5ae5c6"
-    },
-    {
-      "path": "crates/core/src/pnm/analysis/rxmer/aggregate.rs",
-      "sha256": "c7009c4078c49ae4791f8c1241c165c41f726c2ca2380b566cc81aafcae6941a",
-      "git_blob": "8533751a2834ce1390ac5bd1536181cac9f14843"
-    },
-    {
-      "path": "crates/core/src/pnm/analysis/rxmer/mod.rs",
-      "sha256": "e7d90abf8aad7ba8536dc6b08c63633f208572405dd380510f6a050e5c80167a",
-      "git_blob": "52babfc23b98cb8b8a829a1d22918fcfeaab715d"
-    },
-    {
-      "path": "crates/core/src/pnm/analysis/spectrum/mod.rs",
-      "sha256": "c72d5ece2a415b98ca8faa6edfcfb2b2cdd5e7f0c78320665ba1873fa8a02b0a",
-      "git_blob": "12694152c992d2d9798bb330b3a3f5dd1f198fbc"
-    },
-    {
-      "path": "crates/core/src/pnm/analysis/upstream/mod.rs",
-      "sha256": "ebc531b96d19e31689be5d4efa6d6df4b4ca15a1603676381b3520db941e453a",
-      "git_blob": "994f6b19d698073f5bce5c3a1592f18f29e91a23"
-    },
-    {
-      "path": "crates/core/src/pnm/analysis/upstream/pre_equalization/comparison.rs",
-      "sha256": "cb755253a6d20348471ec224a097778a8253889442fa9a351e7f39e0f5aad3d1",
-      "git_blob": "9d414f665e71d65e93297529a7ec3bb79e7917d4"
-    },
-    {
-      "path": "crates/core/src/pnm/analysis/upstream/pre_equalization/mod.rs",
-      "sha256": "433b81558c99a7c35c60fb2e9e13b14a019a01f4425fb6951ed916bcbc571498",
-      "git_blob": "77d8a1ea358d7edb201b89699d7b2fa5f59fabf3"
-    },
-    {
-      "path": "crates/core/src/pnm/analysis/upstream/rxmer/aggregate.rs",
-      "sha256": "601a4fda3d4c2ef5b1b964c4c3487ae0e710f48547b94b44facef9035437e759",
-      "git_blob": "a6dc305fc7ada99655154cb60da6ec97fdef531f"
-    },
-    {
-      "path": "crates/core/src/pnm/analysis/upstream/rxmer/mod.rs",
-      "sha256": "f178aa710f51db029908078bd506ffe15e469ef186a8d3ca85d5d3a04a356e22",
-      "git_blob": "b739eae676b47e5f4d0e01691f78ef00b2df20a8"
-    },
-    {
-      "path": "crates/core/src/pnm/analysis/upstream_pre_equalization.rs",
-      "sha256": "8e3728fada03c425f4ab98b797dca1c78f8f8df09bb7a2a28353383ddcdb6a99",
-      "git_blob": "0fbd6922dd9b2f43c5375c9afcf9a82353b15747"
-    },
-    {
-      "path": "crates/core/src/pnm/analysis/upstream_pre_equalization/comparison.rs",
-      "sha256": "50e7b0174a3686f53b1d8fe2b077da1a1dd6c18bda16f1f168ace2b74243bc03",
-      "git_blob": "8c31eea9b4ef9f7480c014dc54980f3d23575835"
-    },
-    {
-      "path": "crates/core/src/pnm/codec/mod.rs",
-      "sha256": "0c1d4b0d62df8212ccf4f7a83136d36b17aeec3892f2054492dd5476cff2872f",
-      "git_blob": "d0cba53d8e3fd37a77194fe0c73636723ad3fd77"
-    },
-    {
-      "path": "crates/core/src/pnm/codec/model.rs",
-      "sha256": "3830bbca9f17554bcdf1651c25a8c23345fa95c0afb4b25c25385f7785e565a5",
-      "git_blob": "d961ce89db4dbf1af28e83b00a54d30372288983"
-    },
-    {
-      "path": "crates/core/src/pnm/codec/projection.rs",
-      "sha256": "1e0575acc5bd29a8c4ff9cbba6ac6b8e1a8ebbfb90b2f323c0336c1f50e48d70",
-      "git_blob": "06d054abef87fb2cb21b8bc0630f9544d31e6a51"
-    },
-    {
-      "path": "crates/core/src/pnm/codec/writer.rs",
-      "sha256": "ff96025ac47813a700fdbca3df78ee156ca3478a7ba93349fa5892fec4af3189",
-      "git_blob": "cd10c9ababcfa5f20f7b86c461def2cffef0485c"
-    },
-    {
-      "path": "crates/core/src/pnm/data_type/mac.rs",
-      "sha256": "58de902d6362313c4b60c99fdf51b732c1527e35641d4b2e004b9c4c4cd3918d",
-      "git_blob": "dea902f3930c593036a199086433bce5f1ca3f14"
-    },
-    {
-      "path": "crates/core/src/pnm/data_type/mod.rs",
-      "sha256": "a23d683e4bd21b61ba7e0b42c91b08988fb4af1e9bc006fddc8fb788e34ed2df",
-      "git_blob": "2e50626e71cbe8ceb990c103b738fe4d6996862c"
-    },
-    {
-      "path": "crates/core/src/pnm/data_type/modulation.rs",
-      "sha256": "867c8b129c2a221890f691aefeb76b69667b37c95f44fe32c47139241e64eabd",
-      "git_blob": "19bbafd025ba8e908d0f8b2dd037d1a6b0912b25"
-    },
-    {
-      "path": "crates/core/src/pnm/data_type/units.rs",
-      "sha256": "3eb57ad1e2ba58ec6597a7111d5444e800b7df34521abe7479fffe1d409caf39",
-      "git_blob": "7892016374693a7ae9cf154be18fce8f4b45d54b"
-    },
-    {
-      "path": "crates/core/src/pnm/lib/fixed_point_decoder.rs",
-      "sha256": "b631a2b7aba3eea32a6218a0961d2c42c3d127f195b864d934f3b4e61ae6df52",
-      "git_blob": "7497d64f619e60e5efab376d7d97bba1fa9b4b2f"
-    },
-    {
-      "path": "crates/core/src/pnm/lib/mod.rs",
-      "sha256": "cc3e5520491689d5c5fa4f01daca9b1e0274b3dc6267a88b1ba58df02467676f",
-      "git_blob": "43da48b34b22af59728e65afedb53b4d2572dfc4"
-    },
-    {
-      "path": "crates/core/src/pnm/mod.rs",
-      "sha256": "7fb02cd8025b74b9e56175c212d991d858d267f3cb68c42a7a8ebafd28a75283",
-      "git_blob": "834e127e27c5969c767bc7af65ac0dc362081ea3"
-    },
-    {
-      "path": "crates/core/src/pnm/parser/cm_ds_const_disp_meas.rs",
-      "sha256": "9eb739a9736e6bfee2e9f43ba5a33b472ea7b2791e6c6fb70dbb2c3970ff97fe",
-      "git_blob": "de0dee0ed43ee2986212622c24e9fc5e4cf1a78d"
-    },
-    {
-      "path": "crates/core/src/pnm/parser/cm_ds_hist.rs",
-      "sha256": "1643324f3476b2430fed0f564cf48afc8e6bff39a3fb721c844cb987a12acd4c",
-      "git_blob": "0c1cb10f27262685ebd857f4611217f213291a31"
-    },
-    {
-      "path": "crates/core/src/pnm/parser/cm_ds_ofdm_chan_estimate_coef.rs",
-      "sha256": "8b07d980917d5bdcbadb25a3e2e6be1ec0a320b85e79dd1cf95599d2cf289b83",
-      "git_blob": "645f465e31bad42d824ed6807abaaa7f91975e3f"
-    },
-    {
-      "path": "crates/core/src/pnm/parser/cm_ds_ofdm_fec_summary.rs",
-      "sha256": "f13bad19dd97037afb9970f03e5c7589d6cc3bb06bd3a3264354fe6370584cdc",
-      "git_blob": "23273a9604b9096d03533c7ccd6c2f8dca91ce63"
-    },
-    {
-      "path": "crates/core/src/pnm/parser/cm_ds_ofdm_modulation_profile.rs",
-      "sha256": "049b05b83a836b99f721f2c0e7d89c5013d269e04a1fa0e37b06a2ee3d790fca",
-      "git_blob": "f9d0299c2daac46adeefcd123a96785f9cd6668f"
-    },
-    {
-      "path": "crates/core/src/pnm/parser/cm_ds_ofdm_rx_mer.rs",
-      "sha256": "7235a5bc947af4b439a0959576af9bb73635d0efa6143cd5737a708acc93bd31",
-      "git_blob": "7c0b127cfc78d078acb74de2873b9bb3998dafa3"
-    },
-    {
-      "path": "crates/core/src/pnm/parser/cm_latency_rpt.rs",
-      "sha256": "1a8019f0b987fdd5cbf2bebcd69d8914c15ca0bdfcc3f54b8148ff10b98de57a",
-      "git_blob": "ae710771b9dbd6a2738a864678a78689868ea707"
-    },
-    {
-      "path": "crates/core/src/pnm/parser/cm_spectrum_analysis.rs",
-      "sha256": "ad4ba7b247d12966b583d522df982ffe25ad1ac085ebfb6ad8ad1015e96a1803",
-      "git_blob": "c49ba22397265a3214c253961aad7353a0a687f4"
-    },
-    {
-      "path": "crates/core/src/pnm/parser/cm_symbol_capture.rs",
-      "sha256": "25114bca70fde7bf0891d0fe265c8086ebdd41a3c7458a21b0428525e9237489",
-      "git_blob": "6e3c6f67d70544d5fe776c43fc23cdada6d07b56"
-    },
-    {
-      "path": "crates/core/src/pnm/parser/cm_us_ofdma_pre_eq.rs",
-      "sha256": "ecd56986a0e632649c7229ab614cd58414c4b6889524cfcbb6fba4ff42855cd0",
-      "git_blob": "f13f93c89d0307290e7ad7d8d160832caf4a622c"
-    },
-    {
-      "path": "crates/core/src/pnm/parser/cmts_us_ofdma_rxmer.rs",
-      "sha256": "2c1badbf7aaa74bcb7db2c1bceff6b073e9f5dfc60b836d7461de31af3b67453",
-      "git_blob": "cef1e8adf56ff4e04188a2735b297e3e02aee3c4"
-    },
-    {
-      "path": "crates/core/src/pnm/parser/measurement_identity.rs",
-      "sha256": "de304a569842e9e5572901dc164410c7aed1666dc64e02dc1fa22aef60c99401",
-      "git_blob": "d61c83d69d73528ac12a56905d267a94ebda512a"
-    },
-    {
-      "path": "crates/core/src/pnm/parser/mod.rs",
-      "sha256": "dce016bd98d21468a6f2ddf9be57855e68c916fb20f7fbde0d1b3216495cd668",
-      "git_blob": "bf76cdb1d30fd40e32cbeaa625451afb2d6b86ec"
-    },
-    {
-      "path": "crates/core/src/pnm/parser/model/mod.rs",
-      "sha256": "9ee9efa7891b6e29d6a8c9cc7083307d0da8c3a22073e3801521f9547ce2562f",
-      "git_blob": "f3198b67698d0a797036b0c2ca12345157ec977d"
-    },
-    {
-      "path": "crates/core/src/pnm/parser/model/pnm_header.rs",
-      "sha256": "af9d94ca56ac07317373569225e354e105d273bde5160695f3888fed283f16f7",
-      "git_blob": "3020c686d61c00c143a9376f54d1eb54dde530e0"
-    },
-    {
-      "path": "crates/core/src/pnm/parser/parse_limits.rs",
-      "sha256": "d7dd746c2dc026606014b82a06ebdb75563c34a9c2d21260de8e2006c2ef2ce9",
-      "git_blob": "515043e9f34d880e69a1e73714da19d749fb12e9"
-    },
-    {
-      "path": "crates/core/src/pnm/parser/pnm_file.rs",
-      "sha256": "c46a3f088352b56703ff5647ced5140f57d12c00cc421bec3fa2909d28c4b994",
-      "git_blob": "9e1fe610b0d0cf4ecf9449dfe3f667b8e0091856"
-    },
-    {
-      "path": "crates/core/src/pnm/parser/pnm_file_type.rs",
-      "sha256": "fa606421858e4676f685ec04d68420995d61259ad9a27a19b2a7458dfca16b0f",
-      "git_blob": "ba7c912cc81de88a4a2a88482529ee2a3990b7cf"
-    },
-    {
-      "path": "crates/core/src/pnm/parser/pnm_header.rs",
-      "sha256": "ff2a98a6236c6eb0fc152319fbe6050cac5c0d39021dd462515db28983d2f4c9",
-      "git_blob": "3828edfeacea3179cc16393239fa4e4398f1e341"
-    },
-    {
-      "path": "crates/core/src/pnm/parser/support/mod.rs",
-      "sha256": "708c9e3bb45b3cd6797e999de92827b7ce7faed8e6cc9e1e03d41cfd5c4b573c",
-      "git_blob": "64713b5307d5d993742c2b0953089d98c1eeec5e"
-    },
-    {
-      "path": "crates/core/src/pnm/parser/support/payload.rs",
-      "sha256": "b0239b37bee1be2329e455af0cf048bddd030a9bc19b7950a5eca22d0717da8d",
-      "git_blob": "0ce57f669607f1ab0a2413bac36345ef946dd9b5"
-    },
-    {
-      "path": "crates/core/src/pnm/parser/support/serialization.rs",
-      "sha256": "fe6758bc64bc63acec0ac22098ddabd07451babc26701062402fde257ebfcf93",
-      "git_blob": "b072477f6a415ddae3046e82d6d039a3aad5bd42"
-    },
-    {
-      "path": "crates/core/src/pnm/parser/support/values.rs",
-      "sha256": "578751c9c6f7aca9c5c5f87344dbdc0c153118afa398f10085db5237f4e70405",
-      "git_blob": "db34e4c2a063e57dfdb29816f17769f35240b5fa"
-    },
-    {
-      "path": "crates/core/tests/common/mod.rs",
-      "sha256": "9c6739bb38573c4485847030f323a87a6769d56b6b58e006e162d113d03347e4",
-      "git_blob": "74f815b9b4db1869fc9c29e07be6b9e7aef909e2"
-    },
-    {
-      "path": "crates/core/tests/measurement_identity.rs",
-      "sha256": "f05037db360e63a1ed897cb0f6ea6ab441ee35e50ca1b633da9510f020e0c8fb",
-      "git_blob": "7168631ea85a7c03a08240d896e14005d57d459e"
-    },
-    {
-      "path": "crates/core/tests/test_analysis_ownership.rs",
-      "sha256": "f071f61c116278ceb54e36ab641a3bd3852f9438d4c40961f1932505b0f2f4f4",
-      "git_blob": "79ec8cf10806cfd416ee69c3e2cee1f924345dc2"
-    },
-    {
-      "path": "crates/core/tests/test_bit_loading.rs",
-      "sha256": "a9d46a63eb332213692b92c1fae51392063f7f65bd73ffc4ee3cba5879816ff4",
-      "git_blob": "07da645c30434f8d5821d8bb9693405d09a01153"
-    },
-    {
-      "path": "crates/core/tests/test_channel_estimation_aggregate.rs",
-      "sha256": "11224cad92e0c787d6e907f5b01605ad412a200e884b3b837babf94fafa841b3",
-      "git_blob": "1ef66dc3d50be5563af61172ee38a59bbb4d7ffd"
-    },
-    {
-      "path": "crates/core/tests/test_channel_response.rs",
-      "sha256": "9edcfefa82dc51175d0df2ce9941e0898adbe7334b67d4a6c18732edbec6d0b9",
-      "git_blob": "9d61cb8ab0fcb153020855d6ffe43af8dae56a6a"
-    },
-    {
-      "path": "crates/core/tests/test_cm_ds_const_disp_meas.rs",
-      "sha256": "dc0bd2e393089c4be5448c8432db3b3c06f2e962a33eceaa58d3ffccff7cef9a",
-      "git_blob": "17f6931874f5e1c7a677976da8249db986116470"
-    },
-    {
-      "path": "crates/core/tests/test_cm_ds_hist.rs",
-      "sha256": "a40fd37952eca4545d9c9c9dccf2e1c81a5d84a9b81b74065a4baa46bc9fe890",
-      "git_blob": "bef293cf5ecccc2786392f5bd4c840e1752ff329"
-    },
-    {
-      "path": "crates/core/tests/test_cm_ds_ofdm_chan_estimate_coef.rs",
-      "sha256": "4f2c056a1c8e5c435ccfe7fa5d9c13b9aa94cc1a3caaecf5d706dcfd7bae11dc",
-      "git_blob": "4d12e8c9468c6e297ec0c2207acf9089838f3927"
-    },
-    {
-      "path": "crates/core/tests/test_cm_ds_ofdm_fec_summary.rs",
-      "sha256": "69d433e068647d6811ebd71eebc432ae764f76ff93d9e70f5745226b35f861d1",
-      "git_blob": "597fb0678f3156dc3bef07b15dca478355fcac33"
-    },
-    {
-      "path": "crates/core/tests/test_cm_ds_ofdm_modulation_profile.rs",
-      "sha256": "08474f033bbb22e79db570c45b9ceed45e9ed1de4ae0e9d6caa2c7f8238b0659",
-      "git_blob": "2510c1439448ccc330085350ee8725b58fd229e3"
-    },
-    {
-      "path": "crates/core/tests/test_cm_ds_ofdm_rx_mer.rs",
-      "sha256": "c3966c71871cc4fa1298da2741bb396c59721976a23df148c228bac0f69cca4e",
-      "git_blob": "0345fe5b3b1dfb2b384415f757ce14132c976acc"
-    },
-    {
-      "path": "crates/core/tests/test_cm_latency_rpt.rs",
-      "sha256": "1ebf309d4ff3dae5dca6226996fc69b31582e946873cfe059bd5a6e6f5228ed9",
-      "git_blob": "6a87aeee088ae2c3ac9cff78e489cd01972030ad"
-    },
-    {
-      "path": "crates/core/tests/test_cm_spectrum_analysis.rs",
-      "sha256": "422682f0488dff11053852457e440ef6860789beda00400ce965718bbbf58774",
-      "git_blob": "76693fc09b5528f89a37a2d4fc39764e4c17bff0"
-    },
-    {
-      "path": "crates/core/tests/test_cm_symbol_capture.rs",
-      "sha256": "21e7f93cee95452b06c975c54f9e76d596f18d42d917267f33f614f98bc92d53",
-      "git_blob": "9b398807aed0c5f9ac2dc408d5beef4518d04a00"
-    },
-    {
-      "path": "crates/core/tests/test_cm_us_ofdma_pre_eq.rs",
-      "sha256": "b36e9c8342439abc41d75e6cbf0fd80255d0373ce3b857ca32745de8993ccf92",
-      "git_blob": "cd11354951215f2eb86efe4fe2122430a4fef8ef"
-    },
-    {
-      "path": "crates/core/tests/test_cmts_rxmer_aggregate.rs",
-      "sha256": "599373dd6fd18b49616547a0cdbf5f1d295f3b039211e65c51bc0b477067f70a",
-      "git_blob": "c154c0e40a2f78aa03fc6f3629067d2e94c16174"
-    },
-    {
-      "path": "crates/core/tests/test_cmts_us_ofdma_rxmer.rs",
-      "sha256": "dbc3725c474fa902f0b67e998bba5cd5df7c702dc087b57f79bff9cf413b44a9",
-      "git_blob": "3dac9c5a10ce9c8db9e06d0181ea01812645afd5"
-    },
-    {
-      "path": "crates/core/tests/test_constellation_mer.rs",
-      "sha256": "4797eeae3727805bb2883598133d9eb3bb303ef01fffc4b84164331e7605e467",
-      "git_blob": "41a0598d4a81f5d4b39051869a1c64b4ecbb288c"
-    },
-    {
-      "path": "crates/core/tests/test_decision_boundary.rs",
-      "sha256": "c8d7f10df3fa689f757c921f38632f714a244ab135ef3265d6323a7a39112384",
-      "git_blob": "d17846de06507d60e29afd85131041d391fb63b0"
-    },
-    {
-      "path": "crates/core/tests/test_fixed_point_decoder.rs",
-      "sha256": "c91b8b49a8bfbf6740199d8829c40082556d822d02b9613198026703e6fa4978",
-      "git_blob": "60f41223bf7a05f5d7d956bac3739cd10b992752"
-    },
-    {
-      "path": "crates/core/tests/test_moving_average.rs",
-      "sha256": "729f39ed581727c2d2f874628cbb9386fec9acb5ebd13ee0c484efb2bd1a7231",
-      "git_blob": "b4116d8800f46fabded0a70a541ac97d1ef06b8d"
-    },
-    {
-      "path": "crates/core/tests/test_ofdm.rs",
-      "sha256": "cd27d640628bc16c2894617b1b542d1ba1e381420fa4158b66d865fd760b9714",
-      "git_blob": "78eb0035de20b9224022d603f41ce08b2ca2d94b"
-    },
-    {
-      "path": "crates/core/tests/test_pnm_codec.rs",
-      "sha256": "f6b26acd6afe8a9cff44fa5215b21e670522086b8e9efa8fecb3547a6d9588c9",
-      "git_blob": "162ef1384269a7cb4cdac5acabb79935a5d7f4e3"
-    },
-    {
-      "path": "crates/core/tests/test_pnm_file.rs",
-      "sha256": "2c3e88d01271a36f29e8ebb1eab2008571377cf53d0f4faa2464668fce498f29",
-      "git_blob": "2e0ad21d087438cdc19fce5efd7cba2157e24620"
-    },
-    {
-      "path": "crates/core/tests/test_pre_eq_comparison.rs",
-      "sha256": "497906fd891800d7e244424a29ef4a5cd0e60d000dea35e9138d631f5bd684fd",
-      "git_blob": "abbcf308c0190d8f7faf843224efdcb8f6d1557a"
-    },
-    {
-      "path": "crates/core/tests/test_pre_equalization_math.rs",
-      "sha256": "36953f34700d20748af0c64580db9e0aa008220244b07c9b64f355b6ebe66315",
-      "git_blob": "517296dade60dd51ea28a494d23f9244491b154d"
-    },
-    {
-      "path": "crates/core/tests/test_qam.rs",
-      "sha256": "9d673b6285dba4bede5fb3901f4d652f486921b20bf3f04113b5863a21cf3f84",
-      "git_blob": "e466d760e75f035e8535c0f248963c8c7bd54da6"
-    },
-    {
-      "path": "crates/core/tests/test_rxmer_aggregate.rs",
-      "sha256": "f662a067efaedabfafa70d720a59a3f6c8e247510bb96a82395042f26f091b8f",
-      "git_blob": "8707534717e95e4935f32bb646c3c0773c9dc576"
-    },
-    {
-      "path": "crates/core/tests/test_rxmer_analysis.rs",
-      "sha256": "d78e13f7da857f00a3c6587d96166aca416ab0b3690fe84dcf36a705effd27d1",
-      "git_blob": "bd3774994f89d734ff6ed29fe601738f6c309627"
-    },
-    {
-      "path": "crates/core/tests/test_shannon.rs",
-      "sha256": "687fcbef866b73166e997f1930f94ab86747ea801c479d4c2c7fb5539c1e759a",
-      "git_blob": "fdf65a76fa8b111864c3731dd7118873d4e189a0"
-    },
-    {
-      "path": "crates/core/tests/test_spectrum_aggregate.rs",
-      "sha256": "9cb82342e78d1c6c121521cb9d1b4f6b5bfe3071f87ab269d48ca53e12012dae",
-      "git_blob": "53232a31a9f9f6a62ed3c041e15d4970c5d4feec"
-    },
-    {
-      "path": "crates/core/tests/test_spectrum_bandwidth.rs",
-      "sha256": "b0d1039b0f700ba21f8b62d619dc587167e40d7ed11aaa77854b6da2a1f44ef8",
-      "git_blob": "91cf57a10571e7d3831621f8294439f8a366276a"
-    },
-    {
-      "path": "crates/core/tests/test_spectrum_power.rs",
-      "sha256": "24d185e672cdf9a87d8f9f1aeb919cc954771252066a23acf4d9651b6f08124b",
-      "git_blob": "d4827175b820ad46a3f5ce368106399ce4324bf6"
-    },
-    {
-      "path": "crates/core/tests/test_upstream_foundation.rs",
-      "sha256": "183b37b6c3cac094e2a90d5681e827612af47233ace76014a711be8540745f6c",
-      "git_blob": "7c08e5dda7fd29b4c1331a2935b74328457de54b"
-    },
-    {
-      "path": "crates/core/tests/test_upstream_pre_equalization_analysis.rs",
-      "sha256": "9ef7b83403c292fb5d372de9452f053c459f562f4a199d248e101bd1d373cc44",
-      "git_blob": "1890fcc8db2113913890eb8d6c9b2836b72abf2a"
-    },
-    {
-      "path": "crates/logging/Cargo.toml",
-      "sha256": "7792125e0715de1b55ee90dbde09f0d0f0497c7f3aeff4b4696bb984282144a7",
-      "git_blob": "e7eecc5a0f293da3ab9d2378bcbf229c6a99e791"
-    },
-    {
-      "path": "crates/logging/src/lib.rs",
-      "sha256": "0202e6b7c3a62135370c2aae69f2e41a997a8eabc6878dc1170be3c020edfbdf",
-      "git_blob": "b267da86ecbe933df7d426253070ebed4c2b9ee0"
-    },
-    {
-      "path": "tests/fixtures/Cargo.toml",
-      "sha256": "09decf823f25a3798d4003ebd8b65892ac1c6eea403317d7908d25467538ecb0",
-      "git_blob": "b8f24cd39829eb5245e39cb1d430322ddc11cfce"
-    },
-    {
-      "path": "tests/fixtures/codec/golden.json",
-      "sha256": "e11b0e61e933aae2ef243d9635bb56fa9ddc750a4b2d333b63f120d143e55643",
-      "git_blob": "c6e0a442d3d08d9e26e620265b7bedaa9f9e971e"
-    },
-    {
-      "path": "tests/fixtures/codec/latency.bin",
-      "sha256": "0bdd3995bca41d1215ea183cdf094c601281607a6bccec7cc694edb660766a2a",
-      "git_blob": "e7c0ae9f2f7c6e5e84f43d37025e5b56a93260c8"
-    },
-    {
-      "path": "tests/fixtures/lib.rs",
-      "sha256": "cd506e67930ac6f6c3a4604b03ad11604176e2da7f7c31b70b2576464d40d898",
-      "git_blob": "6630a632634bcdb5aa5ce0ee9785951af9980b83"
-    },
-    {
-      "path": "tests/fixtures/merlin/cl-192mhz-8mhz-notch/LICENSE",
-      "sha256": "0aa9437d384f76ed211727b2136f12ea78a657eda4b4661e6d3fac0ba2656597",
-      "git_blob": "b518829d7296f99ab74d51747f68b425cf5127f1"
-    },
-    {
-      "path": "tests/fixtures/merlin/cl-192mhz-8mhz-notch/NOTICE",
-      "sha256": "113e72107b5d21070773e542782b77a186ad6c5841fbf73b70f8b6bffbb060fb",
-      "git_blob": "03c3034e694cac856b982734c5c2bebfd7075ea5"
-    },
-    {
-      "path": "tests/fixtures/merlin/cl-192mhz-8mhz-notch/README.md",
-      "sha256": "88a8c8a0c3daefbee936782696772f692ee945e1d3670816d93551c96890acaa",
-      "git_blob": "d3ec5c5b0e66a8a8e3cc4e5203f52c36fee1dce3",
-      "upstream_copy": "tests/fixtures/merlin/cl-192mhz-8mhz-notch/README.upstream.txt",
-      "upstream_sha256": "4d37785e390730e18eaf5523f8e12d548b46b15a4fbb993eccc4031374856b84"
-    },
-    {
-      "path": "tests/fixtures/merlin/cl-192mhz-8mhz-notch/channel-estimation-adapted.json",
-      "sha256": "d98aacbded4b5c9199b74ea5b9136f830a3c46e5e2e316671ba6859dbafc78df",
-      "git_blob": "c7e22849516629fc555cede92df7a92c4f3a74d5"
-    },
-    {
-      "path": "tests/fixtures/merlin/cl-192mhz-8mhz-notch/channel-estimation-provenance.json",
-      "sha256": "31418d45a770271c1c0df618b74d9ed4da9d561b4d6fd56679461be993ece8cd",
-      "git_blob": "2012cb83beb75e4b8b681ea60fc87e9ffd6b9758"
-    },
-    {
-      "path": "tests/fixtures/merlin/cl-192mhz-8mhz-notch/modulation_profile.json",
-      "sha256": "278ce685a7bd72a118c35ac8c1c3d7041d25fc55cd238bf59f4771ab005ee0d2",
-      "git_blob": "6c51d376d82e3f9e5f9043e82fc23f25f257e8dd"
-    },
-    {
-      "path": "tests/fixtures/merlin/cl-192mhz-8mhz-notch/provenance.json",
-      "sha256": "49510aa132b1855cd3c3e83b7649130122063204a7bdcede71af485dc222d24e",
-      "git_blob": "d0e9d595d98fdabe671b8821116c835f95ddf6bb"
-    },
-    {
-      "path": "tests/fixtures/merlin/cl-192mhz-8mhz-notch/rxmer-flat-42db.json",
-      "sha256": "0e266bf8d3e13c1e7dfbe95ceaa7d10e270416bf4fcfe1ace7dc2297b3cc01c2",
-      "git_blob": "8447b1c259c7d67e6f17ce664c18bf2bcc716cff"
-    },
-    {
-      "path": "tests/fixtures/merlin/cl-192mhz-8mhz-notch/rxmer-notch-10db.json",
-      "sha256": "4c664fccbf46d4810ec69c69a4e6b8bb3cefb9a26457765e504db0aa64e149dc",
-      "git_blob": "ddf66c154149c9a2ece30d9558ae9eec013e09e0"
-    },
-    {
-      "path": "tests/fixtures/merlin/cl-192mhz-8mhz-notch/source-manifest.json",
-      "sha256": "3ffb861cebc207095e13dccebc102c5ae5cc4099cadd89f41a954391d6c9cc7d",
-      "git_blob": "18b16704f258846ff7569108ec7ea37a63f029c6"
-    },
-    {
-      "path": "tests/fixtures/pypnm/LICENSE",
-      "sha256": "507435d71ab5dacd16fd13e968649a1940b72b67faa6381124200ec5d0162ef3",
-      "git_blob": "46c536c7bc5198fb5b5d0eb5e6e3dd21cd8d9d05"
-    },
-    {
-      "path": "tests/fixtures/pypnm/NOTICE",
-      "sha256": "067995de122a64cc41a5d561c3c79c1ba0b88f81e965506000d60d66ca3092a7",
-      "git_blob": "cbb41f71b25ad00e85aaefa43b6d7a88a10db8db"
-    },
-    {
-      "path": "tests/fixtures/pypnm/README.md",
-      "sha256": "da52b32959be2e3959e8b58364df9bba101726e654f1153d0badd30a40837fc7",
-      "git_blob": "e0d7f1c32b61ecea035a298199da6bb8af9cd93d",
-      "upstream_copy": "tests/fixtures/pypnm/README.upstream.txt",
-      "upstream_sha256": "6c40c5fe553185786fb435fc6eb73acddd3ac4fc9fe61eb7d98976c331703a4c"
-    },
-    {
-      "path": "tests/fixtures/pypnm/provenance.json",
-      "sha256": "cc16746495fecdb603f89f86b18e9de6c7cb8006a9ebcc201020f3b1e664b421",
-      "git_blob": "91e5c6b25d6bed686c6fea2f92a62e251efedc7c"
-    },
-    {
-      "path": "tests/fixtures/pypnm/tests/files/channel_estimation.bin",
-      "sha256": "e06997c3fcc35456ebbec5d03933814f3aebb1e412afe68989850e8c506103e5",
-      "git_blob": "590b47c4a006fe9053f8490ef9bed7dce1364048"
-    },
-    {
-      "path": "tests/fixtures/pypnm/tests/files/const_display.bin",
-      "sha256": "21b818b6a3f1c2604582672b93ab34356978983fafc84a998d344435f96c5d59",
-      "git_blob": "ecb671751ed2035b5b397c29c46270753ec2a028"
-    },
-    {
-      "path": "tests/fixtures/pypnm/tests/files/fec_summary.bin",
-      "sha256": "26f5d3311a9b8f76eadf6787ccdf4722ec344dafcbb67d0d654b06f111ad6ee9",
-      "git_blob": "f031a7090cad4355ff7b7a4ad86206530d35ec9e"
-    },
-    {
-      "path": "tests/fixtures/pypnm/tests/files/histogram.bin",
-      "sha256": "6bc8fcf845655a8d1280214d000a52750c68132d582e3e95618affd3d97384de",
-      "git_blob": "efac70d958ace0ce9994980ec5f69b7d46c5e561"
-    },
-    {
-      "path": "tests/fixtures/pypnm/tests/files/modulation_profile.bin",
-      "sha256": "bfefd266de98685fe158630c5f98c4a7a57cb22feb55bcdd92012c06135c824a",
-      "git_blob": "51bed78bd811c1f92887c0e02b43ae22fffac16a"
-    },
-    {
-      "path": "tests/fixtures/pypnm/tests/files/rxmer.bin",
-      "sha256": "864ba70b0361bd8b4912b55f55e8db72dd7b319b478ce1988103979e0b19c98e",
-      "git_blob": "80c5cc56315310c51af9b1ed63048289d4432aaa"
-    },
-    {
-      "path": "tests/fixtures/pypnm/tests/files/spectrum_analyzer.bin",
-      "sha256": "db6c9e5b38eef9de5b36e25989f7d592191c8626c65e8d0c08c58af511e9a1a4",
-      "git_blob": "6514559dc269b7da521ffa6460b83b0c6811e91a"
-    },
-    {
-      "path": "tests/fixtures/pypnm/tests/files/us_pre_equalizer_coef.bin",
-      "sha256": "179c15e74bb9565833c5182c2f9dc91da877f2da5313dc393b272cb02082f6d5",
-      "git_blob": "7ce8d1976c81a482368c805fdda4292ceb65de84"
-    },
-    {
-      "path": "tests/fixtures/pypnm/tests/files/us_pre_equalizer_coef_last.bin",
-      "sha256": "93861ed87b6b6a38354354704b87572fb0366f2b0f963eb11c266e9ff878bb28",
-      "git_blob": "30794d16f114ca5d1e18208082ca76ebaf15030a"
-    },
-    {
-      "path": "tests/fixtures/pypnm/tests/test_pnm_rxmer_parse.py",
-      "sha256": "114b4b74bf829f68631cbad4435c3095d30ae69f4a25ab23225b3daf6f472441",
-      "git_blob": "eeee09fbf6d6a1c4cdb47bf042ca6ae2e6519b35"
-    },
-    {
-      "path": "tests/fixtures/synthetic/cmts-rxmer-collection/README.md",
-      "sha256": "03d06b6c8a122b34dca05d8e1986dac74890ca006fef07836a0aa7549b00aa99",
-      "git_blob": "3fa717b0f307986c16600e1136eb49970f1010b8",
-      "upstream_copy": "tests/fixtures/synthetic/cmts-rxmer-collection/README.upstream.txt",
-      "upstream_sha256": "96e2638a89a3babf2a748716eacc013c82e97679f37484e37a890361b0184446"
-    },
-    {
-      "path": "tests/fixtures/synthetic/cmts-rxmer-collection/captures/a-last.bin",
-      "sha256": "935556393cb4ea2a887b5569dd76db8eb02c72b97da400d860ee2b38ee608143",
-      "git_blob": "2a97af773cc6013c31bbe2989c14f02d508bba3f"
-    },
-    {
-      "path": "tests/fixtures/synthetic/cmts-rxmer-collection/captures/different-ccap.bin",
-      "sha256": "04d9125225df27df6517a36ebb13af16cd5fa0ff1cf32c29a1ae2cc31d4309c7",
-      "git_blob": "8506a9448d9c27d9ea336aef50645f0178449e92"
-    },
-    {
-      "path": "tests/fixtures/synthetic/cmts-rxmer-collection/captures/duplicate-first.bin",
-      "sha256": "955ecf9e295b931145b63a81543e38f2f28aee70cc54a031bb0524d3407cd21d",
-      "git_blob": "f5b7b0dd33f16ced0bab8a453df4cbb835d91e25"
-    },
-    {
-      "path": "tests/fixtures/synthetic/cmts-rxmer-collection/captures/incompatible-grid.bin",
-      "sha256": "d01383cc407d51e420ee74f164a8a9c49881c91d543a9a771e7fcfe49506bfc9",
-      "git_blob": "3960dab96757539234f4745393822629c7bb2cb3"
-    },
-    {
-      "path": "tests/fixtures/synthetic/cmts-rxmer-collection/captures/m-second.bin",
-      "sha256": "dd8e9213ac0c7564eaebd5b754ec8fdc8454d3f9416301f35bb1b1c0aa9ad4fa",
-      "git_blob": "d7ed93164f82622052b22da47e9bd2bec8679be6"
-    },
-    {
-      "path": "tests/fixtures/synthetic/cmts-rxmer-collection/captures/n-third.bin",
-      "sha256": "a30bd16bcc145fa24a1d6ad96b19402a458ce6d24688ea5b43d18ddbf5cd20a4",
-      "git_blob": "6f96ebe3cc0e4d64d1fa86a8a0c7e749d743b35c"
-    },
-    {
-      "path": "tests/fixtures/synthetic/cmts-rxmer-collection/captures/truncated-pnn105.bin",
-      "sha256": "b06e4bd5fe77d5d1831f637194a6cd07677d9df64e8684e583363b4c70bbe428",
-      "git_blob": "a1a46749048def29f6ed8f52ddb77f6cf499effd"
-    },
-    {
-      "path": "tests/fixtures/synthetic/cmts-rxmer-collection/captures/wrong-source-pnn4.bin",
-      "sha256": "b76dd94b409137348a1530d359d6d960b02092f4c0eb33559a481554ee903fa5",
-      "git_blob": "f28dde96600b83afaefadbe042cccd89ca16d3ef"
-    },
-    {
-      "path": "tests/fixtures/synthetic/cmts-rxmer-collection/captures/z-first.bin",
-      "sha256": "955ecf9e295b931145b63a81543e38f2f28aee70cc54a031bb0524d3407cd21d",
-      "git_blob": "f5b7b0dd33f16ced0bab8a453df4cbb835d91e25"
-    },
-    {
-      "path": "tests/fixtures/synthetic/cmts-rxmer-collection/manifest.json",
-      "sha256": "65a54327649eec7678008d8391dad8d57fda9ec0c8bcb2e1b3650276183872fe",
-      "git_blob": "9976295031cab82bd7e82ac18bf71a3603db1e0d"
-    },
-    {
-      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/README.md",
-      "sha256": "80c8ac8d5ad732155d726d992718edb79f25cf21d4c7791aad6342ed533aad2a",
-      "git_blob": "9c74b535ee41d751cc547b626779a3336c4b5b80",
-      "upstream_copy": "tests/fixtures/synthetic/cmts-upstream-rxmer/README.upstream.txt",
-      "upstream_sha256": "3da934b336aee1af54c457b4f5d5d00a12d62eaa7709397dc21e34c136a0193a"
-    },
-    {
-      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/all-unavailable.bin",
-      "sha256": "d3439329f67cc1fd43c71d8c020e19a8b7c2826cf222f968a12f3e2005fe1a9a",
-      "git_blob": "c54a0c6b3cfe2db8bb34a6dfdf6ef7c1089df511"
-    },
-    {
-      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/all-unavailable.json",
-      "sha256": "4702ca6d681f7e8a0447475b2701f83acbf0a1fb60fad8e3f021292535162f1b",
-      "git_blob": "eeafda24a88fb6529c7be54ef8a4f749f70f0959"
-    },
-    {
-      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/empty.bin",
-      "sha256": "285520408fb1435a4d55b5ccd841355228720aca9d6bbf39cfd4c7d080ae4f51",
-      "git_blob": "f0c03a9f03a5e9f8a1de98df2f91398ef0f60a7a"
-    },
-    {
-      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/empty.json",
-      "sha256": "91feff461ca52070d5adec891f7aa7018ca17a947f242df31a05fa6d8331e263",
-      "git_blob": "d2eb9d64ddf904ef187e3b86f1b7cd0d38569529"
-    },
-    {
-      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/golden.bin",
-      "sha256": "c800079a190cb318bdb2be7ad76dbe824720f7edcd23cb09c2442086358ee841",
-      "git_blob": "e28fa227e1f15b04326c5e932ce4f9feee0c69bd"
-    },
-    {
-      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/golden.json",
-      "sha256": "c4e1962904046100b18176eafa3cae7930f8b612a661ffd606833d9a8149042e",
-      "git_blob": "8e7d81385f4ea1eb625696d6abbc97e54370d8b2"
-    },
-    {
-      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/mer-36db-sd-0p75db.bin",
-      "sha256": "5c2b2891d8f9febcd5bab7c915ef0e795d90b2b39fc492387c17e7ee6b0f810b",
-      "git_blob": "9043e012eda97f8f9eb3d994f52c239b5cc78761"
-    },
-    {
-      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/mer-36db-sd-0p75db.json",
-      "sha256": "6cfdf4b5918c20a02abb1e97ead03e8443a59b0148a61034f4daaca73d718241",
-      "git_blob": "e44b9e9fe3cdf7105b37ac8a50b27288dcdd7594"
-    },
-    {
-      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/notch.bin",
-      "sha256": "e4b7e087d6435039047d9d9759930353df0b3efd1894235b8fa07ee2867854d0",
-      "git_blob": "6b355c7eed7005afce0af2e605bbf888b7961d74"
-    },
-    {
-      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/notch.json",
-      "sha256": "c896ae1473e3c1d9df207ececd694302999193e001f60f4226abb34b247ad080",
-      "git_blob": "f4d59e332ed09e0a8728b282e9bb80976261eee9"
-    },
-    {
-      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/slope.bin",
-      "sha256": "14157ea36f71a32ee22ac26a414334304c45091ec1685a88569dbfaf3dae7010",
-      "git_blob": "e506c21eb56f891bdd3afd9f39ff60eb201478d0"
-    },
-    {
-      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/slope.json",
-      "sha256": "60a9645dc8487914f87e6c8182944b255f3980cf4582551100ba53a25abdf2bb",
-      "git_blob": "5b6288588ab6617b0414c24ecc3491e2111c15cb"
-    },
-    {
-      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/sparse-unavailable.bin",
-      "sha256": "5c10e225b87cc00dd53bb551ff36391eee91fdb63759a14e340c2a19d7765849",
-      "git_blob": "8c3c0793f546480170ec5ce013febd9901a5f4ec"
-    },
-    {
-      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/sparse-unavailable.json",
-      "sha256": "adeb298dae28734e517a5dad8e549804d65a01ee0a48339e3f24b2adca4bd137",
-      "git_blob": "9090ed7ee6a56ef73b02e852addccb45a7ac795b"
-    },
-    {
-      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/uniform-50khz.bin",
-      "sha256": "4a9bb9ad537053f0233353595e91633f74f8bd91000d16eff45eb16def3a1119",
-      "git_blob": "70b0fb32bf5f6c3d045335e88848187e94560cbe"
-    },
-    {
-      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/uniform-50khz.json",
-      "sha256": "27b9ff7cc91dab372c749644edb0ab7a875c833d98b7fe0b5f876134ab038001",
-      "git_blob": "e92ceaccabda615482e2f384f06f9debeaa38899"
-    },
-    {
-      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/uniform.bin",
-      "sha256": "2872df43170778bffe2976bef68655252ed25dc443ee22785daa948e5ad65c73",
-      "git_blob": "6b322ed92525f64b62de03e10ef8093a9676c0b6"
-    },
-    {
-      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/uniform.json",
-      "sha256": "6d83a14427dd7a63f9eaad27dc1740f2fc4c756f100cc4b753d14cbdf33e8585",
-      "git_blob": "b769851cca5771ed38a4702e7d35cb0b4a199f78"
-    },
-    {
-      "path": "tests/fixtures/synthetic/generation.rs",
-      "sha256": "f63dc2bc09002f501ab47b9e9fd21ae415c1417605f6cd2993998bc6111b1658",
-      "git_blob": "b033ece59791aba3b9349744844c95c03d0d4230"
-    },
-    {
-      "path": "tests/fixtures/synthetic/upstream-foundation/README.md",
-      "sha256": "83a5a4907adf9d4a740e97a2a62b3408cf16282a341e3b6ddf7ac4ce49754efd",
-      "git_blob": "9ae6d25c07e81c7b56622101cfc5e6609c5ab9fd",
-      "upstream_copy": "tests/fixtures/synthetic/upstream-foundation/README.upstream.txt",
-      "upstream_sha256": "c5be60bef8f0f6c82d2c1ccb1d6534aac9c29b2226ea6224624e961a755ffe80"
-    },
-    {
-      "path": "tests/fixtures/synthetic/upstream-foundation/manifest.json",
-      "sha256": "43a6ac68e94a5c786916d7c46538852804936628887ad14943ff410a9c9af528",
-      "git_blob": "82eb41e959432ac0934e6cfc260afeae3fa13f77"
-    },
-    {
-      "path": "tests/fixtures/synthetic/upstream-foundation/pre-eq-a-current.bin",
-      "sha256": "dc1fc18de2fe28e2632c04e4bccf4341b8e6049b96480b2bac4a9983712dab24",
-      "git_blob": "5bf58b6a31c3af01dca2de949b295fbe622bec34"
-    },
-    {
-      "path": "tests/fixtures/synthetic/upstream-foundation/pre-eq-b-current.bin",
-      "sha256": "1e319a9893c612c244abb15cbb81a3ad553e0e40e3d27544b1ce2d9564fe47e2",
-      "git_blob": "1718fa978305cabf74673fb0c64c62a47ae55777"
-    },
-    {
-      "path": "tests/fixtures/synthetic/upstream-foundation/pre-eq-b-last-update.bin",
-      "sha256": "48ff12c9015f501be1e752592bcaa2c6d0817b7a9ecc266779a99f7aa12e2da7",
-      "git_blob": "6a27ca3f9e71fa5d57ecc2660fb08005bf55bd9b"
-    },
-    {
-      "path": "tests/fixtures/synthetic/upstream-foundation/rxmer-baseline.bin",
-      "sha256": "cb8c740e2a71691c7c70d9705ce17c04bdde6c06d8523ae1f84fca3ab9c795be",
-      "git_blob": "3e21052e38ec8ed453f53c3a9383aedf479d37d3"
-    },
-    {
-      "path": "tests/fixtures/synthetic/upstream-iuc/README.md",
-      "sha256": "8b7ef60bb82cf28a6933fe2aae3545413336147b641889a15c3f41133e52c0c3",
-      "git_blob": "a89ff1ccac4a7a182c2647f7666dc69a6a512ddf",
-      "upstream_copy": "tests/fixtures/synthetic/upstream-iuc/README.upstream.txt",
-      "upstream_sha256": "1a3e6802fb51088355fbe01fb1e6860d278dc0ad3bd95ee5ccd387776b2ffd37"
-    },
-    {
-      "path": "tests/fixtures/synthetic/upstream-iuc/manifest.json",
-      "sha256": "5278d7bc1c0c6c5a7a5e148aa694de3a0072b060fd20a77365d041d4ce6123ab",
-      "git_blob": "bf594bf0602d61a602b910bcc20373ea6335ac9c"
-    },
-    {
-      "path": "tests/fixtures/synthetic/upstream-iuc/setup.json",
-      "sha256": "721825b926dcfc35f58c5090f96991fc0e0c279839b3e4439fd52d4b04d79afa",
-      "git_blob": "f50dd868e0d18cf09460e0a9184bd548b9365e99"
-    }
-  ],
-  "excluded_scope": "Unreferenced viewer demos, Python test references and unrelated fixtures are omitted. The original fixture crate retains its nine required licensed MAC-sanitized captures."
-}
 ```
 
 ## Text 4455bf75a9115410
@@ -6334,63 +5164,6 @@ by James Random Hacker.
 signature of Ty Coon, 1 April 1990
 Ty Coon, President of Vice
 That's all there is to it!
-```
-
-## Text 585265f0c3096422
-
-```text
-MERLIN Simulation Workbench
-
-GPL-3.0-only Qt application. See LICENSE in this directory.
-
-The Qt bootstrap/build patterns, Theme.qml palette subset, ThemePalette.qml,
-and branding.h icon wrapper are adapted from RAVEN:
-https://github.com/PyPNMApps/raven
-Reference checkout HEAD: 5fbd5561f3e06b73486546b5ffa520279080a5eb.
-Source was the local working tree; file hashes and adaptations are recorded in
-docs/development/features/visual-workspace/design.md, not assumed to match HEAD.
-Copyright 2026 RAVEN contributors.
-Copyright 2026 MERLIN contributors for local adaptations and workbench components.
-
-The build/run helper is adapted from the reference's Apache-2.0 development
-script. It remains Apache-2.0, separate from the GPL application.
-Qt and CXX-Qt dependencies retain their own licenses. This development shell
-is not a redistributable Qt SDK bundle or an installed release package.
-
-The measurement adapter uses RAVEN's Apache-2.0 Rust codec, pnm 0.8.8.
-MERLIN includes the codec under third-party/raven/pnm at revision
-efb533c429d653f8aaca830b3f5c392eedba0224. Its component license guide,
-NOTICE, and per-file provenance accompany the source in that directory.
-The sanitized modulation-profile demo is derived from PyPNM fixtures; see
-examples/measurements/downstream/single-channel/provenance.json and the applicable LICENSE/NOTICE files beside it.
-PyPNM - Proactive Network Maintenance Toolkit
-
-The shared measurement tree and Canvas patterns are adapted from
-apps/qt/qml/RxMerCollectionTree.qml and RxMerBitLoadingChart.qml in the same
-pinned viewer revision. Their GPL copyright notices remain in the adapted files.
-The same Apache-2.0 pnm dependency decodes RxMER and channel-response files.
-No network services, Python processing or viewer runtime is used.
-
-The modulation-profile viewer adapts ModulationControls.qml, MeasurementToggle.qml,
-ProfileBandwidth.qml and MeasurementChart.qml from apps/qt/qml in the same
-pinned reference revision. GPL copyrights are preserved. MERLIN supplies its
-own bounded adapter and uses shared Rust Shannon math on validated profiles.
-
-The Ubuntu automatic updater adapts the staging, hash verification and privilege
-boundaries of RAVEN apps/viewer/src/updates/ubuntu/{download,install}.rs
-(GPL-3.0-only), inspected from the local reference tree on 2026-11-11.
-Copyright 2026 RAVEN contributors.
-The Update chip visually follows OSCAR-UI UpgradeChip.java (Apache-2.0);
-MERLIN implements the QML presentation independently.
-
-The capture-preview transport adapts RxMerPlaybackControls.qml from the local
-RAVEN Qt working tree, inspected read-only on 2026-11-11. GPL-3.0-only
-notices remain in the shared RxmerFrameControls.qml and the downstream
-MeasurementPlaybackControls.qml wrapper. Source SHA-256 and adaptation
-are recorded in docs/development/features/rxmer-selection/design.md.
-
-The desktop distribution includes the consolidated source inventory in
-notices/THIRD_PARTY_NOTICES.md beside the product-specific Cargo and Qt notices.
 ```
 
 ## Text 5b698ca13897be3a
@@ -10034,6 +8807,63 @@ distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
+```
+
+## Text ab806431b59c0c15
+
+```text
+MERLIN Simulation Workbench
+
+GPL-3.0-only Qt application. See LICENSE in this directory.
+
+The Qt bootstrap/build patterns, Theme.qml palette subset, ThemePalette.qml,
+and branding.h icon wrapper are adapted from RAVEN:
+https://github.com/PyPNMApps/raven
+Reference checkout HEAD: 5fbd5561f3e06b73486546b5ffa520279080a5eb.
+Source was the local working tree; file hashes and adaptations are recorded in
+docs/development/features/visual-workspace/design.md, not assumed to match HEAD.
+Copyright 2026 RAVEN contributors.
+Copyright 2026 MERLIN contributors for local adaptations and workbench components.
+
+The build/run helper is adapted from the reference's Apache-2.0 development
+script. It remains Apache-2.0, separate from the GPL application.
+Qt and CXX-Qt dependencies retain their own licenses. This development shell
+is not a redistributable Qt SDK bundle or an installed release package.
+
+The measurement adapter uses RAVEN's Apache-2.0 Rust codec, pnm 1.0.0.
+MERLIN includes the codec under third-party/raven/pnm at revision
+467eb07405204f45a10c250162337ad592cdaca0. Its component license guide,
+NOTICE, and per-file provenance accompany the source in that directory.
+The sanitized modulation-profile demo is derived from PyPNM fixtures; see
+examples/measurements/downstream/single-channel/provenance.json and the applicable LICENSE/NOTICE files beside it.
+PyPNM - Proactive Network Maintenance Toolkit
+
+The shared measurement tree and Canvas patterns are adapted from
+apps/qt/qml/RxMerCollectionTree.qml and RxMerBitLoadingChart.qml in the same
+pinned viewer revision. Their GPL copyright notices remain in the adapted files.
+The same Apache-2.0 pnm dependency decodes RxMER and channel-response files.
+No network services, Python processing or viewer runtime is used.
+
+The modulation-profile viewer adapts ModulationControls.qml, MeasurementToggle.qml,
+ProfileBandwidth.qml and MeasurementChart.qml from apps/qt/qml in the same
+pinned reference revision. GPL copyrights are preserved. MERLIN supplies its
+own bounded adapter and uses shared Rust Shannon math on validated profiles.
+
+The Ubuntu automatic updater adapts the staging, hash verification and privilege
+boundaries of RAVEN apps/viewer/src/updates/ubuntu/{download,install}.rs
+(GPL-3.0-only), inspected from the local reference tree on 2026-11-11.
+Copyright 2026 RAVEN contributors.
+The Update chip visually follows OSCAR-UI UpgradeChip.java (Apache-2.0);
+MERLIN implements the QML presentation independently.
+
+The capture-preview transport adapts RxMerPlaybackControls.qml from the local
+RAVEN Qt working tree, inspected read-only on 2026-11-11. GPL-3.0-only
+notices remain in the shared RxmerFrameControls.qml and the downstream
+MeasurementPlaybackControls.qml wrapper. Source SHA-256 and adaptation
+are recorded in docs/development/features/rxmer-selection/design.md.
+
+The desktop distribution includes the consolidated source inventory in
+notices/THIRD_PARTY_NOTICES.md beside the product-specific Cargo and Qt notices.
 ```
 
 ## Text ad4fcfaf8d5b12b9
@@ -13782,6 +12612,1173 @@ may consider it more useful to permit linking proprietary applications with
 the library.  If this is what you want to do, use the GNU Lesser General
 Public License instead of this License.  But first, please read
 <https://www.gnu.org/philosophy/why-not-lgpl.html>.
+```
+
+## Text e6ebe0ab20bcfca8
+
+```text
+{
+  "upstream_project": "RAVEN",
+  "import_date": "2026-12-20",
+  "copyright": "RAVEN contributors. PyPNM resources and fixtures retain Maurice Garcia\u2019s copyright and acknowledgments.",
+  "purpose": "Typed PNM measurement decoding and reconstruction plus shared QAM decisions.",
+  "compatibility": "Rust 1.100.1, pnm 1.0.0, serde_json 1.0.157, local path only.",
+  "update_procedure": "See the component README section Updating the codec.",
+  "repository": "https://github.com/PyPNMApps/raven",
+  "revision": "467eb07405204f45a10c250162337ad592cdaca0",
+  "package": "pnm",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "local_files": [
+    "Cargo.toml",
+    "Cargo.lock",
+    "README.md"
+  ],
+  "scope": "Reusable Rust core, original tests/examples, logging and MAC-sanitized licensed test fixtures. No desktop/UI implementation.",
+  "modifications": [
+    "Local independent workspace with Rust 1.100.1. Retain core, logging, fixtures and their original tests without desktop demos.",
+    "Adapt README links for the standalone layout and retain each upstream original."
+  ],
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "55ce6ed767046f80009a60119b781b55f6b148fa34ada5bf33b86076b31cda6b",
+      "git_blob": "92dcf03081ca6915b5cd83252fb290d3779500e3"
+    },
+    {
+      "path": "LICENSES/Apache-2.0.txt",
+      "sha256": "507435d71ab5dacd16fd13e968649a1940b72b67faa6381124200ec5d0162ef3",
+      "git_blob": "46c536c7bc5198fb5b5d0eb5e6e3dd21cd8d9d05"
+    },
+    {
+      "path": "NOTICE",
+      "sha256": "85957d8f58a266a9b414322e41c036f79bc2d398f73a65d8539a804c8edd4e79",
+      "git_blob": "ab2d7ac1976342a61e2c498ce54fd1bc609ed133"
+    },
+    {
+      "path": "crates/core/Cargo.toml",
+      "sha256": "bac60014b2e3eb41a934fda4e35f2d863f054212ab76677aeaddee53301711ce",
+      "git_blob": "056fd6cc9305059e41644f9b3d910822547c7f8e"
+    },
+    {
+      "path": "crates/core/build.rs",
+      "sha256": "08c2ecce3b5270c9c169776bb72518b5c8129782884b396d893d515ceadcbae2",
+      "git_blob": "c8669366549197836a64688faef03f2bedf6bf0c"
+    },
+    {
+      "path": "crates/core/build/qam_boundaries.rs",
+      "sha256": "acfc5d306e8071748256d3ccc4ac55c104a8f796a476cff579dc96b00a36b945",
+      "git_blob": "b52a02cf6f384404f4bdd7db07c848f2f0718539"
+    },
+    {
+      "path": "crates/core/examples/README.md",
+      "sha256": "d6e8b1474442dffb6fc65662ca416c19408f6567348f5f9ca49e7fcf6bf806a3",
+      "git_blob": "7546dfd2bbbfb8cef9548b38996b3421ff946353",
+      "upstream_copy": "crates/core/examples/README.upstream.txt",
+      "upstream_sha256": "a48500e56934a09eeca399dea7a9e1f62fccf1423e4de399aee251667c5310cc"
+    },
+    {
+      "path": "crates/core/examples/channel_estimate_json.rs",
+      "sha256": "5cb887feb8ba798377fb10eea1beb6f474a77acf4350d83d8bc623ad5cd4f526",
+      "git_blob": "1da004b7070734afdee24d78ed3d31555e138939"
+    },
+    {
+      "path": "crates/core/examples/cmts_rxmer.rs",
+      "sha256": "d15b59f91104f23d37e89924065f5d69ddec5f1ddd07d836bb639ad9de7a2f94",
+      "git_blob": "6363f0bfd409bb5fca46dac46dc89df7f8eb5a85"
+    },
+    {
+      "path": "crates/core/examples/cmts_rxmer_fixtures.rs",
+      "sha256": "277ed2c47f378ee4f5ee7a9aa2cb903a7ceda0396b7749dc9d27dd71a08d6471",
+      "git_blob": "b2e8b19db0cf2b3432e46908299db22ec549538b"
+    },
+    {
+      "path": "crates/core/examples/common/mod.rs",
+      "sha256": "79d5faea64882fe4ae490e4685c6bc5148e3132d0c3a5312ed412c3a2d3b0439",
+      "git_blob": "be06c5dcc2ba0bcba28b7b0609c8dc1548cde2ac"
+    },
+    {
+      "path": "crates/core/examples/constellation_json.rs",
+      "sha256": "547e045098335437f291a8ac08daf430367eae1e60bd44ee68846db2073984fb",
+      "git_blob": "7b853d87ddbdf05261b483f4855482a8c145616f"
+    },
+    {
+      "path": "crates/core/examples/fec_summary_json.rs",
+      "sha256": "2d986804587f1f20e3ffe2b60ffe28c89cd278b997e5d602e77ed8082ffc1a36",
+      "git_blob": "d420236f712d1c23faedfdaf1e2f6fed0f00a497"
+    },
+    {
+      "path": "crates/core/examples/generate_spectrum_demo.rs",
+      "sha256": "d4557540762c746c606b1df3ff85bd3d43e11e433dffb58de41b54c512e05967",
+      "git_blob": "5b5360472b545d89db1ef01b00ddf5518f9c390b"
+    },
+    {
+      "path": "crates/core/examples/histogram_json.rs",
+      "sha256": "03446aeaa4660fabd6113ba82c7ba3384106b0d30dd5b450bfb5ef10024aca02",
+      "git_blob": "73fd09c2a39e9be086a6766d37df503848312357"
+    },
+    {
+      "path": "crates/core/examples/latency_json.rs",
+      "sha256": "2b17897ba615ab99c35d2a4003aee0939d67b40411cf8ea2cbd7f89370bde1d8",
+      "git_blob": "dd4e8b901b12a74786eb580722aa8f4e1faaf0a5"
+    },
+    {
+      "path": "crates/core/examples/modulation_profile_json.rs",
+      "sha256": "c15398e3e7f97fc87e0938e7d3ce2eb237c07cd1f0387f9c2c54088c8440440e",
+      "git_blob": "51dd91e3ec8a1c944ee4960a742e264450af4e61"
+    },
+    {
+      "path": "crates/core/examples/pnm_codec.rs",
+      "sha256": "ebab31fdcd227fd3d34d11ef1090a9a3d0401eb8ebe2949aa287b15bf84f6b5d",
+      "git_blob": "3420f219c0631ea101ddb49d74532d5dff38ec24"
+    },
+    {
+      "path": "crates/core/examples/pnm_json.rs",
+      "sha256": "548ee78b126b3f437a4e2ce7024adb329247a49447ca8370ed0a0f35a2a94d15",
+      "git_blob": "955d5d75c2cf238ceb2788ebe9ee42c95c676275"
+    },
+    {
+      "path": "crates/core/examples/rxmer_json.rs",
+      "sha256": "971da2236dda37b4f6b9fdac81bd794a931c6b7340b3cb496612fdc8bc586df8",
+      "git_blob": "016b8cf965bf7fe5da348ef2caf669c63d575d65"
+    },
+    {
+      "path": "crates/core/examples/spectrum_json.rs",
+      "sha256": "eaa8c91035c21de99c4c83fa7abea495e4b3bf86d57a12144fd46ce344930498",
+      "git_blob": "3a3c4f21091a1cd85347ff3a30af20c621e137b4"
+    },
+    {
+      "path": "crates/core/examples/symbol_capture_header_json.rs",
+      "sha256": "446f0c0843dbbc55c2a4edacce24a2c3ff1f342df1f8fa5ea07e07b30bfb77c4",
+      "git_blob": "6a03754b6a0d50d6f0bd95cdfc67360728abcf7c"
+    },
+    {
+      "path": "crates/core/examples/upstream_pre_eq_json.rs",
+      "sha256": "b26c16caa40d1e8c14526419068c22049de75363020f34eea6e803861a0c834d",
+      "git_blob": "55bbebe65c7e3e86cb3efce9a3bdab7ad421f063"
+    },
+    {
+      "path": "crates/core/examples/upstream_pre_eq_last_json.rs",
+      "sha256": "c620e6c3925e1a055a62957d018bc13e85c1141f178f53e6d2e5a4ad6488f491",
+      "git_blob": "d9e56d60ea6eefed0db0cc13d069584ae881bb4e"
+    },
+    {
+      "path": "crates/core/resources/qam-table/1024QAM_table.txt",
+      "sha256": "5fa129396987afce51a3aac5b4a2851cf1637894fa0d8013a7af00bb7133151d",
+      "git_blob": "6471021676b4f17b37e01de7a6bbdda9aa5bcd7d"
+    },
+    {
+      "path": "crates/core/resources/qam-table/128QAM_table.txt",
+      "sha256": "47f1b644d7e1df00d181c5b74f1469a38bcd748922275e6f03d7066d17f72f67",
+      "git_blob": "a0cee508b3e706aba59a2e080d5df9a3076dc4a1"
+    },
+    {
+      "path": "crates/core/resources/qam-table/16384QAM_table.txt",
+      "sha256": "2b372b248a3dc7eded7a5c4ca79d4f85c8620f2ec135920467ca70a4d682e7d0",
+      "git_blob": "e668ce9c452ce0e5bb27a231c61f5d5cd6325199"
+    },
+    {
+      "path": "crates/core/resources/qam-table/16QAM_table.txt",
+      "sha256": "dd6d4a320418ffada704fa7f76192c30ff400427fefe16acb49d16c9dcbd6306",
+      "git_blob": "d4a56c163fdf443b394f7f608509b04efd66d28c"
+    },
+    {
+      "path": "crates/core/resources/qam-table/2048QAM_table.txt",
+      "sha256": "99aa9567c09677f73a27324a1062b984aef89f7f1d06b5cf443c21497942511a",
+      "git_blob": "6e5eaa78afc1d7269585f55bdc4a1ce2fcf61609"
+    },
+    {
+      "path": "crates/core/resources/qam-table/256QAM_table.txt",
+      "sha256": "6572a2c4d0c889ba21c90f7892fe564f6dd0212523867c4a6061b7565811a7ee",
+      "git_blob": "2e9c9aef72a7a18841214a4bb0ec6f980e753a53"
+    },
+    {
+      "path": "crates/core/resources/qam-table/2QAM_table.txt",
+      "sha256": "9edb585543fb9e9b6a2b5c3d7f29b6b2734798001a6ad8732cff8c9b05e8acaf",
+      "git_blob": "0b92efb1cf3c7ea8c304f120154aa2d1f46fcd6a"
+    },
+    {
+      "path": "crates/core/resources/qam-table/4096QAM_table.txt",
+      "sha256": "b875214454063be6dde49b4d6d09b87b20c8cc60c77eacdfc17115751892a6fc",
+      "git_blob": "3b7ab3d3dc15f1260ac713ae1376c9063ecbd6c8"
+    },
+    {
+      "path": "crates/core/resources/qam-table/4QAM_table.txt",
+      "sha256": "52a5f33b03c1c13d0bfc27079128792459c9720d95587ba42a74d6c257fa8280",
+      "git_blob": "271a3f53c6020a8b912965d39080417fee6220b9"
+    },
+    {
+      "path": "crates/core/resources/qam-table/512QAM_table.txt",
+      "sha256": "4f40fb442999ee1435839ba7a94ef9ce70cab4269ce8b921d9fb287317231f77",
+      "git_blob": "58682a92d5a04500e5a68cc9c04fb4673f3bf10b"
+    },
+    {
+      "path": "crates/core/resources/qam-table/64QAM_table.txt",
+      "sha256": "c79f6fedca4542ce6b87371ae541d087ea0b6011442c7f21dd64b8ec8ec5a682",
+      "git_blob": "e625c275d5d32a26b30ce022e141c33b06f86f1b"
+    },
+    {
+      "path": "crates/core/resources/qam-table/8192QAM_table.txt",
+      "sha256": "51c5fc26fd065b311a9a7daed9c4334a04665be5652511db570af7870b927ae2",
+      "git_blob": "4fd5c9949d4201fca724b31af2b77ecbbe84512d"
+    },
+    {
+      "path": "crates/core/resources/qam-table/8QAM_table.txt",
+      "sha256": "6a6a1743b91d1172a5e3ba07bfc296249c6fa287ea1c2b5608ec98e87c32aced",
+      "git_blob": "bddf1e851097bf24713c8c90b5dfb9e32293d052"
+    },
+    {
+      "path": "crates/core/resources/qam-table/ConstellationScalingFactors.txt",
+      "sha256": "b20cfd0c588d559e2c9db51bd20e4f098da502f1ac952080ae72ae18b9dce263",
+      "git_blob": "cdd98b549c7a1b3f1f98ec2bc145b543424e041c"
+    },
+    {
+      "path": "crates/core/resources/qam-table/LICENSE",
+      "sha256": "507435d71ab5dacd16fd13e968649a1940b72b67faa6381124200ec5d0162ef3",
+      "git_blob": "46c536c7bc5198fb5b5d0eb5e6e3dd21cd8d9d05"
+    },
+    {
+      "path": "crates/core/resources/qam-table/NOTICE",
+      "sha256": "067995de122a64cc41a5d561c3c79c1ba0b88f81e965506000d60d66ca3092a7",
+      "git_blob": "cbb41f71b25ad00e85aaefa43b6d7a88a10db8db"
+    },
+    {
+      "path": "crates/core/resources/qam-table/README.md",
+      "sha256": "aadcede718f6a344b3fd0401e76effed6a413a3fb4c7772daac549d8887fe008",
+      "git_blob": "53e45a95c2cb26ce50137eecf05b5b849d599741",
+      "upstream_copy": "crates/core/resources/qam-table/README.upstream.txt",
+      "upstream_sha256": "a685a16786338ddce0ad38600f3e80c530adf7f7456ca5979b050d8c9270e28e"
+    },
+    {
+      "path": "crates/core/resources/qam-table/provenance.json",
+      "sha256": "eb45a51c30c0a6d6610f6fc831e5979aa79a6e66b51291c34ce35f5990f2c332",
+      "git_blob": "b5b65fb93edd0a5ebade7d19b78d572d3e1e5435"
+    },
+    {
+      "path": "crates/core/src/common/json.rs",
+      "sha256": "6bb8156a00b3dd9fc3a95720646f12a699635e1f1e98a885f8f0f8bb1f10b620",
+      "git_blob": "ea074dc252e8daef2139609b6886f87f6f50bce6"
+    },
+    {
+      "path": "crates/core/src/common/mod.rs",
+      "sha256": "00370822734594c4d534ae150b679ebe922cf7c1dbb514751f6e8439cdd43692",
+      "git_blob": "c7d2659f46765657cc41166171461e5755b6d741"
+    },
+    {
+      "path": "crates/core/src/common/reader.rs",
+      "sha256": "0ec51f1c2f76c314b7887d27f11bdba7c7c8e01e633ed441f03a52fcb7db9dc9",
+      "git_blob": "caf7607e09065176a6b71c8584876fda5c0d4a56"
+    },
+    {
+      "path": "crates/core/src/common/signal_processing/bit_loading/mod.rs",
+      "sha256": "70b93369824fe7040488d8030b665d189d2760d06fa8f07ea46b0bcb4d4be686",
+      "git_blob": "3de2ba610dc3064b937af61138a72ee3ab600c2b"
+    },
+    {
+      "path": "crates/core/src/common/signal_processing/channel_response.rs",
+      "sha256": "c507b37958f50ed47d706744b66f3ef30d4c4bd54f4b5371c6c74d135af1d05a",
+      "git_blob": "93f69d472e3d282287fce5fddd0aba76bc70c848"
+    },
+    {
+      "path": "crates/core/src/common/signal_processing/decision_boundary.rs",
+      "sha256": "b6154cc0b0a1ab99d46c4b8dd19cab79fafec0a35883458ed3e51d0337a1c69f",
+      "git_blob": "c264c22433e0a384d2571b3fc7c4694a1a1affda"
+    },
+    {
+      "path": "crates/core/src/common/signal_processing/mod.rs",
+      "sha256": "11e8364646761d98d46cf3de9b1c286814bbced0cce1cf2f9fdf2550b06a0758",
+      "git_blob": "5af9ca96c98ef1711808417ef40038f5dc1715e0"
+    },
+    {
+      "path": "crates/core/src/common/signal_processing/moving_average.rs",
+      "sha256": "d189aa227f4cd015d1c70fa0f2dae4f40d4e70792808341bf506255ed30d6abb",
+      "git_blob": "af9794df780afcca31cf9c371813bc567cbaf50c"
+    },
+    {
+      "path": "crates/core/src/common/signal_processing/ofdm.rs",
+      "sha256": "9ce6cbb518f498cd4027f3709aafba4ae051f3e0d5dc2c07691c94d0bef8c653",
+      "git_blob": "4af660135359404a04ed7982e08397c6d65a2a0b"
+    },
+    {
+      "path": "crates/core/src/common/signal_processing/pre_equalization/mod.rs",
+      "sha256": "c22f98b9fc08021d8fdbe2d77a15a879e7834f91c914dbfd6491ab5260daa510",
+      "git_blob": "ba1914c494f710a24b37599244950a3f068d10e4"
+    },
+    {
+      "path": "crates/core/src/common/signal_processing/qam.rs",
+      "sha256": "28a3ec444651d144750770dee789861930b889317c36b645f684916e830df20f",
+      "git_blob": "bbafb25e9355579e414818d2e963801dcd75efb4"
+    },
+    {
+      "path": "crates/core/src/common/signal_processing/shannon.rs",
+      "sha256": "3eceab518a1449a4cc02e90cc9095bcc87732d67111caa5ff8483fa5582b136a",
+      "git_blob": "7f44b11c1881d35d9f18b709e77020304a5e18b9"
+    },
+    {
+      "path": "crates/core/src/common/signal_processing/spectrum.rs",
+      "sha256": "6688e141b076a3f979b98edb3716ab3c63a9013633f6c3e872509d18e6eebaf9",
+      "git_blob": "7581da809c137328cf0e8dd794ec30bdeaf0d96b"
+    },
+    {
+      "path": "crates/core/src/common/signal_processing/spectrum_power.rs",
+      "sha256": "a5a55cd853c292c521f54e56e271e975b714b7456cf75b99c9adad4b9f8ba4ff",
+      "git_blob": "d390d1b820a1d8773590b7055684790b81884d59"
+    },
+    {
+      "path": "crates/core/src/diagnostic.rs",
+      "sha256": "245c630278cf1f7ab8ce93e11e79086e190adf8753875741bbcb439cac9a7b8a",
+      "git_blob": "c7896c98604f6962575e4ace17dd1c3453a19644"
+    },
+    {
+      "path": "crates/core/src/lib.rs",
+      "sha256": "6f3dbf95dbfa5e02dde29824812e5d434332f70fa2a233d00e2fe93d959c19de",
+      "git_blob": "1a961b6ad62253ce953e7c56199b1575dad63d4f"
+    },
+    {
+      "path": "crates/core/src/pnm/analysis/channel_estimation/mod.rs",
+      "sha256": "3edb2e984343569aadea62839d474940db1e53d2eae76cf1074b24b2e13c3072",
+      "git_blob": "df3b2453ef2111a85e628958566c47914a225ec7"
+    },
+    {
+      "path": "crates/core/src/pnm/analysis/cmts_upstream_rxmer.rs",
+      "sha256": "3a5018953ce0ae02843734dcf5fb7e7cdbfaadb2beb0ffec3d0707791571ce1c",
+      "git_blob": "1f49404ed583f5b2b890d63ab744e5ffd555a8c6"
+    },
+    {
+      "path": "crates/core/src/pnm/analysis/common/mod.rs",
+      "sha256": "5cb0e1410bf1aab8b5373f7ee448f1e163d6db4d36338ac714531f5d23bfd810",
+      "git_blob": "cb5e76edc1e7595c69da774b630706911809ed96"
+    },
+    {
+      "path": "crates/core/src/pnm/analysis/common/rxmer.rs",
+      "sha256": "7e09b58603aa17f1ada0c2c65c1e8fb39c75b5a951973b3d0166bc91c81de492",
+      "git_blob": "6fb6834e9c98884453d71255cda34248a85dc4f5"
+    },
+    {
+      "path": "crates/core/src/pnm/analysis/common/spectrum/mod.rs",
+      "sha256": "b82bd6ce580ea4e2d0238f2b61832a596b25bdc876a7b9e210d79a8fa8ccd44e",
+      "git_blob": "b64c2571324a880dd617071e1cde9a9478face05"
+    },
+    {
+      "path": "crates/core/src/pnm/analysis/constellation.rs",
+      "sha256": "4138f9ef5474d6acc38422dd1b3af63b1ceaf9dca60a6ccdbb8a9efc10751c4e",
+      "git_blob": "c69635423501bfa161a16c8f2eedc8e44e1877ba"
+    },
+    {
+      "path": "crates/core/src/pnm/analysis/constellation/mer.rs",
+      "sha256": "9f1a2048fae237fecea8446d4471ff58a1d1f0ce06ca81fba005c2708968885b",
+      "git_blob": "291f8176116c30c126617650baae53a4c77c0227"
+    },
+    {
+      "path": "crates/core/src/pnm/analysis/downstream/channel_estimation/mod.rs",
+      "sha256": "083fb197a03ad84830cf00d047d07750b094dd3edb2764f4b47469161e72a690",
+      "git_blob": "dfaf11b925bb7ddde139dfaf511827bcf6a83120"
+    },
+    {
+      "path": "crates/core/src/pnm/analysis/downstream/constellation/mer.rs",
+      "sha256": "51488890a26131976b989bcf3476bab8801f6ad41a45f500ecc4d2906ad1f9a3",
+      "git_blob": "b5eeed39cc0dc0eb9f3ed632db1888d99f577550"
+    },
+    {
+      "path": "crates/core/src/pnm/analysis/downstream/constellation/mod.rs",
+      "sha256": "8f0c64979fac80a163e55d3db14bc082e2cf3b076123e228fc7bcc37aeeea67f",
+      "git_blob": "3dc223360159a61782f2126a7a90950b352c2aa3"
+    },
+    {
+      "path": "crates/core/src/pnm/analysis/downstream/mod.rs",
+      "sha256": "91315ddd291ec190c7d2aa4bbcb792584f7779dc137426d2b97714bf2530a1dc",
+      "git_blob": "bea071ed548476f482b5d26922b82c3d2b0763cc"
+    },
+    {
+      "path": "crates/core/src/pnm/analysis/downstream/modulation_profile.rs",
+      "sha256": "5b770f9ab2b2d1b82ad891eedd620cd4ec2cd3ce604392862f391d11a664a24f",
+      "git_blob": "8b691df45cf4875e24c762fe0bfb0faca2a16fa3"
+    },
+    {
+      "path": "crates/core/src/pnm/analysis/downstream/rxmer/aggregate.rs",
+      "sha256": "da658d131aea1a2a4b7ab388515e8524835d4c79e1b068bf1def106fabd512a4",
+      "git_blob": "f269ef6681fc807f24a78ac0dccb33d5724f381a"
+    },
+    {
+      "path": "crates/core/src/pnm/analysis/downstream/rxmer/mod.rs",
+      "sha256": "e9626dbb83bb80fa28e3f6351beb13bb6d90e9388810749b87578d3893f63a62",
+      "git_blob": "23616bf6011fa815482c544b91b1ee5f545fdb8c"
+    },
+    {
+      "path": "crates/core/src/pnm/analysis/mod.rs",
+      "sha256": "e992779c2c1e98fe0e3860ad36b6dbcdcb0b0b6f1a0f5641876481327065aaff",
+      "git_blob": "83b9be5c1e5c026cc08a21871712497cba76868e"
+    },
+    {
+      "path": "crates/core/src/pnm/analysis/modulation_profile.rs",
+      "sha256": "079012e186946e30fa5f77c8c1890db9d90e2aedfb5fd15a74d62ad9c7e52a22",
+      "git_blob": "b55c90875a71f7887234933587cf3bd4ea5ae5c6"
+    },
+    {
+      "path": "crates/core/src/pnm/analysis/rxmer/aggregate.rs",
+      "sha256": "c7009c4078c49ae4791f8c1241c165c41f726c2ca2380b566cc81aafcae6941a",
+      "git_blob": "8533751a2834ce1390ac5bd1536181cac9f14843"
+    },
+    {
+      "path": "crates/core/src/pnm/analysis/rxmer/mod.rs",
+      "sha256": "e7d90abf8aad7ba8536dc6b08c63633f208572405dd380510f6a050e5c80167a",
+      "git_blob": "52babfc23b98cb8b8a829a1d22918fcfeaab715d"
+    },
+    {
+      "path": "crates/core/src/pnm/analysis/spectrum/mod.rs",
+      "sha256": "c72d5ece2a415b98ca8faa6edfcfb2b2cdd5e7f0c78320665ba1873fa8a02b0a",
+      "git_blob": "12694152c992d2d9798bb330b3a3f5dd1f198fbc"
+    },
+    {
+      "path": "crates/core/src/pnm/analysis/upstream/mod.rs",
+      "sha256": "ebc531b96d19e31689be5d4efa6d6df4b4ca15a1603676381b3520db941e453a",
+      "git_blob": "994f6b19d698073f5bce5c3a1592f18f29e91a23"
+    },
+    {
+      "path": "crates/core/src/pnm/analysis/upstream/pre_equalization/comparison.rs",
+      "sha256": "cb755253a6d20348471ec224a097778a8253889442fa9a351e7f39e0f5aad3d1",
+      "git_blob": "9d414f665e71d65e93297529a7ec3bb79e7917d4"
+    },
+    {
+      "path": "crates/core/src/pnm/analysis/upstream/pre_equalization/mod.rs",
+      "sha256": "433b81558c99a7c35c60fb2e9e13b14a019a01f4425fb6951ed916bcbc571498",
+      "git_blob": "77d8a1ea358d7edb201b89699d7b2fa5f59fabf3"
+    },
+    {
+      "path": "crates/core/src/pnm/analysis/upstream/rxmer/aggregate.rs",
+      "sha256": "601a4fda3d4c2ef5b1b964c4c3487ae0e710f48547b94b44facef9035437e759",
+      "git_blob": "a6dc305fc7ada99655154cb60da6ec97fdef531f"
+    },
+    {
+      "path": "crates/core/src/pnm/analysis/upstream/rxmer/mod.rs",
+      "sha256": "f178aa710f51db029908078bd506ffe15e469ef186a8d3ca85d5d3a04a356e22",
+      "git_blob": "b739eae676b47e5f4d0e01691f78ef00b2df20a8"
+    },
+    {
+      "path": "crates/core/src/pnm/analysis/upstream_pre_equalization.rs",
+      "sha256": "8e3728fada03c425f4ab98b797dca1c78f8f8df09bb7a2a28353383ddcdb6a99",
+      "git_blob": "0fbd6922dd9b2f43c5375c9afcf9a82353b15747"
+    },
+    {
+      "path": "crates/core/src/pnm/analysis/upstream_pre_equalization/comparison.rs",
+      "sha256": "50e7b0174a3686f53b1d8fe2b077da1a1dd6c18bda16f1f168ace2b74243bc03",
+      "git_blob": "8c31eea9b4ef9f7480c014dc54980f3d23575835"
+    },
+    {
+      "path": "crates/core/src/pnm/codec/mod.rs",
+      "sha256": "0c1d4b0d62df8212ccf4f7a83136d36b17aeec3892f2054492dd5476cff2872f",
+      "git_blob": "d0cba53d8e3fd37a77194fe0c73636723ad3fd77"
+    },
+    {
+      "path": "crates/core/src/pnm/codec/model.rs",
+      "sha256": "3830bbca9f17554bcdf1651c25a8c23345fa95c0afb4b25c25385f7785e565a5",
+      "git_blob": "d961ce89db4dbf1af28e83b00a54d30372288983"
+    },
+    {
+      "path": "crates/core/src/pnm/codec/projection.rs",
+      "sha256": "1e0575acc5bd29a8c4ff9cbba6ac6b8e1a8ebbfb90b2f323c0336c1f50e48d70",
+      "git_blob": "06d054abef87fb2cb21b8bc0630f9544d31e6a51"
+    },
+    {
+      "path": "crates/core/src/pnm/codec/writer.rs",
+      "sha256": "ff96025ac47813a700fdbca3df78ee156ca3478a7ba93349fa5892fec4af3189",
+      "git_blob": "cd10c9ababcfa5f20f7b86c461def2cffef0485c"
+    },
+    {
+      "path": "crates/core/src/pnm/data_type/mac.rs",
+      "sha256": "58de902d6362313c4b60c99fdf51b732c1527e35641d4b2e004b9c4c4cd3918d",
+      "git_blob": "dea902f3930c593036a199086433bce5f1ca3f14"
+    },
+    {
+      "path": "crates/core/src/pnm/data_type/mod.rs",
+      "sha256": "a23d683e4bd21b61ba7e0b42c91b08988fb4af1e9bc006fddc8fb788e34ed2df",
+      "git_blob": "2e50626e71cbe8ceb990c103b738fe4d6996862c"
+    },
+    {
+      "path": "crates/core/src/pnm/data_type/modulation.rs",
+      "sha256": "867c8b129c2a221890f691aefeb76b69667b37c95f44fe32c47139241e64eabd",
+      "git_blob": "19bbafd025ba8e908d0f8b2dd037d1a6b0912b25"
+    },
+    {
+      "path": "crates/core/src/pnm/data_type/units.rs",
+      "sha256": "3eb57ad1e2ba58ec6597a7111d5444e800b7df34521abe7479fffe1d409caf39",
+      "git_blob": "7892016374693a7ae9cf154be18fce8f4b45d54b"
+    },
+    {
+      "path": "crates/core/src/pnm/lib/fixed_point_decoder.rs",
+      "sha256": "b631a2b7aba3eea32a6218a0961d2c42c3d127f195b864d934f3b4e61ae6df52",
+      "git_blob": "7497d64f619e60e5efab376d7d97bba1fa9b4b2f"
+    },
+    {
+      "path": "crates/core/src/pnm/lib/mod.rs",
+      "sha256": "cc3e5520491689d5c5fa4f01daca9b1e0274b3dc6267a88b1ba58df02467676f",
+      "git_blob": "43da48b34b22af59728e65afedb53b4d2572dfc4"
+    },
+    {
+      "path": "crates/core/src/pnm/mod.rs",
+      "sha256": "7fb02cd8025b74b9e56175c212d991d858d267f3cb68c42a7a8ebafd28a75283",
+      "git_blob": "834e127e27c5969c767bc7af65ac0dc362081ea3"
+    },
+    {
+      "path": "crates/core/src/pnm/parser/cm_ds_const_disp_meas.rs",
+      "sha256": "9eb739a9736e6bfee2e9f43ba5a33b472ea7b2791e6c6fb70dbb2c3970ff97fe",
+      "git_blob": "de0dee0ed43ee2986212622c24e9fc5e4cf1a78d"
+    },
+    {
+      "path": "crates/core/src/pnm/parser/cm_ds_hist.rs",
+      "sha256": "1643324f3476b2430fed0f564cf48afc8e6bff39a3fb721c844cb987a12acd4c",
+      "git_blob": "0c1cb10f27262685ebd857f4611217f213291a31"
+    },
+    {
+      "path": "crates/core/src/pnm/parser/cm_ds_ofdm_chan_estimate_coef.rs",
+      "sha256": "8b07d980917d5bdcbadb25a3e2e6be1ec0a320b85e79dd1cf95599d2cf289b83",
+      "git_blob": "645f465e31bad42d824ed6807abaaa7f91975e3f"
+    },
+    {
+      "path": "crates/core/src/pnm/parser/cm_ds_ofdm_fec_summary.rs",
+      "sha256": "f13bad19dd97037afb9970f03e5c7589d6cc3bb06bd3a3264354fe6370584cdc",
+      "git_blob": "23273a9604b9096d03533c7ccd6c2f8dca91ce63"
+    },
+    {
+      "path": "crates/core/src/pnm/parser/cm_ds_ofdm_modulation_profile.rs",
+      "sha256": "049b05b83a836b99f721f2c0e7d89c5013d269e04a1fa0e37b06a2ee3d790fca",
+      "git_blob": "f9d0299c2daac46adeefcd123a96785f9cd6668f"
+    },
+    {
+      "path": "crates/core/src/pnm/parser/cm_ds_ofdm_rx_mer.rs",
+      "sha256": "7235a5bc947af4b439a0959576af9bb73635d0efa6143cd5737a708acc93bd31",
+      "git_blob": "7c0b127cfc78d078acb74de2873b9bb3998dafa3"
+    },
+    {
+      "path": "crates/core/src/pnm/parser/cm_latency_rpt.rs",
+      "sha256": "1a8019f0b987fdd5cbf2bebcd69d8914c15ca0bdfcc3f54b8148ff10b98de57a",
+      "git_blob": "ae710771b9dbd6a2738a864678a78689868ea707"
+    },
+    {
+      "path": "crates/core/src/pnm/parser/cm_spectrum_analysis.rs",
+      "sha256": "ad4ba7b247d12966b583d522df982ffe25ad1ac085ebfb6ad8ad1015e96a1803",
+      "git_blob": "c49ba22397265a3214c253961aad7353a0a687f4"
+    },
+    {
+      "path": "crates/core/src/pnm/parser/cm_symbol_capture.rs",
+      "sha256": "25114bca70fde7bf0891d0fe265c8086ebdd41a3c7458a21b0428525e9237489",
+      "git_blob": "6e3c6f67d70544d5fe776c43fc23cdada6d07b56"
+    },
+    {
+      "path": "crates/core/src/pnm/parser/cm_us_ofdma_pre_eq.rs",
+      "sha256": "ecd56986a0e632649c7229ab614cd58414c4b6889524cfcbb6fba4ff42855cd0",
+      "git_blob": "f13f93c89d0307290e7ad7d8d160832caf4a622c"
+    },
+    {
+      "path": "crates/core/src/pnm/parser/cmts_us_ofdma_rxmer.rs",
+      "sha256": "2c1badbf7aaa74bcb7db2c1bceff6b073e9f5dfc60b836d7461de31af3b67453",
+      "git_blob": "cef1e8adf56ff4e04188a2735b297e3e02aee3c4"
+    },
+    {
+      "path": "crates/core/src/pnm/parser/measurement_identity.rs",
+      "sha256": "de304a569842e9e5572901dc164410c7aed1666dc64e02dc1fa22aef60c99401",
+      "git_blob": "d61c83d69d73528ac12a56905d267a94ebda512a"
+    },
+    {
+      "path": "crates/core/src/pnm/parser/mod.rs",
+      "sha256": "dce016bd98d21468a6f2ddf9be57855e68c916fb20f7fbde0d1b3216495cd668",
+      "git_blob": "bf76cdb1d30fd40e32cbeaa625451afb2d6b86ec"
+    },
+    {
+      "path": "crates/core/src/pnm/parser/model/mod.rs",
+      "sha256": "9ee9efa7891b6e29d6a8c9cc7083307d0da8c3a22073e3801521f9547ce2562f",
+      "git_blob": "f3198b67698d0a797036b0c2ca12345157ec977d"
+    },
+    {
+      "path": "crates/core/src/pnm/parser/model/pnm_header.rs",
+      "sha256": "af9d94ca56ac07317373569225e354e105d273bde5160695f3888fed283f16f7",
+      "git_blob": "3020c686d61c00c143a9376f54d1eb54dde530e0"
+    },
+    {
+      "path": "crates/core/src/pnm/parser/parse_limits.rs",
+      "sha256": "d7dd746c2dc026606014b82a06ebdb75563c34a9c2d21260de8e2006c2ef2ce9",
+      "git_blob": "515043e9f34d880e69a1e73714da19d749fb12e9"
+    },
+    {
+      "path": "crates/core/src/pnm/parser/pnm_file.rs",
+      "sha256": "c46a3f088352b56703ff5647ced5140f57d12c00cc421bec3fa2909d28c4b994",
+      "git_blob": "9e1fe610b0d0cf4ecf9449dfe3f667b8e0091856"
+    },
+    {
+      "path": "crates/core/src/pnm/parser/pnm_file_type.rs",
+      "sha256": "fa606421858e4676f685ec04d68420995d61259ad9a27a19b2a7458dfca16b0f",
+      "git_blob": "ba7c912cc81de88a4a2a88482529ee2a3990b7cf"
+    },
+    {
+      "path": "crates/core/src/pnm/parser/pnm_header.rs",
+      "sha256": "ff2a98a6236c6eb0fc152319fbe6050cac5c0d39021dd462515db28983d2f4c9",
+      "git_blob": "3828edfeacea3179cc16393239fa4e4398f1e341"
+    },
+    {
+      "path": "crates/core/src/pnm/parser/support/mod.rs",
+      "sha256": "708c9e3bb45b3cd6797e999de92827b7ce7faed8e6cc9e1e03d41cfd5c4b573c",
+      "git_blob": "64713b5307d5d993742c2b0953089d98c1eeec5e"
+    },
+    {
+      "path": "crates/core/src/pnm/parser/support/payload.rs",
+      "sha256": "b0239b37bee1be2329e455af0cf048bddd030a9bc19b7950a5eca22d0717da8d",
+      "git_blob": "0ce57f669607f1ab0a2413bac36345ef946dd9b5"
+    },
+    {
+      "path": "crates/core/src/pnm/parser/support/serialization.rs",
+      "sha256": "fe6758bc64bc63acec0ac22098ddabd07451babc26701062402fde257ebfcf93",
+      "git_blob": "b072477f6a415ddae3046e82d6d039a3aad5bd42"
+    },
+    {
+      "path": "crates/core/src/pnm/parser/support/values.rs",
+      "sha256": "578751c9c6f7aca9c5c5f87344dbdc0c153118afa398f10085db5237f4e70405",
+      "git_blob": "db34e4c2a063e57dfdb29816f17769f35240b5fa"
+    },
+    {
+      "path": "crates/core/tests/common/mod.rs",
+      "sha256": "9c6739bb38573c4485847030f323a87a6769d56b6b58e006e162d113d03347e4",
+      "git_blob": "74f815b9b4db1869fc9c29e07be6b9e7aef909e2"
+    },
+    {
+      "path": "crates/core/tests/measurement_identity.rs",
+      "sha256": "f05037db360e63a1ed897cb0f6ea6ab441ee35e50ca1b633da9510f020e0c8fb",
+      "git_blob": "7168631ea85a7c03a08240d896e14005d57d459e"
+    },
+    {
+      "path": "crates/core/tests/test_analysis_ownership.rs",
+      "sha256": "f071f61c116278ceb54e36ab641a3bd3852f9438d4c40961f1932505b0f2f4f4",
+      "git_blob": "79ec8cf10806cfd416ee69c3e2cee1f924345dc2"
+    },
+    {
+      "path": "crates/core/tests/test_bit_loading.rs",
+      "sha256": "a9d46a63eb332213692b92c1fae51392063f7f65bd73ffc4ee3cba5879816ff4",
+      "git_blob": "07da645c30434f8d5821d8bb9693405d09a01153"
+    },
+    {
+      "path": "crates/core/tests/test_channel_estimation_aggregate.rs",
+      "sha256": "11224cad92e0c787d6e907f5b01605ad412a200e884b3b837babf94fafa841b3",
+      "git_blob": "1ef66dc3d50be5563af61172ee38a59bbb4d7ffd"
+    },
+    {
+      "path": "crates/core/tests/test_channel_response.rs",
+      "sha256": "9edcfefa82dc51175d0df2ce9941e0898adbe7334b67d4a6c18732edbec6d0b9",
+      "git_blob": "9d61cb8ab0fcb153020855d6ffe43af8dae56a6a"
+    },
+    {
+      "path": "crates/core/tests/test_cm_ds_const_disp_meas.rs",
+      "sha256": "dc0bd2e393089c4be5448c8432db3b3c06f2e962a33eceaa58d3ffccff7cef9a",
+      "git_blob": "17f6931874f5e1c7a677976da8249db986116470"
+    },
+    {
+      "path": "crates/core/tests/test_cm_ds_hist.rs",
+      "sha256": "a40fd37952eca4545d9c9c9dccf2e1c81a5d84a9b81b74065a4baa46bc9fe890",
+      "git_blob": "bef293cf5ecccc2786392f5bd4c840e1752ff329"
+    },
+    {
+      "path": "crates/core/tests/test_cm_ds_ofdm_chan_estimate_coef.rs",
+      "sha256": "4f2c056a1c8e5c435ccfe7fa5d9c13b9aa94cc1a3caaecf5d706dcfd7bae11dc",
+      "git_blob": "4d12e8c9468c6e297ec0c2207acf9089838f3927"
+    },
+    {
+      "path": "crates/core/tests/test_cm_ds_ofdm_fec_summary.rs",
+      "sha256": "69d433e068647d6811ebd71eebc432ae764f76ff93d9e70f5745226b35f861d1",
+      "git_blob": "597fb0678f3156dc3bef07b15dca478355fcac33"
+    },
+    {
+      "path": "crates/core/tests/test_cm_ds_ofdm_modulation_profile.rs",
+      "sha256": "08474f033bbb22e79db570c45b9ceed45e9ed1de4ae0e9d6caa2c7f8238b0659",
+      "git_blob": "2510c1439448ccc330085350ee8725b58fd229e3"
+    },
+    {
+      "path": "crates/core/tests/test_cm_ds_ofdm_rx_mer.rs",
+      "sha256": "c3966c71871cc4fa1298da2741bb396c59721976a23df148c228bac0f69cca4e",
+      "git_blob": "0345fe5b3b1dfb2b384415f757ce14132c976acc"
+    },
+    {
+      "path": "crates/core/tests/test_cm_latency_rpt.rs",
+      "sha256": "1ebf309d4ff3dae5dca6226996fc69b31582e946873cfe059bd5a6e6f5228ed9",
+      "git_blob": "6a87aeee088ae2c3ac9cff78e489cd01972030ad"
+    },
+    {
+      "path": "crates/core/tests/test_cm_spectrum_analysis.rs",
+      "sha256": "422682f0488dff11053852457e440ef6860789beda00400ce965718bbbf58774",
+      "git_blob": "76693fc09b5528f89a37a2d4fc39764e4c17bff0"
+    },
+    {
+      "path": "crates/core/tests/test_cm_symbol_capture.rs",
+      "sha256": "21e7f93cee95452b06c975c54f9e76d596f18d42d917267f33f614f98bc92d53",
+      "git_blob": "9b398807aed0c5f9ac2dc408d5beef4518d04a00"
+    },
+    {
+      "path": "crates/core/tests/test_cm_us_ofdma_pre_eq.rs",
+      "sha256": "b36e9c8342439abc41d75e6cbf0fd80255d0373ce3b857ca32745de8993ccf92",
+      "git_blob": "cd11354951215f2eb86efe4fe2122430a4fef8ef"
+    },
+    {
+      "path": "crates/core/tests/test_cmts_rxmer_aggregate.rs",
+      "sha256": "599373dd6fd18b49616547a0cdbf5f1d295f3b039211e65c51bc0b477067f70a",
+      "git_blob": "c154c0e40a2f78aa03fc6f3629067d2e94c16174"
+    },
+    {
+      "path": "crates/core/tests/test_cmts_us_ofdma_rxmer.rs",
+      "sha256": "dbc3725c474fa902f0b67e998bba5cd5df7c702dc087b57f79bff9cf413b44a9",
+      "git_blob": "3dac9c5a10ce9c8db9e06d0181ea01812645afd5"
+    },
+    {
+      "path": "crates/core/tests/test_constellation_mer.rs",
+      "sha256": "4797eeae3727805bb2883598133d9eb3bb303ef01fffc4b84164331e7605e467",
+      "git_blob": "41a0598d4a81f5d4b39051869a1c64b4ecbb288c"
+    },
+    {
+      "path": "crates/core/tests/test_decision_boundary.rs",
+      "sha256": "c8d7f10df3fa689f757c921f38632f714a244ab135ef3265d6323a7a39112384",
+      "git_blob": "d17846de06507d60e29afd85131041d391fb63b0"
+    },
+    {
+      "path": "crates/core/tests/test_fixed_point_decoder.rs",
+      "sha256": "c91b8b49a8bfbf6740199d8829c40082556d822d02b9613198026703e6fa4978",
+      "git_blob": "60f41223bf7a05f5d7d956bac3739cd10b992752"
+    },
+    {
+      "path": "crates/core/tests/test_moving_average.rs",
+      "sha256": "729f39ed581727c2d2f874628cbb9386fec9acb5ebd13ee0c484efb2bd1a7231",
+      "git_blob": "b4116d8800f46fabded0a70a541ac97d1ef06b8d"
+    },
+    {
+      "path": "crates/core/tests/test_ofdm.rs",
+      "sha256": "cd27d640628bc16c2894617b1b542d1ba1e381420fa4158b66d865fd760b9714",
+      "git_blob": "78eb0035de20b9224022d603f41ce08b2ca2d94b"
+    },
+    {
+      "path": "crates/core/tests/test_pnm_codec.rs",
+      "sha256": "f6b26acd6afe8a9cff44fa5215b21e670522086b8e9efa8fecb3547a6d9588c9",
+      "git_blob": "162ef1384269a7cb4cdac5acabb79935a5d7f4e3"
+    },
+    {
+      "path": "crates/core/tests/test_pnm_file.rs",
+      "sha256": "2c3e88d01271a36f29e8ebb1eab2008571377cf53d0f4faa2464668fce498f29",
+      "git_blob": "2e0ad21d087438cdc19fce5efd7cba2157e24620"
+    },
+    {
+      "path": "crates/core/tests/test_pre_eq_comparison.rs",
+      "sha256": "497906fd891800d7e244424a29ef4a5cd0e60d000dea35e9138d631f5bd684fd",
+      "git_blob": "abbcf308c0190d8f7faf843224efdcb8f6d1557a"
+    },
+    {
+      "path": "crates/core/tests/test_pre_equalization_math.rs",
+      "sha256": "36953f34700d20748af0c64580db9e0aa008220244b07c9b64f355b6ebe66315",
+      "git_blob": "517296dade60dd51ea28a494d23f9244491b154d"
+    },
+    {
+      "path": "crates/core/tests/test_qam.rs",
+      "sha256": "9d673b6285dba4bede5fb3901f4d652f486921b20bf3f04113b5863a21cf3f84",
+      "git_blob": "e466d760e75f035e8535c0f248963c8c7bd54da6"
+    },
+    {
+      "path": "crates/core/tests/test_rxmer_aggregate.rs",
+      "sha256": "f662a067efaedabfafa70d720a59a3f6c8e247510bb96a82395042f26f091b8f",
+      "git_blob": "8707534717e95e4935f32bb646c3c0773c9dc576"
+    },
+    {
+      "path": "crates/core/tests/test_rxmer_analysis.rs",
+      "sha256": "d78e13f7da857f00a3c6587d96166aca416ab0b3690fe84dcf36a705effd27d1",
+      "git_blob": "bd3774994f89d734ff6ed29fe601738f6c309627"
+    },
+    {
+      "path": "crates/core/tests/test_shannon.rs",
+      "sha256": "687fcbef866b73166e997f1930f94ab86747ea801c479d4c2c7fb5539c1e759a",
+      "git_blob": "fdf65a76fa8b111864c3731dd7118873d4e189a0"
+    },
+    {
+      "path": "crates/core/tests/test_spectrum_aggregate.rs",
+      "sha256": "9cb82342e78d1c6c121521cb9d1b4f6b5bfe3071f87ab269d48ca53e12012dae",
+      "git_blob": "53232a31a9f9f6a62ed3c041e15d4970c5d4feec"
+    },
+    {
+      "path": "crates/core/tests/test_spectrum_bandwidth.rs",
+      "sha256": "b0d1039b0f700ba21f8b62d619dc587167e40d7ed11aaa77854b6da2a1f44ef8",
+      "git_blob": "91cf57a10571e7d3831621f8294439f8a366276a"
+    },
+    {
+      "path": "crates/core/tests/test_spectrum_power.rs",
+      "sha256": "24d185e672cdf9a87d8f9f1aeb919cc954771252066a23acf4d9651b6f08124b",
+      "git_blob": "d4827175b820ad46a3f5ce368106399ce4324bf6"
+    },
+    {
+      "path": "crates/core/tests/test_upstream_foundation.rs",
+      "sha256": "183b37b6c3cac094e2a90d5681e827612af47233ace76014a711be8540745f6c",
+      "git_blob": "7c08e5dda7fd29b4c1331a2935b74328457de54b"
+    },
+    {
+      "path": "crates/core/tests/test_upstream_pre_equalization_analysis.rs",
+      "sha256": "9ef7b83403c292fb5d372de9452f053c459f562f4a199d248e101bd1d373cc44",
+      "git_blob": "1890fcc8db2113913890eb8d6c9b2836b72abf2a"
+    },
+    {
+      "path": "crates/logging/Cargo.toml",
+      "sha256": "287544b161dc38be733eac5f556c9166fe317fce0dae48085ed47ae5e8539e2a",
+      "git_blob": "8c0545295f8595d876372944cbf8a2504d7724dc"
+    },
+    {
+      "path": "crates/logging/src/lib.rs",
+      "sha256": "0202e6b7c3a62135370c2aae69f2e41a997a8eabc6878dc1170be3c020edfbdf",
+      "git_blob": "b267da86ecbe933df7d426253070ebed4c2b9ee0"
+    },
+    {
+      "path": "tests/fixtures/Cargo.toml",
+      "sha256": "88bb3afd6ff26506a2e795661eaa6ae8c4e0037ebb1dfc38c3822862b084f32e",
+      "git_blob": "55372cdbd0927356b76a86bebd6d60d1694a9531"
+    },
+    {
+      "path": "tests/fixtures/codec/golden.json",
+      "sha256": "e11b0e61e933aae2ef243d9635bb56fa9ddc750a4b2d333b63f120d143e55643",
+      "git_blob": "c6e0a442d3d08d9e26e620265b7bedaa9f9e971e"
+    },
+    {
+      "path": "tests/fixtures/codec/latency.bin",
+      "sha256": "0bdd3995bca41d1215ea183cdf094c601281607a6bccec7cc694edb660766a2a",
+      "git_blob": "e7c0ae9f2f7c6e5e84f43d37025e5b56a93260c8"
+    },
+    {
+      "path": "tests/fixtures/lib.rs",
+      "sha256": "cd506e67930ac6f6c3a4604b03ad11604176e2da7f7c31b70b2576464d40d898",
+      "git_blob": "6630a632634bcdb5aa5ce0ee9785951af9980b83"
+    },
+    {
+      "path": "tests/fixtures/merlin/cl-192mhz-8mhz-notch/LICENSE",
+      "sha256": "0aa9437d384f76ed211727b2136f12ea78a657eda4b4661e6d3fac0ba2656597",
+      "git_blob": "b518829d7296f99ab74d51747f68b425cf5127f1"
+    },
+    {
+      "path": "tests/fixtures/merlin/cl-192mhz-8mhz-notch/NOTICE",
+      "sha256": "113e72107b5d21070773e542782b77a186ad6c5841fbf73b70f8b6bffbb060fb",
+      "git_blob": "03c3034e694cac856b982734c5c2bebfd7075ea5"
+    },
+    {
+      "path": "tests/fixtures/merlin/cl-192mhz-8mhz-notch/README.md",
+      "sha256": "3cbdc59a6478ca45a5726f82a005abe5b0ae182558a5727ebbf95d404dd747f7",
+      "git_blob": "d3ec5c5b0e66a8a8e3cc4e5203f52c36fee1dce3",
+      "upstream_copy": "tests/fixtures/merlin/cl-192mhz-8mhz-notch/README.upstream.txt",
+      "upstream_sha256": "4d37785e390730e18eaf5523f8e12d548b46b15a4fbb993eccc4031374856b84"
+    },
+    {
+      "path": "tests/fixtures/merlin/cl-192mhz-8mhz-notch/channel-estimation-adapted.json",
+      "sha256": "d98aacbded4b5c9199b74ea5b9136f830a3c46e5e2e316671ba6859dbafc78df",
+      "git_blob": "c7e22849516629fc555cede92df7a92c4f3a74d5"
+    },
+    {
+      "path": "tests/fixtures/merlin/cl-192mhz-8mhz-notch/channel-estimation-provenance.json",
+      "sha256": "31418d45a770271c1c0df618b74d9ed4da9d561b4d6fd56679461be993ece8cd",
+      "git_blob": "2012cb83beb75e4b8b681ea60fc87e9ffd6b9758"
+    },
+    {
+      "path": "tests/fixtures/merlin/cl-192mhz-8mhz-notch/modulation_profile.json",
+      "sha256": "278ce685a7bd72a118c35ac8c1c3d7041d25fc55cd238bf59f4771ab005ee0d2",
+      "git_blob": "6c51d376d82e3f9e5f9043e82fc23f25f257e8dd"
+    },
+    {
+      "path": "tests/fixtures/merlin/cl-192mhz-8mhz-notch/provenance.json",
+      "sha256": "49510aa132b1855cd3c3e83b7649130122063204a7bdcede71af485dc222d24e",
+      "git_blob": "d0e9d595d98fdabe671b8821116c835f95ddf6bb"
+    },
+    {
+      "path": "tests/fixtures/merlin/cl-192mhz-8mhz-notch/rxmer-flat-42db.json",
+      "sha256": "0e266bf8d3e13c1e7dfbe95ceaa7d10e270416bf4fcfe1ace7dc2297b3cc01c2",
+      "git_blob": "8447b1c259c7d67e6f17ce664c18bf2bcc716cff"
+    },
+    {
+      "path": "tests/fixtures/merlin/cl-192mhz-8mhz-notch/rxmer-notch-10db.json",
+      "sha256": "4c664fccbf46d4810ec69c69a4e6b8bb3cefb9a26457765e504db0aa64e149dc",
+      "git_blob": "ddf66c154149c9a2ece30d9558ae9eec013e09e0"
+    },
+    {
+      "path": "tests/fixtures/merlin/cl-192mhz-8mhz-notch/source-manifest.json",
+      "sha256": "3ffb861cebc207095e13dccebc102c5ae5cc4099cadd89f41a954391d6c9cc7d",
+      "git_blob": "18b16704f258846ff7569108ec7ea37a63f029c6"
+    },
+    {
+      "path": "tests/fixtures/pypnm/LICENSE",
+      "sha256": "507435d71ab5dacd16fd13e968649a1940b72b67faa6381124200ec5d0162ef3",
+      "git_blob": "46c536c7bc5198fb5b5d0eb5e6e3dd21cd8d9d05"
+    },
+    {
+      "path": "tests/fixtures/pypnm/NOTICE",
+      "sha256": "067995de122a64cc41a5d561c3c79c1ba0b88f81e965506000d60d66ca3092a7",
+      "git_blob": "cbb41f71b25ad00e85aaefa43b6d7a88a10db8db"
+    },
+    {
+      "path": "tests/fixtures/pypnm/README.md",
+      "sha256": "85de43294ab4c068a51891ed8ce8d0157e2aec460fd3ec7ba3976c595a9bc2a0",
+      "git_blob": "e0d7f1c32b61ecea035a298199da6bb8af9cd93d",
+      "upstream_copy": "tests/fixtures/pypnm/README.upstream.txt",
+      "upstream_sha256": "6c40c5fe553185786fb435fc6eb73acddd3ac4fc9fe61eb7d98976c331703a4c"
+    },
+    {
+      "path": "tests/fixtures/pypnm/provenance.json",
+      "sha256": "cc16746495fecdb603f89f86b18e9de6c7cb8006a9ebcc201020f3b1e664b421",
+      "git_blob": "91e5c6b25d6bed686c6fea2f92a62e251efedc7c"
+    },
+    {
+      "path": "tests/fixtures/pypnm/tests/files/channel_estimation.bin",
+      "sha256": "e06997c3fcc35456ebbec5d03933814f3aebb1e412afe68989850e8c506103e5",
+      "git_blob": "590b47c4a006fe9053f8490ef9bed7dce1364048"
+    },
+    {
+      "path": "tests/fixtures/pypnm/tests/files/const_display.bin",
+      "sha256": "21b818b6a3f1c2604582672b93ab34356978983fafc84a998d344435f96c5d59",
+      "git_blob": "ecb671751ed2035b5b397c29c46270753ec2a028"
+    },
+    {
+      "path": "tests/fixtures/pypnm/tests/files/fec_summary.bin",
+      "sha256": "26f5d3311a9b8f76eadf6787ccdf4722ec344dafcbb67d0d654b06f111ad6ee9",
+      "git_blob": "f031a7090cad4355ff7b7a4ad86206530d35ec9e"
+    },
+    {
+      "path": "tests/fixtures/pypnm/tests/files/histogram.bin",
+      "sha256": "6bc8fcf845655a8d1280214d000a52750c68132d582e3e95618affd3d97384de",
+      "git_blob": "efac70d958ace0ce9994980ec5f69b7d46c5e561"
+    },
+    {
+      "path": "tests/fixtures/pypnm/tests/files/modulation_profile.bin",
+      "sha256": "bfefd266de98685fe158630c5f98c4a7a57cb22feb55bcdd92012c06135c824a",
+      "git_blob": "51bed78bd811c1f92887c0e02b43ae22fffac16a"
+    },
+    {
+      "path": "tests/fixtures/pypnm/tests/files/rxmer.bin",
+      "sha256": "864ba70b0361bd8b4912b55f55e8db72dd7b319b478ce1988103979e0b19c98e",
+      "git_blob": "80c5cc56315310c51af9b1ed63048289d4432aaa"
+    },
+    {
+      "path": "tests/fixtures/pypnm/tests/files/spectrum_analyzer.bin",
+      "sha256": "db6c9e5b38eef9de5b36e25989f7d592191c8626c65e8d0c08c58af511e9a1a4",
+      "git_blob": "6514559dc269b7da521ffa6460b83b0c6811e91a"
+    },
+    {
+      "path": "tests/fixtures/pypnm/tests/files/us_pre_equalizer_coef.bin",
+      "sha256": "179c15e74bb9565833c5182c2f9dc91da877f2da5313dc393b272cb02082f6d5",
+      "git_blob": "7ce8d1976c81a482368c805fdda4292ceb65de84"
+    },
+    {
+      "path": "tests/fixtures/pypnm/tests/files/us_pre_equalizer_coef_last.bin",
+      "sha256": "93861ed87b6b6a38354354704b87572fb0366f2b0f963eb11c266e9ff878bb28",
+      "git_blob": "30794d16f114ca5d1e18208082ca76ebaf15030a"
+    },
+    {
+      "path": "tests/fixtures/pypnm/tests/test_pnm_rxmer_parse.py",
+      "sha256": "114b4b74bf829f68631cbad4435c3095d30ae69f4a25ab23225b3daf6f472441",
+      "git_blob": "eeee09fbf6d6a1c4cdb47bf042ca6ae2e6519b35"
+    },
+    {
+      "path": "tests/fixtures/synthetic/cmts-rxmer-collection/README.md",
+      "sha256": "85cb6c41025cffd54dee972510714cb68412957e493339fe94c954dda8669b9d",
+      "git_blob": "3fa717b0f307986c16600e1136eb49970f1010b8",
+      "upstream_copy": "tests/fixtures/synthetic/cmts-rxmer-collection/README.upstream.txt",
+      "upstream_sha256": "96e2638a89a3babf2a748716eacc013c82e97679f37484e37a890361b0184446"
+    },
+    {
+      "path": "tests/fixtures/synthetic/cmts-rxmer-collection/captures/a-last.bin",
+      "sha256": "935556393cb4ea2a887b5569dd76db8eb02c72b97da400d860ee2b38ee608143",
+      "git_blob": "2a97af773cc6013c31bbe2989c14f02d508bba3f"
+    },
+    {
+      "path": "tests/fixtures/synthetic/cmts-rxmer-collection/captures/different-ccap.bin",
+      "sha256": "04d9125225df27df6517a36ebb13af16cd5fa0ff1cf32c29a1ae2cc31d4309c7",
+      "git_blob": "8506a9448d9c27d9ea336aef50645f0178449e92"
+    },
+    {
+      "path": "tests/fixtures/synthetic/cmts-rxmer-collection/captures/duplicate-first.bin",
+      "sha256": "955ecf9e295b931145b63a81543e38f2f28aee70cc54a031bb0524d3407cd21d",
+      "git_blob": "f5b7b0dd33f16ced0bab8a453df4cbb835d91e25"
+    },
+    {
+      "path": "tests/fixtures/synthetic/cmts-rxmer-collection/captures/incompatible-grid.bin",
+      "sha256": "d01383cc407d51e420ee74f164a8a9c49881c91d543a9a771e7fcfe49506bfc9",
+      "git_blob": "3960dab96757539234f4745393822629c7bb2cb3"
+    },
+    {
+      "path": "tests/fixtures/synthetic/cmts-rxmer-collection/captures/m-second.bin",
+      "sha256": "dd8e9213ac0c7564eaebd5b754ec8fdc8454d3f9416301f35bb1b1c0aa9ad4fa",
+      "git_blob": "d7ed93164f82622052b22da47e9bd2bec8679be6"
+    },
+    {
+      "path": "tests/fixtures/synthetic/cmts-rxmer-collection/captures/n-third.bin",
+      "sha256": "a30bd16bcc145fa24a1d6ad96b19402a458ce6d24688ea5b43d18ddbf5cd20a4",
+      "git_blob": "6f96ebe3cc0e4d64d1fa86a8a0c7e749d743b35c"
+    },
+    {
+      "path": "tests/fixtures/synthetic/cmts-rxmer-collection/captures/truncated-pnn105.bin",
+      "sha256": "b06e4bd5fe77d5d1831f637194a6cd07677d9df64e8684e583363b4c70bbe428",
+      "git_blob": "a1a46749048def29f6ed8f52ddb77f6cf499effd"
+    },
+    {
+      "path": "tests/fixtures/synthetic/cmts-rxmer-collection/captures/wrong-source-pnn4.bin",
+      "sha256": "b76dd94b409137348a1530d359d6d960b02092f4c0eb33559a481554ee903fa5",
+      "git_blob": "f28dde96600b83afaefadbe042cccd89ca16d3ef"
+    },
+    {
+      "path": "tests/fixtures/synthetic/cmts-rxmer-collection/captures/z-first.bin",
+      "sha256": "955ecf9e295b931145b63a81543e38f2f28aee70cc54a031bb0524d3407cd21d",
+      "git_blob": "f5b7b0dd33f16ced0bab8a453df4cbb835d91e25"
+    },
+    {
+      "path": "tests/fixtures/synthetic/cmts-rxmer-collection/manifest.json",
+      "sha256": "65a54327649eec7678008d8391dad8d57fda9ec0c8bcb2e1b3650276183872fe",
+      "git_blob": "9976295031cab82bd7e82ac18bf71a3603db1e0d"
+    },
+    {
+      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/README.md",
+      "sha256": "aa9ed910b3a95ff0008d5e5865402c8a00418d419c537d54f07abf4ef35a0cbd",
+      "git_blob": "9c74b535ee41d751cc547b626779a3336c4b5b80",
+      "upstream_copy": "tests/fixtures/synthetic/cmts-upstream-rxmer/README.upstream.txt",
+      "upstream_sha256": "3da934b336aee1af54c457b4f5d5d00a12d62eaa7709397dc21e34c136a0193a"
+    },
+    {
+      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/all-unavailable.bin",
+      "sha256": "d3439329f67cc1fd43c71d8c020e19a8b7c2826cf222f968a12f3e2005fe1a9a",
+      "git_blob": "c54a0c6b3cfe2db8bb34a6dfdf6ef7c1089df511"
+    },
+    {
+      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/all-unavailable.json",
+      "sha256": "4702ca6d681f7e8a0447475b2701f83acbf0a1fb60fad8e3f021292535162f1b",
+      "git_blob": "eeafda24a88fb6529c7be54ef8a4f749f70f0959"
+    },
+    {
+      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/empty.bin",
+      "sha256": "285520408fb1435a4d55b5ccd841355228720aca9d6bbf39cfd4c7d080ae4f51",
+      "git_blob": "f0c03a9f03a5e9f8a1de98df2f91398ef0f60a7a"
+    },
+    {
+      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/empty.json",
+      "sha256": "91feff461ca52070d5adec891f7aa7018ca17a947f242df31a05fa6d8331e263",
+      "git_blob": "d2eb9d64ddf904ef187e3b86f1b7cd0d38569529"
+    },
+    {
+      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/golden.bin",
+      "sha256": "c800079a190cb318bdb2be7ad76dbe824720f7edcd23cb09c2442086358ee841",
+      "git_blob": "e28fa227e1f15b04326c5e932ce4f9feee0c69bd"
+    },
+    {
+      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/golden.json",
+      "sha256": "c4e1962904046100b18176eafa3cae7930f8b612a661ffd606833d9a8149042e",
+      "git_blob": "8e7d81385f4ea1eb625696d6abbc97e54370d8b2"
+    },
+    {
+      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/mer-36db-sd-0p75db.bin",
+      "sha256": "5c2b2891d8f9febcd5bab7c915ef0e795d90b2b39fc492387c17e7ee6b0f810b",
+      "git_blob": "9043e012eda97f8f9eb3d994f52c239b5cc78761"
+    },
+    {
+      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/mer-36db-sd-0p75db.json",
+      "sha256": "6cfdf4b5918c20a02abb1e97ead03e8443a59b0148a61034f4daaca73d718241",
+      "git_blob": "e44b9e9fe3cdf7105b37ac8a50b27288dcdd7594"
+    },
+    {
+      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/notch.bin",
+      "sha256": "e4b7e087d6435039047d9d9759930353df0b3efd1894235b8fa07ee2867854d0",
+      "git_blob": "6b355c7eed7005afce0af2e605bbf888b7961d74"
+    },
+    {
+      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/notch.json",
+      "sha256": "c896ae1473e3c1d9df207ececd694302999193e001f60f4226abb34b247ad080",
+      "git_blob": "f4d59e332ed09e0a8728b282e9bb80976261eee9"
+    },
+    {
+      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/slope.bin",
+      "sha256": "14157ea36f71a32ee22ac26a414334304c45091ec1685a88569dbfaf3dae7010",
+      "git_blob": "e506c21eb56f891bdd3afd9f39ff60eb201478d0"
+    },
+    {
+      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/slope.json",
+      "sha256": "60a9645dc8487914f87e6c8182944b255f3980cf4582551100ba53a25abdf2bb",
+      "git_blob": "5b6288588ab6617b0414c24ecc3491e2111c15cb"
+    },
+    {
+      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/sparse-unavailable.bin",
+      "sha256": "5c10e225b87cc00dd53bb551ff36391eee91fdb63759a14e340c2a19d7765849",
+      "git_blob": "8c3c0793f546480170ec5ce013febd9901a5f4ec"
+    },
+    {
+      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/sparse-unavailable.json",
+      "sha256": "adeb298dae28734e517a5dad8e549804d65a01ee0a48339e3f24b2adca4bd137",
+      "git_blob": "9090ed7ee6a56ef73b02e852addccb45a7ac795b"
+    },
+    {
+      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/uniform-50khz.bin",
+      "sha256": "4a9bb9ad537053f0233353595e91633f74f8bd91000d16eff45eb16def3a1119",
+      "git_blob": "70b0fb32bf5f6c3d045335e88848187e94560cbe"
+    },
+    {
+      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/uniform-50khz.json",
+      "sha256": "27b9ff7cc91dab372c749644edb0ab7a875c833d98b7fe0b5f876134ab038001",
+      "git_blob": "e92ceaccabda615482e2f384f06f9debeaa38899"
+    },
+    {
+      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/uniform.bin",
+      "sha256": "2872df43170778bffe2976bef68655252ed25dc443ee22785daa948e5ad65c73",
+      "git_blob": "6b322ed92525f64b62de03e10ef8093a9676c0b6"
+    },
+    {
+      "path": "tests/fixtures/synthetic/cmts-upstream-rxmer/uniform.json",
+      "sha256": "6d83a14427dd7a63f9eaad27dc1740f2fc4c756f100cc4b753d14cbdf33e8585",
+      "git_blob": "b769851cca5771ed38a4702e7d35cb0b4a199f78"
+    },
+    {
+      "path": "tests/fixtures/synthetic/generation.rs",
+      "sha256": "f63dc2bc09002f501ab47b9e9fd21ae415c1417605f6cd2993998bc6111b1658",
+      "git_blob": "b033ece59791aba3b9349744844c95c03d0d4230"
+    },
+    {
+      "path": "tests/fixtures/synthetic/upstream-foundation/README.md",
+      "sha256": "c66aba4596978f89aa25f0b82895bc60951b4cbbb12332ada8f3919fbb69cbe0",
+      "git_blob": "8f9477ff8f0fc785356728a2bd09d20bba309e35",
+      "upstream_copy": "tests/fixtures/synthetic/upstream-foundation/README.upstream.txt",
+      "upstream_sha256": "9005f792b5632ef8e8bd0a929fb0d455c201df8b57ac7ac2a372377597a1323f"
+    },
+    {
+      "path": "tests/fixtures/synthetic/upstream-foundation/manifest.json",
+      "sha256": "43a6ac68e94a5c786916d7c46538852804936628887ad14943ff410a9c9af528",
+      "git_blob": "82eb41e959432ac0934e6cfc260afeae3fa13f77"
+    },
+    {
+      "path": "tests/fixtures/synthetic/upstream-foundation/pre-eq-a-current.bin",
+      "sha256": "dc1fc18de2fe28e2632c04e4bccf4341b8e6049b96480b2bac4a9983712dab24",
+      "git_blob": "5bf58b6a31c3af01dca2de949b295fbe622bec34"
+    },
+    {
+      "path": "tests/fixtures/synthetic/upstream-foundation/pre-eq-b-current.bin",
+      "sha256": "1e319a9893c612c244abb15cbb81a3ad553e0e40e3d27544b1ce2d9564fe47e2",
+      "git_blob": "1718fa978305cabf74673fb0c64c62a47ae55777"
+    },
+    {
+      "path": "tests/fixtures/synthetic/upstream-foundation/pre-eq-b-last-update.bin",
+      "sha256": "48ff12c9015f501be1e752592bcaa2c6d0817b7a9ecc266779a99f7aa12e2da7",
+      "git_blob": "6a27ca3f9e71fa5d57ecc2660fb08005bf55bd9b"
+    },
+    {
+      "path": "tests/fixtures/synthetic/upstream-foundation/rxmer-baseline.bin",
+      "sha256": "cb8c740e2a71691c7c70d9705ce17c04bdde6c06d8523ae1f84fca3ab9c795be",
+      "git_blob": "3e21052e38ec8ed453f53c3a9383aedf479d37d3"
+    },
+    {
+      "path": "tests/fixtures/synthetic/upstream-iuc/README.md",
+      "sha256": "cfb31f75aeacd8636b0548b935eced3e42d81d4e24d238a9d022b3c92901ed20",
+      "git_blob": "a89ff1ccac4a7a182c2647f7666dc69a6a512ddf",
+      "upstream_copy": "tests/fixtures/synthetic/upstream-iuc/README.upstream.txt",
+      "upstream_sha256": "1a3e6802fb51088355fbe01fb1e6860d278dc0ad3bd95ee5ccd387776b2ffd37"
+    },
+    {
+      "path": "tests/fixtures/synthetic/upstream-iuc/manifest.json",
+      "sha256": "5278d7bc1c0c6c5a7a5e148aa694de3a0072b060fd20a77365d041d4ce6123ab",
+      "git_blob": "bf594bf0602d61a602b910bcc20373ea6335ac9c"
+    },
+    {
+      "path": "tests/fixtures/synthetic/upstream-iuc/setup.json",
+      "sha256": "721825b926dcfc35f58c5090f96991fc0e0c279839b3e4439fd52d4b04d79afa",
+      "git_blob": "f50dd868e0d18cf09460e0a9184bd548b9365e99"
+    }
+  ],
+  "excluded_scope": "Unreferenced viewer demos, Python test references and unrelated fixtures are omitted. The original fixture crate retains its nine required licensed MAC-sanitized captures."
+}
 ```
 
 ## Text e93716da6b9c0d5a

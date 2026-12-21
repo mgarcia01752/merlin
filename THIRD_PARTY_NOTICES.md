@@ -26,7 +26,7 @@ The [historical source](https://github.com/aff3ct/aff3ct/tree/0e8ecda8191cec97a6
 
 ## Vendored Source Components
 
-- RAVEN PNM 0.8.8 at `efb533c429d653f8aaca830b3f5c392eedba0224` supplies the Apache-2.0 codec and geometry resources. The retained manifest under `third-party/raven/pnm` identifies individual changes and the nested PyPNM notices. The standalone logging companion is source scope.
+- RAVEN PNM 1.0.0 at `467eb07405204f45a10c250162337ad592cdaca0` supplies the Apache-2.0 codec and geometry resources. The retained manifest under `third-party/raven/pnm` identifies individual changes and the nested PyPNM notices. The standalone logging companion is source scope.
 - [KDAB CXX-Qt](https://github.com/KDAB/cxx-qt/tree/72c2c93026501436d9a2e17a64a9a1dce31abd0e) 0.7.3, MIT OR Apache-2.0. The retained `third-party/cxx-qt/cxx-qt-build` build helper omits a redundant GNU archive flag for MSVC. CXX and other CXX-Qt crates are in the Rust table.
 
 ## Rust Dependencies
@@ -533,7 +533,7 @@ The [full texts](THIRD_PARTY_LICENSES.md) and [Qt appendix](THIRD_PARTY_QT.md) s
 - [LICENSE](THIRD_PARTY_LICENSES.md#text-0aa9437d384f76ed)
 - [NOTICE](THIRD_PARTY_LICENSES.md#text-e3b7d726fbfb835e)
 - [apps/qt/LICENSE](THIRD_PARTY_LICENSES.md#text-8ceb4b9ee5adedde)
-- [apps/qt/NOTICE](THIRD_PARTY_LICENSES.md#text-585265f0c3096422)
+- [apps/qt/NOTICE](THIRD_PARTY_LICENSES.md#text-ab806431b59c0c15)
 - [apps/qt/third-party/pnm-LICENSE](THIRD_PARTY_LICENSES.md#text-507435d71ab5dacd)
 - [apps/qt/third-party/pnm-NOTICE](THIRD_PARTY_LICENSES.md#text-85957d8f58a266a9)
 - [crates/fec-codec/LICENSE-APACHE](THIRD_PARTY_LICENSES.md#text-507435d71ab5dacd)
@@ -570,10 +570,10 @@ The [full texts](THIRD_PARTY_LICENSES.md) and [Qt appendix](THIRD_PARTY_QT.md) s
 - [third-party/raven/pnm/LICENSE](THIRD_PARTY_LICENSES.md#text-55ce6ed767046f80)
 - [third-party/raven/pnm/LICENSES/Apache-2.0.txt](THIRD_PARTY_LICENSES.md#text-507435d71ab5dacd)
 - [third-party/raven/pnm/NOTICE](THIRD_PARTY_LICENSES.md#text-85957d8f58a266a9)
-- [third-party/raven/pnm/README.md](THIRD_PARTY_LICENSES.md#text-2224b53eb69f1d99)
+- [third-party/raven/pnm/README.md](THIRD_PARTY_LICENSES.md#text-3e1210589f14d616)
 - [third-party/raven/pnm/crates/core/resources/qam-table/LICENSE](THIRD_PARTY_LICENSES.md#text-507435d71ab5dacd)
 - [third-party/raven/pnm/crates/core/resources/qam-table/NOTICE](THIRD_PARTY_LICENSES.md#text-067995de122a64cc)
-- [third-party/raven/pnm/provenance.json](THIRD_PARTY_LICENSES.md#text-43d0c06adaf00930)
+- [third-party/raven/pnm/provenance.json](THIRD_PARTY_LICENSES.md#text-e6ebe0ab20bcfca8)
 - [third-party/raven/pnm/tests/fixtures/merlin/cl-192mhz-8mhz-notch/LICENSE](THIRD_PARTY_LICENSES.md#text-0aa9437d384f76ed)
 - [third-party/raven/pnm/tests/fixtures/merlin/cl-192mhz-8mhz-notch/NOTICE](THIRD_PARTY_LICENSES.md#text-113e72107b5d2107)
 - [third-party/raven/pnm/tests/fixtures/pypnm/LICENSE](THIRD_PARTY_LICENSES.md#text-507435d71ab5dacd)

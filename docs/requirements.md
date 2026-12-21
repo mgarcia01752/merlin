@@ -2565,6 +2565,12 @@ Owners, API contracts and acceptance: [design](development/features/upstream-syn
 
 #### REQ-US-RXMER-RAVEN-01
 
+Revision: 2026-12-20. For MERLIN v1.0.0 the local PNM source shall match
+RAVEN v1.0.0 at `467eb07405204f45a10c250162337ad592cdaca0`.
+Verify all six families and preserve revision 1 behavior for existing
+producers when declaring 1.0.0. Retain separate admission and association
+checks under [RAVEN-RXMER-04](development/checklist.md#task-raven-rxmer-04).
+
 Revision: 2026-12-19. To distinguish codec fidelity from consumer behavior,
 the [final evidence](development/features/raven-upstream-rxmer/validation.md#final-consumer-acceptance)
 records native Designer exports, independent replay of Qt-saved files and

@@ -27,16 +27,16 @@ is shuffled using a fixed seed; no tilt or notch is intentionally added. These
 are variations across reported MER readings, not generated I/Q noise samples.
 Raw offsets from 144 have squared sum 34200:
 
-\[
+```math
 \overline{M}=36\ \mathrm{dB},\qquad
 \sigma_M=\sqrt{\frac{34200}{3800\times16}}=0.75\ \mathrm{dB}.
-\]
+```
 
 Pre-EQ A is unity. B represents a controlled correction for a small delayed tap:
 
-\[
+```math
 C_B[k]=\frac{1}{1+0.08e^{-j2\pi 3k/4096}},\qquad 148\leq k\leq3947.
-\]
+```
 
 I/Q coefficients are rounded directly to S2.13 (current) or S1.14 (last update).
 No coefficients are padded or interpolated. B's average coefficient power remains

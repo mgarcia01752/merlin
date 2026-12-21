@@ -422,3 +422,53 @@ contracts meet the existing acceptance criteria. The recorded platform jobs
 close the earlier package gap. Proceed to final v1.0 qualification. This
 decision does not establish interactive Windows 11 or upgrade/downgrade
 acceptance, commercial interoperability or release authorization.
+
+## Frozen PNM 1.0.0
+
+Revision: 2026-12-20. [RAVEN-RXMER-01](../../checklist.md#task-raven-rxmer-01),
+[RAVEN-RXMER-04](../../checklist.md#task-raven-rxmer-04)
+and [REQ-US-RXMER-RAVEN-01](../../../requirements.md#req-us-rxmer-raven-01)
+apply to the MERLIN 1.0.0 candidate on top of v0.9.2. Earlier results above
+remain specific to their recorded versions.
+
+The annotated RAVEN v1.0.0 tag resolves to
+[467eb07405204f45a10c250162337ad592cdaca0](https://github.com/PyPNMApps/raven/tree/467eb07405204f45a10c250162337ad592cdaca0).
+Compared all 224 [upstream blobs](../../../../third-party/raven/pnm/provenance.json)
+with the release tree, using retained originals for adapted README files.
+Only three package versions and the upstream foundation README math delimiters
+changed from 0.8.8. The upstream manifest already pins serde_json 1.0.157.
+The Apache-2.0 license, notices, codec Rust, resource tables and fixture bytes
+match upstream. The local workspace includes test dependencies and excludes
+desktop code. All five lockfiles use local PNM and retain registry versions.
+
+Executed: `python tools/development/check_sources.py` — exit 0 — verified local source integrity.
+Executed: `python tools/packaging/license_inventory.py verify` — exit 0 — verified 219 locked registry identities and notices.
+Executed: `cargo test --locked -p pnm-input --test pnm_round_trip --test upstream_pre_eq --test upstream_rxmer --test drop_admission` — exit 0 — verified six binary, typed and JSON round trips, admission and replay.
+Executed: `cargo test --locked -p ofdm-fec-cli --test pnm_import` — exit 0 — verified identical scenario bytes for declared 0.3.6, 0.8.8 and 1.0.0 exports and rejection of unknown versions.
+
+The integration checks above preceded the version bump. With MERLIN 1.0.0,
+the source extract built the CLI, external Rust client and ABI3 wheel with
+an initially empty Cargo home, registry access and Git transport restricted
+to local files. Five offline cargo-audit checks against the December 19
+database found zero vulnerabilities. The existing unmaintained humantime
+and yanked pin-project-lite advisories remain recorded for dependency review.
+
+Executed: `scripts/qt-desktop.sh test` — exit 0 — verified 734 Rust and 642 QML tests. Two artifact-dependent Rust tests were ignored.
+Executed: `python tools/validation/sw_qa.py scientific-smoke --native-python local/api-docs-312/bin/python` — exit 0 — verified three checks.
+Executed: `python tools/validation/sw_qa.py scientific-fast --native-python local/api-docs-312/bin/python` — exit 0 — verified four checks including impairment replay.
+Executed: `local/api-docs-312/bin/python tools/python/build_api_reference.py` — exit 0 — built Rustdoc and Sphinx. A separate local scan found no broken links across 3,249 HTML pages.
+
+The operation matrix passed for 830 Rust and 719 installed native rows.
+[Manual decisions](../high-level-api/qualification.md#merlin-100-candidate)
+remain separate from these Linux development checks.
+
+Executed: `python tools/testing/native_api.py --wheel-dir local/qual100/wheels --output local/qual100/parity` — exit 0 — verified 292 installed API cases including downstream Profile Performance and upstream IUC Performance.
+
+The extracted Qt application also built with the pinned Qt 6.8.3 SDK after
+setting QMAKE and the SDK paths. No Git source cache was created. The v0.9.2
+Git trees for benchmark data and replay code, measurement examples, saved
+workbenches and PNM golden fixtures match the candidate. The archive contains
+1,360 downstream, 1,432 upstream and 60 impairment trials. Smoke and fast
+checks replay selected cases. They do not rerun the entire archive.
+
+Executed: `bash scripts/check-before-push.sh` — exit 0 — verified MERLIN 1.0.0 with formatting, Clippy, tooling, 1,083 workspace tests (four skipped), four example tests, 143 analysis tests, 146 standalone tests including doctests, the release CLI and simulation smokes.
