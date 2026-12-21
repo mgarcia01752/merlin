@@ -427,6 +427,18 @@ mod tests {
             .stage_bytes("bad.bin".into(), b"not JSON".to_vec())
             .is_err());
         assert_eq!(model.accepted.as_ref().unwrap().1, 0);
+        let mut replacement: Value = serde_json::from_slice(JSON).unwrap();
+        for version in ["0.3.6", "0.8.8", "1.0.1"] {
+            replacement["producer_version"] = json!(version);
+            let error = model
+                .stage_bytes(
+                    "replacement.json".into(),
+                    serde_json::to_vec(&replacement).unwrap(),
+                )
+                .unwrap_err();
+            assert!(error.contains("Re-export"));
+            assert_eq!(model.accepted.as_ref().unwrap().1, 0);
+        }
         assert!(model.accept(99, &config).is_err());
         let mut mismatched = json!(TransmissionSettings::default());
         mismatched["subcarrier_spacing"] = json!("50000");

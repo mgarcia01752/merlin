@@ -609,6 +609,12 @@ to the installed interfaces and extracted-source builds.
 [REQ-US-RXMER-RAVEN-01](requirements.md#req-us-rxmer-raven-01) extends the
 [existing milestones](development/checklist.md#task-raven-rxmer-01) to the
 [six measurement families](development/features/raven-upstream-rxmer/design.md#authoritative-codecs).
+Revision: 2026-12-20 (production baseline). The Rust decoder contract now admits
+only RAVEN 1.0.0 for declared downstream PNM analysis JSON, superseding the
+development allowlists below. Capture loaders, saved workbenches and the Qt,
+Python and CLI adapters use this shared policy. Request schema and DOCSIS scope
+retain independent validation. See the [baseline verification](development/features/raven-upstream-rxmer/validation.md#initial-production-json-baseline).
+
 Revision: 2026-12-20. For [REQ-US-RXMER-RAVEN-01](requirements.md#req-us-rxmer-raven-01),
 [the frozen source](../third-party/raven/pnm/provenance.json) at
 `467eb07405204f45a10c250162337ad592cdaca0` supersedes the 0.8.8 pin
@@ -3562,6 +3568,11 @@ channel and1/H to reference RX correction. The expected-data connection to BER i
 a verification path, not receiver feedback into the source.
 
 ## PNM measurement input direction
+
+Revision: 2026-12-20. [INPUT-02](requirements.md#ds-input-02) establishes
+1.0.0 as the first supported RAVEN JSON producer. Version declarations pass
+through the Rust decoder contract on import and when restoring embedded
+downstream captures. Old declarations require a new export from the source binary.
 
 Use the current `pnm-decode` JSON output from RAVEN as the starting
 external measurement format for RxMER, downstream channel estimates and applied

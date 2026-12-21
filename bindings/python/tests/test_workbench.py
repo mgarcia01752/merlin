@@ -5,6 +5,8 @@
 """WB import, exact saved settings, native parity and shared cancellation."""
 from __future__ import annotations
 from merlin.types import JsonValue
+import base64
+import hashlib
 import gc
 import json
 import os
@@ -68,6 +70,25 @@ class WorkbenchTests(unittest.TestCase):
         control.cancel()
         for batch in wb.run_with_control(control):
             self.assertTrue(all(entry.report is None for entry in batch))
+
+    def test_saved_profile_rechecks_declared_producer(self) -> None:
+        """Restore embedded profile bytes through the same decoder as a fresh import."""
+        directory = ROOT / "examples/measurements/downstream/single-channel"
+        profile = json.loads((directory / "modulation_profile.json").read_bytes())
+        document = json.loads((ROOT / "examples/workbench/downstream/single/workbench.merlin.json").read_bytes())
+        for version in ("1.0.0", "0.8.8", "0.3.6", "1.1.0"):
+            profile["producer_version"] = version
+            payload = json.dumps(profile).encode()
+            document["sections"]["profile"]["file"] = {
+                "name": "profile.json", "base64": base64.b64encode(payload).decode("ascii"),
+                "byte_length": len(payload), "sha256": hashlib.sha256(payload).hexdigest()}
+            saved = json.dumps(document).encode()
+            if version == "1.0.0":
+                self.assertTrue(m.Workbench.from_bytes(saved).profile_ids)
+            else:
+                with self.assertRaises(m.ApiError) as caught:
+                    m.Workbench.from_bytes(saved)
+                self.assertEqual(caught.exception.code, m.ErrorCode.UnsupportedDecoderContract)
 
     def test_saved_mode_mce_tuning_selection_and_structured_failures(self) -> None:
         """Settings come from WB bytes; unsupported/corrupt data never silently defaults."""

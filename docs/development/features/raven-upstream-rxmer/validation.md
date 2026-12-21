@@ -472,3 +472,27 @@ workbenches and PNM golden fixtures match the candidate. The archive contains
 checks replay selected cases. They do not rerun the entire archive.
 
 Executed: `bash scripts/check-before-push.sh` — exit 0 — verified MERLIN 1.0.0 with formatting, Clippy, tooling, 1,083 workspace tests (four skipped), four example tests, 143 analysis tests, 146 standalone tests including doctests, the release CLI and simulation smokes.
+
+## Initial production JSON baseline
+
+Revision: 2026-12-20. [INPUT-02](../../checklist.md#task-input-02) and
+[RAVEN-RXMER-04](../../checklist.md#task-raven-rxmer-04) establish RAVEN
+PNM 1.0.0 as MERLIN 1.0.0's sole supported declared producer. Earlier
+acceptance records above describe development behavior. The existing
+unstamped input paths retain their documented interpretation. A declaration
+in a schema 2 request, or on a downstream analysis capture passed to Rust,
+Python, Qt or a saved workbench, must satisfy the same Rust policy.
+
+Replayed the pinned codec's three downstream JSON examples against the
+original PyPNM binaries. All three output SHA-256 values match the archived
+[fixture provenance](../../../../examples/measurements/downstream/single-channel/provenance.json).
+The historical request is retained beside the active v1.0.0 import.
+
+Executed: `cargo test --locked -p ofdm-fec-cli --test pnm_import` — exit 0 — verified version and request-schema admission independently, including malformed and missing declarations.
+Executed: `cargo test --locked -p pnm-input --test pnm_round_trip --test drop_admission --test high_level_api` — exit 0 — verified six-family binary, typed and codec JSON fidelity and existing measurement admission.
+
+Executed: `python tools/testing/native_api.py --wheel-dir local/pnm100policy/wheels --output local/pnm100policy/parity` — exit 0 — 294 installed Python tests passed, including declared producer and saved-workbench regressions. The consumer examples and independent Rust references passed.
+Executed: `scripts/qt-desktop.sh test` — exit 0 — 734 Rust and 642 QML tests passed, including rejected replacement admission. Two artifact-dependent Rust tests were ignored.
+Executed: `python tools/validation/sw_qa.py focused --lint-checker` — exit 0 — 14 checks passed including formatting, Clippy and documentation validation.
+Executed: `python tools/validation/sw_qa.py scientific-smoke --native-python local/api-docs-312/bin/python` — exit 0 — three checks passed.
+Executed: `python tools/validation/sw_qa.py scientific-fast --native-python local/api-docs-312/bin/python` — exit 0 — four checks passed. The original 2,852 trials, golden captures and tolerances are preserved.

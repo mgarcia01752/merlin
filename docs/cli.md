@@ -101,7 +101,7 @@ for optional PRBS15 fill, size bounds, segment BER and partial-result behavior.
 ## Decoder import and native installation
 
 New `import-pnm` requests use schema2 and an explicit decoder contract pinning
-pnm-decode 0.3.6, 0.8.8 or 1.0.0. Legacy schema1 remains supported without a producer declaration.
+pnm-decode 1.0.0. Legacy schema1 remains supported without a producer declaration.
 See the [import contract](user/impairments/pnm-import.md#explicit-decoder-contract-input-02)
 and the updated measurement demo request.
 

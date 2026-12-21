@@ -2325,6 +2325,12 @@ and [the later impairment reference](impairment-reference.md).
   additive display fields and rejection of unsupported producer/revision drift.
   Guide: [import contract](../user/impairments/pnm-import.md#explicit-decoder-contract-input-02).
 
+  Dependencies: [INPUT-01](#task-input-01).
+  Architecture: [measurement inputs](../architecture.md#pnm-measurement-input-direction).
+  Implementation: [producer policy](../../crates/ofdm/src/scenario/pnm_json/contract.rs).
+  Tests: [CLI import](../../crates/cli/tests/pnm_import.rs) and [saved workbench](../../bindings/python/tests/test_workbench.py).
+  Evidence: [Initial production JSON baseline](features/raven-upstream-rxmer/validation.md#initial-production-json-baseline).
+  Acceptance: Require 1.0.0 for declared producers, reject pre-release and unknown versions, and preserve accepted inputs after a failed replacement.
   Requirements: [INPUT-02](../requirements.md#ds-input-02).
 
 <a id="task-model-01"></a>
@@ -4666,7 +4672,7 @@ The reviewed source/API plan does not establish implementation acceptance.
   Architecture: [measurement ownership](../architecture.md#planned-raven-upstream-rxmer-integration).
   Implementation: [native validation](../../tools/testing/native_api.py).
   Tests: [RxMER](../../crates/pnm-input/tests/upstream_rxmer.rs) and [round trips](../../crates/pnm-input/tests/pnm_round_trip.rs).
-  Evidence: [Frozen PNM 1.0.0](features/raven-upstream-rxmer/validation.md#frozen-pnm-100). [Dependency and consumer verification](features/raven-upstream-rxmer/validation.md#execution). [Final consumer acceptance](features/raven-upstream-rxmer/validation.md#final-consumer-acceptance).
+  Evidence: [Initial production JSON baseline](features/raven-upstream-rxmer/validation.md#initial-production-json-baseline). [Frozen PNM 1.0.0](features/raven-upstream-rxmer/validation.md#frozen-pnm-100). [Dependency and consumer verification](features/raven-upstream-rxmer/validation.md#execution). [Final consumer acceptance](features/raven-upstream-rxmer/validation.md#final-consumer-acceptance).
   Acceptance: [three-level validation plan](features/raven-upstream-rxmer/design.md#validation-plan),
   installed Rust/Python parity, actual Qt Designer/export/Apply and saved-WB replay,
   complete applicable milestone regressions, five-lock audits/notices and extracted

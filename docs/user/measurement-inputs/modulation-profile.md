@@ -1,7 +1,7 @@
 # Downstream profile capture input
 
 The Qt **Downstream Profile Descriptor (DPD)** dialog imports a downstream OFDM
-modulation-profile PNM capture or compatible [decoded JSON](../impairments/pnm-import.md#explicit-decoder-contract-input-02), including `pnm-decode 0.3.6`. It does not
+modulation-profile PNM capture or compatible [decoded JSON](../impairments/pnm-import.md#explicit-decoder-contract-input-02), from `pnm-decode 1.0.0`. It does not
 parse raw DPD MAC messages. The names come from MULPI 3.1 I25 §6.4.41 (DPD) and
 CM-OSSI 3.1 I27 §D.2.14.4.1, Table 80 (capture).
 

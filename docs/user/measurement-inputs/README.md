@@ -40,7 +40,7 @@ Pre-Eq, or acceptance on every consumer and platform.
 
 The separate [CLI import path](../impairments/pnm-import.md) takes decoded
 analysis JSON for the three downstream captures. INPUT-02 revision 1 accepts
-declared producers 0.3.6, 0.8.8 and 1.0.0. Keep analysis JSON separate from internal
+only the declared producer version 1.0.0. Keep analysis JSON separate from internal
 lossless codec JSON and saved workbench documents. Rust callers can construct
 typed scenarios directly. The diagram illustrates the external conversion
 option and its original uniform 256-QAM example.

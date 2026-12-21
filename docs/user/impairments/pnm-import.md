@@ -15,7 +15,7 @@ Currently supported documents are PNN/PNM types4,2,10, format1.0, using range
 profile schemes. Unknown ancillary derived JSON fields are ignored; authoritative
 assignment codes must agree with supplied names, bit loading and carrier roles.
 Other scheme/format encodings reject explicitly. The explicit INPUT-02 producer contract below accepts
-`pnm-decode` versions 0.3.6, 0.8.8 and 1.0.0.
+`pnm-decode` version 1.0.0 only.
 
 Each JSON input is bounded to16MiB; source grids and expanded scenario work are
 bounded before excessive profile expansion. Lengths, finite numbers, units,
@@ -51,7 +51,7 @@ New CLI requests use `schema_version: 2` and include:
 "decoder_contract": {
   "revision": 1,
   "producer": "pnm-decode",
-  "producer_version": "0.3.6"
+  "producer_version": "1.0.0"
 }
 ```
 
@@ -60,12 +60,18 @@ JSON does not identify its producer version; the adapter cannot authenticate a
 self-declaration. Keep the import request with its resulting scenario. The scenario
 format is unchanged and its hashes still identify the exact input JSON bytes.
 
-Revision 1 supports the existing 0.3.6 exports and RAVEN 0.8.8 and 1.0.0 analysis JSON.
+RAVEN PNM 1.0.0 establishes the first supported producer baseline. The 0.3.6
+and 0.8.8 producers were development versions. For an unsupported producer,
+re-export from the original binary with 1.0.0. Future versions require explicit review.
+Where a downstream analysis capture includes a top-level `producer_version` or
+`decoder_contract`, the shared Rust input adapter checks each declaration,
+including on workbench reload. Ordinary unstamped analysis JSON still requires
+its separate export record to identify the producer.
 The lossless RAVEN codec document has a separate schema.
 Unknown producer, producer version or contract revision rejects **before parsing
 captures**. Supporting a later producer requires verifying its exports and updating
-the allowlist/tests deliberately. Binary PNM format1.0, decoder version0.3.6,
-import-request schema2 and contract revision1 are distinct identifiers.
+the allowlist/tests deliberately. The binary PNM format (1.0), producer release (1.0.0), import-request schema (2),
+decoder contract revision (1) and DOCSIS specification revision are independent.
 
 Required fields and units retain the preceding validation. Extra ancillary decoder
 fields are accepted for additive compatibility; they cannot override required

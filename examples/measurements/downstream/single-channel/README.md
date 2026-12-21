@@ -5,6 +5,13 @@ Sanitized decoded captures copied from RAVEN using `pnm-decode
 hashes, decoded JSON hashes and individual capture times. Upstream
 [LICENSE](LICENSE) and [NOTICE](NOTICE) are retained.
 
+For the v1.0.0 release we independently re-exported the three original
+binaries with the pinned RAVEN PNM 1.0.0 library. The `rxmer_json`,
+`channel_estimate_json` and `modulation_profile_json` examples each produced
+exactly the corresponding decoded SHA-256 recorded above. The active request
+identifies this verified export. The [original request](import-0.3.6.json) and
+its provenance remain available for historical and rejection tests.
+
 These decoder files are inputs to `ofdm-fec import-pnm`, not channel requests or
 scenario documents. Use [import.json](import.json) to produce a scenario, then
 [channel-measured.json](../../../cli/downstream/single-channel/channel-measured.json) to select profile0, RxMER and response.

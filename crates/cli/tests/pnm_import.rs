@@ -58,7 +58,7 @@ fn contract_request_version_two_admits_known_exports_and_rejects_unknown_produce
     let directory = tempfile::tempdir().unwrap();
     let input = directory.path().join("import.json");
     let output = directory.path().join("scenario.json");
-    let mut request = serde_json::json!({"schema_version":2,"decoder_contract":{"revision":1,"producer":"pnm-decode","producer_version":"0.3.6"},"protocol":"docsis31",
+    let mut request = serde_json::json!({"schema_version":2,"decoder_contract":{"revision":1,"producer":"pnm-decode","producer_version":"1.0.0"},"protocol":"docsis31",
         "rxmer":fixtures().join("rxmer.json"),"channel_estimation":fixtures().join("channel_estimation.json"),"modulation_profile":fixtures().join("modulation_profile.json"),"tolerance_seconds":90000});
     let run = || {
         Command::new(env!("CARGO_BIN_EXE_ofdm-fec"))
@@ -71,17 +71,14 @@ fn contract_request_version_two_admits_known_exports_and_rejects_unknown_produce
     };
     std::fs::write(&input, serde_json::to_vec(&request).unwrap()).unwrap();
     assert!(run().status.success());
-    let legacy = std::fs::read(&output).unwrap();
     std::fs::remove_file(&output).unwrap();
-    // An explicitly declared compatible producer must preserve scenario JSON and hashes.
-    for producer in ["0.8.8", "1.0.0"] {
-        request["decoder_contract"]["producer_version"] = serde_json::json!(producer);
-        std::fs::write(&input, serde_json::to_vec(&request).unwrap()).unwrap();
-        assert!(run().status.success());
-        assert_eq!(std::fs::read(&output).unwrap(), legacy);
-        std::fs::remove_file(&output).unwrap();
-    }
-    for (schema, producer) in [(2, "0.3.7"), (1, "0.3.6")] {
+    for (schema, producer) in [
+        (2, "0.3.6"),
+        (2, "0.8.8"),
+        (2, "1.1.0"),
+        (3, "1.0.0"),
+        (1, "1.0.0"),
+    ] {
         request["schema_version"] = serde_json::json!(schema);
         request["decoder_contract"]["producer_version"] = serde_json::json!(producer);
         std::fs::write(&input, serde_json::to_vec(&request).unwrap()).unwrap();
@@ -89,6 +86,19 @@ fn contract_request_version_two_admits_known_exports_and_rejects_unknown_produce
         assert!(!output.exists());
     }
     request["schema_version"] = serde_json::json!(2);
+    for malformed in [serde_json::Value::Null, serde_json::json!(100)] {
+        request["decoder_contract"]["producer_version"] = malformed;
+        std::fs::write(&input, serde_json::to_vec(&request).unwrap()).unwrap();
+        assert!(!run().status.success());
+        assert!(!output.exists());
+    }
+    request["decoder_contract"]
+        .as_object_mut()
+        .unwrap()
+        .remove("producer_version");
+    std::fs::write(&input, serde_json::to_vec(&request).unwrap()).unwrap();
+    assert!(!run().status.success());
+    assert!(!output.exists());
     request.as_object_mut().unwrap().remove("decoder_contract");
     std::fs::write(&input, serde_json::to_vec(&request).unwrap()).unwrap();
     assert!(!run().status.success());

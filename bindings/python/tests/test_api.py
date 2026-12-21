@@ -75,6 +75,21 @@ class NativeApiTests(unittest.TestCase):
             m.DPD.profile_ids_from_file(collection / "missing.bin")
         self.assertEqual(context.exception.code, m.ErrorCode.Io)
 
+    def test_declared_json_producer(self) -> None:
+        """Validate the producer on installed profile and discovery paths."""
+        path = ROOT / "examples/measurements/downstream/single-channel/modulation_profile.json"
+        document = json.loads(path.read_text())
+        for version in ("0.3.6", "0.8.8", "1.0.1", "1.0.0"):
+            document["decoder_contract"] = {"producer": "pnm-decode", "revision": 1,
+                                            "producer_version": version}
+            data = json.dumps(document).encode()
+            if version == "1.0.0":
+                self.assertEqual(len(m.DPD.profile_ids_from_bytes("profile", data)), 4)
+            else:
+                with self.assertRaises(m.ApiError) as rejected:
+                    m.DPD.from_bytes("profile", data, m.ProfileId.PROFILE_A)
+                self.assertEqual(rejected.exception.code, m.ErrorCode.UnsupportedDecoderContract)
+
     def test_loaded_dpd_member_retains_catalog_without_source_file(self) -> None:
         """Read the original catalog after the source file has been removed."""
         with tempfile.TemporaryDirectory() as directory:

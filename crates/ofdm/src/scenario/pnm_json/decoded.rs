@@ -42,12 +42,25 @@ impl Header {
 /// Identifies the device, channel and physical frequency grid of a capture.
 #[derive(Deserialize)]
 pub(super) struct Grid {
+    #[serde(default, deserialize_with = "present")]
+    producer_version: Option<String>,
+    #[serde(default, deserialize_with = "present")]
+    decoder_contract: Option<super::DecoderContract>,
     mac_address: String,
     channel_id: u8,
     subcarrier_zero_frequency: merlin_dsp::types::rf::FrequencyHz,
     first_active_subcarrier_index: u16,
     subcarrier_spacing: merlin_dsp::types::rf::CarrierSpacingHz,
 }
+// Omission is valid for unstamped analysis JSON. A present field must be well formed.
+fn present<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    T::deserialize(deserializer).map(Some)
+}
+
 impl Grid {
     /// Converts decoded header coordinates without modifying them.
     /// # Arguments
@@ -57,6 +70,12 @@ impl Grid {
     /// # Errors
     /// Rejects malformed MAC octets, count, spacing or frequency overflow.
     pub(super) fn key(&self, count: usize) -> Result<ScenarioKey, SimulationError> {
+        if let Some(version) = &self.producer_version {
+            super::contract::validate_version(version)?;
+        }
+        if let Some(contract) = &self.decoder_contract {
+            contract.validate()?;
+        }
         let octets = self
             .mac_address
             .split(':')
