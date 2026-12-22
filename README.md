@@ -8,7 +8,6 @@
 
 # MERLIN — OFDM/OFDMA Simulation DOCSIS Toolkit
 
-[![Status: Under development](https://img.shields.io/badge/Status-Under_development-yellow)](docs/development/status.md)
 [![Published release](https://img.shields.io/github/v/release/mgarcia01752/merlin?label=Published%20release)](https://github.com/mgarcia01752/merlin/releases/latest)
 [![Release](https://github.com/mgarcia01752/merlin/actions/workflows/release.yml/badge.svg)](https://github.com/mgarcia01752/merlin/actions/workflows/release.yml)
 [![Latest tag](https://img.shields.io/github/v/tag/mgarcia01752/merlin?sort=semver&label=Latest%20tag)](https://github.com/mgarcia01752/merlin/tags)
