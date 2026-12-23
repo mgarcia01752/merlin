@@ -13,8 +13,8 @@ use merlin_api::{
 mod builder;
 pub(crate) use builder::EffectiveCarrierRole;
 pub use builder::{
-    BasicOfdmaConfiguration, BasicOfdmaError, BasicProfileInspection, OperatingRegion,
-    BASIC_OFDMA_FORMAT,
+    BasicOfdmaConfiguration, BasicOfdmaError, BasicProfileInspection, FmExclusionPlan,
+    OperatingRegion, BASIC_OFDMA_FORMAT,
 };
 mod burst;
 mod grant;

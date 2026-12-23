@@ -7,6 +7,8 @@ mod edit;
 mod effective;
 pub(crate) use effective::EffectiveCarrierRole;
 mod error;
+mod fm;
+pub use fm::FmExclusionPlan;
 mod geometry;
 mod inspection;
 mod profiles;
@@ -64,15 +66,7 @@ struct BasicData {
 }
 
 impl BasicOfdmaConfiguration {
-    /// Admits exact UTF-8 recipe bytes and builds a passive native grant preview.
-    ///
-    /// # Arguments
-    /// * `bytes` - Basic v1 JSON, bounded before decoding or expanding any arrays.
-    /// # Returns
-    /// Immutable source and generated state with bounded per-profile inspections.
-    /// # Errors
-    /// Returns the source pointer, stable field, category and available scientific cause.
-    pub fn from_json(bytes: &[u8]) -> Result<Self> {
+    fn bounded_json(bytes: &[u8]) -> Result<&RawValue> {
         if bytes.len() > MAX_CONFIGURATION_DOCUMENT_BYTES {
             return Err(BasicOfdmaError::new(
                 ErrorCode::ResourceLimit,
@@ -91,6 +85,19 @@ impl BasicOfdmaConfiguration {
             error.cause = Some(err.to_string());
             error
         })?;
+        Ok(raw)
+    }
+
+    /// Admits exact UTF-8 recipe bytes and builds a passive native grant preview.
+    ///
+    /// # Arguments
+    /// * `bytes` - Basic v1 JSON, bounded before decoding or expanding any arrays.
+    /// # Returns
+    /// Immutable source and generated state with bounded per-profile inspections.
+    /// # Errors
+    /// Returns the source pointer, stable field, category and available scientific cause.
+    pub fn from_json(bytes: &[u8]) -> Result<Self> {
+        let raw = Self::bounded_json(bytes)?;
         let root = Fields::read(raw, "", TOP_LEVEL)?;
         if root.value::<String>("format", "document.format")? != BASIC_OFDMA_FORMAT {
             return Err(BasicOfdmaError::invalid("document.format", "/format"));

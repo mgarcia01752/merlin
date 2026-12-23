@@ -20,6 +20,9 @@ Use these guides to inspect individual stages.
 
 - [Native workbench scientific instruments](instruments.md).
 - [Configuration and continuous source](configuration.md).
+- [Lock bandwidth and enter either carrier bound](configuration.md#lock-bandwidth-and-enter-either-bound).
+- [Automatic FM band exclusion and adjustable edge guard](configuration.md#exclude-the-fm-broadcast-band).
+- [Symbol timing, usable guard and reflector distance](configuration.md#symbol-timing-and-echo-protection).
 - [Transmitter](transmitter.md).
 - [Configured resource grid](resource-grid.md).
 - [Pilot pattern diagrams for 25 and 50 kHz, with a worked IUC 5 profile](pilot-patterns.md).

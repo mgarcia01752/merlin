@@ -1,6 +1,7 @@
 // Copyright 2026 MERLIN contributors
 // SPDX-License-Identifier: GPL-3.0-only
 //! Detached guided editing over the public Basic recipe and accepted session.
+mod timing;
 use super::{basic_diagnostic, instruments::workspace, Model, MAX_CONFIGURATION_BYTES};
 use crate::shell::Direction;
 use merlin::upstream::{BasicOfdmaConfiguration, Numerology, OperatingRegion};
@@ -12,6 +13,8 @@ use serde_json::{json, Value};
 #[serde(rename_all = "snake_case")]
 enum Action {
     Open,
+    PlanFm,
+    SymbolTiming,
     Check,
     Apply,
     Poll,
@@ -186,6 +189,7 @@ fn region_catalog() -> [Value; 3] {
     [LowSplit, MidSplit, HighSplit].map(|region| {
         let channels = [Khz25, Khz50].map(|mode| {
             json!({"spacing":mode.spacing_hz()/1000,"centers":region.default_channel(mode),
+                   "minislot_hz":mode.spacing_hz() * mode.carriers_per_minislot() as u32,
                    "width_limits":mode.bandwidth_limits()})
         });
         json!({"id":region,"edges":region.edges_hz(),"channels":channels})
@@ -250,6 +254,15 @@ impl Model {
             return Err("The upstream project changed. Reopen the wizard.".into());
         }
         match request.action {
+            Action::SymbolTiming => timing::preview(request.selection),
+            Action::PlanFm => {
+                let guard_hz = serde_json::from_value(request.selection)
+                    .map_err(|_| "Enter a nonnegative FM guard in whole Hz.")?;
+                let plan =
+                    BasicOfdmaConfiguration::plan_fm_exclusion(request.recipe.as_bytes(), guard_hz)
+                        .map_err(basic_diagnostic)?;
+                Ok(json!({"plan":plan}))
+            }
             Action::Check => {
                 if matches!(self.wizard_state, State::Pending(_)) {
                     return Err("Finish the current wizard check first.".into());

@@ -15,7 +15,7 @@ from native_review_session import session
 REVIEW_TIMEOUT_SECONDS = 180
 
 
-def verify_source(project: Path, spacing: str) -> None:
+def verify_source(project: Path, spacing: str, fm: bool = False) -> None:
     """Verify the saved upstream recipe, its source digest and selected physical settings."""
     saved = json.loads(project.read_bytes())
     contents = saved["contents"]["input"]
@@ -35,8 +35,13 @@ def verify_source(project: Path, spacing: str) -> None:
             or channel["lower_frequency_hz"] != first_center
             or channel["upper_frequency_hz"] != first_center + widest_whole_slots_hz):
         raise ValueError("Saved project changed the operating region or carrier bounds.")
-    if (len(channel["excluded_bands"]), len(channel["unused_bands"])) != (1, 1):
+    if (len(channel["excluded_bands"]), len(channel["unused_bands"])) != (2 if fm else 1, 1):
         raise ValueError("Saved project changed the excluded or unused RF bands.")
+    if fm and channel["excluded_bands"] != [
+        {"lower_frequency_hz": first_center + 20_000_000, "upper_frequency_hz": first_center + 24_000_000},
+        {"lower_frequency_hz": first_center + 82_800_000, "upper_frequency_hz": first_center + 94_800_000},
+    ]:
+        raise ValueError("Saved FM or manual interval moved.")
     if (override["modulation"] != "64qam"
             or override["pilot_pattern"] != profiles[5]["default_pilot_pattern"]
             or recipe["simulation"]["grants"] != 2):
@@ -49,13 +54,14 @@ def verify_source(project: Path, spacing: str) -> None:
         raise ValueError("Saved configuration differs from the checked recipe.")
 
 
-def exercise(binary: Path, output: Path, spacing: str) -> None:
+def exercise(binary: Path, output: Path, spacing: str, fm: bool = False) -> None:
     """Save the wizard project, inspect its original source and execute it in a new process."""
     project = output / "channel.merlin.json"
     for phase in ("create", "reopen"):
         directory = output / phase
         directory.mkdir(parents=True, exist_ok=False)
-        command = [binary, "--execution-review", f"upstream-wizard-{spacing}-{phase}", directory / "wizard.png"]
+        preset = "fm-" if fm else ""
+        command = [binary, "--execution-review", f"upstream-wizard-{preset}{spacing}-{phase}", directory / "wizard.png"]
         if binary.parent.name == "debug":
             command.append("--review-source-qml")
         with session(command, directory, REVIEW_TIMEOUT_SECONDS) as (process, picker, records):
@@ -65,7 +71,7 @@ def exercise(binary: Path, output: Path, spacing: str) -> None:
             if process.wait() != 0:
                 raise RuntimeError(f"Review failed; see {directory / 'native.log'}")
         if phase == "create":
-            verify_source(project, spacing)
+            verify_source(project, spacing, fm)
         elif "MERLIN_WIZARD_RESULT" not in (directory / "native.log").read_text():
             raise ValueError("Missing actual receiver report after fresh-process Open.")
 
@@ -76,8 +82,9 @@ def main() -> None:
     parser.add_argument("binary", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("spacing", choices=("25", "50"))
+    parser.add_argument("--fm", action="store_true", help="Exercise the guarded FM exclusion with the manual bands.")
     args = parser.parse_args()
-    exercise(args.binary.resolve(strict=True), args.output.resolve(), args.spacing)
+    exercise(args.binary.resolve(strict=True), args.output.resolve(), args.spacing, args.fm)
 
 
 if __name__ == "__main__":

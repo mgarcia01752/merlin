@@ -207,7 +207,10 @@
     "units.spectral": "Sample and resolution bandwidth in Hz, Kaiser beta dimensionless, density and calibrated levels use the named output fields. Window identifiers are unitless.",
     "units.rates": "Payload or coded bits per second as named. No rate is inferred from an absent schedule.",
     "units.iuc-history": "IUC and run identifiers, retained bytes, physical subcarrier indices, MER in dB and separate decoder counts.",
-    "units.loading": "Bits per symbol and a gross AWGN lower bound in dB, without allowance for coding or channel margin."
+    "units.loading": "Bits per symbol and a gross AWGN lower bound in dB, without allowance for coding or channel margin.",
+    "status.fm": "Local Rust and Linux native Python planner. Publication is a separate release decision.",
+    "compatibility.fm": "Additive operation after 1.0.2. Existing consumers read ordinary Basic v1 excluded_bands.",
+    "evidence.fm": "docs/development/features/upstream-cmts-wizard/design.md#fm-exclusion records the two grids, bounds and installed binding checks."
   },
   "type_exports": {
     "downstream": [
@@ -1391,6 +1394,10 @@
       },
       {
         "export": "merlin::upstream::FecWordSnapshot",
+        "kind": "struct"
+      },
+      {
+        "export": "merlin::upstream::FmExclusionPlan",
         "kind": "struct"
       },
       {
@@ -43663,6 +43670,52 @@
       "compatibility": "compatibility.qualification",
       "evidence": "evidence.qualification",
       "status": "status.qualification"
+    },
+    {
+      "direction": "upstream",
+      "operation": "merlin::upstream::BasicOfdmaConfiguration::plan_fm_exclusion",
+      "rust_namespace": "merlin::upstream",
+      "rust_type_method": {
+        "signature": "pub fn plan_fm_exclusion( channel_json: &[u8], guard_hz: FrequencyHz, ) -> Result<Option<FmExclusionPlan>, BasicOfdmaError>",
+        "source_file": "crates/ofdma/src/configuration/builder/fm.rs",
+        "rustdoc": "docsis_ofdma/configuration/struct.BasicOfdmaConfiguration.html"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "installed native projection",
+        "native_operation": "merlin.upstream.BasicOfdmaConfiguration.plan_fm_exclusion",
+        "declaration": "merlin.upstream.BasicOfdmaConfiguration.plan_fm_exclusion(channel_json, guard_hz)"
+      },
+      "report_contract": {
+        "rust_return": "Result<Option<FmExclusionPlan>, BasicOfdmaError>",
+        "scope": "Optional guarded FM band with physical and carrier-center edges, removed carriers and remaining minislots."
+      },
+      "requirement": [
+        "REQ-US-FM-01"
+      ],
+      "checklist": [
+        "US-FM-01"
+      ],
+      "units": "units.configuration",
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/basic_geometry.rs::guarded_fm_clips_to_high_split_and_round_trips_the_explicit_row",
+          "crates/ofdma/tests/basic_geometry.rs::fm_uses_physical_intersections_and_keeps_each_side_complete",
+          "crates/ofdma/tests/basic_geometry.rs::fm_respects_manual_slot_origins_and_reports_conflicts"
+        ],
+        "python": {
+          "status": "Installed native channel bounds, absence and conflict",
+          "cases": [
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_fm_exclusion"
+          ]
+        }
+      },
+      "input_ownership": "ownership.qualification",
+      "error_behavior": "errors.qualification",
+      "lifecycle_behavior": "lifecycle.qualification",
+      "compatibility": "compatibility.fm",
+      "evidence": "evidence.fm",
+      "status": "status.fm"
     },
     {
       "direction": "upstream",
@@ -89708,6 +89761,57 @@
       "compatibility": "compatibility.qualification",
       "evidence": "evidence.qualification",
       "status": "status.qualification"
+    },
+    {
+      "direction": "upstream",
+      "operation": "merlin.upstream.BasicOfdmaConfiguration.plan_fm_exclusion",
+      "rust_namespace": "merlin::upstream",
+      "rust_type_method": {
+        "export": "merlin::upstream::BasicOfdmaConfiguration",
+        "source_file": "bindings/python/src/upstream/basic.rs",
+        "symbol": "plan_fm_exclusion",
+        "mapping": "Rust type, value or checked conversion through the named binding. The native declaration governs Python arguments and defaults.",
+        "signature": "pub fn plan_fm_exclusion( channel_json: &[u8], guard_hz: FrequencyHz, ) -> Result<Option<FmExclusionPlan>, BasicOfdmaError>",
+        "delegated_operation": "merlin::upstream::BasicOfdmaConfiguration::plan_fm_exclusion"
+      },
+      "python_namespace": "merlin.upstream",
+      "python_type_method": {
+        "availability": "installed native method",
+        "name": "plan_fm_exclusion",
+        "kind": "method",
+        "signature": "(channel_json, guard_hz)",
+        "declaration": "merlin.upstream.BasicOfdmaConfiguration.plan_fm_exclusion(channel_json, guard_hz)"
+      },
+      "report_contract": {
+        "rust_type": "merlin::upstream::BasicOfdmaConfiguration",
+        "scope": "Optional half-open carrier-center bounds in Hz. Raises BasicOfdmaError on invalid geometry."
+      },
+      "requirement": [
+        "REQ-US-FM-01"
+      ],
+      "checklist": [
+        "US-FM-01"
+      ],
+      "units": "units.configuration",
+      "tests": {
+        "rust": [
+          "crates/ofdma/tests/basic_geometry.rs::guarded_fm_clips_to_high_split_and_round_trips_the_explicit_row",
+          "crates/ofdma/tests/basic_geometry.rs::fm_uses_physical_intersections_and_keeps_each_side_complete",
+          "crates/ofdma/tests/basic_geometry.rs::fm_respects_manual_slot_origins_and_reports_conflicts"
+        ],
+        "python": {
+          "status": "Installed native channel bounds, absence and conflict",
+          "cases": [
+            "bindings/python/tests/test_upstream_basic.py::BasicOfdmaTests.test_fm_exclusion"
+          ]
+        }
+      },
+      "input_ownership": "ownership.qualification",
+      "error_behavior": "errors.native",
+      "lifecycle_behavior": "lifecycle.qualification",
+      "compatibility": "compatibility.fm",
+      "evidence": "evidence.fm",
+      "status": "status.fm"
     },
     {
       "direction": "upstream",

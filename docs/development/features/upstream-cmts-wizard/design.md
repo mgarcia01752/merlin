@@ -196,3 +196,166 @@ Executed: `qmltestrunner -input apps/qt/tests/tst_upstream_wizard.qml` — exit 
 Executed: `python3 apps/qt/tests/upstream_wizard_review.py apps/qt/target/release/merlin-qt docs/development/local/ui-review/us-dashboard-grid-50 50` — exit 0 — inspected the dark dashboard. The six throughput cells show 130.13 and 148.31 Mbit/s, 68,480 planned and available bits, eight codewords and 526.250 µs. Reopening and running verified all 68,480 bits.
 
 Executed: `python3 apps/qt/tests/upstream_wizard_review.py apps/qt/target/release/merlin-qt docs/development/local/ui-review/us-dashboard-grid-25 25` — exit 0 — inspected the light dashboard and verified all 143,376 bits after reopening. The lower timeline and chart scroll inside the dashboard while the navigation footer stays visible.
+
+## FM exclusion
+
+[US-FM-01](../../checklist.md#task-us-fm-01) · [REQ-US-FM-01](../../../requirements.md#req-us-fm-01) · [Architecture](../../../architecture.md#fm-exclusion-in-the-upstream-channel-plan)
+
+Level 2, working tree based on `ec4d3711`. The [US allocation](https://www.law.cornell.edu/cfr/text/47/73.201) supplies the two RF edges. The guard and outward rounding are MERLIN planning choices. The ordinary PHY I20 §7.4.16 minislot families and [Basic geometry limits](../simplified-ofdma/compliance.md) remain unchanged. No FDX or UHS extension.
+
+| Path and symbol | Current contract and evidence | Requirement gap | Decision / destination |
+|---|---|---|---|
+| `crates/ofdma/src/configuration/builder/geometry.rs` Geometry, `configuration/waveform.rs` slot_starts | Basic raster, fixed guards, bounded interval masks and complete slot checks | Need overlap at physical half-bin edges before slot validation | ADAPT geometry and add `builder/fm.rs`, export through builder and configuration modules. REUSE waveform validation and facade. Test in `crates/ofdma/tests/basic_geometry.rs`. |
+| `bindings/python/src/upstream/basic.rs` PyBasic | default_channel projects native center bounds | Same planned optional interval | ADAPT with plan_fm_exclusion, edit `python/merlin/upstream.pyi` and `tests/test_upstream_basic.py` under the binding. |
+| `apps/qt/src/upstream/workbench/wizard.rs` Model::wizard | bounded detached check then atomic apply | Passive channel preview | ADAPT existing action and bridge. Edit `apps/qt/qml/upstream/UpstreamCmtsWizard.qml`, add `WizardFmExclusion.qml` beside it and register the QML file in `apps/qt/build.rs`. Reuse WizardBands and FrequencyUnitPicker. No new CXX bridge. |
+| `apps/qt/tests/tst_upstream_wizard.qml` and `apps/qt/qml/validation/UpstreamWizardReview.qml` | navigation, invalid drafts and native review | Toggle, clipping, guard and exact reopened source | ADAPT with `apps/qt/tests/upstream_wizard_review.py` and both native sizes. Edit `docs/user/upstream/configuration.md` and Python guide. |
+
+The draft owns guard and enabled state only until source switch or close. A generated row joins the manual rows only in the submitted copy. Conflicts, malformed fields, no eligible slots and failed full checks retain the last successful projection. An empty intersection adds nothing. Basic v1 and Workbench schema 4 store the same ordinary explicit intervals as before. No new source keys or inferred intent on reopen.
+
+### FM validation on Linux
+
+Uncommitted candidate based on `ec4d37116ea0bf4c4efa2a5f613857101afe08be`, 2026-12-23. [User workflow](../../../user/upstream/configuration.md#exclude-the-fm-broadcast-band) · [API mapping](../high-level-api/compatibility-matrix.md#guarded-upstream-fm-exclusion) · [US-FM-01](../../checklist.md#task-us-fm-01). The preset protects the physical [US FM band](https://www.law.cornell.edu/cfr/text/47/73.201) with an engineering guard. No change to the waveform, admission thresholds or scientific baselines.
+
+Executed: `scripts/cargo-local.sh test --locked -p docsis-ofdma --test basic_geometry` — exit 0 — seven passes. The first manual-boundary test attempted assignment beyond a JSON array. Appending the test row fixed the fixture construction. Exact edge contact, one Hz overlap, interior and end clipping, exhausted spectrum, both manual roles and both spacings are covered.
+
+Executed: `local/fm-venv/bin/python -I -m unittest discover -s bindings/python/tests -v -p 'test_upstream*.py'` — exit 0 — 94 installed-wheel passes. An initial unconfigured discovery lacked Rust reference paths. The first reference run also lacked the options file. Generated fresh [upstream references](../../../../tools/testing/native_api.py) and set `MERLIN_OPTIONS_RUST_REFERENCE_JSON` to the file from `scripts/cargo-local.sh test --release -p docsis-ofdma --test api_options --locked` before repeating the suite.
+
+Executed: `local/fm-venv/bin/python -I local/fm-sweep.py` — exit 0 — 2,010 additional local comparisons against direct physical intersection of each original 400 kHz slot. Both grids used 15 guards including exact touches and one-Hz neighbors. Counts were 835 disjoint, 485 clipped at the lower edge, 214 at the upper edge, 416 interior and 60 expected rejections with no complete slots. The durable boundary cases are in [basic_geometry.rs](../../../../crates/ofdma/tests/basic_geometry.rs).
+
+Executed: `local/fm-venv/bin/python tools/python/build_api_reference.py` — exit 0 — Rustdoc and Sphinx generated without warnings, 220 Python imports checked. The [guide example](../../../user/python/upstream.md#plan-an-fm-exclusion) ran against the installed wheel and passed strict mypy.
+
+Executed: `python3 tools/validation/api_operation_matrix.py --exports local/fm-rust.json --native-exports local/fm-native.json` — exit 0 — fresh rustdoc and installed native inventories matched 831 Rust and 720 native operation rows.
+
+Executed: `python3 tools/validation/rust_domain_types.py` — exit 0 — 1,521 declarations with no missing definitions.
+
+Executed: `python3 -m unittest discover -s tools/validation -p 'test_*traceability.py'` — exit 0 — 55 checks passed. The first ARC audit found a missing open-task disposition, recorded in the [review](../../checklist-review.md) before repeating the range check.
+
+Executed: `bash local/fm-qml.sh` — exit 0 — nine focused cases including the empty placeholder, guard units, spacing edits, conflict feedback, manual row isolation and reset. An initial native review exposed an unavailable TextField focus property. Replaced it with keyboard focus reasons and checked both subsequent native logs for warnings.
+
+The [native review driver](../../../../apps/qt/tests/upstream_wizard_review.py) retains its original cases and adds `--fm`. The dark 1600×900 and light 960×640 channel pages showed all values and accessible footer controls. A 100 kHz guard on a new High-Split plan retained 207 slots at each spacing. The next steps verified no FM row at Low-Split, returned to High-Split, added manual excluded and unused rows, and saved a mixed profile with two grants on IUC 13. The driver verified the original and generated digests and exact intervals before a fresh process reopened and ran each project.
+
+| Spacing | Physical exclusion (MHz) | Removed carriers | Reopened bits compared | Bit errors |
+|---|---|---:|---:|---:|
+| 25 kHz | 87.8125–99.8125 | 480 | 122,848 | 0 |
+| 50 kHz | 87.825–99.825 | 240 | 59,280 | 0 |
+
+Executed: `scripts/qt-desktop.sh build` — exit 0 — built the optimized embedded Qt desktop on Linux x64 with Qt 6.8.3. Its [50 kHz screenshot](../../../images/workbench/upstream-fm-exclusion.png) matched the source-QML capture byte for byte.
+
+Executed: `xvfb-run -a -s "-screen 0 1920x1080x24" python3 apps/qt/tests/upstream_wizard_review.py apps/qt/target/release/merlin-qt docs/development/local/upstream-cmts-wizard/fm/optimized-guarded-25 25 --fm` — exit 0 — the guarded 25 kHz project passed save, reopen, IUC performance and both grant comparisons.
+
+Executed: `xvfb-run -a -s "-screen 0 1920x1080x24" python3 apps/qt/tests/upstream_wizard_review.py apps/qt/target/release/merlin-qt docs/development/local/upstream-cmts-wizard/fm/optimized-guarded-50 50 --fm` — exit 0 — the guarded 50 kHz case passed the same checks. Repeating both with the preset disabled returned the earlier 143,376 and 68,480 bit counts, respectively, with zero bit errors. A second pass over all four cases reproduced those results.
+
+Executed: `local/fm-venv/bin/python -I examples/api/python/run_third_party_upstream.py saved docs/development/local/upstream-cmts-wizard/fm/optimized-guarded-50/channel.merlin.json` — exit 0 — the installed client independently opened the Qt project and reproduced the IUC 13 result above. Repeated with `optimized-guarded-25/channel.merlin.json` with the same cross-consumer agreement.
+
+Separate observation. A startup log check found intermittent undefined theme properties in the shared `StageChip.qml` before the first wizard stage on 25 kHz review launches, with and without FM selected. The diagnostic check failed despite successful save, reopen and receiver outcomes. Reproduced before opening the wizard with both the retained December 19 binary (SHA-256 `5f565155b5fc1f2e40b97e6059531ea36e9c6b8702027733069293ac4b6e567b`) and this build. The initial comparison accidentally targeted a test executable which rejected the review flag. The desktop comparison logs are in `docs/development/local/upstream-cmts-wizard/fm/comparison/`. Shared startup theming remains outside this change.
+
+Executed: `scripts/test-local.sh all` — exit 0 — 1,086 workspace tests passed, four skipped by the project, four example cases passed, 14 standalone API examples ran, 143 analysis-only tests passed and doctests completed. No baseline or tolerance edits.
+
+Executed: `scripts/cargo-local.sh clippy --workspace --all-targets --locked -- -D warnings` — exit 0 — workspace Clippy passed.
+
+Executed: `scripts/qt-desktop.sh check` — exit 0 — boundary, formatting and Clippy checks passed, 734 Qt Rust tests passed with two artifact-dependent cases ignored. The initial QML run passed 643 checks before adding the extra placeholder case.
+
+Executed: `python3 tools/validation/feature_documentation.py --arc-base ec4d37116ea0bf4c4efa2a5f613857101afe08be` — exit 0 — the open-task review and functional range passed after recording the pending disposition. Hosted CI, platform packaging, Windows desktop and external hardware acceptance are separate from this local wizard change.
+
+Executed: `PATH="$PWD/local/qa/bin:$PATH" local/qa/bin/python tools/validation/sw_qa.py focused --lint-checker` — exit 0 — 16 checks passed. The original combined run inherited system Python 3.10 for PyO3 Clippy. The same binding command passed with `PYO3_PYTHON="$PWD/local/qa/bin/python"` and the complete lint group passed with the normal development PATH. The project interpreter was Python 3.12.16 with mypy 1.18.2, Pylint 3.3.9, Ruff 0.14.10, maturin 1.16.0 and coverage.py 7.13.1.
+
+Executed: `local/qa/bin/python tools/python/check_binding.py` — exit 0 — nine fresh wheel smoke tests, five strict consumer files and three Python examples passed as part of the focused QA run. Tooling line coverage was 55.6% across 8,405 statements, recorded under `local/qa-coverage/focused-3dddaflg/coverage.json`. This is the tooling measurement only.
+
+Executed: `local/fm-venv/bin/python -B tools/validation/sw_qa.py scientific-fast` — exit 0 — all four installed-wheel scientific controls, replay, sensitivity and shaped replay checks passed. The sensitivity cases detected deliberately perturbed inputs. This gate exercises the pinned subset. It does not regenerate or execute the entire benchmark archive.
+
+Executed: `scripts/qt-desktop.sh check` — exit 0 — final rerun with both FM cases passed 644 QML checks and 734 Rust checks with two ignored. The enclosing `local/qa/bin/python tools/validation/sw_qa.py focused` invocation reported 27 of 28 checks passed. Only binding Clippy selected the system interpreter. Its successful isolated retry and all 16 lint checks above resolve the environment failure. The retry covered the entire lint group. Local acceptance covers the FM feature only.
+
+## Bandwidth lock
+
+[US-OBW-01](../../checklist.md#task-us-obw-01) · [REQ-US-OBW-01](../../../requirements.md#req-us-obw-01) · [Architecture](../../../architecture.md#upstream-bandwidth-lock)
+
+Level 2 Qt change on the uncommitted FM candidate based on `ec4d3711`. The lock applies to the original requested channel span. An edge exclusion can shorten the effective checked bandwidth. Inputs remain half-open carrier centers in integer Hz. Lock state, width anchor and empty editor rows are local draft state. Cancel and failed checks retain the accepted session. No scientific or serialization contract changes.
+
+| Path and symbol | Current contract and evidence | Requirement gap | Decision / destination |
+|---|---|---|---|
+| `apps/qt/qml/upstream/UpstreamCmtsWizard.qml` Field and bandwidth editor | Forward edit from lower bound, checked width after exclusions | Inverse entry, stable width and clear meaning under FM | ADAPT the draft editors. REUSE FrequencyUnitPicker and the existing Rust Check and FM preview. |
+| `apps/qt/qml/upstream/WizardBands.qml` BoundEditor | Empty rows use nulls | Prevent empty submissions while retaining incomplete edits | ADAPT manual row input and share cleaned channel projection across preview and Check. Keep IUC overrides separate. |
+| `apps/qt/tests/tst_upstream_wizard.qml`, `apps/qt/qml/validation/UpstreamWizardReview.qml` | Native save and recovery, FM checks | Edit from either bound and test the reported placeholder case | ADAPT both tests. REUSE `apps/qt/tests/upstream_wizard_review.py` at both spacings. Edit `docs/user/upstream/configuration.md`. |
+
+### Local validation of the bandwidth lock
+
+Executed: `QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_QUICK_CONTROLS_STYLE=Fusion "$QT_SDK_DIR/bin/qmltestrunner" -input apps/qt/tests/tst_upstream_wizard.qml` — exit 0 — 11 passed using Qt 6.8.3. Keyboard edits exercised both bounds, switching the fixed bound, changing units, zero and fractional-Hz widths, negative lower centers, grid and split conflicts, unlocking and source reset. With FM enabled, a blank row passed Check. Typing one endpoint or reversing an interval produced a row-specific diagnostic. Correcting the interval retained its exact endpoints.
+
+Early test runs exposed a display unit left in kHz between cases and a Qt layout crash when the fixture replaced the region list on a hidden page. Restoring test units and supplying regions with the opening response matched normal wizard initialization. Three consecutive focused runs passed before the additional invalid-width and interval keyboard assertions. The expanded run also passed.
+
+Executed: `xvfb-run -a -s "-screen 0 1920x1080x24" python3 apps/qt/tests/upstream_wizard_review.py apps/qt/target/debug/merlin-qt "docs/development/local/upstream-cmts-wizard/fm/obw1-$spacing" "$spacing" --fm` — exit 0 — both 50 and 25 kHz with source QML. Review identified a truncated fixed-bound label. The selector now sizes to its widest choice.
+
+Executed: `scripts/qt-desktop.sh build` — exit 0 — optimized desktop with the revised selector. The [guide](../../../user/upstream/configuration.md#lock-bandwidth-and-enter-either-bound) includes the [50 kHz capture](../../../images/workbench/upstream-bandwidth-lock.png) from this build.
+
+Executed: `xvfb-run -a -s "-screen 0 1920x1080x24" python3 apps/qt/tests/upstream_wizard_review.py apps/qt/target/release/merlin-qt "docs/development/local/upstream-cmts-wizard/fm/obw-final-$spacing" "$spacing" --fm` — exit 0 — 50 and 25 kHz on Linux. With a 100 kHz guard per edge, moving the upper bound up 10.4 MHz moved the lower center by exactly 10.4 MHz and placed FM inside the channel. Rust checked 94.8 MHz. Restoring the lower center restored the upper bound, 82.8 MHz checked bandwidth and 207 eligible minislots, even with an empty unused row. Both optimized captures show the complete fixed-bound label.
+
+Save and fresh-process Open verified source and generated digests, manual bands and a single automatic interval. At each grid the debug and optimized digests matched. Two reopened IUC 13 grants yielded 59,280 tested bits at 50 kHz and 122,848 at 25 kHz with zero errors and zero unverified source bits. The previously recorded shared StageChip theme diagnostic recurred at 25 kHz before the first marker in each process. No additional diagnostics followed the first marker. Shared startup theming is outside this channel editor task.
+
+Scope is local Linux Qt acceptance. The editor reuses the existing FM planner and Basic admission contract. There were no further PHY, Python or serialization changes for this task, so the non-Qt suites were not repeated. Hosted and release gates remain separate.
+
+### Closest settings in the Check dialog
+
+The reported 80–175 MHz request leaves a partial minislot. ADAPT the Qt adapter’s `region_catalog` in `apps/qt/src/upstream/workbench/wizard.rs` to project minislot width using the existing Numerology methods. REUSE the wizard’s diagnostic dialog and Rust Check. Round the lower carrier center up and the exclusive upper bound down within the entered interval and physical split, then fit the greatest available number of whole minislots. Prefer the fixed bound. Offer the result explicitly without editing on dismissal. Preserve manual allocations and never apply a project from this dialog. Cover both anchors, non-grid values, split edges, insufficient room and the reported example in the existing Qt and native review tests.
+
+Executed: `scripts/qt-desktop.sh check` — exit 0 — prior bandwidth lock revision, 734 Rust tests passed, two ignored and 646 QML tests passed on retry after a terminated compile (exit 143). The dialog addition requires a separate rerun.
+
+Executed: `QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_QUICK_CONTROLS_STYLE=Fusion "$QT_SDK_DIR/bin/qmltestrunner" -input apps/qt/tests/tst_upstream_wizard.qml` — exit 0 — 12 passed with the closest settings button. Early simulated clicks raced the changed button geometry. The test now waits for rendering before each click. Cancel retained the original 80–175 MHz draft. Confirmation checked 80–174.8 MHz. Holding the upper bound produced 80.2–175 MHz. Tests cover the high split edges, both grids, insufficient room and manual interval preservation.
+
+Executed: `scripts/qt-desktop.sh build` — exit 0 — optimized desktop with the closest settings dialog and the per-spacing minislot width from the Qt adapter.
+
+Executed: `xvfb-run -a -s "-screen 0 1920x1080x24" python3 apps/qt/tests/upstream_wizard_review.py apps/qt/target/release/merlin-qt "docs/development/local/upstream-cmts-wizard/fm/closest-$spacing" "$spacing" --fm` — exit 0 — both 25 and 50 kHz. Before enabling FM, the [pop-up](../../../images/workbench/upstream-closest-settings.png) offered 80–174.8 MHz for 80–175 MHz. The button updated the draft, and native Check admitted the 94.8 MHz channel at both spacings. The review then exercised the lock with FM, internal holes and a blank unused row. The reopened receiver verified 122,848 and 59,280 bits respectively.
+
+Executed: `xvfb-run -a -s "-screen 0 1920x1080x24" python3 apps/qt/tests/upstream_wizard_review.py apps/qt/target/release/merlin-qt "docs/development/local/upstream-cmts-wizard/fm/closest-standard-$spacing" "$spacing"` — exit 0 — 25 and 50 kHz without FM. The reopened receiver verified 143,376 and 68,480 bits respectively. All four runs completed two grants each with zero bit errors and zero unverified source bits. Saved Basic, generated and document digests matched the respective earlier runs (`obw-final` with FM, `optimized-standard` without). The existing StageChip startup issue recurred before the first marker at 25 kHz. No diagnostic followed the first marker in any run.
+
+Executed: `scripts/qt-desktop.sh check` — exit 0 — the final Qt API boundary, formatting and Clippy checks passed. Rust passed 734 tests with two ignored (fixture-dependent native parity and example export). QML passed 647 tests with no failures or skips, including keyboard entry, blank intervals and the closest settings dialog.
+
+Executed: `python3 tools/validation/integration_traceability.py && python3 tools/validation/feature_documentation.py --arc-base ec4d37116ea0bf4c4efa2a5f613857101afe08be && python3 -m unittest discover -s tools/validation -p 'test_*traceability.py' && git diff --check` — exit 0 — the pre-acceptance mapping and range checks passed with no documentation errors, 55 passing traceability tests and clean whitespace. Local acceptance covers US-OBW-01 only.
+
+## Upstream symbol timing and echo protection
+
+[Architecture](../../../architecture.md#upstream-symbol-timing-and-echo-protection) · [REQ-US-SYMBOL-TIMING-01](../../../requirements.md#req-us-symbol-timing-01) · [US-SYMBOL-TIMING-01](../../checklist.md#task-us-symbol-timing-01)
+
+The downstream [two-window view](../symbol-timing-popup/design.md) is the presentation reference for step 3. The [pinned PHY I20 text](../../../../skills/docsis-phy-3-1-i20/references/sections/07-4-upstream-transmit-and-receive.md), CM-SP-PHYv3.1-I20-230419 §7.4.10 through §7.4.10.2, pp. 66–70, Tables 9 and 10, specifies upstream CM prefix extension and tapering and the CMTS configuration constraints. This work covers ordinary scheduled upstream data with roll-off shorter than the prefix. Initial ranging is outside the wizard. Source review used the local text extraction.
+
+At 102.4 Msamples/s, let N be the useful FFT length, C the prefix and R the roll-off in samples. Each window has N + C + R weights. Adjacent starts differ by N + C. The first R samples of the second prefix coincide with the first symbol's tail. The remaining C − R samples are the flat guard. Its duration in seconds times light speed and the selected cable velocity factor gives the ideal extra path. Half that path is the one-way distance for a single round trip. This is an engineering estimate with uniform cable and zero reserved margin, independent of grant guards and frame length. No receiver performance is inferred.
+
+| Path and symbol | Current contract and evidence | Requirement gap | Decision / destination |
+|---|---|---|---|
+| `crates/ofdma/src/configuration/waveform.rs` Waveform, `crates/ofdma/src/signal_processing/transmit_window.rs` transmit_window, `crates/ofdma/src/transmitter/assembly.rs` BurstAssembler | Accepted upstream geometry and exact half-sample weights | Qt requires facade access | REUSE these owners. Re-export the existing weight function via `crates/ofdma/src/api/mod.rs` and the existing propagation constants via `crates/merlin/src/lib.rs`. No new simulation operation or serialized input. |
+| `apps/qt/src/downstream/instruments/spectrum/symbol_timing.rs` project, plot | Bounded points include taper endpoints, stable axes and guard labels | Direction-specific clock and padding | SHARE the rendering projection in `apps/qt/src/shared/presentation/symbol_timing.rs`, register in `mod.rs`, move generic drawing constants out of `apps/qt/src/downstream/common/constants.rs`. Keep separate padding per PHY. |
+| `apps/qt/qml/downstream/instruments/spectrum/SymbolTimingCharts.qml` and `SymbolTimingPlot.qml` | Downstream wizard, panel and dialog share a canvas | Need identical semantics for two PHYs | SHARE in `apps/qt/qml/shared/instruments/`. Update imports in `CmtsWizard.qml`, `SymbolTimingPanel.qml`, `SymbolTimingDialog.qml` and resources in `apps/qt/build.rs`. |
+| `apps/qt/src/upstream/workbench/wizard.rs` and `apps/qt/qml/upstream/UpstreamCmtsWizard.qml` | Detached Basic candidate, checked clock and frame limits | No preview during edits | ADAPT with a read-only timing request and new `wizard/timing.rs` adapter and `WizardSymbolTiming.qml` panel. Keep timing and cable preview local, clear on exit and use presentation admission. Preserve step navigation and existing frame help. |
+
+### Upstream timing validation
+
+[US-SYMBOL-TIMING-01](../../checklist.md#task-us-symbol-timing-01) · Pre-planning base `ec4d37116ea0bf4c4efa2a5f613857101afe08be`.
+
+Compare both upstream spacings and all supported C/R pairs against the CM window and independent time checks. Exercise the existing `crates/ofdma/tests/transmit_window.rs` and downstream chart regressions. For C = 192, R = 64 expect 1.875 µs prefix, 0.625 µs overlap, 1.25 µs guard and 21.875 or 41.875 µs between starts. VF 0.82 gives about 1,008 ft extra path and 504 ft reflector separation. Check unknown VF, rectangular windows, invalid edits, cancellation, changed timing and source reset in `apps/qt/tests/tst_upstream_wizard.qml`. Extend `apps/qt/qml/validation/UpstreamWizardReview.qml` and run `apps/qt/tests/upstream_wizard_review.py` for dark and compact light layouts. Review `docs/user/upstream/configuration.md` with the captured diagram before acceptance.
+
+The [shared renderer](../../../../apps/qt/qml/shared/instruments/SymbolTimingCharts.qml) and [plot](../../../../apps/qt/qml/shared/instruments/SymbolTimingPlot.qml) consume the same [sample projection](../../../../apps/qt/src/shared/presentation/symbol_timing.rs) in both directions. The upstream [adapter](../../../../apps/qt/src/upstream/workbench/wizard/timing.rs) validates the draft with the current checked channel bandwidth. It projects samples directly from the existing CM function. The [timing page](../../../../apps/qt/qml/upstream/WizardSymbolTiming.qml) keeps one admitted preview, falls back to the checked timing on a rejected edit and resets the example velocity factor on source change. The downstream configuration, sample rate and latency calculation remain independent.
+
+Executed: `scripts/cargo-local.sh test -p docsis-ofdma -p merlin --locked` — exit 0 — 242 tests passed, one host-performance benchmark ignored. The independent numbered window and burst assembly case also passed in isolation.
+
+Executed: `scripts/cargo-local.sh fmt --all -- --check` — exit 0 — workspace formatting passed.
+
+Executed: `scripts/cargo-local.sh clippy -p docsis-ofdma -p merlin --all-targets --locked -- -D warnings` — exit 0 — upstream and facade checks passed.
+
+Executed: `scripts/cargo-local.sh doc -p docsis-ofdma -p merlin --no-deps --locked` — exit 0 — generated both Rustdoc references.
+
+Executed: `scripts/cargo-local.sh test --locked -p docsis-ofdm-fec --features high-level-api --test waveform_timing --test api_transmitter_preview` — exit 0 — three downstream timing and five preview checks passed. The initial default-feature run selected only the three timing cases. Enabling the high-level API included the preview tests.
+
+Executed: `QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_QUICK_CONTROLS_STYLE=Fusion "$QT_SDK_DIR/bin/qmltestrunner" -input apps/qt/tests/tst_upstream_wizard.qml` — exit 0 — 13 tests passed in the initial Qt review, including draft and checked source changes, velocity removal and invalid roll-off recovery.
+
+Executed: `scripts/qt-desktop.sh build` — exit 0 — rebuilt the optimized Linux executable. An early optimized screenshot showed adjacent summary values touching. Equal-width cells and a lower chart minimum height keep the two axes and footer visible in the compact window. A subsequent intermediate build and the first Qt check were interrupted by SIGTERM (143). The final build and native tests below used the revised QML.
+
+Executed: `xvfb-run -a -s "-screen 0 1920x1080x24" python3 apps/qt/tests/upstream_wizard_review.py apps/qt/target/release/merlin-qt "docs/development/local/upstream-cmts-wizard/timing/accepted-$spacing" "$spacing" --fm` — exit 0 — both 50 and 25 kHz. Reviewed dark 1600×900 and light 960×640 views, including zero roll-off. The [guide](../../../user/upstream/configuration.md#symbol-timing-and-echo-protection) includes the [50 kHz capture](../../../images/workbench/upstream-symbol-timing.png). The review checks fit, actual FFT sample count, empty velocity, draft rectangular windows, invalid roll-off recovery, existing frame rejection and original timing restoration. Fresh processes reopened both saved projects. Basic, generated and document SHA-256 values exactly matched the previous closest-settings runs at each spacing. Both IUC 13 runs completed two grants with zero bit errors and no unverified source bits (59,280 bits at 50 kHz and 122,848 at 25 kHz). Neither final run logged a startup or wizard diagnostic.
+
+Executed: `xvfb-run -a -s "-screen 0 1920x1080x24" python3 apps/qt/tests/cmts_wizard_review.py apps/qt/target/release/merlin-qt docs/development/local/upstream-cmts-wizard/timing/accepted-ds` — exit 0 — downstream timing and interleaver edit checks, native profile export, project save and open passed using the shared charts.
+
+Executed: `python3 -m unittest discover -s tools/validation -p 'test_qt_api_boundary.py'` — exit 0 — all 20 boundary tests passed.
+
+Executed: `python3 tools/validation/integration_traceability.py && python3 tools/validation/feature_documentation.py --arc-base ec4d37116ea0bf4c4efa2a5f613857101afe08be && python3 -m unittest discover -s tools/validation -p 'test_*traceability.py' && git diff --check` — exit 0 — no range or link errors, 55 traceability tests passed and whitespace checks were clean.
+
+Executed: `QT_SCALE_FACTOR=1.5 xvfb-run -a -s "-screen 0 2560x1600x24" python3 apps/qt/tests/upstream_wizard_review.py apps/qt/target/release/merlin-qt docs/development/local/upstream-cmts-wizard/timing/scaled-25 25` — exit 0 — the 1440×960 light capture shows both plots, four separated time values and the complete footer. Fresh-process reception verified 143,376 bits with zero errors. This separate 150% run logged 13 startup theme diagnostics before each first wizard marker in ContextualStatus, ChannelModelCard and WorkbenchActionButton. After normalizing source roots and line numbers, the messages match the earlier December 10 `region-private-25/reopen/native.log`. Six subsequent startup probes of the same optimized executable were clean. This intermittent shared startup issue remains outside timing acceptance.
+
+Executed: `scripts/qt-desktop.sh check` — exit 0 — the second attempt stopped during QML testing with SIGTERM (143). The complete rerun passed the API boundary check, formatting, Clippy and debug build. The Qt Rust suite passed 736 tests with two ignored. All 648 QML tests passed with no skips.

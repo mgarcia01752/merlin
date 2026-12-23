@@ -3101,12 +3101,14 @@ Local development scope only; existing push/release and security gates stay inta
   checks pass; clean-machine provisioning remains unverified.
 
   Requirements: [DEV-01](../requirements.md#ds-dev-01).
+  Verify GitHub CLI authentication, vi commit editing, identity preservation for shared defaults, full Git settings after registration, repeat installation
+  and read-only modes against the [checkout contract](../architecture.md#development-checkout-environment).
 
   Dependencies: none.
   Implementation: [Ubuntu installer](../../scripts/install-development.sh) and [developer instructions](setup.md#local-picker-testing).
-  Tests: [setup package and safe-mode regression](../../tools/development/tests/test_setup.py).
+  Tests: [setup package and safe-mode regression](../../tools/development/tests/test_setup.py) and [Git configuration and login](../../tools/development/tests/test_github_auth.sh).
   Acceptance: Install missing picker prerequisites on supported Ubuntu x64 hosts. Check and dry-run identify missing packages without starting Wine or installing software.
-  Evidence: [package resolution and installer tests](features/development-setup/design.md#dev-01-local-picker-prerequisites).
+  Evidence: [package resolution and installer tests](features/development-setup/design.md#dev-01-local-picker-prerequisites) and [Git setup validation](features/development-setup/design.md#optional-git-configuration), plus [GitHub access](features/development-setup/design.md#github-access).
 
   VM launch correction: [display and standalone references](features/development-setup/design.md#dev-01-correction-vm-display-and-standalone-launch-references).
 
@@ -5020,6 +5022,36 @@ The reviewed source/API plan does not establish implementation acceptance.
   Tests: [verification](../../tools/validation/feature_documentation.py).
   Acceptance: Inspect screenshots and verify user instructions.
   Evidence: [enhancement record](features/upstream-cmts-wizard/design.md#regional-channel-and-review-enhancements), [validation evidence](features/upstream-cmts-wizard/design.md#user-guide-and-fec-acknowledgments).
+
+<a id="task-us-fm-01"></a>
+- [x] **US-FM-01** Plan and verify guarded FM exclusions in the upstream wizard.
+  Requirements: [REQ-US-FM-01](../requirements.md#req-us-fm-01).
+  Architecture: [FM exclusion](../architecture.md#fm-exclusion-in-the-upstream-channel-plan).
+  Dependencies: [USW-ENH-F](#task-usw-enh-f). Reuses the existing [frequency unit picker](../../apps/qt/qml/shared/components/FrequencyUnitPicker.qml).
+  Implementation: [geometry](../../crates/ofdma/src/configuration/builder/geometry.rs), [wizard](../../apps/qt/qml/upstream/UpstreamCmtsWizard.qml).
+  Tests: [Rust geometry](../../crates/ofdma/tests/basic_geometry.rs), [Python](../../bindings/python/tests/test_upstream_basic.py), [Qt](../../apps/qt/tests/tst_upstream_wizard.qml), [native review](../../apps/qt/tests/upstream_wizard_review.py).
+  Acceptance: Verify both grids, clipping, alignment, conflicts, edit isolation, native review, saved Basic rows, reopened IUC execution and user instructions.
+  Evidence: [FM validation on Linux](features/upstream-cmts-wizard/design.md#fm-validation-on-linux).
+
+<a id="task-us-obw-01"></a>
+- [x] **US-OBW-01** Link the channel bounds to a locked span, offer the closest contained fit and protect interval entry.
+  Requirements: [REQ-US-OBW-01](../requirements.md#req-us-obw-01).
+  Architecture: [upstream bandwidth lock](../architecture.md#upstream-bandwidth-lock).
+  Dependencies: [US-FM-01](#task-us-fm-01).
+  Implementation: [wizard](../../apps/qt/qml/upstream/UpstreamCmtsWizard.qml), [interval rows](../../apps/qt/qml/upstream/WizardBands.qml), [native regional catalog](../../apps/qt/src/upstream/workbench/wizard.rs).
+  Tests: [Qt](../../apps/qt/tests/tst_upstream_wizard.qml), [native review](../../apps/qt/qml/validation/UpstreamWizardReview.qml).
+  Acceptance: Verify both directions, units, invalid drafts, empty and incomplete rows, both grids, FM recalculation, closest-fit confirmation and cancellation, save and reopen.
+  Evidence: [Bandwidth lock](features/upstream-cmts-wizard/design.md#bandwidth-lock).
+
+<a id="task-us-symbol-timing-01"></a>
+- [x] **US-SYMBOL-TIMING-01** Show two upstream symbols, usable guard and cable reflection estimates on the Symbol timing page.
+  Requirements: [REQ-US-SYMBOL-TIMING-01](../requirements.md#req-us-symbol-timing-01).
+  Architecture: [Upstream symbol timing and echo protection](../architecture.md#upstream-symbol-timing-and-echo-protection).
+  Dependencies: [US-CMTS-D](#task-us-cmts-d), [UI-SA-TIMING-02](#task-ui-sa-timing-02). [PHY I20 basis and owner map](features/upstream-cmts-wizard/design.md#upstream-symbol-timing-and-echo-protection).
+  Implementation: [CM window](../../crates/ofdma/src/signal_processing/transmit_window.rs), [upstream facade](../../crates/ofdma/src/api/mod.rs), [Qt adapter](../../apps/qt/src/upstream/workbench/wizard.rs), [step 3](../../apps/qt/qml/upstream/UpstreamCmtsWizard.qml), [timing page](../../apps/qt/qml/upstream/WizardSymbolTiming.qml), [shared plots](../../apps/qt/qml/shared/instruments/SymbolTimingCharts.qml), [registration](../../apps/qt/build.rs).
+  Tests: [window vectors](../../crates/ofdma/tests/transmit_window.rs), [wizard QML](../../apps/qt/tests/tst_upstream_wizard.qml), [native review](../../apps/qt/tests/upstream_wizard_review.py), [downstream parity](../../apps/qt/tests/tst_workbench.qml).
+  Acceptance: Verify both upstream FFTs, all supported prefix and roll-off pairs, zero roll-off, velocity-factor behavior, invalid draft recovery, downstream parity and compact and full-size native review. Document the timing and distance assumptions.
+  Evidence: [Upstream timing validation](features/upstream-cmts-wizard/design.md#upstream-timing-validation).
 
 <a id="task-rxmer-overlay-a"></a>
 - [x] **RXMER-OVERLAY-A** Reuse assessment and ARC.

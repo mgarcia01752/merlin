@@ -1,6 +1,7 @@
 // Copyright 2026 MERLIN contributors
 // SPDX-License-Identifier: GPL-3.0-only
 import QtQuick
+import QtQuick.Controls
 import "NativeReviewControls.js" as Actions
 
 Timer {
@@ -12,6 +13,7 @@ Timer {
     required property string png
     required property string scenario
     readonly property bool reopen: scenario.includes("reopen")
+    readonly property bool fm: scenario.includes("-fm-")
     readonly property bool narrow: scenario.includes("25")
     readonly property var workspace: host.upstreamView?.configurationWorkspace
     readonly property var wizard: workspace?.cmtsConfiguration
@@ -19,6 +21,9 @@ Timer {
     property string stage: "begin"
     property int ticks: 0
     property int originalFrames: 0
+    property int originalRoll: 0
+    property var sourceRoll
+    readonly property var timingPage: wizard ? Actions.popupItem(wizard,"wizardSymbolTiming") : null
     property string generation: ""
     interval: 150
     repeat: true
@@ -70,12 +75,75 @@ Timer {
                     return
                 }
                 require(wizard.checked.profile.spacing_hz === (narrow ? 25000 : 50000),"Wrong channel spacing")
-                shot("channel","alternate")
+                shot("channel", fm ? "requestClosest" : "alternate")
+            } else if (stage === "requestClosest") {
+                const lock = Actions.popupItem(wizard,"wizardWidthLock")
+                lock.checked = true
+                lock.toggled()
+                wizard.setField(wizard.recipe.channel,"lower_frequency_hz",80000000)
+                wizard.editWidth(95000000)
+                click("wizardCheck"); next("offerClosest")
+            } else if (stage === "offerClosest" && wizard.diagnostic.opened) {
+                require(wizard.diagnostic.message.includes("174.8 MHz"),"Missing closest upper bound")
+                shot("closest-settings","useClosest")
+            } else if (stage === "useClosest") {
+                Actions.click(wizard.diagnostic.standardButton(Dialog.Ok),"Use closest settings")
+                next("checkedClosest")
+            } else if (stage === "checkedClosest" && !wizard.pending) {
+                require(!wizard.dirty && wizard.lockedWidthHz === 94800000 &&
+                        wizard.checked.bandwidth_hz === 94800000 && wizard.recipe.channel.lower_frequency_hz === 80000000 &&
+                        wizard.recipe.channel.upper_frequency_hz === 174800000,"Closest channel did not pass native admission")
+                wizard.setField(wizard.recipe.channel,"lower_frequency_hz",narrow ? 5025000 : 5050000)
+                const lock = Actions.popupItem(wizard,"wizardWidthLock")
+                lock.checked = false
+                lock.toggled()
+                next("enableFm")
+            } else if (stage === "enableFm") {
+                const toggle = Actions.popupItem(wizard,"wizardFmToggle")
+                toggle.checked = true
+                toggle.toggled()
+                const guard = Actions.popupItem(wizard,"wizardFmGuard")
+                guard.text = "100"
+                guard.textEdited()
+                require(wizard.fmPreview?.plan?.remaining_minislots === 207,"Invalid FM preview " + JSON.stringify(wizard.fmPreview))
+                click("wizardCheck"); next("checkedFm")
+            } else if (stage === "checkedFm" && !wizard.pending) {
+                require(!wizard.dirty && wizard.checked.bandwidth_hz === 82800000,"FM edge admission failed")
+                shot("fm","lockWidth")
+            } else if (stage === "lockWidth") {
+                const lock = Actions.popupItem(wizard,"wizardWidthLock")
+                lock.checked = true
+                lock.toggled()
+                require(wizard.lockedWidthHz === 94800000,"Lock captured the trimmed span")
+                shot("bandwidth-lock","moveUpper")
+            } else if (stage === "moveUpper") {
+                const upper = Actions.popupItem(wizard,"upper_frequency_hz")
+                upper.text = narrow ? "110.225" : "110.25"
+                upper.textEdited()
+                require(wizard.recipe.channel.lower_frequency_hz === (narrow ? 15425000 : 15450000),"Lower center did not follow")
+                click("wizardCheck"); next("moveLower")
+            } else if (stage === "moveLower" && !wizard.pending) {
+                require(!wizard.dirty && wizard.checked.bandwidth_hz === 94800000,"Interior FM exclusion changed span")
+                const lower = Actions.popupItem(wizard,"lower_frequency_hz")
+                lower.text = narrow ? "5.025" : "5.05"
+                lower.textEdited()
+                require(wizard.recipe.channel.upper_frequency_hz === (narrow ? 99825000 : 99850000),"Upper bound did not follow")
+                wizard.replaceRecords(wizard.recipe.channel,"unused_bands",[{lower_frequency_hz:null,upper_frequency_hz:null}])
+                require(wizard.fmPreview?.plan?.remaining_minislots === 207,"Blank unused row broke preview")
+                click("wizardCheck"); next("checkedLock")
+            } else if (stage === "checkedLock" && !wizard.pending) {
+                require(!wizard.dirty && wizard.checked.bandwidth_hz === 82800000,"FM edge admission after move failed")
+                require(!JSON.parse(wizard.checkedSource).channel.unused_bands,"Blank unused row submitted")
+                const lock = Actions.popupItem(wizard,"wizardWidthLock")
+                lock.checked = false
+                lock.toggled()
+                next("alternate")
             } else if (stage === "alternate") {
                 wizard.planRegion("low_split",wizard.recipe.channel.subcarrier_spacing_khz,true)
                 click("wizardCheck"); next("checkedLow")
             } else if (stage === "checkedLow" && !wizard.pending) {
                 require(wizard.checked.bandwidth_hz === 36800000,"Low-Split extent")
+                if (fm) require(!wizard.fmPreview.plan,"Low-Split retained an FM exclusion")
                 shot("low-split","invalidGeometry")
             } else if (stage === "invalidGeometry") {
                 wizard.setField(wizard.recipe.channel,"upper_frequency_hz",100000000)
@@ -87,7 +155,7 @@ Timer {
                 wizard.planRegion("high_split",wizard.recipe.channel.subcarrier_spacing_khz,true)
                 click("wizardCheck"); next("restoreChannel")
             } else if (stage === "restoreChannel" && !wizard.pending) {
-                require(wizard.checked.bandwidth_hz===94800000,"High-Split extent")
+                require(wizard.checked.bandwidth_hz===(fm ? 82800000 : 94800000),"High-Split extent")
                 const lower = wizard.recipe.channel.lower_frequency_hz
                 // Endpoints on whole physical minislots keep the selected channel extent intact.
                 const firstHole = lower + 20000000
@@ -96,9 +164,45 @@ Timer {
                 wizard.replaceRecords(wizard.recipe.channel,"unused_bands",[{lower_frequency_hz:secondHole,upper_frequency_hz:secondHole+4000000}])
                 click("wizardCheck"); next("checkedHoles")
             } else if (stage === "checkedHoles" && !wizard.pending) {
-                require(wizard.checked.bandwidth_hz===94800000 && !wizard.dirty,"Internal holes changed the channel extent")
+                require(wizard.checked.bandwidth_hz===(fm ? 82800000 : 94800000) && !wizard.dirty,"Internal holes changed the channel extent")
                 click("wizardNext"); next("timing")
-            } else if (stage === "timing") {
+            } else if (stage === "timing" && timingPage?.timing) {
+                originalRoll = wizard.checked.rolloff
+                sourceRoll = wizard.recipe.channel.rolloff_samples
+                require(timingPage.timing.guard_samples === wizard.checked.prefix - originalRoll,"Wrong guard")
+                require(timingPage.timing.fft_samples === (narrow ? 4096 : 2048),"Wrong upstream FFT")
+                require(timingPage.timing.window.detail.points.length > 0,"Missing overlap detail")
+                require(!timingPage.report.draft && !wizard.dirty,"Preview changed the draft")
+                for (let i = 0; i < 4; ++i) {
+                    const metric = Actions.popupItem(wizard,"wizardTimingMetric" + i)
+                    require(metric.visible && metric.contentWidth <= metric.width + 1,"Clipped timing value")
+                }
+                shot("timing","velocity")
+            } else if (stage === "velocity") {
+                const editor = Actions.popupItem(wizard,"wizardTimingVelocity")
+                require(editor.enabled && editor.text === "0.82","Missing velocity factor")
+                editor.text = ""
+                editor.textEdited()
+                next("unknownVelocity")
+            } else if (stage === "unknownVelocity") {
+                require(timingPage.timing.reflector_ft === null && !wizard.dirty,"Unknown velocity changed timing")
+                const editor = Actions.popupItem(wizard,"wizardTimingVelocity")
+                editor.text = "0.82"
+                editor.textEdited()
+                const roll = Actions.popupItem(wizard,"wizardChoice_rolloff_samples")
+                Actions.select(roll,roll.model.indexOf(0))
+                next("rectangular")
+            } else if (stage === "rectangular") {
+                require(timingPage.report.draft && timingPage.timing.guard_samples === wizard.checked.prefix &&
+                    timingPage.timing.window.detail.points.every(p => p.sum === null),"Rectangular preview failed")
+                shot("rectangular","rejectRoll")
+            } else if (stage === "rejectRoll") {
+                wizard.setField(wizard.recipe.channel,"rolloff_samples",wizard.checked.prefix)
+                next("invalidRoll")
+            } else if (stage === "invalidRoll") {
+                require(timingPage.report.error && !timingPage.report.draft &&
+                    timingPage.timing.roll_samples === originalRoll, "Invalid edit lost checked waveform")
+                wizard.replaceRecords(wizard.recipe.channel,"rolloff_samples",sourceRoll)
                 originalFrames = wizard.checked.symbols
                 wizard.setField(wizard.recipe.channel,"symbols_per_frame",0)
                 require(!Actions.popupItem(wizard,"wizardNext").enabled,"Invalid draft allowed Next")

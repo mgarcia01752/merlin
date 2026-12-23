@@ -32,6 +32,11 @@ ColumnLayout {
         }
         edited(rows)
     }
+    function frequencyValue(picker, text) {
+        const hz = picker.parse(text)
+        // Keep malformed input distinguishable from an empty placeholder.
+        return !overrides && hz === null && text.length ? text : hz
+    }
     component HelpLabel: Label {
         required property string helpText
         color: bands.theme.text
@@ -139,12 +144,12 @@ ColumnLayout {
             Layout.fillWidth: true
             HelpLabel { text: "First"; helpText: bands.firstHelp }
             BoundEditor { objectName: "firstFrequency"; Accessible.name: "First carrier center"; Accessible.description: bands.firstHelp
-                text: unit.display(record.row?.lower_frequency_hz)
-                onCommitText: bands.replace(record.index, "lower_frequency_hz", unit.parse(text)) }
+                text: typeof record.row?.lower_frequency_hz === "string" ? record.row.lower_frequency_hz : unit.display(record.row?.lower_frequency_hz)
+                onCommitText: bands.replace(record.index, "lower_frequency_hz", bands.frequencyValue(unit, text)) }
             HelpLabel { text: "End"; helpText: bands.endHelp }
             BoundEditor { objectName: "endFrequency"; Accessible.name: "Exclusive upper carrier bound"; Accessible.description: bands.endHelp
-                text: unit.display(record.row?.upper_frequency_hz)
-                onCommitText: bands.replace(record.index, "upper_frequency_hz", unit.parse(text)) }
+                text: typeof record.row?.upper_frequency_hz === "string" ? record.row.upper_frequency_hz : unit.display(record.row?.upper_frequency_hz)
+                onCommitText: bands.replace(record.index, "upper_frequency_hz", bands.frequencyValue(unit, text)) }
             FrequencyUnitPicker { id: unit; theme: bands.theme; parameter: bands.title }
             OverrideChoice { model: bands.modulations || []; Accessible.name: "Modulation"; Accessible.description: bands.modulationHelp
                 currentIndex: model.indexOf(record.row?.modulation)

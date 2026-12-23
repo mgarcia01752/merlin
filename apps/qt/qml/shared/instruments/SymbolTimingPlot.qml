@@ -100,7 +100,12 @@ Canvas {
                 const delta=Math.abs(point.x-x)
                 if(delta<distance) {distance=delta;closest=point}
             }
-            plot.readout=closest ? closest.readout : ""
+            let marker = null
+            for (const boundary of plot.graph.markers || []) {
+                if (Math.abs(boundary.x - x) * (width - 62) < 4 &&
+                    (!marker || Math.abs(boundary.x - x) < Math.abs(marker.x - x))) marker = boundary
+            }
+            plot.readout = marker ? marker.label + " · " + marker.time_label : (closest ? closest.readout : "")
         }
         ToolTip.delay: theme.tooltipDelayMs; ToolTip.visible:containsMouse && plot.readout.length>0
         ToolTip.text:plot.readout

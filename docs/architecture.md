@@ -5256,6 +5256,13 @@ preview, preservation and reporting without expanding the user's cleanup scope.
 
 ### Development checkout environment
 
+The [development installer](../scripts/install-development.sh) owns optional
+global Git configuration for the invoking user. After checkout registration, `--git-defaults`
+sets shared preferences including the vi commit editor and `--configure-git` includes personal identity.
+The independent `--github-auth` option delegates GitHub.com login and HTTPS
+credential handling to GitHub CLI after setup. MERLIN never collects tokens.
+See [DEV-01](development/checklist.md#task-dev-01).
+
 The [registration helper](../tools/development/project_environment.py) owns
 MERLIN_PROJECT_ROOT exports and marked user Bash blocks; install.sh dispatches
 environment-only requests and successful development setup invokes registration.
@@ -5399,9 +5406,46 @@ The Symbol timing page reads the inclusive frame-length limits from the checked 
 
 The burst-profile editor explains frequency overrides for the IUC being edited. Read-only help uses the same field descriptions as the row editors. The Basic profile builder owns interval and loading validation. On the grants page the labels and scalar editors share help describing the frame count within a grant and the number of grant repetitions. The checked plan remains the source of the total scheduled frame count.
 
+### Upstream symbol timing and echo protection
+
+The [Symbol timing page](../apps/qt/qml/upstream/WizardSymbolTiming.qml)
+(step 3 of 7) keeps the prefix, roll-off and symbols-per-frame controls and
+frame-length help. Two consecutive **CM transmit windows** share a time axis.
+A second plot enlarges the boundary where the first tail overlaps the second prefix.
+The downstream [CMTS wizard](../apps/qt/qml/downstream/configuration/cmts/CmtsWizard.qml)
+and [cable echo panel](../apps/qt/qml/downstream/instruments/spectrum/SymbolTimingPanel.qml)
+provide the visual model. The shared chart renderer uses the upstream clock,
+FFT, prefix and taper. Downstream interleaver latency has no role here.
+
+The [upstream waveform](../crates/ofdma/src/configuration/waveform.rs) owns timing.
+The [CM transmit window](../crates/ofdma/src/signal_processing/transmit_window.rs)
+supplies the actual coefficients used by [burst assembly](../crates/ofdma/src/transmitter/assembly.rs).
+The [Qt adapter](../apps/qt/src/upstream/workbench/wizard/timing.rs) reads the coefficients through `merlin::upstream` and bounds each plot to 550 sample points. The wizard labels
+the source as draft or checked. An invalid edit leaves the last checked data
+identifiable and never replaces the active simulation. No transmission is needed.
+
+The usable flat guard is the cyclic prefix remaining after the overlap.
+It gives an ideal delay budget for a micro-reflection. The cable estimate
+distinguishes the extra signal path from the one-way separation inferred
+from an out-and-back reflection. Velocity factor affects only distances.
+This estimate assumes uniform propagation and zero reserved timing margin.
+It cannot predict echo strength, decoding success or maximum plant length.
+
+[Requirement](requirements.md#req-us-symbol-timing-01) ·
+[Task](development/checklist.md#task-us-symbol-timing-01) ·
+[Design and PHY basis](development/features/upstream-cmts-wizard/design.md#upstream-symbol-timing-and-echo-protection)
+
 ### Regional upstream wizard planning
 
 The Basic geometry owner admits optional operating-region constraints and supplies raster-aligned initial placements. A missing region preserves legacy source identity. Detached Qt preparation projects effective RF spans, per-IUC loading, pilot cells and execution-plan counters. The review dashboard lays out checked channel settings, RF ranges, throughput estimates and grant timing as labelled values and each advertised IUC as one table row with its scheduling status, modulation and pilot patterns. Native plan duration and meaningful bits own the estimated rate. See the [design](development/features/upstream-cmts-wizard/design.md#regional-channel-and-review-enhancements), [requirement](requirements.md#req-us-cmts-wizard) and [tasks](development/checklist.md#task-usw-enh-a).
+
+#### FM exclusion in the upstream channel plan
+
+The Basic [geometry owner](../crates/ofdma/src/configuration/builder/geometry.rs) plans the US FM preset on the original carrier grid. It expands the protected physical interval symmetrically in integer Hz and trims adjacent eligible runs to complete minislots. Existing exclusions and unused intervals bound those runs. A conflict is reported before submission. The [wizard](../apps/qt/qml/upstream/UpstreamCmtsWizard.qml) keeps the preview separate from manual rows and materializes one ordinary exclusion for Check. Apply retains only checked Basic bytes. Reopening treats saved rows as explicit input because the source has no preset identity. No measured or canonical source is rewritten. [Requirement](requirements.md#req-us-fm-01) · [Delivery](development/checklist.md#task-us-fm-01) · [Owners and evidence](development/features/upstream-cmts-wizard/design.md#fm-exclusion)
+
+#### Upstream bandwidth lock
+
+The [Channel plan editor](../apps/qt/qml/upstream/UpstreamCmtsWizard.qml) owns an optional draft-only width in whole Hz. The last edited carrier bound anchors width edits. On Check the wizard can offer the largest contiguous whole-minislot span inside the entered interval and physical split. It uses the native regional catalog, rounds inward, prefers the selected bound and requires confirmation before replacing either bound and checking again. The opposite bound follows by addition or subtraction on the original half-open center interval. This requested width is distinct from checked encompassed bandwidth after edge exclusions. The draft omits empty interval placeholders and identifies incomplete rows before the native preview and Check. The existing Rust geometry, FM and admission owners remain authoritative. [Requirement](requirements.md#req-us-obw-01) · [Task](development/checklist.md#task-us-obw-01) · [Design](development/features/upstream-cmts-wizard/design.md#bandwidth-lock)
 
 ### RxMER Designer modulation overlays
 

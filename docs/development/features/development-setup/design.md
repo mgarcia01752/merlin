@@ -2,6 +2,48 @@
 
 ## DEV-01: Explicit Ubuntu development installer
 
+### Optional Git configuration
+
+[DEV-01](../../checklist.md#task-dev-01) covers the
+[installer requirement](../../../requirements.md#ds-dev-01).
+Reuse `install.sh` argument forwarding. Edit `scripts/install-development.sh`
+to share one settings list across preview, readiness and installation.
+Require explicit opt-in because the identity applies across repositories.
+Write as the invoking user after registration and propagate Git failures.
+Earlier successful writes may remain if a later key fails. Exercise the installer
+with disposable Git configuration and simulated dependencies alongside
+`tools/development/tests/test_setup.py`.
+
+On 2026-12-20, the working tree based on `6e725794` passed Bash syntax,
+`shellcheck -x install.sh scripts/install-development.sh` and all eight tests in
+`python3 -B -m unittest tools.development.tests.test_setup`. An isolated run using
+`SetupTests` with stubbed prerequisites and real Git verified default setup,
+preview, failed and successful checks, all six global values, unchanged repeat
+installation and preservation of `core.editor`. Clean-host installation remains
+open under DEV-03. No simulation or Qt behavior changed.
+
+Executed: `python3 -B -m unittest tools.development.tests.test_setup` — exit 0 — 8 setup tests passed.
+
+### GitHub access
+
+[DEV-01](../../checklist.md#task-dev-01) extends the [setup requirement](../../../requirements.md#ds-dev-01).
+Keep `install.sh` forwarding unchanged. Edit `scripts/install-development.sh`
+to provision missing `gh` on request, check GitHub.com status without printing
+account information and run browser login only when required in a terminal.
+Propagate failed login or HTTPS helper setup. Use the same Git preferences
+including `core.editor=vi` for both options, adding identity only for `--configure-git`. Test using disposable command
+stubs in `tools/development/tests/test_github_auth.sh`.
+
+Executed: `bash tools/development/tests/test_github_auth.sh` — exit 0 — Git defaults, vi, identity, login reuse, terminal login and helper failure tests passed.
+
+On 2026-12-21 the working tree based on `617098ea` passed ShellCheck and the
+eight existing setup tests. Git used isolated global configuration. GitHub CLI,
+registration and package prerequisites were simulated. Live OAuth, package
+provisioning and an interactive vi session remain unverified. Simulation and
+Qt suites are outside this installer change.
+
+### Original installer scope
+
 Provide `install.sh --development` for Ubuntu 22.04/24.04/26.04 x64. Install only
 missing apt prerequisites, then project-local Rust 1.85.1 with rustfmt/Clippy,
 Qt 6.8.3 gcc_64 through aqtinstall 3.3.0, and locked Cargo dependency sources.

@@ -66,6 +66,26 @@ impl PyBasic {
         Ok((first, end))
     }
 
+    /// Plans a guarded US FM exclusion on the original Basic channel grid.
+    ///
+    /// # Arguments
+    /// * `channel_json` - UTF-8 JSON bytes of the Basic channel object.
+    /// * `guard_hz` - Additional physical protection on each side in whole Hz.
+    /// # Returns
+    /// Half-open excluded carrier-center bounds in Hz or None for no overlap.
+    /// # Errors
+    /// Raises BasicOfdmaError for conflicting bands or invalid geometry.
+    #[staticmethod]
+    fn plan_fm_exclusion(
+        py: Python<'_>,
+        channel_json: &[u8],
+        guard_hz: u32,
+    ) -> PyResult<Option<(u32, u32)>> {
+        py.detach(|| api::BasicOfdmaConfiguration::plan_fm_exclusion(channel_json, guard_hz))
+            .map(|plan| plan.map(|row| (row.centers_hz[0], row.centers_hz[1])))
+            .map_err(basic_error)
+    }
+
     /// Returns the native pilot family for an admitted loading and pattern pair.
     ///
     /// True denotes boosted pilots. A zero-loaded minislot has no pilot family.

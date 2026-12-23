@@ -6,7 +6,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../../../shared/components"
-import "../../instruments/spectrum"
+import "../../../shared/instruments"
 
 WorkbenchDialog {
     id: wizard

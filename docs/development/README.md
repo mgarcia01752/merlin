@@ -211,6 +211,10 @@ Use the [current platform policy](../../tools/development/platform-support.json)
 
 [Downstream CMTS configuration wizard](features/downstream-cmts-wizard/design.md)
 
+[Upstream CMTS configuration wizard and FM exclusion](features/upstream-cmts-wizard/design.md#fm-exclusion)
+
+[Upstream symbol timing and echo protection](features/upstream-cmts-wizard/design.md#upstream-symbol-timing-and-echo-protection)
+
 [Downstream Channel Estimation Designer](features/ds-channel-designer/design.md)
 
 ## Scientific FEC impairment benchmark

@@ -150,3 +150,93 @@ fn one_loaded_minislot_in_a_short_frame_is_a_real_nontransmitting_grant() {
         assert_eq!(error.iuc, Some(13));
     }
 }
+
+fn fm(
+    source: &Value,
+    guard: u32,
+) -> Result<Option<docsis_ofdma::api::FmExclusionPlan>, BasicOfdmaError> {
+    BasicOfdmaConfiguration::plan_fm_exclusion(
+        &serde_json::to_vec(&source["channel"]).unwrap(),
+        guard,
+    )
+}
+
+#[test]
+fn guarded_fm_clips_to_high_split_and_round_trips_the_explicit_row() {
+    for (spacing, first, removed) in [(25, 5_025_000, 480), (50, 5_050_000, 240)] {
+        let mut source = recipe(spacing, first, 94_800_000);
+        let plan = fm(&source, 100_000).unwrap().unwrap();
+        assert_eq!(plan.requested_hz, [87_900_000, 108_100_000]);
+        assert_eq!(plan.centers_hz, [first + 82_800_000, first + 94_800_000]);
+        assert_eq!(plan.excluded_carriers, removed);
+        assert_eq!(plan.remaining_minislots, 207);
+        assert_eq!(
+            plan.edges_hz,
+            [87_800_000 + spacing * 500, 99_800_000 + spacing * 500]
+        );
+        source["channel"]["excluded_bands"] = json!([{
+            "lower_frequency_hz":plan.centers_hz[0], "upper_frequency_hz":plan.centers_hz[1]
+        }]);
+        let view = read(&source);
+        assert_eq!(
+            view["physical_edges_hz"],
+            json!([first - spacing * 500, plan.edges_hz[0]])
+        );
+        assert_eq!(fm(&source, 0).unwrap_err().field, "geometry.fm_overlap");
+    }
+}
+
+#[test]
+fn fm_uses_physical_intersections_and_keeps_each_side_complete() {
+    let below = recipe(50, 64 * MHZ, 24 * MHZ);
+    assert_eq!(fm(&below, 25_000).unwrap(), None);
+    assert_eq!(
+        fm(&below, 25_001).unwrap().unwrap().centers_hz,
+        [87_600_000, 88_000_000]
+    );
+    let above = recipe(50, 108_050_000, 24 * MHZ);
+    assert_eq!(fm(&above, 25_000).unwrap(), None);
+    assert_eq!(
+        fm(&above, 25_001).unwrap().unwrap().edges_hz,
+        [108_025_000, 108_425_000]
+    );
+    let inside = recipe(50, 96 * MHZ, 24 * MHZ);
+    assert_eq!(
+        fm(&inside, 0).unwrap().unwrap().centers_hz,
+        [96_000_000, 108_400_000]
+    );
+    let across = recipe(50, 60 * MHZ, 80 * MHZ);
+    let plan = fm(&across, 100_000).unwrap().unwrap();
+    assert_eq!(plan.centers_hz, [87_600_000, 108_400_000]);
+    assert_eq!(plan.remaining_minislots, 148);
+    assert_eq!(
+        fm(&recipe(25, 90 * MHZ, 12 * MHZ), 0).unwrap_err().field,
+        "geometry.empty"
+    );
+    assert_eq!(fm(&above, u32::MAX).unwrap_err().field, "geometry.fm_guard");
+}
+
+#[test]
+fn fm_respects_manual_slot_origins_and_reports_conflicts() {
+    let mut source = recipe(50, 60 * MHZ, 80 * MHZ);
+    source["channel"]["excluded_bands"] =
+        json!([{"lower_frequency_hz":64000000,"upper_frequency_hz":64100000}]);
+    source["channel"]["unused_bands"] =
+        json!([{"lower_frequency_hz":119900000,"upper_frequency_hz":120000000}]);
+    let plan = fm(&source, 0).unwrap().unwrap();
+    assert_eq!(plan.centers_hz, [87_700_000, 108_300_000]);
+    assert_eq!(plan.remaining_minislots, 148);
+    source["channel"]["excluded_bands"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({"lower_frequency_hz":87700000,"upper_frequency_hz":108300000}));
+    read(&source);
+    source["channel"]["excluded_bands"]
+        .as_array_mut()
+        .unwrap()
+        .pop();
+    source["channel"]["unused_bands"][0]["lower_frequency_hz"] = json!(105000000);
+    let conflict = fm(&source, 0).unwrap_err();
+    assert_eq!(conflict.pointer, "/channel/unused_bands/0");
+    assert_eq!(conflict.field, "geometry.fm_overlap");
+}

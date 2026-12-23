@@ -27,6 +27,48 @@ uses this interpreter automatically. To repair only those tools, run
 `python3 -IB tools/development/python_qa_env.py install`.
 The exact package list lives in scripts/install-development.sh.
 
+### Global Git settings
+
+Run `./install.sh --development --git-defaults` for `core.editor=vi`, `pull.ff=only`,
+`fetch.prune=true` and `diff.algorithm=histogram`. This preserves your identity. Both Git options install `vim-tiny` if `vi` is missing.
+For the same preferences plus GitHub sign-in, use
+
+```bash
+./install.sh --development --git-defaults --github-auth
+```
+
+Run `./install.sh --development --configure-git --dry-run` to preview the values.
+Run `./install.sh --development --configure-git` to replace these settings for
+**all repositories under your user account** after setup succeeds.
+Ordinary setup leaves Git configuration alone. Add `--check` to the opt-in
+command to verify the settings without writing.
+
+| Global key | Value | Effect |
+| --- | --- | --- |
+| core.editor | vi | Open Git commit messages in vi |
+| user.name | Maurice Garcia | Default commit author name |
+| user.email | mgarcia01752@outlook.com | Default commit email |
+| user.useConfigOnly | true | Require a configured identity instead of guessing |
+| pull.ff | only | Stop when a pull requires reconciling divergent histories |
+| fetch.prune | true | Remove stale remote-tracking references on fetch |
+| diff.algorithm | histogram | Match less frequent lines when computing diffs |
+
+### GitHub access
+
+Run `./install.sh --development --github-auth` from a terminal to include
+GitHub.com access. Setup installs Ubuntu's `gh` package if the CLI is missing.
+It reuses a working login or starts [browser sign-in](https://cli.github.com/manual/gh_auth_login).
+It then [configures the Git credential helper](https://cli.github.com/manual/gh_auth_setup-git)
+for GitHub.com HTTPS repositories under your account. Existing SSH remotes stay unchanged.
+Your GitHub permissions determine which repositories and release assets you can manage.
+
+Add `--dry-run` to preview without contacting GitHub. Add `--check` to test
+[login status](https://cli.github.com/manual/gh_auth_status) without signing in.
+Combine with `--configure-git` only if you also want the global settings above.
+Omit `--github-auth` to skip GitHub setup entirely.
+
+### Development packages
+
 | Development area | Included prerequisites |
 | --- | --- |
 | Builds and Qt bridge | GCC/C++, CMake, Ninja, pkg-config, Clang, linker tools |

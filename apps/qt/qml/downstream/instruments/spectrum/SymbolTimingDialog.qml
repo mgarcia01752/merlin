@@ -6,6 +6,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../../../shared/components"
+import "../../../shared/instruments"
 
 WorkbenchDialog {
     id: dialog

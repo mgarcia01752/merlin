@@ -11,16 +11,29 @@ set -euo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
 DEVELOPMENT=0
+CONFIGURE_GIT=0
+GIT_DEFAULTS=0
+GITHUB_AUTH=0
+GIT_SETTINGS=(
+  'core.editor=vi'
+  'pull.ff=only'
+  'fetch.prune=true'
+  'diff.algorithm=histogram'
+)
 MODE=install
 
 # Describe supported modes and effects without modifying host state.
 # Arguments are unused. Return success.
 usage() {
   cat <<'HELP'
-Usage: ./install.sh --development [--check | --dry-run]
+Usage: ./install.sh --development [--git-defaults | --configure-git] [--github-auth] [--check | --dry-run]
        ./install.sh --register-env [--check | --dry-run] [--replace]
 
   -d, --development  Set up supported Ubuntu x64 development
+      --github-auth  Install gh if needed, sign in and use gh for GitHub.com HTTPS
+      --git-defaults Set global core.editor=vi, pull.ff=only, fetch.prune=true and diff.algorithm=histogram
+      --configure-git Set global Git identity to Maurice Garcia and configure
+                      vi, pull, fetch and diff for all repositories (preview with --dry-run)
       --check        Report package/tool/source readiness without changes
       --dry-run      Show missing packages and setup plan without changes
   -h, --help         Show this help
@@ -34,6 +47,9 @@ HELP
 for argument in "$@"; do
   case "$argument" in
     -d|--development) DEVELOPMENT=1 ;;
+    --git-defaults) GIT_DEFAULTS=1 ;;
+    --configure-git) CONFIGURE_GIT=1; GIT_DEFAULTS=1 ;;
+    --github-auth) GITHUB_AUTH=1 ;;
     --check|--dry-run)
       if [[ "$MODE" != install ]]; then
         printf 'Choose only one of --check or --dry-run.\n' >&2
@@ -45,6 +61,13 @@ for argument in "$@"; do
     *) printf 'Unknown option: %s\n' "$argument" >&2; usage >&2; exit 2 ;;
   esac
 done
+if [[ "$CONFIGURE_GIT" == 1 ]]; then
+  GIT_SETTINGS+=(
+    'user.name=Maurice Garcia'
+    'user.email=mgarcia01752@outlook.com'
+    'user.useConfigOnly=true'
+  )
+fi
 if [[ "$DEVELOPMENT" != 1 ]]; then
   usage >&2
   exit 2
@@ -92,6 +115,12 @@ PACKAGES=(
   # Exercise the Windows x64 MSI payload and the native GTK picker on a private display.
   wine wine64 msitools openbox xdotool python3-pyatspi "$DBUS_PACKAGE"
 )
+if [[ "$GIT_DEFAULTS" == 1 ]] && ! command -v vi >/dev/null; then
+  PACKAGES+=(vim-tiny)
+fi
+if [[ "$GITHUB_AUTH" == 1 ]] && ! command -v gh >/dev/null; then
+  PACKAGES+=(gh)
+fi
 MISSING_PACKAGES=()
 for package in "${PACKAGES[@]}"; do
   if [[ "$(dpkg-query -W -f='${Status}' "$package" 2>/dev/null || true)" != 'install ok installed' ]]; then
@@ -124,10 +153,29 @@ printf 'Host: %s (x86_64)\n' "$PRETTY_NAME"
 printf 'Missing apt packages: %s\n' "${MISSING_PACKAGES[*]:-none}"
 printf 'Local Rust %s ready: %s\nQt SDK ready: %s\nPinned PNM source ready: %s\n' "$RUST_VERSION" "$RUST_READY" "$QT_READY" "$SOURCE_READY"
 if [[ "$MODE" == check ]]; then
+  if [[ "$GITHUB_AUTH" == 1 ]] && ! GH_NO_UPDATE_NOTIFIER=1 gh auth status --hostname github.com >/dev/null 2>&1; then
+    printf 'GitHub CLI missing or GitHub.com sign-in could not be verified.\n' >&2
+    exit 1
+  fi
+  if [[ "$GIT_DEFAULTS" == 1 ]]; then
+    for setting in "${GIT_SETTINGS[@]}"; do
+      key="${setting%%=*}"
+      if ! actual="$(git config --global --get-all "$key")" || [[ "$actual" != "${setting#*=}" ]]; then
+        printf 'Missing or unexpected global Git setting: %s\n' "$key" >&2
+        exit 1
+      fi
+    done
+  fi
   [[ ${#MISSING_PACKAGES[@]} == 0 && "$RUST_READY" == 1 && "$QT_READY" == 1 && "$SOURCE_READY" == 1 && "$QA_READY" == 1 ]]
   exit $?
 fi
 if [[ "$MODE" == dry-run ]]; then
+  if [[ "$GITHUB_AUTH" == 1 ]]; then
+    printf 'Would install gh if missing, sign in to GitHub.com if needed and configure Git HTTPS credentials through gh.\n'
+  fi
+  if [[ "$GIT_DEFAULTS" == 1 ]]; then
+    printf 'Would set global Git configuration: %s\n' "${GIT_SETTINGS[@]}"
+  fi
   python3 -IB "${PROJECT_DIR}/tools/development/python_qa_env.py" plan
   printf 'Would register the project-root export in managed Bash startup blocks.\n'
   printf 'Would install missing apt packages and project-local Rust/Qt, then cargo fetch --locked for CLI and Qt.\n'
@@ -168,4 +216,19 @@ python3 "${PROJECT_DIR}/tools/development/qt_sdk.py" install
 CARGO_HOME="${PROJECT_DIR}/local/merlin-cargo" "${SCRIPT_DIR}/cargo-local.sh" fetch --manifest-path "${PROJECT_DIR}/apps/qt/Cargo.toml" --locked
 bash "${PROJECT_DIR}/install.sh" --development --check
 bash "${PROJECT_DIR}/install.sh" --register-env
+if [[ "$GIT_DEFAULTS" == 1 ]]; then
+  for setting in "${GIT_SETTINGS[@]}"; do
+    git config --global "${setting%%=*}" "${setting#*=}"
+  done
+fi
+if [[ "$GITHUB_AUTH" == 1 ]]; then
+  if ! gh auth status --hostname github.com >/dev/null 2>&1; then
+    if [[ ! -t 0 ]]; then
+      printf 'GitHub sign-in requires a terminal. Run gh auth login --hostname github.com and retry.\n' >&2
+      exit 1
+    fi
+    gh auth login --hostname github.com --git-protocol https --web
+  fi
+  gh auth setup-git --hostname github.com
+fi
 printf 'Development setup ready. Build with scripts/qt-desktop.sh build.\n'

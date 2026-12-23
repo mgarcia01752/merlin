@@ -31,15 +31,6 @@ pub(crate) const WORKBENCH_SCHEMA_VERSION: u32 = 2;
 pub(crate) const TIMING_PREFIX_ALLOWANCE_SAMPLES: usize = 1024;
 /// Independent roll padding for that same stable graph, not its sampling resolution.
 pub(crate) const TIMING_ROLL_ALLOWANCE_SAMPLES: usize = 256;
-/// Uniform overview/detail drawing intervals; independent of roll padding above.
-pub(crate) const TIMING_DRAWING_INTERVALS: usize = 256;
-/// Extra drawing intervals along each taper to keep its shape visible.
-pub(crate) const TIMING_TAPER_DRAWING_INTERVALS: usize = 64;
-/// Horizontal tick intervals on each window chart.
-pub(crate) const TIMING_TICK_INTERVALS: usize = 4;
-/// Round the full-view time axis upward in this many microseconds.
-pub(crate) const TIMING_OVERVIEW_QUANTUM_MICROSECONDS: f64 = 10.0;
-
 /// One completion envelope for the single idle transmitter-preview worker.
 pub(crate) const IDLE_PREVIEW_COMPLETION_CAPACITY: usize = 1;
 

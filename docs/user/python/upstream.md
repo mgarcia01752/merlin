@@ -148,3 +148,36 @@ Use `estimated_schedule_bps` on the same preview to include inter-grant
 receiver drain in elapsed on-air time up to the final emitted sample. With
 contiguous grants both rates agree. Final receiver processing and wall-clock
 CPU time are outside either rate.
+
+### Plan an FM exclusion
+
+Pass just the Basic channel object to the native planner. The result contains
+the first excluded carrier center and exclusive end in Hz, or `None` when the
+[guarded FM band](../upstream/configuration.md#exclude-the-fm-broadcast-band)
+misses the channel. The planner leaves the input unchanged.
+
+```python
+import json
+from merlin.types import ChannelBandwidthHz
+from merlin.upstream import BasicOfdmaConfiguration
+
+channel: dict[str, object] = {
+    "lower_frequency_hz": 5_050_000,
+    "upper_frequency_hz": 99_850_000,
+    "subcarrier_spacing_khz": 50,
+}
+band = BasicOfdmaConfiguration.plan_fm_exclusion(
+    json.dumps(channel).encode(), guard_hz=ChannelBandwidthHz(100_000)
+)
+assert band == (87_850_000, 99_850_000)
+if band is not None:
+    channel["excluded_bands"] = [
+        {"lower_frequency_hz": band[0], "upper_frequency_hz": band[1]}
+    ]
+```
+
+Rust exposes `BasicOfdmaConfiguration::plan_fm_exclusion` with the same inputs.
+Its optional `FmExclusionPlan` also reports physical edges, excluded carriers
+and remaining minislots. Both interfaces report conflicts via `BasicOfdmaError`.
+Use the original channel for each preview and submit the complete recipe with
+`from_json` to check timing, IUC profiles and grants.

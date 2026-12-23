@@ -13,3 +13,4 @@ pub(crate) mod qam_grid;
 pub(crate) mod retention;
 pub(crate) mod spectrum;
 pub(crate) mod spectrum_axis;
+pub(crate) mod symbol_timing;

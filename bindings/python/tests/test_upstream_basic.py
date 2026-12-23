@@ -50,6 +50,30 @@ class BasicOfdmaTests(unittest.TestCase):
                 self.assertEqual(first, 5_000_000 + spacing * 1000)
                 self.assertEqual(end - first, width)
 
+    def test_fm_exclusion(self) -> None:
+        """Verify the channel-only planner and independent native admission at both spacings."""
+        for spacing, first in [(25, 5_025_000), (50, 5_050_000)]:
+            channel = {"lower_frequency_hz": first, "upper_frequency_hz": first + 94_800_000,
+                       "subcarrier_spacing_khz": spacing}
+            plan = upstream.BasicOfdmaConfiguration.plan_fm_exclusion
+            bounds = plan(json.dumps(channel).encode(), 100_000)
+            self.assertEqual(bounds, (first + 82_800_000, first + 94_800_000))
+            lower, upper = bounds
+            channel["excluded_bands"] = [{"lower_frequency_hz": lower, "upper_frequency_hz": upper}]
+            source = {"format": "merlin.ofdma", "schema_version": 1, "channel": channel,
+                      "iuc_profiles": [{"iuc": 13, "default_modulation": "qpsk",
+                                        "default_pilot_pattern": 8 if spacing == 25 else 1}],
+                      "simulation": {"selected_iuc": 13}}
+            admitted = upstream.BasicOfdmaConfiguration.from_json(json.dumps(source).encode())
+            self.assertEqual(json.loads(admitted.inspect_profile(13).to_json())["physical_edges_hz"],
+                             [first - spacing * 500, lower - spacing * 500])
+            with self.assertRaises(upstream.BasicOfdmaError) as error:
+                plan(json.dumps(channel).encode(), 0)
+            self.assertEqual(error.exception.field, 'geometry.fm_overlap')
+            del channel['excluded_bands']
+            channel['upper_frequency_hz'] = first + 24_000_000
+            self.assertIsNone(plan(json.dumps(channel).encode(), 0))
+
     def test_both_exact_sources_build_independent_canonical_controls_and_recover(self) -> None:
         """Recover the payload using independent canonical sessions from both input forms."""
         # Independent M2 canonical waveform runs determine these reference bit totals.

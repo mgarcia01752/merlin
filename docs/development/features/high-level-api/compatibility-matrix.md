@@ -594,3 +594,7 @@ The same immutable artifact is available at `merlin::upstream::inputs::Configure
 ### Third-party upstream acceptance
 
 Standalone clients exercised both construction modes for all five full-width profiles at both numerologies. The compiled and installed inventories now include the previously prose-only pilot, IUC Performance and configured/edited RxMER projections. A wheel check restored `MeasuredExperiment` to Python’s public export list. [Operation validation](../profile-performance/third-party-operations.json) · [Scientific comparison](../profile-performance/third-party-api.md) · [Third-party guide](../../../user/api/third-party-upstream.md)
+
+### Guarded upstream FM exclusion
+
+[US-FM-01](../../checklist.md#task-us-fm-01) adds one Rust planning operation and one native Python projection after v1.0.2. Both accept the original Basic channel object as JSON bytes and a symmetric guard in whole Hz. Rust returns an optional `FmExclusionPlan`. Python returns its optional pair of center bounds. [Example and errors](../../../user/python/upstream.md#plan-an-fm-exclusion) · [Execution evidence](../upstream-cmts-wizard/design.md#fm-exclusion)

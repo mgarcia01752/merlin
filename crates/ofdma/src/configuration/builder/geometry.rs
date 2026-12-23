@@ -93,6 +93,13 @@ pub(super) fn interval_indices(
 
 impl Geometry {
     pub(super) fn new(fields: &Fields<'_>) -> Result<Self> {
+        Self::resolve(fields, None).map(|(geometry, _)| geometry)
+    }
+
+    pub(super) fn resolve(
+        fields: &Fields<'_>,
+        protected: Option<[u32; 2]>,
+    ) -> Result<(Self, Option<[u32; 2]>)> {
         let mode = match fields.value::<u8>("subcarrier_spacing_khz", "geometry.spacing")? {
             25 => Numerology::Khz25,
             50 => Numerology::Khz50,
@@ -137,7 +144,7 @@ impl Geometry {
         let mut markers = vec![(Role::OutOfSpan, 0); n];
         markers[..guard].fill((Role::FixedGuard, 0));
         markers[n - guard..].fill((Role::FixedGuard, 0));
-        markers[inside].fill((Role::Eligible, 0));
+        markers[inside.clone()].fill((Role::Eligible, 0));
         let mut excluded_intervals = Vec::new();
         let mut unused_intervals = Vec::new();
         for (name, role, intervals) in [
@@ -156,6 +163,25 @@ impl Geometry {
                 }
                 intervals.push(hz);
                 markers[range].fill((role, index));
+            }
+        }
+        let mut planned = None;
+        if let Some(edges) = protected {
+            if let Some(range) =
+                super::fm::aligned_bins(&markers[inside.clone()], input, mode, edges)?
+            {
+                let index = excluded_intervals.len();
+                if index >= MAX_BANDS {
+                    return Err(Error::new(
+                        ErrorCode::ResourceLimit,
+                        "document.array",
+                        "/channel/excluded_bands",
+                    ));
+                }
+                let centers = [range.start, range.end].map(|i| input[0] + i as u32 * spacing);
+                markers[inside][range].fill((Role::Excluded, index));
+                excluded_intervals.push(centers);
+                planned = Some(centers);
             }
         }
         let excluded: Vec<_> = markers
@@ -237,16 +263,19 @@ impl Geometry {
             });
             start += len;
         }
-        Ok(Self {
-            mode,
-            origin,
-            origin_source,
-            selected: input,
-            active_centers,
-            edges,
-            slots,
-            spans,
-        })
+        Ok((
+            Self {
+                mode,
+                origin,
+                origin_source,
+                selected: input,
+                active_centers,
+                edges,
+                slots,
+                spans,
+            },
+            planned,
+        ))
     }
 
     pub(super) fn bands(&self, unused: bool) -> Result<Vec<Band>> {

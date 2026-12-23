@@ -73,6 +73,10 @@ class BasicOfdmaConfiguration:
         """Return the boosted family bit or None for a zero-loaded minislot."""
         ...
     @staticmethod
+    def plan_fm_exclusion(channel_json: bytes, guard_hz: ChannelBandwidthHz) -> tuple[CarrierFrequencyHz, CarrierFrequencyHz] | None:
+        """Return the optional excluded carrier-center bounds in Hz for a Basic channel object."""
+        ...
+    @staticmethod
     def default_channel(region: OperatingRegion, spacing_khz: OfdmaSpacingKhz) -> tuple[CarrierFrequencyHz, CarrierFrequencyHz]:
         """Return the first included and exclusive upper carrier-center bounds in Hz."""
         ...

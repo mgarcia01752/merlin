@@ -7,6 +7,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import "../../../shared/presentation"
 import "../../../shared/components"
+import "../../../shared/instruments"
 
 Rectangle {
     id: panel

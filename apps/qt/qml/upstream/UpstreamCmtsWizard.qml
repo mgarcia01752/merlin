@@ -44,7 +44,80 @@ WorkbenchDialog {
         return {iuc: recipe.iuc_profiles[profileIndex].iuc, pilot:{mode:"configured",
             frame_index:0,first_symbol:0,symbol_count:0,first_carrier:0,carrier_count:0}}
     }
-    property bool widthEdited: false
+    property var pendingWidthHz: undefined
+    property var lockedWidthHz: null
+    property bool holdUpper: false
+    readonly property var requestedSpan: recipe?.channel?.upper_frequency_hz - recipe?.channel?.lower_frequency_hz
+    property string channelIssue: ""
+
+    function toggleLock() {
+        lockedWidthHz = widthLock.checked && Number.isSafeInteger(recipe.channel.lower_frequency_hz) &&
+            Number.isSafeInteger(recipe.channel.upper_frequency_hz) && requestedSpan > 0 ? requestedSpan : null
+        refreshFm()
+    }
+    function moveBound(channel, upper, width) {
+        const anchor = upper ? channel.upper_frequency_hz : channel.lower_frequency_hz
+        const peer = upper ? "lower_frequency_hz" : "upper_frequency_hz"
+        const value = upper ? anchor - width : anchor + width
+        channel[peer] = Number.isSafeInteger(anchor) && Number.isSafeInteger(width) &&
+            width > 0 && Number.isSafeInteger(value) && value >= 0 ? value : null
+    }
+    function editWidth(width) {
+        if (widthLock.checked) lockedWidthHz = width
+        const channel = Object.assign({}, recipe.channel)
+        moveBound(channel, widthLock.checked && holdUpper, width)
+        autoPlacement = false
+        dirty = true
+        recipe = Object.assign({}, recipe, {channel:channel})
+        refreshFm()
+    }
+    function bandEmpty(row) {
+        return row.lower_frequency_hz === null && row.upper_frequency_hz === null
+    }
+    function channelProblem(channel) {
+        if (widthLock.checked) {
+            if (!Number.isSafeInteger(lockedWidthHz) || lockedWidthHz <= 0)
+                return qsTr("Enter a positive bandwidth in whole Hz.")
+            const lower = channel.lower_frequency_hz
+            const upper = channel.upper_frequency_hz
+            if (!Number.isSafeInteger(lower) || !Number.isSafeInteger(upper) || upper - lower !== lockedWidthHz)
+                return qsTr("Enter a valid bound and bandwidth. The lower center cannot be negative.")
+            const spacing = channel.subcarrier_spacing_khz * 1000
+            if (lower % spacing || upper % spacing)
+                return qsTr("Both carrier bounds must align to the %1 kHz grid.").arg(channel.subcarrier_spacing_khz)
+            if (region && (lower - spacing / 2 < region.edges[0] || upper - spacing / 2 > region.edges[1]))
+                return qsTr("The locked span exceeds %1. Move a bound or reduce the bandwidth.").arg(regionName(region.id))
+        }
+        if (channel.lower_frequency_hz !== undefined || channel.upper_frequency_hz !== undefined) {
+            if (!Number.isSafeInteger(channel.lower_frequency_hz) || !Number.isSafeInteger(channel.upper_frequency_hz))
+                return qsTr("Enter both carrier bounds in whole Hz.")
+            if (channel.lower_frequency_hz >= channel.upper_frequency_hz)
+                return qsTr("Upper bound must be greater than the lower carrier center.")
+        }
+        for (const key of ["excluded_bands", "unused_bands"]) {
+            const rows = channel[key] || []
+            for (let i = 0; i < rows.length; ++i) {
+                const row = rows[i]
+                if (bandEmpty(row)) continue
+                const name = key === "excluded_bands" ? qsTr("Excluded bands") : qsTr("Unused bands")
+                if (!Number.isSafeInteger(row.lower_frequency_hz) || !Number.isSafeInteger(row.upper_frequency_hz))
+                    return qsTr("%1, row %2 — enter valid First and End frequencies or remove the row.").arg(name).arg(i + 1)
+                if (row.upper_frequency_hz <= row.lower_frequency_hz)
+                    return qsTr("%1, row %2 — End must be greater than First.").arg(name).arg(i + 1)
+            }
+        }
+        return ""
+    }
+    // Blank editor placeholders are never part of a Basic channel.
+    function draftChannel() {
+        const channel = Object.assign({}, recipe.channel)
+        for (const key of ["excluded_bands", "unused_bands"]) {
+            if (!channel[key]?.some(bandEmpty)) continue
+            channel[key] = channel[key].filter(row => !bandEmpty(row))
+            if (!channel[key].length) delete channel[key]
+        }
+        return channel
+    }
     property bool autoPlacement: true
     property bool profilesEdited: false
     property bool synthetic: false
@@ -56,11 +129,12 @@ WorkbenchDialog {
         const plan = next?.channels.find(item => item.spacing === spacing)
         if (!plan || !recipe) return
         const channel = Object.assign({}, recipe.channel, {operating_region:id, subcarrier_spacing_khz:spacing})
-        if (place) {
+        if (place && !widthLock.checked) {
             channel.lower_frequency_hz = plan.centers[0]
             channel.upper_frequency_hz = plan.centers[1]
         }
         recipe = Object.assign({},recipe,{channel:channel})
+        refreshFm()
         dirty = true
     }
     function newSource() {
@@ -91,27 +165,118 @@ WorkbenchDialog {
                                   "CM assignment and grants", "Resource allocation", "Review and apply"]
     function call(action, text, selection) {
         return JSON.parse(host.upstreamBackend.cmts_wizard(JSON.stringify({
-            action: action, identity: identity, recipe: text || "", selection: selection || {}
+            action: action, identity: identity, recipe: text || "", selection: selection ?? {}
         })))
     }
-    function report(message) { warning.report(title, message) }
+    function report(message) { warning.fit = null; warning.report(title, message) }
+    property var fmPreview: null
+    function refreshFm() {
+        channelIssue = channelProblem(recipe.channel)
+        fmPreview = !fm.active ? null : channelIssue ? {error:channelIssue} :
+            fm.guardHz === null || fm.guardHz > 88000000
+                ? {error:qsTr("Enter a guard from 0 to 88 MHz in whole Hz.")}
+                : call("plan_fm", JSON.stringify(draftChannel()), fm.guardHz)
+    }
+    function editFm() {
+        // An untouched placeholder from Add carries no user allocation.
+        const rows = recipe.channel.excluded_bands
+        if (fm.active && !fmPreview && rows?.length === 1 &&
+                bandEmpty(rows[0])) {
+            replaceRecords(recipe.channel, "excluded_bands", [])
+            return
+        }
+        dirty = true
+        refreshFm()
+    }
+    function draftText() {
+        const channel = draftChannel()
+        if (fmPreview?.plan) {
+            const [first, end] = fmPreview.plan.centers_hz
+            channel.excluded_bands = (channel.excluded_bands || []).concat([{lower_frequency_hz:first, upper_frequency_hz:end}])
+        }
+        return JSON.stringify(Object.assign({}, recipe, {channel:channel}))
+    }
     function loadSource(text) {
-        autoPlacement = true; widthEdited = false; profilesEdited = false; synthetic = false; recipe = JSON.parse(text); checkedSource = text
+        timingPage.reset()
+        widthLock.checked = false
+        lockedWidthHz = null
+        holdUpper = false
+        channelIssue = ""
+        fm.reset()
+        fmPreview = null
+        autoPlacement = true; pendingWidthHz = undefined; profilesEdited = false; synthetic = false; recipe = JSON.parse(text); checkedSource = text
         projection.clear(); dirty = false; profileIndex = 0
     }
     function setField(object, key, value) {
         if (page === 3) profilesEdited = true
+        if (page === 2 && object === recipe.channel) timingPage.schedule()
         if (page === 1 && ["lower_frequency_hz","upper_frequency_hz","excluded_bands","unused_bands"].includes(key)) autoPlacement = false
         object[key] = value
+        if (object === recipe.channel) {
+            if (key === "lower_frequency_hz" || key === "upper_frequency_hz") {
+                holdUpper = key === "upper_frequency_hz"
+                if (widthLock.checked) moveBound(object, holdUpper, lockedWidthHz)
+                recipe = Object.assign({}, recipe, {channel:Object.assign({}, object)})
+            }
+            refreshFm()
+        }
         dirty = true
     }
     function replaceRecords(owner, key, value) {
         setField(owner, key, value)
         recipe = Object.assign({}, recipe)
     }
+    // Stay inside both the requested center interval and the split's physical edges.
+    // Manual holes restart minislot packing. Leave those plans to native admission.
+    function closestSettings() {
+        const channel = draftChannel()
+        const split = region || regions.find(item => item.id === "high_split")
+        const plan = split?.channels.find(item => item.spacing === channel.subcarrier_spacing_khz)
+        if (!plan || channel.excluded_bands?.length || channel.unused_bands?.length ||
+                channel.subcarrier_zero_hz !== undefined || fmPreview?.plan) return null
+        const low = channel.lower_frequency_hz
+        const high = channel.upper_frequency_hz
+        if (!Number.isSafeInteger(low) || !Number.isSafeInteger(high) || low >= high) return null
+        const step = plan.spacing * 1000
+        const first = Math.ceil(Math.max(low, split.edges[0] + step / 2) / step) * step
+        const end = Math.floor(Math.min(high, split.edges[1] + step / 2) / step) * step
+        const limit = Math.min(end - first, plan.centers[1] - plan.centers[0])
+        const width = Math.floor(limit / plan.minislot_hz) * plan.minislot_hz
+        if (!Number.isSafeInteger(width) || width < plan.width_limits[0] || width === high - low) return null
+        const lower = holdUpper ? end - width : first
+        const fit = {lower_frequency_hz:lower, upper_frequency_hz:lower + width}
+        if (fm.active && (fm.guardHz === null ||
+                call("plan_fm", JSON.stringify(Object.assign({}, channel, fit)), fm.guardHz).error)) return null
+        return fit
+    }
+    function offerClosestSettings(fit) {
+        const low = fit.lower_frequency_hz
+        const high = fit.upper_frequency_hz
+        warning.fit = fit
+        warning.report(qsTr("Closest channel settings"),
+            qsTr("The channel must fit the split and use whole minislots. The closest fit inside your bounds is %1 MHz.").arg((high - low) / 1000000) +
+            "\n\n" + qsTr("Lower carrier center    %1 MHz").arg(low / 1000000) +
+            "\n" + qsTr("Upper bound    %1 MHz (exclusive)").arg(high / 1000000) +
+            "\n\n" + qsTr("Use these settings to update the draft and run Check again."))
+    }
+    function useClosestSettings(fit) {
+        const channel = Object.assign({}, recipe.channel, fit)
+        if (widthLock.checked) lockedWidthHz = fit.upper_frequency_hz - fit.lower_frequency_hz
+        autoPlacement = false
+        dirty = true
+        recipe = Object.assign({}, recipe, {channel:channel})
+        check()
+    }
     function check(selection) {
         if (pending) return false
-        const text = dirty ? JSON.stringify(recipe) : checkedSource
+        if (dirty) {
+            refreshFm()
+            const fit = page === 1 ? closestSettings() : null
+            if (fit) { offerClosestSettings(fit); return false }
+            if (channelIssue) { report(channelIssue); return false }
+            if (fmPreview?.error) { report(fmPreview.error); return false }
+        }
+        const text = dirty ? draftText() : checkedSource
         const result = call("check", text, selection || configuredSelection())
         if (result.error) { report(result.error); return false }
         submitted = text
@@ -132,7 +297,10 @@ WorkbenchDialog {
                 return
             }
             // Publish a new object tree so each bound field reflects the admitted draft.
-            wizard.recipe = JSON.parse(wizard.submitted)
+            // Keep the automatic row out of manual editors across repeated checks.
+            const admitted = JSON.parse(wizard.submitted)
+            if (wizard.fmPreview?.plan) admitted.channel.excluded_bands.pop()
+            wizard.recipe = admitted
             wizard.checkedSource = wizard.submitted
             wizard.dirty = false
             if (wizard.advanceAfterCheck) ++wizard.page
@@ -163,7 +331,22 @@ WorkbenchDialog {
         if (!readOnlyReason) { if (original) loadSource(original); else newSource() }
     }
     onClosed: { call("close"); pending = false; advanceAfterCheck = false; recipe = null; projection.clear(); original = ""; checkedSource = ""; templateSource = ""; template25 = ""; catalog = ({}) }
-    WorkbenchErrorDialog { id: warning; theme: wizard.theme }
+    WorkbenchErrorDialog {
+        id: warning
+        theme: wizard.theme
+        property var fit: null
+        standardButtons: fit ? Dialog.Ok | Dialog.Cancel : Dialog.Ok
+        onAboutToShow: {
+            const button = standardButton(Dialog.Ok)
+            if (button) button.text = fit ? qsTr("Use closest settings") : qsTr("OK")
+        }
+        onAccepted: {
+            const selected = fit
+            fit = null
+            if (selected) wizard.useClosestSettings(selected)
+        }
+        onRejected: fit = null
+    }
     WorkbenchDialog {
         id: frameHelp
         objectName: "frameSymbolsHelp"
@@ -213,10 +396,12 @@ WorkbenchDialog {
             id: units
             theme: wizard.theme
             parameter: field.parameter
+            objectName: field.frequency ? field.keyName + "Units" : ""
             visible: field.frequency
         }
         TextField {
             id: input
+            objectName: field.frequency ? field.keyName : ""
             hoverEnabled: true
             Accessible.name: field.parameter
             Accessible.description: field.parameterHelp
@@ -224,9 +409,15 @@ WorkbenchDialog {
             ToolTip.delay: wizard.theme.tooltipDelayMs
             ToolTip.visible: field.parameterHelp.length > 0 && (hovered ||
                 (activeFocus && (focusReason === Qt.TabFocusReason || focusReason === Qt.BacktabFocusReason)))
-            text: {
-                const value = field.owner?.[field.keyName] ?? field.fallback
-                return field.frequency && value !== "" ? units.display(value) : String(value)
+            Binding {
+                target: input
+                property: "text"
+                when: !field.frequency || !input.activeFocus
+                restoreMode: Binding.RestoreNone
+                value: {
+                    const value = field.owner?.[field.keyName] ?? field.fallback
+                    return field.frequency ? units.display(value) : String(value)
+                }
             }
             selectByMouse: true
             onTextEdited: {
@@ -315,33 +506,91 @@ WorkbenchDialog {
                         }
                     }
                 }
+                RowLayout {
+                    Layout.fillWidth: true
+                    CheckBox {
+                        id: widthLock
+                        objectName: "wizardWidthLock"
+                        text: qsTr("Lock bandwidth (OBW)")
+                        onToggled: wizard.toggleLock()
+                    }
+                    Item { Layout.fillWidth: true }
+                    Label { visible: widthLock.checked; text: qsTr("When resizing, keep"); color: wizard.theme.muted }
+                    ComboBox {
+                        visible: widthLock.checked
+                        objectName: "wizardWidthAnchor"
+                        implicitContentWidthPolicy: ComboBox.WidestText
+                        Accessible.name: qsTr("Fixed bound when resizing")
+                        model: [qsTr("Lower carrier center"), qsTr("Upper bound")]
+                        currentIndex: wizard.holdUpper ? 1 : 0
+                        onActivated: index => wizard.holdUpper = index === 1
+                    }
+                }
                 ConfigurationRow {
-                    theme: wizard.theme; parameter: "Encompassed bandwidth"; parameterHelp: "Width between outer nonexcluded carrier edges. Editing keeps the first center fixed. Interior holes reduce eligible resources."
-                    unitEditor: FrequencyUnitPicker { id: bwUnit; theme: wizard.theme; parameter: "Encompassed bandwidth" }
+                    theme: wizard.theme
+                    parameter: widthLock.checked ? qsTr("Locked span before exclusions") : qsTr("Encompassed bandwidth")
+                    parameterHelp: widthLock.checked
+                        ? qsTr("Edit either carrier bound to move the other by the same amount. Edge exclusions can reduce checked bandwidth.")
+                        : qsTr("Width between outer nonexcluded carrier edges. Editing keeps the first center fixed. Interior holes reduce eligible resources.")
+                    unitEditor: FrequencyUnitPicker { id: bwUnit; objectName: "wizardWidthUnits"; theme: wizard.theme; parameter: "Bandwidth" }
                     TextField {
+                        id: widthInput
+                        objectName: "wizardWidth"
+                        Accessible.name: qsTr("Bandwidth")
                         selectByMouse: true
-                        text: bwUnit.display(wizard.checked && !wizard.dirty ? wizard.checked.bandwidth_hz :
-                            wizard.recipe?.channel?.upper_frequency_hz - wizard.recipe?.channel?.lower_frequency_hz)
-                        onTextEdited: { wizard.widthEdited = true; wizard.dirty = true }
-                        onEditingFinished: if (wizard.widthEdited) {
-                            wizard.widthEdited = false
-                            const width = bwUnit.parse(text)
-                            const low = wizard.recipe?.channel?.lower_frequency_hz
-                            if (wizard.recipe.channel.excluded_bands?.some(band => band.lower_frequency_hz === low || band.upper_frequency_hz === wizard.recipe.channel.upper_frequency_hz)) { wizard.report("Edit the carrier bounds or the end exclusion before setting encompassed bandwidth."); return }
-                            if (Number.isSafeInteger(low)) wizard.replaceRecords(wizard.recipe.channel,"upper_frequency_hz",width === null ? null : low + width)
+                        Binding {
+                            target: widthInput
+                            property: "text"
+                            when: !widthInput.activeFocus
+                            restoreMode: Binding.RestoreNone
+                            value: bwUnit.display(widthLock.checked ? wizard.lockedWidthHz :
+                                wizard.checked && !wizard.dirty ? wizard.checked.bandwidth_hz : wizard.requestedSpan)
+                        }
+                        onTextEdited: {
+                            if (widthLock.checked) wizard.editWidth(bwUnit.parse(text))
+                            else { wizard.pendingWidthHz = bwUnit.parse(text); wizard.dirty = true }
+                        }
+                        onEditingFinished: if (wizard.pendingWidthHz !== undefined) {
+                            const width = wizard.pendingWidthHz
+                            wizard.pendingWidthHz = undefined
+                            const low = wizard.recipe.channel.lower_frequency_hz
+                            const high = wizard.recipe.channel.upper_frequency_hz
+                            if (wizard.fmPreview?.plan?.centers_hz[0] === low ||
+                                wizard.fmPreview?.plan?.centers_hz[1] === high ||
+                                wizard.recipe.channel.excluded_bands?.some(band => band.lower_frequency_hz === low || band.upper_frequency_hz === high)) {
+                                wizard.report(qsTr("Use Lock bandwidth to edit the span before edge exclusions."))
+                                return
+                            }
+                            wizard.editWidth(width)
                         }
                     }
                 }
                 Label {
                     Layout.fillWidth: true
+                    wrapMode: Text.Wrap
                     color: wizard.theme.muted
                     visible: !!wizard.checked?.profile?.physical_edges_hz
-                    text: "Checked physical edges: " + (wizard.checked?.profile?.physical_edges_hz || []).map(hz => hz / 1000000).join("–") + " MHz"
+                    text: "Checked physical edges: " + (wizard.checked?.profile?.physical_edges_hz || []).map(hz => hz / 1000000).join("–") + " MHz" +
+                        (widthLock.checked && wizard.checked ? qsTr("   ·   Checked bandwidth %1 MHz").arg(wizard.checked.bandwidth_hz / 1000000) : "")
+                }
+                Label {
+                    Layout.fillWidth: true
+                    visible: !!wizard.channelIssue && !fm.active
+                    text: wizard.channelIssue
+                    color: wizard.theme.statusAttention
+                    wrapMode: Text.Wrap
                 }
                 WizardBands { theme: wizard.theme; title: "Excluded bands"; values: wizard.recipe?.channel?.excluded_bands || []
                     overrides: false; modulations: wizard.catalog.modulation?.enum || []
                     onEditing: wizard.dirty = true
                     onEdited: rows => wizard.replaceRecords(wizard.recipe?.channel, "excluded_bands", rows) }
+                WizardFmExclusion {
+                    id: fm
+                    theme: wizard.theme
+                    preview: wizard.fmPreview
+                    spacingKhz: wizard.recipe?.channel?.subcarrier_spacing_khz
+                    onEdited: wizard.editFm()
+                }
                 WizardBands { theme: wizard.theme; title: "Unused bands"; values: wizard.recipe?.channel?.unused_bands || []
                     overrides: false; modulations: wizard.catalog.modulation?.enum || []
                     onEditing: wizard.dirty = true
@@ -349,32 +598,35 @@ WorkbenchDialog {
                 Item { Layout.fillHeight: true }
             }
             }
-            ColumnLayout {
-                Choice { values: wizard.catalog.channel?.properties.cyclic_prefix_samples.enum; unit: "samples"; parameter: "Cyclic prefix"; parameterHelp: "Samples prefixed to each transmitted FFT block."; owner: wizard.recipe?.channel; keyName: "cyclic_prefix_samples"; fallback: wizard.checked?.prefix ?? "" }
-                Choice { values: wizard.catalog.channel?.properties.rolloff_samples.enum; unit: "samples"; parameter: "Roll-off"; parameterHelp: "Samples in the transmitted window transition."; owner: wizard.recipe?.channel; keyName: "rolloff_samples"; fallback: wizard.checked?.rolloff ?? "" }
-                Field {
-                    id: frameField
-                    parameter: qsTr("Symbols per frame")
-                    parameterHelp: qsTr("Number of consecutive OFDMA symbols in one upstream frame. A value of 6 makes the frame six symbol periods long.")
-                    owner: wizard.recipe?.channel
-                    keyName: "symbols_per_frame"
-                    fallback: wizard.checked?.symbols ?? ""
-                    unitEditor: Item {
-                        ContextHelpButton {
-                            objectName: "frameSymbolsHelpButton"
-                            theme: wizard.theme
-                            helpText: frameField.parameterHelp
-                            Accessible.name: qsTr("Show allowed symbols per frame")
-                            anchors.left: parent.left
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: height
-                            height: Math.min(parent.height, frameField.minimumRowHeight)
-                            enabled: !!wizard.checked?.performance?.frame_symbol_limits
-                            onClicked: frameHelp.openChecked()
+            WizardSymbolTiming {
+                id: timingPage
+                owner: wizard
+                fields: [
+                    Choice { values: wizard.catalog.channel?.properties.cyclic_prefix_samples.enum; unit: "samples"; parameter: "Cyclic prefix"; parameterHelp: "Samples prefixed to each transmitted FFT block."; owner: wizard.recipe?.channel; keyName: "cyclic_prefix_samples"; fallback: wizard.checked?.prefix ?? "" },
+                    Choice { values: wizard.catalog.channel?.properties.rolloff_samples.enum; unit: "samples"; parameter: "Roll-off"; parameterHelp: "Samples in the transmitted window transition."; owner: wizard.recipe?.channel; keyName: "rolloff_samples"; fallback: wizard.checked?.rolloff ?? "" },
+                    Field {
+                        id: frameField
+                        parameter: qsTr("Symbols per frame")
+                        parameterHelp: qsTr("Number of consecutive OFDMA symbols in one upstream frame. A value of 6 makes the frame six symbol periods long.")
+                        owner: wizard.recipe?.channel
+                        keyName: "symbols_per_frame"
+                        fallback: wizard.checked?.symbols ?? ""
+                        unitEditor: Item {
+                            ContextHelpButton {
+                                objectName: "frameSymbolsHelpButton"
+                                theme: wizard.theme
+                                helpText: frameField.parameterHelp
+                                Accessible.name: qsTr("Show allowed symbols per frame")
+                                anchors.left: parent.left
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: height
+                                height: Math.min(parent.height, frameField.minimumRowHeight)
+                                enabled: !!wizard.checked?.performance?.frame_symbol_limits
+                                onClicked: frameHelp.openChecked()
+                            }
                         }
                     }
-                }
-                Item { Layout.fillHeight: true }
+                ]
             }
             ScrollView {
                 id: profileScroll
@@ -489,7 +741,7 @@ WorkbenchDialog {
         ButtonAction { objectName: "wizardNext"; text: wizard.page===6 ? "Apply" : "Next"; primary:true; enabled: !wizard.readOnlyReason && (!wizard.dirty || wizard.page === 0) && !wizard.pending
             onClicked: {
                 if (wizard.page===6) wizard.apply()
-                else if (wizard.page === 0 && wizard.dirty && !wizard.synthetic) ++wizard.page
+                else if (wizard.page === 0 && wizard.dirty && (!wizard.synthetic || widthLock.checked)) ++wizard.page
                 else if (wizard.page === 5 && !(wizard.checked?.pilot_detail?.mode === "scheduled" && wizard.checked.viewed_iuc === wizard.checked.selected_iuc)) {
                     wizard.advanceAfterCheck = wizard.inspectScheduled()
                 }

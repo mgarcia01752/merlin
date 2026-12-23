@@ -51,6 +51,7 @@ pub mod common {
         Cancellation, ErrorCode, ExecutionPlan, ExecutionPolicy, ExecutionProgress, PayloadAmount,
         PayloadUnit, RetainedFootprint, RunControl,
     };
+    pub use merlin_dsp::common::constants::{METRES_PER_FOOT, SPEED_OF_LIGHT_METRES_PER_SECOND};
     pub use merlin_dsp::prbs15::PrbsSeed;
     pub use merlin_dsp::shannon::{minimum_snr_db, ShannonSnrDb};
     pub use merlin_dsp::spectrum::{
