@@ -156,7 +156,29 @@ WorkbenchDialog {
     readonly property var checked: projection.value
     property PresentationOwner projection: PresentationOwner { theme: wizard.theme }
     property bool pending: false
-    property bool advanceAfterCheck: false
+    property int pageAfterCheck: -1
+    property string editSection: ""
+    property int editIuc: -1
+    function editCurrent(section, iuc) {
+        if (visible || !Number.isInteger(iuc)) return false
+        editSection = section
+        editIuc = iuc
+        if (openChecked()) return true
+        editSection = ""
+        editIuc = -1
+        return false
+    }
+    function openCurrentPage() {
+        const target = {overview:0, ucd:1, timing:2, profiles:3, pilots:3, grants:4}[editSection]
+        const index = recipe.iuc_profiles.findIndex(row => row.iuc === editIuc)
+        if (target === undefined || index < 0) {
+            readOnlyReason = qsTr("The inspected profile is unavailable. Reopen the configuration.")
+            return
+        }
+        profileIndex = index
+        page = target
+        if (page > 0) check()
+    }
     property string submitted: ""
     property bool dirty: false
     property int profileIndex: 0
@@ -292,7 +314,7 @@ WorkbenchDialog {
             if (result.pending) return
             wizard.pending = false
             if (result.error || !wizard.projection.replace(result)) {
-                wizard.advanceAfterCheck = false
+                wizard.pageAfterCheck = -1
                 wizard.report(result.error || wizard.projection.message)
                 return
             }
@@ -303,8 +325,8 @@ WorkbenchDialog {
             wizard.recipe = admitted
             wizard.checkedSource = wizard.submitted
             wizard.dirty = false
-            if (wizard.advanceAfterCheck) ++wizard.page
-            wizard.advanceAfterCheck = false
+            if (wizard.pageAfterCheck >= 0) wizard.page = wizard.pageAfterCheck
+            wizard.pageAfterCheck = -1
         }
     }
     function inspectScheduled() {
@@ -328,9 +350,28 @@ WorkbenchDialog {
         readOnlyReason = start.error || start.read_only || ""
         identity = start.identity || ""; original = start.existing || ""; templateSource = start.template || ""; template25 = start.template25 || ""; catalog = start.catalog || ({})
         patternCatalog = start.patterns || []; regions = start.regions || []
-        if (!readOnlyReason) { if (original) loadSource(original); else newSource() }
+        if (readOnlyReason) return
+        if (original) {
+            loadSource(original)
+            if (editSection) openCurrentPage()
+        } else if (editSection) {
+            readOnlyReason = qsTr("The current Basic recipe is unavailable. Reopen the configuration.")
+        } else newSource()
     }
-    onClosed: { call("close"); pending = false; advanceAfterCheck = false; recipe = null; projection.clear(); original = ""; checkedSource = ""; templateSource = ""; template25 = ""; catalog = ({}) }
+    onClosed: {
+        call("close")
+        pending = false
+        pageAfterCheck = -1
+        editSection = ""
+        editIuc = -1
+        recipe = null
+        projection.clear()
+        original = ""
+        checkedSource = ""
+        templateSource = ""
+        template25 = ""
+        catalog = ({})
+    }
     WorkbenchErrorDialog {
         id: warning
         theme: wizard.theme
@@ -461,6 +502,8 @@ WorkbenchDialog {
             ColumnLayout {
                 Label { text: wizard.readOnlyReason || "Choose the source for this configuration."; wrapMode: Text.Wrap; Layout.fillWidth: true; color: wizard.theme.text }
                 ComboBox { id: sources; visible: !wizard.readOnlyReason
+                    Layout.fillWidth: true
+                    enabled: !wizard.editSection
                     model: wizard.original ? ["Current Basic recipe","New synthetic channel"] : ["New synthetic channel"]
                     onActivated: { if (wizard.original && currentIndex === 0) wizard.loadSource(wizard.original); else wizard.newSource() } }
                 Label { visible: !wizard.readOnlyReason; text: "Select upstream operating region"; color: wizard.theme.text; font.bold: true }
@@ -635,7 +678,7 @@ WorkbenchDialog {
                 ColumnLayout {
                     width: profileScroll.availableWidth
                 RowLayout {
-                    ComboBox { model: wizard.recipe?.iuc_profiles.map(p => "IUC "+p.iuc) || []; currentIndex: wizard.profileIndex
+                    ComboBox { objectName: "wizardProfileIuc"; model: wizard.recipe?.iuc_profiles.map(p => "IUC "+p.iuc) || []; currentIndex: wizard.profileIndex
                         onActivated: { wizard.profileIndex = currentIndex; if (!wizard.dirty) wizard.check() } }
                     ButtonAction { text: "Add IUC"; enabled: (wizard.recipe?.iuc_profiles.length || 0) < (wizard.catalog.iuc?.enum.length || 0); onClicked: {
                         const rows = wizard.recipe.iuc_profiles.slice()
@@ -734,19 +777,28 @@ WorkbenchDialog {
       padding: wizard.theme.dialogFooterInset
       background: null
       contentItem: RowLayout {
-        ButtonAction { text: "Cancel"; onClicked: wizard.close() }
+        ButtonAction { objectName: "wizardCancel"; text: "Cancel"; onClicked: wizard.close() }
         Item { Layout.fillWidth: true }
         ButtonAction { objectName: "wizardCheck"; text: "Check"; visible: wizard.page>0 && wizard.page<5; enabled:wizard.dirty && !wizard.pending; onClicked:wizard.check() }
         ButtonAction { objectName: "wizardBack"; text: "Back"; enabled:wizard.page>0 && !wizard.pending; onClicked: --wizard.page }
+        ButtonAction {
+            objectName: "wizardReview"
+            text: qsTr("Review")
+            visible: !!wizard.editSection && wizard.page > 0 && wizard.page < 5
+            enabled: !!wizard.checked && !wizard.dirty && !wizard.pending
+            onClicked: {
+                if (wizard.inspectScheduled()) wizard.pageAfterCheck = 6
+            }
+        }
         ButtonAction { objectName: "wizardNext"; text: wizard.page===6 ? "Apply" : "Next"; primary:true; enabled: !wizard.readOnlyReason && (!wizard.dirty || wizard.page === 0) && !wizard.pending
             onClicked: {
                 if (wizard.page===6) wizard.apply()
                 else if (wizard.page === 0 && wizard.dirty && (!wizard.synthetic || widthLock.checked)) ++wizard.page
                 else if (wizard.page === 5 && !(wizard.checked?.pilot_detail?.mode === "scheduled" && wizard.checked.viewed_iuc === wizard.checked.selected_iuc)) {
-                    wizard.advanceAfterCheck = wizard.inspectScheduled()
+                    if (wizard.inspectScheduled()) wizard.pageAfterCheck = 6
                 }
                 else if (wizard.checked && !wizard.dirty) ++wizard.page
-                else wizard.advanceAfterCheck = wizard.check()
+                else if (wizard.check()) wizard.pageAfterCheck = wizard.page + 1
             } }
       }
     }

@@ -50,6 +50,14 @@ WorkbenchDialog {
     property bool openFailed: false
     readonly property bool basic: snapshot !== null && snapshot.metadata.input_mode === "Basic"
     readonly property int viewed: snapshot ? snapshot.viewed_iuc : -1
+    readonly property bool editableRecipe: basic && !snapshot.canonical_changed && !snapshot.settings_changed
+    readonly property bool canEdit: ready && editableRecipe && ownsDraft && !cmtsWizard.visible
+            && profile?.iuc === viewed && profile.advertised_iucs.includes(viewed)
+            && (!showingProfiles || (profileView?.labels.iuc === viewed && !profileView.coverage.rejected))
+    function editSection(section) {
+        if (!canEdit || advanced) return false
+        return cmtsWizard.editCurrent(section, viewed)
+    }
     readonly property int preferredWidth: 1220
     readonly property int preferredHeight: 768
     readonly property int windowInset: 18
@@ -247,6 +255,35 @@ WorkbenchDialog {
             Layout.fillWidth: true
             Action { text: "Upstream CMTS Wizard"; enabled: workspace.idle; onClicked: cmtsWizard.openChecked() }
             Item { Layout.fillWidth: true }
+            Action {
+                objectName: "ofcfgEditTiming"
+                visible: workspace.editableRecipe && !workspace.advanced && workspace.entrySection === "overview"
+                enabled: workspace.canEdit
+                text: qsTr("Edit symbol timing")
+                onClicked: workspace.editSection("timing")
+            }
+            Action {
+                objectName: "ofcfgEditSection"
+                visible: workspace.editableRecipe && !workspace.advanced
+                enabled: workspace.canEdit
+                primary: true
+                text: workspace.showingFrequency ? qsTr("Edit frequency plan")
+                    : workspace.showingProfiles ? qsTr("Edit IUC / QAM")
+                    : workspace.showingPilots ? qsTr("Edit pilot pattern")
+                    : workspace.showingGrant ? qsTr("Edit assignments and grants")
+                    : qsTr("Edit operating region")
+                onClicked: workspace.editSection(workspace.entrySection)
+            }
+            Action {
+                objectName: "ofcfgAdvancedEdit"
+                visible: !!workspace.snapshot && !workspace.editableRecipe && !workspace.advanced
+                enabled: workspace.ready
+                text: workspace.showingGrant ? qsTr("Edit MAP / grants")
+                    : workspace.showingProfiles || workspace.showingPilots ? qsTr("Edit burst groups")
+                    : qsTr("Edit UCD / channel")
+                onClicked: workspace.openAdvanced(workspace.showingGrant ? "grants"
+                    : workspace.showingProfiles || workspace.showingPilots ? "profiles" : "ucd")
+            }
         }
         RowLayout {
             Layout.fillWidth: true

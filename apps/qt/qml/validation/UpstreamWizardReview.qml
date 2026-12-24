@@ -276,7 +276,69 @@ Timer {
             } else if (stage === "run" && !us.busy && us.has_result) {
                 require(us.result.reference_recovered && us.result.bits_tested > 0 && us.result.bit_errors===0, "Receiver failed independent comparison")
                 console.info("MERLIN_WIZARD_RESULT",JSON.stringify(us.result))
-                shot("recovered","done")
+                shot("recovered","openProfiles")
+            } else if (stage === "openProfiles") {
+                generation = String(us.generation)
+                require(host.upstreamView.openConfigurationWorkspace("profiles"),"Profile inspection refused")
+                next("editScheduled")
+            } else if (stage === "editScheduled" && workspace.canEdit) {
+                require(workspace.viewed === 13, "Expected scheduled profile after reopen")
+                Actions.click(Actions.popupItem(workspace,"ofcfgEditSection"),"Edit scheduled IUC")
+                next("cancelEdit")
+            } else if (stage === "cancelEdit" && wizard.opened && !wizard.pending) {
+                require(wizard.page === 3 && wizard.checked?.viewed_iuc === 13 &&
+                        Actions.popupItem(wizard,"wizardProfileIuc").currentText === "IUC 13","Wrong inspected IUC")
+                const modulation = Actions.popupItem(wizard,"wizardChoice_default_modulation")
+                Actions.select(modulation,modulation.model.indexOf("16qam"))
+                require(wizard.dirty && !Actions.popupItem(wizard,"wizardReview").enabled,"Unchecked edit can advance")
+                click("wizardCancel")
+                next("inspectOther")
+            } else if (stage === "inspectOther" && workspace.canEdit) {
+                require(String(us.generation) === generation && !us.project.dirty, "Cancel changed the project")
+                const choice = Actions.popupItem(workspace,"ofcfgProfileIuc")
+                Actions.select(choice,choice.model.indexOf(5))
+                next("viewOther")
+            } else if (stage === "viewOther" && workspace.canEdit && workspace.viewed === 5) {
+                shot("edit-tab","editOther")
+            } else if (stage === "editOther") {
+                Actions.click(Actions.popupItem(workspace,"ofcfgEditSection"),"Edit IUC / QAM")
+                next("editRange")
+            } else if (stage === "editRange" && wizard.opened && !wizard.pending) {
+                require(wizard.page === 3 && wizard.checked?.viewed_iuc === 5, "Wrong unscheduled IUC")
+                const profile = wizard.recipe.iuc_profiles[wizard.profileIndex]
+                const modulation = Actions.popupItem(wizard,"wizardChoice_default_modulation")
+                Actions.select(modulation,modulation.model.indexOf("256qam"))
+                const row = profile.frequency_overrides[0]
+                const width = wizard.checked.profile.spacing_hz * wizard.checked.profile.carriers_per_minislot
+                wizard.replaceRecords(profile,"frequency_overrides",[Object.assign({},row,{
+                    upper_frequency_hz:row.lower_frequency_hz+2*width,modulation:"16qam"})])
+                click("wizardCheck")
+                next("checkedRange")
+            } else if (stage === "checkedRange" && !wizard.pending) {
+                require(!wizard.dirty && wizard.checked.selected_iuc === 13,"Profile edit changed schedule")
+                shot("edit-profile","reviewRange")
+            } else if (stage === "reviewRange") {
+                click("wizardReview")
+                next("applyRange")
+            } else if (stage === "applyRange" && !wizard.pending) {
+                require(wizard.page === 6 && wizard.checked.viewed_iuc === 13, "Missing scheduled review")
+                click("wizardNext")
+                next("updated")
+            } else if (stage === "updated" && workspace.canEdit && String(us.generation) !== generation) {
+                require(us.transmit_iuc.selected === 13 && us.project.dirty,"Profile edit was not applied")
+                Actions.click(Actions.popupItem(workspace,"ofcfgEditSection"),"Reopen edited recipe")
+                next("verifyRange")
+            } else if (stage === "verifyRange" && wizard.opened && !wizard.pending) {
+                const profiles = wizard.recipe.iuc_profiles
+                const edited = profiles.find(row => row.iuc === 5)
+                const range = edited.frequency_overrides[0]
+                const width = wizard.checked.profile.spacing_hz * wizard.checked.profile.carriers_per_minislot
+                require(edited.default_modulation === "256qam" && range.modulation === "16qam" &&
+                        range.upper_frequency_hz - range.lower_frequency_hz === 2 * width, "Edited QAM range lost")
+                require(profiles.find(row => row.iuc === 13).default_modulation === "qpsk" &&
+                        wizard.recipe.simulation.selected_iuc === 13, "Cancelled edit or inspection changed IUC 13")
+                click("wizardCancel")
+                next("done")
             } else if (stage === "done") {
                 Qt.exit(0)
             }

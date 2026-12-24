@@ -2958,6 +2958,11 @@ Revision to [REQ-US-CMTS-WIZARD](#req-us-cmts-wizard): Offer LS, MS and HS on ne
 <a id="req-us-obw-01"></a>
 **REQ-US-OBW-01** On [Channel plan](architecture.md#upstream-bandwidth-lock), the user shall be able to lock the requested span, edit either bound to derive the other and select which bound holds when editing the width. Retain whole Hz across Hz, kHz and MHz, distinguish checked encompassed width from the request and recompute FM protection. For a contiguous channel that needs adjustment, Check shall offer **Use closest settings** with the proposed bounds and span inside the requested interval and split. Prefer the selected bound, preserve manual rows and require confirmation before rechecking. Cancel shall retain the draft. Unlocking restores independent entry. A new source resets the lock. Omit blank excluded and unused rows and block incomplete or invalid intervals with actionable feedback. Preserve checked results and existing project formats. [Task](development/checklist.md#task-us-obw-01) · [Evidence](development/features/upstream-cmts-wizard/design.md#bandwidth-lock)
 
+<a id="req-us-tab-edit-01"></a>
+**REQ-US-TAB-EDIT-01** After Apply or reopening a Basic project, Overview shall offer region and symbol timing edits, Frequency plan shall open the channel plan, Burst profiles and Pilot pattern shall target the inspected IUC, and Grant map shall open assignments and grants. Preserve existing ranges, other IUCs and the scheduled IUC unless explicitly edited. A shortcut shall never substitute a new template or another profile for unavailable input. Retain Check, Review, Apply and Cancel, protect independent settings, and keep Advanced numeric editing accessible.
+
+Dependencies: [REQ-US-CMTS-WIZARD](#req-us-cmts-wizard) and [REQ-OFCFG-08](#req-ofcfg-08). [Architecture](architecture.md#editing-upstream-configuration-tabs) · [Task](development/checklist.md#task-us-tab-edit-01).
+
 <a id="req-us-symbol-timing-01"></a>
 **REQ-US-SYMBOL-TIMING-01** On step 3, the [upstream CMTS wizard](architecture.md#upstream-symbol-timing-and-echo-protection) shall show the following for ordinary scheduled OFDMA at 25 and 50 kHz.
 

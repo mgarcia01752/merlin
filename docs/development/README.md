@@ -213,6 +213,8 @@ Use the [current platform policy](../../tools/development/platform-support.json)
 
 [Upstream CMTS configuration wizard and FM exclusion](features/upstream-cmts-wizard/design.md#fm-exclusion)
 
+[Editing upstream configuration tabs](features/upstream-cmts-wizard/design.md#editing-upstream-configuration-tabs)
+
 [Upstream symbol timing and echo protection](features/upstream-cmts-wizard/design.md#upstream-symbol-timing-and-echo-protection)
 
 [Downstream Channel Estimation Designer](features/ds-channel-designer/design.md)

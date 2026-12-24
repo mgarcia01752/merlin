@@ -5406,6 +5406,12 @@ The Symbol timing page reads the inclusive frame-length limits from the checked 
 
 The burst-profile editor explains frequency overrides for the IUC being edited. Read-only help uses the same field descriptions as the row editors. The Basic profile builder owns interval and loading validation. On the grants page the labels and scalar editors share help describing the frame count within a grant and the number of grant repetitions. The checked plan remains the source of the total scheduled frame count.
 
+### Editing upstream configuration tabs
+
+[OfdmaWorkspace](../apps/qt/qml/upstream/OfdmaWorkspace.qml) routes each Basic tab to the corresponding page of the [CMTS wizard](../apps/qt/qml/upstream/UpstreamCmtsWizard.qml). The workspace keeps the plots read-only. The wizard reloads the current recipe, resolves the inspected IUC by identifier and requests the existing native check. Review uses the scheduled allocation. Only Apply replaces the session. Advanced retains the separate channel, profile and grant editors for independent settings.
+
+[Requirement](requirements.md#req-us-tab-edit-01) · [Task](development/checklist.md#task-us-tab-edit-01) · [Owner map](development/features/upstream-cmts-wizard/design.md#editing-upstream-configuration-tabs)
+
 ### Upstream symbol timing and echo protection
 
 The [Symbol timing page](../apps/qt/qml/upstream/WizardSymbolTiming.qml)

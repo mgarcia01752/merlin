@@ -164,6 +164,7 @@ ColumnLayout {
                     + " · pilot pattern " + groups[index].pilot_pattern : mask ? " · " + maskLabel(mask) : "")
         }
         coverage.replace({
+            iuc: profile.iuc,
             identity: "Scheduled IUC " + profile.selected_iuc + "   ·   Viewing IUC " + profile.iuc,
             legend: legend, hover: hover,
             group: group ? "Group " + (selectedGroup + 1) + " / " + groups.length + "   ·   "

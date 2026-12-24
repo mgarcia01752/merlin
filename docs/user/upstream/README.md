@@ -20,6 +20,7 @@ Use these guides to inspect individual stages.
 
 - [Native workbench scientific instruments](instruments.md).
 - [Configuration and continuous source](configuration.md).
+- [Edit an existing channel, IUC, QAM range, pilot pattern or grant](configuration.md#edit-an-existing-upstream-configuration).
 - [Lock bandwidth and enter either carrier bound](configuration.md#lock-bandwidth-and-enter-either-bound).
 - [Automatic FM band exclusion and adjustable edge guard](configuration.md#exclude-the-fm-broadcast-band).
 - [Symbol timing, usable guard and reflector distance](configuration.md#symbol-timing-and-echo-protection).

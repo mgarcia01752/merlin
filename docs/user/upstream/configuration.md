@@ -40,6 +40,39 @@ for an idle session ready to run. The [native Workbench](../upstream-workbench.m
 and the [Rust and Python sessions](session.md#basic-ofdma-projects) use the same
 validated configuration. [Configuration and source architecture](../../architecture.md#unified-upstream-configuration-and-source)
 
+## Edit an existing upstream configuration
+
+After **Apply** or **File → Open**, select **Upstream → Configure WorkBench**.
+Choose a tab and use the edit button above it. For a Basic recipe, the editor
+opens at the corresponding wizard page with your current values.
+
+| Tab | Action | Settings |
+|---|---|---|
+| Overview | Edit operating region or Edit symbol timing | Split, cyclic prefix, roll-off and symbols per frame |
+| Frequency plan | Edit frequency plan | Carrier bounds, spacing, bandwidth and bands |
+| Burst profiles | Edit IUC / QAM | Advertised IUCs, default modulation and minislot overrides |
+| Pilot pattern | Edit pilot pattern | Default and range-specific pilot patterns for the inspected IUC |
+| Grant map | Edit assignments and grants | Assigned IUCs, scheduled IUC, frames and grants |
+| Advanced | UCD / channel, Burst profiles or MAP / grants | Existing numeric editors for the accepted configuration |
+
+To change one QAM range, select **Inspect IUC** on **Burst profiles**, then
+**Edit IUC / QAM**. Edit **Default modulation** for the profile or use
+**Minislot overrides** to add or change a range. **First** includes the
+first carrier center and **End** excludes the upper bound. Choose the
+modulation and pilot pattern for whole eligible minislots.
+
+![Burst profiles showing IUC 5 while IUC 13 stays scheduled. Edit IUC / QAM is at the top right.](../../images/workbench/upstream-edit-iuc.png)
+
+Use **Check → Review → Apply** to accept a change, or **Cancel** to discard it.
+For an operating region change, use **Next** to check the channel plan first.
+Inspecting or editing an IUC leaves the scheduled IUC unchanged. To transmit
+with it, edit **Grant map** and explicitly select the scheduled IUC.
+Save the workbench to keep your changes on disk.
+
+Canonical inputs, measured inputs without a Basic recipe and projects with
+independent Advanced settings use the available numeric editors. The plots
+remain read-only. Wait until the workbench is idle before editing.
+
 ## Upstream CMTS wizard
 
 Open **Upstream → Configure WorkBench**. Select **Create New** if prompted,

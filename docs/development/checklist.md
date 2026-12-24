@@ -5043,6 +5043,16 @@ The reviewed source/API plan does not establish implementation acceptance.
   Acceptance: Verify both directions, units, invalid drafts, empty and incomplete rows, both grids, FM recalculation, closest-fit confirmation and cancellation, save and reopen.
   Evidence: [Bandwidth lock](features/upstream-cmts-wizard/design.md#bandwidth-lock).
 
+<a id="task-us-tab-edit-01"></a>
+- [x] **US-TAB-EDIT-01** Edit the current upstream configuration from each workspace tab.
+  Requirements: [REQ-US-TAB-EDIT-01](../requirements.md#req-us-tab-edit-01).
+  Architecture: [Editing upstream configuration tabs](../architecture.md#editing-upstream-configuration-tabs).
+  Dependencies: [US-CMTS-D](#task-us-cmts-d), [US-CMTS-E](#task-us-cmts-e).
+  Implementation: [workspace](../../apps/qt/qml/upstream/OfdmaWorkspace.qml) and [wizard](../../apps/qt/qml/upstream/UpstreamCmtsWizard.qml).
+  Tests: [workspace](../../apps/qt/tests/upstream/tst_ofdma_workspace.qml) and [native wizard review](../../apps/qt/qml/validation/UpstreamWizardReview.qml).
+  Acceptance: Verify tab entry, edit isolation, read-only safeguards, review and reapplication at both spacings after reopening.
+  Evidence: [Tab editing validation](features/upstream-cmts-wizard/design.md#tab-editing-validation).
+
 <a id="task-us-symbol-timing-01"></a>
 - [x] **US-SYMBOL-TIMING-01** Show two upstream symbols, usable guard and cable reflection estimates on the Symbol timing page.
   Requirements: [REQ-US-SYMBOL-TIMING-01](../requirements.md#req-us-symbol-timing-01).
