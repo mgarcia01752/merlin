@@ -137,6 +137,12 @@ Executed: `$P "$B/cpu_compare.py" "$D/traces.jsonl" "$D/traces.jsonl" reference 
 
 Executed: `$P "$B/cpu_compare.py" "$D/triad.jsonl" "$D/triad.jsonl" base family_plain "$D/trio-plain.json"` — exit 0 — verified 40 uninstrumented triples. Clean wall 1319.62 / 1061.78 / 990.21 ms (24.96% cumulative reduction, 84–575 ms saved), mean peak 75,292 / 76,450 / 76,171 KiB. At 19 dB 200.31 / 201.33 / 191.38 ms, inconclusive, peak down 5904 KiB from the predecessor. Incremental wall savings 8.9% for 24 dB and 12.9% for 18 dB. Neither is conclusive against original.
 
+[Compact results](data/README.md) preserve isolated, paired, budget and scaling series. Compile wall 46.81 s original and 29.14 s final plain (different target caches). Native extension 13,958,120→13,983,384 bytes. SHA-256 `f16a75653743e19bdc5cbc48ef47c5b087ddac099476ac1ce2caeda316edb632`. Verified source match against 48c4f30d.
+
+Executed: `bash "$D/measurements"` — exit 0 — verified 490 sweep and 50 budget comparisons with final US kernels. Ten pinned DS pairs per point gave clean 419.57→365.91 ms (12.79%, 47.97–59.36 ms saved), 24 dB 467.06→462.56 ms, mixed 663.44→662.84 ms (inconclusive). Mean clean peak 55,647→55,629 KiB. Fixed CPU 2 trials shared the VM with survey and CPU 5 exploratory payload trials. Measured 1/10 MiB clean DS 1.88/15.24→1.06/7.28 s, US 10.24/102.53→8.11/128.29 s. Reverse order US 10 MiB 162.05→120.52 s. Opposing results prevent a sustained US claim.
+
+Executed: `PYTHONPATH=$B $P "$D/finalfreeze.py"` — exit 0 — verified 542 distinct native requests across the local series including the reverse repeat. All matched result and available decision fingerprints. Checked row shapes, speedup arithmetic and histogram totals in twelve tables.
+
 ## CPU-FEC-10
 
 [Qualify scientific equivalence and consumers](../../checklist.md#task-cpu-fec-10).

@@ -5308,7 +5308,7 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [Study](features/cpu-fec/design.md#cpu-fec-08).
 
 <a id="task-cpu-fec-09"></a>
-- [ ] **CPU-FEC-09** Compare paired release timings.
+- [x] **CPU-FEC-09** Compare paired release timings.
   Requirements: [REQ-CPU-FEC-01](../requirements.md#req-cpu-fec-01).
   Architecture: [CPU FEC performance](../architecture.md#cpu-fec-performance).
   Dependencies: [CPU-FEC-08](#task-cpu-fec-08).
