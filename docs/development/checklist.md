@@ -5248,7 +5248,7 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [Study](features/cpu-fec/design.md#cpu-fec-02).
 
 <a id="task-cpu-fec-03"></a>
-- [ ] **CPU-FEC-03** Characterize correction and iteration limits.
+- [x] **CPU-FEC-03** Characterize correction and iteration limits.
   Requirements: [REQ-CPU-FEC-01](../requirements.md#req-cpu-fec-01).
   Architecture: [CPU FEC performance](../architecture.md#cpu-fec-performance).
   Dependencies: [CPU-FEC-02](#task-cpu-fec-02).

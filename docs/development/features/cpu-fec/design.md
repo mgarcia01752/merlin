@@ -51,6 +51,16 @@ Executed: `PYTHONPATH=$D/reference:tools/testing/fec_benchmark $P "$T/point.py" 
 
 [Characterize correction and iteration limits](../../checklist.md#task-cpu-fec-03).
 
+[Trials](../../../../tools/testing/fec_benchmark/cpu_trials.py) use the archived v1 regions and additional 0.5 dB steps. Both production full-loop defaults equal 50. No equivalent bypass exists. Subtract the measured disjoint payload calls from wall time for a residual including control FEC, framing, wrappers, probes and all other PHY work. No inference of FEC-disabled waveform behavior follows.
+
+Executed: `$P "$B/cpu_trials.py" "$D/coarse.jsonl" reference --level extended --limits 50` — exit 0 — verified 490 points at both spacings (200 complete downstream, six PLC failures, 284 complete upstream), peak 65,212 KiB. SHA-256 `12ad42ac37a560a9f62a8ce4d1302323aba43a09f7235e9b9e186a73883475e1`. Exploratory only, concurrent QA load. For zero iterations median DS/US setup was 32.38/39.33 ms versus decoding 0.115/1.182 ms. With uFEC the decoder used 84.08/377.40 ms, including 84.03/376.49 in the locked library. Prioritize repeated US construction, buffer copies, DS polynomial and syndrome loops, then test worker overhead on independent data. Keep the locked decoder.
+
+Executed: `bash "$D/iterations.sh"` — exit 0 — verified 50 matched budget points. DS 256 at 23.5 dB took 11 iterations. US 64 at 18.5 dB recovered the remaining five errors above the five-iteration cap. Extra stress repeats matched exactly. DS 25 kHz 64-QAM seed 197 at 18 dB (28,464 bits) yielded 35 and 50 iterations, one corrected, one failed. At 30 both failed with 126 residual errors versus 123 at 50. DS 50 kHz 256 at 24 dB recovered four consecutive words in 20 total iterations. US 256 at 24 dB used 202 iterations with four failures. B denotes tools/testing/fec_benchmark.
+
+Executed: `scripts/cargo-local.sh test --release --locked -p fec-codec --lib cpu_ -- --ignored --nocapture --test-threads=1` — exit 0 — [BCH](../../../../tools/testing/cpu_fec/bch.rs) verified 54 guaranteed cases and observed 27 failures above capability with original decisions and no miscorrections. Seeds 41, 97, 203. Syndrome, locator, search, flip and recheck time measured separately where reached.
+
+Executed: `local/qa/bin/python tools/validation/sw_qa.py focused --lint-checker` — exit 0 — nine checks passed after splitting iteration statistics. [Pair tests](../../../../tools/testing/test_cpu_fec.py) passed including deliberate decision divergence.
+
 ## CPU-FEC-04
 
 [Evaluate bounded LDPC reuse](../../checklist.md#task-cpu-fec-04).

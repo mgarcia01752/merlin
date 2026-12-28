@@ -234,3 +234,7 @@ pub fn decode_bch(codeword: &[u8]) -> Result<BchResult, String> {
         success: true,
     })
 }
+
+#[cfg(test)]
+#[path = "../../../tools/testing/cpu_fec/bch.rs"]
+mod cpu_bch;

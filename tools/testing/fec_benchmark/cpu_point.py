@@ -6,6 +6,8 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import math
+import statistics
 import resource
 import tempfile
 import time
@@ -56,6 +58,20 @@ def trace_metrics(path: Path, result: Counts) -> dict[str, object]:
             "pre_ber": pre / bits if bits else None, "ldpc_ber": post / bits if bits else None}
 
 
+def iteration_stats(result: Counts, limit: int, work: int) -> dict[str, int | float | None]:
+    """Separate successful last-iteration convergence from budget exhaustion."""
+    words = result["total_cw"]
+    bins = result["iterations_histogram"]
+    distribution = [index for index, count in enumerate(bins) for _ in range(count)]
+    failures = result.get("ldpc_failures", 0)
+    limited = bins[limit] if len(bins) > limit else 0
+    return {"mean_iterations": work / words if words else None,
+            "median_iterations": statistics.median(distribution) if words else None,
+            "p95_iterations": distribution[math.ceil(.95 * words)-1] if words else None,
+            "max_iterations": max(distribution, default=None), "zero": bins[0] if words else 0,
+            "converged": words-failures, "at_limit": limited, "last_success": limited-failures}
+
+
 def measure(point: Point, limit: int, trace: Path) -> dict[str, object]:
     """Collect process counters around production execution, excluding analysis and imports."""
     native_points.LDPC_ITERATION_LIMIT = limit
@@ -73,6 +89,11 @@ def measure(point: Point, limit: int, trace: Path) -> dict[str, object]:
     words = result["total_cw"]
     work = sum(index * count for index, count in enumerate(result["iterations_histogram"]))
     scale = 1e9 / elapsed
+    if details:
+        decode = details["ns"].get("decode")
+        details.update(encoded_bit_s=details["encoded_bits"] * scale, residual_ns=elapsed-details["fec_ns"],
+                       iterations_s=work * 1e9 / decode if decode else None,
+                       ns_iteration=decode / work if work else None)
     observed = dict(result)
     observed["configuration"] = identity(result.get("configuration"))
     return {"schema": 1, "point": [point.direction, point.spacing_khz, point.order, point.rxmer_db,
@@ -80,6 +101,7 @@ def measure(point: Point, limit: int, trace: Path) -> dict[str, object]:
             "engine": digest(Path(native.__file__)), "result_id": identity(result), "observed": observed,
             "wall_ns": elapsed, "cpu_ns": cpu, "cpu_pct": 100 * cpu / elapsed, "peak_kib": peak,
             "workers": 1, "word_s": words * scale, "bit_s": result["compared_bits"] * scale,
+            **iteration_stats(result, limit, work),
             "ns_word": elapsed / words if words else None, "iterations": work, "probe": details}
 
 
