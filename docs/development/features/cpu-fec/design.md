@@ -75,6 +75,12 @@ Executed: `$P "$B/cpu_trials.py" "$D/slots4.jsonl" reference slots --warm --repe
 
 [Evaluate buffer ownership](../../checklist.md#task-cpu-fec-05).
 
+The [sparse plan](../../../../crates/fec-codec/src/sparse_encoder.rs) initializes omitted coordinates directly in the output. Only parity moves on shortening. For 75 measured words, removing two vectors per encode eliminates 150 logical allocations and 1,135,440 bytes of requested payload storage, with 1,131,240 fewer copied bytes (calculated from K + wire minus parity moved). Heap allocator overhead unmeasured. Retain the caller-owned mother capacity for short outputs. Leave restored FP64 input and failed decisions independent for diagnostics.
+
+Executed: `scripts/cargo-local.sh test --locked --release -p fec-codec` — exit 0 — 74 passed, plus Clippy and the two explicit benchmark tests. Ten isolated pairs matched every BCH fingerprint. Long full encode averaged 350.1 to 174.8 µs, 50.1% reduction with 95% savings 93.6–257.1 µs. Half-length long 216.1 to 126.8 µs. Other families inconclusive.
+
+Executed: `$P "$B/cpu_trials.py" "$D/pairs5.jsonl" reference slots buffers --warm --repeat 10 --case upstream 50 256 45 41 524288 50 --case upstream 50 64 19 41 14232 50 --case upstream 50 256 24 41 14232 50 --case upstream 50 64 18 41 14232 50` — exit 0 — 40 matched triples. Clean wall 1154.3 / 862.3 / 1005.7 ms (rounded), incremental saving interval −287.0 to +0.14 ms. Mean peak 75,988 to 76,042 KiB. No end-to-end claim. Stress 256-QAM 24 dB 575.3 to 552.2 ms versus slots, inconclusive. Retained for deterministic copy savings and isolated encode improvement.
+
 ## CPU-FEC-06
 
 [Evaluate BCH encoding](../../checklist.md#task-cpu-fec-06).

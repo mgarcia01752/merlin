@@ -5268,7 +5268,7 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [Study](features/cpu-fec/design.md#cpu-fec-04).
 
 <a id="task-cpu-fec-05"></a>
-- [ ] **CPU-FEC-05** Evaluate buffer ownership.
+- [x] **CPU-FEC-05** Evaluate buffer ownership.
   Requirements: [REQ-CPU-FEC-01](../requirements.md#req-cpu-fec-01).
   Architecture: [CPU FEC performance](../architecture.md#cpu-fec-performance).
   Dependencies: [CPU-FEC-04](#task-cpu-fec-04).

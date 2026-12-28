@@ -157,14 +157,13 @@ impl LdpcCodec {
     pub fn encode(&self, information: &[u8]) -> Result<Vec<u8>, LdpcError> {
         check_bits(information, self.settings.information_bits)?;
         let mother_information = self.settings.code.parameters().information_bits;
-        let mut padded = vec![0; mother_information];
-        padded[..information.len()].copy_from_slice(information);
-        let mother_word = self.encoder.encode_bits(&padded);
-        Ok(mother_word[..information.len()]
-            .iter()
-            .chain(&mother_word[mother_information..])
-            .copied()
-            .collect())
+        let mut word = self.encoder.encode_bits(information);
+        if information.len() < mother_information {
+            // Move only the parity across the shortened zero region.
+            word.copy_within(mother_information.., information.len());
+            word.truncate(self.settings.transmitted_bits());
+        }
+        Ok(word)
     }
 
     /// Decodes finite natural-log P(0)/P(1) LLRs using horizontal layered sum-product.
