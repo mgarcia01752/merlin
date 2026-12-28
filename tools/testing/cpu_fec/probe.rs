@@ -65,6 +65,7 @@ pub fn received(
     valid: bool,
 ) {
     let sent = SENT.lock().unwrap().pop_front().expect("Missing reference");
+    export_first(llrs, &sent);
     let hard = llrs.iter().take(bits).map(|value| u8::from(*value <= 0.0));
     let pre = hard.zip(&sent).filter(|(a, b)| a != *b).count();
     let post = decisions[..bits]
@@ -81,4 +82,22 @@ pub fn received(
         digest(decisions),
         hash.finish()
     ));
+}
+
+/// Optional first-word export to a new local fixture for independent worker trials.
+/// Only an explicitly requested observer build can produce this file.
+fn export_first(llrs: &[f64], sent: &[u8]) {
+    use std::io::Write;
+    static EXPORTED: std::sync::OnceLock<()> = std::sync::OnceLock::new();
+    EXPORTED.get_or_init(|| {
+        if let Some(path) = std::env::var_os("MERLIN_FIRST_WORD") {
+            let file = std::fs::File::create_new(path).unwrap();
+            let mut output = std::io::BufWriter::new(file);
+            output.write_all(sent).unwrap();
+            for value in llrs {
+                output.write_all(&value.to_le_bytes()).unwrap();
+            }
+            output.flush().unwrap();
+        }
+    });
 }

@@ -36,3 +36,7 @@ fn binary_bits(bits: &[u8], expected: usize) -> Result<(), String> {
 #[cfg(test)]
 #[path = "../../../tools/testing/cpu_fec/codec.rs"]
 mod cpu_performance;
+
+#[cfg(test)]
+#[path = "../../../tools/testing/cpu_fec/workers.rs"]
+mod cpu_workers;

@@ -5298,7 +5298,7 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [Study](features/cpu-fec/design.md#cpu-fec-07).
 
 <a id="task-cpu-fec-08"></a>
-- [ ] **CPU-FEC-08** Evaluate independent CPU workers.
+- [x] **CPU-FEC-08** Evaluate independent CPU workers.
   Requirements: [REQ-CPU-FEC-01](../requirements.md#req-cpu-fec-01).
   Architecture: [CPU FEC performance](../architecture.md#cpu-fec-performance).
   Dependencies: [CPU-FEC-07](#task-cpu-fec-07).

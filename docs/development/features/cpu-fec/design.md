@@ -107,6 +107,14 @@ Executed: `taskset -c 2 $P "$B/cpu_trials.py" "$D/confirm7.jsonl" packed syndrom
 
 [Evaluate independent CPU workers](../../checklist.md#task-cpu-fec-08).
 
+[Test-only workers](../../../../tools/testing/cpu_fec/workers.rs) repeat one actual full first word at 50 kHz, 256-QAM, seed 41, budget 50, 14,232 requested bits. Scope includes spawn, re-encode, verification, decode, hashing and join. Private codecs constructed beforehand. One exploratory sample per cell. Process RSS and CPU cover initialization and all batch sizes. US 32 dB, like 45, required zero iterations. DS 24 dB required four, both 22 dB fixtures exhausted 50.
+
+Executed: `bash "$D/scale.sh"` — exit 0 — verified all 240 cells across six captures, five worker budgets and eight sizes against serial. At 256 words clean DS/US 110.68/78.05 ms fell to 12.17/14.13 with eight. DS 24 dB 2141→191 ms with sixteen. Cutoff DS/US 32.34/29.67 s fell to 1.96/2.52 s with sixteen (103/74% apparent efficiency, VM variation evident). Peak 9728/9856 to 93056/100224 KiB, CPU 99% to 1288/1264%. First faster batch for the cutoff winners was four. Clean winners first beat one worker at four and sixteen words respectively.
+
+Executed: `scripts/cargo-local.sh clippy -p fec-codec --all-targets --locked -- -D warnings` — exit 0 — verified the final fixture reader after adopting array chunks. Rustfmt and ten additional clean runs passed with dispatch controls. Empty spawn/fill/join for 256 results cost 0.28–0.31 ms with one, 1.27–1.34 with sixteen.
+
+Do not enable production threads. Individual PRBS streams, grant commits, interleaving, partial reporting and pause boundaries would require a bounded ordered queue with cancellation, coordinated with existing outer profile/IUC scheduling. A stream may have only one ready word. Extra parallelism inside each job risks oversubscribing the Qt session. No change to production CPU or memory budgets.
+
 ## CPU-FEC-09
 
 [Compare paired release timings](../../checklist.md#task-cpu-fec-09).
