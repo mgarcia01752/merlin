@@ -5258,7 +5258,7 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [Study](features/cpu-fec/design.md#cpu-fec-03).
 
 <a id="task-cpu-fec-04"></a>
-- [ ] **CPU-FEC-04** Evaluate bounded LDPC reuse.
+- [x] **CPU-FEC-04** Evaluate bounded LDPC reuse.
   Requirements: [REQ-CPU-FEC-01](../requirements.md#req-cpu-fec-01).
   Architecture: [CPU FEC performance](../architecture.md#cpu-fec-performance).
   Dependencies: [CPU-FEC-03](#task-cpu-fec-03).

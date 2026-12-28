@@ -122,6 +122,7 @@ pub(crate) fn run_observed(
     publish(control, &report, &totals, None, run_id, started);
     let mut next_epoch =
         config.us_configuration.grant().epoch_sample - config.guards.leading as u64;
+    let mut codecs = crate::grant::GrantCodecs::default();
     for ordinal in 0..scheduled_grants {
         // Both clocks use the same active-time origin, excluding every acknowledged pause.
         let deadline = if streaming {
@@ -155,6 +156,8 @@ pub(crate) fn run_observed(
             &mut source,
             config.pre_eq.clone(),
             Some(meaningful),
+            &mut codecs,
+            config.receiver.iterations(),
         )?;
         tx.set_guards(config.guards)?;
         if let Some(updates) = &config.pre_eq_updates {
@@ -304,7 +307,7 @@ pub(crate) fn run_observed(
                         config.guards.leading,
                         us.waveform().stride(),
                     );
-                    let batch = receiver.push_with_control(&received, &mut || {
+                    let batch = receiver.push_with_codecs(&received, &mut codecs, &mut || {
                         stop_status(control, started, deadline).is_some()
                     })?;
                     compare_words(
@@ -351,7 +354,7 @@ pub(crate) fn run_observed(
                         .observations
                         .record_samples(Tap::ChannelOutput, &tail);
                     report.observations.record_samples(Tap::RxInput, &tail);
-                    let batch = receiver.push_with_control(&tail, &mut || {
+                    let batch = receiver.push_with_codecs(&tail, &mut codecs, &mut || {
                         stop_status(control, started, deadline).is_some()
                     })?;
                     compare_words(

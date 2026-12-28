@@ -8,10 +8,10 @@
 //! TX-01/02: source fill, exact shortening and ordered grant bit roles.
 use crate::{
     error::invalid,
-    grant::{select, GrantPlan},
+    grant::{select, GrantCodecs, GrantPlan},
     PhyResult,
 };
-use fec_codec::upstream_ldpc::{LdpcCodec, LdpcSettings};
+use fec_codec::upstream_ldpc::LdpcSettings;
 
 /// Encodes exact meaningful `source` according to a verified pure `plan`.
 ///
@@ -22,7 +22,7 @@ pub fn encode_grant(plan: &GrantPlan, source: &[u8]) -> PhyResult<Vec<u8>> {
     if source.len() != plan.source_bits {
         return Err(invalid("transmitter.plan_or_source"));
     }
-    encode_prefix(plan, source)
+    encode_prefix(plan, source, &mut GrantCodecs::default(), 1)
 }
 
 /// Frames the exact user prefix and fills the unused byte-aligned transport region.
@@ -34,7 +34,12 @@ pub fn encode_grant(plan: &GrantPlan, source: &[u8]) -> PhyResult<Vec<u8>> {
 /// stay in their separate ordered regions. No random source is advanced here.
 /// # Errors
 /// Invalid plan, nonbinary data, oversized prefix or codec rejection.
-pub(super) fn encode_prefix(plan: &GrantPlan, source: &[u8]) -> PhyResult<Vec<u8>> {
+pub(super) fn encode_prefix(
+    plan: &GrantPlan,
+    source: &[u8],
+    codecs: &mut GrantCodecs,
+    limit: usize,
+) -> PhyResult<Vec<u8>> {
     if *plan != select(plan.capacity_bits)?
         || source.len() > plan.source_bits
         || source.iter().any(|bit| *bit > 1)
@@ -49,7 +54,7 @@ pub(super) fn encode_prefix(plan: &GrantPlan, source: &[u8]) -> PhyResult<Vec<u8
     information.extend(std::iter::repeat_n(1, plan.information_fill_bits));
     let mut encoded = Vec::with_capacity(plan.capacity_bits);
     for word in &plan.codewords {
-        let codec = LdpcCodec::new(LdpcSettings::new(word.code, word.information_bits, 1)?)?;
+        let codec = codecs.get(LdpcSettings::new(word.code, word.information_bits, limit)?)?;
         encoded.extend(codec.encode(
             &information[word.information_offset..word.information_offset + word.information_bits],
         )?);

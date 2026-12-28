@@ -11,7 +11,7 @@ use crate::{
     bit_processing::{pilot_reference, Randomizer23},
     configuration::UsConfiguration,
     error::invalid,
-    grant::{select, GrantPlan},
+    grant::{select, GrantCodecs, GrantPlan},
     resources::{CellRole, ResourcePlan},
     signal_processing::{map_symbol, PreEqBank, Transform},
     source::Prbs15,
@@ -67,7 +67,15 @@ impl Transmitter {
         source: &mut Prbs15,
         bank: PreEqBank,
     ) -> PhyResult<Self> {
-        Self::with_source_limit(config, identity, source, bank, None)
+        Self::with_source_limit(
+            config,
+            identity,
+            source,
+            bank,
+            None,
+            &mut GrantCodecs::default(),
+            1,
+        )
     }
 
     /// Builds one admitted grant with only the remaining meaningful source prefix.
@@ -84,6 +92,8 @@ impl Transmitter {
         source: &mut Prbs15,
         bank: PreEqBank,
         remaining: Option<usize>,
+        codecs: &mut GrantCodecs,
+        limit: usize,
     ) -> PhyResult<Self> {
         identity.validate()?;
         if identity.grant != config.grant().id {
@@ -98,7 +108,7 @@ impl Transmitter {
         let mut candidate = source.clone();
         let meaningful = remaining.map_or(plan.source_bits, |count| count.min(plan.source_bits));
         let payload = candidate.generate(identity, meaningful)?;
-        let encoded = encode_prefix(&plan, &payload.bits)?;
+        let encoded = encode_prefix(&plan, &payload.bits, codecs, limit)?;
         let bits = Randomizer23::new(config.selected_profile().seed())?.apply_bits(&encoded)?;
         let assembler = if plan.transmit {
             Some(BurstAssembler::new(

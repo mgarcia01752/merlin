@@ -6,6 +6,8 @@
  * Changes: local crate ownership and shared DSP/FEC imports.
  */
 //! Shared pure FEC grant planning; both endpoints derive layout independently.
+mod codecs;
+pub(crate) use codecs::GrantCodecs;
 mod fec_selection;
 mod plan;
 pub use fec_selection::select;

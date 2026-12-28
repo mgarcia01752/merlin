@@ -65,6 +65,12 @@ Executed: `local/qa/bin/python tools/validation/sw_qa.py focused --lint-checker`
 
 [Evaluate bounded LDPC reuse](../../checklist.md#task-cpu-fec-04).
 
+[GrantCodecs](../../../../crates/ofdma/src/grant/codecs.rs) lives outside cloned RX state. The job lends it exclusively to TX and RX in order. A key includes family, length and iteration cap. No sharing across jobs. Standalone calls retain ephemeral scratch. The first three-slot prototype thrashed on alternating full/short words and regressed 64-QAM 18 dB by 22.16% (95% saved time −119.8 to −14.5 ms). Rejected. Two slots per family avoid that replacement. A separate TX-only plan would duplicate work in the coupled job. Defer separate standalone planning and DS opt-in shortening, which the full-loop control does not exercise.
+
+Executed: `scripts/cargo-local.sh test --locked --release -p docsis-ofdma --lib --test closed_loop --test tx_framing --test rx_framing --test execution_policy` — exit 0 — 79 passed including fresh versus reused scratch, three families, multiple lengths, erasures and errors. Clippy passed. Pre-change QA finished with 13 passing checks including 1,086 workspace, four example and 143 analysis tests.
+
+Executed: `$P "$B/cpu_trials.py" "$D/slots4.jsonl" reference slots --warm --repeat 10 --case upstream 50 256 45 41 524288 50 --case upstream 50 64 19 41 14232 50 --case upstream 50 256 24 41 14232 50 --case upstream 50 64 18 41 14232 50` — exit 0 — matched 40 pairs plus warm-ups including every decision fingerprint. At 64 KiB clean, 150 constructions fell to four, 178.61 to 36.26 ms, wall 1025.59 to 880.58 ms (14.14%, 95% savings 58.23–231.80 ms). Mean peak RSS 74,999 to 75,954 KiB, up to 4,003 KiB higher in the two-long-word control. Encoding and decoding alone took 1.66 and 2.46 ms longer on this clean case. Single-grant wall changes at 19, 24 and 18 dB (+1.78%, −9.87%, −0.43% reduction) cross zero. Retain for sustained setup savings.
+
 ## CPU-FEC-05
 
 [Evaluate buffer ownership](../../checklist.md#task-cpu-fec-05).

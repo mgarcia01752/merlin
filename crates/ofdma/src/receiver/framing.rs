@@ -10,14 +10,14 @@ use crate::{
     bit_processing::Randomizer23,
     configuration::{ReceiverConfig, UsConfiguration},
     error::{invalid, limit},
-    grant::{select, GrantPlan},
+    grant::{select, GrantCodecs, GrantPlan},
     instruments::soft::store::{SoftCellMetrics, SoftFrameContext},
     resources::{Cell, CellRole, ResourcePlan},
     signal_processing::{equalize, estimate, max_log, Transform},
     types::{Identity, Iq, SampleBlock},
     PhyError, PhyResult,
 };
-use fec_codec::upstream_ldpc::{DecodeResult, LdpcCodec, LdpcSettings};
+use fec_codec::upstream_ldpc::{DecodeResult, LdpcSettings};
 use merlin_api::{
     retention_support::{sum, RetainedPayload},
     RetainedFootprint,
@@ -189,12 +189,31 @@ impl Receiver {
         block: &SampleBlock,
         stop: &mut dyn FnMut() -> bool,
     ) -> PhyResult<ReceiveBatch> {
+        self.push_with_codecs(block, &mut GrantCodecs::default(), stop)
+    }
+
+    /// Uses job-owned scratch without copying it into transactional receiver snapshots.
+    ///
+    /// A rejected block leaves scientific state untouched. The decoder resets all
+    /// mutable messages before each iterative decision, including after errors.
+    pub(crate) fn push_with_codecs(
+        &mut self,
+        block: &SampleBlock,
+        codecs: &mut GrantCodecs,
+        stop: &mut dyn FnMut() -> bool,
+    ) -> PhyResult<ReceiveBatch> {
         let end = block.validate(65536)?;
         self.admit(block.identity, block.start, end)?;
         let mut candidate = self.clone();
         let mut output = Vec::new();
-        let interrupted =
-            candidate.consume(block.start, end, Some(&block.samples), &mut output, stop)?;
+        let interrupted = candidate.consume(
+            block.start,
+            end,
+            Some(&block.samples),
+            &mut output,
+            codecs,
+            stop,
+        )?;
         *self = candidate;
         Ok(ReceiveBatch {
             words: output,
@@ -212,7 +231,14 @@ impl Receiver {
         self.admit(self.identity, start, end)?;
         let mut candidate = self.clone();
         let mut output = Vec::new();
-        candidate.consume(start, end, None, &mut output, &mut || false)?;
+        candidate.consume(
+            start,
+            end,
+            None,
+            &mut output,
+            &mut GrantCodecs::default(),
+            &mut || false,
+        )?;
         *self = candidate;
         Ok(output)
     }
@@ -233,6 +259,7 @@ impl Receiver {
             end.max(candidate.next_tick),
             None,
             &mut output,
+            &mut GrantCodecs::default(),
             &mut || false,
         )?;
         candidate.finished = true;
@@ -308,6 +335,7 @@ impl Receiver {
         end: u64,
         samples: Option<&[Iq]>,
         output: &mut Vec<DecodedWord>,
+        codecs: &mut GrantCodecs,
         stop: &mut dyn FnMut() -> bool,
     ) -> PhyResult<bool> {
         let n = self.config.waveform().numerology().fft_len();
@@ -340,7 +368,7 @@ impl Receiver {
             self.available = 0;
             self.next_symbol += 1;
             if self.frame.len() == self.config.waveform().frame_symbols() {
-                let interrupted = self.decode_frame(output, stop)?;
+                let interrupted = self.decode_frame(output, codecs, stop)?;
                 if interrupted {
                     self.finished = true;
                     self.next_tick = end;
@@ -354,6 +382,7 @@ impl Receiver {
     fn decode_frame(
         &mut self,
         output: &mut Vec<DecodedWord>,
+        codecs: &mut GrantCodecs,
         stop: &mut dyn FnMut() -> bool,
     ) -> PhyResult<bool> {
         let estimates = estimate(
@@ -421,7 +450,7 @@ impl Receiver {
                             word.information_bits,
                             self.policy.iterations(),
                         )?;
-                        let decoded = LdpcCodec::new(settings)?.decode(&self.word_llrs)?;
+                        let decoded = codecs.get(settings)?.decode(&self.word_llrs)?;
                         let transport_count = word.prefix_bits(self.plan.source_bits);
                         let payload_count = word.prefix_bits(self.meaningful_bits);
                         let fill_valid = decoded.information_bits[transport_count..]
