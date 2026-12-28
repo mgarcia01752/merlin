@@ -145,6 +145,25 @@ impl LdpcCodec {
         })
     }
 
+    /// Selects validated word settings for the next exclusive operation.
+    ///
+    /// # Arguments
+    /// * `settings` - Admitted mother family, retained information and iteration cap.
+    /// # Returns
+    /// Reuses the matrix, encoder and reset-on-decode scratch for the same family.
+    /// Shortening changes only the transmitted coordinates and the restored input.
+    /// A family change replaces all three resources before the next operation.
+    /// # Errors
+    /// Preserves the previous codec if construction for another family fails.
+    pub fn reconfigure(&mut self, settings: LdpcSettings) -> Result<(), LdpcError> {
+        if self.settings.code == settings.code {
+            self.settings = settings;
+        } else {
+            *self = Self::new(settings)?;
+        }
+        Ok(())
+    }
+
     /// Encodes retained information with trailing-zero shortening and full parity.
     ///
     /// # Arguments

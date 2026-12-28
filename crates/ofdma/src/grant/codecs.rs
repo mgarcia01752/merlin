@@ -4,30 +4,29 @@
 use crate::PhyResult;
 use fec_codec::upstream_ldpc::{DocsisLdpcCode, LdpcCodec, LdpcSettings};
 
-/// Holds one full and one shortened codec per family for the lifetime of one job.
+/// Holds one codec per family for the lifetime of one job.
 #[derive(Default)]
 pub(crate) struct GrantCodecs {
-    slots: [Option<(LdpcSettings, LdpcCodec)>; 6],
+    slots: [Option<LdpcCodec>; 3],
 }
 
 impl GrantCodecs {
-    /// Borrows exclusive scratch only when the complete validated settings match.
-    ///
-    /// A different shortening or iteration cap replaces the family slot after
-    /// successful construction. Neither source data nor decisions are cached.
+    /// Selects exclusive mother-code scratch and reapplies the validated wire
+    /// length and iteration cap. Neither source data nor decisions are cached.
     pub(crate) fn get(&mut self, settings: LdpcSettings) -> PhyResult<&mut LdpcCodec> {
         let family = match settings.code() {
             DocsisLdpcCode::UpstreamLong => 0,
             DocsisLdpcCode::UpstreamMedium => 1,
             DocsisLdpcCode::UpstreamShort => 2,
         };
-        let shortened = settings.information_bits() < settings.code().parameters().information_bits;
-        let index = family * 2 + usize::from(shortened);
-        let slot = &mut self.slots[index];
-        if slot.as_ref().is_none_or(|(key, _)| *key != settings) {
-            *slot = Some((settings, LdpcCodec::new(settings)?));
+        let slot = &mut self.slots[family];
+        match slot {
+            Some(codec) => {
+                codec.reconfigure(settings)?;
+                Ok(codec)
+            }
+            None => Ok(slot.insert(LdpcCodec::new(settings)?)),
         }
-        Ok(&mut slot.as_mut().expect("Initialized codec slot").1)
     }
 }
 
@@ -48,6 +47,10 @@ mod tests {
                 let settings = LdpcSettings::new(code, length, limit).unwrap();
                 let bits: Vec<_> = (0..length).map(|index| u8::from(index % 3 == 0)).collect();
                 let encoded = scratch.get(settings).unwrap().encode(&bits).unwrap();
+                assert_eq!(
+                    encoded,
+                    LdpcCodec::new(settings).unwrap().encode(&bits).unwrap()
+                );
                 let good: Vec<_> = encoded
                     .iter()
                     .map(|&bit| if bit == 0 { 20.0 } else { -20.0 })

@@ -129,6 +129,14 @@ Executed: `$P "$B/cpu_compare.py" "$D/finalpairs.jsonl" "$D/finalpairs.jsonl" ba
 
 Executed: `$P "$B/cpu_compare.py" "$D/coarse.jsonl" "$D/finalcoarse.jsonl" reference syndrome "$D/survey-matched.json" --survey` — exit 0 — matched 490 survey controls. Same gate matched 50 budget controls. All four 1/10 MiB exploratory pairs completed with identical decisions in the public report.
 
+The [codec](../../../../crates/fec-codec/src/upstream_ldpc/codec.rs) now applies validated settings to exclusive scratch. This additive low-level Rust method is outside the simulation facade. Every decode restores the full vector. Switching families constructs anew, switching shortening or cap within a family preserves the mother matrix and plan. [GrantCodecs](../../../../crates/ofdma/src/grant/codecs.rs) holds at most three instances. The earlier three-slot prototype rebuilt each time the length changed.
+
+Executed: `scripts/cargo-local.sh test --locked --release -p docsis-ofdma --lib --test closed_loop --test tx_framing --test rx_framing --test execution_policy` — exit 0 — 79 passed including encoded bits and complete fresh/reused decode equality. 76 additional codec tests, Clippy and formatting passed.
+
+Executed: `$P "$B/cpu_compare.py" "$D/traces.jsonl" "$D/traces.jsonl" reference family "$D/trio-probe.json"` — exit 0 — verified 40 CPU 2 matched triples with the six-slot predecessor and original. At 19 dB init 44.93 / 50.70 / 26.86 ms. Clean construction 150 / 4 / 3 calls, 218.33 / 31.85 / 30.67 ms.
+
+Executed: `$P "$B/cpu_compare.py" "$D/triad.jsonl" "$D/triad.jsonl" base family_plain "$D/trio-plain.json"` — exit 0 — verified 40 uninstrumented triples. Clean wall 1319.62 / 1061.78 / 990.21 ms (24.96% cumulative reduction, 84–575 ms saved), mean peak 75,292 / 76,450 / 76,171 KiB. At 19 dB 200.31 / 201.33 / 191.38 ms, inconclusive, peak down 5904 KiB from the predecessor. Incremental wall savings 8.9% for 24 dB and 12.9% for 18 dB. Neither is conclusive against original.
+
 ## CPU-FEC-10
 
 [Qualify scientific equivalence and consumers](../../checklist.md#task-cpu-fec-10).
