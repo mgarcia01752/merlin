@@ -101,3 +101,47 @@ fn corrections() {
         }
     }
 }
+
+// Preserve the original serial recurrence for differential tests only.
+fn check_serial(message: &[u8]) {
+    let kernel = kernel().unwrap();
+    let mut remainder = [0; BCH_PARITY_BITS];
+    for bit in message {
+        let feedback = bit ^ remainder[BCH_PARITY_BITS - 1];
+        for degree in (1..BCH_PARITY_BITS).rev() {
+            remainder[degree] = remainder[degree - 1] ^ (kernel.generator[degree] & feedback);
+        }
+        remainder[0] = kernel.generator[0] & feedback;
+    }
+    let actual = encode_bch(message).unwrap();
+    assert_eq!(&actual[..BCH_INPUT_BITS], message);
+    assert!(actual[BCH_INPUT_BITS..].iter().eq(remainder.iter().rev()));
+}
+
+#[test]
+fn serial_remainder_matches_at_limb_and_shortening_boundaries() {
+    for fill in [0, 1] {
+        let mut message = vec![fill; BCH_INPUT_BITS];
+        check_serial(&message);
+        for position in [0, 1, 63, 64, 127, 128, 167, 168, BCH_INPUT_BITS - 1] {
+            message[position] ^= 1;
+            check_serial(&message);
+            message[position] ^= 1;
+        }
+    }
+    let mut rng = ChaCha8Rng::seed_from_u64(41);
+    check_serial(
+        &(0..BCH_INPUT_BITS)
+            .map(|index| (index % 2) as u8)
+            .collect::<Vec<_>>(),
+    );
+    for length in [1, 64, 7016, BCH_INPUT_BITS] {
+        let bits: Vec<_> = (0..length).map(|_| rng.random_range(0..=1)).collect();
+        check_serial(
+            &crate::shortening::Shortening::new(length)
+                .unwrap()
+                .prepend_bch_zeros(&bits)
+                .unwrap(),
+        );
+    }
+}

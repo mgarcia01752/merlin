@@ -38,7 +38,9 @@ static BCH_KERNEL: OnceLock<Result<BchKernel, String>> = OnceLock::new();
 struct BchKernel {
     powers: Vec<FieldElement>,
     logarithms: Vec<Option<usize>>,
+    #[cfg(test)]
     generator: Vec<u8>,
+    feedback: [u64; 3],
 }
 impl BchKernel {
     fn new() -> Result<Self, String> {
@@ -69,9 +71,16 @@ impl BchKernel {
         if element != 1 || generator.len() != BCH_PARITY_BITS + 1 {
             return Err("Invalid BCH field or generator.".into());
         }
+        // Coefficient zero is the low bit. The implicit leading term is omitted.
+        let mut feedback = [0; 3];
+        for (degree, bit) in generator[..BCH_PARITY_BITS].iter().enumerate() {
+            feedback[degree / 64] |= u64::from(*bit) << (degree % 64);
+        }
         Ok(Self {
+            feedback,
             powers,
             logarithms,
+            #[cfg(test)]
             generator,
         })
     }
@@ -172,17 +181,24 @@ fn kernel() -> Result<&'static BchKernel, String> {
 pub fn encode_bch(message: &[u8]) -> Result<Vec<u8>, String> {
     binary_bits(message, BCH_INPUT_BITS)?;
     let kernel = kernel()?;
-    let mut remainder = [0; BCH_PARITY_BITS];
-    for bit in message {
-        let feedback = bit ^ remainder[BCH_PARITY_BITS - 1];
-        for degree in (1..BCH_PARITY_BITS).rev() {
-            remainder[degree] = remainder[degree - 1] ^ (kernel.generator[degree] & feedback);
-        }
-        remainder[0] = kernel.generator[0] & feedback;
+    // Little-endian limbs implement the original 168-stage binary shift register.
+    // Bits above degree 167 shift out and are never read by feedback or output.
+    let [mut low, mut middle, mut high] = [0u64; 3];
+    for &bit in message {
+        let feedback = u64::from(bit) ^ ((high >> ((BCH_PARITY_BITS - 1) % 64)) & 1);
+        let mask = 0u64.wrapping_sub(feedback);
+        high = ((high << 1) | (middle >> 63)) ^ (kernel.feedback[2] & mask);
+        middle = ((middle << 1) | (low >> 63)) ^ (kernel.feedback[1] & mask);
+        low = (low << 1) ^ (kernel.feedback[0] & mask);
     }
+    let remainder = [low, middle, high];
     let mut result = Vec::with_capacity(LDPC_INPUT_BITS);
     result.extend_from_slice(message);
-    result.extend(remainder.iter().rev());
+    result.extend(
+        (0..BCH_PARITY_BITS)
+            .rev()
+            .map(|degree| ((remainder[degree / 64] >> (degree % 64)) & 1) as u8),
+    );
     Ok(result)
 }
 /// Decodes a binary word; failures retain the original decisions.

@@ -85,6 +85,12 @@ Executed: `$P "$B/cpu_trials.py" "$D/pairs5.jsonl" reference slots buffers --war
 
 [Evaluate BCH encoding](../../checklist.md#task-cpu-fec-06).
 
+The [BCH encoder](../../../../crates/fec-codec/src/bch.rs) packs the original generator into three little-endian limbs. Only degrees 0–167 enter feedback or output. The [serial oracle](../../../../tools/testing/cpu_fec/bch.rs) retains boundary patterns and checks exact systematic and parity bits. No byte table, new polynomial or SIMD dependency.
+
+Executed: `scripts/cargo-local.sh test --locked --release -p fec-codec` — exit 0 — 75 tests passed on the packed encoder including golden, impulse and shortening checks. Clippy and 81 exact BCH stress fingerprints passed.
+
+Executed: `$P "$B/cpu_trials.py" "$D/pairs6.jsonl" reference buffers packed --warm --repeat 10 --case downstream 50 256 45 41 524288 50 --case downstream 50 256 24 41 56928 50 --case downstream 25 64 18 197 28464 50` — exit 0 — 30 matched triples. Isolated encode 740.95 / 742.28 / 78.00 µs (89.5% reduction, incremental 95% savings 507–821 µs). Clean 64 KiB wall 701.80 / 724.08 / 551.30 ms, incremental 23.86%, mean peak 56,512 to 56,358 KiB. The wall swing exceeds encoder savings, so attribution to encoding alone is unwarranted. No significant wall change for 24 dB (+6.61% reduction) or the 35/50 case (−3.95%).
+
 ## CPU-FEC-07
 
 [Evaluate BCH decoding](../../checklist.md#task-cpu-fec-07).
