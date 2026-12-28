@@ -224,3 +224,5 @@ Use the [current platform policy](../../tools/development/platform-support.json)
 [Experiment matrix, measurement owners and statistical methodology](features/fec-benchmark/design.md) · [Delivery status](checklist.md#scientific-fec-impairment-benchmark)
 
 [CPU FEC performance](features/cpu-fec/design.md) covers the release reference and optimization experiments.
+
+[CPU timing results and figures](features/cpu-fec/report.md) · [Iteration limits](features/cpu-fec/iterations.md) · [Reproduction](features/cpu-fec/reproduce.md)

@@ -5328,7 +5328,7 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [Study](features/cpu-fec/design.md#cpu-fec-10).
 
 <a id="task-cpu-fec-11"></a>
-- [ ] **CPU-FEC-11** Publish measured figures and reproduction commands.
+- [x] **CPU-FEC-11** Publish measured figures and reproduction commands.
   Requirements: [REQ-CPU-FEC-01](../requirements.md#req-cpu-fec-01).
   Architecture: [CPU FEC performance](../architecture.md#cpu-fec-performance).
   Dependencies: [CPU-FEC-10](#task-cpu-fec-10).

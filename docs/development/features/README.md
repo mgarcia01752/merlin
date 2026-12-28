@@ -203,3 +203,5 @@ owners above adapt current contracts; source checkmarks/commands never become ME
 [Upstream CMTS configuration wizard](upstream-cmts-wizard/design.md) covers guided upstream configuration and detached admission.
 
 [CPU FEC performance](cpu-fec/design.md) tracks local measurements and scientific equivalence.
+
+[CPU timing results and figures](cpu-fec/report.md) · [Iteration limits](cpu-fec/iterations.md) · [Reproduction](cpu-fec/reproduce.md)

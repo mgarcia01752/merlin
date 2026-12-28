@@ -1,5 +1,7 @@
 # CPU FEC engineering study
 
+[Performance report](report.md) · [Iteration costs](iterations.md) · [Reproduction](reproduce.md)
+
 [Architecture](../../../architecture.md#cpu-fec-performance) · [REQ-CPU-FEC-01](../../../requirements.md#req-cpu-fec-01) · [Official tasks](../../checklist.md#cpu-fec-performance)
 
 ## Production owners and method
@@ -160,6 +162,16 @@ Executed: `$P "$D/proof.py"` — exit 0 — verified identical audit records acr
 ## CPU-FEC-11
 
 [Publish measured figures and reproduction commands](../../checklist.md#task-cpu-fec-11).
+
+The [performance report](report.md), [iteration report](iterations.md) and [reproduction guide](reproduce.md) separate native report identity, archive expectations and timing uncertainty. The scientific gate above remains open. This reporting milestone uses the completed audit, including failed checks.
+
+Executed: `$P "$B/cpu_trials.py" "$D/fast12.jsonl" reference family --level fast --warm --repeat 10` — exit 0 — 70 matched pairs plus warm-ups. Clean smoke matched. Fast includes both active correction directions, exhaustion and mixed 35/50 decisions.
+
+Executed: `$P "$B/cpu_operations.py" "$D/new-paired-kernels.jsonl" "$old" "$exe"` — exit 0 — 89 matched timing summaries on the recreated 57197aaa release test and candidate. The local revision builder independently matched the first historical discrepancy and 35/50 mixed case. Separate observer checks had all four timing intervals crossing zero.
+
+Executed: `local/doc-plots/bin/python "$B/cpu_figures.py" "$F/data" "$D/gallery2" --host "$host"` — exit 0 — verified twelve sheets including both themes. Initial visual inspection found empty worker axes from decimal formatting. The renderer now rejects missing rows. Added direct links for documentation discovery.
+
+Executed: `$P tools/validation/sw_qa.py focused` — exit 0 — ten checks passed including 27 tool tests, style, lint, type checks, documentation and integration traceability. No production changes.
 
 ## CPU-FEC-12
 

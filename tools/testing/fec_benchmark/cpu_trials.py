@@ -41,8 +41,13 @@ def matrix(args: argparse.Namespace) -> list[Case]:
     cases = []
     for side, orders in REGIONS.items():
         if args.level in ("smoke", "fast"):
-            for db in ([45] if args.level == "smoke" else [45, 24 if side == "downstream" else 32, 22]):
-                cases.append(Case(side, 50, 256, db))
+            cases.append(Case(side, 50, 256, 45))
+            if args.level == "fast":
+                cases.append(Case(side, 50, 256, 22))
+                if side == "downstream":
+                    cases.extend((Case(side, 50, 256, 24), Case(side, 25, 64, 18, 197, 28464)))
+                else:
+                    cases.append(Case(side, 50, 64, 19))
             continue
         for spacing in (25, 50):
             for order, center in orders.items():

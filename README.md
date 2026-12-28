@@ -129,6 +129,10 @@ Both Designers plot each selected profile’s ideal Shannon minimum on the RxMER
 
 ## Scientific Validation & FEC Performance
 
+[CPU FEC performance](docs/development/features/cpu-fec/report.md) · [Iteration costs](docs/development/features/cpu-fec/iterations.md) · [Run the benchmarks](docs/development/features/cpu-fec/reproduce.md)
+
+On a 16-vCPU Linux VM, clean 64 KiB simulation time fell 12.8% downstream and 25.0% upstream. The study separates those measurements from high-correction runs and documents 53 historical replay differences shared by both builds.
+
 How much noise can a profile tolerate before decoded bits change? MERLIN’s [benchmark](docs/development/features/fec-benchmark/design.md) runs real downstream BCH/LDPC and upstream LDPC encoding and decoding. The curves show post-FEC bit errors, corrected and failed words, and decoder iterations at 25 and 50 kHz.
 
 | [Downstream OFDM · Profile noise vs BER](docs/development/features/fec-benchmark/design.md#downstream-flat-characterization) | [Upstream OFDMA · IUC noise vs BER](docs/development/features/fec-benchmark/design.md#upstream-flat-characterization) |
