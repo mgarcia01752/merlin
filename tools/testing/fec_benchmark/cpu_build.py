@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import sys
 import time
+import tarfile
 from pathlib import Path
 
 from checkpoints import digest, publish
@@ -75,7 +76,32 @@ def instrument(source: Path) -> None:
     wrap(codec / "bch.rs", "pub fn decode_bch(", "bch_decode")
 
 
-def build(output: Path, plain: bool) -> None:
+INPUTS = ("Cargo.toml", "Cargo.lock", "VERSION", "rust-toolchain.toml", "crates",
+          "bindings/python", "third-party", "resources", "schemas")
+
+
+def snapshot(source: Path, revision: str | None) -> str:
+    """Use current inputs or an immutable local commit without touching the checkout."""
+    commit = subprocess.check_output(
+        ["git", "rev-parse", "--verify", "--end-of-options", (revision or "HEAD") + "^{commit}"],
+        text=True).strip()
+    if revision:
+        with subprocess.Popen(["git", "archive", commit, "--", *INPUTS], stdout=subprocess.PIPE) as proc:
+            with tarfile.open(fileobj=proc.stdout, mode="r|") as archive:
+                archive.extractall(source, filter="data")
+            if proc.wait():
+                raise ValueError("Could not export local commit")
+        return commit
+    paths = subprocess.check_output(["git", "ls-files", "-co", "--exclude-standard", "-z", *INPUTS])
+    for relative in paths.decode().split("\0"):
+        if relative and Path(relative).is_file():
+            destination = source / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(relative, destination)
+    return commit
+
+
+def build(output: Path, plain: bool, revision: str | None) -> None:
     """Compile the locked source snapshot and retain a uniquely named engine."""
     output.mkdir(parents=True, exist_ok=False)
     stage = LOCAL / "build"
@@ -83,14 +109,7 @@ def build(output: Path, plain: bool) -> None:
     # A fresh snapshot avoids stale paths. The target cache is shared only between study builds.
     source = output / "source"
     source.mkdir()
-    paths = subprocess.check_output(["git", "ls-files", "-co", "--exclude-standard", "-z",
-                                     "Cargo.toml", "Cargo.lock", "VERSION", "rust-toolchain.toml",
-                                     "crates", "bindings/python", "third-party", "resources", "schemas"])
-    for relative in paths.decode().split("\0"):
-        if relative and Path(relative).is_file():
-            destination = source / relative
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(relative, destination)
+    commit = snapshot(source, revision)
     if not plain:
         instrument(source)
     environment = dict(os.environ, PYO3_PYTHON=sys.executable, CARGO_TARGET_DIR=str(stage))
@@ -102,12 +121,12 @@ def build(output: Path, plain: bool) -> None:
     shutil.copytree(source / "bindings/python/python/merlin", output / "merlin")
     extension = output / "merlin/_native.so"
     shutil.copyfile(stage / "release/lib_native.so", extension)
-    publish(output / "build.json", {"revision": subprocess.check_output(["git","rev-parse","HEAD"]).decode().strip(),
-        "dirty": subprocess.check_output(["git","status","--porcelain"]).decode(),
+    publish(output / "build.json", {"revision": commit,
+        "dirty": "" if revision else subprocess.check_output(["git","status","--porcelain"]).decode(),
         "build_seconds": elapsed, "probe": not plain, "command": command, "platform": platform.platform(),
         "affinity": sorted(os.sched_getaffinity(0)), "binary": digest(extension),
         "files": {str(path): digest(path) for path in [HERE / "cpu_build.py", HERE.parent / "cpu_fec/probe.rs",
-                  Path("Cargo.lock"), Path("bindings/python/Cargo.lock")]}})
+                  source / "Cargo.lock", source / "bindings/python/Cargo.lock"]}})
     print(json.loads((output / "build.json").read_text()))
 
 
@@ -115,7 +134,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("name")
     parser.add_argument("--plain", action="store_true")
+    parser.add_argument("--revision", help="Snapshot a local Git commit instead of working inputs")
     args = parser.parse_args()
     if not args.name.isidentifier():
         parser.error("Choose a new identifier under the ignored study directory")
-    build(LOCAL / args.name, args.plain)
+    build(LOCAL / args.name, args.plain, args.revision)

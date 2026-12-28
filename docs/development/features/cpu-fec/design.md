@@ -119,6 +119,16 @@ Do not enable production threads. Individual PRBS streams, grant commits, interl
 
 [Compare paired release timings](../../checklist.md#task-cpu-fec-09).
 
+Follow-up to [reuse](#cpu-fec-04) under the paired gate. The 19 dB repeat showed a real two-length regression. Test a single decoder per mother family with validated shortening and budget updated before each operation. Reject on changed decisions, regression or loss of independent scratch. This changes no simulation API, input, result or persistence contract.
+
+[Comparison driver](../../../../tools/testing/fec_benchmark/cpu_compare.py) separates single surveys from paired inference. [Build snapshots](../../../../tools/testing/fec_benchmark/cpu_build.py) accept a local revision. Execution ceiling for ≥1 MiB probes is 300 s for both participants, within existing admission. All primary timings exclude builds, include one fresh-process warm-up per engine outside statistics, alternate order and retain all measured trials.
+
+Executed: `$P tools/validation/sw_qa.py focused` — exit 0 — eight checks passed including 27 tests. Original archive export and probe anchors verified on d61ce9ce.
+
+Executed: `$P "$B/cpu_compare.py" "$D/finalpairs.jsonl" "$D/finalpairs.jsonl" base final_plain "$D/finalstats.json"` — exit 0 — matched 70 uninstrumented pairs plus warm-ups for the six-slot candidate. 64 KiB clean DS/US 657.76/1186.50→622.28/1047.83 ms, both inconclusive. US 19 dB regressed 16.17%, reproduced at CPU 2 over 30 further pairs (122.20→129.93 ms, 4.77–10.71 ms penalty). Reject the six-slot design pending follow-up. Preserve unfavorable timings and peak costs.
+
+Executed: `$P "$B/cpu_compare.py" "$D/coarse.jsonl" "$D/finalcoarse.jsonl" reference syndrome "$D/survey-matched.json" --survey` — exit 0 — matched 490 survey controls. Same gate matched 50 budget controls. All four 1/10 MiB exploratory pairs completed with identical decisions in the public report.
+
 ## CPU-FEC-10
 
 [Qualify scientific equivalence and consumers](../../checklist.md#task-cpu-fec-10).

@@ -10,7 +10,6 @@ import statistics
 from pathlib import Path
 
 
-
 def describe(values: list[float]) -> dict[str, float]:
     """Return descriptive statistics with nearest-rank P95 and sample deviation."""
     return {"min": min(values), "max": max(values), "mean": statistics.mean(values),
@@ -50,7 +49,7 @@ def samples(path: Path, name: str) -> dict[str, dict[int, dict[str, object]]]:
     return groups
 
 
-def compare(left: Path, right: Path, before: str, after: str) -> dict[str, object]:
+def compare(left: Path, right: Path, before: str, after: str, survey: bool = False) -> dict[str, object]:
     """Require identical requests, trials, result digests and observed word fingerprints."""
     reference = samples(left, before)
     candidate = samples(right, after)
@@ -59,14 +58,19 @@ def compare(left: Path, right: Path, before: str, after: str) -> dict[str, objec
     results = {}
     for case, group in reference.items():
         other = candidate[case]
-        if group.keys() != other.keys() or -1 not in group:
+        if group.keys() != other.keys() or (not survey and -1 not in group):
             raise ValueError("Missing trial or warm-up")
         traces = [(row["result_id"], row["probe"] and row["probe"]["decision_id"])
                   for rows in (group, other) for row in rows.values()]
         if len(set(traces)) != 1:
             raise ValueError(f"Scientific mismatch for {case}")
         trials = sorted(i for i in group if i >= 0)
-        results[case] = paired([group[i]["wall_ns"] for i in trials], [other[i]["wall_ns"] for i in trials])
+        if not trials:
+            raise ValueError("No measured trials")
+        a = [group[i]["wall_ns"] for i in trials]
+        b = [other[i]["wall_ns"] for i in trials]
+        results[case] = ({"n": len(trials), "matched": True, "baseline_ns": a, "candidate_ns": b}
+                         if survey else paired(a, b))
     return results
 
 
@@ -78,5 +82,6 @@ if __name__ == "__main__":
     parser.add_argument("before")
     parser.add_argument("after")
     parser.add_argument("output", type=Path)
+    parser.add_argument("--survey", action="store_true", help="Check exploratory matches without inference")
     args = parser.parse_args()
-    publish(args.output, compare(args.left, args.right, args.before, args.after))
+    publish(args.output, compare(args.left, args.right, args.before, args.after, args.survey))

@@ -26,6 +26,18 @@ class ComparisonTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Scientific"):
                 compare(path, path, "original", "new")
 
+    def test_survey(self) -> None:
+        """Single observations can establish equality without establishing speedup."""
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "survey"
+            rows = [{"engine_name": name, "engine": name, "point": [10], "trial": 0,
+                     "wall_ns": 80, "result_id": "same", "probe": None} for name in ("a", "b")]
+            path.write_text("\n".join(map(json.dumps, rows)))
+            result = compare(path, path, "a", "b", survey=True)
+            self.assertEqual(result["[10]"], {"matched": True, "n": 1, "baseline_ns": [80], "candidate_ns": [80]})
+            with self.assertRaisesRegex(ValueError, "warm-up"):
+                compare(path, path, "a", "b")
+
     def test_pair_count(self) -> None:
         """Reject exploratory counts and preserve unfavorable times."""
         with self.assertRaises(ValueError):

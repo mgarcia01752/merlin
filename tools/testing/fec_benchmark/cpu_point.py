@@ -75,6 +75,9 @@ def iteration_stats(result: Counts, limit: int, work: int) -> dict[str, int | fl
 def measure(point: Point, limit: int, trace: Path) -> dict[str, object]:
     """Collect process counters around production execution, excluding analysis and imports."""
     native_points.LDPC_ITERATION_LIMIT = limit
+    # Use the admitted five-minute ceiling only for large research requests.
+    if point.requested_bits >= 8 * 1024 * 1024:
+        native_points.NATIVE_TIMEOUT_MS = 300_000
     os.environ["MERLIN_TRACE"] = str(trace)
     started = time.perf_counter_ns()
     cpu = time.process_time_ns()
