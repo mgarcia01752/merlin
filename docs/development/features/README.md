@@ -201,3 +201,5 @@ owners above adapt current contracts; source checkmarks/commands never become ME
 - [Persistent checkout environment](project-environment/design.md)
 
 [Upstream CMTS configuration wizard](upstream-cmts-wizard/design.md) covers guided upstream configuration and detached admission.
+
+[CPU FEC performance](cpu-fec/design.md) tracks local measurements and scientific equivalence.

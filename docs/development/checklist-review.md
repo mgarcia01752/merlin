@@ -80,6 +80,10 @@ Linux is the verified host; no new platform/runtime claim follows from this audi
 
 ## Current checklist reconciliation
 
+| Local performance study | Disposition |
+| --- | --- |
+| [CPU-FEC-01](checklist.md#task-cpu-fec-01), [CPU-FEC-02](checklist.md#task-cpu-fec-02), [CPU-FEC-03](checklist.md#task-cpu-fec-03), [CPU-FEC-04](checklist.md#task-cpu-fec-04), [CPU-FEC-05](checklist.md#task-cpu-fec-05), [CPU-FEC-06](checklist.md#task-cpu-fec-06), [CPU-FEC-07](checklist.md#task-cpu-fec-07), [CPU-FEC-08](checklist.md#task-cpu-fec-08), [CPU-FEC-09](checklist.md#task-cpu-fec-09), [CPU-FEC-10](checklist.md#task-cpu-fec-10), [CPU-FEC-11](checklist.md#task-cpu-fec-11), [CPU-FEC-12](checklist.md#task-cpu-fec-12) | Pending individual validation in the [study](features/cpu-fec/design.md) for each unchecked phase. |
+
 Audited the committed master tree at `8b23dca6` on December 1, 2026. The official checklist contained 381 top-level tasks and 60 substeps. Of those, 345 tasks and 57 substeps were checked. The historical [downstream backfill](features/downstream-requirements/traceability.json) links 290 distinct official task anchors to the existing owners, tests, records and coverage gaps. The remaining 91 use their direct canonical records. Nested steps inherit their parent route. Stable anchors disambiguate the two historical UI-DOC-02 labels and distinguish the Windows implementation from its native verification. These counts describe the reviewed revision.
 
 **Previously open items with existing acceptance evidence.** Six parent tasks and two substeps meet their original criteria. This brings the reviewed inventory to 351 checked parents, 30 open parents, 59 checked substeps and one open substep. The changes below record earlier runs. See the [hosted job results, asset identities and scope](features/security-checks/design.md#patch-051-hosted-acceptance) for release commit `31a67e63`.

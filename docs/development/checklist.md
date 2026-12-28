@@ -5224,3 +5224,125 @@ The reviewed source/API plan does not establish implementation acceptance.
   Tests: [Scientific checks](../../tools/validation/sw_qa.py) and [reproduction](features/fec-benchmark/design.md#installed-replay-investigation).
   Acceptance: Preserve v1 identities, receiver tolerances and negative controls. Enforce the approved one-step limit only on the four downstream cosine cases. Require diagnostic streams, smoke, fast and installed parity evidence on supported native hosts.
   Evidence: [Installed replay investigation](features/fec-benchmark/design.md#installed-replay-investigation) and [hosted acceptance](features/fec-benchmark/design.md#hosted-replay-acceptance).
+
+## CPU FEC performance
+
+<a id="task-cpu-fec-01"></a>
+- [x] **CPU-FEC-01** Freeze reference and verify repeated controls.
+  Requirements: [REQ-CPU-FEC-01](../requirements.md#req-cpu-fec-01).
+  Architecture: [CPU FEC performance](../architecture.md#cpu-fec-performance).
+  Dependencies: [FEC-BENCH-B](#task-fec-bench-b).
+  Implementation: [Owners](features/cpu-fec/design.md#production-owners-and-method).
+  Tests: [Native points](../../tools/testing/fec_benchmark/native_points.py) and [codec tests](../../crates/fec-codec/tests).
+  Acceptance: Freeze reference and verify repeated controls with matched inputs and recorded limits.
+  Evidence: [Study](features/cpu-fec/design.md#cpu-fec-01).
+
+<a id="task-cpu-fec-02"></a>
+- [ ] **CPU-FEC-02** Measure codec stages and PHY execution.
+  Requirements: [REQ-CPU-FEC-01](../requirements.md#req-cpu-fec-01).
+  Architecture: [CPU FEC performance](../architecture.md#cpu-fec-performance).
+  Dependencies: [CPU-FEC-01](#task-cpu-fec-01).
+  Implementation: [Owners](features/cpu-fec/design.md#production-owners-and-method).
+  Tests: [Native points](../../tools/testing/fec_benchmark/native_points.py) and [codec tests](../../crates/fec-codec/tests).
+  Acceptance: Measure codec stages and PHY execution with matched inputs and recorded limits.
+  Evidence: [Study](features/cpu-fec/design.md#cpu-fec-02).
+
+<a id="task-cpu-fec-03"></a>
+- [ ] **CPU-FEC-03** Characterize correction and iteration limits.
+  Requirements: [REQ-CPU-FEC-01](../requirements.md#req-cpu-fec-01).
+  Architecture: [CPU FEC performance](../architecture.md#cpu-fec-performance).
+  Dependencies: [CPU-FEC-02](#task-cpu-fec-02).
+  Implementation: [Owners](features/cpu-fec/design.md#production-owners-and-method).
+  Tests: [Native points](../../tools/testing/fec_benchmark/native_points.py) and [codec tests](../../crates/fec-codec/tests).
+  Acceptance: Characterize correction and iteration limits with matched inputs and recorded limits.
+  Evidence: [Study](features/cpu-fec/design.md#cpu-fec-03).
+
+<a id="task-cpu-fec-04"></a>
+- [ ] **CPU-FEC-04** Evaluate bounded LDPC reuse.
+  Requirements: [REQ-CPU-FEC-01](../requirements.md#req-cpu-fec-01).
+  Architecture: [CPU FEC performance](../architecture.md#cpu-fec-performance).
+  Dependencies: [CPU-FEC-03](#task-cpu-fec-03).
+  Implementation: [Owners](features/cpu-fec/design.md#production-owners-and-method).
+  Tests: [Native points](../../tools/testing/fec_benchmark/native_points.py) and [codec tests](../../crates/fec-codec/tests).
+  Acceptance: Evaluate bounded LDPC reuse with matched inputs and recorded limits.
+  Evidence: [Study](features/cpu-fec/design.md#cpu-fec-04).
+
+<a id="task-cpu-fec-05"></a>
+- [ ] **CPU-FEC-05** Evaluate buffer ownership.
+  Requirements: [REQ-CPU-FEC-01](../requirements.md#req-cpu-fec-01).
+  Architecture: [CPU FEC performance](../architecture.md#cpu-fec-performance).
+  Dependencies: [CPU-FEC-04](#task-cpu-fec-04).
+  Implementation: [Owners](features/cpu-fec/design.md#production-owners-and-method).
+  Tests: [Native points](../../tools/testing/fec_benchmark/native_points.py) and [codec tests](../../crates/fec-codec/tests).
+  Acceptance: Evaluate buffer ownership with matched inputs and recorded limits.
+  Evidence: [Study](features/cpu-fec/design.md#cpu-fec-05).
+
+<a id="task-cpu-fec-06"></a>
+- [ ] **CPU-FEC-06** Evaluate BCH encoding.
+  Requirements: [REQ-CPU-FEC-01](../requirements.md#req-cpu-fec-01).
+  Architecture: [CPU FEC performance](../architecture.md#cpu-fec-performance).
+  Dependencies: [CPU-FEC-05](#task-cpu-fec-05).
+  Implementation: [Owners](features/cpu-fec/design.md#production-owners-and-method).
+  Tests: [Native points](../../tools/testing/fec_benchmark/native_points.py) and [codec tests](../../crates/fec-codec/tests).
+  Acceptance: Evaluate BCH encoding with matched inputs and recorded limits.
+  Evidence: [Study](features/cpu-fec/design.md#cpu-fec-06).
+
+<a id="task-cpu-fec-07"></a>
+- [ ] **CPU-FEC-07** Evaluate BCH decoding.
+  Requirements: [REQ-CPU-FEC-01](../requirements.md#req-cpu-fec-01).
+  Architecture: [CPU FEC performance](../architecture.md#cpu-fec-performance).
+  Dependencies: [CPU-FEC-06](#task-cpu-fec-06).
+  Implementation: [Owners](features/cpu-fec/design.md#production-owners-and-method).
+  Tests: [Native points](../../tools/testing/fec_benchmark/native_points.py) and [codec tests](../../crates/fec-codec/tests).
+  Acceptance: Evaluate BCH decoding with matched inputs and recorded limits.
+  Evidence: [Study](features/cpu-fec/design.md#cpu-fec-07).
+
+<a id="task-cpu-fec-08"></a>
+- [ ] **CPU-FEC-08** Evaluate independent CPU workers.
+  Requirements: [REQ-CPU-FEC-01](../requirements.md#req-cpu-fec-01).
+  Architecture: [CPU FEC performance](../architecture.md#cpu-fec-performance).
+  Dependencies: [CPU-FEC-07](#task-cpu-fec-07).
+  Implementation: [Owners](features/cpu-fec/design.md#production-owners-and-method).
+  Tests: [Native points](../../tools/testing/fec_benchmark/native_points.py) and [codec tests](../../crates/fec-codec/tests).
+  Acceptance: Evaluate independent CPU workers with matched inputs and recorded limits.
+  Evidence: [Study](features/cpu-fec/design.md#cpu-fec-08).
+
+<a id="task-cpu-fec-09"></a>
+- [ ] **CPU-FEC-09** Compare paired release timings.
+  Requirements: [REQ-CPU-FEC-01](../requirements.md#req-cpu-fec-01).
+  Architecture: [CPU FEC performance](../architecture.md#cpu-fec-performance).
+  Dependencies: [CPU-FEC-08](#task-cpu-fec-08).
+  Implementation: [Owners](features/cpu-fec/design.md#production-owners-and-method).
+  Tests: [Native points](../../tools/testing/fec_benchmark/native_points.py) and [codec tests](../../crates/fec-codec/tests).
+  Acceptance: Compare paired release timings with matched inputs and recorded limits.
+  Evidence: [Study](features/cpu-fec/design.md#cpu-fec-09).
+
+<a id="task-cpu-fec-10"></a>
+- [ ] **CPU-FEC-10** Qualify scientific equivalence and consumers.
+  Requirements: [REQ-CPU-FEC-01](../requirements.md#req-cpu-fec-01).
+  Architecture: [CPU FEC performance](../architecture.md#cpu-fec-performance).
+  Dependencies: [CPU-FEC-09](#task-cpu-fec-09).
+  Implementation: [Owners](features/cpu-fec/design.md#production-owners-and-method).
+  Tests: [Native points](../../tools/testing/fec_benchmark/native_points.py) and [codec tests](../../crates/fec-codec/tests).
+  Acceptance: Qualify scientific equivalence and consumers with matched inputs and recorded limits.
+  Evidence: [Study](features/cpu-fec/design.md#cpu-fec-10).
+
+<a id="task-cpu-fec-11"></a>
+- [ ] **CPU-FEC-11** Publish measured figures and reproduction commands.
+  Requirements: [REQ-CPU-FEC-01](../requirements.md#req-cpu-fec-01).
+  Architecture: [CPU FEC performance](../architecture.md#cpu-fec-performance).
+  Dependencies: [CPU-FEC-10](#task-cpu-fec-10).
+  Implementation: [Owners](features/cpu-fec/design.md#production-owners-and-method).
+  Tests: [Native points](../../tools/testing/fec_benchmark/native_points.py) and [codec tests](../../crates/fec-codec/tests).
+  Acceptance: Publish measured figures and reproduction commands with matched inputs and recorded limits.
+  Evidence: [Study](features/cpu-fec/design.md#cpu-fec-11).
+
+<a id="task-cpu-fec-12"></a>
+- [ ] **CPU-FEC-12** Audit scope, commits and outstanding acceptance.
+  Requirements: [REQ-CPU-FEC-01](../requirements.md#req-cpu-fec-01).
+  Architecture: [CPU FEC performance](../architecture.md#cpu-fec-performance).
+  Dependencies: [CPU-FEC-11](#task-cpu-fec-11).
+  Implementation: [Owners](features/cpu-fec/design.md#production-owners-and-method).
+  Tests: [Native points](../../tools/testing/fec_benchmark/native_points.py) and [codec tests](../../crates/fec-codec/tests).
+  Acceptance: Audit scope, commits and outstanding acceptance with matched inputs and recorded limits.
+  Evidence: [Study](features/cpu-fec/design.md#cpu-fec-12).

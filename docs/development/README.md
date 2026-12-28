@@ -222,3 +222,5 @@ Use the [current platform policy](../../tools/development/platform-support.json)
 ## Scientific FEC impairment benchmark
 
 [Experiment matrix, measurement owners and statistical methodology](features/fec-benchmark/design.md) · [Delivery status](checklist.md#scientific-fec-impairment-benchmark)
+
+[CPU FEC performance](features/cpu-fec/design.md) covers the release reference and optimization experiments.
