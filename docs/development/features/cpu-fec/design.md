@@ -147,6 +147,16 @@ Executed: `PYTHONPATH=$B $P "$D/finalfreeze.py"` — exit 0 — verified 542 dis
 
 [Qualify scientific equivalence and consumers](../../checklist.md#task-cpu-fec-10).
 
+Executed: `bash scripts/check-before-push.sh` — exit 0 — local gate passed. Workspace 1,089 passed (seven skipped), four example and 143 analysis tests passed. CLI, examples, vendored PNM tests, metadata, formatting, Clippy, shell and Python checks passed. Test-local wall 11m40s.
+
+Executed: `scripts/qt-desktop.sh check` — exit 0 — 736 Rust tests passed, two ignored export fixtures. 663 QML tests passed including Profile and IUC Performance. Rustdoc passed with warnings denied. Documentation audit, integration traceability and 55 traceability tests passed.
+
+Executed: `$P tools/testing/native_api.py --wheel-dir "$D/wheel" --output "$D/native"` — exit 0 — 295 installed Linux abi3 cases passed including native/direct Rust parity, workbench projects and scientific fast. Separate smoke passed all three checks. Focused QA passed eight checks after simplifying the [full replay](../../../../tools/testing/fec_benchmark/cpu_replay.py).
+
+**Open historical discrepancy.** Each of four partitions returned exit 1 for both engines. The [53 upstream differences](data/differences.csv) span low-order 4/8/16/32-QAM. 52 bit-error counts, two iteration histories and one CCW/uFEC pair differ from v1, with overlap. Configurations and measured MER agree. The initial fail-fast replay stopped at the first upstream cases. A diagnostic logger needed dataclass serialization, then the full comparison ran to completion.
+
+Executed: `$P "$D/proof.py"` — exit 0 — verified identical audit records across all 2,852 keys (2,792 flat report hashes plus 60 shaped checks). 1,360 downstream flat, 1,379 upstream flat and 60 shaped passed v1, total 2,799. Combined sorted JSON digest `dc714b1d57353802ec4070aa98981a4ecf1ea22774f30062c6c962bc334c7fbe`. Rerunning the archived v0.8.4 Linux wheel and 77701850 driver on the 53 rows reproduced today's results exactly. Verified historical extension, adapter, checks and driver hashes against retained input records. Root cause of the historical drift is unresolved. No fixture or tolerance changed. Repeat on original host/runtime before historical sign-off.
+
 ## CPU-FEC-11
 
 [Publish measured figures and reproduction commands](../../checklist.md#task-cpu-fec-11).
