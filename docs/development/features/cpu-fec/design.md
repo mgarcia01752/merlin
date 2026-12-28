@@ -95,6 +95,14 @@ Executed: `$P "$B/cpu_trials.py" "$D/pairs6.jsonl" reference buffers packed --wa
 
 [Evaluate BCH decoding](../../checklist.md#task-cpu-fec-07).
 
+Binary coefficients allow even syndromes to use the square of the half-index root. The direct 24-root test covers constants, endpoints and pseudorandom words. Locator, Chien, clean exit and verification are unchanged. Root search dominates heavily damaged cases after this improvement. Defer further locator allocation work because its cost is small.
+
+Executed: `scripts/cargo-local.sh test --locked --release -p fec-codec` — exit 0 — 76 tests passed on single-scan syndrome code. All 81 observed outcomes, syndrome, locator, position and returned decision fingerprints matched the reference across ten pairs. Complete isolated decode (µs) from the predecessor fell 1025→138 clean, 2073→303 at one, 2335→618 at six, 2975→1250 at twelve, 1917→1103 at thirteen, 1845→1102 at 24 errors. All paired intervals positive.
+
+Executed: `$P "$B/cpu_trials.py" "$D/pairs7.jsonl" reference packed syndrome --warm --repeat 10 --case downstream 50 256 45 41 524288 50 --case downstream 50 256 24 41 56928 50 --case downstream 25 64 18 197 28464 50` — exit 0 — 30 matched triples. Clean mean 483.89 / 447.95 / 396.03 ms (11.59% incremental, 8.9–95.0 ms saved), peak 56,270 to 56,405 KiB. At 24 dB inconclusive. Mixed 35/50 wall regressed 22.8% versus packed including slower unchanged setup and toolbox calls, despite 43% faster BCH. Preserve this adverse observation.
+
+Executed: `taskset -c 2 $P "$B/cpu_trials.py" "$D/confirm7.jsonl" packed syndrome --warm --repeat 16 --case downstream 25 64 18 197 28464 50` — exit 0 — matched 16 further pairs. Wall 909→1002 ms (saved interval −231 to +45 ms), BCH 3.91→1.97 ms (1.35–2.52 ms saved). Retain for replicated isolated value and clean throughput. Mixed wall remains a risk for native retest.
+
 ## CPU-FEC-08
 
 [Evaluate independent CPU workers](../../checklist.md#task-cpu-fec-08).

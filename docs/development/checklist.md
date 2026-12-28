@@ -5288,7 +5288,7 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [Study](features/cpu-fec/design.md#cpu-fec-06).
 
 <a id="task-cpu-fec-07"></a>
-- [ ] **CPU-FEC-07** Evaluate BCH decoding.
+- [x] **CPU-FEC-07** Evaluate BCH decoding.
   Requirements: [REQ-CPU-FEC-01](../requirements.md#req-cpu-fec-01).
   Architecture: [CPU FEC performance](../architecture.md#cpu-fec-performance).
   Dependencies: [CPU-FEC-06](#task-cpu-fec-06).

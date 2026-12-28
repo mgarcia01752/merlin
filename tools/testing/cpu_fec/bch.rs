@@ -145,3 +145,33 @@ fn serial_remainder_matches_at_limb_and_shortening_boundaries() {
         );
     }
 }
+
+#[test]
+fn all_syndromes_match_direct_evaluation() {
+    let kernel = kernel().unwrap();
+    let mut rng = ChaCha8Rng::seed_from_u64(197);
+    for pattern in 0..8 {
+        let mut word: Vec<_> = (0..LDPC_INPUT_BITS)
+            .map(|_| rng.random_range(0..=1))
+            .collect();
+        match pattern {
+            0 => word.fill(0),
+            1 => word.fill(1),
+            2 => {
+                word.fill(0);
+                word[0] = 1;
+                word[LDPC_INPUT_BITS - 1] = 1;
+            }
+            _ => {}
+        }
+        let mut expected = [0; BCH_SYNDROMES];
+        for (root, syndrome) in expected.iter_mut().enumerate() {
+            for (position, bit) in word.iter().rev().enumerate() {
+                if *bit != 0 {
+                    *syndrome ^= kernel.powers[((root + 1) * position) % BCH_FIELD_ORDER];
+                }
+            }
+        }
+        assert_eq!(kernel.syndromes(&word), expected);
+    }
+}

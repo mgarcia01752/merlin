@@ -101,12 +101,18 @@ impl BchKernel {
     }
     fn syndromes(&self, codeword: &[u8]) -> [FieldElement; BCH_SYNDROMES] {
         let mut syndromes = [0; BCH_SYNDROMES];
-        for (root, syndrome) in syndromes.iter_mut().enumerate() {
-            for (position, bit) in codeword.iter().rev().enumerate() {
-                if *bit != 0 {
-                    *syndrome ^= self.powers[((root + 1) * position) % BCH_FIELD_ORDER];
+        // Binary coefficients give S(2r) = S(r)^2 in the same field.
+        // Visit set positions once and derive even roots in ascending order.
+        for (position, &bit) in codeword.iter().rev().enumerate() {
+            if bit != 0 {
+                for root in (1..BCH_SYNDROMES).step_by(2) {
+                    syndromes[root - 1] ^= self.powers[(root * position) % BCH_FIELD_ORDER];
                 }
             }
+        }
+        for root in 1..=BCH_CORRECTION_BITS {
+            let value = syndromes[root - 1];
+            syndromes[2 * root - 1] = self.multiply(value, value);
         }
         syndromes
     }
