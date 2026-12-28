@@ -176,3 +176,9 @@ Executed: `$P tools/validation/sw_qa.py focused` — exit 0 — ten checks passe
 ## CPU-FEC-12
 
 [Audit scope, commits and outstanding acceptance](../../checklist.md#task-cpu-fec-12).
+
+The local branch `optimization/cpu-fec-performance` preserves master at d61ce9ce. The production source stops at 48c4f30d. The [report](report.md) covers measured VM results, uncertainty, CPU and memory costs, discarded variants and the native retest. No changes to application version, manifests, dependency versions, imported code, golden evidence, saved models or CI. No remote publication. No new application worker threads. Native hardware scaling, sustained throughput and historical drift remain open. The audit task records disposition, leaving [CPU-FEC-10](../../checklist.md#task-cpu-fec-10) unchecked.
+
+Executed: `$P "$D/audit_scope.py"` — exit 0 — verified the first thirteen local commits as a linear chain of single-parent changes with no tags or remote branches containing them. Both dependency locks matched the original. No deleted files or unexpected paths. Original branch and working branch confirmed.
+
+Executed: `$P "$B/baseline.py"` — exit 0 — verified MERLIN-FEC-flat-v1 identities and twelve regression anchors. The independent record audit reconfirmed all 2,852 comparison keys and the 53 historical exceptions.

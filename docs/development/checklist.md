@@ -5338,7 +5338,7 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [Study](features/cpu-fec/design.md#cpu-fec-11).
 
 <a id="task-cpu-fec-12"></a>
-- [ ] **CPU-FEC-12** Audit scope, commits and outstanding acceptance.
+- [x] **CPU-FEC-12** Audit scope, commits and outstanding acceptance.
   Requirements: [REQ-CPU-FEC-01](../requirements.md#req-cpu-fec-01).
   Architecture: [CPU FEC performance](../architecture.md#cpu-fec-performance).
   Dependencies: [CPU-FEC-11](#task-cpu-fec-11).
