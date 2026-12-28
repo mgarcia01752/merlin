@@ -35,9 +35,17 @@ Executed: `PYTHONPATH="$D/base:tools/testing/fec_benchmark" $P "$D/pilot.py"` �
 | upstream | 45 | 121.461 | 62316 | 0 | 0 | 0 | f417e0a4f2645fe0 |
 | upstream | 24 | 589.553 | 62316 | 1 | 4 | 300 | c7a4825de57a56f4 |
 
+Executed: `python3 -m unittest discover -s tools/validation -p 'test_*traceability.py'` — exit 0 — 55 tests passed on the planning tree. The first audit caught missing disposition links and a trailing record boundary. Recheck after correction passed with 16,884 links.
+
 ## CPU-FEC-02
 
 [Measure codec stages and PHY execution](../../checklist.md#task-cpu-fec-02).
+
+The [builder](../../../../tools/testing/fec_benchmark/cpu_build.py) copies only project inputs to an ignored snapshot and adds [private probes](../../../../tools/testing/cpu_fec/probe.rs) to the copy. [One process per point](../../../../tools/testing/fec_benchmark/cpu_point.py) includes request setup, observation and reporting but excludes imports, compilation and result analysis. Nested matrix and toolbox times are subsets of init and decode. Observer FIFO is capped at 4,096 words. TX evidence is used only after a decision. Trace fingerprints cover transmitted bits, exact received binary64 inputs, decisions and correction flags. Use uninstrumented binaries separately for absolute time. RSS includes Python. Allocation counts need an external allocator observer and remain unavailable. Buffer microbenchmarks include materializing LLRs.
+
+Executed: `scripts/cargo-local.sh test --release --locked -p fec-codec --lib cpu_performance -- --ignored --nocapture` — exit 0 — [operation tests](../../../../tools/testing/cpu_fec/codec.rs) passed for DS and all three US families, each full and shortened. Cold DS construction 33.31 ms including matrix, isolated matrix 10.13 ms. One long sparse plan 0.732 ms. These are exploratory observations.
+
+Executed: `PYTHONPATH=$D/reference:tools/testing/fec_benchmark $P "$T/point.py" $dir 50 256 $db 41 14232 50` — exit 0 — matched all four uninstrumented pilot digests. Initial T was tools/testing/cpu_fec. Moved the driver beside its existing scientific imports after isolated lint rejected cross-directory imports. The prototype needed a Rust collection type annotation. At 24 dB US probe recorded 301 initial errors, 300 after decoding and 542.48 ms decoding, including 541.22 ms inside the toolbox. No optimization yet.
 
 ## CPU-FEC-03
 
