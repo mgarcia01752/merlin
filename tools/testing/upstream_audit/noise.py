@@ -1,6 +1,7 @@
 # Copyright 2026 MERLIN contributors
 # SPDX-License-Identifier: Apache-2.0
 """Reconstruct standard normal draws from a captured ChaCha8 stream and locked tables."""
+
 from __future__ import annotations
 
 import argparse
@@ -12,7 +13,9 @@ from pathlib import Path
 
 def table(source: str, name: str) -> list[float]:
     """Read just the decimal constants from the installed rand_distr 0.5.1."""
-    values = ast.literal_eval(source.split(f"ZIG_NORM_{name}: [f64; 257] =")[1].split(";")[0].strip())
+    values = ast.literal_eval(
+        source.split(f"ZIG_NORM_{name}: [f64; 257] =")[1].split(";")[0].strip()
+    )
     if len(values) != 257:
         raise ValueError("Unexpected distribution table")
     return values
@@ -33,7 +36,7 @@ class Replay:
 
     def draw(self) -> int:
         """Read the next two consecutive little-endian words."""
-        value, = struct.unpack_from("<Q", self.data, self.cursor)
+        (value,) = struct.unpack_from("<Q", self.data, self.cursor)
         self.cursor += 8
         return value
 
@@ -58,7 +61,9 @@ class Replay:
             if strip == 0:
                 return self.tail(x < 0)
             low = self.density[strip + 1]
-            if low + (self.density[strip] - low) * ((self.draw() >> 11) / 2**53) < math.exp(-x*x/2):
+            if low + (self.density[strip] - low) * (
+                (self.draw() >> 11) / 2**53
+            ) < math.exp(-x * x / 2):
                 return x
             self.rejected += 1
 
@@ -73,15 +78,19 @@ def verify(folder: Path, tables: Path) -> None:
     base = last = 0
     for offset in range(0, len(normal), 16):
         expected = struct.pack("<dd", replay.normal(), replay.normal())
-        position = int.from_bytes(positions[offset:offset+16], "little")
+        position = int.from_bytes(positions[offset : offset + 16], "little")
         if position < last:
             base += last
         last = position
-        if expected != normal[offset:offset+16] or replay.cursor != 4*(position+base):
+        if expected != normal[offset : offset + 16] or replay.cursor != 4 * (
+            position + base
+        ):
             raise ValueError(f"Different draw at bin {offset // 16}")
     if replay.cursor != len(replay.data):
         raise ValueError("Unconsumed variates")
-    print(f"{folder.name},{len(normal)//8},{replay.cursor//8},{replay.rejected},{replay.tails}")
+    print(
+        f"{folder.name},{len(normal) // 8},{replay.cursor // 8},{replay.rejected},{replay.tails}"
+    )
 
 
 if __name__ == "__main__":

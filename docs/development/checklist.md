@@ -5430,7 +5430,7 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [Investigation](features/upstream-audit/design.md#us-audit-08).
 
 <a id="task-us-audit-09"></a>
-- [ ] **US-AUDIT-09** Publish evidence, plots and a bounded replay suite.
+- [x] **US-AUDIT-09** Publish evidence, plots and a bounded replay suite.
   Requirements: [REQ-US-AUDIT](../requirements.md#req-us-audit).
   Architecture: [Upstream scientific replay](../architecture.md#upstream-scientific-replay).
   Dependencies: [US-AUDIT-08](#task-us-audit-08).

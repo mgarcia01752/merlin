@@ -2,6 +2,8 @@
 
 [Architecture](../../../architecture.md#upstream-scientific-replay) · [REQ-US-AUDIT](../../../requirements.md#req-us-audit) · [Official tasks](../../checklist.md#upstream-scientific-replay) · [Open CPU-FEC-10](../cpu-fec/design.md#cpu-fec-10)
 
+[Engineering report](report.md) · [Reproduction](reproduce.md)
+
 ## Owners
 
 | Existing owner | Contract and gap | Decision |
@@ -117,6 +119,14 @@ Executed: `bash "$L/perf.sh"` — exit 0 — verified 132 release points includi
 ## US-AUDIT-09
 
 [Task](../../checklist.md#task-us-audit-09)
+
+[Report and figures](report.md) answer the 20 engineering questions. The [procedure](reproduce.md) separates the strict historical comparison from explicitly named runtime diagnostics. [Two discovery tests](../../../../tools/testing/test_upstream_audit.py) check the original cohort, controls and fixture at routine cost. The first plotting lint run reported excess local variables. Split panels by purpose and verified byte-identical renderings.
+
+Executed: `bash "$L/regfinal"` — exit 0 — verified both 65-point fingerprints and captured noise, wire, mother, syndrome and decision hashes for 920 and 12. Strict seven-point installed check returned 1 with five original failures as expected.
+Executed: `bash "$L/codegen"` — exit 0 — verified the isolated 700-value test under both decoder builds and both math runtimes.
+Executed: `bash "$L/variant"` — exit 0 — verified identical per-cap decision bytes for cases 0, 10 and 920 with fixed 24.04 vectors and only host tanh substituted, compared to host decoder replay.
+Executed: `$P -m unittest discover -s tools/testing -p 'test_*.py'` — exit 0 — verified all 29 tests including the original IDs and short-word fixture.
+Executed: `local/doc-plots/bin/python -B tools/testing/fec_benchmark/upstream_figures.py` — exit 0 — verified both themed panels against the recorded source tables.
 
 ## US-AUDIT-10
 
