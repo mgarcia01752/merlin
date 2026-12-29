@@ -5400,7 +5400,7 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [Investigation](features/upstream-audit/design.md#us-audit-05).
 
 <a id="task-us-audit-06"></a>
-- [ ] **US-AUDIT-06** Attribute each case with controlled substitutions.
+- [x] **US-AUDIT-06** Attribute each case with controlled substitutions.
   Requirements: [REQ-US-AUDIT](../requirements.md#req-us-audit).
   Architecture: [Upstream scientific replay](../architecture.md#upstream-scientific-replay).
   Dependencies: [US-AUDIT-05](#task-us-audit-05).

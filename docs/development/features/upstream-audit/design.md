@@ -74,6 +74,16 @@ Executed: `$P -B "$L/decode.py"` — exit 0 — verified all full-cap mother dec
 
 [Task](../../checklist.md#task-us-audit-06)
 
+[Per-trial substitutions](data/substitutions.csv) and the [updated disposition](data/inventory.csv) use the unchanged 0.8.4 wheel under 24.04. Route either [sincos or tanh](../../../../tools/testing/upstream_audit/substitute.c) or both to the host math library. Compare result digests with neither, each alone and both. A function contributes if changing it alters the result at either setting of the other. Interactions matter. Joint replacement and whole-libm replacement independently reproduce all 53 host digests. Of 26 trials at 25 kHz, 25 depend on both functions. At index 152 the root difference disappears before the wire. Only tanh changes that result and all 27 at 50 kHz.
+
+The [shared transform](../../../../crates/dsp/src/transform.rs) creates the first unequal imaginary root (1955 of 2048 at length 4096). The locked ldpc-toolbox arithmetic.rs Phif64::phi takes −ln(tanh(max(x, 1e−30)/2)). A diagnostic paired call using the same argument in the isolated 920 run first differed at tanh call 6071, input 0x1.dfd14d22e776p−3, returning 0x1.d73a23423ab0cp−3 vs 0x1.d73a23423ab0ep−3. This is a call in the job, not a trace of node state inside word four. Row messages are subtracted from current variables, transformed, reduced in row order and updated in place. No schedule or check ordering changed.
+
+[Additional cases](data/additional.csv) retain every failure specific to 24.04. Swapping the same pair restored all 126 fine upstream reports and the downstream echo check on 24.04. No per-function claim for that separate group.
+
+Executed: `cmp "$L/joint" "$L/wheel22"` — exit 0 — verified all 53 host reports with the two-symbol substitution.
+Executed: `$P -B "$L/sub.py"` — exit 0 — verified 28 tanh-only and 25 interacting endpoint changes. Both binary builds and original checkpoints preserved.
+Executed: `$P -B "$L/extramap.py"` — exit 0 — verified all 127 opposite-direction cases with production source 29427372.
+
 ## US-AUDIT-07
 
 [Task](../../checklist.md#task-us-audit-07)
