@@ -61,6 +61,15 @@ Executed: `$P tools/validation/sw_qa.py focused --lint-checker` — exit 0 — v
 
 [Task](../../checklist.md#task-us-audit-05)
 
+[Standalone example](../../../../tools/testing/upstream_audit/isolated.rs) reads [word descriptors](data/words.txt) and two sets of captured wire LLRs. Each line gives index then ordered family/retained/payload counts (0 long, 1 medium, 2 short). Compute each grant's transport as floor(sum retained / 8) × 8 before assigning meaningful bits. A first diagnostic omitted this rounding. The independent payload check rejected it at row 716. The [validated results](data/decoder.csv) include the corrected four fill bits and preserve production counts.
+
+For each cap compare decisions under the two input vectors and two library implementations. The last four columns count changed mother decisions when swapping just math or just input from each endpoint. Of 137 affected words no decisions differed at caps 1, 5 or 10. Differences first appeared in 21 at 20, reached 74 at 30 and 122 at 50. These are sampled caps. Among 186 total words per side, 33 failed shortened-zero verification at 50, all nonconvergent. Restored known-zero inputs are finite +50. No converged word failed that check.
+
+At index 10 the second word (shortened medium, 3,696 retained, zero meaningful bits) converges to identical decisions at 31 vs 42. The first word fails on both sides and accounts for 370 vs 350 source errors. At 920 the fourth word (short, K/N 840/1120, 420 shortened, 700 transmitted) fails at 50 vs passes at 47 with 70 different mother decisions. Syndrome and convergence agree. This word contains no source payload. The first word contributes all 1,442 errors. Word five also changes decisions but still fails. The same LLRs reproduce these outcomes with fresh and reused codecs.
+
+Executed: `bash "$L/validate.sh"` — exit 0 — verified 4,632 isolated cap outputs, repeated and fresh at 50, across 68 jobs per input/runtime pair.
+Executed: `$P -B "$L/decode.py"` — exit 0 — verified all full-cap mother decisions against their paired traces and independently reconciled source error counts, CCW and uFEC on all 53.
+
 ## US-AUDIT-06
 
 [Task](../../checklist.md#task-us-audit-06)

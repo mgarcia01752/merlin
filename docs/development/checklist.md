@@ -5390,7 +5390,7 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [Investigation](features/upstream-audit/design.md#us-audit-04).
 
 <a id="task-us-audit-05"></a>
-- [ ] **US-AUDIT-05** Replay isolated decoder inputs and check classifications.
+- [x] **US-AUDIT-05** Replay isolated decoder inputs and check classifications.
   Requirements: [REQ-US-AUDIT](../requirements.md#req-us-audit).
   Architecture: [Upstream scientific replay](../architecture.md#upstream-scientific-replay).
   Dependencies: [US-AUDIT-04](#task-us-audit-04).
