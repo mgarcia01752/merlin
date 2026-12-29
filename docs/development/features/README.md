@@ -205,3 +205,5 @@ owners above adapt current contracts; source checkmarks/commands never become ME
 [CPU FEC performance](cpu-fec/design.md) tracks local measurements and scientific equivalence.
 
 [CPU timing results and figures](cpu-fec/report.md) · [Iteration limits](cpu-fec/iterations.md) · [Reproduction](cpu-fec/reproduce.md)
+
+[Upstream scientific replay](upstream-audit/design.md) investigates the 53 historical differences.

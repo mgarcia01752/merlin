@@ -5346,3 +5346,105 @@ The reviewed source/API plan does not establish implementation acceptance.
   Tests: [Native points](../../tools/testing/fec_benchmark/native_points.py) and [codec tests](../../crates/fec-codec/tests).
   Acceptance: Audit scope, commits and outstanding acceptance with matched inputs and recorded limits.
   Evidence: [Study](features/cpu-fec/design.md#cpu-fec-12).
+
+## Upstream scientific replay
+
+<a id="task-us-audit-01"></a>
+- [ ] **US-AUDIT-01** Verify identities and reproduce the complete discrepancy set.
+  Requirements: [REQ-US-AUDIT](../requirements.md#req-us-audit).
+  Architecture: [Upstream scientific replay](../architecture.md#upstream-scientific-replay).
+  Dependencies: [CPU-FEC-09](#task-cpu-fec-09).
+  Implementation: [Owners](features/upstream-audit/design.md#owners).
+  Tests: [Scientific replay](../../tools/testing/fec_benchmark/cpu_replay.py) and [codec tests](../../crates/fec-codec/tests).
+  Acceptance: Verify identities and reproduce the complete discrepancy set with explicit evidence and limits.
+  Evidence: [Investigation](features/upstream-audit/design.md#us-audit-01).
+
+<a id="task-us-audit-02"></a>
+- [ ] **US-AUDIT-02** Compare upstream populations and matched controls.
+  Requirements: [REQ-US-AUDIT](../requirements.md#req-us-audit).
+  Architecture: [Upstream scientific replay](../architecture.md#upstream-scientific-replay).
+  Dependencies: [US-AUDIT-01](#task-us-audit-01).
+  Implementation: [Owners](features/upstream-audit/design.md#owners).
+  Tests: [Scientific replay](../../tools/testing/fec_benchmark/cpu_replay.py) and [codec tests](../../crates/fec-codec/tests).
+  Acceptance: Compare upstream populations and matched controls with explicit evidence and limits.
+  Evidence: [Investigation](features/upstream-audit/design.md#us-audit-02).
+
+<a id="task-us-audit-03"></a>
+- [ ] **US-AUDIT-03** Trace the earliest differing samples and decisions.
+  Requirements: [REQ-US-AUDIT](../requirements.md#req-us-audit).
+  Architecture: [Upstream scientific replay](../architecture.md#upstream-scientific-replay).
+  Dependencies: [US-AUDIT-02](#task-us-audit-02).
+  Implementation: [Owners](features/upstream-audit/design.md#owners).
+  Tests: [Scientific replay](../../tools/testing/fec_benchmark/cpu_replay.py) and [codec tests](../../crates/fec-codec/tests).
+  Acceptance: Trace the earliest differing samples and decisions with explicit evidence and limits.
+  Evidence: [Investigation](features/upstream-audit/design.md#us-audit-03).
+
+<a id="task-us-audit-04"></a>
+- [ ] **US-AUDIT-04** Separate userspace dispatch from random stream changes.
+  Requirements: [REQ-US-AUDIT](../requirements.md#req-us-audit).
+  Architecture: [Upstream scientific replay](../architecture.md#upstream-scientific-replay).
+  Dependencies: [US-AUDIT-03](#task-us-audit-03).
+  Implementation: [Owners](features/upstream-audit/design.md#owners).
+  Tests: [Scientific replay](../../tools/testing/fec_benchmark/cpu_replay.py) and [codec tests](../../crates/fec-codec/tests).
+  Acceptance: Separate userspace dispatch from random stream changes with explicit evidence and limits.
+  Evidence: [Investigation](features/upstream-audit/design.md#us-audit-04).
+
+<a id="task-us-audit-05"></a>
+- [ ] **US-AUDIT-05** Replay isolated decoder inputs and check classifications.
+  Requirements: [REQ-US-AUDIT](../requirements.md#req-us-audit).
+  Architecture: [Upstream scientific replay](../architecture.md#upstream-scientific-replay).
+  Dependencies: [US-AUDIT-04](#task-us-audit-04).
+  Implementation: [Owners](features/upstream-audit/design.md#owners).
+  Tests: [Scientific replay](../../tools/testing/fec_benchmark/cpu_replay.py) and [codec tests](../../crates/fec-codec/tests).
+  Acceptance: Replay isolated decoder inputs and check classifications with explicit evidence and limits.
+  Evidence: [Investigation](features/upstream-audit/design.md#us-audit-05).
+
+<a id="task-us-audit-06"></a>
+- [ ] **US-AUDIT-06** Attribute each case with controlled substitutions.
+  Requirements: [REQ-US-AUDIT](../requirements.md#req-us-audit).
+  Architecture: [Upstream scientific replay](../architecture.md#upstream-scientific-replay).
+  Dependencies: [US-AUDIT-05](#task-us-audit-05).
+  Implementation: [Owners](features/upstream-audit/design.md#owners).
+  Tests: [Scientific replay](../../tools/testing/fec_benchmark/cpu_replay.py) and [codec tests](../../crates/fec-codec/tests).
+  Acceptance: Attribute each case with controlled substitutions with explicit evidence and limits.
+  Evidence: [Investigation](features/upstream-audit/design.md#us-audit-06).
+
+<a id="task-us-audit-07"></a>
+- [ ] **US-AUDIT-07** Document corrective decisions and reference policy.
+  Requirements: [REQ-US-AUDIT](../requirements.md#req-us-audit).
+  Architecture: [Upstream scientific replay](../architecture.md#upstream-scientific-replay).
+  Dependencies: [US-AUDIT-06](#task-us-audit-06).
+  Implementation: [Owners](features/upstream-audit/design.md#owners).
+  Tests: [Scientific replay](../../tools/testing/fec_benchmark/cpu_replay.py) and [codec tests](../../crates/fec-codec/tests).
+  Acceptance: Document corrective decisions and reference policy with explicit evidence and limits.
+  Evidence: [Investigation](features/upstream-audit/design.md#us-audit-07).
+
+<a id="task-us-audit-08"></a>
+- [ ] **US-AUDIT-08** Requalify science and measure release performance.
+  Requirements: [REQ-US-AUDIT](../requirements.md#req-us-audit).
+  Architecture: [Upstream scientific replay](../architecture.md#upstream-scientific-replay).
+  Dependencies: [US-AUDIT-07](#task-us-audit-07).
+  Implementation: [Owners](features/upstream-audit/design.md#owners).
+  Tests: [Scientific replay](../../tools/testing/fec_benchmark/cpu_replay.py) and [codec tests](../../crates/fec-codec/tests).
+  Acceptance: Requalify science and measure release performance with explicit evidence and limits.
+  Evidence: [Investigation](features/upstream-audit/design.md#us-audit-08).
+
+<a id="task-us-audit-09"></a>
+- [ ] **US-AUDIT-09** Publish evidence, plots and a bounded replay suite.
+  Requirements: [REQ-US-AUDIT](../requirements.md#req-us-audit).
+  Architecture: [Upstream scientific replay](../architecture.md#upstream-scientific-replay).
+  Dependencies: [US-AUDIT-08](#task-us-audit-08).
+  Implementation: [Owners](features/upstream-audit/design.md#owners).
+  Tests: [Scientific replay](../../tools/testing/fec_benchmark/cpu_replay.py) and [codec tests](../../crates/fec-codec/tests).
+  Acceptance: Publish evidence, plots and a bounded replay suite with explicit evidence and limits.
+  Evidence: [Investigation](features/upstream-audit/design.md#us-audit-09).
+
+<a id="task-us-audit-10"></a>
+- [ ] **US-AUDIT-10** Verify scope, history and remaining gates.
+  Requirements: [REQ-US-AUDIT](../requirements.md#req-us-audit).
+  Architecture: [Upstream scientific replay](../architecture.md#upstream-scientific-replay).
+  Dependencies: [US-AUDIT-09](#task-us-audit-09).
+  Implementation: [Owners](features/upstream-audit/design.md#owners).
+  Tests: [Scientific replay](../../tools/testing/fec_benchmark/cpu_replay.py) and [codec tests](../../crates/fec-codec/tests).
+  Acceptance: Verify scope, history and remaining gates with explicit evidence and limits.
+  Evidence: [Investigation](features/upstream-audit/design.md#us-audit-10).

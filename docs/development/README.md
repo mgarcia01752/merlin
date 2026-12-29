@@ -226,3 +226,5 @@ Use the [current platform policy](../../tools/development/platform-support.json)
 [CPU FEC performance](features/cpu-fec/design.md) covers the release reference and optimization experiments.
 
 [CPU timing results and figures](features/cpu-fec/report.md) · [Iteration limits](features/cpu-fec/iterations.md) · [Reproduction](features/cpu-fec/reproduce.md)
+
+[Upstream scientific replay](features/upstream-audit/design.md) investigates the 53 historical differences.
