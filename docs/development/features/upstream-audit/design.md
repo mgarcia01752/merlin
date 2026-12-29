@@ -88,6 +88,19 @@ Executed: `$P -B "$L/extramap.py"` — exit 0 — verified all 127 opposite-dire
 
 [Task](../../checklist.md#task-us-audit-07)
 
+**Corrective decision and proposed reproducibility policy**
+
+There is no demonstrated production defect. Exact results change under two external math implementations with byte-identical executables. Both yield internally consistent parity, classifications and source comparisons. Do not patch production, pin a feature mask, replace golden values or relax acceptance. The historical evidence gap is runtime attribution per input. No archived count was shown to be transcribed incorrectly.
+
+Proposed for separate review under [REQ-CPU-FEC-01](../../../requirements.md#req-cpu-fec-01) and [REQ-FEC-BENCH-01](../../../requirements.md#req-fec-bench-01)
+
+1. Require exact replay in a declared environment. Store signed-off build and per-campaign receipts with each input set including CPU dispatch, loader, math hashes, rounding mode, compiler, target features, FP contraction rules, seed and draw order. Retain images and exact smoke vectors.
+2. Check PRBS, raw words, Gaussian pairs, transform coefficients, LLRs and decoder status independently. Preserve full-cap failure outputs and payload normalization. Never mix environment results per failing key to manufacture a pass.
+3. Qualify each native platform against the unchanged archive. A future portable reference might fix transcendental implementations and reduction order, but first requires validated accuracy, speed measurements and explicit approval. Report statistics separately from discrete acceptance.
+4. Before GPU equivalence work, freeze the CPU runtime and boundary fixtures. Require matched precision, convergence, parity, payload and workload definition. Escalate platform differences individually.
+
+Executed: `bash "$L/scope"` — exit 0 — verified no production, baseline, dependency, workflow, version or original measurement changes against 29427372.
+
 ## US-AUDIT-08
 
 [Task](../../checklist.md#task-us-audit-08)

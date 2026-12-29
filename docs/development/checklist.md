@@ -5410,7 +5410,7 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [Investigation](features/upstream-audit/design.md#us-audit-06).
 
 <a id="task-us-audit-07"></a>
-- [ ] **US-AUDIT-07** Document corrective decisions and reference policy.
+- [x] **US-AUDIT-07** Document corrective decisions and reference policy.
   Requirements: [REQ-US-AUDIT](../requirements.md#req-us-audit).
   Architecture: [Upstream scientific replay](../architecture.md#upstream-scientific-replay).
   Dependencies: [US-AUDIT-06](#task-us-audit-06).
