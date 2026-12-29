@@ -41,6 +41,12 @@ Executed: `scripts/cargo-local.sh test --locked -p docsis-ofdma --test qam_mappi
 
 [Task](../../checklist.md#task-us-audit-03)
 
+[Snapshot hooks](../../../../tools/testing/fec_benchmark/upstream_trace.py) install an [ordered byte writer](../../../../tools/testing/upstream_audit/trace.rs) in local exports only. [Compare](../../../../tools/testing/upstream_audit/compare.py) reads binary64 or bytes. [Component statistics](data/floating.csv), [discrete streams](data/discrete.csv) and [soft decisions](data/soft.csv) cover both userspaces for 53 cases, 12 matched controls and exploratory 12, 260 and 1000. Columns archive/old mean reconstructed 24.04, host/new 22.04, never an original historical waveform. Offsets start at zero. Relative error excludes zero reference, reported separately. Signed zeros are adjacent ULP keys. The minimum squared-distance gap uses actual cell loading including complementary positions. Demapper channels use nominal-loading cells only. Payload positions are modulo nominal width, not a claim of constant loading.
+
+Executed: `$P -B tools/testing/fec_benchmark/upstream_trace.py observed2` — exit 0 — built 29427372 snapshot 7e577fd9d44d8353de7228fdd6d862a3e6b99815255cafa6f71ebc199014affa.
+Executed: `local/doc-plots/bin/python -B "$L/compare.py"` — exit 0 — verified 136 full digests against plain builds, independent bit counts and exact stage comparisons. At 25 kHz root 1955 differs by one ULP and affects 26 transmitted waveforms, 25 wire vectors, no initial decisions. At 50 kHz every captured decoder input agrees. Syndromes differ in all 53. No NaN or infinity.
+Executed: `local/doc-plots/bin/python tools/testing/upstream_audit/compare.py "$L/complete/24/0" "$L/complete/22/0"` — exit 0 — verified the first unequal root independently.
+
 ## US-AUDIT-04
 
 [Task](../../checklist.md#task-us-audit-04)

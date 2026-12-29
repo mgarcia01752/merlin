@@ -5370,7 +5370,7 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [Investigation](features/upstream-audit/design.md#us-audit-02).
 
 <a id="task-us-audit-03"></a>
-- [ ] **US-AUDIT-03** Trace the earliest differing samples and decisions.
+- [x] **US-AUDIT-03** Trace the earliest differing samples and decisions.
   Requirements: [REQ-US-AUDIT](../requirements.md#req-us-audit).
   Architecture: [Upstream scientific replay](../architecture.md#upstream-scientific-replay).
   Dependencies: [US-AUDIT-02](#task-us-audit-02).
