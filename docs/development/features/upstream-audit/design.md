@@ -51,6 +51,12 @@ Executed: `local/doc-plots/bin/python tools/testing/upstream_audit/compare.py "$
 
 [Task](../../checklist.md#task-us-audit-04)
 
+[Runtime matrix and noise reconstruction](runtime.md) compare Linux userspaces on the same VM. The retained wheel and archived driver match 53/53 archived outcomes on 24 and 26, 0/53 on 22. Masking FMA dispatch produced one shared third result set, 1 archive match, 10 host matches and 42 neither. Do not apply this mask as a fix. All three masked audit digests 78cb0231b87ade883425bd2e1a2d948938430bf852d72e959aab4d1e79efb20b.
+
+Executed: `bash "$L/experiments"` — exit 0 — verified 159 GLIBC_TUNABLES=glibc.cpu.hwcaps=-FMA cases, same wheel and driver.
+Executed: `cmp "$L/noise.log" "$L/noise2.log"` — exit 0 — verified identical independent [noise replay](../../../../tools/testing/upstream_audit/noise.py) on both trace sets using opposite userspaces.
+Executed: `$P tools/validation/sw_qa.py focused --lint-checker` — exit 0 — verified seven checks after correcting the comparison tool annotations.
+
 ## US-AUDIT-05
 
 [Task](../../checklist.md#task-us-audit-05)

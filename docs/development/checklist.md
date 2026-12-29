@@ -5380,7 +5380,7 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [Investigation](features/upstream-audit/design.md#us-audit-03).
 
 <a id="task-us-audit-04"></a>
-- [ ] **US-AUDIT-04** Separate userspace dispatch from random stream changes.
+- [x] **US-AUDIT-04** Separate userspace dispatch from random stream changes.
   Requirements: [REQ-US-AUDIT](../requirements.md#req-us-audit).
   Architecture: [Upstream scientific replay](../architecture.md#upstream-scientific-replay).
   Dependencies: [US-AUDIT-03](#task-us-audit-03).

@@ -12,14 +12,14 @@ from pathlib import Path
 np = import_module("numpy")
 
 
-def ordered(values):
+def ordered(values: np.ndarray) -> np.ndarray:
     """Monotonic unsigned keys, retaining distinct adjacent signed zeros."""
     words = values.view(np.uint64)
     sign = np.uint64(1 << 63)
     return np.where(words & sign, ~words, words | sign)
 
 
-def detail(values):
+def detail(values: np.ndarray) -> dict[str, int]:
     """Characterize zero signs and exceptional values without masking mismatches."""
     return {"positive_zero": int(np.sum((values == 0) & ~np.signbit(values))),
             "negative_zero": int(np.sum((values == 0) & np.signbit(values))),
@@ -27,7 +27,7 @@ def detail(values):
             "nonfinite": int(np.sum(~np.isfinite(values)))}
 
 
-def compare(left, right):
+def compare(left: np.ndarray, right: np.ndarray) -> dict[str, object]:
     """Require matching geometry and report exact differences before computing metrics."""
     if left.shape != right.shape or not left.size:
         raise ValueError("Empty or incompatible traces")
