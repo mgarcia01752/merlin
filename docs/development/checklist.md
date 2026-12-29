@@ -5420,7 +5420,7 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [Investigation](features/upstream-audit/design.md#us-audit-07).
 
 <a id="task-us-audit-08"></a>
-- [ ] **US-AUDIT-08** Requalify science and measure release performance.
+- [x] **US-AUDIT-08** Requalify science and measure release performance.
   Requirements: [REQ-US-AUDIT](../requirements.md#req-us-audit).
   Architecture: [Upstream scientific replay](../architecture.md#upstream-scientific-replay).
   Dependencies: [US-AUDIT-07](#task-us-audit-07).

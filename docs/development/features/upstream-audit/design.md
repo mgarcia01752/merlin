@@ -103,7 +103,16 @@ Executed: `bash "$L/scope"` — exit 0 — verified no production, baseline, dep
 
 ## US-AUDIT-08
 
+
 [Task](../../checklist.md#task-us-audit-08)
+
+[Matrix and timings](qualification.md) distinguish the official comparisons from the reconstructed pair of campaigns. Both full audits returned failures in each userspace. The 24.04 helper also used incorrect tail syntax after collecting its complete partitions. Verified the raw files independently. Two initial local gate runs saw newly created CSV evidence before links were in place. The shared checkout also moved temporarily to master and the phase 5 write stopped until the investigation checkout was restored. No master commit was made. Reran the full gate after linking all existing tables.
+
+Executed: `bash scripts/check-before-push.sh` — exit 0 — verified formatting, Clippy, 1,089 workspace tests (7 skipped), examples, 4 test cases, 143 analysis tests, PNM, CLI, documentation and Python checks with production 29427372.
+Executed: `bash "$L/qtcheck"` — exit 0 — verified warnings-denied Rustdoc, 736 Qt Rust tests (two ignored) and 663 QML tests.
+Executed: `bash "$L/nativecheck"` — exit 0 — verified 295 installed API tests including Rust parity, scientific fast and three smoke checks.
+Executed: `$P -B "$L/matrix.py"` — exit 0 — verified four complete maps of 2,852 distinct keys, exact paired agreement and campaign reconstruction. The 24.04 canonical map digest is 9c496155fe19ff31b000ac8ce7cdc620d6a046bc5107ed89d1dd85fb57b5144f.
+Executed: `bash "$L/perf.sh"` — exit 0 — verified 132 release points including warm-ups and 22 kernel batches with matched decisions.
 
 ## US-AUDIT-09
 
