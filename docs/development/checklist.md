@@ -5350,7 +5350,7 @@ The reviewed source/API plan does not establish implementation acceptance.
 ## Upstream scientific replay
 
 <a id="task-us-audit-01"></a>
-- [ ] **US-AUDIT-01** Verify identities and reproduce the complete discrepancy set.
+- [x] **US-AUDIT-01** Verify identities and reproduce the complete discrepancy set.
   Requirements: [REQ-US-AUDIT](../requirements.md#req-us-audit).
   Architecture: [Upstream scientific replay](../architecture.md#upstream-scientific-replay).
   Dependencies: [CPU-FEC-09](#task-cpu-fec-09).

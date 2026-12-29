@@ -17,6 +17,13 @@ Start on clean master at 29427372d87358d91c16a375ba0351fc6bf944ed, also origin/m
 
 [Task](../../checklist.md#task-us-audit-01)
 
+[Inventory](data/inventory.csv) uses zero-based upstream CSV indices paired with the immutable input SHA-256. Words are ordered within one grant as family/K/N/retained/wire/shortening. The trial total includes repeat grants. Archived iterations are histograms, not chronological word logs. The [SHA-256 ledger](data/artifacts.csv) covers drivers, inputs, executables, lockfiles, checkpoints by input/result digest in the inventory, and audit partitions. Binary outputs stay local.
+
+Verified ancestry d61ce9ce21c782e0c42ab25c2ceba4488b2f20c3 → 48c4f30d00fd799bac3ef95328aba03bff103e97 → 29427372. Production crates and Python inputs match between the latter two. Rebuilt 322203dc7c3699f4252288639341317cd2ad3b10 and 29427372 using [cpu_build](../../../../tools/testing/fec_benchmark/cpu_build.py) with --plain --revision. Replayed the archived wheel with driver 777018508f8f7abbc2e6a1c393c8e02c209b914d against checkpoint hashes. All five engines reproduced all 53 current results on Ubuntu 22.04. Exact result digest reconstruction changed only counts, derived BER, failures and histograms.
+
+Executed: `bash "$L/probe.sh"` — exit 0 — collected all four partitions per engine with [cpu_replay](../../../../tools/testing/fec_benchmark/cpu_replay.py) following the [existing procedure](../cpu-fec/reproduce.md). Each partition returned **1**, reporting 16, 13, 12 and 12 mismatches respectively. This fails historical acceptance.
+Executed: `$P -B "$L/inventory.py"` — exit 0 — verified equal 2,852-key maps and the exact 53-key difference set. Canonical map digest 1a8f0316bfaf0a61fa47e4ef379fe46255ff4ebc8d5b6f7da3382da7ebbfd760. L denotes ignored docs/development/local/upstream-audit, P the project QA interpreter.
+
 ## US-AUDIT-02
 
 [Task](../../checklist.md#task-us-audit-02)
