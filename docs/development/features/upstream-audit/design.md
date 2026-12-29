@@ -131,3 +131,9 @@ Executed: `local/doc-plots/bin/python -B tools/testing/fec_benchmark/upstream_fi
 ## US-AUDIT-10
 
 [Task](../../checklist.md#task-us-audit-10)
+
+[Pre-closure commits](data/commits.csv) map planning (0) and investigation phases to full messages. The closing commit is the first child of 3f2d4e86 on this branch. Its own identity is available in Git and the ignored local receipt. [Evidence ledger](data/ledger.csv) covers comparison tables, raw partitions for the additional runtime, installed wheel input, tools and plots. Human-readable reports are versioned with the evidence. The [historical qualification](../../checklist.md#task-cpu-fec-10) stays open. No change to the [CPU study](../cpu-fec/design.md#cpu-fec-10) or the [scientific archive](../fec-benchmark/data/v1/manifest.json).
+
+Executed: `bash "$L/chain"` — exit 0 — verified ten saved messages and SHAs against Git, original master and origin/master pointers, no merges, protected paths, open gate and version.
+Executed: `$P -m unittest discover -s tools/validation -p 'test_*traceability.py'` — exit 0 — verified 55 traceability tests.
+Executed: `$P tools/validation/sw_qa.py focused --lint-checker` — exit 0 — verified 11 checks including integration, documentation, format, lint and Clippy after panel separation.

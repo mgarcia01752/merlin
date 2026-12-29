@@ -5440,7 +5440,7 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [Investigation](features/upstream-audit/design.md#us-audit-09).
 
 <a id="task-us-audit-10"></a>
-- [ ] **US-AUDIT-10** Verify scope, history and remaining gates.
+- [x] **US-AUDIT-10** Verify scope, history and remaining gates.
   Requirements: [REQ-US-AUDIT](../requirements.md#req-us-audit).
   Architecture: [Upstream scientific replay](../architecture.md#upstream-scientific-replay).
   Dependencies: [US-AUDIT-09](#task-us-audit-09).
