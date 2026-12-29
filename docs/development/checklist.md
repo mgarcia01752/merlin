@@ -5360,7 +5360,7 @@ The reviewed source/API plan does not establish implementation acceptance.
   Evidence: [Investigation](features/upstream-audit/design.md#us-audit-01).
 
 <a id="task-us-audit-02"></a>
-- [ ] **US-AUDIT-02** Compare upstream populations and matched controls.
+- [x] **US-AUDIT-02** Compare upstream populations and matched controls.
   Requirements: [REQ-US-AUDIT](../requirements.md#req-us-audit).
   Architecture: [Upstream scientific replay](../architecture.md#upstream-scientific-replay).
   Dependencies: [US-AUDIT-01](#task-us-audit-01).

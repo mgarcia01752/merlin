@@ -28,6 +28,15 @@ Executed: `$P -B "$L/inventory.py"` — exit 0 — verified equal 2,852-key maps
 
 [Task](../../checklist.md#task-us-audit-02)
 
+[Population](data/population.csv) joins all 1,432 upstream records to authenticated checkpoint configurations. First success is the lowest sampled dB with any zero-uFEC run in that spacing/order, a descriptive waterfall marker pooled over seeds and budgets. Offsets span −6 to 0 dB among discrepancies. [Controls](data/controls.csv) select the nearest unaffected level at identical configuration, payload and seed (12 unique trials). Coding padding is information fill summed over grants. Word lists are per grant.
+
+Only the 14,232-bit coarse campaign differs (28/308 seed 41, 25/308 seed 73). The 816 longer fine runs changed both seeds and levels. All affected runs used IUC 5, PRBS15 seed 1, 56 minislots, pilot 8 at 25 kHz (26/716) or 1 at 50 kHz (27/716). They sent 12 or 24 symbols and 2–6 words. All had a 50-iteration failure. Another 758 upstream trials also exhausted the cap, including 546 above 32-QAM. Exhaustion alone cannot explain the pattern.
+
+[map_symbol](../../../../crates/ofdma/src/signal_processing/qam.rs) uses PHY Table 54 energy 2/10/10/20 for the four orders. [Annex labels](../../../../crates/ofdma/tests/qam_mapping.rs) index literal coordinates including rectangular and cross constellations. No generic Gray relabeling. [max_log](../../../../crates/ofdma/src/signal_processing/demapping.rs) reduces squared distances per class, MSB first. Equal class minima yield zero. Missing cells yield erasures. The [receiver](../../../../crates/ofdma/src/receiver/framing.rs) uses variance 0.02, clips at ±50 and reverses randomization by sign. Toolbox initial hard decision uses ≤0 for either signed zero. MERLIN excludes erasures from change counts. No low-order-specific decoder or nearest-label branch. Test the impact of confidence and decision margins separately.
+
+Executed: `$P -B "$L/stats.py"` — exit 0 — verified 25/136, 24/136, 3/136 and 1/136 at orders 4 through 32 and 0/888 higher.
+Executed: `scripts/cargo-local.sh test --locked -p docsis-ofdma --test qam_mapping --test randomization --test rxmer_channel --test api_soft_observations` — exit 0 — verified 11 tests.
+
 ## US-AUDIT-03
 
 [Task](../../checklist.md#task-us-audit-03)
